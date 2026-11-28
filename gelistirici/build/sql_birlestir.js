@@ -67,6 +67,10 @@ const KOSULLU = {
   // 26.11: Kademeli Getiri + İstihdam; kazanç dengesi, mağaza, ek iş ve oturum tabloları (bir kısmı canlı migration) yoksa atlanır.
   // 27.11: Mağaza Paketi 2; mağaza, kürsü, seçim ve parti tabloları (bir kısmı canlı migration) yoksa atlanır.
   'zz_20261127_magaza_paket2.sql': ['oyun.paketler', 'oyun.magaza_jeton', 'oyun.magaza_hesap', 'oyun.oyuncu_hak', 'oyun.akis', 'oyun.engellemeler', 'oyun.kazananlar', 'oyun.oylar', 'oyun.mesajlar', 'oyun.parti_gby', 'oyun.parti_sozcu', 'oyun.moderatorler', 'oyun.satin_almalar'],
+  // 28.11: MASAK Finans Masası + kapsam; aktarım, moderasyon ve banka tabloları (bir kısmı canlı migration) yoksa atlanır.
+  'zz_20261128_masak_finans_masasi.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
+  'zz_20261128_masak_kapsam.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
+  'zz_20261128_masak_duzen.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261126_kademeli_getiri_istihdam.sql': ['oyun.sirket_denge_ayar', 'oyun.sirket_denge_durum', 'oyun.pazar_sirket', 'oyun.ek_is_katalog', 'oyun.ek_is_kayit', 'oyun.kidem_kaynak', 'oyun.magaza_hesap', 'oyun.magaza_jeton', 'oyun.paketler', 'oyun.oturumlar'],
 };
 const okuKosullu = ad => {
@@ -182,7 +186,16 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.11.2026: Milletvekili listesi tamamlama — ön seçim/atama sonrası boş sıralar genel seçime kadar GB ya da seçim/teşkilat GBY'si
   // tarafından doldurulur. parti_aday_il / parti_aday_ata / parti_aday_uye_ara / parti_aday_panel / adaylik_geri_cek'i yeniden yazar,
   // parti_aday_yontem_ayarla'yı yamalar; bu yüzden zz_20261127_atama_dis_il_aday.sql'den SONRA.
-  'zz_20261128_mv_liste_tamamlama.sql'];
+  'zz_20261128_mv_liste_tamamlama.sql',
+  // 28.11.2026: MASAK Finans Masası'na açıldı (tek imzayla karar, moderatör kayıtları görünür) + büyük/şüpheli aktarım tespiti.
+  // admin_masak / admin_masak_karar'ı yeniden yazar; mod_merkez, mod_kuyruk_en_eski, admin_transferler*'i yerinde yamalar.
+  'zz_20261128_masak_finans_masasi.sql',
+  // 28.11.2026: MASAK kapsam genişletme — yeni türler (takipte aktarım, hesap boşaltma, büyük devir, müzayede, elle dosya),
+  // masak_liste / masak_dosya_ac / masak_mali_dosya / masak_ayar_kaydet, el koymada banka vadesiz. finans_masasi'ndan SONRA.
+  'zz_20261128_masak_kapsam.sql',
+  // 28.11.2026: MASAK düzeni — yedek masa MASAK'ı açamaz (mod_yedek_yetkiler), hız freni, inceleme kilidi, karar geçmişi,
+  // kurucuya geri alma, risk puanı, para izi, para ağları. admin_masak_karar / masak_mali_dosya'yı işaretli yamalar; kapsam'dan SONRA.
+  'zz_20261128_masak_duzen.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
