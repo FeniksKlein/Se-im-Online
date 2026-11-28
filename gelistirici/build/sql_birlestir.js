@@ -197,6 +197,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.11.2026: MASAK düzeni — yedek masa MASAK'ı açamaz (mod_yedek_yetkiler), hız freni, inceleme kilidi, karar geçmişi,
   // kurucuya geri alma, risk puanı, para izi, para ağları. admin_masak_karar / masak_mali_dosya'yı işaretli yamalar; kapsam'dan SONRA.
   'zz_20261128_masak_duzen.sql',
+  // 28.11.2026: Sandık paneli — public.sandik_ozet(): il kongresi, Disiplin Kurulu, oda, dernek, baro, Meclis içi seçimler ve halk
+  // oylaması tek çağrıda (salt okunur, bölümleri hata yalıtımlı). Hiçbir işlevi yeniden yazmaz; sırası önemli değil.
+  'zz_20261128_sandik_ozet.sql',
   // 28.11.2026: Parti Duyuruları kanalı ('duyuru:<parti>') — üyeler okur; GB, GBY ve sözcü yazar; üyelere bildirim.
   // kanal_coz / kanal_baslik / mod_kanal_ad / sohbet_resmi_kanal / sohbet_ozet / sohbet_okunmamis / canli_sinyal_gorur'u işaretli yamalar;
   // bu yüzden sohbet işlevlerini yeniden yazan bütün dosyalardan (yuk_hizlandirma dahil) SONRA, listenin sonunda kalmalı.
