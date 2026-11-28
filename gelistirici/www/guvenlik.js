@@ -4,7 +4,7 @@
    ihlalde oyuncu açıklayıcı hata mesajı görür.
    ===================================================================== */
 "use strict";
-const GV = { sekme: "parti", parti: null, masakDurum: "yeni", masak: null };
+const GV = { sekme: "parti", parti: null, masakDurum: "yeni", masak: null, masakTur: null, masakAra: null, masakOff: 0, maliKad: null, maliGun: 7 };
 const gvTL = (x) => tlYaz(Math.round(+x || 0));
 const GV_TUR = { ani_servet: "Ani servet artışı", tekrarlayan_ticaret: "Tekrarlayan karşılıklı ticaret", parti_harcama: "Büyük parti harcaması", ihale_kayirma: "Aynı partiye ihale", kredi_sermaye: "Krediden hemen sonra şirkete sermaye", davet_suistimal: "Şüpheli davet zinciri" };
 const GV_DURUM = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar verildi", el_koyuldu: "El konuldu" };
@@ -45,42 +45,164 @@ async function seffaflikEkrani(){
   } catch (err) { gvHata("Şeffaflık", err); }
 }
 
-/* ---------------- MASAK paneli ---------------- */
+/* ---------------- MASAK paneli (28.11.2026: tür süzgeci, arama, mali dosya, dosya açma, para çıkışını durdurma) ---------------- */
+const GV_KALEM = { maas: "Maaş", ek_is: "Ek iş", gorev: "Görev ödülü", kredi: "Kredi", bagis: "Bağış / hediye", piyasa: "Piyasa", banka: "Banka", sirket: "Şirket", gelir: "Gelir", gider: "Gider",
+  satin_alma: "Mağaza (gerçek para)", davet: "Davet ödülü", muzayede: "Müzayede", emlak: "Emlak", vergi: "Vergi", ceza: "Ceza", iade: "İade", yonetici: "Yönetim", reklam: "Reklam", telif: "Telif", aday: "Adaylık", meslek: "Meslek" };
+const gvAttr = (x) => e(String(x == null ? "" : x));
+function gvTurAd(m){ return m.tur_ad || GV_TUR[m.tur] || m.tur; }
 async function masakEkrani(){
   yukleniyor("MASAK");
   try {
-    const v = await API.rpc("admin_masak", { p_durum: GV.masakDurum });
+    if (GV.masakOff == null) GV.masakOff = 0;
+    const v = await API.rpc("masak_liste", { p_durum: GV.masakDurum, p_tur: GV.masakTur || null, p_ara: GV.masakAra || null, p_offset: GV.masakOff });
     GV.masak = v;
-    const say = v.sayilar || {};
+    const say = v.sayilar || {}, ts = v.tur_sayilar || {}, tur = v.turler || {}, a = v.ayar || {}, en = +v.endeks || 1;
+    const turler = Object.keys(tur).filter(k => ts[k] || k === GV.masakTur);
+    const son = Math.min(+v.toplam || 0, (+v.offset || 0) + (v.kayitlar || []).length);
     iskelet("MASAK", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${GV_IKON}</span><div><h2>Şüpheli işlem incelemesi</h2>
-        <p class="alt">Sunucu olağan dışı para hareketlerini kendiliğinden kaydeder. İncele: temizse kapat, kuşkuluysa ihtar ver, haksız kazançsa paraya el koy (hazineye geçer, herkese açık listede görünür).</p></div></div>
-        <p class="pz-not">Eşikler: 24 saatte ${gvTL((v.ayar || {}).masak_servet_esik)} üstü gelir · aynı iki oyuncu arasında 7 günde 3+ alım-satım · parti kasasından ${gvTL((v.ayar || {}).parti_masak_esik)} ya da kasanın %30'u üstü harcama · ihaleyi açanla aynı partiden kazanan.</p></div>
-      <div class="segment" style="margin-bottom:12px">${Object.keys(GV_DURUM).map(k => `<button class="${GV.masakDurum === k ? "aktif" : ""}" onclick="GV.masakDurum='${k}';masakEkrani()">${GV_DURUM[k]} (${fmt(say[k] || 0)})</button>`).join("")}</div>
-      ${(v.kayitlar || []).map(m => `<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${e(GV_TUR[m.tur] || m.tur)}</b>
-          <div class="kucuk">${tarihSaat(m.zaman)}${m.kad ? " · " + e(m.kad) : ""}${m.karsi ? " ↔ " + e(m.karsi) : ""}${m.parti ? " · " + e(m.parti) : ""}</div></div>${m.tutar ? `<b>${gvTL(m.tutar)}</b>` : ""}</div>
-        <p style="margin-top:8px;font-size:14.5px">${e(m.aciklama)}</p>
-        ${m.kad ? `<div class="kv"><span>Cüzdanı</span><b>${gvTL(m.para)}</b></div>` : ""}
+        <p class="alt">Sunucu olağan dışı para hareketlerini kendiliğinden kaydeder. İncele: temizse kapat, kuşkuluysa ihtar ver, haksız kazançsa paraya el koy (cüzdan yetmezse banka vadesiz hesabından alınır; hazineye geçer, herkese açık listede görünür).</p></div></div>
+        <p class="pz-not">Eşikler: 24 saatte ${gvTL(a.masak_servet_esik * en)} üstü gelir · tek seferde ${gvTL(a.masak_havale_esik * en)} üstü transfer · ${gvTL(a.masak_devir_esik * en)} üstü şirket/emlak devri · parti kasasından ${gvTL(a.parti_masak_esik)} üstü harcama. Ayrıca: yeni hesaba yüklü para, çok kişiden para toplama, sık aktarım, borcu takipteyken para kaçırma, hesabı boşaltma, müzayedede aşırı fiyat.</p>
+        <div class="vit-dugme" style="margin-top:10px"><button class="btn altin yarim" id="gvDosyaAc">Dosya aç</button><button class="btn ikinci yarim" id="gvMaliAra">Mali dosya sorgula</button>${v.yonetici ? `<button class="btn ikinci yarim" id="gvEsik">Eşikleri değiştir</button>` : ""}</div></div>
+      <div class="segment" style="margin-bottom:10px">${Object.keys(GV_DURUM).map(k => `<button class="${GV.masakDurum === k ? "aktif" : ""}" data-gvd="${k}">${GV_DURUM[k]} (${fmt(say[k] || 0)})</button>`).join("")}</div>
+      <div class="gv-cipler" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch">
+        <button class="rozet ${!GV.masakTur ? "yesil" : ""}" style="flex:none;padding:10px 12px;min-height:44px" data-gvt="">Tümü</button>
+        ${turler.map(k => `<button class="rozet ${GV.masakTur === k ? "yesil" : ""}" style="flex:none;padding:10px 12px;min-height:44px" data-gvt="${k}">${e(tur[k])} (${fmt(ts[k] || 0)})</button>`).join("")}</div>
+      <div class="alan" style="margin-bottom:10px"><label for="gvAra">Oyuncuya göre ara</label>
+        <input id="gvAra" type="search" style="width:100%;min-width:0;box-sizing:border-box;font-size:16px" maxlength="40" placeholder="Kullanıcı adı ya da ad soyad" value="${gvAttr(GV.masakAra || "")}">
+        <button class="btn ikinci" id="gvAraBtn" style="margin-top:8px">Ara</button></div>
+      ${(v.kayitlar || []).map(m => `<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${e(gvTurAd(m))}</b>
+          <div class="kucuk">#${m.id} · ${tarihSaat(m.zaman)}${m.kad ? " · " + e(m.kad) : ""}${m.karsi ? " ↔ " + e(m.karsi) : ""}${m.parti ? " · " + e(m.parti) : ""}</div></div>${m.tutar ? `<b style="flex:none">${gvTL(m.tutar)}</b>` : ""}</div>
+        ${m.dondurulmus ? `<p class="pz-not" style="color:var(--al2)">Para çıkışı durdurulmuş.</p>` : ""}${m.kapali ? `<p class="pz-not" style="color:var(--al2)">Hesap kapalı.</p>` : ""}
+        <p style="margin-top:8px;font-size:14.5px;white-space:pre-line;overflow-wrap:anywhere">${e(m.aciklama)}</p>
+        ${m.kad ? `<div class="kv"><span>${e(m.kad)} · cüzdan</span><b>${gvTL(m.para)}</b></div>${+m.banka ? `<div class="kv"><span>${e(m.kad)} · banka vadesiz</span><b>${gvTL(m.banka)}</b></div>` : ""}` : ""}
+        ${m.karsi ? `<div class="kv"><span>${e(m.karsi)} · cüzdan</span><b>${gvTL(m.karsi_para)}</b></div>` : ""}
         ${(m.bagli || []).length ? `<div class="kv"><span>Aynı cihazdaki hesaplar</span><b>${m.bagli.map(e).join(", ")}</b></div>` : ""}
-        ${(m.son_gelirler || []).length ? `<details style="margin-top:6px"><summary class="kucuk" style="cursor:pointer">Son gelirleri</summary>${m.son_gelirler.map(h => `<div class="kv"><span>${e(h.tur)} · ${e(h.aciklama || "")}<span class="kucuk" style="display:block">${tarihSaat(h.zaman)}</span></span><b>${gvTL(h.tutar)}</b></div>`).join("")}</details>` : ""}
-        ${m.durum === "yeni" ? `<div class="vit-dugme"><button class="btn ikinci yarim" onclick="masakKarar(${m.id},'temiz')">Temiz</button><button class="btn altin yarim" onclick="masakKarar(${m.id},'ihtar')">İhtar</button>${m.kad ? `<button class="btn tehlike yarim" onclick="masakKarar(${m.id},'el_koy')">El koy</button>` : ""}</div>`
-          : `<p class="pz-not">${GV_DURUM[m.durum]}${m.karar_veren ? " · " + e(m.karar_veren) : ""}${m.el_koyulan ? " · " + gvTL(m.el_koyulan) : ""}${m.karar_not ? " · " + e(m.karar_not) : ""}</p>`}</div>`).join("")
-        || '<div class="kart"><p class="alt">Bu durumda kayıt yok.</p></div>'}`, { geri: true });
+        ${(m.son_gelirler || []).length ? `<details style="margin-top:6px"><summary class="kucuk" style="cursor:pointer;min-height:32px">Son gelirleri</summary>${m.son_gelirler.map(h => `<div class="kv"><span>${e(GV_KALEM[h.tur] || h.tur)} · ${e(h.aciklama || "")}<span class="kucuk" style="display:block">${tarihSaat(h.zaman)}</span></span><b>${gvTL(h.tutar)}</b></div>`).join("")}</details>` : ""}
+        ${m.kad || m.karsi ? `<div class="vit-dugme" style="margin-top:8px">${m.kad ? `<button class="btn ikinci yarim" data-gvmali="${gvAttr(m.kad)}">Mali dosya: ${e(m.kad)}</button>` : ""}${m.karsi ? `<button class="btn ikinci yarim" data-gvmali="${gvAttr(m.karsi)}">Mali dosya: ${e(m.karsi)}</button>` : ""}</div>` : ""}
+        ${m.durum === "yeni" ? (m.benimle_ilgili && !v.yonetici ? `<p class="pz-not">Bu kayıt seninle ilgili; kararı başka bir görevli verir.</p>`
+            : `<div class="vit-dugme"><button class="btn ikinci yarim" data-gvk="temiz" data-id="${m.id}">Temiz</button><button class="btn altin yarim" data-gvk="ihtar" data-id="${m.id}">İhtar</button>${m.kad ? `<button class="btn tehlike yarim" data-gvk="el_koy" data-id="${m.id}">El koy</button>` : ""}${m.kad && !m.dondurulmus && (v.mali_sinir || {}).var ? `<button class="btn ikinci yarim" data-gvdon="${gvAttr(m.kad)}">Para çıkışını durdur</button>` : ""}</div>`)
+          : `<p class="pz-not">${GV_DURUM[m.durum]}${m.karar_veren ? " · " + e(m.karar_veren) : ""}${m.karar_zaman ? " · " + tarihSaat(m.karar_zaman) : ""}${m.el_koyulan ? " · " + gvTL(m.el_koyulan) : ""}${m.karar_not ? " · " + e(m.karar_not) : ""}</p>`}</div>`).join("")
+        || '<div class="kart"><p class="alt">Bu süzgeçte kayıt yok.</p></div>'}
+      ${+v.toplam > (v.limit || 30) ? `<div class="kucuk" style="margin:8px 0">Toplam ${fmt(v.toplam)} kayıt · ${fmt(v.toplam ? (+v.offset || 0) + 1 : 0)}–${fmt(son)} gösteriliyor</div>
+        <div class="vit-dugme"><button class="btn ikinci yarim" id="gvOnce" ${(+v.offset || 0) <= 0 ? "disabled" : ""}>← Önceki</button><button class="btn ikinci yarim" id="gvSonra" ${son >= +v.toplam ? "disabled" : ""}>Sonraki →</button></div>` : ""}`, { geri: true });
+    const ic = $("#icerik") || document;
+    ic.querySelectorAll("[data-gvd]").forEach(b => b.onclick = () => { GV.masakDurum = b.dataset.gvd; GV.masakOff = 0; masakEkrani(); });
+    ic.querySelectorAll("[data-gvt]").forEach(b => b.onclick = () => { GV.masakTur = b.dataset.gvt || null; GV.masakOff = 0; masakEkrani(); });
+    ic.querySelectorAll("[data-gvk]").forEach(b => b.onclick = () => masakKarar(+b.dataset.id, b.dataset.gvk));
+    ic.querySelectorAll("[data-gvmali]").forEach(b => b.onclick = () => ekranAc(() => masakMaliDosya(b.dataset.gvmali)));
+    ic.querySelectorAll("[data-gvdon]").forEach(b => b.onclick = () => masakDondur(b.dataset.gvdon, masakEkrani));
+    const ara = () => { GV.masakAra = (($("#gvAra") || {}).value || "").trim() || null; GV.masakOff = 0; masakEkrani(); };
+    if ($("#gvAraBtn")) $("#gvAraBtn").onclick = ara;
+    if ($("#gvAra")) $("#gvAra").onkeydown = (ev) => { if (ev.key === "Enter") ara(); };
+    if ($("#gvOnce")) $("#gvOnce").onclick = () => { GV.masakOff = Math.max(0, (+v.offset || 0) - (v.limit || 30)); masakEkrani(); };
+    if ($("#gvSonra")) $("#gvSonra").onclick = () => { GV.masakOff = (+v.offset || 0) + (v.limit || 30); masakEkrani(); };
+    if ($("#gvDosyaAc")) $("#gvDosyaAc").onclick = () => masakDosyaAc();
+    if ($("#gvMaliAra")) $("#gvMaliAra").onclick = () => masakMaliSor();
+    if ($("#gvEsik")) $("#gvEsik").onclick = () => masakEsik();
   } catch (err) { gvHata("MASAK", err); }
 }
+const GV_ALAN = 'style="width:100%;min-width:0;box-sizing:border-box;font-size:16px"';
 function masakKarar(id, karar){
   const m = ((GV.masak || {}).kayitlar || []).find(x => x.id === id) || {};
   if (karar === "temiz") return masakGonder(id, karar, null, null);
+  const elde = (+m.para || 0) + (+m.banka || 0);
   const md = modal(`<h3 style="font-size:19px;font-weight:800">${karar === "ihtar" ? "İhtar ver" : "Paraya el koy"}</h3>
-    <p class="alt" style="margin-top:6px">${e(m.kad || "")} · ${e(GV_TUR[m.tur] || "")}. Oyuncuya gerekçeyle bildirim gider${karar === "el_koy" ? "; para hazineye aktarılır ve karar herkese açık listede görünür" : ""}.</p>
-    ${karar === "el_koy" ? `<div class="alan"><label>El konulacak tutar (₺) · cüzdanında ${gvTL(m.para)}</label><input id="gvTutar" type="number" min="1" step="1000" value="${Math.round(Math.min(+m.tutar || 0, +m.para || 0))}"></div>` : ""}
-    <div class="alan"><label>Gerekçe (en az 10 karakter)</label><textarea id="gvNot" rows="3" maxlength="1000"></textarea></div>
+    <p class="alt" style="margin-top:6px">${e(m.kad || "")} · ${e(gvTurAd(m))}. Oyuncuya gerekçeyle bildirim gider${karar === "el_koy" ? "; para hazineye aktarılır ve karar herkese açık listede görünür. Önce cüzdandan, yetmezse banka vadesiz hesabından alınır" : ""}.</p>
+    ${karar === "el_koy" ? `<div class="alan"><label for="gvTutar">El konulacak tutar (₺) · cüzdanında ${gvTL(m.para)}${+m.banka ? ", bankada " + gvTL(m.banka) : ""}</label><input id="gvTutar" ${GV_ALAN} type="number" inputmode="numeric" min="1" step="1000" value="${Math.round(Math.min(+m.tutar || elde, elde))}"></div>` : ""}
+    <div class="alan"><label for="gvNot">Gerekçe (en az 10 karakter, oyuncu görür)</label><textarea id="gvNot" ${GV_ALAN} rows="3" maxlength="1000"></textarea></div>
     <button class="btn ${karar === "el_koy" ? "tehlike" : ""}" id="gvOnay">${karar === "ihtar" ? "İhtarı gönder" : "El koy"}</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
   $("#gvOnay", md).onclick = () => { const n = $("#gvNot", md).value.trim(); if (n.length < 10) { toast("Gerekçe en az 10 karakter olmalı.", true); return; } modalKapat(); masakGonder(id, karar, karar === "el_koy" ? Math.round(+$("#gvTutar", md).value || 0) : null, n); };
 }
 async function masakGonder(id, karar, tutar, not){
   try { const r = await API.rpc("admin_masak_karar", { p_id: id, p_karar: karar, p_tutar: tutar, p_not: not }); toast(r && r.cift_onay ? r.cift_onay : "Karar kaydedildi."); masakEkrani(); }
   catch (err) { toast(hataCevir(err.message), true); }
+}
+function masakDosyaAc(kad){
+  const md = modal(`<h3 style="font-size:19px;font-weight:800">MASAK dosyası aç</h3>
+    <p class="alt" style="margin-top:6px">Sistemin yakalamadığı şüpheli bir durumu kendin kaydet. Dosya "İncelenmedi" listesine düşer; sonra temiz, ihtar ya da el koyma kararı verilir.</p>
+    <div class="alan"><label for="gvDKad">Oyuncu (kullanıcı adı)</label><input id="gvDKad" ${GV_ALAN} maxlength="40" autocomplete="off" value="${gvAttr(kad || "")}"></div>
+    <div class="alan"><label for="gvDKarsi">Karşı taraf (varsa, kullanıcı adı)</label><input id="gvDKarsi" ${GV_ALAN} maxlength="40" autocomplete="off"></div>
+    <div class="alan"><label for="gvDTutar">Şüpheli tutar (₺, isteğe bağlı)</label><input id="gvDTutar" ${GV_ALAN} type="number" inputmode="numeric" min="0" step="1000"></div>
+    <div class="alan"><label for="gvDNot">Şüphe nedeni (en az 15 karakter)</label><textarea id="gvDNot" ${GV_ALAN} rows="4" maxlength="600" placeholder="Ne gördün, hangi işlem, neden şüpheli?"></textarea></div>
+    <button class="btn altin" id="gvDOnay">Dosyayı aç</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
+  $("#gvDOnay", md).onclick = async () => {
+    const k = $("#gvDKad", md).value.trim(), n = $("#gvDNot", md).value.trim(), ks = $("#gvDKarsi", md).value.trim(), tt = Math.round(+$("#gvDTutar", md).value || 0);
+    if (!k) { toast("Oyuncunun kullanıcı adını yaz.", true); return; }
+    if (n.length < 15) { toast("Şüphe nedeni en az 15 karakter olmalı.", true); return; }
+    try { await API.rpc("masak_dosya_ac", { p_kad: k, p_aciklama: n, p_tutar: tt > 0 ? tt : null, p_karsi: ks || null }); modalKapat(); toast("Dosya açıldı."); GV.masakDurum = "yeni"; GV.masakTur = null; GV.masakAra = null; GV.masakOff = 0; masakEkrani(); }
+    catch (err) { toast(hataCevir(err.message), true); }
+  };
+}
+function masakMaliSor(){
+  const md = modal(`<h3 style="font-size:19px;font-weight:800">Mali dosya sorgula</h3>
+    <p class="alt" style="margin-top:6px">Bir oyuncunun para giriş-çıkışlarını, en çok para alıp verdiği kişileri ve varlıklarını gör.</p>
+    <div class="alan"><label for="gvMKad">Oyuncu (kullanıcı adı)</label><input id="gvMKad" ${GV_ALAN} maxlength="40" autocomplete="off"></div>
+    <button class="btn altin" id="gvMOnay">Dosyayı getir</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
+  $("#gvMOnay", md).onclick = () => { const k = $("#gvMKad", md).value.trim(); if (!k) { toast("Kullanıcı adını yaz.", true); return; } modalKapat(); ekranAc(() => masakMaliDosya(k)); };
+}
+function masakDondur(kad, sonra){
+  const tek = +((GV.masak || {}).mali_sinir || {}).tek || 0, sec = [6, 24, 48, 72].filter(s => !tek || s <= tek);
+  const md = modal(`<h3 style="font-size:19px;font-weight:800">Para çıkışını durdur</h3>
+    <p class="alt" style="margin-top:6px">${e(kad)} bu sürede cüzdanından, banka hesaplarından ve yönettiği işletme kasalarından para çıkaramaz; gelen ödemeler sürer. İnceleme bitene kadar paranın kaçırılmasını önler. Oyuncuya gerekçeyle bildirim gider.</p>
+    <div class="alan"><label for="gvSSaat">Süre</label><select id="gvSSaat" ${GV_ALAN}>${(sec.length ? sec : [6]).map(s => `<option value="${s}" ${s === 24 ? "selected" : ""}>${s} saat</option>`).join("")}</select></div>
+    <div class="alan"><label for="gvSNot">Gerekçe (en az 10 karakter, oyuncu görür)</label><textarea id="gvSNot" ${GV_ALAN} rows="3" maxlength="500"></textarea></div>
+    <button class="btn tehlike" id="gvSOnay">Durdur</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
+  $("#gvSOnay", md).onclick = async () => {
+    const n = $("#gvSNot", md).value.trim(); if (n.length < 10) { toast("Gerekçe en az 10 karakter olmalı.", true); return; }
+    try { await API.rpc("mod_kisit_uygula", { p_kad: kad, p_kod: "mali", p_saat: +$("#gvSSaat", md).value, p_gerekce: n, p_kanit: null }); modalKapat(); toast("Para çıkışı durduruldu."); (sonra || masakEkrani)(); }
+    catch (err) { toast(hataCevir(err.message), true); }
+  };
+}
+function masakEsik(){
+  const a = (GV.masak || {}).ayar || {};
+  const satir = (id, ad, deger, not) => `<div class="alan"><label for="${id}">${ad}</label><input id="${id}" ${GV_ALAN} type="number" inputmode="numeric" min="10000" step="10000" value="${Math.round(+deger || 0)}"><span class="kucuk" style="display:block;margin-top:4px">${not}</span></div>`;
+  const md = modal(`<h3 style="font-size:19px;font-weight:800">MASAK eşikleri</h3>
+    <p class="alt" style="margin-top:6px">Bu tutarların üstündeki hareketler kendiliğinden MASAK'a düşer. Rakamlar enflasyonla birlikte yükselir.</p>
+    ${satir("gvE1", "24 saatte gelir (₺)", a.masak_servet_esik, "Ani servet artışı")}
+    ${satir("gvE2", "Tek seferde transfer (₺)", a.masak_havale_esik, "Havale, hediye, banka içi havale. Diğer aktarım kuralları bu rakama oranlıdır.")}
+    ${satir("gvE3", "Şirket / emlak devri (₺)", a.masak_devir_esik, "Büyük bedelli devir")}
+    ${satir("gvE4", "Parti kasasından harcama (₺)", a.parti_masak_esik, "Büyük parti harcaması")}
+    <button class="btn altin" id="gvEOnay">Kaydet</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
+  $("#gvEOnay", md).onclick = async () => {
+    try { await API.rpc("masak_ayar_kaydet", { p_servet: +$("#gvE1", md).value, p_havale: +$("#gvE2", md).value, p_devir: +$("#gvE3", md).value, p_parti: +$("#gvE4", md).value }); modalKapat(); toast("Eşikler kaydedildi."); masakEkrani(); }
+    catch (err) { toast(hataCevir(err.message), true); }
+  };
+}
+async function masakMaliDosya(kad, gun){
+  GV.maliKad = kad; GV.maliGun = gun || GV.maliGun || 7;
+  yukleniyor("Mali dosya");
+  try {
+    const d = await API.rpc("masak_mali_dosya", { p_kad: kad, p_gun: GV.maliGun }), t = d.toplam || {};
+    const D_AD = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar", el_koyuldu: "El konuldu" };
+    iskelet("Mali dosya", `
+      <div class="kart"><h2 style="overflow-wrap:anywhere">${e(d.ad_soyad || d.kad)}</h2>
+        <p class="alt">${e(d.kad)}${d.parti ? " · " + e(d.parti) : ""} · kayıt ${tarihSaat(d.olusturma)}${d.son_gorulme ? " · son görülme " + tarihSaat(d.son_gorulme) : ""}</p>
+        ${d.kapali ? `<p class="pz-not" style="color:var(--al2)">Hesap kapalı.</p>` : ""}${d.dondurulmus ? `<p class="pz-not" style="color:var(--al2)">Para çıkışı şu an durdurulmuş.</p>` : ""}${d.kredi_takip ? `<p class="pz-not" style="color:var(--al2)">Kredi borcu takipte.</p>` : ""}
+        <div class="kv"><span>Cüzdan</span><b>${gvTL(d.cuzdan)}</b></div>
+        <div class="kv"><span>Devlet bankası (vadesiz / toplam)</span><b>${gvTL(d.banka_vadesiz)} / ${gvTL(d.banka_toplam)}</b></div>
+        ${+d.ozel_banka ? `<div class="kv"><span>Oyuncu bankalarında</span><b>${gvTL(d.ozel_banka)}</b></div>` : ""}
+        <div class="kv"><span>Kredi borcu</span><b style="${+d.kredi_borc ? "color:var(--al2)" : ""}">${gvTL(d.kredi_borc)}</b></div>
+        <div class="vit-dugme" style="margin-top:10px"><button class="btn altin yarim" id="gvMDosya">Dosya aç</button>${!d.dondurulmus && ((GV.masak || {}).mali_sinir || {}).var ? `<button class="btn tehlike yarim" id="gvMDon">Para çıkışını durdur</button>` : ""}${typeof oyuncuKart === "function" ? `<button class="btn ikinci yarim" id="gvMKart">Oyuncu kartı</button>` : ""}</div></div>
+      <div class="segment" style="margin-bottom:10px">${[1, 7, 30].map(g => `<button class="${d.gun === g ? "aktif" : ""}" data-gvg="${g}">${g === 1 ? "24 saat" : g + " gün"}</button>`).join("")}</div>
+      <div class="kart"><h2>Para akışı</h2>
+        <div class="pz-grid"><span><small>Giren</small><b style="color:var(--good)">${gvTL(t.giris)}</b></span><span><small>Çıkan</small><b style="color:var(--al2)">${gvTL(t.cikis)}</b></span><span><small>Hareket</small><b>${fmt(t.adet || 0)}</b></span></div>
+        <div style="margin-top:10px">${(d.kalemler || []).map(x => `<div class="kv"><span>${e(GV_KALEM[x.tur] || x.tur)}<span class="kucuk" style="display:block">${fmt(x.adet)} hareket</span></span><b>${+x.giris ? `<span style="color:var(--good)">+${gvTL(x.giris)}</span>` : ""}${+x.giris && +x.cikis ? " / " : ""}${+x.cikis ? `<span style="color:var(--al2)">−${gvTL(x.cikis)}</span>` : ""}</b></div>`).join("") || '<p class="alt">Bu dönemde hareket yok.</p>'}</div></div>
+      <div class="kart"><h2>Para alıp verdiği kişiler</h2><p class="alt">Havale ve hediyeler. Düğmeyle o kişinin dosyasına geç.</p>
+        ${(d.karsi_taraflar || []).map(x => `<div class="kv" style="align-items:flex-start"><span style="min-width:0"><button class="rozet" style="padding:8px 10px;min-height:40px" data-gvmali="${gvAttr(x.kad)}">${e(x.kad)}</button>${x.bagli ? ` <span class="rozet kirmizi">aynı cihaz</span>` : ""}${x.yeni ? ` <span class="rozet kirmizi">yeni hesap</span>` : ""}<span class="kucuk" style="display:block;margin-top:4px">${fmt(x.adet)} aktarım</span></span>
+          <b style="text-align:right;flex:none">${+x.gonderdi ? `<span style="color:var(--al2);display:block">gönderdi ${gvTL(x.gonderdi)}</span>` : ""}${+x.aldi ? `<span style="color:var(--good);display:block">aldı ${gvTL(x.aldi)}</span>` : ""}</b></div>`).join("") || '<p class="alt">Bu dönemde oyuncular arası aktarım yok.</p>'}</div>
+      ${(d.sirketler || []).length ? `<div class="kart"><h2>Yönettiği şirketler</h2>${d.sirketler.map(s => `<div class="kv"><span>${e(s.ad)}<span class="kucuk" style="display:block">${e(s.sektor || "")} · sermaye ${gvTL(s.sermaye)}</span></span><b>kasa ${gvTL(s.kasa)}</b></div>`).join("")}</div>` : ""}
+      ${(d.bagli || []).length ? `<div class="kart"><h2>Aynı cihazdaki hesaplar</h2>${d.bagli.map(b => `<div class="kv"><span><button class="rozet" style="padding:8px 10px;min-height:40px" data-gvmali="${gvAttr(b.kad)}">${e(b.kad)}</button>${b.kapali ? ` <span class="rozet kirmizi">kapalı</span>` : ""}</span><b class="kucuk">${tarihSaat(b.olusturma)}</b></div>`).join("")}</div>` : ""}
+      <div class="kart"><h2>Büyük hareketler</h2><p class="alt">10.000 ₺ ve üstü, en büyük 25 hareket.</p>
+        ${(d.buyuk_hareketler || []).map(h => `<div class="kv"><span style="min-width:0;overflow-wrap:anywhere">${e(GV_KALEM[h.tur] || h.tur)} · ${e(h.aciklama || "")}<span class="kucuk" style="display:block">${tarihSaat(h.zaman)}</span></span><b style="flex:none;color:${+h.tutar >= 0 ? "var(--good)" : "var(--al2)"}">${+h.tutar >= 0 ? "+" : "−"}${gvTL(Math.abs(h.tutar))}</b></div>`).join("") || '<p class="alt">Yok.</p>'}</div>
+      <div class="kart"><h2>MASAK geçmişi</h2>${(d.masak || []).map(x => `<div class="kv" style="align-items:flex-start"><span style="min-width:0;overflow-wrap:anywhere"><b>${e(x.tur_ad)}</b>${x.taraf === "karsi" ? " (karşı taraf)" : ""}<span class="kucuk" style="display:block">#${x.id} · ${tarihSaat(x.zaman)} · ${e(x.aciklama || "")}</span></span><b style="flex:none;text-align:right">${D_AD[x.durum] || e(x.durum)}${x.el_koyulan ? `<span class="kucuk" style="display:block">${gvTL(x.el_koyulan)}</span>` : ""}</b></div>`).join("") || '<p class="alt">Kayıt yok.</p>'}</div>`, { geri: true });
+    const ic = $("#icerik") || document;
+    ic.querySelectorAll("[data-gvg]").forEach(b => b.onclick = () => masakMaliDosya(kad, +b.dataset.gvg));
+    ic.querySelectorAll("[data-gvmali]").forEach(b => b.onclick = () => ekranAc(() => masakMaliDosya(b.dataset.gvmali)));
+    if ($("#gvMDosya")) $("#gvMDosya").onclick = () => masakDosyaAc(d.kad);
+    if ($("#gvMDon")) $("#gvMDon").onclick = () => masakDondur(d.kad, () => masakMaliDosya(d.kad));
+    if ($("#gvMKart")) $("#gvMKart").onclick = () => oyuncuKart(d.kad);
+  } catch (err) { gvHata("Mali dosya", err); }
 }
 
 /* ---------------- Giriş noktaları ---------------- */
@@ -98,3 +220,4 @@ async function masakGonder(id, karar, tutar, not){
 })();
 window.seffaflikEkrani = seffaflikEkrani;
 window.masakEkrani = masakEkrani;
+window.masakMaliDosya = masakMaliDosya;
