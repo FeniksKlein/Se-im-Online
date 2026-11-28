@@ -810,7 +810,7 @@
     if (!html) return;
     var yer = k === 'gundem' ? ic.querySelector(':scope>.so-gundem-kisa') : null;
     if (yer) yer.insertAdjacentHTML('afterbegin', html);
-    else if (k === 'gundem') { var sonu = null; ic.querySelectorAll(':scope>.mg-serit,:scope>.aj-sponsor,:scope>.aj-ek,:scope>.serit,:scope>.secim-ust,:scope>.so-canli-oylama,:scope>.so-canli-akis,:scope>.sm-gundem').forEach(function (x) { sonu = x; }); if (sonu) sonu.insertAdjacentHTML('afterend', html); else ic.insertAdjacentHTML('afterbegin', html); }
+    else if (k === 'gundem') { var sonu = null; ic.querySelectorAll(':scope>.mg-serit,:scope>.aj-sponsor,:scope>.aj-ek,:scope>.serit,:scope>.so-sandik-giris,:scope>.secim-ust,:scope>.so-canli-oylama,:scope>.so-canli-akis,:scope>.sm-gundem').forEach(function (x) { sonu = x; }); if (sonu) sonu.insertAdjacentHTML('afterend', html); else ic.insertAdjacentHTML('afterbegin', html); }
     else ic.insertAdjacentHTML('afterbegin', html);
     var anahtar = k + '|' + (d._ekranNo || 0);
     var kart = ic.querySelector('[data-pa-hero]');
@@ -971,6 +971,7 @@
     if (g('soYayinGit')) { e('gazete', '#d8425e', 'Gazeteler ve Dergiler', 'Gazeteler ve karikatür dergileri', ['kod', 'soYayinGit("basin")'], 'gazete köşe yazısı dergi karikatür mizah basın yayın', 'Basın'); e('kitap', '#d8425e', 'Kitaplar ve yayınevleri', 'Kitap oku, satın al, yayımla', ['kod', 'soYayinGit("kitap")'], 'kitap yayınevi yazar', 'Basın'); }
     if (g('ilBaskanligiGiris')) e('sehir', '#2f9e8f', 'İl Başkanlığı Masası', 'İl örgütü: kurul, karar, miting, stant, açıklama, kasa; il kongresi', ['kod', 'ilBaskanligiGiris()'], 'il başkanı il başkanlığı il örgütü teşkilat masa yönetim kurulu karar miting stant açıklama duyuru kasa ödenek kongre il kongresi genel merkez atama', 'Siyaset');
     if (g('adayVitriniAc')) { e('sandik', '#d4a537', 'Aday Vitrini', 'Hangi ilde kim milletvekili adayı, kaçıncı sırada; harita', ['kod', 'adayVitriniAc()'], 'aday vitrin milletvekili adayı liste sıra il il harita ön seçim aday adayı lansman tanıtım', 'Siyaset'); e('megafon', '#d4a537', 'Aday lansmanları', 'Partilerin aday tanıtım lansmanları: katıl, alkışla', ['kod', 'adayVitriniAc()'], 'lansman aday tanıtım sahne alkış canlı parti', 'Siyaset'); }
+    if (g('sandikAc')) e('sandik', '#e0565b', 'Sandık', 'Oy kullan, seçim takvimi, başvurular, sayım ve sonuçlar', ['kod', 'sandikAc()'], 'sandık oy ver oy kullan pusula seçim takvim aday başvuru sonuç sayım kongre kurultay ön seçim belediye genel seçim cumhurbaşkanı oda baro dernek halk oylaması referandum seçmen kartı', 'Siyaset');
     if (g('soGundemTakvimAc')) e('sandik', '#16a0a6', 'Seçim takvimi', 'Yaklaşan seçimler ve eski sonuçlar', ['kod', 'soGundemTakvimAc()'], 'seçim takvim aday başvuru sandık sonuç', 'Siyaset');
     e('kalp', B.dernek.a1, 'Sosyal etki merkezi', 'Bağış kampanyaları, gönüllü etkinlikler', ['sosyal'], 'bağış kampanya gönüllü yardım', 'Dernekler');
     if (g('stkKurModal')) e('dernekKur', B.dernek.a1, 'Dernek kur', 'Yeni dernek ya da vakıf kur', ['dernekKur'], 'dernek vakıf kur', 'Dernekler');

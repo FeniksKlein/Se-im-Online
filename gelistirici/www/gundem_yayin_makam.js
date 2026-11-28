@@ -109,6 +109,7 @@
    var magaza=bul("#mgSerit,.mg-serit");
    var reklamlar=cocuklar.filter(function(x){return x.matches(".aj-sponsor,.aj-ek");});
    var kayan=bul(".serit");
+   var sandik=bul(".so-sandik-giris");
    var secim=bul(".secim-ust,.so-canli-oylama");
    // Canlı seçim farklı modülden geldiğinde, içerikte görünen "Aktif Seçimler"
    // üst başlığından da tespit edilir (HTML sınıfı değişse bile).
@@ -131,7 +132,7 @@
    var akis=bul(".so-canli-akis");
    var hafta=bul(".sm-gundem");
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[magaza].concat(reklamlar,[kayan,secim,yayin,akis,hafta]).filter(Boolean);
+   var ust=[magaza].concat(reklamlar,[kayan,sandik,secim,yayin,akis,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{
@@ -188,6 +189,7 @@
    // Adaylıklar, ileri tarihli seçimler, sayımlar ve bitenler burada gösterilmez.
    var an=typeof simdi==="function"?simdi():Date.now();
    var takvimAnlik=typeof D!=="undefined"&&D.durum&&Array.isArray(D.durum.takvim)?D.durum.takvim:[];
+   var oyBolumuSakli="";
    var acikSandiklar=takvimAnlik.filter(function(s){
      var bas=Date.parse(s.oy_bas),bit=Date.parse(s.oy_bit);
      return s.asama==="oy"&&Number.isFinite(bas)&&Number.isFinite(bit)&&bas<=an&&an<bit;
@@ -201,7 +203,17 @@
        var node=kok.querySelector('[id="sec'+Number(s.id)+'"]');
        if(node&&node.querySelector(".olay.oy"))oyBolumu.appendChild(node);
      });
-     if(oyBolumu.querySelector('[id^="sec"]'))kok.insertBefore(oyBolumu,hizli);
+     // 28.11.2026: Sandık paneli varsa açık oy kartları Gündem'e dizilmez; hepsi "Sandık" düğmesinin
+     // arkasındaki panelde toplanır (kartlar Seçim takvimi sayfasında da durur).
+     if(oyBolumu.querySelector('[id^="sec"]')){
+       if(typeof window.sandikGundemHtml==="function")oyBolumuSakli=oyBolumu.outerHTML;
+       else kok.insertBefore(oyBolumu,hizli);
+     }
+   }
+   // Sandık düğmesi: seçim olsun olmasın Gündem'in üstünde durur (oy, takvim, başvuru, sonuç tek panelde).
+   if(typeof window.sandikGundemHtml==="function"){
+     var sandikHtml=window.sandikGundemHtml();
+     if(sandikHtml)hizli.insertAdjacentHTML("beforebegin",sandikHtml);
    }
    // Belediye yönetimi yalnız Devlet > Makamlarım alanında yer alsın.
    var silindi=0;
@@ -267,7 +279,7 @@
    var bolum=function(bas,kutu){
      return kutu.children.length?'<div class="bolum-bas"><h2>'+bas+'</h2></div>'+kutu.innerHTML:"";
    };
-   soTakvimSayfaHtml=(acik?acik.outerHTML:canli?canli.outerHTML:"")
+   soTakvimSayfaHtml=(acik?acik.outerHTML:canli?canli.outerHTML:oyBolumuSakli)
      +bolum("Başvurular ve devam eden seçimler",devam)
      +bolum("Yaklaşan seçim takvimi",gelecek)
      +bolum("Sonuçlanan seçimler",sonuclar);
@@ -276,7 +288,7 @@
    Array.from(kok.querySelectorAll("[onclick]")).forEach(function(el){
      var hedef=el.getAttribute("onclick")||"";
      if(hedef.indexOf("scrollIntoView")!==-1&&(hedef.indexOf("getElementById('sec")!==-1||hedef.indexOf("id^=sec")!==-1))
-       el.setAttribute("onclick","soGundemTakvimAc()");
+       el.setAttribute("onclick",typeof window.sandikAc==="function"?"sandikAc()":"soGundemTakvimAc()");
    });
    var secimBas=Array.from(kok.querySelectorAll(".bolum-bas")).find(function(el){
      return /^\s*Seçimler ve oylamalar\s*$/i.test((el.querySelector("h2")||{}).textContent||"");

@@ -3,6 +3,16 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 28.11.2026 — 2026.11.28-5 SANDIK: bütün seçimler tek panelde (sunucu canlıda 28.11 ~23.00; düğme ve panel web'de PR birleşince, telefonlar mağaza sürümünü bekler)
+- İstek (Ercan): "Seçim oylamaları Gündem kısmında oluyor. Sandık diye bir buton; panel açılıp orada rahatlıkla oy kullanılabilsin, seçim takvimi ve gerekli bilgiler orada olsun. Bunu diğer seçimlerde de olacak şekilde ayarla."
+- **Gündem**: en üstte (haber şeridinin altında) her zaman duran "Sandık" düğmesi. Oyunu bekleyen sandık varsa kırmızı, "Oy kullan" rozeti ve kapanışa geri sayım; yoksa sıradaki sandık ve sandığa kalan süre. Açık oy kartları artık Gündem'e dizilmez (Bugün listesindeki "Oy ver" satırı durur).
+- **Panel** (`sandikAc()` / `sandikEkrani()`, `gelistirici/www/sandik.js`): oyunu bekleyen sandıklar (tek dokunuşla oy pusulası), açık sandıklar (oy kullanıldı / neden kullanılamıyor), adaylık ve başvurular (mevcut `olayKarti` düğmeleriyle), aşama aşama seçim takvimi (`sahneSecimGruplari`), sayım ve sonuçlar, seçmen kartı + kurallar. Oy verince sırada başka sandık varsa "Sıradaki oyu kullan" (`secimEkrani` sarılır).
+- **Kapsam**: `durum.takvim` (genel, CB 1.–2. tur, belediye, ön seçimler, kurultay) + yeni RPC `public.sandik_ozet()` (STABLE, salt okunur, bölümleri hata yalıtımlı, tick çalıştırmaz): il kongresi, Disiplin Kurulu seçimi, ticaret odası/birlik, dernek genel kurulu, baro, Meclis içi seçimler (yalnız vekile), halk oylaması. Her kayıt kendi ekranına yönlenir; **oy kuralları ve oy RPC'leri değişmedi**.
+- Yük: `sandik_ozet` YUK önbelleğinde 60 sn + OKU listesinde; panel aşama değişiminde oyuncu başına rastgele 4–26 sn gecikmeyle bir kez tazelenir. Sunucuda RPC yoksa panel yalnız takvim seçimleriyle çalışır.
+- Kaynak `gelistirici/sql/zz_20261128_sandik_ozet.sql` (= `migrations/20261128_sandik_ozet.sql`), canlı migration `sandik_ozet_20261128`; 159 listesine eklendi. Canlıda geri alınan işlemde oda, dernek, il kongresi, Disiplin Kurulu ve baro kayıtlarıyla denendi.
+- Diğer dokunuşlar: `gundem_yayin_makam.js` (düğme yerleşimi, sıralama), `premium_arayuz.js` (menü aramasında "Sandık"), `index.html` (önbellek süresi), `derle.js`.
+- Test `gelistirici/test/sandik_arayuz.js` (390/320 px; düğme, panel, oy → sıradaki oy, yönlendirme, eski sunucu, boş durum, taşma) TAMAM.
+
 ## 28.11.2026 — 2026.11.28-4 Parti Duyuruları kanalı (sunucu canlıda 28.11 ~22.25; eski uygulamada "Özel Gruplar" altında görünür, yeni ekran web'de PR birleşince, telefonlar mağaza sürümünü bekler)
 - İstek (Ercan): "Sadece parti üyeleri görecek; parti genel başkanı ve yöneticiler duyuru atabilecek. Bunu yayına sok." Seçimleri: sohbette salt okunur duyuru kanalı; yazabilenler GB + bütün GBY'ler + parti sözcüsü.
 - Kanal kodu `duyuru` → `duyuru:<parti_id>` (`oyun.kanal_coz`); başlık "<KISA> Parti Duyuruları". Okuma yalnız o partinin üyeleri (parti değiştiren eskiyi göremez; kapalı partide kanal yok). Yazma `oyun.parti_duyuru_yetkili` (GB, `parti_gby`, `parti_sozcu`) üzerinden `kanal_yazabilir('duyuru')`; mevcut `sohbet_yaz` / `sohbet_oku` / tepki / şikâyet / canlı sinyal hattı aynen kullanılır.

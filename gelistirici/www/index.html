@@ -611,13 +611,15 @@ const YUK = window.YUK = (function(){
     miting_haklarim: 60000, dernek_akis: 60000, gundem_dernek_secimler: 60000, akis_gundem: 60000, cimer: 60000,
     siyaset_merkezi_ozet: 60000, kriz_merkezi: 60000, partiler: 120000, bos_makam_firsatlari: 120000, gun_ozeti: 120000,
     siyasi_hafta: 120000, uygulama_ayar: 300000, surum: 300000,
-    bakanlik_etkinlikleri: 45000, cuzdan_hareketleri: 10000 // 27.10.2026
+    bakanlik_etkinlikleri: 45000, cuzdan_hareketleri: 10000, // 27.10.2026
+    sandik_ozet: 60000 // 28.11.2026: Sandık paneli (kongre, oda, dernek, baro, Meclis içi seçimler, halk oylaması)
   };
   const GECIR = { ajans_gundem: 1 }; // önbelleğe alınmaz ama önbelleği de silmez (gösterim sayar)
   // Sunucuda salt-okunur (STABLE) tanımlı fonksiyonlar: veri değiştiremezler, önbelleği silmeleri gerekmez.
   const OKU = new Set("adayliklarim,adliye_dava_ek,adliye_detay,adliye_durum,adliye_kurum_listesi,adliye_mahkeme,adliye_musadere_durum,adliye_siyasi_bilgi,akis_gundem,akis_konu,akis_liste,avukat_buro_davetler,avukat_dava_durum,avukat_durum,avukat_iller,avukat_pazarlik_liste,avukat_primlerim,bakanlik_panellerim,bakanlik_teklif_durumlari,balkon_durum,baro_dava_bilgi,baro_durum,bel_ruhsat_merkezi,belediye_detay_paneli,belediye_emlak_ozet,belediye_is_pazar,belediye_karnesi,belediye_sehir_paneli,belediye_yatirim_ekonomi_panel,bildirim_hedefleri,bildirim_yayin_ozet,bos_makam_firsatlari,canli_yayin_detay,canli_yayinlar,cb_kampanya_bilgi,cb_seslenisler,cb_toren_durum,cb_yardimcilari,cb_yardimcisi_adaylari,cb_yardimcisi_bakan_denetim,cb_yardimcisi_tekliflerim,cb_yrd_panel,cek_iptal_panel,cimer,cimer_karne,dernek_akis,dernek_eylem_oku,dernek_faaliyetler,dernek_kampanya_vitrin,dernek_program_katalog,dernek_program_ozet,dernek_proje_fiyatlar,dernek_uye_destek_liste,dernek_ziyaret_taleplerim,dernekler,emlak_pazarliklarim,gby_gorevleri,gun_ozeti,gundem_dernek_secimler,haftanin_ozeti,hukuk_islerim,ideoloji_durum,kapi_kapi_haklarim,kimlikler,koalisyon_durum,kurucu_davetlerim,magaza_rozetler,meclis_projeksiyon,meclis_rehber,mentor_durum,miting_haklarim,miting_meydan,mitingler,mulk_il_stok,mulk_pazar,musahit_paneli,mv_ortak_liste_gorunum,oyuncu_arama,oyuncu_parti_gecmisi,parti_aciklamalari,parti_ad_ozel_hakki,parti_gecisleri,parti_il_uyeleri,parti_kimlikleri,parti_sozcu_bilgi,parti_yetkilerim,resmi_gunler,secim_ayrintili_sonuclar,secim_gecesi,sigorta_afet_panel,sigorta_isletme_panel,sirket_vitrini,siyaset_merkezi_ozet,siyasi_hafta,stantlar,tarih_arsivi,uygulama_ayar,uzaktan_kontrol_durum".split(","));
   // 27.10.2026: bakanlık masası, devlet bütçesi, cüzdan hareketleri ve şirket inceleme raporu salt okunur
   ["bakanlik_masasi","bakanlik_etkinlikleri","yurutme_butce_masasi","cuzdan_hareketleri","sirket_satis_raporu","ilan_sirket_raporu"].forEach(f => OKU.add(f));
+  OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
   const onb = new Map(), ucusta = new Map();
   let hataSay = 0, bekleSon = 0, nesil = 0, sonEtkilesim = 0;
   const sil = () => { onb.clear(); nesil++; };
