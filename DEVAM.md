@@ -14,6 +14,18 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - Canlıda GERİ ALINAN işlemde Finans moderatörü hesabıyla denendi: liste + tür/arama, mali dosya, elle dosya açma, el koyma (cüzdan + bankadan 500 ₺), 300.000 ₺ havalede kendiliğinden kayıt.
 - Ekran `gelistirici/www/guvenlik.js`: tür çipleri, oyuncu arama, sayfalama, "Dosya aç", "Mali dosya sorgula", kartlarda "Mali dosya" ve "Para çıkışını durdur", kurucuya "Eşikleri değiştir". Test `gelistirici/test/guvenlik_arayuz.js` (320/390/768 px) TAMAM; `mod_merkezi_arayuz`, `masa_yetkileri_arayuz` TAMAM.
 
+### 28.11 gece eki — MASAK düzeni (aynı sürüm 2026.11.28-3, aynı PR #74; sunucu canlıda ~21.55)
+- Olay: Oyuncu Masası'ndan mustafaozdm 21.39–21.42 arasında 17 dosyayı "temiz" kapattı, 1 dosyada (#167, kapalı yedek hesap Silinmis_D16CFC) 437.305 ₺'ye el koydu. Sebep kötü niyet değil **yedek masa kuralı**: `mod_birim_yedek('oyuncu')='finans'`; Finans kuyruğu `mod_nobet_esik` süresini aşınca `mod_yedek_yetkiler` Finans yetkilerini (ekonomi dahil) Oyuncu Masası'na açıyordu. Aynı günkü değişiklikler (moderatör kayıtlarının kuyruğa girmesi + geriye dönük tarama + tek imza) bu kapıyı tetikledi.
+- Karar (Ercan): "MASAK'ta yalnız MASAK modları ve ben işlem yapabileyim; diğer modlar değil."
+- Düzeltme: `oyun.mod_yedek_yetkiler` artık `ekonomi` ve `mali_dondur` yetkisini HİÇBİR yedek masaya vermez (MASAK = yalnız kendi `yetkiler`inde `ekonomi` olanlar + kurucu). Doğrulandı: mustafaozdm ile `admin_masak`, `admin_masak_karar`, `mod_kisit_uygula('mali')` reddediliyor, Moderasyon Merkezi'nde MASAK karosu yok.
+- mustafaozdm'in 17 "temiz" kararı geçersiz sayılıp dosyalar yeniden açıldı (`masak_gecmis` islem `yeniden_ac`). #167 el koyma kararına DOKUNULMADI (Ercan karar verecek; kurucu ekrandan "Kararı geri al" ile iade edebilir).
+- Yeni düzen (`gelistirici/sql/zz_20261128_masak_duzen.sql` = `migrations/20261128_masak_duzen.sql`; canlı migration'lar `masak_duzen_a_yetki_gecmis`, `_b_istihbarat`, `_c_risk_duzeltme`):
+  - **Hız freni**: kurucu dışındaki görevli dakikada en çok 6 karar verir. **İnceleme kilidi**: `masak_ustlen(id, birak)`; üstlenilen dosyaya 30 dk başkası karar veremez. **Karar geçmişi**: `oyun.masak_gecmis` (karar, üstlenme, geri alma, para izi sorguları).
+  - **Kararı geri al** (yalnız kurucu): `masak_geri_al(id, not, sonuc yeni|temiz)`; el konulan tutar cüzdana/vadesize iade, hazineden düşer, oyuncuya bildirim.
+  - **Risk puanı** `oyun.masak_risk(u)` 0–100 (açık dosya, ihtar/el koyma, aynı cihaz, yeni hesap, takipte kredi, aktarım hacmi, mali kısıt); listede ve mali dosyada görünür; `masak_riskli()` 30+ puanlı oyuncular.
+  - **Para izi** `masak_para_izi(kad, gun, yon)`: paranın 3 halka boyunca gittiği/geldiği yol, geri dönüş işareti. **Para ağları** `masak_aglar(gun)`: 20.000 ₺+ bağlarla birleşen 3+ kişilik gruplar (ilk ölçüm: 32 kişilik tek büyük ağ, 3,65 milyon ₺).
+- Ekran `guvenlik.js`: risk rozeti, "İncelemeye al / bırak", dosya geçmişi, kurucuya "Kararı geri al", "Risk listesi", "Para ağları", mali dosyada "Para izi". Test `guvenlik_arayuz.js` TAMAM.
+
 ## 28.11.2026 — 2026.11.28-2 Milletvekili listesi tamamlama (sunucu canlıda 28.11 ~16.30; mağazadaki eski uygulamada da çalışır, yeni ekran web'de PR birleşince)
 - İstek (Ercan): "CYP ön seçim yaptı ama yeteri kadar kişi aday olmadı; yüksek oya rağmen az vekil gidecek. Ön seçim olsa dahi veya aday yetersizse, ön seçim sonrası sıralamalar belli olduktan sonra kalan sıralara parti üyelerini genel başkan veya örgütten sorumlu GBY atayabilmeli."
 - Ölçüm (28.11, lansman seçimi): CYP %46 oya rağmen 146 adayla ~141 vekil, MBP %19 ile ~147; ~153 sandalye boş, bağımsızlar 1-2 oyla seçiliyordu (sebep `_sonuc_mv`'de parti başına sandalye = o ildeki sıralı aday sayısı).

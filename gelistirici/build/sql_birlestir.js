@@ -70,6 +70,7 @@ const KOSULLU = {
   // 28.11: MASAK Finans Masası + kapsam; aktarım, moderasyon ve banka tabloları (bir kısmı canlı migration) yoksa atlanır.
   'zz_20261128_masak_finans_masasi.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261128_masak_kapsam.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
+  'zz_20261128_masak_duzen.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261126_kademeli_getiri_istihdam.sql': ['oyun.sirket_denge_ayar', 'oyun.sirket_denge_durum', 'oyun.pazar_sirket', 'oyun.ek_is_katalog', 'oyun.ek_is_kayit', 'oyun.kidem_kaynak', 'oyun.magaza_hesap', 'oyun.magaza_jeton', 'oyun.paketler', 'oyun.oturumlar'],
 };
 const okuKosullu = ad => {
@@ -191,7 +192,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261128_masak_finans_masasi.sql',
   // 28.11.2026: MASAK kapsam genişletme — yeni türler (takipte aktarım, hesap boşaltma, büyük devir, müzayede, elle dosya),
   // masak_liste / masak_dosya_ac / masak_mali_dosya / masak_ayar_kaydet, el koymada banka vadesiz. finans_masasi'ndan SONRA.
-  'zz_20261128_masak_kapsam.sql'];
+  'zz_20261128_masak_kapsam.sql',
+  // 28.11.2026: MASAK düzeni — yedek masa MASAK'ı açamaz (mod_yedek_yetkiler), hız freni, inceleme kilidi, karar geçmişi,
+  // kurucuya geri alma, risk puanı, para izi, para ağları. admin_masak_karar / masak_mali_dosya'yı işaretli yamalar; kapsam'dan SONRA.
+  'zz_20261128_masak_duzen.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
