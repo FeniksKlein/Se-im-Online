@@ -72,6 +72,8 @@ const KOSULLU = {
   'zz_20261128_masak_kapsam.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261128_parti_duyuru.sql': ['oyun.mesajlar', 'oyun.partiler', 'oyun.parti_gby', 'oyun.parti_sozcu', 'oyun.bildirimler', 'oyun.sohbet_grup', 'oyun.kanal_okuma'],
   'zz_20261128_masak_duzen.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
+  // 28.11: yük kalkanı + sohbet/ana ekran hızlandırma; sohbet grupları, kanal okuma, canlı sinyal ve banka tabloları (bir kısmı canlı migration) yoksa atlanır.
+  'zz_20261128_yuk_kalkani.sql': ['oyun.mesajlar', 'oyun.kanal_okuma', 'oyun.engellemeler', 'oyun.sohbet_grup', 'oyun.sohbet_grup_uye', 'oyun.sohbet_grup_istek', 'oyun.ozel', 'oyun.ib_vadesiz', 'oyun.cuzdan', 'oyun.secimler', 'oyun.oylar', 'oyun.adaylar', 'oyun.cb_bagimsiz_kampanya', 'public.canli_sinyal'],
   'zz_20261126_kademeli_getiri_istihdam.sql': ['oyun.sirket_denge_ayar', 'oyun.sirket_denge_durum', 'oyun.pazar_sirket', 'oyun.ek_is_katalog', 'oyun.ek_is_kayit', 'oyun.kidem_kaynak', 'oyun.magaza_hesap', 'oyun.magaza_jeton', 'oyun.paketler', 'oyun.oturumlar'],
 };
 const okuKosullu = ad => {
@@ -200,7 +202,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.11.2026: Parti Duyuruları kanalı ('duyuru:<parti>') — üyeler okur; GB, GBY ve sözcü yazar; üyelere bildirim.
   // kanal_coz / kanal_baslik / mod_kanal_ad / sohbet_resmi_kanal / sohbet_ozet / sohbet_okunmamis / canli_sinyal_gorur'u işaretli yamalar;
   // bu yüzden sohbet işlevlerini yeniden yazan bütün dosyalardan (yuk_hizlandirma dahil) SONRA, listenin sonunda kalmalı.
-  'zz_20261128_parti_duyuru.sql'];
+  'zz_20261128_parti_duyuru.sql',
+  // 28.11.2026: YÜK KALKANI + sohbet/ana ekran hızlandırma (canlıda 28.11 gecesi uygulandı). sohbet_ozet / ozel_liste /
+  // sohbet_grup_kesfet'i sarmalar (asıl gövde oyun.<ad>_asil), sohbet_okunmamis / canli_sinyal_gorur / cuzdan_ozet'i yeniden yazar,
+  // durum / denge_paneli / gelir_hesap'ı işaretli yamalar. LİSTENİN EN SONUNDA KALMALI (parti_duyuru ve yuk_hizlandirma dahil hepsinden sonra).
+  'zz_20261128_yuk_kalkani.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
