@@ -138,14 +138,15 @@
     grup: ['#5e5ce6', sv('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/>')],
     divan: ['#ffcf3a', sv('<path d="M4 20h16M6 20v-8h12v8M9 12V8h6v4M12 8V4"/>')],
     kabine: ['#4cc3ff', sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>')],
+    duyuru: ['#f2b630', sv('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3.5 3.5 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>')],
     yardim: ['#34c98a', sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.8 2.3c-.8.5-1.3 1-1.3 2"/><path d="M12 16.9v.1"/>')]
   };
   var KANAL_ALT = { genel: 'Tüm oyuncular', il: 'Senin ilindeki oyuncular', belediye: 'Herkes izler; belediye başkanı ve ilin vekilleri konuşur',
-    parti: 'Yalnızca parti üyeleri görür', yonetim: 'Genel başkan ve yardımcıları', ittifak: 'İttifak partilerinin üyeleri',
+    parti: 'Yalnızca parti üyeleri görür', duyuru: 'Yalnızca parti üyeleri görür · Genel başkan, yardımcıları ve sözcü yazar', yonetim: 'Genel başkan ve yardımcıları', ittifak: 'İttifak partilerinin üyeleri',
     meclis: 'Açık oturum · Kürsü milletvekilleri, bakanlar ve Cumhurbaşkanına açık', kabine: 'Kapalı oturum · Cumhurbaşkanı ve bakanlar',
     grup: 'Grup toplantısı · Partinin milletvekilleri ve genel başkanı', divan: 'Kapalı oturum · TBMM Başkanı, başkanvekilleri ve grup başkanvekilleri',
     yardim: 'Soru sor · oyun yönetimi ve deneyimli oyuncular yanıtlar' };
-  var KANAL_GRUP = [['Herkese açık', ['il', 'belediye']], ['Siyasi örgüt', ['parti', 'yonetim', 'ittifak']], ['Devlet', ['meclis', 'grup', 'divan', 'kabine']]];
+  var KANAL_GRUP = [['Herkese açık', ['il', 'belediye']], ['Siyasi örgüt', ['parti', 'duyuru', 'yonetim', 'ittifak']], ['Devlet', ['meclis', 'grup', 'divan', 'kabine']]];
   /* Devlet kanalları: sohbet değil, resmî oturum. Tutanak düzeni, hitap kalıpları, oturum şeridi. */
   var RESMI = {
     meclis: { kurum: 'Türkiye Büyük Millet Meclisi', oturum: 'Genel Kurul', gun: 'Birleşim', gizlilik: 'Açık oturum', renk: '#d9b25b',
@@ -1147,7 +1148,7 @@
       if (R && !r.yazabilir) {
         $1('#yazbar').innerHTML = '<div class="shk-not shr-izle">' + I.goz + '<span>' + esc(R.izle) + '</span></div>';
       } else if (!r.yazabilir) {
-        $1('#yazbar').innerHTML = '<div class="shk-not">' + I.goz + '<span>' + (kanal === 'belediye' ? 'Belediye meclisinde yalnızca o ilin belediye başkanı ve milletvekilleri söz alabilir.' : kanal === 'meclis' ? 'Genel Kurul\'da yalnızca milletvekilleri, bakanlar ve cumhurbaşkanı söz alabilir.' : 'Bu kanalda söz hakkın yok.') + ' Sen izleyebilirsin.</span></div>';
+        $1('#yazbar').innerHTML = '<div class="shk-not">' + I.goz + '<span>' + (kanal === 'belediye' ? 'Belediye meclisinde yalnızca o ilin belediye başkanı ve milletvekilleri söz alabilir.' : kanal === 'meclis' ? 'Genel Kurul\'da yalnızca milletvekilleri, bakanlar ve cumhurbaşkanı söz alabilir.' : kanal === 'duyuru' ? 'Parti duyurularını genel başkan, genel başkan yardımcıları ve parti sözcüsü yazar.' : 'Bu kanalda söz hakkın yok.') + (kanal === 'duyuru' ? ' Yeni duyurularda bildirim alırsın.' : ' Sen izleyebilirsin.') + '</span></div>';
       }
       try { rozetGuncelle(await API.rpc('rozetler')); } catch (e) {}
     } catch (err) {
@@ -1619,11 +1620,12 @@
   function ogId(kod) { return ogMu(kod) ? Number(String(kod).slice(3)) : null; }
   function grupRenk(kod) { var i = n(ogId(kod)); return GRUP_RENK[Math.abs(i * 7 + 3) % GRUP_RENK.length]; }
   function kanalAlt(k) {
+    if (k && k.kanal === 'duyuru') return KANAL_ALT.duyuru;
     if (k && k.ozgrup) return (n(k.uye_sayisi) || 1) + ' üye' + (k.kurucu ? ' · Grubun kurucususun' : ' · Özel grup');
     return (k && KANAL_ALT[k.kanal]) || '';
   }
   function gruplarim(oz) {
-    return ((oz && oz.kanallar) || []).filter(function (k) { return k && k.ozgrup; }).sort(function (a, b) {
+    return ((oz && oz.kanallar) || []).filter(function (k) { return k && k.ozgrup && k.kanal !== 'duyuru'; }).sort(function (a, b) {
       var x = a.son ? new Date(a.son.zaman).getTime() : new Date(a.olusturma || 0).getTime();
       var y = b.son ? new Date(b.son.zaman).getTime() : new Date(b.olusturma || 0).getTime();
       return y - x;

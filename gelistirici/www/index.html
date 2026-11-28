@@ -2915,10 +2915,10 @@ async function sohbetListe(){
     grup: kik(sv('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/>'), "#5E5CE6"),
     divan: kik(sv('<path d="M3 21h18M5 21V11M19 21V11M9.5 21V11M14.5 21V11M2 11l10-7 10 7z"/>'), "#FFD60A") };
   const ALT = { genel: "Tüm oyuncular", il: "Senin ilindeki oyuncular", belediye: "Herkes izler; belediye başkanı ve ilin vekilleri konuşur",
-    parti: "Yalnızca parti üyeleri görür", yonetim: "Genel başkan ve yardımcıları", ittifak: "İttifak partilerinin üyeleri",
+    parti: "Yalnızca parti üyeleri görür", duyuru: "Yalnızca parti üyeleri görür; genel başkan, yardımcıları ve sözcü yazar", yonetim: "Genel başkan ve yardımcıları", ittifak: "İttifak partilerinin üyeleri",
     meclis: "Vekiller, bakanlar ve cumhurbaşkanı konuşur; herkes izler", kabine: "Cumhurbaşkanı ve bakanlar",
     grup: "Partinin milletvekilleri ve genel başkanı", divan: "TBMM Başkanı, başkanvekilleri ve grup başkanvekilleri" };
-  const GRUP = [["Herkese açık", ["genel", "il", "belediye"]], ["Siyasi örgüt", ["parti", "yonetim", "ittifak"]], ["Devlet", ["meclis", "grup", "divan", "kabine"]]];
+  const GRUP = [["Herkese açık", ["genel", "il", "belediye"]], ["Siyasi örgüt", ["parti", "duyuru", "yonetim", "ittifak"]], ["Devlet", ["meclis", "grup", "divan", "kabine"]]];
   const satir = (k) => {
     const kilitli = !!k.kilit;
     return `<div class="kanal${!kilitli && Number(k.okunmamis) > 0 ? " mesaj-yeni" : ""}" data-sohbet-kanal="${e(k.kanal)}" data-sohbet-alt="${e(ALT[k.kanal] || "")}" ${kilitli ? `style="opacity:.55" onclick="toast('${e(k.kilit)}')"` : `onclick="ekranAc(()=>sohbetEkrani('${k.kanal}'))"`}>${IK[k.kanal] || kik("•", "#8E8E93")}
@@ -2934,7 +2934,7 @@ async function sohbetListe(){
       <div id="ozelMesajListesi">${ozelSatirlarHtml(dm)}</div>
       <button class="btn ikinci" onclick="yeniOzelModal()">Yeni mesaj</button>
       <button class="btn altin" onclick="oyuncuAramaAc()">Oyuncu ara · Profil ve mesaj</button></div>
-    ${GRUP.map(([ad, liste]) => `<div class="kart"><h2>${ad}</h2>${liste.map(kn => satir(oz.kanallar.find(k => k.kanal === kn))).join("")}</div>`).join("")}
+    ${GRUP.map(([ad, liste]) => `<div class="kart"><h2>${ad}</h2>${liste.map(kn => oz.kanallar.find(k => k.kanal === kn)).filter(Boolean).map(satir).join("")}</div>`).join("")}
     <div class="kart"><div class="kucuk">Hakaret, küfür, nefret söylemi ve spam yasaktır. Uygunsuz bir mesaja dokunup şikâyet edebilir, oyuncuyu engelleyebilirsin. 3 kişinin şikâyet ettiği mesaj otomatik gizlenir. Kilitli kanallar ilgili göreve gelince açılır.</div></div>`);
 }
 function yeniOzelModal(){
