@@ -70,6 +70,7 @@ const KOSULLU = {
   // 28.11: MASAK Finans Masası + kapsam; aktarım, moderasyon ve banka tabloları (bir kısmı canlı migration) yoksa atlanır.
   'zz_20261128_masak_finans_masasi.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261128_masak_kapsam.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
+  'zz_20261128_parti_duyuru.sql': ['oyun.mesajlar', 'oyun.partiler', 'oyun.parti_gby', 'oyun.parti_sozcu', 'oyun.bildirimler', 'oyun.sohbet_grup', 'oyun.kanal_okuma'],
   'zz_20261128_masak_duzen.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261126_kademeli_getiri_istihdam.sql': ['oyun.sirket_denge_ayar', 'oyun.sirket_denge_durum', 'oyun.pazar_sirket', 'oyun.ek_is_katalog', 'oyun.ek_is_kayit', 'oyun.kidem_kaynak', 'oyun.magaza_hesap', 'oyun.magaza_jeton', 'oyun.paketler', 'oyun.oturumlar'],
 };
@@ -195,7 +196,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261128_masak_kapsam.sql',
   // 28.11.2026: MASAK düzeni — yedek masa MASAK'ı açamaz (mod_yedek_yetkiler), hız freni, inceleme kilidi, karar geçmişi,
   // kurucuya geri alma, risk puanı, para izi, para ağları. admin_masak_karar / masak_mali_dosya'yı işaretli yamalar; kapsam'dan SONRA.
-  'zz_20261128_masak_duzen.sql'];
+  'zz_20261128_masak_duzen.sql',
+  // 28.11.2026: Parti Duyuruları kanalı ('duyuru:<parti>') — üyeler okur; GB, GBY ve sözcü yazar; üyelere bildirim.
+  // kanal_coz / kanal_baslik / mod_kanal_ad / sohbet_resmi_kanal / sohbet_ozet / sohbet_okunmamis / canli_sinyal_gorur'u işaretli yamalar;
+  // bu yüzden sohbet işlevlerini yeniden yazan bütün dosyalardan (yuk_hizlandirma dahil) SONRA, listenin sonunda kalmalı.
+  'zz_20261128_parti_duyuru.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
