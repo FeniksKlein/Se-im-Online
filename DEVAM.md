@@ -1485,3 +1485,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 ## 2026-11-29 · Genel Merkez paneli ve inşaat fonu ana koda alındı
 - 27.11'de açılan PR #71 (claude/genel-merkez) birleşmemişti: sunucusu canlıdaydı (`genel_merkez_panel`, `genel_merkez_bagis`, `genel_merkez_yukselt`) ama ekranı hiçbir pakette yoktu; oyuncular cüzdandan bağış yapamıyordu.
 - Yalnız Genel Merkez parçaları alındı: `www/genel_merkez.js`, `sql/zz_20261127_genel_merkez.sql`, `test/genel_merkez_arayuz.js`, derle/menü/bildirim/RPC listesi kancaları. PR'daki diğer dosyalar zaten ana koddaydı ya da ayrı işlerdi.
+
+## 2026-11-29 · Genel kurul temettüsü: dağıtılabilir tutar ve açık mesaj (canlıda)
+- **Bildirim (Ercan):** CK OTO'da "20.000 ₺ temettü" önergesi kabul edildi, "0 ₺ temettü dağıtıldı" yazdı.
+- **Teşhis:** hata değil — kasa 127.335 ₺, yatırım kredisi borcu 127.335 ₺; temettü yalnız borç düşüldükten sonra kalan paradan dağıtılır (191 kuralı). Önceki 100.000 ₺'lik önerge kalan 55.743 ₺'nin tamamını dağıtmıştı. Mesaj yanıltıcıydı.
+- **Düzeltme:** `gelistirici/sql/zz_20261129_genel_kurul_temettu_aciklama.sql` (canlı migration `genel_kurul_temettu_dagitilabilir_aciklama`). Önerge tavanı = min(kasa × %90, kasa − kredi borcu); <1.000 ₺ ise önerge açılmaz ve kasa/borç/dağıtılabilir tutar gösterilir. Kapanışta 0 ₺ → "temettü dağıtılamadı" + sebep; kısmi → istenen/kalan açıklanır. RPC imzaları aynı, mağaza güncellemesi gerekmez.
