@@ -3,6 +3,15 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 29.11.2026 — 2026.11.29-5 MASAK: görevli kendi kararını geri alır / parayı iade eder (sunucu canlıda 29.11 ~15.45; eski uygulamada "Kararı geri al" yalnız kurucuda görünür, yeni düğmeler web'de, telefonlar mağaza sürümünü bekler)
+- İstek (Ercan): "MASAK yöneticileri yaptıkları işlemi iptal edebilsin veya el koydukları parayı geri verebilsin."
+- `masak_geri_al(id, not, sonuc)` artık `ekonomi` (Finans Masası) yetkisine açık. Kurucu her kararı; görevli **yalnız kendi verdiği** kararı geri alır (başkasınınkini kurucu değiştirir). Sonuç: `yeni` (yeniden incelensin), `temiz`, `ihtar` (yeni: para iade, uyarı durur). İhtar kaldırılınca oyuncuya bildirim.
+- Yeni `masak_iade(id, tutar, not)`: el konulan paranın bir kısmını ya da tamamını iade eder (önce bankadan alınan kısım vadesize, kalanı cüzdana; hazineden düşer). Tamamı iade edilirse dosya `ihtar` olur. Herkese açık olay kaydı düşülür.
+- Kurallar (`oyun.masak_geri_al_yetki`): taraf olduğu dosyada işlem yok, gerekçe ≥10 karakter, kararlarla birlikte dakikada en çok 6 işlem. Her işlem `masak_gecmis` (`geri_al`/`iade`) + `mod_log`; kurucuya ve (başkasıysa) kararı verene görev kodlu bildirim.
+- `masak_json` → `geri_alabilir`, `karar_benim`. Ekran `guvenlik.js` (+ docs/www index.html): "Kararımı geri al", "Parayı iade et" penceresi, geri almada "İhtar olarak kalsın" seçeneği.
+- Kaynak `gelistirici/sql/zz_20261129_masak_geri_al_finans.sql` (= `migrations/20261129_masak_geri_al_finans.sql`, masak_duzen'den sonra). Canlı migration `masak_geri_al_finans_20261129`. Canlıda GERİ ALINAN işlemde CELAL hesabıyla denendi: 1.000 ₺ el koyma → 400 ₺ kısmi iade → kalan 600 ₺ geri alma (ihtar); bakiye ve hazine eski hâline döndü; başkasının kararını (#167) geri alma reddedildi. `guvenlik_arayuz.js` TAMAM.
+- #167 (437.305 ₺, kapalı yedek hesap) hâlâ Ercan'ın kararını bekliyor.
+
 ## 28.11.2026 — 2026.11.28-5 SANDIK: bütün seçimler tek panelde (sunucu canlıda 28.11 ~23.00; düğme ve panel web'de PR birleşince, telefonlar mağaza sürümünü bekler)
 - İstek (Ercan): "Seçim oylamaları Gündem kısmında oluyor. Sandık diye bir buton; panel açılıp orada rahatlıkla oy kullanılabilsin, seçim takvimi ve gerekli bilgiler orada olsun. Bunu diğer seçimlerde de olacak şekilde ayarla."
 - **Gündem**: en üstte (haber şeridinin altında) her zaman duran "Sandık" düğmesi. Oyunu bekleyen sandık varsa kırmızı, "Oy kullan" rozeti ve kapanışa geri sayım; yoksa sıradaki sandık ve sandığa kalan süre. Açık oy kartları artık Gündem'e dizilmez (Bugün listesindeki "Oy ver" satırı durur).

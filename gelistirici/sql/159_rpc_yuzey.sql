@@ -157,7 +157,7 @@ declare
     'genel_merkez_panel', 'genel_merkez_yukselt', 'genel_merkez_bagis',
     -- 29.11.2026: İşçi sendikaları
     'isen_panel', 'isen_detay', 'isen_kur', 'isen_katil', 'isen_ayril', 'isen_bagis', 'isen_baskan_islem', 'isen_aday_ol', 'isen_aday_cekil', 'isen_oy_ver', 'isen_tis_ac', 'isen_tis_isveren', 'isen_tis_arabulucu', 'isen_tis_sendika', 'isen_grev_oy', 'isen_grev_ertele', 'isen_eylem_ac', 'isen_eylem_katil', 'isen_eylem_mudahale', 'isen_uzlasma_talep', 'isen_uzlasma_hukumet', 'isen_uzlasma_sendika', 'isen_yonetim_kapat', 'isen_borc_ode',
-    'masak_liste', 'masak_dosya_ac', 'masak_mali_dosya', 'masak_ayar_kaydet', 'masak_ustlen', 'masak_geri_al', 'masak_riskli', 'masak_para_izi', 'masak_aglar',
+    'masak_liste', 'masak_dosya_ac', 'masak_mali_dosya', 'masak_ayar_kaydet', 'masak_ustlen', 'masak_geri_al', 'masak_iade', 'masak_riskli', 'masak_para_izi', 'masak_aglar',
     'admin_masak', 'admin_masak_karar', 'admin_min_uygulama', 'admin_mod_kayit', 'admin_moderator_ayarla', 'admin_moderatorler',
     'admin_oyuncu', 'admin_ozet', 'admin_sikayet_karar', 'admin_sikayetler', 'admin_supheler', 'admin_transferler_sayfa',
     'ajans_anket_cevap', 'ajans_anket_yayimla', 'ajans_ayarla', 'ajans_gundem', 'ajans_haberler', 'ajans_kur',

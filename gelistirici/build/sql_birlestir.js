@@ -75,6 +75,7 @@ const KOSULLU = {
   'zz_20261128_masak_kapsam.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261128_parti_duyuru.sql': ['oyun.mesajlar', 'oyun.partiler', 'oyun.parti_gby', 'oyun.parti_sozcu', 'oyun.bildirimler', 'oyun.sohbet_grup', 'oyun.kanal_okuma'],
   'zz_20261128_masak_duzen.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
+  'zz_20261129_masak_geri_al_finans.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261126_kademeli_getiri_istihdam.sql': ['oyun.sirket_denge_ayar', 'oyun.sirket_denge_durum', 'oyun.pazar_sirket', 'oyun.ek_is_katalog', 'oyun.ek_is_kayit', 'oyun.kidem_kaynak', 'oyun.magaza_hesap', 'oyun.magaza_jeton', 'oyun.paketler', 'oyun.oturumlar'],
 };
 const okuKosullu = ad => {
@@ -200,6 +201,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.11.2026: MASAK düzeni — yedek masa MASAK'ı açamaz (mod_yedek_yetkiler), hız freni, inceleme kilidi, karar geçmişi,
   // kurucuya geri alma, risk puanı, para izi, para ağları. admin_masak_karar / masak_mali_dosya'yı işaretli yamalar; kapsam'dan SONRA.
   'zz_20261128_masak_duzen.sql',
+  // 29.11.2026: MASAK — Finans Masası kendi kararını geri alır / el konulan parayı kısmen ya da tamamen iade eder (masak_geri_al, masak_iade);
+  // masak_json'a geri_alabilir bayrağı. masak_duzen'den SONRA.
+  'zz_20261129_masak_geri_al_finans.sql',
   // 28.11.2026: Sandık paneli — public.sandik_ozet(): il kongresi, Disiplin Kurulu, oda, dernek, baro, Meclis içi seçimler ve halk
   // oylaması tek çağrıda (salt okunur, bölümleri hata yalıtımlı). Hiçbir işlevi yeniden yazmaz; sırası önemli değil.
   'zz_20261128_sandik_ozet.sql',
