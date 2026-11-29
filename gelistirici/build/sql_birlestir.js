@@ -215,7 +215,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.11.2026: Parti Duyuruları kanalı ('duyuru:<parti>') — üyeler okur; GB, GBY ve sözcü yazar; üyelere bildirim.
   // kanal_coz / kanal_baslik / mod_kanal_ad / sohbet_resmi_kanal / sohbet_ozet / sohbet_okunmamis / canli_sinyal_gorur'u işaretli yamalar;
   // bu yüzden sohbet işlevlerini yeniden yazan bütün dosyalardan (yuk_hizlandirma dahil) SONRA, listenin sonunda kalmalı.
-  'zz_20261128_parti_duyuru.sql'];
+  'zz_20261128_parti_duyuru.sql',
+  // 29.11.2026: Sohbette görünen ad — sohbet_oku / mesaj_alinti / ozel_alinti / ozel_oku / ozel_liste_asil / sohbet_ozet_asil'e EK 'ad'
+  // (profiller.ad_soyad) alanını işaretli yamayla ekler; parti_duyuru dahil sohbet işlevlerini yazan her dosyadan SONRA, en sonda kalmalı.
+  'zz_20261129_sohbet_gorunen_ad.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

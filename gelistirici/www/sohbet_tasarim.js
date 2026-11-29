@@ -250,7 +250,7 @@
     var yeni = n(x.okunmamis), renk = x.parti && x.parti.renk;
     return '<button type="button" class="sh-k' + (yeni ? ' yeni' : '') + '" data-sh="dm" data-kad="' + esc(x.kad) + '">' +
       '<span class="sh-k-av' + (aktifMi(x) ? ' cev' : '') + '">' + av(x.kad, renk, 54) + '</span>' +
-      '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(x.kad) + '</b>' + nisan(x.unvan) + '<time>' + esc(listeZaman(x.zaman)) + '</time></span>' +
+      '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(adG(x)) + '</b>' + nickH(x) + nisan(x.unvan) + '<time>' + esc(listeZaman(x.zaman)) + '</time></span>' +
       '<span class="sh-k-alt"><span class="sh-k-m">' + onizleme(x) + '</span>' + (yeni ? '<i class="sh-k-say">' + (yeni > 99 ? '99+' : yeni) + '</i>' : '') + '</span>' +
       (x.unvan ? '<span class="sh-k-unv">' + esc(x.unvan) + (x.parti && x.parti.kisa ? ' · ' + esc(x.parti.kisa) : '') + '</span>' : '') + '</span></button>';
   }
@@ -261,7 +261,7 @@
       return (aktifMi(b) - aktifMi(a)) || (n(b.okunmamis) > 0) - (n(a.okunmamis) > 0) || new Date(b.zaman) - new Date(a.zaman);
     }).slice(0, 14);
     return h + sira.map(function (x) {
-      return '<button type="button" class="sh-h' + (n(x.okunmamis) ? ' halka' : '') + (aktifMi(x) ? ' cev' : '') + '" data-sh="dm" data-kad="' + esc(x.kad) + '"><span class="sh-h-hal">' + av(x.kad, x.parti && x.parti.renk, 56) + '</span><small>' + esc(x.kad) + '</small></button>';
+      return '<button type="button" class="sh-h' + (n(x.okunmamis) ? ' halka' : '') + (aktifMi(x) ? ' cev' : '') + '" data-sh="dm" data-kad="' + esc(x.kad) + '"><span class="sh-h-hal">' + av(x.kad, x.parti && x.parti.renk, 56) + '</span><small>' + esc(adG(x)) + '</small></button>';
     }).join('');
   }
   function bosDm() {
@@ -279,7 +279,7 @@
     if (!dm.length) return bosDm();
     var liste = dmSirala(dm).filter(function (x) {
       if (ST.yalnizYeni && !n(x.okunmamis)) return false;
-      return !q || String(x.kad).toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.son || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.unvan || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0;
+      return !q || String(x.kad).toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.ad || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.son || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.unvan || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0;
     });
     var yeni = dm.filter(function (x) { return n(x.okunmamis) > 0; }).length;
     var cevSay = dm.filter(aktifMi).length;
@@ -297,7 +297,7 @@
     var kilit = !!k.kilit, yeni = kilit ? 0 : n(k.okunmamis), q = ST.ara.toLocaleLowerCase('tr-TR');
     if (q && String(k.baslik || '').toLocaleLowerCase('tr-TR').indexOf(q) < 0 && String(kanalAlt(k)).toLocaleLowerCase('tr-TR').indexOf(q) < 0) return '';
     if (k.son && k.son.gorevli) yardimCss();
-    var alt = kilit ? esc(k.kilit) : k.son ? '<b' + (k.son.gorevli ? ' class="shy-son"' : '') + '>' + (k.son.gorevli ? KALKAN : '') + esc(k.son.kad) + ':</b> ' + esc(k.son.metin) : esc(kanalAlt(k));
+    var alt = kilit ? esc(k.kilit) : k.son ? '<b' + (k.son.gorevli ? ' class="shy-son"' : '') + '>' + (k.son.gorevli ? KALKAN : '') + esc(adG(k.son)) + ':</b> ' + esc(k.son.metin) : esc(kanalAlt(k));
     var cip = !kilit && k.cevrimici != null ? '<span class="sh-c-cev"><span class="sh-nokta"></span>' + k.cevrimici + ' çevrimiçi</span>' : '';
     var izle = !kilit && !k.yazabilir ? '<span class="sh-c-izle">' + I.goz + 'İzleyici</span>' : '';
     if (istekSay) izle += '<span class="sh-gr-istek">' + I.kisiler + istekSay + ' katılma isteği</span>';
@@ -319,7 +319,7 @@
         '<span class="sh-meydan-desen" aria-hidden="true"></span>' +
         '<span class="sh-meydan-ust"><span class="sh-canli">' + I.canli + 'CANLI</span>' + (yeni ? '<i class="sh-k-say">' + (yeni > 99 ? '99+' : yeni) + ' yeni</i>' : '') + '</span>' +
         '<b>' + esc(g.baslik || 'Türkiye Meydanı') + '</b>' +
-        '<span class="sh-meydan-alt">' + (g.son ? '<em>' + esc(g.son.kad) + ':</em> ' + esc(g.son.metin) : 'Bütün Türkiye burada konuşuyor. İlk sözü sen al.') + '</span>' +
+        '<span class="sh-meydan-alt">' + (g.son ? '<em>' + esc(adG(g.son)) + ':</em> ' + esc(g.son.metin) : 'Bütün Türkiye burada konuşuyor. İlk sözü sen al.') + '</span>' +
         '<span class="sh-meydan-alt2"><span><span class="sh-nokta"></span>' + n(g.cevrimici != null ? g.cevrimici : oz.cevrimici) + ' oyuncu çevrimiçi</span><span class="sh-meydan-git">Meydana gir' + I.ok + '</span></span></button>';
     }
     var yr = oz.yardim, yardim = '';
@@ -489,7 +489,7 @@
     var inp = $1('#shKime', m), liste = $1('#shKimeListe', m), no = 0, zz = 0;
     function satir(k, alt) {
       return '<button type="button" class="sh-ys" data-kad="' + esc(k.kad) + '"><span class="sh-k-av' + (k.aktif === 'cevrimici' ? ' cev' : '') + '">' + av(k.kad, k.parti && k.parti.renk, 44) + '</span>' +
-        '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(k.kad) + '</b>' + nisan(k.unvan) + '</span><span class="sh-ys-alt">' + esc(alt || '') + '</span></span><span class="sh-ys-git">' + I.mesaj + '</span></button>';
+        '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(adG(k)) + '</b>' + nickH(k) + nisan(k.unvan) + '</span><span class="sh-ys-alt">' + esc(alt || '') + '</span></span><span class="sh-ys-git">' + I.mesaj + '</span></button>';
     }
     function sonKisiler() {
       var dm = dmSirala(ST.dm || []).slice(0, 8);
@@ -612,7 +612,7 @@
     var h = '<div class="' + cls + '" data-id="' + esc(m.id) + '" data-kad="' + esc(m.kad || S.kad || '') + '">';
     if (kanalBaskasi) h += '<span class="shm-av">' + (son ? av(m.kad, renk, 32) : '') + '</span>';
     h += '<div class="shm-b">';
-    if (kanalBaskasi && ilk) h += '<div class="shm-kim"><b style="color:' + esc(renkAcik(renk)) + '">' + esc(m.kad) + '</b>' + nisan(m.unvan) + (m.yeni ? '<span class="rh-yeni-rozet" title="Son 7 günde oyuna katıldı">Yeni</span>' : '') + (m.unvan ? '<small>' + esc(m.unvan) + '</small>' : m.parti && m.parti.kisa ? '<small>' + esc(m.parti.kisa) + '</small>' : '') + '</div>';
+    if (kanalBaskasi && ilk) h += '<div class="shm-kim"><b style="color:' + esc(renkAcik(renk)) + '">' + esc(adG(m)) + '</b>' + nickH(m) + nisan(m.unvan) + (m.yeni ? '<span class="rh-yeni-rozet" title="Son 7 günde oyuna katıldı">Yeni</span>' : '') + (m.unvan ? '<small>' + esc(m.unvan) + '</small>' : m.parti && m.parti.kisa ? '<small>' + esc(m.parti.kisa) + '</small>' : '') + '</div>';
     h += alintiHtml(m) + '<span class="shm-tx">' + (em ? esc(m.metin) : metinHtml(m.metin)) + '</span><span class="shm-ne"><time>' + esc(saat(m.zaman)) + '</time>' + tikHtml(m, S) + '</span></div></div>';
     return h;
   }
@@ -724,11 +724,14 @@
       '@media (prefers-reduced-motion:reduce){.shm.shm-vurgu .shm-b,.shm.shr.shm-vurgu .shr-metin{animation:none;box-shadow:0 0 0 3px rgba(168,149,255,.8)}}';
     document.head.appendChild(st);
   }
+  /* 29.11.2026: görünen ad = profildeki Ad Soyad; kullanıcı adı yanında küçük @kad. Ad yoksa eskisi gibi kad. */
+  function adG(x) { return (x && x.ad) || (x && x.kad) || ''; }
+  function nickH(x) { return x && x.ad && x.kad ? '<span class="sh-nick">@' + esc(x.kad) + '</span>' : ''; }
   function alintiHtml(m) {
     var y = m && m.yanit; if (!y) return '';
     var yok = !y.kad;
     return '<button type="button" class="shm-yn' + (yok ? ' yok' : '') + '" data-yanit="' + esc(y.id) + '"' + (yok ? ' data-yok="1"' : '') + ' aria-label="Yanıtlanan mesaja git">' +
-      (yok ? '' : '<b>' + esc(y.kad) + '</b>') + '<span>' + esc(kisalt(y.metin, 140)) + '</span></button>';
+      (yok ? '' : '<b>' + esc(adG(y)) + '</b>') + '<span>' + esc(kisalt(y.metin, 140)) + '</span></button>';
   }
   function yanitBar(S) {
     var eski = $1('#shYanitBar'); if (eski) eski.remove();
@@ -745,7 +748,7 @@
   function yanitlanir(m) { return !!m && n(m.id) > 0 && !m._bekle && !m._hata && !!$1('#yaz'); }
   function yanitBaslat(S, m) {
     if (!yanitlanir(m)) return;
-    S.yanit = { id: n(m.id), kad: m.benim ? 'Sen' : String(m.kad || S.kad || 'Oyun Yönetimi'), metin: kisalt(m.metin, 160) };
+    S.yanit = { id: n(m.id), kad: m.benim ? 'Sen' : String(m.ad || m.kad || S.ad || S.kad || 'Oyun Yönetimi'), metin: kisalt(m.metin, 160) };
     yanitBar(S); hafif();
     var ta = $1('#yaz'); try { if (ta && !ta.disabled) ta.focus(); } catch (e) {}
   }
@@ -995,12 +998,12 @@
   }
   async function ozelEkrani(kad) {
     var bilinen = (ST.dm || []).find(function (x) { return String(x.kad).toLocaleLowerCase('tr-TR') === String(kad).toLocaleLowerCase('tr-TR'); }) || {};
-    var akis = kabuk({ ozel: true, baslik: esc(kad) + nisan(bilinen.unvan),
+    var akis = kabuk({ ozel: true, baslik: esc(bilinen.ad || kad) + nisan(bilinen.unvan),
       av: '<span class="shk-av' + (aktifMi(bilinen.kad ? bilinen : { kad: kad }) ? ' cev' : '') + '" id="shkAv">' + av(kad, bilinen.parti && bilinen.parti.renk, 40) + '</span>',
       alt: durumYazi(bilinen.aktif || kimlikAktif(kad), bilinen.unvan),
       sag: '<button type="button" class="shk-b" id="shkKart" aria-label="Oyuncu kartı">' + I.kart + '</button><button type="button" class="shk-b" id="dmMenu" aria-label="Seçenekler">' + I.menu + '</button>' });
-    var S = { ozel: true, kad: kad, liste: [], sonId: null, okunduSon: null, bekleyen: 0,
-      bosHtml: '<div class="shm-bos">' + av(kad, bilinen.parti && bilinen.parti.renk, 76) + '<b>' + esc(kad) + '</b><p>Bu konuşma yalnızca ikinizin arasında. Selam vererek başla.</p><div class="shm-hizli">' +
+    var S = { ozel: true, kad: kad, ad: bilinen.ad || null, liste: [], sonId: null, okunduSon: null, bekleyen: 0,
+      bosHtml: '<div class="shm-bos">' + av(kad, bilinen.parti && bilinen.parti.renk, 76) + '<b>' + esc(bilinen.ad || kad) + '</b><p>Bu konuşma yalnızca ikinizin arasında. Selam vererek başla.</p><div class="shm-hizli">' +
         ['Merhaba 👋', 'İttifak konuşalım mı?', 'Tebrikler! 🎉'].map(function (t) { return '<button type="button" data-hizli="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div></div>' };
     var ilk = true;
     S.yaz = function (metin, m) {
@@ -1030,7 +1033,8 @@
       if (!$1('.shk-dm')) return;
       ilk = false;
       S.liste = r.mesajlar || [];
-      $1('#sbBaslik').innerHTML = esc(r.kad) + nisan(r.unvan);
+      if (r.ad) S.ad = r.ad;
+      $1('#sbBaslik').innerHTML = esc(adG(r)) + nickH(r) + nisan(r.unvan);
       var aktif = r.aktif;
       if (!aktif && typeof kimlikYukle === 'function') { try { await kimlikYukle([r.kad]); aktif = kimlikAktif(r.kad); } catch (e) {} }
       durumGuncelle(aktif, r.unvan);
@@ -1494,6 +1498,8 @@
     '.shm.hata.son .shm-b::after{display:none}',
     '.shm-kim{display:flex;align-items:center;gap:5px;margin-bottom:2px;font-size:13px;min-width:0}.shm-kim b{font-weight:800;white-space:nowrap}.shm-kim small{font-size:11.5px;color:var(--sh-soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
     '.shm-kim .sh-nisan,.shm-kim .sh-nisan svg{width:14px;height:14px}',
+    '.sh-nick{font-size:11px;font-weight:600;color:var(--sh-soluk,#8e98bd);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:42%;flex:0 1 auto;margin-left:2px}',
+    '.sh-k-ust .sh-nick,#sbBaslik .sh-nick{margin-left:5px;font-size:11.5px}',
     '.shm-tx{white-space:pre-wrap}',
     '.shm-tx::after{content:"";display:inline-block;width:42px;height:1px}.shm.benim .shm-tx::after{width:60px}.shm-kanal .shm.benim .shm-tx::after{width:42px}',
     '.shm-ne{position:absolute;right:10px;bottom:5px;display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:1;color:rgba(214,222,255,.55);font-variant-numeric:tabular-nums;pointer-events:none}',
@@ -1713,7 +1719,7 @@
   }
   function grupOyuncuSatir(k, alt, sag) {
     return '<div class="sh-gr-kisi" data-kad="' + esc(k.kad) + '"><span class="sh-k-av' + ((k.aktif === 'cevrimici' || k.cevrimici === true) ? ' cev' : '') + '">' + av(k.kad, k.parti && k.parti.renk, 44) + '</span>' +
-      '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(k.kad) + '</b>' + nisan(k.unvan) + '</span><span class="sh-ys-alt">' + esc(alt || '') + '</span></span>' + (sag || '') + '</div>';
+      '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(adG(k)) + '</b>' + nickH(k) + nisan(k.unvan) + '</span><span class="sh-ys-alt">' + esc(alt || '') + '</span></span>' + (sag || '') + '</div>';
   }
   async function oyuncuAra(q) {
     var r = await API.rpc('oyuncu_arama', { p_aranan: q, p_il: null, p_parti: null, p_limit: 12, p_offset: 0 });
@@ -1742,7 +1748,7 @@
         var s = seciliMi(k.kad);
         return '<button type="button" class="sh-ys sh-gy-sec' + (s ? ' on' : '') + '" data-kad="' + esc(k.kad) + '" data-renk="' + esc((k.parti && k.parti.renk) || '') + '" aria-pressed="' + s + '">' +
           '<span class="sh-k-av' + (k.aktif === 'cevrimici' ? ' cev' : '') + '">' + av(k.kad, k.parti && k.parti.renk, 44) + '</span>' +
-          '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(k.kad) + '</b>' + nisan(k.unvan) + '</span><span class="sh-ys-alt">' + esc(k.alt || oyuncuAlt(k)) + '</span></span>' +
+          '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(adG(k)) + '</b>' + nickH(k) + nisan(k.unvan) + '</span><span class="sh-ys-alt">' + esc(k.alt || oyuncuAlt(k)) + '</span></span>' +
           '<span class="sh-gy-tik">' + (s ? I.tik : '') + '</span></button>';
       }).join('');
     }
