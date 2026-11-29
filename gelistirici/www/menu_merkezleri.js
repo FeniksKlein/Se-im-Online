@@ -71,6 +71,7 @@
       ["🔨","Müzayede Evi","Koleksiyon eserlerine pey ver, açık artırmayla al ve sat","soMenuGit('muzayedeEkrani')","müzayede açık artırma pey koleksiyon tablo sikke pul antika saat mücevher halı klasik otomobil eser"],
       ["🏛️","Ticaret Odası","İl odası ve Odalar Birliği: aidat, başkanlık seçimi, icraatlar","soMenuGit('ticaretOdasiEkrani')","ticaret odası oda odalar birliği aidat oda başkanı seçim şirket oyu fuar destek fonu"],
       ["🤝","İşveren sendikaları","Sendika kur, şirketini üye yap, muhalefet et","soMenuGit('ticaretOdasiEkrani')","sendika işveren sendikası sendikalaş muhalefet bildiri kampanya erken seçim"],
+      ["✊","İşçi sendikaları","Sendika kur, zam ve iş güvencesi iste, grev, miting, uzlaşma","soMenuGit('isciSendikaEkrani')","işçi sendikası sendika grev toplu sözleşme tis zam aidat miting eylem iş bırakma uzlaşma arabulucu"],
       ["🏢","Şirketlerim","Kasaya para, şubelerim, inşaat ve finans","soMenuSec('ekonomi','sirketlerim')","müteahhit firma kasa sermaye"],
       ["🏛️","İnternet Bankacılığı","Tüm hesaplarım, kart ve krediler","soMenuGit('internetBankaciligiEkrani')","devlet bankası mevduat"],
       ["🏦","Oyuncu bankaları","Özel bankalar, kredi ve faizler","soMenuGit('bankaRehberiEkrani')","özel banka kredi"],
@@ -476,6 +477,7 @@
     var islemler=eBolum("Hemen işlem yap","Kategoriler değil, doğrudan işlemler",[
       eTile("➕","Şirket kur","Yeni şirket kuruluşu","soMenuGit('sirketKurulumFormuAc')",true),
       (typeof window.ticaretOdasiEkrani==="function"?eTile("🏛️","Ticaret Odası","Oda seçimi, aidat, sendikalar","soMenuGit('ticaretOdasiEkrani')"):""),
+      (typeof window.isciSendikaEkrani==="function"?eTile("✊","İşçi sendikaları","Zam, grev, miting, uzlaşma","soMenuGit('isciSendikaEkrani')"):""),
       eTile("🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket ve hisse","soMenuGit('ilanMeydaniEkrani')"),
       eTile("🔨","Müzayede Evi","Koleksiyon eserlerine pey ver","soMenuGit('muzayedeEkrani')"),
       eTile("💸","Para gönder","Oyuncuya banka transferi","soMenuGit('paraGonderModal')"),

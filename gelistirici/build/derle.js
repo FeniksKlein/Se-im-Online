@@ -138,6 +138,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_disiplin_kurulu.js'),'utf8')+'</script></body>');
 // 26.11.2026: Kademeli Getiri kartı + Şirket › Personel + İş Hayatı (iş ilanı, başvuru, mesai) + mağazada tahmini getiri.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','kademe_istihdam.js'),'utf8')+'</script></body>');
+// 29.11.2026: İşçi Sendikaları — sendika kur/katıl, aylık seçim, toplu iş sözleşmesi, arabulucu, grev, eylemler, hükümetle uzlaşma.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','isci_sendika.js'),'utf8')+'</script></body>');
 // 27.11.2026: Aday Vitrini (il il MV adayları, sıra, harita) + Aday Tanıtım Lansmanı (canlı salon, alkış, destek mesajı).
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','aday_vitrini.js'),'utf8')+'</script></body>');
 // 27.11.2026: İl Başkanlığı Masası (kurul, karar defteri, miting, stant, açıklama, kasa, genel merkez yazışması) + İl Başkanlıkları (81 il, atama/seçim yöntemi). teskilat_kongre.js'den SONRA.

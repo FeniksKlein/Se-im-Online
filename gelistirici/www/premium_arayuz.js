@@ -458,6 +458,7 @@
     adayVitrini: function () { var f = g('adayVitriniAc'); f ? f() : hata(); },
     ilMasasi: function () { var f = g('ilBaskanligiGiris'); f ? f() : hata(); },
     oda: function () { var f = g('ticaretOdasiEkrani'); f ? ac(function () { return f(); }) : hata(); },
+    isen: function () { var f = g('isciSendikaEkrani'); f ? ac(function () { return f(); }) : hata(); },
     valilik: function () { var f = g('valilikEkrani'); f ? ac(f) : hata(); },
     gozalti: function () { var f = g('gozaltiMerkeziEkrani'); f ? ac(f) : hata(); },
     bildirim: function () { var f = g('bildirimEkrani'); f ? ac(f) : hata(); },
@@ -889,6 +890,7 @@
         karo('@ilan', 'İlan Meydanı', 'Ev, dükkân, hisse', on('ilan')),
         karo('@muzayede', 'Müzayede', 'Pey ver, koleksiyon yap', on('muzayede')),
         g('ticaretOdasiEkrani') ? karo('@oda', 'Ticaret Odası', 'Oda seçimi, sendikalar', on('oda'), yeniRz()) : '',
+        g('isciSendikaEkrani') ? karo('dernek', 'İşçi Sendikaları', 'Zam, grev, eylem', on('isen'), yeniRz()) : '',
         karo('ekonomi', 'Ekonomi', 'Şirket ve piyasa', on('sekme', 'ekonomi')),
         karo('@magaza', 'Mağaza', 'Kart ve paketler', on('magaza'))
       ]],

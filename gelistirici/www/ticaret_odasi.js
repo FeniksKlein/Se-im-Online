@@ -312,6 +312,7 @@
         <button type="button" onclick="${odaAc("secim")}"><b>${!s ? "Seçimler" : s.durum === "aday" ? "Başkanlık adaylığı açık" : "Başkanlık oylaması sürüyor"}</b><small>${e(secimAlt)}</small></button>
         <button type="button" onclick="${odaAc("sirket")}"><b>Şirketlerim ve aidat</b><small>${borc ? tl(borc) + " borç" : Number(d.sirketim) ? n(d.sirketim) + " şirket kayıtlı · haftalık " + tl(d.aidat) : "Şirket kurunca otomatik üye olursun"}</small></button>
         <button type="button" onclick="${odaAc("sendika")}"><b>İşveren sendikaları</b><small>Kur, katıl, bildiri yayımla, aday göster</small></button>
+        ${typeof window.isciSendikaEkrani === "function" ? `<button type="button" onclick="ekranAc(function(){return isciSendikaEkrani('masa')})"><b>İşçi sendikaları · Masam</b><small>Toplu sözleşme talepleri, arabuluculuk, grevler</small></button>` : ""}
         <button type="button" onclick="${birlikAc}"><b>${e(d.birlik_baskan || "Türkiye Odalar Birliği")}</b><small>${birlik ? `Birlik seçimi: ${n(birlik.aday)} aday · ${birlik.durum === "aday" ? "adaylık" : "oylama"}` : "Ulusal fuar ve il odalarına kaynak"}</small></button>
       </div></div>`;
   };
