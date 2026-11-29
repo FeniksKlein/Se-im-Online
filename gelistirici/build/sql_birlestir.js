@@ -200,6 +200,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.11.2026: Sandık paneli — public.sandik_ozet(): il kongresi, Disiplin Kurulu, oda, dernek, baro, Meclis içi seçimler ve halk
   // oylaması tek çağrıda (salt okunur, bölümleri hata yalıtımlı). Hiçbir işlevi yeniden yazmaz; sırası önemli değil.
   'zz_20261128_sandik_ozet.sql',
+  // 29.11.2026: Şirket kur — public.sirket_kurulus_rakip(): seçilen şirket türünde 81 ilin aktif şirket sayısı (salt okunur, yeni ad).
+  'zz_20261129_kurulus_rakip_haritasi.sql',
   // 28.11.2026: Parti Duyuruları kanalı ('duyuru:<parti>') — üyeler okur; GB, GBY ve sözcü yazar; üyelere bildirim.
   // kanal_coz / kanal_baslik / mod_kanal_ad / sohbet_resmi_kanal / sohbet_ozet / sohbet_okunmamis / canli_sinyal_gorur'u işaretli yamalar;
   // bu yüzden sohbet işlevlerini yeniden yazan bütün dosyalardan (yuk_hizlandirma dahil) SONRA, listenin sonunda kalmalı.

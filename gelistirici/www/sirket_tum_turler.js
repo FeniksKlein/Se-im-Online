@@ -62,6 +62,8 @@ async function sirketTumTurKur(onayli){
    '<div class="alan"><label>Şirket türü</label><select id="stkType">'+GROUPS.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("")+'</select></div>'+
    '<div class="alan"><label>Şirket adı</label><input id="stkName" maxlength="50" placeholder="3–50 karakter"></div>'+
    '<div class="alan"><label>Faaliyet ili</label><select id="stkCity">'+cityList+'</select></div>'+
+   '<div id="stkRivals" class="kart" style="margin-top:8px"><p class="alt">İldeki rakipler yükleniyor…</p></div>'+
+   '<div id="stkIlEko"></div>'+
    '<div class="alan"><label>Kuruluş sermayesi (₺)</label><input id="stkMoney" type="number" inputmode="numeric" min="100000" max="100000000" value="250000"></div>'+
    '<div class="alan" id="stkProdBox"><label>Fabrika üretim grubu</label><select id="stkProd"><option value="gida">Gıda</option><option value="teknoloji">Teknoloji</option><option value="malzeme">İnşaat malzemeleri</option></select></div>'+
    '<div class="alan" id="stkEnergyBox" style="display:none"><label>Enerji kaynağı</label><select id="stkEnergy"><option value="yenilenebilir">Yenilenebilir</option><option value="dogalgaz">Doğalgaz</option><option value="komur">Kömür</option></select></div>'+
@@ -171,7 +173,46 @@ async function sirketTumTurKur(onayli){
     }catch(err){toast(typeof hataCevir==="function"?hataCevir(err.message):String(err.message||err),true);}
     finally{this.disabled=false;}
   };
-  type.onchange=update;city.onchange=update;name.oninput=update;
+  // Destek #412: secilen turde ilde ve Turkiye genelinde kac aktif sirket var (sunucu: sirket_kurulus_rakip).
+  const rivalCache={},marketCache={};let rivalSeq=0;
+  async function rivals(){
+    const box=el("stkRivals"),eco=el("stkIlEko");if(!box)return;
+    const info=current(),sektor=info[0],category=info[3],loc=Number(city.value),req=++rivalSeq;
+    const cityName=(allCities.find(x=>Number(x.id)===loc)||{}).ad||"Bu il";
+    if(eco&&typeof window.ilEkoKurulusSatiri==="function"){
+      const tur=category==="factory"?"fabrika":category==="retail"?"magaza":category==="service"?"pazar":null;
+      try{window.ilEkoKurulusSatiri(eco,loc,tur,tur==="pazar"?{sektor:sektor.slice(6),not:false}:{not:false});}catch(_){eco.innerHTML="";}
+    }
+    if(sektor==="banka"){box.innerHTML='<p class="alt">Bankalar il bazında değil, ülke genelinde faaliyet gösterir.</p>';return;}
+    box.innerHTML='<p class="alt">'+safe(cityName)+' için rakipler yükleniyor…</p>';
+    try{
+      if(!rivalCache[sektor])rivalCache[sektor]=API.rpc("sirket_kurulus_rakip",{p_tur:sektor});
+      let market=null;
+      if(category==="service"){
+        if(!marketCache[sektor])marketCache[sektor]=API.rpc("pazar_harita",{p_sektor:sektor.slice(6)}).catch(()=>null);
+        market=await marketCache[sektor];
+      }
+      const r=await rivalCache[sektor];if(req!==rivalSeq)return;
+      const list=Array.isArray(r?.iller)?r.iller:[],here=list.find(x=>Number(x.il_id)===loc)||{sayi:0};
+      const n=Number(here.sayi)||0,label=(current()[1]||"").replace(/^\S+\s/,"");
+      const mi=market&&Array.isArray(market.iller)?market.iller.find(x=>Number(x.il_id)===loc):null;
+      const sorted=list.slice().sort((a,b)=>(Number(a.sayi)-Number(b.sayi))||String(a.il).localeCompare(String(b.il),"tr"));
+      box.innerHTML='<h2 style="font-size:16px">📍 '+safe(cityName)+' · '+safe(label)+'</h2>'+
+        '<div class="kv"><span>Bu ilde bu türde şirket</span><b>'+(n?n.toLocaleString("tr-TR")+" şirket":"Rakip yok")+'</b></div>'+
+        '<div class="kv"><span>Türkiye genelinde</span><b>'+(Number(r?.toplam)||0).toLocaleString("tr-TR")+' şirket</b></div>'+
+        (mi?'<div class="kv"><span>İlin haftalık pazarı</span><b>'+cash(mi.pazar)+'</b></div>':"")+
+        '<p class="alt" style="margin-top:6px">'+(n?"Rakip arttıkça müşteri ve kâr bölünür.":"Bu ilde bu türde henüz kimse yok; pazar senin olabilir.")+' Merkezi ya da şubesi o ilde olan aktif oyuncu şirketleri sayılır.</p>'+
+        '<details style="margin-top:8px"><summary class="kucuk" style="cursor:pointer">81 ili karşılaştır (en az rakipten çoğa)</summary>'+
+        '<div style="margin-top:6px">'+sorted.map(x=>'<div class="kv" role="button" tabindex="0" data-il="'+Number(x.il_id)+'" style="cursor:pointer'+(Number(x.il_id)===loc?';font-weight:800':'')+'"><span>'+safe(x.il)+'</span><b>'+(Number(x.sayi)?Number(x.sayi).toLocaleString("tr-TR")+" şirket":"Rakip yok")+'</b></div>').join("")+'</div>'+
+        '<p class="pz-not kucuk">Bir ile dokunursan faaliyet ili olarak seçilir.</p></details>';
+      box.querySelectorAll("[data-il]").forEach(row=>{row.onclick=()=>{city.value=String(row.dataset.il);update();rivals();};});
+    }catch(err){
+      delete rivalCache[sektor];
+      if(req===rivalSeq)box.innerHTML='<p class="alt">İldeki rakip bilgisi şu an alınamadı. Kuruluşa devam edebilirsin.</p>';
+    }
+  }
+  type.onchange=()=>{update();rivals();};city.onchange=()=>{update();rivals();};name.oninput=update;
+  rivals();
   try{update();}catch(err){
     console.error("Şirket kuruluş görünümü:",err);
     toast("Şirket ayrıntıları yüklenemedi; kuruluş düğmeleri kullanılabilir.",true);

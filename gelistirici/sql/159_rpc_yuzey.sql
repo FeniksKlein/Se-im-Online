@@ -152,6 +152,7 @@ declare
     'adliye_sozcu_ata', 'adliye_tazminat_davasi_ac', 'adliye_tazminat_oy', 'adliye_temsil_yetkisi', 'adliye_yargic_oner', 'adliye_yorum_yaz',
     'admin_duyuru', 'admin_hesap_onay', 'admin_islem', 'admin_kayit_basvurulari', 'admin_kayit_karar', 'admin_kurallar',
     'sandik_ozet', -- 28.11.2026: Sandık paneli
+    'sirket_kurulus_rakip', -- 29.11.2026: Şirket kur ekranında il il rakip sayısı (Destek #412)
     'masak_liste', 'masak_dosya_ac', 'masak_mali_dosya', 'masak_ayar_kaydet', 'masak_ustlen', 'masak_geri_al', 'masak_riskli', 'masak_para_izi', 'masak_aglar',
     'admin_masak', 'admin_masak_karar', 'admin_min_uygulama', 'admin_mod_kayit', 'admin_moderator_ayarla', 'admin_moderatorler',
     'admin_oyuncu', 'admin_ozet', 'admin_sikayet_karar', 'admin_sikayetler', 'admin_supheler', 'admin_transferler_sayfa',
