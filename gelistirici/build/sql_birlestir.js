@@ -68,6 +68,7 @@ const KOSULLU = {
   // 27.11: Mağaza Paketi 2; mağaza, kürsü, seçim ve parti tabloları (bir kısmı canlı migration) yoksa atlanır.
   'zz_20261127_magaza_paket2.sql': ['oyun.paketler', 'oyun.magaza_jeton', 'oyun.magaza_hesap', 'oyun.oyuncu_hak', 'oyun.akis', 'oyun.engellemeler', 'oyun.kazananlar', 'oyun.oylar', 'oyun.mesajlar', 'oyun.parti_gby', 'oyun.parti_sozcu', 'oyun.moderatorler', 'oyun.satin_almalar'],
   'zz_20261129_isci_sendikalari.sql': ['oyun.istihdam', 'oyun.istihdam_mesai', 'oyun.kg_ayar', 'oyun.oda', 'oyun.oda_uye', 'oyun.kidem_kaynak', 'oyun.makamlar'],
+  'zz_20261129_gm_destek_gorunurluk.sql': ['oyun.m2_gm_katki', 'oyun.m2_destek', 'oyun.m2_ayar', 'oyun.olaylar', 'oyun.mesajlar'],
   // 28.11: MASAK Finans Masası + kapsam; aktarım, moderasyon ve banka tabloları (bir kısmı canlı migration) yoksa atlanır.
   'zz_20261128_masak_finans_masasi.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261128_masak_kapsam.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
@@ -206,6 +207,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 29.11.2026: İşçi sendikaları — kuruluş, aylık aidat ve başkanlık seçimi, toplu iş sözleşmesi (şirket / ticaret odası), arabulucu,
   // grev oylaması, grev, YHK, miting / sokak / iş bırakma eylemleri, hükümetle uzlaşma. İstihdam ve oda tablolarına dayanır.
   'zz_20261129_isci_sendikalari.sql',
+  // 29.11.2026: Genel Merkez Kampanyası toplanan + katkıcılar sohbette/Gündem'de; Destekçiler Duvarı teşekkür haberi. magaza_paket2'den SONRA.
+  'zz_20261129_gm_destek_gorunurluk.sql',
   // 28.11.2026: Parti Duyuruları kanalı ('duyuru:<parti>') — üyeler okur; GB, GBY ve sözcü yazar; üyelere bildirim.
   // kanal_coz / kanal_baslik / mod_kanal_ad / sohbet_resmi_kanal / sohbet_ozet / sohbet_okunmamis / canli_sinyal_gorur'u işaretli yamalar;
   // bu yüzden sohbet işlevlerini yeniden yazan bütün dosyalardan (yuk_hizlandirma dahil) SONRA, listenin sonunda kalmalı.

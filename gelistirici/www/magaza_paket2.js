@@ -598,6 +598,8 @@
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>' + esc((g.parti || {}).kisa || '') + ' Genel Merkez Kampanyası</h3><span class="m2-cip ' + (s === 3 ? 'altin' : s === 2 ? 'gumus' : 'bronz') + '">' + gmAd(s) + '</span></div>' +
       '<div class="kucuk" style="margin-top:2px">' + (son ? 'Sıradaki: ' + esc(g.sonraki_ad) : 'En üst seviyeye ulaşıldı') + '</div>' +
       '<div class="m2-cubuk"><i style="width:' + oran + '%"></i></div><div class="kucuk" style="display:flex;justify-content:space-between"><span>' + k + (son ? ' / ' + son : '') + ' katkı</span><span>' + (son ? (son - k) + ' katkı kaldı' : '') + '</span></div>' +
+      '<div class="kv" style="margin-top:8px"><span class="k">Kasaya toplanan</span><span class="v"><b>' + tl(g.toplanan != null ? g.toplanan : k * n(g.tutar)) + '</b></span></div>' +
+      ((g.liste || []).length ? '<div class="kucuk" style="margin-top:4px">En çok katkı: ' + g.liste.slice(0, 3).map(function (x) { return '<b>' + esc(x.ad) + '</b> (' + n(x.adet) + ')'; }).join(', ') + '</div>' : '<div class="kucuk" style="margin-top:4px">Henüz katkı yok. İlk katkıyı veren adını en üste yazdırır.</div>') +
       (kendi ? '<div class="kucuk" style="margin-top:6px">Her katkı parti kasasına ' + tl(g.tutar) + ' koyar. Seviyeler bütün üyelere rozet verir; oy, makam ya da seçim gücü vermez.</div>' : '') +
       '<button type="button" class="btn ikinci" data-m2gm="' + n((g.parti || {}).id) + '" style="margin-top:10px;min-height:44px">Kampanya ve sıralama</button></div></div>';
   }
@@ -607,9 +609,9 @@
       var g = await rpc('genel_merkez', { p_parti: pid || null });
       var d = mgDurum(), urun = paket(d, 'secimonline.hq_campaign');
       var h = gmKartHtml(g, true).replace(/<button type="button" class="btn ikinci" data-m2gm[^>]*>[^<]*<\/button>/, '');
-      if (g.uyesiyim && urun) h += '<div class="kart"><b>Katkı ver</b><div class="kucuk" style="margin:4px 0 8px">' + (g.katki_verebilir ? 'Mağaza\'dan Genel Merkez Kampanyası satın alarak katkı verirsin.' : 'Katkı için hesabın en az ' + n(g.hesap_gun) + ' günlük olmalı.') + '</div><button type="button" class="btn altin" onclick="ekranAc(magazaEkrani)" style="min-height:44px">Mağaza\'ya git</button></div>';
+      if (g.uyesiyim && (urun || !d)) h += '<div class="kart"><b>Katkı ver</b><div class="kucuk" style="margin:4px 0 8px">' + (g.katki_verebilir ? 'Mağaza\'dan Genel Merkez Kampanyası satın alarak katkı verirsin.' : 'Katkı için hesabın en az ' + n(g.hesap_gun) + ' günlük olmalı.') + '</div><button type="button" class="btn altin" onclick="ekranAc(magazaEkrani)" style="min-height:44px">Mağaza\'ya git</button></div>';
       h += '<div class="kart"><h2>En çok katkı verenler</h2>' + ((g.liste || []).length ? g.liste.map(function (x, i) {
-        return '<div class="kv"><span class="k">' + (i === 0 ? I.taç.replace('<svg', '<svg style="width:15px;height:15px;color:#F2C94C;vertical-align:-2px;margin-right:4px"') : '') + esc(x.ad) + '</span><span class="v">' + n(x.adet) + ' katkı</span></div>';
+        return '<div class="kv"><span class="k">' + (i === 0 ? I.taç.replace('<svg', '<svg style="width:15px;height:15px;color:#F2C94C;vertical-align:-2px;margin-right:4px"') : '') + esc(x.ad) + '</span><span class="v">' + n(x.adet) + ' katkı' + (x.tutar != null ? ' · ' + tl(x.tutar) : '') + '</span></div>';
       }).join('') : '<div class="kucuk">Henüz katkı yok. İlk katkıyı sen ver.</div>') + '</div>';
       h += '<div class="kart"><h2>Partiler sıralaması</h2>' + (g.siralama || []).map(function (x, i) {
         return '<div class="kv"><span class="k"><b>' + (i + 1) + '.</b> <span style="color:' + esc(x.renk) + '">' + esc(x.kisa) + '</span> <span class="kucuk">· ' + n(x.katki) + ' katkı</span></span><span class="v"><span class="m2-cip ' + (x.seviye === 3 ? 'altin' : x.seviye === 2 ? 'gumus' : 'bronz') + '">' + gmAd(n(x.seviye)) + '</span></span></div>';
@@ -629,7 +631,7 @@
         var g = await rpc('genel_merkez', { p_parti: id });
         var k = ic(); if (!k || !g || !g.parti) return r;
         // Ürün mağazada açık değilse ve hiç katkı yoksa kart gösterilmez (oyuncu katkı veremeyeceği bir kampanya görmesin)
-        if (!n(g.katki) && !(g.uyesiyim && paket(mgDurum(), 'secimonline.hq_campaign'))) return r;
+        // 29.11.2026 (Ercan): kampanya kartı katkı olmasa da parti sayfasını açan herkese görünür.
         var ilk = k.querySelector('.kart');
         var kap = document.createElement('div'); kap.innerHTML = gmKartHtml(g, false);
         if (ilk && ilk.nextSibling) ilk.parentNode.insertBefore(kap.firstChild, ilk.nextSibling); else k.appendChild(kap.firstChild);
