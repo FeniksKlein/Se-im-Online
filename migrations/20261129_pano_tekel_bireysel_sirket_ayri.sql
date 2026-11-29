@@ -1,0 +1,4 @@
+-- 2026-11-29: pano işletme tekel sınırı bireysel ve şirket için ayrı (canlıya uygulandı)
+-- * Kendi adına en fazla 3, yönettiği/kurduğu tüm şirketler adına toplam en fazla 3 (ayar: pano_ayar.ihale_en_fazla)
+-- * Önde olunan açık ihaleler de sayılır (aynı anda birden çok ihaleyi kazanıp sınırı aşma açığı kapandı)
+-- Fonksiyon: oyun.pano_tekel_sayi(u, tur); public.pano_ihale_teklif_ver bunu kullanır.

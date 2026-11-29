@@ -39047,7 +39047,7 @@ try { if (typeof EKRAN !== "undefined" && EKRAN) EKRAN.dernek = function () { re
           '<p>• Kesin tahsil: teklifin tamamı bloke edilir. Teklifin geçilirse bloken anında iade edilir; süre bitene kadar yeniden artırabilirsin.</p>' +
           '<p>• Son dakika koruması: bitişe ' + Number(ih.ayar && ih.ayar.uzatma_dk || 5) + ' dakikadan az kala gelen teklif süreyi ' + Number(ih.ayar && ih.ayar.uzatma_dk || 5) + ' dakika uzatır.</p>' +
           '<p>• Süre bitince en yüksek teklifin bedeli devlete (Hazine) geçer; kazanan sözleşme boyunca pano fiyatlarını belirler, her kiralamadan %' + Math.round(Number(ih.ayar && ih.ayar.vergi || 0.1) * 100) + ' ilan ve reklam vergisi ödenir.</p>' +
-          '<p>• İhale yetkilisi (o ilin belediye başkanı; ülke genelinde Cumhurbaşkanı ve Ulaştırma Bakanı) ve yönettiği ya da ortağı olduğu şirketler katılamaz. Aynı anda en fazla ' + Number(ih.ayar && ih.ayar.en_fazla || 3) + ' pano işletmesi tutulabilir.</p></div></details>' +
+          '<p>• İhale yetkilisi (o ilin belediye başkanı; ülke genelinde Cumhurbaşkanı ve Ulaştırma Bakanı) ve yönettiği ya da ortağı olduğu şirketler katılamaz. Bireysel ve şirket hakları ayrıdır: kendi adına en fazla ' + Number(ih.ayar && ih.ayar.en_fazla || 3) + ', şirketlerin adına toplam en fazla ' + Number(ih.ayar && ih.ayar.en_fazla || 3) + ' pano işletmesi tutulabilir (önde olduğun ihaleler dahil).</p></div></details>' +
           '<button class="btn rp-btn-sicak" id="rpIhGonder"' + (S.tutar < min ? ' disabled' : '') + '>' + ((i.benim || []).length ? 'Teklifi artır' : 'Teklif ver') + ' · ' + tl(S.tutar) + '</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>';
       }
       document.getElementById('rpIhIc').innerHTML = h;
