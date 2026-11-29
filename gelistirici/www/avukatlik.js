@@ -70,7 +70,7 @@ function ruhsatDurumHtml(s){
  if(!s.hesap_uygun)return '<p class="alt">Hukuk Akademisine başlamak için hesabın en az 7 günlük olmalı.</p>';
  if(!s.akademi)return islemButon('Hukuk Akademisine kaydol','"avukatEgitim()"','altin')+islemButon('Ders notlarına göz at','"avukatDersNotlari()"');
  if(!a.sinav_gecildi&&new Date(a.egitim_bitti)>new Date())
-  return '<p class="alt">24 saatlik eğitim sürüyor. Sınav açılışı: '+h(stamp(a.egitim_bitti))+'</p>'+islemButon('Ders notlarını oku','"avukatDersNotlari()"');
+  return '<p class="alt">Eğitim sürüyor; sınav hesabın 7 günü doldurduğunda açılır. Sınav açılışı: '+h(stamp(a.egitim_bitti))+'</p>'+islemButon('Ders notlarını oku','"avukatDersNotlari()"');
  if(!a.sinav_gecildi){
   const bekle=a.son_sinav&&new Date(a.son_sinav).getTime()+864e5>Date.now();
   return '<p class="alt">60 soruluk bankadan her denemede farklı 20 soru gelir; en az 16 doğru gerekir. Başarısız olursan 24 saat sonra yeni bir setle tekrar denersin.</p>'
@@ -85,7 +85,7 @@ function ruhsatDurumHtml(s){
 }
 const OLAY={basvuru:'Başvuru',aktif:'Ruhsat',askida:'Askı',yenileme:'Yenileme',sinav:'Sınav',baro_kayit:'Baro',baro_ayrildi:'Baro',baro_silindi:'Baro',baro_baskan:'Baro',disiplin:'Disiplin'};
 function hukukCiz(s,primler){
- let z='<div class="kart"><h2>⚖️ Avukatlık ve Kontenjan</h2><p class="alt">Yol: 7 günlük hesap → 24 saatlik Hukuk Akademisi → 20 soruluk sınav (16 doğru) → iki staj vakası → kontenjanlı ruhsat → Türkiye Barosu levhasına kayıt. Hukuki savunmayı yalnız ruhsatlı, baroya kayıtlı ve dosyaya vekâlet almış avukat sunar.</p>';
+ let z='<div class="kart"><h2>⚖️ Avukatlık ve Kontenjan</h2><p class="alt">Yol: Hukuk Akademisi (ilk günden katılabilirsin) → hesap 7 günü doldurunca 20 soruluk sınav (16 doğru) → iki staj vakası → kontenjanlı ruhsat → Türkiye Barosu levhasına kayıt. Hukuki savunmayı yalnız ruhsatlı, baroya kayıtlı ve dosyaya vekâlet almış avukat sunar.</p>';
  z+=kontenjanHtml(s);
  z+='<div style="margin-top:10px">'+ruhsatDurumHtml(s)+'</div>';
  if(s.yonetici)z+='<button class="btn ikinci" style="margin-top:10px" onclick="avukatKontenjanAyar()">⚙️ Kontenjan ayarı (yönetici)</button>';
@@ -135,7 +135,7 @@ window.avukatDersNotlari=function(){
   +'<button class="btn ikinci" onclick="modalKapat()">Kapat</button>');
  adlFormBaslik(m,'Hukuk Akademisi · Ders notları');
 };
-window.avukatEgitim=()=>act('avukat_akademiye_katil',{},'Hukuk Akademisine kaydoldun; 24 saatlik eğitim başladı.');
+window.avukatEgitim=()=>act('avukat_akademiye_katil',{},'Hukuk Akademisine kaydoldun; sınav hesabın 7 günü doldurduğunda açılır.');
 window.avukatRuhsat=async function(){
  try{const r=await RPC('avukat_ruhsat_basvur');
   toast(r.durum==='aktif'?'Tebrikler, ruhsatın verildi! Şimdi Türkiye Barosu levhasına kaydol.':r.neden==='harc'?'Bekleme listesinde '+(r.sira||'?')+'. sıradasın; harç için cüzdanında en az 100.000 ₺ olmalı.':'Bekleme listesinde '+(r.sira||'?')+'. sıradasın. Kontenjan açılınca ruhsatın otomatik verilir.');
