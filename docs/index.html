@@ -51627,8 +51627,8 @@ if(typeof adliyeHtml==='function'){
   function plakaModal() {
     var m = m2Durum() || {}, pl = m.plaka || {};
     var il = n(pl.il) || n(m.il) || 6;
-    var md = modal('<h3>Özel plakan</h3><p class="alt">Standart plakada 2–3 harf ve 100–9999 arası numara olur (örneğin 35 AY 1923).' +
-      (m.seckin_hak ? ' Seçkin Plakan olduğu için tek harfli ya da 01–99 numaralı plaka da seçebilirsin (örneğin 06 K 07).' : ' Tek harfli ya da 01–99 numaralı plakalar Seçkin Plaka ister.') +
+    var md = modal('<h3>Özel plakan</h3><p class="alt">Standart plakada 2–3 harf ve 3–4 haneli numara olur (örneğin 01 TC 006, 35 AY 1923). İl kodu fark etmez.' +
+      (m.seckin_hak ? ' Seçkin Plakan olduğu için tek harfli ya da 1–2 haneli numaralı plaka da seçebilirsin (örneğin 06 K 07).' : ' Tek harfli ya da 1–2 haneli numaralı plakalar (örneğin 06 K 07) Seçkin Plaka ister.') +
       ' Ç, Ğ, İ, Ö, Ş, Ü, Q, W ve X kullanılmaz. ' + (pl.secildi ? 'Değiştirmek bir Plaka Değiştirme hakkı harcar (' + jeton('plaka_degis') + ' hakkın var).' : 'İlk seçimin ücretsiz.') + '</p>' +
       '<div class="m2-onizle" id="m2PlOn">' + plakaHtml(pl.metin || '', pl.makam, true) + '</div>' +
       '<div class="m2-plaka-form"><div class="m2-alan"><label for="m2PlIl">İl</label><select id="m2PlIl">' + Array.from({ length: 81 }, function (_, i) { var k = i + 1; return '<option value="' + k + '"' + (k === il ? ' selected' : '') + '>' + String(k).padStart(2, '0') + '</option>'; }).join('') + '</select></div>' +
