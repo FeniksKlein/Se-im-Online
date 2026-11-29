@@ -604,6 +604,8 @@
       '<button type="button" class="btn ikinci" data-m2gm="' + n((g.parti || {}).id) + '" style="margin-top:10px;min-height:44px">Kampanya ve sıralama</button></div></div>';
   }
   async function gmEkrani(pid) {
+    // 27.11.2026: genel_merkez.js varsa Genel Merkez ekranı odur (bina + panel + inşaat fonu + kampanya tek yerde)
+    if (window.SO_GENEL_MERKEZ_V1 && typeof window.gmzEkrani === 'function') return window.gmzEkrani(pid);
     if (typeof iskelet === 'function') iskelet('Genel Merkez', '<div class="yukleniyor">Yükleniyor…</div>', { geri: true });
     try {
       var g = await rpc('genel_merkez', { p_parti: pid || null });
@@ -627,6 +629,7 @@
     var eski = partiDetay;
     var yeni = async function (id) {
       var r = await eski.apply(this, arguments);
+      if (window.SO_GENEL_MERKEZ_V1) return r; // parti sayfasındaki Genel Merkez kartını genel_merkez.js çizer
       try {
         var g = await rpc('genel_merkez', { p_parti: id });
         var k = ic(); if (!k || !g || !g.parti) return r;

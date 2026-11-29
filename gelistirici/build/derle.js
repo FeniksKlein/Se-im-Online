@@ -145,6 +145,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 // 27.11.2026: İl Başkanlığı Masası (kurul, karar defteri, miting, stant, açıklama, kasa, genel merkez yazışması) + İl Başkanlıkları (81 il, atama/seçim yöntemi). teskilat_kongre.js'den SONRA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','il_baskanligi_masasi.js'),'utf8')+'</script></body>');
 // 27.11.2026: Mağaza Paketi 2 — vitrin/manşet, plaka, mazbata, kutlama, kongre, lansman sahnesi, genel merkez, destekçi duvarı (magaza.js'ten SONRA, en sonda).
+// 27.11.2026: Parti Genel Merkezleri — bina (örgüt gücü), inşaat fonu (oyuncu bağışı + mağaza katkısı), Genel Merkez paneli. magaza_paket2.js'ten ÖNCE.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','genel_merkez.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','magaza_paket2.js'),'utf8')+'</script></body>');
 // 28.11.2026: Sandık — Gündem'deki Sandık düğmesi + bütün seçimlerin tek paneli (oy, takvim, başvuru, sonuç, bilgiler). secimEkrani'nı sarar; EN SONDA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sandik.js'),'utf8')+'</script></body>');

@@ -153,6 +153,8 @@ declare
     'admin_duyuru', 'admin_hesap_onay', 'admin_islem', 'admin_kayit_basvurulari', 'admin_kayit_karar', 'admin_kurallar',
     'sandik_ozet', -- 28.11.2026: Sandık paneli
     'sirket_kurulus_rakip', -- 29.11.2026: Şirket kur ekranında il il rakip sayısı (Destek #412)
+    -- 27.11.2026 Parti Genel Merkezleri
+    'genel_merkez_panel', 'genel_merkez_yukselt', 'genel_merkez_bagis',
     -- 29.11.2026: İşçi sendikaları
     'isen_panel', 'isen_detay', 'isen_kur', 'isen_katil', 'isen_ayril', 'isen_bagis', 'isen_baskan_islem', 'isen_aday_ol', 'isen_aday_cekil', 'isen_oy_ver', 'isen_tis_ac', 'isen_tis_isveren', 'isen_tis_arabulucu', 'isen_tis_sendika', 'isen_grev_oy', 'isen_grev_ertele', 'isen_eylem_ac', 'isen_eylem_katil', 'isen_eylem_mudahale', 'isen_uzlasma_talep', 'isen_uzlasma_hukumet', 'isen_uzlasma_sendika', 'isen_yonetim_kapat', 'isen_borc_ode',
     'masak_liste', 'masak_dosya_ac', 'masak_mali_dosya', 'masak_ayar_kaydet', 'masak_ustlen', 'masak_geri_al', 'masak_riskli', 'masak_para_izi', 'masak_aglar',
