@@ -1,0 +1,16 @@
+-- 01.12.2026 (canlıda 00.10 ve 00.20–00.25) — üç canlı migration'ın kaydı:
+--   meclis_onbellek_cokme_duzeltme, tbmm_baskan_secimi_aksam_2000, tbmm_baskan_secimi_cb2_ertesi_gun
+-- Tam metinler: select name, statements from supabase_migrations.schema_migrations
+--   where name in ('meclis_onbellek_cokme_duzeltme','tbmm_baskan_secimi_aksam_2000','tbmm_baskan_secimi_cb2_ertesi_gun');
+--
+-- 1) ÇÖKME (01.12 00.00): 554 milletvekili aynı anda göreve başlayınca meclis_baskanlik/meclis_rehber her açılışta
+--    bütün vekilleri, grupları (gruplar() + grup_baskani() her parti için tekrar tekrar) ve geçici başkanın kıdemini
+--    baştan hesapladı; 8 sn statement_timeout → dakikada ~200 hata, bağlantı yığılması.
+--    Çözüm: oyun.gruplar() / oyun.gecici_baskan() genel_onbellek'ten okur (canlı hesap: gruplar_canli, gecici_baskan_canli);
+--    meclis_baskanlik'in kişiye özel olmayan kısmı oyun.meclis_baskanlik_ortak(); meclis_rehber'in ortak kısmı
+--    oyun.meclis_rehber_canli() önbellekte, grup başkanına özel alanlar (baskan_benim, devir_adaylari) yamalanır.
+--    pg_cron 'meclis_onbellek' 15 saniyede bir oyun.meclis_onbellek_yenile(). Değişiklikler ekrana en geç 15 sn'de yansır.
+-- 2) TBMM Başkanlığı seçimi takvimi (Ercan): tüm turlar aynı akşam; 1. tur CB 2. turundan bir gün sonra 20.00
+--    (CB 2. tura kalmazsa adaylığın kapandığı günün 20.00'si). oyun.meclis_oylama_bas(aday_bit, mv_secim_id);
+--    meclis_tick'te tur_bas/tur_bit ve vekil bildirimi buna bağlandı. Turlar 20.00/21.00/22.00/23.00, her biri 45 dk.
+select 1;

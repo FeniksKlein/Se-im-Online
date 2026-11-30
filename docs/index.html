@@ -8130,7 +8130,7 @@ async function adlYargicIstifa(){
 }
 
 async function adliyeHtml(){
- const [d,siyasi,mahkeme,baro]=await Promise.all([API.rpc("adliye_durum"),API.rpc("adliye_siyasi_bilgi"),API.rpc("adliye_mahkeme").catch(()=>null),API.rpc("baro_durum").catch(()=>null)]);ADL={...d,siyasi,mahkeme,baro};
+ const [d,siyasi,mahkeme,baro,mms]=await Promise.all([API.rpc("adliye_durum"),API.rpc("adliye_siyasi_bilgi"),API.rpc("adliye_mahkeme").catch(()=>null),API.rpc("baro_durum").catch(()=>null),API.rpc("mahkeme_meclis_secim_durum").catch(()=>null)]);ADL={...d,siyasi,mahkeme,baro,mms};
  const yer=d.partiler.find(p=>p.id===d.parti_id);
  const acik=d.davalar.filter(x=>x.durum==="acik");
  const bitmis=d.davalar.filter(x=>x.durum!=="acik");
@@ -8375,9 +8375,7 @@ function adlMahkemeHtml(M){
     if(ADL.baro&&ADL.baro.baskanim)h+='<button class="btn ikinci" onclick="adlBaroMahkemeAta()">Baro adına üye ata</button>';
    }
    if(u.sira===3){
-    h+='<p class="kucuk">TBMM seçimi: '+M.salt_cogunluk+' kabul oyuyla atama yapılır.</p>';
-    h+=(u.adaylar||[]).map(a=>'<p class="kucuk">'+e(a.kad)+' — '+a.oy+' oy</p>').join('');
-    if(M.vekil_miyim)h+='<button class="btn ikinci" onclick="adlMeclisOyModal(3)">Üye için oy ver</button>';
+    h+=adlMahkemeMeclisSecimHtml(ADL.mms);
    }
   }
   return h+'</div></div>';
@@ -8439,14 +8437,47 @@ function adlJuriOy(id,oy){
  const n=document.getElementById("adlJuriNot");
  adlIslem(()=>API.rpc("adliye_juri_oy",{p_dava:id,p_oy:oy,p_gerekce:n?n.value:""}),"Oyun kaydedildi.",id,false);
 }
-function adlMeclisOyModal(sira){
- if(sira!==2)return toast("Meclis yalnız 2. üyeyi seçer; 3. üye Adalet Bakanıdır.",true);
- const m=modal('<p class="alt">Yargıç adayı partisiz olmalı ve başka makamı olmamalıdır. Partilerin yargıç önerilerine aşağıdaki "Yüksek Yargıç aday önerileri" bölümünden bakabilirsin.</p>'+adlAlan("Adayın kullanıcı adı","adlMecAday")+'<button class="btn altin" id="adlMecGonder">Oyumu ver</button>');
- adlFormBaslik(m,"Meclis · Yüksek Mahkeme "+sira+". üye seçimi");
- m.querySelector("#adlMecGonder").onclick=async()=>{
-  try{const r=await API.rpc("mahkeme_meclis_oy",{p_sira:sira,p_kad:m.querySelector("#adlMecAday").value});modalKapat();toast(r.secildi?"Aday salt çoğunluğa ulaştı ve göreve başladı.":"Oyun kaydedildi ("+r.oy+"/"+r.gerekli+").");await adliyeEkrani();}
-  catch(err){toast(hataCevir(err.message),true);}
- };
+/* 01.12.2026: Yüksek Mahkeme 3. üye — tarihli Meclis seçimi (adayı genel başkanlar gösterir, TBMM Başkanlığı usulüyle 4 tur) */
+function adlMahkemeMeclisSecimHtml(D){
+ if(!D)return '<p class="kucuk">TBMM seçer: adayları parti genel başkanları gösterir, Meclis gizli oyla 4 turda seçer.</p>';
+ const s=D.secim;
+ let h='';
+ if(!s){
+  h+='<p class="kucuk">TBMM seçer. Seçim, TBMM Başkanlığı seçiminin ertesi günü 20.00\'de yapılır; koltuk başka zaman boşalırsa 24 saat adaylıktan sonra ilk 20.00\'de.</p>';
+  if(D.son&&D.son.sonuc)h+='<p class="kucuk">Son seçim: '+e(D.son.sonuc)+'</p>';
+  return h;
+ }
+ const aday=s.durum==="aday";
+ h+='<p class="kucuk"><b>Meclis seçimi</b> · '+(aday?'Aday gösterme son: '+adlTarih(s.aday_bit)+' · ':'')+'Oylama '+adlTarih(s.oylama_bas)+' (20.00, 21.00, 22.00, 23.00 · her tur 45 dk · gizli oy)</p>';
+ h+='<p class="kucuk">1. ve 2. turda üye tamsayısının üçte ikisi, 3. turda salt çoğunluk; 4. turda 3. turun ilk iki adayı arasında en çok oy alan seçilir. Adayları parti genel başkanları gösterir (parti başına bir aday).</p>';
+ if(s.durum==="oylama")h+='<p class="kucuk"><b>'+s.tur_no+'. tur</b> · '+(Date.now()<new Date(s.tur_bas).getTime()?'sandık '+adlTarih(s.tur_bas)+' açılır':'sandık açık, bitiş '+adlTarih(s.tur_bit))+(s.gerek?' · seçilmek için '+s.gerek+' oy':' · en çok oy alan seçilir')+'</p>';
+ const ac=s.durum==="oylama"&&Date.now()>=new Date(s.tur_bas).getTime()&&Date.now()<new Date(s.tur_bit).getTime();
+ h+=(s.adaylar||[]).map(a=>'<div class="liste-satir"><div class="orta"><b'+(a.elendi?' style="opacity:.55;text-decoration:line-through"':'')+'>'+e(a.ad||a.kad)+'</b> <span class="kucuk">'+e(a.parti?a.parti.kisa:'')+' adayı'+(a.elendi?' · elendi':'')+'</span></div>'
+  +(ac&&D.vekil_miyim&&!s.oyum&&!a.elendi?'<button class="rozet altin" onclick="adlMeclisOyModal(3,\''+e(a.kad)+'\')">Oy ver</button>':'')+'</div>').join('')
+  || '<p class="kucuk">Henüz aday gösterilmedi.</p>';
+ if(s.durum==="oylama"&&s.oyum)h+='<p class="kucuk iyi">Bu turda oyunu kullandın (gizli).</p>';
+ (s.turlar||[]).forEach(t=>{h+='<p class="kucuk">'+t.tur+'. tur (gereken '+(t.gerek||'en çok oy')+', katılım '+t.katilim+'): '+(t.sonuc||[]).map(x=>e(x.kad)+' '+x.oy).join(' · ')+'</p>';});
+ if(aday)(D.gb_partilerim||[]).forEach(p=>{h+='<button class="btn ikinci" onclick="adlMahkemeAdayGosterModal('+p.id+')">'+e(p.kisa||p.ad)+' adına aday '+(p.aday?'değiştir ('+e(p.aday)+')':'göster')+'</button>';});
+ return h;
+}
+function adlMahkemeAdayGosterModal(parti){
+ const D=ADL.mms||{},p=(D.gb_partilerim||[]).find(x=>x.id===parti)||{},liste=D.uygun_adaylar||[];
+ const m=modal('<p class="alt">Partin adına Yüksek Mahkeme 3. üyeliğine bir aday göster. Aday partisiz ve makamsız olmalı, mahkeme adaylığını kendi hesabından kabul etmiş olmalı. Aynı kişiyi iki parti gösteremez. Süre bitene kadar değiştirebilirsin.</p>'
+  +(liste.length?'<div class="alan"><label>Aday</label><select id="adlMmsAday">'+liste.map(k=>'<option value="'+e(k)+'"'+(k===p.aday?' selected':'')+'>'+e(k)+'</option>').join('')+'</select></div>'
+    :'<p class="kucuk">Şu an adaylığı kabul etmiş uygun oyuncu yok.</p>')
+  +(liste.length?'<button class="btn altin" id="adlMmsGonder">Adayı göster</button>':'')
+  +(p.aday?'<button class="btn ikinci" id="adlMmsGeri">Adaylığı geri çek</button>':''));
+ adlFormBaslik(m,"Yüksek Mahkeme adayı"+(p.ad?' · '+p.ad:''));
+ const gonder=async kad=>{try{await API.rpc("mahkeme_meclis_aday_goster",{p_parti:parti,p_kad:kad});modalKapat();toast(kad?"Adayınız Meclis'e bildirildi.":"Adaylık geri çekildi.");await adliyeEkrani();}catch(err){toast(hataCevir(err.message),true);}};
+ const g=m.querySelector("#adlMmsGonder");if(g)g.onclick=()=>gonder(m.querySelector("#adlMmsAday").value);
+ const r=m.querySelector("#adlMmsGeri");if(r)r.onclick=()=>gonder("");
+}
+async function adlMeclisOyModal(sira,kad){
+ if(sira!==3)return toast("TBMM yalnız 3. üyeyi seçer.",true);
+ if(!kad)return toast("Adayın yanındaki \"Oy ver\" düğmesini kullan.",true);
+ if(typeof onayla==="function"&&!await onayla("Gizli oy","Yüksek Mahkeme 3. üye seçiminde oyunu <b>"+e(kad)+"</b> adına kullanacaksın. Oy gizlidir ve bu turda geri alınamaz.","Oyu kullan"))return;
+ try{await API.rpc("mahkeme_meclis_oy",{p_sira:3,p_kad:kad});toast("Oyun sandıkta.");await adliyeEkrani();}
+ catch(err){toast(hataCevir(err.message),true);}
 }
 function adlAzilModal(sira){
  if(sira===3)return toast("3. üye Adalet Bakanıdır; görev değişimi bakanlık üzerinden yapılır.",true);
