@@ -37736,10 +37736,28 @@ try { if (typeof EKRAN !== "undefined" && EKRAN) EKRAN.dernek = function () { re
     const ben = Y.secilenIl === benimIl() ? ` <span class="yy-cip onde" style="background:var(--ink)">SENİN İLİN</span>` : "";
     if (!i) { k.innerHTML = `<div class="yy-il-bas"><b>${esc(adi)}${ben}</b><span>Bu yarışta oy yok</span></div><p class="kucuk" style="margin-top:6px">Bu ilde ${esc(yarisAd(y))} oyu kullanılmadı.</p>`; return; }
     const ad = adlar(y), dl = dagSirali(i.dagilim, ad), ac = pay(i.acilan, i.sandik);
+    // 2026-11-30: parantezdeki sayı oy sayısıydı, sandalye sanılıyordu. Artık "n oy" yazar;
+    // resmî sonuçta ilin sandalyeleri (barajı geçemeyen parti için "baraj altı") ayrıca gösterilir.
+    const ks = y.tur === "mv" && y.kesin_sonuc ? y.kesin_sonuc : null;
+    const ilS = ks && ks.iller ? ks.iller[i.il_id] || ks.iller[String(i.il_id)] || null : null;
+    const gecti = {}; ((ks && ks.ulusal) || []).forEach((u) => { gecti["p" + u.parti_id] = u.gecti !== false; });
+    const altlar = ilS ? dl.filter((x) => x.k[0] === "p" && x.n > 0 && gecti[x.k] === false).map((x) => x.ad) : [];
+    const cipIl = (x) => {
+      if (!ilS || x.k[0] !== "p") return "";
+      if (gecti[x.k] === false) return ` <span class="yy-cip alt">baraj altı · 0 MV</span>`;
+      const n = +(ilS[x.k] || 0);
+      return n > 0 ? ` <span class="yy-cip kaz">${n} MV</span>` : ` <span class="yy-cip alt">0 MV</span>`;
+    };
+    const ilSandalyeNot = ilS ? (() => {
+      const top = +(ilS.mv || i.mv || 0), dolu = Object.entries(ilS).filter(([kk]) => kk[0] === "p" || kk === "bag").reduce((t, [, v]) => t + (+v || 0), 0);
+      return `<div class="kucuk" style="margin-top:4px">Resmî sonuç: ${sayi(dolu)}/${sayi(top)} sandalye doldu${+ilS.bag ? ` (${sayi(+ilS.bag)} bağımsız)` : ""}.`
+        + (altlar.length ? ` ${esc(altlar.join(", "))} ülke barajını (%${yz(+(ks.baraj || y.baraj || 0), 0)}) geçemediği için bu ildeki oyları sandalyeye dönüşmedi; sandalyeler barajı geçen partilere D'Hondt usulüyle dağıtıldı.` : "") + `</div>`;
+    })() : "";
     k.innerHTML = `<div class="yy-il-bas"><b>${esc(adi)}${ben}</b><span>${y.tur === "mv" && i.mv ? `${i.mv} milletvekili · ` : ""}${i.sandik} sandık</span></div>
       <div class="yy-ilerle ${ac >= 100 ? "bitti" : ""}"><i style="width:${ac}%"></i></div>
       <div class="kucuk">${ac >= 100 ? "Sayım tamamlandı" : `Açılan sandık ${i.acilan}/${i.sandik} (%${yz(ac)})`} · ${sayi(i.sayilan)}/${sayi(i.oy)} oy sayıldı${i.secmen ? ` · katılım %${yz(Math.min(100, pay(i.oy, i.secmen)))}` : ""}</div>
-      ${dl.length ? dl.map((x) => `<div class="yy-mini"><b><span class="yy-nok" style="background:${esc(x.renk)}"></span>${esc(x.ad)}</b><span>%${yz(pay(x.n, i.sayilan))} (${sayi(x.n)})</span>
+      ${ilSandalyeNot}
+      ${dl.length ? dl.map((x) => `<div class="yy-mini"><b><span class="yy-nok" style="background:${esc(x.renk)}"></span>${esc(x.ad)}${cipIl(x)}</b><span>%${yz(pay(x.n, i.sayilan))} · ${sayi(x.n)} oy</span>
         <div class="yy-ilerle"><i style="width:${pay(x.n, i.sayilan)}%;background:${esc(x.renk)}"></i></div></div>`).join("") : `<div class="yy-bos">Bu ilde henüz sandık açılmadı.</div>`}
       ${(i.musahit || []).length ? `<div class="yy-mus">Sandık başındaki müşahitler: ${i.musahit.map((m) => `<em style="color:${esc(renkOk(m.renk))}">${esc(m.kisa)}</em>`).join("")}</div>` : ""}`;
   }

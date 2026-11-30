@@ -90,7 +90,10 @@ const IL_AD = { 1: 'Adana', 2: 'Adıyaman', 6: 'Ankara', 7: 'Antalya', 14: 'Bolu
           ? (T.cbKazanan ? { kazanan: { k: 'a1', kad: 'Ercan', kisa: 'CYP', renk: '#c62828', parti_id: 1 }, ikinci_tur: false, toplam: 23 } : { kazanan: null, ikinci_tur: true, ikinci_tur_id: 999, toplam: 23 })
           : { ulusal: [{ parti_id: 1, kisa: 'CYP', ad: 'Cumhuriyetçi Yol Partisi', renk: '#c62828', oy: 7, yuzde: 46.67, gecti: true, sandalye: 12 },
                        { parti_id: 2, kisa: 'ABP', ad: 'Anadolu Birlik Partisi', renk: '#ef8f00', oy: 4, yuzde: 26.67, gecti: true, sandalye: 6 },
-                       { parti_id: 3, kisa: 'YDP', ad: 'Yeni Demokrasi Partisi', renk: '#1565c0', oy: 2, yuzde: 13.33, gecti: true, sandalye: 2 }], dolu: 21, bos: 579, sandalye_toplam: 600, bagimsiz_sandalye: 1 };
+                       { parti_id: 3, kisa: 'YDP', ad: 'Yeni Demokrasi Partisi', renk: '#1565c0', oy: 2, yuzde: 13.33, gecti: true, sandalye: 2 },
+                       { parti_id: 4, kisa: 'MKP', ad: 'Millî Kalkınma Partisi', renk: '#2e7d32', oy: 2, yuzde: 6.67, gecti: false, sandalye: 0 }], dolu: 21, bos: 579, sandalye_toplam: 600, bagimsiz_sandalye: 1,
+              // 30.11: il il resmî sandalye (Adıyaman'da baraj altı MKP birinci, sandalyesi 0)
+              iller: { 34: { p1: 3, p2: 2, p3: 1, bag: 0, mv: 84 }, 2: { p4: 0, bag: 0, mv: 5 } } };
         return r;
       };
       const sahte = (ad, a) => {
@@ -221,7 +224,20 @@ const IL_AD = { 1: 'Adana', 2: 'Adıyaman', 6: 'Ankara', 7: 'Antalya', 14: 'Bolu
       assert.ok(s.metin.includes(k), 'MV kesin: ' + k);
     assert.ok(await page.evaluate(() => document.querySelectorAll('#yyMeclis circle').length >= 300));
     await tamFoto('y05_meclis');
-    sonuc.push('resmî sonuç: kazanan, konfeti, MV Meclis aritmetiği');
+    // 30.11: il kartında parantezdeki sayı oy sayısı olarak yazılır; resmî sonuçta il sandalyesi ve baraj altı
+    await page.evaluate(() => yayinIlSec(2, false)); await page.waitForTimeout(200);
+    let ilm = await page.evaluate(() => document.getElementById('yyIl').innerText.replace(/\s+/g, ' '));
+    for (const k of ['Adıyaman', '1 oy', 'baraj altı · 0 MV', 'MKP ülke barajını (%7) geçemediği', '0/5 sandalye doldu'])
+      assert.ok(ilm.includes(k), 'İl kesin: ' + k + ' → ' + ilm);
+    assert.ok(!/\(\d+\)/.test(ilm), 'Parantezli sayı kalmamalı: ' + ilm);
+    await page.evaluate(() => yayinIlSec(34, false)); await page.waitForTimeout(200);
+    ilm = await page.evaluate(() => document.getElementById('yyIl').innerText.replace(/\s+/g, ' '));
+    for (const k of ['İstanbul', '3 MV', '2 MV', '1 MV', '6/84 sandalye doldu']) assert.ok(ilm.includes(k), 'İstanbul kesin: ' + k + ' → ' + ilm);
+    assert.ok(!ilm.includes('barajını'), 'Baraj altı oy almayan ilde not çıkmamalı');
+    s = await durum(); assert.ok(!s.yatay, 'Yatay taşma (il kesin)');
+    await page.evaluate(() => document.getElementById('yyIl').scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
+    await ekranFoto('y05b_il_baraj');
+    sonuc.push('resmî sonuç: kazanan, konfeti, MV Meclis aritmetiği, il sandalyesi ve baraj altı');
 
     // 7) İkinci tur görünümü
     await page.evaluate(() => { T.cbKazanan = false; SO_YAYIN.kesinGoruldu = {}; document.querySelector(`#yySekmeler button[data-sid="${CB}"]`).click(); });

@@ -218,7 +218,7 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261128_parti_duyuru.sql',
   // 29.11.2026: Sohbette görünen ad — sohbet_oku / mesaj_alinti / ozel_alinti / ozel_oku / ozel_liste_asil / sohbet_ozet_asil'e EK 'ad'
   // (profiller.ad_soyad) alanını işaretli yamayla ekler; parti_duyuru dahil sohbet işlevlerini yazan her dosyadan SONRA, en sonda kalmalı.
-  'zz_20261129_sohbet_gorunen_ad.sql'];
+  'zz_20261129_sohbet_gorunen_ad.sql', 'zz_20261130_secim_yayini_il_sandalye.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
