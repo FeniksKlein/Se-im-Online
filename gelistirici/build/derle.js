@@ -148,6 +148,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 // 27.11.2026: Parti Genel Merkezleri — bina (örgüt gücü), inşaat fonu (oyuncu bağışı + mağaza katkısı), Genel Merkez paneli. magaza_paket2.js'ten ÖNCE.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','genel_merkez.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','magaza_paket2.js'),'utf8')+'</script></body>');
+// 30.11.2026: Hukuk Büroları — büro paneli (kasa, prim, avukatlar), kurumsal danışmanlık, sıralamalar, dava dosyasında zorunlu temsil. avukat_zorunlu.js'ten SONRA.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hukuk_burolari.js'),'utf8')+'</script></body>');
 // 28.11.2026: Sandık — Gündem'deki Sandık düğmesi + bütün seçimlerin tek paneli (oy, takvim, başvuru, sonuç, bilgiler). secimEkrani'nı sarar; EN SONDA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sandik.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
