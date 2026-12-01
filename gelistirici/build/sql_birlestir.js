@@ -5,6 +5,8 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // Canlıda Supabase migration'larıyla kurulmuş tablolara (halk hareketleri, gözaltı, kabine süresi, görev denetimi) dayanan
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
+  // 30.11.2026: Hukuk büroları; canlı migration'larla gelen baro adli yardım, istinaf, zamanlayıcı, portal ayar kataloğu, GBY yetki ve oturum tablolarına dayanır.
+  'zz_20261130_hukuk_burolari.sql': ['oyun.hukuk_burolari', 'oyun.hukuk_buro_uyeleri', 'oyun.avukat_vekaletleri', 'oyun.baro_adli_yardim', 'oyun.baro', 'oyun.adliye_istinaf', 'oyun.zamanlayici_adim', 'oyun.yp_ayar_katalog', 'oyun.sirket_kasa_kaynak', 'oyun.parti_gby_yetki', 'oyun.oturumlar', 'oyun.baro_disiplin'],
   // 27.11: İl Başkanlığı Masası; canlı migration'larla gelen il teşkilatı, GBY yetki, miting, stant, akış, kıdem ve zamanlayıcı tablolarına dayanır.
   'zz_20261127_il_baskanligi_masasi.sql': ['oyun.il_baskanlik', 'oyun.il_kongre', 'oyun.il_yonetim_kurulu', 'oyun.parti_teskilat_gorev', 'oyun.parti_gby_yetki', 'oyun.mitingler', 'oyun.stant', 'oyun.akis', 'oyun.kidem_kaynak', 'oyun.zamanlayici_adim', 'oyun.ajans_haberleri', 'oyun.oturumlar'],
   'zz_20261126_pdk_otomatik_ac.sql': ['oyun.pdk_dosya', 'oyun.ayarlar'],
@@ -218,7 +220,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261128_parti_duyuru.sql',
   // 29.11.2026: Sohbette görünen ad — sohbet_oku / mesaj_alinti / ozel_alinti / ozel_oku / ozel_liste_asil / sohbet_ozet_asil'e EK 'ad'
   // (profiller.ad_soyad) alanını işaretli yamayla ekler; parti_duyuru dahil sohbet işlevlerini yazan her dosyadan SONRA, en sonda kalmalı.
-  'zz_20261129_sohbet_gorunen_ad.sql', 'zz_20261130_secim_yayini_il_sandalye.sql'];
+  'zz_20261129_sohbet_gorunen_ad.sql', 'zz_20261130_secim_yayini_il_sandalye.sql',
+  // 30.11.2026: Hukuk büroları (büro kasası, %80/%20, zorunlu temsil, danışmanlık, itibar). Avukatlık/baro/adliye işlevlerini işaretli yamayla genişletir; onlardan SONRA.
+  'zz_20261130_hukuk_burolari.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
