@@ -158,6 +158,10 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_sekmeler.js'),'utf8')+'</script></body>');
 // 01.12.2026: Cumhurbaşkanı adayı mitingleri + otobüs (cb_miting_*); siyaset_merkezi.js ve cb_kampanya.js'ten SONRA (mitingOtobusAc, cbKampanyaMitingAc'ı değiştirir).
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','cb_miting.js'),'utf8')+'</script></body>');
+// 27.11.2026: TBMM Genel Kurul salonu (canlı birleşim, kürsü, tutanak, oylama, Başkanlık) + Meclis çalışmaları merkezi
+// (komisyonlar, soru önergesi, genel görüşme, Meclis araştırması, dilekçe, halk buluşması, vekil karnesi). sohbet_tasarim/meclis_sandalye'den SONRA.
+for (const m of ['tbmm_salon.js','tbmm_merkez.js'])
+  html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});
