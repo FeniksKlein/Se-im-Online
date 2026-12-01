@@ -3,6 +3,12 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 01.12.2026 — 2026.12.01-2 Parti sayfası sekmeleri: Genel · Adaylar · Üyeler (yalnız ekran; web'de bu commit'le, telefonlar mağaza sürümünü bekler)
+- Öneri (Ercan, oyuncu önerisi): "Parti adayları ve üyeleri bölümleri ayrı sekme olsun, parti sayfasına inince en aşağı inmek bir ömür alıyor."
+- **Ekran** `gelistirici/www/parti_sekmeler.js` (`SO_PARTI_SEKMELER_V1`; `derle.js`'te sandık'tan da SONRA, en sonda): `partiDetay`'ı en dıştan sarar. Üst parti kartının altına yapışkan sekme çubuğu (`.segment.ps-bar`) ekler. **Adaylar** = `#partiAdayKart` + aday haritası girişi (`adayVitriniAc`); **Üyeler** = "Üyeler" kartı (+ 8'den fazla üyede ad/il arama kutusu, sayısı sekmede) + `#partiIlUyeleriKart`; geri kalan her şey **Genel**'de. Görünürlük `#icerik[data-ps]` + CSS ile: başka modüllerin sonradan eklediği kartlar da Genel'de kalır. Aynı parti yenilenince seçili sekme korunur (`D._psSekme`), başka partide Genel'le açılır. Sunucuya ek istek yok, özellik kaldırılmadı.
+- `docs/index.html` ve `www/index.html` yalnız bu blokla (son `</body>` öncesine) yamandı; `mobil/`'e dokunulmadı.
+- Test `gelistirici/test/parti_sekmeler_arayuz.js` (390/320 px; sekmeler, arama, yenilemede koruma, sonradan eklenen kart, taşma) hem `dist` hem `docs` üzerinde TAMAM.
+
 ## 01.12.2026 — 2026.12.01-1 Gece çökmesi (Meclis), TBMM Başkanlığı takvimi, Yüksek Mahkeme 3. üye Meclis seçimi (sunucu canlıda 01.12 00.10–01.40; ekran web'de bu commit'le, telefonlar mağaza sürümünü bekler)
 - **Çökme 00.00:** 554 MV aynı anda göreve başladı; `meclis_baskanlik`/`meclis_rehber` zaman aşımı (dakikada ~200 hata). Önbellek + 15 sn'lik `meclis_onbellek` cron'u ile çözüldü; 00.11'den sonra 0 hata. Ayrıntı: `gelistirici/sql/zz_20261201_meclis_onbellek_ve_tbmm_takvim.sql`.
 - **TBMM Başkanlığı (Ercan):** turların hepsi aynı akşam; 1. tur CB 2. turundan bir gün sonra 20.00 (bu dönem 3 Aralık Perşembe 20.00). `oyun.meclis_oylama_bas(aday_bit, mv_secim_id)`.
