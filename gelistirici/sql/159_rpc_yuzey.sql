@@ -153,6 +153,7 @@ declare
     'admin_duyuru', 'admin_hesap_onay', 'admin_islem', 'admin_kayit_basvurulari', 'admin_kayit_karar', 'admin_kurallar',
     'sandik_ozet', -- 28.11.2026: Sandık paneli
     'basmod_ekip', 'basmod_masa_ata', 'basmod_yedek_ata', 'basmod_talimat', -- 01.12.2026: Baş moderatör ekip araçları
+    'parti_kimlik_durum', 'parti_kimlik_teklif', 'parti_kimlik_oyla', 'parti_kimlik_geri_cek', -- 01.12.2026: Parti adı/renk üye oylaması
     'sirket_kurulus_rakip', -- 29.11.2026: Şirket kur ekranında il il rakip sayısı (Destek #412)
     -- 27.11.2026 Parti Genel Merkezleri
     'genel_merkez_panel', 'genel_merkez_yukselt', 'genel_merkez_bagis',

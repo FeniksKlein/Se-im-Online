@@ -152,6 +152,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hukuk_burolari.js'),'utf8')+'</script></body>');
 // 28.11.2026: Sandık — Gündem'deki Sandık düğmesi + bütün seçimlerin tek paneli (oy, takvim, başvuru, sonuç, bilgiler). secimEkrani'nı sarar; EN SONDA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sandik.js'),'utf8')+'</script></body>');
+// 01.12.2026: Parti adı/rengi üye oylaması (parti_kimlik_*) — partiDetay'ı sarar; parti_sekmeler.js'ten ÖNCE.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_ad_renk.js'),'utf8')+'</script></body>');
 // 01.12.2026: Parti sayfası sekmeleri (Genel · Adaylar · Üyeler) — partiDetay'ı en dıştan sarar; sandik.js'ten de SONRA, EN SONDA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_sekmeler.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
