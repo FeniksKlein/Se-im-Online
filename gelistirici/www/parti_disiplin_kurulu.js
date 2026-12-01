@@ -49,11 +49,12 @@ function pdkCiz(){
   // Kurul
   const asil=d.kurul.filter(k=>k.tur==='asil'), yedek=d.kurul.filter(k=>k.tur==='yedek');
   h+='<div class="kart"><h3>Disiplin Kurulu</h3>';
-  if(asil.length)h+=asil.map(k=>'<div class="kv"><span class="k">Asil '+k.sira+'</span><span class="v">'+e(k.ad||k.kad)+' <span class="kucuk">('+fmt(k.oy)+' oy)</span></span></div>').join('')
+  if(asil.length)h+=asil.map(k=>'<div class="kv"><span class="k">Asil '+k.sira+'</span><span class="v">'+e(k.ad||k.kad)+' <span class="kucuk">('+(k.atama?'atanmış · ilk seçime kadar':fmt(k.oy)+' oy')+')</span>'+(k.atama&&ben.ata?' <button class="btn yarim ikinci" style="max-width:130px;margin-top:6px" onclick="pdkAtaKaldir(\''+e(k.kad)+'\')">Görevden al</button>':'')+'</span></div>').join('')
     +(yedek.length?yedek.map(k=>'<div class="kv"><span class="k">Yedek</span><span class="v">'+e(k.ad||k.kad)+'</span></div>').join(''):'');
   else h+='<p class="alt">Kurul henüz seçilmedi. Bu sürede her dosya için son 3 günde aktif, MYK dışı üyeler arasından kurayla 3 asil + 2 yedek görevlendirilir.</p>';
   if(asil.length&&asil.length<5)h+='<p class="kucuk">Asil üye sayısı 5\'in altında; dosyalar kurayla kurulan kurulda görülür.</p>';
   if(ben.kurul)h+='<div class="rozet altin" style="margin-top:8px">Kurul üyesisin ('+(ben.kurul==='asil'?'asil':'yedek')+')</div>';
+  if(ben.ata&&ben.ata_bos>0)h+='<p class="kucuk">Kurulda '+fmt(ben.ata_bos)+' boş asil üyelik var ve yedek kalmadı. Genel Başkan olarak MYK adına ilk Disiplin Kurulu seçimine kadar görev yapacak üye atayabilirsin.</p><button class="btn altin" onclick="pdkAtaModal()">Kurula üye ata</button>';
   h+='</div>';
   h+=pdkSecimHtml(d.secim);
   // dosyalar
@@ -159,8 +160,16 @@ window.pdkKurulModal=function(id,istem){
   $("#pdkOK",m).onclick=function(){pdkCagir("pdk_kurul_oy",{p_dosya:id,p_oy:$("#pdkKO",m).value,p_gerekce:$("#pdkKG",m).value},"Kurul oyun kaydedildi.",this);};
 };
 window.pdkItirazModal=function(id){
-  const m=modal('<h3>Karara itiraz</h3><p class="alt">İtiraz bir kez yapılır; '+tl(PDK.d.kurallar.itiraz_harc)+' harç cüzdanından alınır. Partiden bağımsız 3 kişilik heyet 72 saatte karar verir. Kabul edilirse harç iade edilir.</p><div class="alan"><label>İtiraz gerekçen</label><textarea class="alanmetin" id="pdkIt" maxlength="2000"></textarea></div><button class="btn ikinci" id="pdkOK">İtiraz et</button>');
+  const m=modal('<h3>Karara itiraz</h3><p class="alt">İtiraz bir kez yapılır; '+tl(PDK.d.kurallar.itiraz_harc)+' harç cüzdanından alınır. Partiden bağımsız 3 kişilik heyet '+((PDK.d.kurallar&&PDK.d.kurallar.itiraz_saat)||24)+' saatte karar verir. Kabul edilirse harç iade edilir.</p><div class="alan"><label>İtiraz gerekçen</label><textarea class="alanmetin" id="pdkIt" maxlength="2000"></textarea></div><button class="btn ikinci" id="pdkOK">İtiraz et</button>');
   $("#pdkOK",m).onclick=function(){pdkCagir("pdk_itiraz",{p_dosya:id,p_gerekce:$("#pdkIt",m).value},"İtirazın heyete gönderildi.",this);};
+};
+window.pdkAtaModal=function(){
+  const m=modal('<h3>Disiplin Kurulu\'na üye ata</h3><p class="alt">Atanan üye ilk Disiplin Kurulu seçimine kadar görev yapar. MYK üyeleri, il başkanları ve hakkında disiplin işlemi olanlar atanamaz; en az 3 gündür partide olmalı ve son 3 günde oyuna girmiş olmalı.</p><div class="alan"><label>Üyenin kullanıcı adı</label><input class="alanmetin" id="pdkAtaK" maxlength="40" autocomplete="off"></div><button class="btn altin" id="pdkOK">Ata</button>');
+  $("#pdkOK",m).onclick=function(){pdkCagir("pdk_ata",{p_kad:$("#pdkAtaK",m).value.trim()},"Üye Disiplin Kurulu'na atandı.",this);};
+};
+window.pdkAtaKaldir=async function(kad){
+  if(!await onayla("Atanmış üye",kad+" Disiplin Kurulu'ndan görevden alınsın mı?","Görevden al",true))return;
+  pdkCagir("pdk_ata_kaldir",{p_kad:kad},"Üye görevden alındı.");
 };
 window.pdkAdayModal=function(){
   const m=modal('<h3>Disiplin Kurulu adaylığı</h3><p class="alt">Kurul üyesi tarafsız ve gerekçeli karar verir. Seçilirsen MYK görevi alamazsın.</p><div class="alan"><label>Kısa tanıtım (isteğe bağlı)</label><textarea class="alanmetin" id="pdkTan" maxlength="400"></textarea></div><button class="btn altin" id="pdkOK">Aday ol</button>');

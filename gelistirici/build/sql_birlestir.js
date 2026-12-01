@@ -10,6 +10,8 @@ const KOSULLU = {
   // 27.11: İl Başkanlığı Masası; canlı migration'larla gelen il teşkilatı, GBY yetki, miting, stant, akış, kıdem ve zamanlayıcı tablolarına dayanır.
   'zz_20261127_il_baskanligi_masasi.sql': ['oyun.il_baskanlik', 'oyun.il_kongre', 'oyun.il_yonetim_kurulu', 'oyun.parti_teskilat_gorev', 'oyun.parti_gby_yetki', 'oyun.mitingler', 'oyun.stant', 'oyun.akis', 'oyun.kidem_kaynak', 'oyun.zamanlayici_adim', 'oyun.ajans_haberleri', 'oyun.oturumlar'],
   'zz_20261126_pdk_otomatik_ac.sql': ['oyun.pdk_dosya', 'oyun.ayarlar'],
+  'zz_20261201_pdk_hizli_atama.sql': ['oyun.pdk_uye', 'oyun.pdk_dosya'],
+  'zz_20261201_meclis_baskanlik_anma.sql': ['oyun.gk_birlesim', 'oyun.gk_ayar', 'oyun.gk_tutanak', 'oyun.akis_sikayet', 'oyun.sohbet_grup', 'oyun.ittifaklar'],
   // 26.11: MYK + Disiplin Kurulu; canlı migration'larla gelen imza kampanyası, moderatör ve Yüksek Mahkeme tablolarına dayanır.
   'zz_20261126_parti_disiplin_kurulu.sql': ['oyun.sos_parti_imza', 'oyun.sos_parti_imzaci', 'oyun.moderatorler', 'oyun.mahkeme_uye', 'oyun.parti_gby', 'oyun.parti_teskilat_gorev', 'oyun.mesajlar'],
   'zz_20261116_baro_mudafi_guvence.sql': ['oyun.gozalti_baro_talep', 'oyun.sokak_baro_talep', 'oyun.yonetim_tutuklama', 'oyun.icisleri_tedbir_v2', 'oyun.baro_adli_yardim', 'oyun.zamanlayici_adim'],
@@ -245,7 +247,12 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 01.12.2026: Milletvekili sayıları her ekranda aynı (şimdiki parti, kapatılmış hesap hariç, 7 gün filtresi yok).
   'zz_20261201_vekil_sayisi_tutarlilik.sql',
   // 01.12.2026 21:10: GK yoklaması eski 'Yoklamaya katıl' düğmesini sayar (gk_kopru).
-  'zz_20261201_gk_yoklama_kopru.sql'];
+  'zz_20261201_gk_yoklama_kopru.sql',
+  // 01.12.2026 gece: TBMM — aktif vekile göre yeter sayı, andiçme birleşimi, söz yalnız Başkanlıktan, yönetici ayrıcalığı kaldırıldı,
+  // anma günleri, ilk konuşma, galeri selamı, haftalık bülten; moderasyonda kanal etiketi ve otomatik korumanın kaldırılması.
+  'zz_20261201_meclis_baskanlik_anma.sql',
+  // 01.12.2026 gece: Disiplin Kurulu hızlı süreç + yedek ikamesi + Genel Başkan ataması (parti_disiplin_kurulu'ndan SONRA).
+  'zz_20261201_pdk_hizli_atama.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

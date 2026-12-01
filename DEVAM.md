@@ -3,6 +3,12 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 01.12.2026 gece — 2026.12.01-7 Disiplin Kurulu hızlandı + atama; TBMM Başkanlık/söz düzeni, anma günleri; otomatik koruma kaldırıldı (sunucu canlıda; "Kurula üye ata" düğmesi web'de, telefonlar mağaza sürümünü bekler)
+- **Disiplin Kurulu** (Ercan: "ataması, seçimi, partiden atması olsun ama hızlı işlesin"). `oyun.pdk_s`: MYK 6 sa, savunma 12 sa, kurul 24 sa (+12 yedek), itiraz 24 + heyet 24 sa, kurul seçimi adaylık 24 + oy 24 sa, aday çıkmazsa 3 gün sonra yeniden. Açık dosyaların son süreleri yeni kurala çekildi.
+- **Atama**: boşalan asile sıradaki yedek kendiliğinden geçer (`oyun.pdk_yedek_ikame`, pdk_tick içinde); yedek kalmazsa Genel Başkan MYK adına ilk seçime kadar üye atar (`pdk_ata`, `pdk_ata_kaldir`; `pdk_uye.atama/atayan`). Kaynak `gelistirici/sql/zz_20261201_pdk_hizli_atama.sql` (migration `pdk_hizli_ve_atama_20261201`).
+- **TBMM** (`zz_20261201_meclis_baskanlik_anma.sql`): yeter sayı son 24 saatte aktif vekillerin 1/3'ü; ilk (andiçme) birleşimi yoklamaya takılmaz; söz yalnız Başkanlıktan (Başkan seçilene kadar Geçici Başkan); Başkanlık 10 dk yoksa sistem 2 dk sonra sırayla söz verir; yöneticinin Başkanlık ayrıcalığı kaldırıldı. Anma günleri (`oyun.gk_anma`), ilk konuşma, galeri selamı, haftalık bülten (pg_cron `tbmm-haftalik-bulten`).
+- **Moderasyon**: şikâyet listesi/geçmişte kanal etiketi, Türkçe işlem adları; otomatik gizleme (3 şikâyet) ve otomatik susturma (8 şikâyet) KALDIRILDI.
+
 ## 01.12.2026 21:10 — ACİL: Genel Kurul yoklaması "Yoklamaya katıl" düğmesini saymıyordu (yalnız sunucu)
 - 21:00 açılış yoklaması 0/184 çıktı (birleşim 61 "arada"). Uygulamada GK salonu / `gk_buradayim` ekranı YOK (docs/www'de çağrı yok); vekiller `meclis_yoklama`'ya basıyor, bu `gk_yoklama_kayit`'a gitmiyordu.
 - `zz_20261201_gk_yoklama_kopru.sql` (canlı `gk_yoklama_eski_dugme_koprusu_20261201`): `gk_yoklama_sonuc` birleşim açıldıktan sonra `meclis_yoklama`'ya kaydolanları pusula ile sayar; `meclis_yoklama()` açık birleşimde salona + açık yoklamaya yazar.
