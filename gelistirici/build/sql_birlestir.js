@@ -234,7 +234,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261201_parti_ad_renk_oylamasi.sql',
   'zz_20261201_cb_miting.sql',
   // 01.12.2026: Milletvekili sayıları her ekranda aynı (şimdiki parti, kapatılmış hesap hariç, 7 gün filtresi yok).
-  'zz_20261201_vekil_sayisi_tutarlilik.sql'];
+  'zz_20261201_vekil_sayisi_tutarlilik.sql',
+  // 01.12.2026 21:10: GK yoklaması eski 'Yoklamaya katıl' düğmesini sayar (gk_kopru).
+  'zz_20261201_gk_yoklama_kopru.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

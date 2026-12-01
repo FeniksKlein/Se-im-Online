@@ -3,6 +3,12 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 01.12.2026 21:10 — ACİL: Genel Kurul yoklaması "Yoklamaya katıl" düğmesini saymıyordu (yalnız sunucu)
+- 21:00 açılış yoklaması 0/184 çıktı (birleşim 61 "arada"). Uygulamada GK salonu / `gk_buradayim` ekranı YOK (docs/www'de çağrı yok); vekiller `meclis_yoklama`'ya basıyor, bu `gk_yoklama_kayit`'a gitmiyordu.
+- `zz_20261201_gk_yoklama_kopru.sql` (canlı `gk_yoklama_eski_dugme_koprusu_20261201`): `gk_yoklama_sonuc` birleşim açıldıktan sonra `meclis_yoklama`'ya kaydolanları pusula ile sayar; `meclis_yoklama()` açık birleşimde salona + açık yoklamaya yazar.
+- Birleşim 61 `yoklama_hata` 0'a çekildi (ilk yoklama hata yüzünden düştü; bir tekrar hakkı).
+- YAPILACAK: GK salonu ekranı (Buradayım, gündem, oylama) uygulamaya eklenmeli; şimdilik köprü yeterli.
+
 ## 01.12.2026 — Milletvekili sayıları her ekranda aynı (yalnız sunucu, canlıda 01.12 ~17.45; telefonlar dahil hemen geçerli)
 - Şikâyet: MBP için Meclis ekranı 117, Partim 132 gösteriyordu; doğrusu 125.
 - Sebep: üç ayrı sayım. `meclis()` seçildiği parti + son 7 günde girmeyen vekili düşüyordu (117); `parti_detay`/`partiler`/`parti_kimlikleri`/`yp_siyaset`/`harita` seçildiği partiyi sayıyordu, partiden ayrılan 7 vekil de MBP'de görünüyordu (132); `meclis_sandalye`/`meclis_vekiller`/`gruplar_canli` şimdiki parti + 7 gün filtresi.
