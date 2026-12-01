@@ -225,7 +225,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261130_hukuk_burolari.sql',
   // 01.12.2026: Baş moderatör kademesi (rütbe 'bas'): üç masanın yetkileri, tek imzalı yaptırım, ekip yönetimi (basmod_*).
   // yk_engelle / yk_sustur / mod_kisit_* / mod_talep_karar / admin_mod_ekip / mod_merkez / mod_sinir'i işaretli yamalar; moderasyon dosyalarından SONRA.
-  'zz_20261201_bas_moderator.sql'];
+  'zz_20261201_bas_moderator.sql',
+  // 01.12.2026: Sohbet unvanı — milletvekili/belediye/oda/vali unvanının yanına parti görevi (GBY, sözcü) eklenir (oyun.unvan_hesap).
+  'zz_20261201_sohbet_gby_unvan.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

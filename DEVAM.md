@@ -3,6 +3,11 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 01.12.2026 — Sohbette GBY unvanı (yalnız sunucu; canlıda 01.12 ~12.20, uygulama güncellemesi gerekmez)
+- İstek (Ercan): "Sohbetlerde genel başkan yardımcılarının yanında GBY oldukları yazsın, anlaşılmıyor."
+- Sebep: `oyun.unvan_hesap` tek unvan döndürüyordu; GBY'lerin çoğu milletvekili olduğu için yalnız "İstanbul Milletvekili" görünüyordu.
+- Çözüm (`gelistirici/sql/zz_20261201_sohbet_gby_unvan.sql` = `migrations/20261201_sohbet_gby_unvan.sql`, canlı `sohbet_gby_unvan_20261201`): milletvekili, belediye başkanı, oda başkanı ve vali unvanına parti görevi eklenir: "İstanbul Milletvekili · MBP Genel Başkan Yardımcısı" (sözcüyse "… ve Sözcüsü" / "MBP Parti Sözcüsü"; yeni `oyun.parti_unvan_kisa`). CB, CB yardımcısı, bakan, başbakan ve genel başkan tek başına kalır. Sohbet, özel mesaj, profil ve listelerin hepsi aynı `unvan` alanını okur. Önbellek `unvan_yenile()` ile hemen tazelendi (640 unvan, 33'ü birleşik, en uzun 60 karakter).
+
 ## 01.12.2026 — 2026.12.01-3 BAŞ MODERATÖR kademesi (sunucu canlıda 01.12 ~10.40; ekran web'de bu commit'le, telefonlar mağaza sürümünü bekler)
 - İstek (Ercan): "Benim altım, modların üstü baş moderatör. 3 masanın yapabileceği işleri kendi başına yapabilsin; bana yardımcı, ikame; diğer modları çekip çevirme, masalarındaki konularda destek olabilme yetkileri."
 - **Rütbe `bas`** (`moderatorler.rutbe`, check listesi genişledi). Kurucu Ekip yönetiminden atar (`admin_mod_kaydet`, en çok 2 kişi); seçilen birim ana masasıdır. Atanırken `yetkiler`e üç masanın birleşimi (`oyun.bas_mod_yetkiler()`) yazılır; ayrıca `oyun.mod_yedek_yetkiler` baş moderatörde bu birleşimi döndürür (yetkili / yetki_zorunlu / mod_etkin_yetkiler / pano_mod_mu buradan okur). İndirilirken üç masanın yetkileri "ek yetki" olarak kalmaz.
