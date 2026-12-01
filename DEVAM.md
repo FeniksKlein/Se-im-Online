@@ -3,6 +3,13 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 01.12.2026 — Milletvekili sayıları her ekranda aynı (yalnız sunucu, canlıda 01.12 ~17.45; telefonlar dahil hemen geçerli)
+- Şikâyet: MBP için Meclis ekranı 117, Partim 132 gösteriyordu; doğrusu 125.
+- Sebep: üç ayrı sayım. `meclis()` seçildiği parti + son 7 günde girmeyen vekili düşüyordu (117); `parti_detay`/`partiler`/`parti_kimlikleri`/`yp_siyaset`/`harita` seçildiği partiyi sayıyordu, partiden ayrılan 7 vekil de MBP'de görünüyordu (132); `meclis_sandalye`/`meclis_vekiller`/`gruplar_canli` şimdiki parti + 7 gün filtresi.
+- **Tek kural** (TBMM'deki gibi, `dolu_sandalye()` ile aynı): görevdeki, hesabı kapatılmamış her vekil ŞU ANKİ partisinde sayılır; partisi yoksa bağımsız. Oyuna girmemek sayımdan düşürmez. Kaynak `oyun.vekil_parti_sayim()` / `oyun.parti_vekil_sayi(parti)`.
+- Kaynak `gelistirici/sql/zz_20261201_vekil_sayisi_tutarlilik.sql` (= `migrations/…`; canlı `vekil_sayisi_tutarlilik_20261201` + `_ek_20261201`). Büyük fonksiyonlarda yalnız sayım parçası değişti (işaret `/* vekil_tutarli */`). Oturum yoklaması/nisap hesaplarına dokunulmadı.
+- Kontrol (canlı): Meclis, Partiler, Parti sayfası, Parti kimlikleri, Harita, Sandalye ekranı, grup listesi → CYP 236, MBP 125, MKP 66, YDP 55, TEP 49, bağımsız 22; dolu 553 = `dolu_sandalye()`.
+
 ## 01.12.2026 — 2026.12.01-5 CUMHURBAŞKANI ADAYI MİTİNGLERİ + OTOBÜS KALDIRMA (sunucu canlıda 01.12 ~17.40; ekran web'de bu commit'le, telefonlar mağaza sürümünü bekler)
 - İstek (Ercan): "Oyunda cumhurbaşkanı adayları miting yapabilsin, otobüs kaldırabilsin."
 - Önce: CB adayı seçim başına 1 miting, yalnız kendi ilinde (`miting_duzenle`, tur `aday`). Otobüs altyapısı (`miting_otobus*`, 40 koltuk, ilden en çok 10) vardı.

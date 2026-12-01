@@ -232,7 +232,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261201_sube_tavan_ve_nobet_ad.sql',
   // 01.12.2026: Parti adı, kısa adı ve rengi üyelerin oylamasıyla değişir (parti_kimlik_*; eski parti_ad_degistir oylama açar).
   'zz_20261201_parti_ad_renk_oylamasi.sql',
-  'zz_20261201_cb_miting.sql'];
+  'zz_20261201_cb_miting.sql',
+  // 01.12.2026: Milletvekili sayıları her ekranda aynı (şimdiki parti, kapatılmış hesap hariç, 7 gün filtresi yok).
+  'zz_20261201_vekil_sayisi_tutarlilik.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
