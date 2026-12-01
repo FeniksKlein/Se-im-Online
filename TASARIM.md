@@ -595,6 +595,13 @@ Karne oyuncu kartında, parti sayfasında, il sayfasında ve belediye ekranında
 - Aynı ilde aynı saatte tek miting olur. Başlayınca ildeki herkese bildirim ve push gider; ildeki oyuncular katılır, katılan günde bir kez **+1 kıdem** kazanır.
 - Bitince "X, İzmir mitinginde N kişiye seslendi" haberi Gündem'e düşer.
 
+### Cumhurbaşkanı adayı mitingleri ve otobüs (2026-12-01)
+- Oylaması başlamamış Cumhurbaşkanlığı seçiminin (1. ya da 2. tur) **kesin adayı**, 81 ilin istediğinde 1 saatlik miting düzenler (15 dk–3 gün sonrasına).
+- Günde en fazla **3** CB mitingi; adayın iki mitingi arasında en az **2 saat**; aynı ile **24 saatte bir**. Miting oy verme başlamadan biter (seçim yasağı); meydan doluysa başka saat seçilir.
+- Bedel il miting bedelinin **2 katı** (büyük sahne, ses, güvenlik). Cüzdandan ya da partili adayda parti kasasından ödenir.
+- Planlanınca o ildeki oyunculara haber gider. Başlamamış miting aday tarafından iptal edilebilir; bedel ve otobüs ücretleri ödeyene iade. Adaylık düşerse başlamamış mitingler kendiliğinden iade ile iptal olur.
+- **Otobüs kaldırma:** aday (cüzdanından) ya da partisinin genel başkanı / yetkili yardımcısı (parti kasasından) başka illerden otobüs kaldırır: otobüs 40 koltuk, bir ilden bir mitinge en çok 10 otobüs, ücret iller arası mesafeye göre. Kalkış ilindeki oyuncular ücretsiz koltuk ayırtıp mitinge katılır.
+
 ### Parti mitingi: il dışı miting yetkisi (2026-10-09, modül 50)
 - **Genel başkan** 81 ilin herhangi birinde parti adına miting düzenler; ikametgâhı değişmez.
 - **Genel başkan yardımcıları**, genel başkan kendilerine "miting yetkisi" verirse aynı hakka sahip olur. Genel başkan bu yetkiyi dilediği yardımcıya verir, dilediği an geri alır.
