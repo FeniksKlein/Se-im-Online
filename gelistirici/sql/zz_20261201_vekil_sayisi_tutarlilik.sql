@@ -117,3 +117,14 @@ begin
     execute replace(d, degis->i->>1, degis->i->>2);
   end loop;
 end $m$;
+
+-- Ek 2: Meclis › Sandalyeler kartı (meclis_rehber → meclis_rehber_canli, 15 sn önbellek) da 7 gün filtresini bırakır
+do $m$
+declare d text; eski text := $$where m.tur = 'mv' and m.bit is null and not pr.yasakli and pr.son_gorulme >= oyun.simdi() - interval '7 days'$$;
+begin
+  d := pg_get_functiondef('oyun.meclis_rehber_canli()'::regprocedure);
+  if position('vekil_tutarli' in d) = 0 then
+    if position(eski in d) = 0 then raise exception 'meclis_rehber_canli tanımı değişmiş'; end if;
+    execute replace(d, eski, $$where m.tur = 'mv' and m.bit is null and not coalesce(pr.yasakli, false) /* vekil_tutarli */$$);
+  end if;
+end $m$;
