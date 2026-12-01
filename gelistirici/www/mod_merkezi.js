@@ -51,7 +51,8 @@
     ayar: S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')
   };
 
-  const RUTBE = { moderator: "Moderatör", kidemli: "Kıdemli moderatör", sorumlu: "Birim sorumlusu" };
+  const RUTBE = { moderator: "Moderatör", kidemli: "Kıdemli moderatör", sorumlu: "Birim sorumlusu", bas: "Baş moderatör" };
+  const basMi = () => !!(M && M.ben && !M.ben.yonetici && M.ben.rutbe === "bas");
   const ISLEM = Object.assign({}, typeof MOD_ISLEM === "object" ? MOD_ISLEM : {}, {
     kisit_mali: "para çıkışını dondurdu", kisit_secim: "seçim kısıtı koydu", kisit_uzat: "kısıtı uzattı (ikinci imza)", kisit_kaldir: "kısıtı kaldırdı",
     toplu_gizle: "son içeriklerini topluca gizledi", destek_devir: "talebi başka masaya devretti", masa_yetkileri: "masa yaptırım yetkilerini yürürlüğe koydu",
@@ -63,7 +64,8 @@
     yk_bildirim: "bildirim gönderdi", sohbet_izle: "grup sohbetini açtı", ifsa_suphe: "moderatör olduğunu açıklamaya çalıştı (mesaj engellendi)", mod_taklit: "kendini yönetimden gösterdi (mesaj engellendi)", sozlesme_kabul: "gizlilik sözleşmesini kabul etti", devir: "kararı tarafsız moderatöre devretti", admin_duyuru: "duyuru yayımladı", yk_para: "para işlemi yaptı", yk_kidem: "kıdem işlemi yaptı",
     duyuru: "duyuru yayımladı", sohbet_resmi: "sohbete yönetim adına yazdı", yardim_yanit: "Yardım Masası'nda yönetim adına yanıt verdi", istinaf_oy: "istinaf dosyasında oy kullandı", istinaf_ihmal: "istinaf görevini yapmadı (üye değiştirildi)",
     cihaz_yasak_kaldir: "cihaz yasağını kaldırdı", cihaz_yasak_ac: "cihazı yeniden yasakladı",
-    mod_mesaj: "oyuncuya özel mesaj yazdı", mod_yazili_uyari: "oyuncuya yazılı uyarı gönderdi"
+    mod_mesaj: "oyuncuya özel mesaj yazdı", mod_yazili_uyari: "oyuncuya yazılı uyarı gönderdi",
+    bas_masa: "moderatörün masasını değiştirdi", bas_yedek: "moderatörün yedek masasını değiştirdi", bas_talimat: "ekibe talimat gönderdi"
   });
   const ISARET = { baglanti: ["Bağlantı", "#4fc1d6"], telefon: ["Telefon no", "#c86cd8"], kisisel: ["E-posta", "#c86cd8"], buyuk_harf: ["Büyük harf", "#e0a43a"],
     tekrar: ["Tekrar/spam", "#e0a43a"], kufur: ["Küfür şüphesi", "#e5574f"], sert: ["Sert ifade", "#f07f3c"] };
@@ -247,7 +249,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       yv("sikayet") ? ["sikayet", "Kürsü şikâyetleri", "kursu"] : null, yv("sikayet") ? ["tv", "TV yayınları", "tv"] : null, yv("sikayet") ? ["gazete", "Medya denetimi", "medya"] : null, ["kilit", "Kısıtlar ve yetkilerim", "kisit"],
       yv("hesap_kapat") ? ["kalkan", "Yasaklı cihazlar", "cihaz"] : null, ["destek", "Talep kutusu", "kutu"],
       typeof window.yardimMasasiAc === "function" ? ["sohbet", "Yardım Masası", "yardim"] : null,
-      b.yonetici ? ["ekip", "Ekip yönetimi", "ekip"] : ["ekip", "Ekip", "ekipgor"],
+      b.yonetici ? ["ekip", "Ekip yönetimi", "ekip"] : basMi() ? ["ekip", "Ekip yönetimi", "basekip"] : ["ekip", "Ekip", "ekipgor"],
       yv("ekonomi") && typeof finansMasasiEkrani === "function" ? ["masak", "Finans masası", "finans"] : null,
       (b.yonetici || yv("para") || yv("makam")) && typeof kontrolMerkezi === "function" ? ["ayar", "Kontrol Merkezi", "km"] : null,
       typeof yoneticiEkraniKlasik === "function" ? ["gunluk", "Klasik panel", "klasik"] : null
@@ -259,7 +261,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         <div class="mm-cipler">
           ${b.yonetici ? `<span class="mm-cip" style="--c:#d9b45b"><i></i>Oyun kurucusu</span>` : ""}
           ${b.birim_ad ? `<span class="mm-cip" style="--c:${renk}"><i></i>${esc(b.birim_ad)}</span>` : (!b.yonetici ? `<span class="mm-cip" style="--c:#98a4c4"><i></i>Birim atanmadı</span>` : "")}
-          ${!b.yonetici ? `<span class="mm-cip">${esc(RUTBE[b.rutbe] || "Moderatör")}</span>` : ""}
+          ${!b.yonetici ? `<span class="mm-cip" ${b.rutbe === "bas" ? 'style="--c:#d9b45b"' : ""}>${b.rutbe === "bas" ? "<i></i>" : ""}${esc(RUTBE[b.rutbe] || "Moderatör")}</span>` : ""}
           ${!b.yonetici && b.kod ? `<span class="mm-cip" style="--c:#34c98a" title="Oyunculara giden bildirim, duyuru ve yanıtlarda adın yerine bu unvan görünür"><i></i>Unvanın: Oyun Yöneticisi ${esc(b.kod)}</span>` : ""}
         </div>
         <div class="mm-istat">
@@ -303,6 +305,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       if (a === "yardim") return window.yardimMasasiAc();
       if (a === "ekip") return ekranAc(mmEkip);
       if (a === "ekipgor") return ekranAc(mmEkipGor);
+      if (a === "basekip") return ekranAc(mmBasEkip);
       if (a === "finans") return ekranAc(finansMasasiEkrani);
       if (a === "km") return kontrolMerkezi();
       if (a === "klasik") return ekranAc(yoneticiEkraniKlasik);
@@ -1022,9 +1025,9 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     let l, ekip = [];
     try { l = await API.rpc("mod_gunluk", { p_kad: GN.kad || null, p_limit: 80, p_once: null }); } catch (err) { hataSayfa("Denetim günlüğü", err); return; }
     if (!M) try { await merkezYukle(); } catch (_) {}
-    const yon = M && M.ben && M.ben.yonetici;
+    const yon = M && M.ben && (M.ben.yonetici || M.ben.rutbe === "bas");
     if (yon) (M.birimler || []).forEach(b => (b.uyeler || []).forEach(u => ekip.push(u.kad)));
-    if (yon) try { const a = await API.rpc("admin_mod_ekip"); ekip = a.moderatorler.map(x => x.kad); } catch (_) {}
+    if (yon && M.ben.yonetici) try { const a = await API.rpc("admin_mod_ekip"); ekip = a.moderatorler.map(x => x.kad); } catch (_) {}
     GN.liste = l;
     sayfa(yon ? "Denetim günlüğü" : "İşlemlerim", `
       ${yon ? `<div class="mm-filtre" id="mmGF"><button data-v="" class="${GN.kad ? "" : "on"}">Herkes</button>${ekip.map(k => `<button data-v="${esc(k)}" class="${GN.kad === k ? "on" : ""}">${esc(k)}</button>`).join("")}</div>` : `<p class="mm-alt" style="margin:0 2px 8px">Yaptığın her işlem burada. Yönetici tüm ekibin günlüğünü görür.</p>`}
@@ -1036,6 +1039,87 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     };
   }
   const gunlukSatir = (l) => l.map(k => `<div class="mm-satir" style="cursor:default"><div class="orta"><b style="font-weight:650">${esc(k.kad)} ${esc(ISLEM[k.islem] || k.islem)}${k.hedef ? ` · <span style="color:var(--ink2)">${esc(k.hedef)}</span>` : ""}</b><div class="kucuk">${tsaat(k.zaman)}${k.ayrinti ? " · " + esc(k.ayrinti) : ""}</div></div></div>`).join("") || `<div class="mm-alt" style="padding:12px 0">Kayıt yok.</div>`;
+
+
+  /* =====================================================================
+     8b) BAŞ MODERATÖR · EKİP YÖNETİMİ (01.12.2026)
+     ===================================================================== */
+  const BE = { veri: null };
+  async function mmBasEkip() {
+    yukleniyor("Ekip yönetimi");
+    try { BE.veri = await API.rpc("basmod_ekip"); } catch (err) { hataSayfa("Ekip yönetimi", err); return; }
+    basEkipCiz();
+  }
+  function basEkipCiz() {
+    const V = BE.veri || {}, mods = V.moderatorler || [], B = V.birimler || [];
+    const bAd = (k) => ((B.find(x => x.kod === k) || {}).ad || "Birim yok");
+    const cev = mods.filter(m => m.cevrimici).length, hafta = mods.reduce((s, m) => s + (+m.islem_7g || 0), 0);
+    const satir = (m) => `<div class="mm-satir" data-bm="${esc(m.kad)}"><span class="mm-nokta ${m.cevrimici ? "on" : ""}"></span><div class="orta"><b>${m.kod ? `<span class="mm-etiket" style="--c:#34c98a">${esc(m.kod)}</span> ` : ""}${esc(m.kad)}${m.rutbe === "bas" ? ` <span class="mm-etiket" style="--c:#d9b45b">Baş moderatör</span>` : ""}${m.ben ? ` <span class="mm-etiket" style="--c:#7b61ff">sen</span>` : ""}</b>
+      <div class="kucuk">${m.cevrimici ? "çevrimiçi" : "son görülme " + once(m.son_gorulme)} · bugün ${sayi(m.islem_1g)} · 7 gün ${sayi(m.islem_7g)} işlem${m.yedek ? " · yedek: " + esc(bAd(m.yedek)) : ""}${m.sozlesme ? "" : " · sözleşme bekliyor"}${m.yasakli ? " · hesabı kısıtlı" : ""}</div></div>${m.ben || m.rutbe === "bas" ? "" : IK.ok}</div>`;
+    sayfa("Ekip yönetimi", `
+      <section class="mm-hero" style="--mm-r:#d9b45b"><small>Baş moderatör</small><h2>Ekibi yönet</h2>
+        <p class="mm-alt" style="margin:0">Üç masanın bütün işlerini tek imzayla yapabilirsin. Bir moderatöre dokun: masasını ya da yedek masasını değiştir, talimat gönder, işlem günlüğünü gör. Moderatör atama ve çıkarma kurucudadır.</p>
+        <div class="mm-istat"><div><b>${cev}<small style="font-size:14px;color:var(--mut)">/${mods.length}</small></b><span>çevrimiçi</span></div><div><b>${sayi(hafta)}</b><span>7 günde işlem</span></div><div><b>${B.filter(b => b.yedek_acik).length}</b><span>yedeğe açık masa</span></div></div></section>
+      <div class="mm-kart"><div class="mm-baslik" style="margin-top:0"><h3>Talimat gönder</h3></div>
+        <p class="mm-alt" style="margin-top:0">Talimat moderatörlere bildirim olarak gider; oyuncular görmez.</p>
+        <div class="mm-filtre" id="bmTH"><button data-v="hepsi" class="on">Bütün ekip</button>${B.map(b => `<button data-v="${esc(b.kod)}">${esc(b.ad)}</button>`).join("")}</div>
+        <textarea class="mm-girdi" id="bmTM" maxlength="600" placeholder="Örn. Seçim gecesi 20.00-24.00 arası sohbet nöbeti İçerik Masası'nda; şikâyetler 30 dakikada yanıtlansın."></textarea>
+        <button class="mm-btn mor" style="margin-top:8px" id="bmTG">Talimatı gönder</button></div>
+      <div class="mm-baslik"><h3>Masalar</h3><button class="link" id="bmGun">Ekibin günlüğü</button></div>
+      ${B.map(b => { const u = mods.filter(m => m.birim === b.kod);
+        return `<div class="mm-birim" style="--c:${b.renk}"><div class="mm-u"><span class="ik">${IK[b.ikon] || IK.kalkan}</span><div style="min-width:0"><b>${esc(b.ad)}</b><small>${b.yedek_acik ? "İş birikti: yedek masa yetkileri açık" : "Nöbet normal"}${b.en_eski ? " · en eski iş " + once(b.en_eski) : ""}</small></div><span class="mm-doluluk ${u.length < b.hedef ? "eksik" : ""}">${u.length}/${b.hedef}</span></div>
+          <div class="uyeler">${u.map(satir).join("") || `<div class="mm-alt" style="padding:6px 0 10px">Bu masada kimse yok.</div>`}</div></div>`; }).join("")}
+      ${mods.filter(m => !B.some(b => b.kod === m.birim)).length ? `<div class="mm-kart"><div class="mm-baslik" style="margin-top:0"><h3>Masası olmayanlar</h3></div>${mods.filter(m => !B.some(b => b.kod === m.birim)).map(satir).join("")}</div>` : ""}`);
+    let th = "hepsi";
+    cipSec($("#bmTH"), v => th = v);
+    $("#bmTG").onclick = async () => {
+      const mt = $("#bmTM").value.trim();
+      if (mt.length < 5) { toast("Talimatı yaz (en az 5 karakter).", true); return; }
+      try { const r = await API.rpc("basmod_talimat", { p_hedef: th, p_metin: mt }); $("#bmTM").value = ""; toast(`Talimat ${r.gonderilen} moderatöre gönderildi.`); } catch (err) { hata(err); }
+    };
+    $("#bmGun").onclick = () => { GN.kad = ""; ekranAc(mmGunluk); };
+    $("#icerik").querySelectorAll("[data-bm]").forEach(x => x.onclick = () => {
+      const m = mods.find(y => y.kad === x.dataset.bm);
+      if (!m || m.ben || m.rutbe === "bas") return;
+      basModDuzenle(m);
+    });
+  }
+  function basModDuzenle(m) {
+    const B = (BE.veri || {}).birimler || [];
+    let birim = m.birim, yedek = m.yedek_ozel || "";
+    const md = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">${esc(m.kad)}${m.kod ? ` <span class="mm-etiket" style="--c:#34c98a">${esc(m.kod)}</span>` : ""}</h3>
+      <div class="mm-alt">${m.ad_soyad ? esc(m.ad_soyad) + " · " : ""}${m.cevrimici ? "çevrimiçi" : "son görülme " + once(m.son_gorulme)} · 7 gün ${sayi(m.islem_7g)} işlem</div>
+      <div class="mm-alan">Ana masa</div>
+      <div class="mm-secim" id="bmMB">${B.map(b => `<button data-v="${b.kod}" style="--c:${b.renk}" class="${b.kod === birim ? "on" : ""}"><i></i>${esc(b.ad)}</button>`).join("")}</div>
+      <button class="mm-btn mor" style="margin-top:8px" id="bmMBK">Masayı değiştir</button>
+      <div class="mm-alan">Yedek masa</div>
+      <div class="mm-alt" style="margin:-2px 0 6px">Ana masasında iş birikirse ya da nöbet boş kalırsa yedek masanın yetkileri ona da açılır.</div>
+      <div class="mm-filtre" id="bmMY"><button data-v="" class="${!yedek ? "on" : ""}">Varsayılan</button>${B.map(b => `<button data-v="${b.kod}" class="${b.kod === yedek ? "on" : ""}">${esc(b.ad)}</button>`).join("")}</div>
+      <button class="mm-btn cizgi" style="margin-top:8px" id="bmMYK">Yedek masayı kaydet</button>
+      <label class="mm-alan" for="bmMT">Kişiye talimat</label>
+      <textarea class="mm-girdi" id="bmMT" maxlength="600" placeholder="Örn. Bekleyen 3 şikâyeti bugün sonuçlandır."></textarea>
+      <button class="mm-btn cizgi" style="margin-top:8px" id="bmMTG">Talimatı gönder</button>
+      <button class="mm-btn cizgi" style="margin-top:8px" id="bmMG">İşlem günlüğü</button>
+      <button class="mm-btn cizgi" style="margin-top:8px" id="bmMD">Oyuncu dosyası</button>
+      <button class="mm-btn cizgi" style="margin-top:8px" id="bmMV">Kapat</button>`);
+    cipSec($("#bmMB", md), v => birim = v);
+    cipSec($("#bmMY", md), v => yedek = v);
+    $("#bmMV", md).onclick = modalKapat;
+    $("#bmMBK", md).onclick = async () => {
+      if (birim === m.birim) { toast("Zaten bu masada.", true); return; }
+      try { BE.veri = await API.rpc("basmod_masa_ata", { p_kad: m.kad, p_birim: birim }); modalKapat(); toast("Masa değiştirildi."); basEkipCiz(); } catch (err) { hata(err); }
+    };
+    $("#bmMYK", md).onclick = async () => {
+      try { BE.veri = await API.rpc("basmod_yedek_ata", { p_kad: m.kad, p_yedek: yedek || null }); modalKapat(); toast("Yedek masa kaydedildi."); basEkipCiz(); } catch (err) { hata(err); }
+    };
+    $("#bmMTG", md).onclick = async () => {
+      const mt = $("#bmMT", md).value.trim();
+      if (mt.length < 5) { toast("Talimatı yaz (en az 5 karakter).", true); return; }
+      try { await API.rpc("basmod_talimat", { p_hedef: m.kad, p_metin: mt }); modalKapat(); toast("Talimat gönderildi."); } catch (err) { hata(err); }
+    };
+    $("#bmMG", md).onclick = () => { modalKapat(); GN.kad = m.kad; ekranAc(mmGunluk); };
+    $("#bmMD", md).onclick = () => { modalKapat(); mmDosyaAc(m.kad); };
+  }
 
   async function mmEkipGor() {
     yukleniyor("Ekip");
@@ -1128,6 +1212,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       <div class="mm-alt" id="mmMBA" style="margin-top:6px"></div>
       <div class="mm-alan">Rütbe</div>
       <div class="mm-filtre" id="mmMR">${Object.entries(RUTBE).map(([k, a]) => `<button data-v="${k}" class="${k === rutbe ? "on" : ""}">${a}</button>`).join("")}</div>
+      <div class="mm-alt" id="mmMRA" style="margin-top:6px"></div>
       <details style="margin-top:6px"><summary style="font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center">Ek yetkiler (isteğe bağlı)</summary><div id="mmMY"></div></details>
       <label class="mm-alan" for="mmMN">Görev notu (moderatör görür)</label><textarea class="mm-girdi" id="mmMN" maxlength="300" placeholder="Örn. Akşam 20-24 arası sohbet nöbeti senin.">${esc(m && m.not || "")}</textarea>
       <button class="mm-btn mor" style="margin-top:10px" id="mmMKay">${yeni ? "Moderatör yap" : "Kaydet"}</button>
@@ -1140,7 +1225,9 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       $("#mmMY", md).querySelectorAll("[data-y]").forEach(c => c.onchange = () => c.checked ? ek.add(c.dataset.y) : ek.delete(c.dataset.y));
     };
     cipSec($("#mmMB", md), v => { birim = v; yetkiCiz(); });
-    cipSec($("#mmMR", md), v => rutbe = v);
+    const rutbeCiz = () => { $("#mmMRA", md).innerHTML = rutbe === "bas" ? `<b>Baş moderatör</b> (en çok 2 kişi): üç masanın bütün işlerini tek imzayla yapar (süreli/kalıcı engel, 30 güne kadar susturma, dondurma, seçim kısıtı, MASAK); moderatörlerin kararlarını geri alır; masalarını ve yedek masalarını değiştirir, talimat gönderir; sen yokken "Yöneticiye ilet" taleplerine karar verir. Moderatör atama, hesap kapatma ve senin kararların sende kalır. Seçtiğin birim onun ana masasıdır.` : ""; };
+    cipSec($("#mmMR", md), v => { rutbe = v; rutbeCiz(); });
+    rutbeCiz();
     yetkiCiz();
     if (yeni) oyuncuOneri($("#mmMK", md), $("#mmMKO", md));
     $("#mmMVaz", md).onclick = modalKapat;
