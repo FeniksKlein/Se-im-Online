@@ -639,7 +639,7 @@
       (gec > 0 ? '<button type="button" onclick="document.getElementById(\'kdT\').value=\'' + gec.toFixed(2) + '\'">Geciken ' + tl(gec, 2) + '</button>' : '') +
       (sira > 0 ? '<button type="button" onclick="document.getElementById(\'kdT\').value=\'' + sira.toFixed(2) + '\'">Sıradaki ' + tl(sira, 2) + '</button>' : '') +
       '<button type="button" onclick="document.getElementById(\'kdT\').value=\'' + Number(k.kalan).toFixed(2) + '\'">Tümü ' + tl(k.kalan, 2) + '</button></div>' +
-      '<div class="alan"><label for="kdT">Tutar (₺)</label><input id="kdT" inputmode="decimal" placeholder="0,14"></div>' +
+      '<div class="alan"><label for="kdT">Tutar (₺)</label><input id="kdT" inputmode="decimal" placeholder="Ödemek istediğin tutar"></div>' +
       '<button class="btn" onclick="msKrediOdeYap(this,' + Number(id) + ')">Öde</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
   };
   window.msKrediOdeYap = async function (btn, id) {
@@ -659,7 +659,7 @@
     bmodal('<h3 style="font-size:19px;font-weight:800">Devlet Bankası kredisi</h3>' +
       '<div class="bk-cips"><button type="button" onclick="document.getElementById(\'dkT\').value=\'' + Number(dk.taksit || 0) + '\'">Günlük taksit ' + tl(dk.taksit) + '</button>' +
       (dk.erken_kapama ? '<button type="button" onclick="document.getElementById(\'dkT\').value=\'' + Number(dk.erken_kapama) + '\'">Erken kapama ' + tl(dk.erken_kapama) + '</button>' : '') + '</div>' +
-      '<div class="alan"><label for="dkT">Tutar (₺)</label><input id="dkT" inputmode="decimal" placeholder="0,14"></div>' +
+      '<div class="alan"><label for="dkT">Tutar (₺)</label><input id="dkT" inputmode="decimal" placeholder="Ödemek istediğin tutar"></div>' +
       '<button class="btn" onclick="msDevletKrediOdeYap(this)">Öde</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
   };
   window.msDevletKrediOdeYap = async function (btn) {

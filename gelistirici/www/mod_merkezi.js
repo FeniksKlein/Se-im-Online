@@ -550,7 +550,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
   function nobetListe(L) {
     const kutu = $("#mmNbL"); if (!kutu) return;
     kutu.innerHTML = L.length ? `<div class="mm-kart" style="padding:4px 12px">${L.map((m, i) => `<div class="mm-mesaj ${m.gizli ? "gizli" : ""} ${(m.isaret || []).length && !m.gizli ? "isaretli" : ""}" data-i="${i}">
-        <div class="mm-u"><b>${esc(m.kad)}</b>${m.gorevli ? `<span class="mm-etiket" style="--c:#34c98a">yönetim adına</span>` : m.moderator ? `<span class="mm-etiket" style="--c:#d9b45b">yönetim</span>` : ""}${m.susturulmus ? `<span class="mm-etiket" style="--c:#e0a43a">susturulmuş</span>` : ""}<span>· ${esc(m.kanal_ad)} · ${once(m.zaman)}</span>${m.sikayet ? `<span class="mm-etiket" style="--c:#e5574f">${m.sikayet} şikâyet</span>` : ""}${m.grup ? `<span class="mm-etiket" style="--c:#4fc1d6">grup</span>` : ""}${m.gizli ? `<span class="mm-etiket" style="--c:#98a4c4">gizli</span>` : ""}</div>
+        <div class="mm-u"><b>${esc(m.ad || m.kad)}</b>${m.ad && !m.gorevli ? `<span>@${esc(m.kad)}</span>` : ""}${m.gorevli ? `<span class="mm-etiket" style="--c:#34c98a">yönetim adına</span>` : m.moderator ? `<span class="mm-etiket" style="--c:#d9b45b">yönetim</span>` : ""}${m.susturulmus ? `<span class="mm-etiket" style="--c:#e0a43a">susturulmuş</span>` : ""}<span>· ${esc(m.kanal_ad)} · ${once(m.zaman)}</span>${m.sikayet ? `<span class="mm-etiket" style="--c:#e5574f">${m.sikayet} şikâyet</span>` : ""}${m.grup ? `<span class="mm-etiket" style="--c:#4fc1d6">grup</span>` : ""}${m.gizli ? `<span class="mm-etiket" style="--c:#98a4c4">gizli</span>` : ""}</div>
         <div class="mm-baloncuk">${esc(m.metin)}</div>
         ${(m.isaret || []).length ? `<div class="mm-cipler">${m.isaret.map(k => `<span class="mm-etiket" style="--c:${(ISARET[k] || ["", "#e0a43a"])[1]}">${(ISARET[k] || [k])[0]}</span>`).join("")}</div>` : ""}
       </div>`).join("")}</div>` : bos(NB.isaretli ? "İşaretli mesaj yok" : "Mesaj yok", NB.isaretli ? "Bağlantı, telefon, küfür şüphesi, sert ifade, büyük harf ya da spam içeren mesajlar burada toplanır." : "");
@@ -558,7 +558,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
   }
   function mesajIslem(m) {
     const sus = yv("sustur");
-    const md = sheet(`<h3 style="font-size:18px;font-weight:800;margin:0">${esc(m.kad)} · ${esc(m.kanal_ad)}</h3><div class="mm-alt">${tsaat(m.zaman)}</div>
+    const md = sheet(`<h3 style="font-size:18px;font-weight:800;margin:0">${esc(m.ad || m.kad)} · ${esc(m.kanal_ad)}</h3>${m.ad && !m.gorevli ? `<div class="mm-alt">Kullanıcı adı: @${esc(m.kad)}</div>` : ""}<div class="mm-alt">${tsaat(m.zaman)}</div>
       <div class="mm-baloncuk" style="margin-top:10px">${esc(m.metin)}</div>
       ${m.gorevli ? `<div class="mm-uyari yesil">${IK.kalkan}<div>Oyun yönetimi adına yazılmış mesaj. Yazanın adı gösterilmez; ${yonSilebilir(m) ? "kendi mesajını silebilirsin." : "yanlış ya da uygunsuzsa yöneticiye ilet."}</div></div>
         ${yonSilebilir(m) ? (m.gizli ? (M && M.ben && M.ben.yonetici ? `<button class="mm-btn yesil" style="margin-top:8px" id="mmYonGeri">Silinen mesajı geri aç</button>` : "") : `<button class="mm-btn kirmizi" style="margin-top:8px" id="mmYonSil">Yönetim mesajını sil</button>`) : ""}` : m.moderator && !(M && M.ben && M.ben.yonetici && M.ben.kad !== m.kad) ? `<div class="mm-uyari sari">${IK.kilit}<div>Bu mesaj oyun yönetiminden birine ait; işlem yapılamaz.</div></div>` : `

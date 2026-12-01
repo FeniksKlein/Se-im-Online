@@ -227,7 +227,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // yk_engelle / yk_sustur / mod_kisit_* / mod_talep_karar / admin_mod_ekip / mod_merkez / mod_sinir'i işaretli yamalar; moderasyon dosyalarından SONRA.
   'zz_20261201_bas_moderator.sql',
   // 01.12.2026: Sohbet unvanı — milletvekili/belediye/oda/vali unvanının yanına parti görevi (GBY, sözcü) eklenir (oyun.unvan_hesap).
-  'zz_20261201_sohbet_gby_unvan.sql'];
+  'zz_20261201_sohbet_gby_unvan.sql',
+  // 01.12.2026: Şube açınca kazanç düşmesin (pazar_tahmin_ic tavanı, kuruluş koruması) + Sohbet nöbetinde Ad Soyad (mod_sohbet_nobeti).
+  'zz_20261201_sube_tavan_ve_nobet_ad.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
