@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.02-2', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.02-3', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -105416,6 +105416,182 @@ end $$;
 revoke all on function oyun.yp_on_mv_ara_ac(jsonb), oyun.yp_uy_mv_ara_ac(jsonb), oyun.yp_gr_mv_ara_ac(oyun.yp_islem, boolean),
   oyun.ara_mv_standart(date, timestamptz), oyun.ara_mv_ac_engeli(timestamptz, timestamptz, timestamptz, timestamptz, timestamptz, timestamptz, timestamptz, timestamptz)
   from public, anon, authenticated;
+-- =====================================================================
+-- 2026.12.02-3 · OLAĞANÜSTÜ KURULTAY İMZASI — GENEL SEÇİM İSTİSNASI (Ercan, 02.12.2026)
+-- "Oyunda her partiye genel seçimden 2 gün sonra kurultay için imza toplama yetkisi ver."
+-- Kalıcı kural: her genel seçimin (milletvekili genel seçimi, erken seçim dahil; ara seçim hariç) oy gününden
+-- 2 gün sonra 00.00'dan itibaren, bütün partilerde olağanüstü kurultay imza kampanyası açılabilir:
+--   * "Son kurultaydan sonra 10 gün" ve "yeni partide ilk 14 gün" beklemeleri, kurultayı o genel seçimden
+--     ÖNCE yapılmış partilerde uygulanmaz.
+--   * Genel seçimden önce başarısız olmuş kampanyanın 14 günlük soğuması da uygulanmaz.
+-- Değişmeyenler: imza eşiği (≥3 günlük üyelerin yarısından fazlası), kampanyayı ≥7 gündür üye olanın açması,
+-- olağan kurultaya 7 günden az kala imza alınmaması, genel seçimden SONRA başarısız olan kampanyanın 14 gün soğuması,
+-- genel seçimden sonra kurultay yapan partide yine 10 gün bekleme.
+-- Önceki gövde: zz_20261126_kurultay_imza_devir.sql.
+-- =====================================================================
+
+-- Son genel seçimin imza serbestliği başlangıcı (oy günü + 2 gün, 00.00); yoksa null
+create or replace function oyun.pkd_genel_secim_serbest(p_t timestamptz) returns timestamptz
+language sql stable set search_path = '' as $$
+  select max(oyun.tr_an(((s.oy_bas at time zone 'Europe/Istanbul')::date) + 2, 0))
+  from oyun.secimler s
+  where s.tur = 'mv' and s.durum in ('sonuclandi', 'tamam') and not coalesce(s.sonuc ? 'iptal', false)
+    and oyun.tr_an(((s.oy_bas at time zone 'Europe/Istanbul')::date) + 2, 0) <= p_t
+$$;
+
+create or replace function oyun.pkd_imza_kilit(p_parti bigint, p_t timestamptz, p_acma boolean)
+returns jsonb language plpgsql stable set search_path = '' as $$
+declare v_son timestamptz; v_olagan timestamptz; v_bas timestamptz; v_kur timestamptz; v_gs timestamptz;
+begin
+ select max(goreve_bas) into v_son from oyun.secimler
+  where tur='kurultay' and durum='tamam' and goreve_bas<=p_t and (hedef_parti_id=p_parti or hedef_parti_id is null);
+ select kurulus into v_kur from oyun.partiler where id=p_parti;
+ select min(oy_bas) into v_olagan from oyun.secimler
+  where tur='kurultay' and not ara and durum<>'tamam' and oy_bas>p_t;
+ if v_olagan is not null and v_olagan-interval '7 days'<=p_t then
+   return jsonb_build_object('neden','Olağan kurultaya 7 günden az kaldığı için olağanüstü kurultay imzası alınmıyor.','bit',v_olagan);
+ end if;
+ if p_acma then
+   -- Genel seçim istisnası: oy gününden 2 gün sonra, kurultayını seçimden önce yapmış her partide beklemeler kalkar
+   v_gs := oyun.pkd_genel_secim_serbest(p_t);
+   if v_gs is null or (v_son is not null and v_son >= v_gs) then
+     -- Henüz kurultay yapmamış yeni partide kuruluştan itibaren 14 gün
+     if v_son is null and v_kur is not null and v_kur+interval '14 days'>p_t then
+       return jsonb_build_object('neden','Yeni kurulan partide ilk 14 gün olağanüstü kurultay imza kampanyası açılamaz.','bit',v_kur+interval '14 days');
+     end if;
+     if v_son is not null and v_son+interval '10 days'>p_t then
+       return jsonb_build_object('neden','Son kurultaydan sonraki 10 gün içinde olağanüstü kurultay imza kampanyası açılamaz.','bit',v_son+interval '10 days');
+     end if;
+   end if;
+   select max(bit) into v_bas from oyun.sos_parti_imza where parti_id=p_parti and durum='sure_doldu';
+   if v_bas is not null and v_bas+interval '14 days'>p_t and (v_gs is null or v_bas >= v_gs) then
+     return jsonb_build_object('neden','Son imza kampanyası yeterli desteğe ulaşamadığı için 14 gün yeni kampanya açılamaz.','bit',v_bas+interval '14 days');
+   end if;
+ end if;
+ return null;
+end $$;
+
+revoke all on function oyun.pkd_genel_secim_serbest(timestamptz), oyun.pkd_imza_kilit(bigint, timestamptz, boolean) from public, anon, authenticated;
+-- =====================================================================
+-- 2026.12.02-3 · PAZAR MOTORU ONARIMI (Ercan: "Sanayi şirketlerinin geliri çok kötüymüş, düzenleme yap")
+-- KÖK NEDEN: oyun.ana_faaliyet_ac() yeni şirketi pazara yerleştirirken en kârlı ili ararken il değiştiriyor;
+-- sahibinin o ilde aynı sektörde başka şirketi varsa tg_paravan ("Rekabet kuralı ... paravan") hata fırlatıyor.
+-- Hata yakalanmadığı için bütün pazar_tick turu (yeni şirket yerleştirme + ihale + rekabet + ajans +
+-- 18.00 sonrası günlük kazanç + piyasa endeksi) 28.11.2026 18:00'den beri her 10 dakikada bir geri alınıyordu
+-- (zamanlayıcıda 846 hata). Sonuç: 28.11'den sonra kurulan 61 şirket (17 sanayi) hiç pazara bağlanmadı ve
+-- hiç günlük gelir almadı; eski şirketlerin günlük kazancı yalnız sahipleri ekranı açınca işleniyordu.
+-- ONARIM:
+--   * ana_faaliyet_ac: her şirket ayrı alt işlemde; il araması paravan kuralına uyan illerle yapılır
+--     (kural gevşetilmez); hiçbir uygun il yoksa şirket atlanır ve hata kaydı düşer, tur durmaz.
+--   * pazar_tick: her alt adım ve her şirketin günlük hesabı ayrı alt işlemde; biri hata verse diğerleri işler.
+--   * Kaçırılan günler pazar_hesapla'nın mevcut telafi döngüsüyle (en çok 30 gün) ödenir; yeni yerleşen
+--     şirketlerin ilk kazanç günü kuruluş + 1 gün (mevcut kural).
+-- =====================================================================
+
+create or replace function oyun.ana_faaliyet_ac() returns integer
+language plpgsql security definer set search_path = '' as $$
+declare r record; n int := 0; v_il smallint; c smallint; en_il smallint; en_net numeric; h numeric; ok boolean; hata text;
+  adaylar smallint[];
+begin
+  perform set_config('oyun.ekonomi3_oto', '1', true);
+  for r in select s.* from oyun.sirketler s
+           where s.aktif and s.sektor in (select kod from oyun.pazar_sektor)
+             and not exists (select 1 from oyun.pazar_sirket p where p.sirket_id = s.id)
+             and s.kurulus < now() - interval '2 minutes'
+           order by s.id limit 100
+  loop
+    begin
+      v_il := coalesce((select il_id from oyun.eko_isletmeler where sirket_id = r.id),
+                       (select il_id from oyun.profiller where id = oyun.sirket_sahibi(r.id)),
+                       (select il_id from oyun.profiller where id = r.kurucu), 34);
+      ok := false;
+      -- Önce tercih edilen il, sonra büyük iller, en son bütün iller: paravan kuralına uyan ilk il
+      adaylar := array[v_il, 34, 6, 35, 16, 7, 41, 1, 42, 27, 33]::smallint[]
+                 || (select array_agg(id order by id) from oyun.iller);
+      foreach c in array adaylar loop
+        begin
+          insert into oyun.pazar_sirket(sirket_id, il_id, fiyat, kalite, kaynak)
+          values (r.id, c, 2, 1, case when r.sektor = 'enerji' then 'dogalgaz' end);
+          ok := true; v_il := c; exit;
+        exception when unique_violation then ok := true; exit;
+                  when others then null;   -- paravan vb.: sıradaki il
+        end;
+      end loop;
+      if not ok then
+        perform oyun.tick_hata_yaz('ana_faaliyet_ac #' || r.id, 'Paravan kuralına uyan il bulunamadı; şirket pazara yerleştirilemedi.', null);
+        continue;
+      end if;
+      if not exists (select 1 from oyun.eko_isletmeler where sirket_id = r.id) then
+        en_il := v_il;
+        en_net := (oyun.pazar_tahmin(r.id)->>'net')::numeric;
+        foreach c in array array[34, 6, 35, 16, 7, 41, 1, 42, 27, 33]::smallint[] loop
+          continue when c = v_il;
+          begin
+            update oyun.pazar_sirket set il_id = c where sirket_id = r.id;
+            h := (oyun.pazar_tahmin(r.id)->>'net')::numeric;
+            if h > en_net then en_net := h; en_il := c; end if;
+          exception when others then null;   -- paravan kuralına takılan il denenmez
+          end;
+        end loop;
+        update oyun.pazar_sirket set il_id = en_il where sirket_id = r.id and il_id is distinct from en_il;
+      end if;
+      update oyun.sirketler set sonraki_kazanc = least(coalesce(sonraki_kazanc, now()), greatest(kurulus + interval '1 day', now() - interval '29 days'))
+        where id = r.id;
+      n := n + 1;
+    exception when others then
+      get stacked diagnostics hata = message_text;
+      perform oyun.tick_hata_yaz('ana_faaliyet_ac #' || r.id, hata, null);
+    end;
+  end loop;
+  perform set_config('oyun.ekonomi3_oto', '', true);
+  update oyun.sirketler s set sonraki_kazanc = s.kurulus + interval '1 day'
+    where s.aktif and s.sonraki_kazanc > now() + interval '1 day'
+      and exists (select 1 from oyun.pazar_sirket p where p.sirket_id = s.id)
+      and not exists (select 1 from oyun.eko_gunluk g where g.sirket_id = s.id);
+  return n;
+end $$;
+
+create or replace function oyun.pazar_tick() returns integer
+language plpgsql security definer set search_path = '' as $$
+declare r record; n int := 0; adim text; hata text; ayr text;
+begin
+  foreach adim in array array['ana_faaliyet_ac', 'ihale_tick', 'rekabet_tick', 'ajans_tick'] loop
+    begin
+      execute format('select oyun.%I()', adim);
+    exception when others then
+      get stacked diagnostics hata = message_text, ayr = pg_exception_context;
+      perform oyun.tick_hata_yaz('pazar_tick › ' || adim, hata, ayr);
+    end;
+  end loop;
+  if extract(hour from (oyun.simdi() at time zone 'Europe/Istanbul')) >= 18 then
+    for r in select s.id from oyun.sirketler s
+      where s.aktif and s.sonraki_kazanc <= oyun.simdi()
+        and not exists(select 1 from oyun.npc_urun_katalog np where np.sektor=s.sektor)
+        and (exists (select 1 from oyun.pazar_sirket ps where ps.sirket_id=s.id) or s.sektor='ajans')
+      order by s.sonraki_kazanc limit 200 loop
+      begin
+        perform oyun.sirket_hesapla(r.id); n := n + 1;
+      exception when others then
+        get stacked diagnostics hata = message_text, ayr = pg_exception_context;
+        perform oyun.tick_hata_yaz('pazar_tick › sirket_hesapla #' || r.id, hata, ayr);
+      end;
+    end loop;
+  end if;
+  begin
+    perform oyun.piyasa_endeks_tick();
+  exception when others then
+    get stacked diagnostics hata = message_text, ayr = pg_exception_context;
+    perform oyun.tick_hata_yaz('pazar_tick › piyasa_endeks_tick', hata, ayr);
+  end;
+  return n;
+end $$;
+
+revoke all on function oyun.ana_faaliyet_ac(), oyun.pazar_tick() from public, anon, authenticated;
+
+-- Sanayi dengesi (02.12.2026): olgunluktaki günlük net getiri medyanı %1,29 ile en düşük sektördü
+-- (ticaret %1,56, bilişim %1,64, medya %1,79). Personel katsayısı 1,4 → 1,15, sabit gider 0,055 → 0,05:
+-- medyan %1,57 (küçük şirket %1,09 → %1,47, 1 milyon üstü %0,58 → %0,82). Kademeli getiri tavanı aynen geçerli.
+update oyun.pazar_sektor set personel = 1.15, sabit = 0.05 where kod = 'sanayi' and (personel <> 1.15 or sabit <> 0.05);
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
