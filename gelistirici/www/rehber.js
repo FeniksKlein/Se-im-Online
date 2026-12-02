@@ -55,7 +55,7 @@
     kimlik: function () { var f = fn("portreModal"); if (f) f(); else sekme("ben"); },
     sohbet: function () {
       var st = window.sohbetTasarim, k = st && typeof st.kanal === "function" ? st.kanal : fn("kanalEkrani"), ac = fn("ekranAc");
-      if (k && ac) { sekme("sohbet"); ac(function () { return k("il"); }); } else sekme("sohbet");
+      if (k && ac) { sekme("sohbet"); ac(function () { return k("genel"); }); } else sekme("sohbet");   // 02.12.2026: il kahvesi yerine genel sohbet
     },
     parti: function () { sekme("parti"); },
     ek_is: function () { var f = fn("ekIsAc"); if (f) f(); else sekme("hayat"); },
@@ -141,6 +141,8 @@
       ".rh-alt-satir{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}",
       ".rh-alt-satir button{background:none;border:0;color:inherit;opacity:.75;font-size:14.5px;font-weight:700;min-height:40px;padding:0;text-decoration:underline;text-underline-offset:3px}",
       ".rh-gizli-not{font-size:14px;opacity:.75}",
+      ".rh-donus{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(52,201,138,.12);border:1px solid rgba(52,201,138,.35);font-size:14.5px;line-height:1.4}",
+      ".rh-donus b{color:#7ff0bd}",
       ".rh-yeni-rozet{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.3px;line-height:1.5;vertical-align:1px;background:rgba(52,201,138,.16);color:#7ff0bd;border:1px solid rgba(52,201,138,.4)}",
       "@media (prefers-reduced-motion:reduce){.rh-katman,.rh-pano,.rh-soru.yeni{animation:none}}"
     ].join("\n");
@@ -226,7 +228,7 @@
     var h = '<div class="kart rh-ilk" id="rhIlk"><div class="rh-bas"><h2>İlk adımların</h2>' +
       (odul > 0 && !ia.odul_alindi ? '<span class="rh-odul-cip">Ödül ' + esc(tl(odul)) + "</span>" : ia.odul_alindi ? '<span class="rh-odul-cip">Ödül alındı ✓</span>' : "") + "</div>" +
       '<div class="alt">' + n + " / " + adimlar.length + " tamam" + (kalanGun != null && odul > 0 && !ia.odul_alindi ? " · ödül için " + kalanGun + " gün kaldı" : "") + ". Sırayla git; her adım oyunun bir köşesini tanıtır.</div>" +
-      '<div class="rh-cubuk"><i style="width:' + Math.round(n * 100 / adimlar.length) + '%"></i></div>';
+      '<div class="rh-cubuk"><i style="width:' + Math.round(n * 100 / adimlar.length) + '%"></i></div>' + donusHtml(ia);
     if (ia.odul_hazir) {
       h += '<button class="btn" onclick="REHBER.odulAl(this)">Başlangıç ödülünü al · ' + esc(tl(odul)) + "</button>";
     }
@@ -245,6 +247,13 @@
     return h;
   }
 
+  /* 02.12.2026: dönüş ödülü (sunucu: ilk_adimlar.donus = {gun, gun2, gun3}) */
+  function donusHtml(ia) {
+    var d = ia && ia.donus; if (!d || !(+d.gun >= 1) || +d.gun >= 3) return "";
+    var yarin = +d.gun === 1 ? +d.gun2 : +d.gun3;
+    if (!(yarin > 0)) return "";
+    return '<div class="rh-donus"><b>Yarın tekrar gel</b><span>' + esc(tl(yarin)) + " + 1 kıdem seni bekliyor" + (+d.gun === 1 && +d.gun3 > 0 ? "; ertesi gün " + esc(tl(d.gun3)) + " daha" : "") + ".</span></div>";
+  }
   async function odulAl(btn) {
     if (btn) btn.disabled = true;
     try {
