@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.02-6', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.02-7', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -105789,8 +105789,11 @@ begin
       'neden','Nerede: alt menüde ortadaki Menü › Profilim › Portre ve biyografi. Diğer oyuncular seni böyle tanır; ilk oyunu kullanmak için gerekir.'),
     jsonb_build_object('kod','sohbet','ad','İl kahvesinde kendini tanıt','tamam',(d->>'kahve')::boolean,'cekirdek',true,
       'neden','Nerede: alt menüde Sohbet › İl kahvesi. Bir selam yaz; ilindeki oyuncularla tanış. İlk oy hakkı için son başlangıç görevi.'),
-    jsonb_build_object('kod','parti','ad','Bir partiye katıl','tamam',p.parti_id is not null,'cekirdek',true,
-      'neden','Nerede: alt menüde ortadaki Menü › Partiler. Bir partiye dokun, sayfasındaki "Partiye katıl" düğmesine bas. Ücretsiz; partini sonra değiştirebilirsin. Üyeler genel başkanı ve adayları seçer.'),
+    -- 02.12.2026 (Ercan): partiye katılmak ZORUNLU değil, oyuncu bağımsız kalabilir. Adım "partileri incele"dir;
+    -- Partiler ekranını açmak (ipucu kaydı) ya da bir partiye katılmak tamamlar. Başlangıç ödülü için şart değildir.
+    jsonb_build_object('kod','parti','ad','Partileri incele (istersen katıl)',
+      'tamam', p.parti_id is not null or coalesce(p.rehber->'ipucu', '[]'::jsonb) ?| array['parti','parti_bakti'],'cekirdek',false,
+      'neden','Zorunlu değil; bağımsız da kalabilirsin. Nerede: alt menüde ortadaki Menü › Partiler. Partilerin ideolojisine bak; katılmak istersen partinin sayfasındaki "Partiye katıl" düğmesine bas. Ücretsiz, sonra değiştirebilirsin.'),
     jsonb_build_object('kod','ek_is','ad','İlk ek işini tamamla','tamam',ek,'cekirdek',true,
       'neden','Nerede: Gündem''de kumbaranın altındaki Ek İşler. Bir iş seç ve başlat; süre dolunca aynı ekrana dönüp ücretini al (almadan para gelmez). Günde 5 hak, 00.00''da yenilenir.'),
     jsonb_build_object('kod','anket','ad','Haftalık siyasi ankete katıl','tamam',anket,'cekirdek',true,
