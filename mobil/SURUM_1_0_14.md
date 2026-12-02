@@ -1,5 +1,5 @@
 # 1.0.14 (16)
-Oyun sürümü 2026.12.02-8. 1.0.13'ten sonra web'de yayınlanan bütün ekranları telefonlara getirir. Öncelik: **yeni oyuncu oyunu anlamadan bırakmasın.**
+Oyun sürümü 2026.12.02-9. 1.0.13'ten sonra web'de yayınlanan bütün ekranları telefonlara getirir. Öncelik: **yeni oyuncu oyunu anlamadan bırakmasın.**
 - **Nasıl yapılır? (Yardım Merkezi):** her ekranda başlığın yanındaki ? düğmesi. Soru yaz ya da konu seç (parti, seçim, şirket, para, banka…); 46 hazır cevap, her biri 2-4 kısa adım ve "Beni oraya götür" düğmesi. Menü'nün en üstünde ve menü aramasının sonuçlarında da çıkar.
 - **Sade Gündem (yeni oyuncu görünümü):** yeni hesaplarda ana sayfa sadeleşir: İlk adımların en üstte, altında "Ne yapmak istiyorsun?" kutuları; TV, pano, basın, Kürsü kartları "Gündemin tamamını göster" düğmesinin arkasında. İstenirse Nasıl yapılır? ekranından açılıp kapatılır. Hiçbir özellik kapanmaz.
 - **Siyasetçi gözüyle başlangıç:** ana sayfada "Türkiye'de şu an" kartı (Meclis dağılımı, açık ya da sıradaki seçim, oy hakkının ne zaman açılacağı, partin). Oyun tarzı seçimi: Siyaset · İş dünyası · Hepsi.

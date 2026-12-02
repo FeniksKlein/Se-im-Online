@@ -267,7 +267,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 02.12.2026: Yeni oyuncu yol tarifi — İlk adımlar açıklamaları "nerede" der, eski ekonomi tanıtımı yeni hesaba açılmaz, karşılama kartları (yalnız metin).
   'zz_20261202_yeni_oyuncu_yol_tarifi.sql',
   // 02.12.2026: Yeni oyuncuyu tutma — karşılama ödülü, genel sohbette selam, kısa ilk ek iş + otomatik ücret, dönüş ödülü (yeni_oyuncu_ayar).
-  'zz_20261202_yeni_oyuncu_tutma.sql'];
+  'zz_20261202_yeni_oyuncu_tutma.sql',
+  // 02.12.2026: Ara seçimde "ilin bu seçimde yok" engeli listeler kesinleşmeden de (ara_mv_bos ile).
+  'zz_20261202_ara_mv_oy_engeli_erken.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
