@@ -252,7 +252,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // anma günleri, ilk konuşma, galeri selamı, haftalık bülten; moderasyonda kanal etiketi ve otomatik korumanın kaldırılması.
   'zz_20261201_meclis_baskanlik_anma.sql',
   // 01.12.2026 gece: Disiplin Kurulu hızlı süreç + yedek ikamesi + Genel Başkan ataması (parti_disiplin_kurulu'ndan SONRA).
-  'zz_20261201_pdk_hizli_atama.sql'];
+  'zz_20261201_pdk_hizli_atama.sql',
+  // 02.12.2026: Milletvekili ara seçimi (tür 'mv_ara'): il seçerek başvuru, genel başkan sıralaması, yalnız boş illerde oy,
+  // ara seçim oylarına göre baraj + D'Hondt; genel seçim kurallarına dokunmaz. EN SONDA (sonuclandir/goreve_baslat/oy_ver yamaları).
+  'zz_20261202_ara_mv_secim.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
