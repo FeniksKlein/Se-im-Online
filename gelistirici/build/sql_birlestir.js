@@ -272,7 +272,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261202_ara_mv_oy_engeli_erken.sql',
   // 02.12.2026: Telefon bildirimleri (FCM) açılışı + bildirim süzgeci (düşük öncelik, toplu/kişisel/özel kotaları, sessiz saat 00–08 ertelemesi),
   // pg_net, push_gizli_dogru. push_aktif ayrıca ve bilinçli açılır.
-  'zz_20261202_push_acilis.sql'];
+  'zz_20261202_push_acilis.sql',
+  // 02.12.2026: Meclis kanun teklifi kotası ve mükerrer teklif engeli (kanun_teklif_denetim tetikleyicisi).
+  'zz_20261202_kanun_teklif_kota.sql',
+  // 02.12.2026: Hükümet Sözcüsü makamı (hukumet_sozcu_*).
+  'zz_20261202_hukumet_sozcusu.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
