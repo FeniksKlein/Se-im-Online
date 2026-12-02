@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.02-8', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.02-9', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -106083,6 +106083,26 @@ select oyun._yama('public.ilk_adimlar()',
   $b$'katilim', p.olusturma, /*yo_donus*/ 'donus', (select case when a.aktif and p.olusturma >= a.bas then jsonb_build_object(
       'gun', (select count(*) from oyun.oyuncu_aktif_gun g where g.user_id = p.id), 'gun2', a.donus2, 'gun3', a.donus3) end from oyun.yeni_oyuncu_ayar a where a.id),$b$,
   '/*yo_donus*/', true);
+-- 02.12.2026 · Milletvekili ara seçimi: "bu seçimde ilin yok" bilgisi listeler kesinleşmeden de görünsün.
+-- Ercan: "50 vekilin boş olduğu illerdeki kişiler sadece oy kullansın, tüm Türkiye değil." Oy kuralı zaten böyleydi
+-- (kesinleşmeden sonra ara_mv_il'e göre). Ama kesinleşmeden önce engel boş döndüğü için Sandık "Türkiye geneli · X seçmeni
+-- olarak oy kullanırsın" yazıyordu. Artık kesinleşme öncesinde boş sandalye anlık (ara_mv_bos) hesaplanır.
+create or replace function oyun.ara_mv_oy_engeli(p oyun.profiller, s oyun.secimler) returns text
+language sql stable set search_path = '' as $$
+  select case
+    when a.secim_id is null then null
+    when a.kesin_at is null and coalesce(oyun.ara_mv_bos(p.il_id::smallint), 0) = 0
+      then format('Bu ara seçim yalnız boş milletvekilliği olan illerde yapılıyor; %s bu seçimde yok.',
+                  coalesce((select ad from oyun.iller where id = p.il_id), 'ilin'))
+    when a.kesin_at is not null and not exists (select 1 from oyun.ara_mv_il x where x.secim_id = s.id and x.il_id = p.il_id)
+      then format('Bu ara seçim yalnız boş milletvekilliği olan illerde yapılıyor; %s bu seçimde yok.',
+                  coalesce((select ad from oyun.iller where id = p.il_id), 'ilin'))
+    when p.il_at is not null and p.il_at > a.kutuk_at
+      then format('Seçmen kütüğü: %s iline ara seçim ilan edildikten sonra taşındın; bu ara seçimde oy kullanamazsın.',
+                  (select ad from oyun.iller where id = p.il_id))
+  end
+  from (select 1) q left join oyun.ara_mv_secim a on a.secim_id = s.id
+$$;
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================

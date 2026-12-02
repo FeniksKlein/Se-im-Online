@@ -99,6 +99,8 @@
   /* ---------- kayıtlar: bütün seçimler tek biçimde ---------- */
   var PARTI_ICI = { mv_on: 1, cb_on: 1, bel_on: 1, kurultay: 1 };
   function takvimKurum(s, p) {
+    if (s.tur === 'mv' && s.ara_neden === 'mv_ara')   // 02.12.2026: ara seçim yalnız boş sandalyesi olan illerde
+      return 'Yalnız boş milletvekilliği olan illerde · ' + (s.oy_engeli ? (p && p.il_ad ? p.il_ad + ' bu seçimde yok, oy kullanmazsın' : 'ilin bu seçimde yok') : (p && p.il_ad ? p.il_ad + ' seçmeni olarak oy kullanırsın' : 'ilinde oy kullanırsın'));
     if (s.tur === 'mv') return 'Türkiye geneli · ' + (p && p.il_ad ? p.il_ad + ' seçmeni olarak oy kullanırsın' : 'ilinin milletvekilleri');
     if (s.tur === 'cb' || s.tur === 'cb2') return 'Türkiye geneli · bütün seçmenler oy kullanır';
     if (s.tur === 'bel') return (p && p.il_ad ? p.il_ad + ' · ' : '') + 'il belediye başkanı seçimi';
