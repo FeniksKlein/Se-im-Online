@@ -44,7 +44,7 @@
     cuzdan: ["Cüzdan hareketlerini aç", function () { if (!ac("cuzdanEkrani")) sekme("hayat"); }],
     istihdam: ["İş ilanlarına git", function () { if (!ac("istihdamEkrani")) { var f = fn("ekIsAc"); if (f) f(); else sekme("hayat"); } }],
     parti: ["Partilere git", function () { sekme("parti"); }],
-    partisec: ["Partini şimdi seç", function () { partiSecAc(); }],
+    partisec: ["Partileri incele", function () { partiSecAc(); }],
     sandik: ["Sandık'ı aç", function () { var f = fn("sandikAc"); if (f) f(); else { f = fn("soGundemTakvimAc"); if (f) f(); else sekme("gundem"); } }],
     secmen: ["Seçmen kartımı aç", function () { var f = fn("vatandaslikModal"); if (f) f(); else sekme("ben"); }],
     gecmis: ["Geçmiş seçimleri aç", function () { var f = fn("gecmisSecimlerModal"); if (f) f(); else sekme("ben"); }],
@@ -82,7 +82,7 @@
 
   S("ilk", "bas", "Oyuna yeni başladım, ilk ne yapmalıyım?", [
     "Gündem'deki “İlk adımların” listesini sırayla yap. Her adımın yanında seni doğru yere götüren bir “Git” düğmesi var.",
-    "Sırası: maaşını topla, portreni seç, il kahvesinde selam ver, bir partiye katıl, bir ek iş yap.",
+    "Sırası: maaşını topla, portreni seç, il kahvesinde selam ver, partileri incele (katılmak zorunlu değil), bir ek iş yap.",
     "Hepsini bitirince başlangıç ödülün cüzdanına yatar."
   ], "Alt menü › Gündem › İlk adımların", "ilkadim", "başla başlangıç yeni ilk adım ne yapmalıyım nereden başlarım anlamadım karışık görev", ["gundem"]);
   S("amac", "bas", "Bu oyunun amacı ne?", [
@@ -137,7 +137,8 @@
   S("partikatil", "parti", "Bir partiye nasıl katılırım (kaydolurum)?", [
     "Alt menüde ortadaki Menü'ye, sonra Partiler'e dokun.",
     "Listeden bir partiye dokun; ideolojisini, genel başkanını ve üye sayısını gör.",
-    "Parti sayfasındaki “Partiye katıl” düğmesine bas ve onayla. Ücretsizdir; istediğin zaman değiştirebilirsin."
+    "Parti sayfasındaki “Partiye katıl” düğmesine bas ve onayla. Ücretsizdir; istediğin zaman değiştirebilirsin.",
+    "Partiye katılmak zorunlu değildir; bağımsız kalıp oy verebilir, bağımsız aday olabilirsin."
   ], "Alt menü › Menü › Partiler › parti › Partiye katıl", "partisec", "parti katıl kaydol üye ol üyelik partiye gir kayıt hangi parti seç", ["parti", "gundem"], "parti");
   S("partidegis", "parti", "Partimi nasıl değiştiririm ya da partiden nasıl ayrılırım?", [
     "Başka bir partinin sayfasında “Partiye katıl”a basarsan eski partinden kendiliğinden ayrılırsın.",
@@ -607,7 +608,7 @@
   };
   var NIYET = {
     siyaset: [
-      ["@parti", "Partini seç", "İdeolojine yakın olana katıl", "parti", "#d8425e", "#6a1c33"],
+      ["@parti", "Partileri incele", "İstersen katıl ya da bağımsız kal", "parti", "#d8425e", "#6a1c33"],
       ["takvim", "Seçimler ve oy", "Takvim, sandık, sonuç", "sandik", "#e0843a", "#6a3413"],
       ["kimyonetiyor", "Kim yönetiyor?", "Hükümet, Meclis, belediyeler", "devlet", "#4469dc", "#1b2a52"],
       ["aday", "Aday ol", "Vekillik, belediye başkanlığı", "kursu", "#d4a62c", "#5c4410"],
@@ -624,7 +625,7 @@
     ],
     hepsi: [
       ["para", "Para kazan", "Maaş, ek iş, işe gir", "para", "#1f9e86", "#0f5246"],
-      ["@parti", "Partini seç", "Partileri gör, üye ol", "parti", "#d8425e", "#6a1c33"],
+      ["@parti", "Partileri incele", "İstersen katıl ya da bağımsız kal", "parti", "#d8425e", "#6a1c33"],
       ["takvim", "Seçimler ve oy", "Takvim, sandık, sonuç", "sandik", "#e0843a", "#6a3413"],
       ["sirketkur", "Şirket kur", "Türler, şartlar, kazanç", "sirket", "#d4a62c", "#5c4410"],
       ["sohbet", "İnsanlarla konuş", "İl kahvesi, parti, mesaj", "sohbet", "#2e86de", "#173a66"],
@@ -703,7 +704,7 @@
     h += '<div class="ym-us"><div><small>Seçim</small><b>' + esc(so.baslik) + "</b><em>" + esc(so.alt) + "</em>" + (oh ? '<em class="uyari">' + esc(oh) + "</em>" : "") + "</div>" +
       '<button type="button" class="' + (so.acik && !oh && !(so.s && so.s.oy_verdim) ? "acil" : "") + '" onclick="SO_YARDIM.git(\'sandik\')">' + (so.acik && !oh && !(so.s && so.s.oy_verdim) ? "Oy ver ›" : "Sandık ›") + "</button></div>";
     h += pr ? '<div class="ym-us"><div><small>Partin</small><b>' + esc(pr.ad || pr.kisa) + '</b><em>Parti sohbeti, kurultay ve aday listeleri parti sayfanda.</em></div><button type="button" onclick="SO_YARDIM.partimAc()">Partim ›</button></div>'
-      : '<div class="ym-us"><div><small>Partin</small><b>Henüz bir partin yok</b><em>Siyaset partiyle başlar: oy, adaylık ve parti sohbeti için birine katıl. Ücretsiz, sonra değiştirebilirsin.</em></div><button type="button" class="dolu" onclick="SO_YARDIM.partiSec()">Partini seç ›</button></div>';
+      : '<div class="ym-us"><div><small>Partin</small><b>Bağımsızsın</b><em>Böyle kalabilirsin; bağımsız da oy verir, aday olursun. İstersen partileri incele, sana yakın olana katıl.</em></div><button type="button" onclick="SO_YARDIM.partiSec()">Partileri incele ›</button></div>';
     return h + "</section>";
   }
   function ulkeImza() { var pr = partim(), so = secimOzet(), m = V.meclis; return [tarz(), pr ? pr.id : 0, so.baslik, so.alt, m ? m.dolu : "-", oyHakki() ? 1 : 0].join("|"); }
@@ -725,9 +726,11 @@
     kok.querySelectorAll("[data-ym-incele]").forEach(function (b) { b.onclick = function () { var id = +b.getAttribute("data-ym-incele"), f = fn("partiDetay"), e = fn("ekranAc"); panoKapat(); if (f && e) e(function () { return f(id); }); else sekme("parti"); }; });
     kok.querySelectorAll("[data-ym-katil]").forEach(function (b) { b.onclick = function () { var id = +b.getAttribute("data-ym-katil"), f = fn("partiyeKatil"); panoKapat(); if (f) { V.z.partiler = 0; f(id); } else sekme("parti"); }; });
   }
-  var PS_BAS = "<h2>Partini seç</h2><p>Sana en yakın olanı seç. Üyelik ücretsizdir; istediğin zaman değiştirebilirsin. Üyeler genel başkanı seçer, adayları belirler.</p>";
+  var PS_BAS = "<h2>Partileri incele</h2><p>Katılmak zorunlu değil; bağımsız kalabilirsin. Katılırsan üyelik ücretsizdir ve istediğin zaman değiştirebilirsin. Üyeler genel başkanı seçer, adayları belirler.</p>";
+  function partiBakti() { try { if (window.REHBER && REHBER.isaretle && !(REHBER.goruldu && REHBER.goruldu("parti_bakti"))) REHBER.isaretle("ipucu:parti_bakti"); } catch (_) {} }
   function partiSecAc() {
     if (partim()) return partimAc();
+    partiBakti();
     css(); panoKapat();
     try { var mk = fn("soPaMenuKapat"); if (mk) mk(); } catch (_) {}
     var a = document.createElement("div"); a.id = "ymKatman"; a.className = "ym-katman"; a.setAttribute("role", "dialog"); a.setAttribute("aria-modal", "true");
@@ -761,7 +764,7 @@
       css();
       var k = document.createElement("section"); k.id = "ymPartiSec"; k.className = "ym-ps";
       k.innerHTML = PS_BAS + partiListeHtml(r[0], r[1]);
-      ic2.insertAdjacentElement("afterbegin", k); partiBagla(k);
+      ic2.insertAdjacentElement("afterbegin", k); partiBagla(k); partiBakti();
     }).catch(function () { psBekliyor = false; });
   }
 

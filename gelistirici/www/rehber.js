@@ -391,7 +391,8 @@
     karsilama: function () { karsilamaAc(true); },
     ipucu: function (k) { ipucuAc(k || anaEkranAnahtari() || "gundem", false); },
     sifirla: function () { R.gosterilen = {}; return isaretle("ipucu_sifirla"); },
-    durum: function () { return R.ia; }
+    durum: function () { return R.ia; },
+    isaretle: function (a) { return isaretle(a); }, goruldu: function (k) { return ipucuGoruldu(k); }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
 })();
