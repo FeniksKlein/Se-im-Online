@@ -79,6 +79,7 @@ const KOSULLU = {
   'zz_20261128_masak_kapsam.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
   'zz_20261128_parti_duyuru.sql': ['oyun.mesajlar', 'oyun.partiler', 'oyun.parti_gby', 'oyun.parti_sozcu', 'oyun.bildirimler', 'oyun.sohbet_grup', 'oyun.kanal_okuma'],
   'zz_20261128_masak_duzen.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler'],
+  'zz_20261202_masak_inceleme.sql': ['oyun.masak', 'oyun.guvenlik_ayar', 'oyun.banka_transfer', 'oyun.serbest_bagis_kayit', 'oyun.ib_hareket', 'oyun.moderatorler', 'oyun.mod_kisit', 'oyun.banka_musteri', 'oyun.krediler', 'oyun.oyb_kredi', 'oyun.ib_vadesiz', 'oyun.sirketler', 'oyun.hesap_hareket', 'oyun.banka_hareket', 'oyun.ticaret_devir_kayit', 'oyun.masak_gecmis'],
   'zz_20261126_kademeli_getiri_istihdam.sql': ['oyun.sirket_denge_ayar', 'oyun.sirket_denge_durum', 'oyun.pazar_sirket', 'oyun.ek_is_katalog', 'oyun.ek_is_kayit', 'oyun.kidem_kaynak', 'oyun.magaza_hesap', 'oyun.magaza_jeton', 'oyun.paketler', 'oyun.oturumlar'],
   // 27.11: Genel Kurul salonu; Meclis tamsayısı, ad-soyad, Yardım Masası (mesajlar.gorevli) ve kıdem tabloları (canlı migration'lar) yoksa atlanır.
   'zz_20261127_tbmm_genel_kurul.sql': ['oyun.meclis_soz', 'oyun.mesajlar', 'oyun.kazananlar', 'oyun.bakan_teklifleri', 'oyun.zamanlayici_adim', 'oyun_yonetim.yasak_isim', 'oyun.moderatorler', 'oyun.destek_mesaj', 'oyun.mod_kisit', 'oyun.kidem_kaynak'],
@@ -276,7 +277,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 02.12.2026: Meclis kanun teklifi kotası ve mükerrer teklif engeli (kanun_teklif_denetim tetikleyicisi).
   'zz_20261202_kanun_teklif_kota.sql',
   // 02.12.2026: Hükümet Sözcüsü makamı (hukumet_sozcu_*).
-  'zz_20261202_hukumet_sozcusu.sql'];
+  'zz_20261202_hukumet_sozcusu.sql',
+  // 02.12.2026: MASAK oyuncu incelemesi ("İncelemeye al", İncelemede sekmesi; masak_incele_*). masak_duzen'den SONRA.
+  'zz_20261202_masak_inceleme.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

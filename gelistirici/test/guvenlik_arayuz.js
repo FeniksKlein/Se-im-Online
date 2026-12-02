@@ -89,7 +89,7 @@ const shot = process.argv[2];
       { const c = await page.evaluate(() => calls.find(x => x.ad === 'masak_ayar_kaydet')); assert.equal(c.args.p_havale, 250000); }
       await tik('[data-gvdon]'); await tasmaYok('dondur'); await page.fill('#gvSNot', 'İnceleme bitene kadar para çıkışı durduruldu.'); await tik('#gvSOnay'); await page.waitForTimeout(150);
       { const c = await page.evaluate(() => calls.find(x => x.ad === 'mod_kisit_uygula')); assert.equal(c.args.p_kod, 'mali'); assert.equal(c.args.p_saat, 24); }
-      t = await sec('#icerik').textContent(); assert.match(t, /Yüksek risk · 72\/100/); assert.match(t, /BaskaGorevli inceliyor/); assert.match(t, /Dosya geçmişi/);
+      t = await sec('#icerik').textContent(); assert.match(t, /Yüksek risk · 72\/100/); assert.match(t, /BaskaGorevli üstlendi/); assert.match(t, /Dosya geçmişi/);
       await tik('[data-gvust]'); await page.waitForTimeout(150);
       { const c = await page.evaluate(() => calls.find(x => x.ad === 'masak_ustlen')); assert.equal(c.args.p_birak, false); }
       await tik('#gvRisk'); await page.waitForTimeout(200); t = await sec('#icerik').textContent(); assert.match(t, /En riskli oyuncular/); assert.match(t, /Orta risk/);
