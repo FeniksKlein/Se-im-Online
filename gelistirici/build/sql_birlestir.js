@@ -257,7 +257,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // ara seçim oylarına göre baraj + D'Hondt; genel seçim kurallarına dokunmaz. EN SONDA (sonuclandir/goreve_baslat/oy_ver yamaları).
   'zz_20261202_ara_mv_secim.sql',
   // 02.12.2026: Ara seçim usulü KALICI (Ercan): standart takvim, çakışma korumaları, Yönetim Portalı 'Ara seçim ilan et' (mv_ara_ac).
-  'zz_20261202_ara_mv_kalici.sql'];
+  'zz_20261202_ara_mv_kalici.sql',
+  // 02.12.2026: Olağanüstü kurultay imzası — genel seçimin oy gününden 2 gün sonra bütün partilerde açılır (kalıcı istisna).
+  'zz_20261202_kurultay_imza_genel_secim.sql',
+  // 02.12.2026: Pazar motoru onarımı (paravan hatası bütün pazar_tick'i geri alıyordu; 61 şirket pazarsız kalmıştı) + sanayi dengesi.
+  'zz_20261202_pazar_motoru_onarim.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
