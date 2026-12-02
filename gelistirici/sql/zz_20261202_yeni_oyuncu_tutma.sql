@@ -176,7 +176,7 @@ begin
   for r in
     select k.id, k.user_id from oyun.ek_is_kayit k join oyun.profiller p on p.id = k.user_id
     where k.odendi_at is null and k.bitis <= t and k.baslama > t - interval '5 days'
-      and k.baslama < p.olusturma + make_interval(hours => a.ekis_otomatik_saat) and not p.yasakli
+      and k.baslama < p.olusturma + make_interval(hours => a.ekis_otomatik_saat) and k.baslama >= a.bas and not p.yasakli
     order by k.bitis limit 500
   loop
     begin
