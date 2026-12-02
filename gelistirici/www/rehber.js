@@ -1,4 +1,4 @@
-/* 26.11.2026 · YENİ OYUNCU REHBERİ (onboarding) — sürüm 2026.11.26-3
+/* 26.11.2026 · YENİ OYUNCU REHBERİ (onboarding) — sürüm 2026.11.26-3 · 02.12.2026: kart en üste, ? düğmesi her ekranda Nasıl yapılır?'ı açar
    Oyuncu önerisi (Yönetime Yaz): "İlk giren oyuncu için oyun aşırı karışık. Her şeyi görüyor ama hiçbir şey bilmiyor."
    Bu modül hiçbir özelliği gizlemez ya da kilitlemez; yalnız anlatır:
      1) Karşılama: 4 kartlık kısa tanıtım (atlanabilir). Metinler sunucudan gelir (Süper Yönetici Portalı'ndan değişir),
@@ -28,7 +28,7 @@
     ["Türkiye'yi oyuncular yönetiyor", "Burada bot yok. Cumhurbaşkanından belediye başkanına, vekilden bakana kadar her makamda gerçek bir oyuncu oturuyor. Sen de o koltuklardan birine aday olabilirsin."],
     ["Para ve kıdem nasıl kazanılır?", "Her gün maaşını topla (+1 kıdem), günde 5 ek iş yap, mitinglere katıl, oyunu kullan. Kıdem arttıkça maaşın yükselir; parti ve şirket kurma, adaylık hakları açılır."],
     ["Her ay seçim var", "Belediye seçimi, kurultay ve genel seçim her ay döner. Önce adaylık başvurusu, sonra ön seçim, sonra sandık. Takvimi Gündem'in en üstünde görürsün."],
-    ["İlk hedefin", "Gündem'deki \"İlk adımların\" listesini bitir: maaşını topla, kendini tanıt, bir partiye katıl. Hepsini bitirince başlangıç ödülün cüzdanına yatar. Takıldığın her ekranda başlığın yanındaki ? düğmesine bas."]
+    ["İlk hedefin", "Gündem'deki \"İlk adımların\" listesini bitir: maaşını topla, kendini tanıt, bir partiye katıl. Hepsini bitirince başlangıç ödülün cüzdanına yatar. Bir şeyi bulamazsan başlığın yanındaki ? düğmesine bas ve sorunu yaz: nasıl yapıldığını gösterip seni oraya götürür."]
   ];
   var KART_IKON = [
     '<path d="M4 11h16v9H4zM8 11V4h8v7M10 7h4"/>',
@@ -134,6 +134,7 @@
       ".rh-adim.tamam .orta b{opacity:.55;text-decoration:line-through}",
       ".rh-adim .orta small{display:block;font-size:14px;line-height:1.4;opacity:.78;margin-top:3px}",
       ".rh-adim .orta small.engel{color:#f0b35a;opacity:1}",
+      ".rh-adim:not(.sira) .orta small:not(.engel){display:none}",
       ".rh-adim.sira{background:linear-gradient(90deg,rgba(123,97,255,.12),transparent);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px}",
       ".rh-adim .rh-git{flex:none;min-height:40px;min-width:64px;padding:0 14px;border-radius:12px;border:1px solid var(--ink2,#A895FF);background:transparent;color:var(--ink2,#A895FF);font-weight:800;font-size:14.5px}",
       ".rh-adim.sira .rh-git{background:var(--ink,#7B61FF);border-color:var(--ink,#7B61FF);color:#fff}",
@@ -281,6 +282,7 @@
     var ia = R.ia || {}, yeni = !!ia.yeni;
     var kapat = function () { katmanKapat(); if (!ipucuGoruldu(k)) isaretle("ipucu:" + k); soruGuncelle(); };
     var bag = [];
+    if (window.SO_YARDIM && SO_YARDIM.ac) bag.push(["nasil", "Nasıl yapılır? · Nerede ne var? (soru ara)"]);
     if (yeni && ia.adimlar && ia.adimlar.length && !(ia.bitti && !ia.odul_hazir)) bag.push(["ilk", "İlk adımlarım" + (ia.odul_hazir ? " · ödülün hazır" : "")]);
     bag.push(["karsilama", "Oyun tanıtımını yeniden izle"]);
     if (fn("metinGoster")) bag.push(["kurallar", "Oyun nasıl oynanır? (kurallar)"]);
@@ -297,7 +299,8 @@
     a.querySelectorAll("[data-rh-bag]").forEach(function (b) {
       b.onclick = function () {
         var ne = b.getAttribute("data-rh-bag"); kapat();
-        if (ne === "ilk") ilkAdimlaraGit();
+        if (ne === "nasil") SO_YARDIM.ac({ sekme: k });
+        else if (ne === "ilk") ilkAdimlaraGit();
         else if (ne === "karsilama") karsilamaAc(true);
         else if (ne === "kurallar") fn("metinGoster")("kurallar");
         else if (ne === "yardim") fn("yardimMasasiAc")();
@@ -316,6 +319,9 @@
     var hd = document.querySelector("#app > header.ust"); if (!hd) return;
     var k = anaEkranAnahtari();
     var var_ = hd.querySelector(".rh-soru");
+    // 02.12.2026: ? düğmesi alt ekranlarda da durur ve "Nasıl yapılır?" ekranını açar (yardim_merkezi.js)
+    var dxs = Dx();
+    if (!k && window.SO_YARDIM && dxs && dxs.durum && dxs.durum.profil && !/Nasıl yapılır/.test((hd.querySelector("h1") || {}).textContent || "")) k = "@";
     if (!k) { if (var_) var_.remove(); return; }
     if (var_ && var_.getAttribute("data-k") === k) return;
     if (var_) var_.remove();
@@ -325,7 +331,11 @@
     b.type = "button"; b.className = "rh-soru"; b.setAttribute("data-k", k);
     b.setAttribute("aria-label", "Bu ekran ne işe yarar? Rehberi aç"); b.title = "Rehber";
     b.textContent = "?";
-    b.onclick = function (ev) { ev.stopPropagation(); ipucuAc(k, false); };
+    b.onclick = function (ev) {
+      ev.stopPropagation();
+      if (window.SO_YARDIM && SO_YARDIM.ac) { if (k !== "@" && !ipucuGoruldu(k)) isaretle("ipucu:" + k); SO_YARDIM.ac(k === "@" ? {} : { sekme: k }); soruGuncelle(); }
+      else if (k !== "@") ipucuAc(k, false);
+    };
     h1.insertAdjacentElement("afterend", b);
     soruGuncelle();
   }
@@ -335,8 +345,9 @@
     var dx = Dx(); if (!dx || dx.sekme !== "gundem" || (dx.yigin && dx.yigin.length)) return;
     var kart = document.getElementById("rhIlk"); if (!kart || kart.classList.contains("rh-gizli-not") || kart._rhYer) return;
     var ic = document.getElementById("icerik"); if (!ic) return;
-    var sahne = ic.querySelector(":scope > .sahne");
-    if (sahne && sahne.nextElementSibling !== kart) sahne.insertAdjacentElement("afterend", kart);
+    // 02.12.2026: kart 2 ekran aşağıda kalıyordu (ölçüm: yeni hesapların %38'i partiye katıldı). Artık maaş kumbarasının hemen altında.
+    var kumbara = ic.querySelector(".pa-kumbara"), sahne = ic.querySelector(":scope > .sahne"), capa = kumbara || sahne;
+    if (capa && capa.nextElementSibling !== kart) capa.insertAdjacentElement("afterend", kart);
     kart._rhYer = 1;
   }
 
