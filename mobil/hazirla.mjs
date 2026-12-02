@@ -138,6 +138,22 @@ if (fs.existsSync(ios)) {
     return s.replace(/\}\s*$/, kod + "}\n");
   });
 
+  // SPM "symlink" paketleri (capacitor.config.json experimental.ios.spm) mutlak yol olarak yazılıyor
+  // (/home/runner/...). Proje zip'i MacinCloud'da açılınca yol bulunmasın diye göreli yola çevrilir.
+  const kisaYollar = path.join(ios, "CapApp-SPM/symlinks");
+  if (fs.existsSync(kisaYollar)) {
+    for (const ad of fs.readdirSync(kisaYollar)) {
+      const yol = path.join(kisaYollar, ad);
+      if (!fs.lstatSync(yol).isSymbolicLink()) continue;
+      const hedef = fs.readlinkSync(yol);
+      if (!path.isAbsolute(hedef)) continue;
+      const goreli = path.relative(kisaYollar, hedef);
+      fs.unlinkSync(yol); fs.symlinkSync(goreli, yol);
+      if (!fs.existsSync(yol)) throw new Error(`SPM kısayolu çözülemedi: ${ad} → ${goreli}`);
+      console.log(`iOS: SPM kısayolu göreli yapıldı: ${ad} → ${goreli}`);
+    }
+  }
+
   const pbx = path.join(ios, "App.xcodeproj/project.pbxproj");
   const fbIos = path.join(kok, "firebase");
   if (fs.existsSync(path.join(fbIos, "GoogleService-Info.plist"))) {
