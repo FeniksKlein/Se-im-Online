@@ -57,7 +57,7 @@
     yatirim: ["Yatırım sekmesine git", function () { ekoSekme("piyasalar"); }],
     emlak: ["Emlak sekmesine git", function () { ekoSekme("emlak"); }],
     sohbet: ["Sohbet'e git", function () { sekme("sohbet"); }],
-    kahve: ["İl kahvesine git", function () { if (window.REHBER && REHBER.git) REHBER.git("sohbet"); else sekme("sohbet"); }],
+    kahve: ["Genel sohbete git", function () { if (window.REHBER && REHBER.git) REHBER.git("sohbet"); else sekme("sohbet"); }],
     ara: ["Oyuncu ara", function () { var f = fn("oyuncuAramaAc"); if (f) f(); else sekme("sohbet"); }],
     kursu: ["Kürsü'yü aç", function () { if (!ac("kursuEkrani")) sekme("gundem"); }],
     devlet: ["Devlet'e git", function () { sekme("devlet"); }],
@@ -82,7 +82,7 @@
 
   S("ilk", "bas", "Oyuna yeni başladım, ilk ne yapmalıyım?", [
     "Gündem'deki “İlk adımların” listesini sırayla yap. Her adımın yanında seni doğru yere götüren bir “Git” düğmesi var.",
-    "Sırası: maaşını topla, portreni seç, il kahvesinde selam ver, partileri incele (katılmak zorunlu değil), bir ek iş yap.",
+    "Sırası: maaşını topla, portreni seç, sohbette (genel sohbet) selam ver, partileri incele (katılmak zorunlu değil), bir ek iş yap.",
     "Hepsini bitirince başlangıç ödülün cüzdanına yatar."
   ], "Alt menü › Gündem › İlk adımların", "ilkadim", "başla başlangıç yeni ilk adım ne yapmalıyım nereden başlarım anlamadım karışık görev", ["gundem"]);
   S("amac", "bas", "Bu oyunun amacı ne?", [
@@ -110,7 +110,7 @@
   ], "Alt menü › Gündem › Maaş kumbarası › Topla", "gundem", "maaş kumbara topla aylık ücret nerede", ["gundem", "hayat"]);
   S("ekis", "para", "Ek iş nasıl yapılır?", [
     "Gündem'deki “Ek İşler” şeridine dokun, listeden bir iş seç ve başlat.",
-    "İşin süresi dolunca aynı ekrana dön ve ücretini al. Ücreti almadan para cüzdanına geçmez.",
+    "İşin süresi dolunca aynı ekrana dön ve ücretini al. İlk 3 gününde ücret süre dolunca kendiliğinden yatar; ilk işin de yalnız 10 dakika sürer.",
     "Günde 5 hakkın var; gece 00.00'da yenilenir."
   ], "Alt menü › Gündem › Ek İşler", "ekis", "ek iş meslek çalış garson kurye günlük hak ücret al iş bitti", ["gundem", "hayat"]);
   S("kidem", "para", "Kıdem nedir, nasıl artar?", [
@@ -254,10 +254,10 @@
   ], "Alt menü › Ekonomi › Emlak", "emlak", "ev daire dükkan arsa emlak mülk tapu kira satın al", ["ekonomi", "hayat"], "ilan");
 
   S("sohbet", "sosyal", "Diğer oyuncularla nerede konuşurum?", [
-    "Alt menüdeki Sohbet'e gir.",
-    "İl kahvesi: ilindeki oyuncular. Türkiye meydanı: herkes. Partiliysen parti kanalın da burada.",
+    "Alt menüdeki Sohbet'e gir. En kalabalık yer genel sohbettir (Türkiye); ilk selamını oraya yaz, oyuncular seni karşılar.",
+    "İl kahvesi: ilindeki oyuncular. Partiliysen parti kanalın da burada.",
     "Küfür, hakaret ve link paylaşmak yasaktır."
-  ], "Alt menü › Sohbet", "kahve", "sohbet konuş yaz mesaj kanal il kahvesi meydan chat", ["sohbet", "gundem"]);
+  ], "Alt menü › Sohbet › Türkiye (genel sohbet)", "kahve", "sohbet konuş yaz mesaj kanal il kahvesi meydan chat genel", ["sohbet", "gundem"]);
   S("dm", "sosyal", "Bir oyuncuyu nasıl bulur, ona nasıl özel mesaj atarım?", [
     "Üst çubuktaki büyüteçe dokun ve oyuncunun adını yaz.",
     "Çıkan oyuncu kartında mesaj gönderebilir, profiline bakabilir, takip edebilirsin."
@@ -409,6 +409,7 @@
       ".ym-kutu > span:last-child{min-width:0}",
       ".ym-tam{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:16px 0 6px;padding:10px 14px;border-radius:16px;border:1px dashed var(--line2,rgba(164,184,255,.35));background:transparent;color:var(--txt,#EEF1F8);font-size:15.5px;font-weight:700;line-height:1.3}",
       ".ym-tam small{display:block;font-size:13.5px;font-weight:600;color:var(--mut,#98A4C4);margin-top:2px}",
+      ".ym-tam.ym-davet{border-style:solid;border-color:rgba(52,201,138,.45);background:rgba(52,201,138,.08);margin-top:12px}",
       /* Oyun tarzı */
       ".ym-tarz{display:flex;gap:6px;margin:0 0 10px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06)}",
       ".ym-tarz button{flex:1;min-width:0;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--txt2,#C9D1E6);font-size:15px;font-weight:700;padding:0 6px}",
@@ -773,6 +774,7 @@
     var n = document.getElementById("ymNiyet"); if (n) n.remove();
     var u = document.getElementById("ymUlke"); if (u) u.remove();
     var t = document.getElementById("ymTam"); if (t) t.remove();
+    var dv = document.getElementById("ymDavet"); if (dv) dv.remove();
   }
   function sadeUygula() {
     var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
@@ -783,7 +785,7 @@
     // 1) Vitrin kartlarını işaretle (silinmez; sınıfla gizlenir)
     FAZLA.forEach(function (s) { ic.querySelectorAll(s).forEach(function (el) { if (!el.classList.contains("ym-fazla")) el.classList.add("ym-fazla"); }); });
     Array.prototype.forEach.call(ic.children, function (el) {
-      if (el.classList.contains("ym-fazla") || el.id === "rhIlk" || el.id === "ymNiyet" || el.id === "ymTam" || el.id === "ymUlke") return;
+      if (el.classList.contains("ym-fazla") || el.id === "rhIlk" || el.id === "ymNiyet" || el.id === "ymTam" || el.id === "ymUlke" || el.id === "ymDavet") return;
       if (el.classList.contains("kart") && FAZLA_KART.some(function (s) { return el.querySelector(s); }) && !el.querySelector('.olay, [onclick*="secimEkrani"], [onclick*="sandikAc"]')) el.classList.add("ym-fazla");
       if (el.classList.contains("bolum-bas") && FAZLA_BASLIK.test(norm(el.textContent).trim())) {
         el.classList.add("ym-fazla");
@@ -814,6 +816,13 @@
       var tmp = document.createElement("div"); tmp.innerHTML = niyetHtml(); niyet = tmp.firstChild;
       if (once) once.insertAdjacentElement("afterend", niyet); else ic.insertAdjacentElement("afterbegin", niyet);
     } else if (once && once.nextElementSibling !== niyet) once.insertAdjacentElement("afterend", niyet);
+    // 3b) Arkadaşını getir (davetle gelenlerin %76'sı kalıyor, davetsiz %30)
+    if (fn("davetEkrani") && niyet && !document.getElementById("ymDavet")) {
+      var dv = document.createElement("button"); dv.type = "button"; dv.id = "ymDavet"; dv.className = "ym-tam ym-davet";
+      dv.innerHTML = "Arkadaşını getir, birlikte oynayın<small>Davet ettiğin biri aktif olunca ikinize de ödül · Davet kodunu paylaş</small>";
+      dv.onclick = function () { var e = fn("ekranAc"), d = fn("davetEkrani"); if (e && d) e(function () { return d(); }); };
+      niyet.insertAdjacentElement("afterend", dv);
+    }
     // 4) "Tamamını göster" düğmesi
     var tam = document.getElementById("ymTam");
     if (!tam) {

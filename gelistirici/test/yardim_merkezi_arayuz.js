@@ -49,7 +49,8 @@ const shot = process.argv[2];
         if (ad === 'meclis') return { dolu: 549, toplam: 600, bagimsiz: 30, partiler: PARTILER.filter(x => x.vekil).map(x => ({ id: x.id, ad: x.ad, kisa: x.kisa, renk: x.renk, n: x.vekil })), vekiller: [] };
         if (ad === 'partiye_katil') { const pp = PARTILER.find(x => x.id === a.p_parti); profil.parti = { id: pp.id, ad: pp.ad, kisa: pp.kisa, renk: pp.renk, amblem: pp.amblem }; return {}; }
         if (ad === 'cb_aday_tekliflerim') return [];
-        if (ad === 'ilk_adimlar') return { yeni: true, bitti: ST.bitti, cekirdek_bitti: ST.bitti, otomatik: true, odul: 5000, odul_alindi: ST.bitti, odul_hazir: false,
+        if (ad === 'davet_bilgim') return { kod: 'ABC123', davetler: [] };
+        if (ad === 'ilk_adimlar') return { donus: ST.bitti ? null : { gun: 1, gun2: 3000, gun3: 5000 }, yeni: true, bitti: ST.bitti, cekirdek_bitti: ST.bitti, otomatik: true, odul: 5000, odul_alindi: ST.bitti, odul_hazir: false,
           rehber: { karsilama: 1, ipucu: ['gundem', 'hayat', 'ekonomi', 'parti', 'ben', 'sohbet', 'devlet', 'meclis', 'harita', 'adliye', 'dernek', 'yonetim'] },
           katilim: ST.yeniHesap ? iso(-3600e3) : '2026-11-25T10:00:00+03:00', bitis: iso(13 * 864e5), metinler: [],
           adimlar: [adim('maas', 'İlk maaşını topla', 'Her gün maaşını topla: para ve +1 kıdem kazanırsın.'), adim('kimlik', 'Portreni ve kısa biyografini hazırla', 'Diğer oyuncular seni böyle tanır.'),
@@ -99,6 +100,8 @@ const shot = process.argv[2];
     assert.equal(await page.$$eval('#icerik > .bolum-bas', l => l.filter(x => x.offsetHeight > 0).map(x => x.textContent.trim().slice(0, 5)).join('|')), 'Bugün', et('sade: yalnız Bugün başlığı'));
     for (const s of ['.so-sandik-giris', '.pa-kumbara', '.ei-serit', '#rhIlk', '#ymNiyet']) assert.equal(await gorunur(s), true, et('sade: görünür ' + s));
     assert.equal(await page.$$eval('#ymNiyet .ym-kutu', l => l.length), 6, et('6 niyet kutusu'));
+    assert.match(await page.textContent('#rhIlk .rh-donus'), /Yarın tekrar gel.*3\.000 ₺ \+ 1 kıdem.*ertesi gün 5\.000 ₺/, et('dönüş ödülü satırı'));
+    if (await page.evaluate(() => typeof window.davetEkrani === 'function')) assert.ok(await gorunur('#ymDavet'), et('davet kartı'));
     assert.equal(await page.$$eval('#rhIlk .rh-adim .orta small', l => l.filter(x => x.offsetHeight > 0 && !x.classList.contains('engel')).length), 1, et('yalnız sıradaki adımın açıklaması'));
     assert.deepEqual(await tasma('#ymNiyet *, #ymTam, #rhIlk *'), [], et('sade gündem taşma'));
     await cek('sade-gundem', true);
