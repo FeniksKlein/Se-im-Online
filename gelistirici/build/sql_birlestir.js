@@ -262,6 +262,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261202_kurultay_imza_genel_secim.sql',
   // 02.12.2026: Pazar motoru onarımı (paravan hatası bütün pazar_tick'i geri alıyordu; 61 şirket pazarsız kalmıştı) + sanayi dengesi.
   'zz_20261202_pazar_motoru_onarim.sql',
+  // 02.12.2026: NPC alımları hızlandı + şirket kârlılığı (mağaza KDV/tavan kârdan, Toptancı Hali açık, NPC konut alıcısı).
+  'zz_20261202_npc_ticaret_hizlandirma.sql',
   // 02.12.2026: Yeni oyuncu yol tarifi — İlk adımlar açıklamaları "nerede" der, eski ekonomi tanıtımı yeni hesaba açılmaz, karşılama kartları (yalnız metin).
   'zz_20261202_yeni_oyuncu_yol_tarifi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
