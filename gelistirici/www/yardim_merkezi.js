@@ -1,4 +1,4 @@
-/* 02.12.2026 · YARDIM MERKEZİ ("Nasıl yapılır?") + SADE GÜNDEM — sürüm 2026.12.02-4
+/* 02.12.2026 · YARDIM MERKEZİ ("Nasıl yapılır?") + SADE GÜNDEM — sürüm 2026.12.02-5
    Sorun (Ercan): "Oyun çok karışık ve detaylı; oyuncular neyin nerede olduğunu bulamıyor, anlamadan bırakıyor."
    Ölçüm (30.11–01.12 kayıtları, 293 hesap): %75'i yalnız 1 gün oynadı; %38'i partiye katıldı; ek işe başlayanların yarısı ücretini almadı.
    Gündem'de "İlk adımların" kartı 2 ekran aşağıdaydı (TV, pano, basın, Kürsü kartlarının altında).
@@ -10,6 +10,12 @@
      2) Sade Gündem (yeni oyuncu görünümü): İlk adımların en üste gelir, altında 6 niyet kutusu; TV, pano, basın, Kürsü, Arena gibi
         vitrin kartları "Gündemin tamamını göster" düğmesinin arkasına katlanır. Yalnız bu sürümden SONRA kayıt olan hesaplarda
         kendiliğinden açılır (ilk 7 gün ya da çekirdek adımlar bitene kadar); herkes Nasıl yapılır? ekranından açıp kapatabilir.
+     3) Siyasetçi gözüyle başlangıç (02.12.2026, -5): "Siyaset bilen, hevesli ama ayrıntıyla uğraşmak istemeyen oyuncu" için
+        - Oyun tarzı (Siyaset · İş dünyası · Hepsi): tek dokunuş; niyet kutuları buna göre değişir. Varsayılan Siyaset.
+        - "Türkiye'de şu an" kartı: Meclis dağılımı, açık/sıradaki seçim, oy hakkının durumu ve partisi yoksa "Partini seç".
+        - Parti seçici: partiler tek listede (ideoloji, slogan, üye, vekil, ittifak) ve her satırda "Katıl" düğmesi.
+          Gündem'den iki dokunuşla partiye girilir; Partiler ekranında partisi olmayana en üstte gösterilir.
+        Yalnız mevcut RPC'ler okunur (partiler, parti_kimlikleri, meclis; 2 dk bellekte), yazma yalnız partiye_katil (mevcut işlev).
    Yeni soru eklemek: aşağıdaki S(...) satırlarına bir satır ekle. "git" anahtarları GIT tablosundadır. */
 (function () {
   "use strict";
@@ -38,6 +44,7 @@
     cuzdan: ["Cüzdan hareketlerini aç", function () { if (!ac("cuzdanEkrani")) sekme("hayat"); }],
     istihdam: ["İş ilanlarına git", function () { if (!ac("istihdamEkrani")) { var f = fn("ekIsAc"); if (f) f(); else sekme("hayat"); } }],
     parti: ["Partilere git", function () { sekme("parti"); }],
+    partisec: ["Partini şimdi seç", function () { partiSecAc(); }],
     sandik: ["Sandık'ı aç", function () { var f = fn("sandikAc"); if (f) f(); else { f = fn("soGundemTakvimAc"); if (f) f(); else sekme("gundem"); } }],
     secmen: ["Seçmen kartımı aç", function () { var f = fn("vatandaslikModal"); if (f) f(); else sekme("ben"); }],
     gecmis: ["Geçmiş seçimleri aç", function () { var f = fn("gecmisSecimlerModal"); if (f) f(); else sekme("ben"); }],
@@ -131,7 +138,7 @@
     "Alt menüde ortadaki Menü'ye, sonra Partiler'e dokun.",
     "Listeden bir partiye dokun; ideolojisini, genel başkanını ve üye sayısını gör.",
     "Parti sayfasındaki “Partiye katıl” düğmesine bas ve onayla. Ücretsizdir; istediğin zaman değiştirebilirsin."
-  ], "Alt menü › Menü › Partiler › parti › Partiye katıl", "parti", "parti katıl kaydol üye ol üyelik partiye gir kayıt", ["parti", "gundem"]);
+  ], "Alt menü › Menü › Partiler › parti › Partiye katıl", "partisec", "parti katıl kaydol üye ol üyelik partiye gir kayıt hangi parti seç", ["parti", "gundem"], "parti");
   S("partidegis", "parti", "Partimi nasıl değiştiririm ya da partiden nasıl ayrılırım?", [
     "Başka bir partinin sayfasında “Partiye katıl”a basarsan eski partinden kendiliğinden ayrılırsın.",
     "Yalnız ayrılmak için Partiler'de kendi partinin sayfasını aç; ayrılma düğmesi oradadır.",
@@ -401,6 +408,43 @@
       ".ym-kutu > span:last-child{min-width:0}",
       ".ym-tam{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:16px 0 6px;padding:10px 14px;border-radius:16px;border:1px dashed var(--line2,rgba(164,184,255,.35));background:transparent;color:var(--txt,#EEF1F8);font-size:15.5px;font-weight:700;line-height:1.3}",
       ".ym-tam small{display:block;font-size:13.5px;font-weight:600;color:var(--mut,#98A4C4);margin-top:2px}",
+      /* Oyun tarzı */
+      ".ym-tarz{display:flex;gap:6px;margin:0 0 10px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06)}",
+      ".ym-tarz button{flex:1;min-width:0;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--txt2,#C9D1E6);font-size:15px;font-weight:700;padding:0 6px}",
+      ".ym-tarz button.on{background:var(--ink,#7B61FF);color:#fff}",
+      /* Türkiye'de şu an */
+      ".ym-ulke{margin:12px 0 0;padding:14px;border-radius:18px;border:1px solid var(--line2,rgba(164,184,255,.19));background:var(--panel,#141c3a)}",
+      ".ym-ulke h2{font-size:19px;margin:0 0 10px;font-family:var(--disp,inherit)}",
+      ".ym-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1)}",
+      ".ym-bar i{display:block;height:100%}",
+      ".ym-bar-yazi{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 2px;font-size:14px;line-height:1.3;color:var(--txt2,#C9D1E6)}",
+      ".ym-bar-yazi span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}",
+      ".ym-bar-yazi span::before{content:'';width:9px;height:9px;border-radius:99px;background:var(--c,#888)}",
+      ".ym-us{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line2,rgba(164,184,255,.14));margin-top:8px}",
+      ".ym-us > div{flex:1;min-width:0}",
+      ".ym-us small{display:block;font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mut,#98A4C4)}",
+      ".ym-us b{display:block;font-size:15.5px;line-height:1.35;margin-top:2px}",
+      ".ym-us em{display:block;font-style:normal;font-size:14px;line-height:1.4;color:var(--mut,#98A4C4);margin-top:2px}",
+      ".ym-us em.uyari{color:#f0b35a}",
+      ".ym-us button{flex:none;align-self:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ink2,#A895FF);background:transparent;color:var(--ink2,#A895FF);font-weight:800;font-size:14.5px;white-space:nowrap}",
+      ".ym-us button.dolu{background:var(--ink,#7B61FF);border-color:var(--ink,#7B61FF);color:#fff}",
+      ".ym-us button.acil{background:#d8425e;border-color:#d8425e;color:#fff}",
+      /* Parti seçici */
+      ".ym-ps{margin:0 0 14px;padding:14px;border-radius:18px;border:1px solid rgba(123,97,255,.5);background:linear-gradient(180deg,rgba(123,97,255,.12),transparent 120px),var(--panel,#141c3a)}",
+      ".ym-ps h2{font-size:20px;margin:0 0 4px;font-family:var(--disp,inherit)}",
+      ".ym-ps > p{margin:0 0 6px;font-size:14.5px;line-height:1.45;color:var(--txt2,#C9D1E6)}",
+      ".ym-pk{padding:12px 0;border-top:1px solid var(--line2,rgba(164,184,255,.16))}",
+      ".ym-pk-ust{display:flex;gap:10px;align-items:center}",
+      ".ym-pk-ust .amb{flex:none}",
+      ".ym-pk-ust > div:last-child{flex:1;min-width:0}",
+      ".ym-pk-ust b{display:block;font-size:16.5px;line-height:1.25}",
+      ".ym-pk-ust span{display:block;font-size:14px;line-height:1.35;color:var(--pr,#A895FF);font-weight:700;margin-top:1px}",
+      ".ym-pk q{display:block;quotes:none;font-size:14.5px;line-height:1.4;color:var(--txt2,#C9D1E6);margin:8px 0 0;font-style:italic;overflow-wrap:anywhere}",
+      ".ym-pk small{display:block;font-size:13.5px;line-height:1.4;color:var(--mut,#98A4C4);margin-top:6px}",
+      ".ym-pk-dugme{display:flex;gap:8px;margin-top:10px}",
+      ".ym-pk-dugme button{flex:1;min-height:46px;border-radius:12px;font-size:15.5px;font-weight:800;border:1px solid var(--line2,rgba(164,184,255,.3));background:transparent;color:var(--txt,#EEF1F8)}",
+      ".ym-pk-dugme button.katil{flex:1.4;background:var(--ink,#7B61FF);border-color:var(--ink,#7B61FF);color:#fff}",
+      ".ym-pano.genis{max-height:90vh}",
       /* Menü çekmecesindeki giriş */
       ".ym-cekmece{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:60px;padding:10px 14px;margin:0 0 12px;border-radius:16px;border:1px solid rgba(123,97,255,.5);background:linear-gradient(135deg,rgba(123,97,255,.2),rgba(216,66,94,.12));color:#EEF1F8;text-align:left}",
       ".ym-cekmece .ym-ik{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#7B61FF;color:#fff;font-weight:800;font-size:20px}",
@@ -561,35 +605,182 @@
     sohbet: '<path d="M4 5h16v11H9l-5 4z"/>',
     soru: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17v.2"/>'
   };
-  var NIYET = [
-    ["para", "Para kazan", "Maaş, ek iş, işe gir", "para", "#1f9e86", "#0f5246"],
-    ["partikatil", "Partiye katıl", "Partileri gör, üye ol", "parti", "#d8425e", "#6a1c33"],
-    ["takvim", "Seçimler ve oy", "Takvim, sandık, sonuç", "sandik", "#e0843a", "#6a3413"],
-    ["sirketkur", "Şirket kur", "Türler, şartlar, kazanç", "sirket", "#d4a62c", "#5c4410"],
-    ["sohbet", "İnsanlarla konuş", "İl kahvesi, parti, mesaj", "sohbet", "#2e86de", "#173a66"],
-    ["", "Nerede ne var?", "Soru sor, seni götürelim", "soru", "#7B61FF", "#3d2a8a"]
-  ];
+  var NIYET = {
+    siyaset: [
+      ["@parti", "Partini seç", "İdeolojine yakın olana katıl", "parti", "#d8425e", "#6a1c33"],
+      ["takvim", "Seçimler ve oy", "Takvim, sandık, sonuç", "sandik", "#e0843a", "#6a3413"],
+      ["kimyonetiyor", "Kim yönetiyor?", "Hükümet, Meclis, belediyeler", "devlet", "#4469dc", "#1b2a52"],
+      ["aday", "Aday ol", "Vekillik, belediye başkanlığı", "kursu", "#d4a62c", "#5c4410"],
+      ["sohbet", "İnsanlarla konuş", "İl kahvesi, parti, mesaj", "sohbet", "#2e86de", "#173a66"],
+      ["", "Nerede ne var?", "Soru sor, seni götürelim", "soru", "#7B61FF", "#3d2a8a"]
+    ],
+    is: [
+      ["para", "Para kazan", "Maaş, ek iş, işe gir", "para", "#1f9e86", "#0f5246"],
+      ["sirketkur", "Şirket kur", "Şartlar ve adımlar", "sirket", "#d4a62c", "#5c4410"],
+      ["sirketturleri", "Şirket türleri", "Hangisi nasıl kazanır?", "sirket", "#e0843a", "#6a3413"],
+      ["isegir", "İşe gir", "İş ilanları, mesai, maaş", "para", "#2e86de", "#173a66"],
+      ["yatirim", "Yatırım yap", "Altın, döviz, hisse, emlak", "para", "#2f9e64", "#124a2c"],
+      ["", "Nerede ne var?", "Soru sor, seni götürelim", "soru", "#7B61FF", "#3d2a8a"]
+    ],
+    hepsi: [
+      ["para", "Para kazan", "Maaş, ek iş, işe gir", "para", "#1f9e86", "#0f5246"],
+      ["@parti", "Partini seç", "Partileri gör, üye ol", "parti", "#d8425e", "#6a1c33"],
+      ["takvim", "Seçimler ve oy", "Takvim, sandık, sonuç", "sandik", "#e0843a", "#6a3413"],
+      ["sirketkur", "Şirket kur", "Türler, şartlar, kazanç", "sirket", "#d4a62c", "#5c4410"],
+      ["sohbet", "İnsanlarla konuş", "İl kahvesi, parti, mesaj", "sohbet", "#2e86de", "#173a66"],
+      ["", "Nerede ne var?", "Soru sor, seni götürelim", "soru", "#7B61FF", "#3d2a8a"]
+    ]
+  };
+  IK.devlet = '<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M3 10l9-6 9 6z"/>';
+  IK.kursu = '<path d="M12 3v4M8 7h8l2 6H6zM9 13v8M15 13v8M6 21h12"/>';
+  var TARZ = [["siyaset", "Siyaset"], ["is", "İş dünyası"], ["hepsi", "Hepsi"]];
+  function tarz() { var v = ls("ymTarz"); return NIYET[v] ? v : "siyaset"; }
+  function partim() { var dx = Dx(); return dx && dx.durum && dx.durum.profil ? dx.durum.profil.parti : null; }
   function niyetHtml() {
-    return '<section class="ym-niyet" id="ymNiyet"><h2>Ne yapmak istiyorsun?</h2><p>Birine dokun; nasıl yapıldığını gösterip seni oraya götürelim.</p><div class="ym-izgara">' +
-      NIYET.map(function (n) {
-        return '<button type="button" class="ym-kutu" style="--k1:' + n[4] + ";--k2:" + n[5] + '" onclick="' + (n[0] ? "SO_YARDIM.cevap('" + n[0] + "')" : "SO_YARDIM.ac({sekme:'gundem'})") + '"><span class="ym-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IK[n[3]] + "</svg></span><span><b>" + n[1] + "</b><small>" + n[2] + "</small></span></button>";
+    var t = tarz(), pr = partim();
+    return '<section class="ym-niyet" id="ymNiyet" data-t="' + t + (pr ? "p" : "") + '"><h2>Ne yapmak istiyorsun?</h2><p>Oyunda seni en çok ne ilgilendiriyor? Seç; yalnız onu öne çıkaralım.</p>' +
+      '<div class="ym-tarz" role="tablist" aria-label="Oyun tarzı">' + TARZ.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (x[0] === t ? "true" : "false") + '" class="' + (x[0] === t ? "on" : "") + '" onclick="SO_YARDIM.tarzSec(\'' + x[0] + '\')">' + x[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="ym-izgara">' +
+      NIYET[t].map(function (n) {
+        var ad = n[1], alt = n[2], ey;
+        if (n[0] === "@parti") { if (pr) { ad = "Partim: " + esc(pr.kisa || ""); alt = "Parti sayfası, sohbet, görevler"; ey = "SO_YARDIM.partimAc()"; } else ey = "SO_YARDIM.partiSec()"; }
+        else ey = n[0] ? "SO_YARDIM.cevap('" + n[0] + "')" : "SO_YARDIM.ac({sekme:'gundem'})";
+        return '<button type="button" class="ym-kutu" style="--k1:' + n[4] + ";--k2:" + n[5] + '" onclick="' + ey + '"><span class="ym-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IK[n[3]] + "</svg></span><span><b>" + ad + "</b><small>" + alt + "</small></span></button>";
       }).join("") + "</div></section>";
   }
+  function tarzSec(t) { if (!NIYET[t]) return; ls("ymTarz", t); var n = document.getElementById("ymNiyet"); if (n) n.remove(); var u = document.getElementById("ymUlke"); if (u) u.remove(); sadeUygula(); }
+
+  /* ------------------------------------------------------------------ Veri (yalnız mevcut okuma RPC'leri; 2 dk bellekte) */
+  var V = { partiler: null, kimlik: null, meclis: null, z: {}, bekle: {} };
+  function oku(ad, alan) {
+    if (V[alan] && Date.now() - (V.z[alan] || 0) < 120000) return Promise.resolve(V[alan]);
+    if (V.bekle[alan]) return V.bekle[alan];
+    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(V[alan]);
+    V.bekle[alan] = API.rpc(ad).then(function (v) { if (v) { V[alan] = v; V.z[alan] = Date.now(); } return V[alan]; }).catch(function () { return V[alan]; }).then(function (v) { V.bekle[alan] = null; return v; });
+    return V.bekle[alan];
+  }
+  function tarihYaz(iso) {
+    if (!iso) return "";
+    try {
+      var d = new Date(iso), bugun = new Date(), o = { timeZone: "Europe/Istanbul" };
+      var gun = d.toLocaleDateString("tr-TR", Object.assign({ day: "numeric", month: "long" }, o)), saat = d.toLocaleTimeString("tr-TR", Object.assign({ hour: "2-digit", minute: "2-digit" }, o));
+      var ayni = d.toLocaleDateString("tr-TR", o) === bugun.toLocaleDateString("tr-TR", o);
+      return (ayni ? "bugün" : gun) + " " + saat;
+    } catch (_) { return ""; }
+  }
+  function turAd(k) { try { if (typeof TUR !== "undefined" && TUR[k]) return TUR[k].ad; } catch (_) {} return { mv: "Genel Seçim", cb: "Cumhurbaşkanlığı Seçimi", cb2: "Cumhurbaşkanlığı 2. Tur", bel: "Belediye Başkanlığı Seçimi", kurultay: "Kurultay" }[k] || "Seçim"; }
+  function secimOzet() {
+    var dx = Dx(), t = (dx && dx.durum && dx.durum.takvim) || [], su = Date.now();
+    var acik = t.filter(function (x) { return x.asama === "oy"; })[0];
+    if (acik) return { s: acik, baslik: turAd(acik.tur) + " sandığı açık", alt: "Oy verme " + tarihYaz(acik.oy_bit) + "'e kadar" + (acik.oy_verdim ? " · oyunu kullandın" : ""), acik: true };
+    var say = t.filter(function (x) { return x.asama === "sayim"; })[0];
+    if (say) return { s: say, baslik: turAd(say.tur) + ": oylar sayılıyor", alt: "Sonuç " + tarihYaz(say.sonuc_at) };
+    var bas = t.filter(function (x) { return x.asama === "basvuru"; })[0];
+    if (bas) return { s: bas, baslik: turAd(bas.tur) + ": adaylık başvurusu açık", alt: "Başvuru " + tarihYaz(bas.basvuru_bit) + "'e kadar" };
+    var sira = t.filter(function (x) { return x.asama !== "bitti" && x.oy_bas && Date.parse(x.oy_bas) > su; }).sort(function (a, b) { return Date.parse(a.oy_bas) - Date.parse(b.oy_bas); })[0];
+    if (sira) return { s: sira, baslik: "Sıradaki: " + turAd(sira.tur), alt: "Sandık " + tarihYaz(sira.oy_bas) + "'te açılır" };
+    return { s: null, baslik: "Seçim takvimi", alt: "Bütün seçimler ve sonuçlar Sandık'ta" };
+  }
+  function oyHakki() {
+    var dx = Dx(), p = dx && dx.durum && dx.durum.profil; if (!p) return null;
+    var engel = p.hesap_engeli, m = engel && /(\d+)\s*gün/.exec(engel);
+    if (!engel) return null;
+    if (m && p.olusturma) {
+      var kalan = Date.parse(p.olusturma) + (+m[1]) * 864e5 - Date.now();
+      if (kalan > 0) { var sa = Math.ceil(kalan / 36e5); return "Oy hakkın " + (sa >= 24 ? Math.ceil(sa / 24) + " gün" : sa + " saat") + " sonra açılır (yeni hesap kuralı). O zamana kadar partine katıl, sohbete gir, ilk adımlarını bitir."; }
+    }
+    return String(engel);
+  }
+  function ulkeHtml() {
+    var m = V.meclis, pr = partim(), so = secimOzet(), oh = oyHakki(), h = '<section class="ym-ulke" id="ymUlke" data-i="' + ulkeImza() + '"><h2>Türkiye\'de şu an</h2>';
+    if (m && m.partiler && m.partiler.length) {
+      var top = Math.max(1, +m.toplam || 600), pl = m.partiler.slice().sort(function (a, b) { return b.n - a.n; });
+      h += '<div class="ym-bar" role="img" aria-label="Meclis dağılımı">' + pl.map(function (x) { return '<i style="width:' + (x.n * 100 / top).toFixed(2) + "%;background:" + esc(x.renk) + '"></i>'; }).join("") +
+        (m.bagimsiz ? '<i style="width:' + (m.bagimsiz * 100 / top).toFixed(2) + '%;background:#8a93ad"></i>' : "") + "</div>" +
+        '<div class="ym-bar-yazi">' + pl.slice(0, 6).map(function (x) { return '<span style="--c:' + esc(x.renk) + '">' + esc(x.kisa) + " " + x.n + "</span>"; }).join("") + (m.bagimsiz ? '<span style="--c:#8a93ad">Bağımsız ' + m.bagimsiz + "</span>" : "") + "</div>" +
+        '<div class="ym-us" style="border-top:0;margin-top:0;padding-top:2px"><div><small>Meclis</small><b>' + (m.dolu != null ? m.dolu + " / " + top + " sandalye dolu" : top + " sandalye") + '</b></div><button type="button" onclick="SO_YARDIM.git(\'meclis\')">Meclis ›</button></div>';
+    }
+    h += '<div class="ym-us"><div><small>Seçim</small><b>' + esc(so.baslik) + "</b><em>" + esc(so.alt) + "</em>" + (oh ? '<em class="uyari">' + esc(oh) + "</em>" : "") + "</div>" +
+      '<button type="button" class="' + (so.acik && !oh && !(so.s && so.s.oy_verdim) ? "acil" : "") + '" onclick="SO_YARDIM.git(\'sandik\')">' + (so.acik && !oh && !(so.s && so.s.oy_verdim) ? "Oy ver ›" : "Sandık ›") + "</button></div>";
+    h += pr ? '<div class="ym-us"><div><small>Partin</small><b>' + esc(pr.ad || pr.kisa) + '</b><em>Parti sohbeti, kurultay ve aday listeleri parti sayfanda.</em></div><button type="button" onclick="SO_YARDIM.partimAc()">Partim ›</button></div>'
+      : '<div class="ym-us"><div><small>Partin</small><b>Henüz bir partin yok</b><em>Siyaset partiyle başlar: oy, adaylık ve parti sohbeti için birine katıl. Ücretsiz, sonra değiştirebilirsin.</em></div><button type="button" class="dolu" onclick="SO_YARDIM.partiSec()">Partini seç ›</button></div>';
+    return h + "</section>";
+  }
+  function ulkeImza() { var pr = partim(), so = secimOzet(), m = V.meclis; return [tarz(), pr ? pr.id : 0, so.baslik, so.alt, m ? m.dolu : "-", oyHakki() ? 1 : 0].join("|"); }
+
+  /* ------------------------------------------------------------------ Parti seçici */
+  function ideoYaz(l) { try { if (typeof ideolojiYaz === "function") return ideolojiYaz(l); } catch (_) {} return (l || []).join(" · "); }
+  function ambHtml(p) { try { if (typeof amblemKutu === "function") return amblemKutu(p, 46); } catch (_) {} return '<div class="amb" style="width:46px;height:46px;border-radius:12px;background:' + esc(p.renk) + '"></div>'; }
+  function partiListeHtml(pl, kim) {
+    return (pl || []).filter(function (p) { return !p.kurulus_bit; }).map(function (p) {
+      var k = (kim || []).filter(function (x) { return x.parti && x.parti.id === p.id; })[0] || {};
+      var ide = k.ideolojiler && k.ideolojiler.length ? ideoYaz(k.ideolojiler) : "";
+      return '<div class="ym-pk" style="--pr:' + esc(p.renk) + '"><div class="ym-pk-ust">' + ambHtml(p) + "<div><b>" + esc(p.ad) + " (" + esc(p.kisa) + ")</b>" + (ide ? "<span>" + esc(ide) + "</span>" : "") + "</div></div>" +
+        (k.slogan ? "<q>“" + esc(k.slogan) + "”</q>" : "") +
+        "<small>" + (+p.uye || 0) + " üye · " + (+p.vekil || 0) + " milletvekili" + (p.gb ? " · Genel başkan: " + esc(p.gb) : "") + (p.ittifak && p.ittifak.ad ? " · " + esc(p.ittifak.ad) : "") + "</small>" +
+        '<div class="ym-pk-dugme"><button type="button" data-ym-incele="' + (+p.id) + '">İncele</button><button type="button" class="katil" data-ym-katil="' + (+p.id) + '">Katıl</button></div></div>';
+    }).join("");
+  }
+  function partiBagla(kok) {
+    kok.querySelectorAll("[data-ym-incele]").forEach(function (b) { b.onclick = function () { var id = +b.getAttribute("data-ym-incele"), f = fn("partiDetay"), e = fn("ekranAc"); panoKapat(); if (f && e) e(function () { return f(id); }); else sekme("parti"); }; });
+    kok.querySelectorAll("[data-ym-katil]").forEach(function (b) { b.onclick = function () { var id = +b.getAttribute("data-ym-katil"), f = fn("partiyeKatil"); panoKapat(); if (f) { V.z.partiler = 0; f(id); } else sekme("parti"); }; });
+  }
+  var PS_BAS = "<h2>Partini seç</h2><p>Sana en yakın olanı seç. Üyelik ücretsizdir; istediğin zaman değiştirebilirsin. Üyeler genel başkanı seçer, adayları belirler.</p>";
+  function partiSecAc() {
+    if (partim()) return partimAc();
+    css(); panoKapat();
+    try { var mk = fn("soPaMenuKapat"); if (mk) mk(); } catch (_) {}
+    var a = document.createElement("div"); a.id = "ymKatman"; a.className = "ym-katman"; a.setAttribute("role", "dialog"); a.setAttribute("aria-modal", "true");
+    a.innerHTML = '<div class="ym-pano genis"><div class="ym-ust"><span>Partiler</span><button type="button" data-ym="kapat">Kapat</button></div>' + PS_BAS + '<div id="ymPsListe"><p style="padding:18px 0;color:var(--mut,#98A4C4)">Partiler yükleniyor…</p></div></div>';
+    a.addEventListener("click", function (ev) { if (ev.target === a) panoKapat(); });
+    a.querySelector('[data-ym="kapat"]').onclick = panoKapat;
+    document.body.appendChild(a);
+    Promise.all([oku("partiler", "partiler"), oku("parti_kimlikleri", "kimlik")]).then(function (r) {
+      var l = document.getElementById("ymPsListe"); if (!l) return;
+      if (!r[0] || !r[0].length) { l.innerHTML = '<p style="padding:14px 0">Partiler şu an yüklenemedi.</p><button type="button" class="btn" data-ym-git="parti">Partiler ekranını aç ›</button>'; gitBagla(l); return; }
+      l.innerHTML = partiListeHtml(r[0], r[1]); partiBagla(l);
+    });
+  }
+  function partimAc() { var pr = partim(), f = fn("partiDetay"), e = fn("ekranAc"); panoKapat(); if (pr && f && e) e(function () { return f(pr.id); }); else sekme("parti"); }
+  /* Partiler ekranı: partisi olmayana seçici en üstte */
+  var psBekliyor = false;
+  function partilerUygula() {
+    var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
+    var var_ = document.getElementById("ymPartiSec");
+    if (dx.sekme !== "parti" || (dx.yigin && dx.yigin.length) || partim()) { if (var_) var_.remove(); return; }
+    var ic = document.getElementById("icerik"); if (!ic) return;
+    if (var_) { if (var_.parentNode === ic && ic.firstElementChild !== var_) ic.insertAdjacentElement("afterbegin", var_); return; }   // başka modüller üstüne kart eklediyse yeniden en üste
+    if (psBekliyor) return;
+    if (ic.querySelector(".yukleniyor") || ic.querySelectorAll(".kart").length < 2) return;      // ekran daha çizilmedi
+    psBekliyor = true;
+    var pl = null; try { if (typeof PARTI_ON !== "undefined" && PARTI_ON && PARTI_ON.length) pl = PARTI_ON; } catch (_) {}
+    Promise.all([pl ? Promise.resolve(pl) : oku("partiler", "partiler"), oku("parti_kimlikleri", "kimlik")]).then(function (r) {
+      psBekliyor = false;
+      var d2 = Dx(), ic2 = document.getElementById("icerik");
+      if (!ic2 || !d2 || d2.sekme !== "parti" || (d2.yigin && d2.yigin.length) || partim() || document.getElementById("ymPartiSec") || !r[0] || !r[0].length) return;
+      css();
+      var k = document.createElement("section"); k.id = "ymPartiSec"; k.className = "ym-ps";
+      k.innerHTML = PS_BAS + partiListeHtml(r[0], r[1]);
+      ic2.insertAdjacentElement("afterbegin", k); partiBagla(k);
+    }).catch(function () { psBekliyor = false; });
+  }
+
   function sadeTemizle(ic) {
     ic.classList.remove("ym-sade");
     var n = document.getElementById("ymNiyet"); if (n) n.remove();
+    var u = document.getElementById("ymUlke"); if (u) u.remove();
     var t = document.getElementById("ymTam"); if (t) t.remove();
   }
   function sadeUygula() {
     var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
     var ic = document.getElementById("icerik"); if (!ic) return;
     var gundemde = dx.sekme === "gundem" && !(dx.yigin && dx.yigin.length);
-    if (!gundemde || !sadeAcik()) { if (ic.classList.contains("ym-sade") || document.getElementById("ymTam") || document.getElementById("ymNiyet")) sadeTemizle(ic); return; }
+    if (!gundemde || !sadeAcik()) { if (ic.classList.contains("ym-sade") || document.getElementById("ymTam") || document.getElementById("ymNiyet") || document.getElementById("ymUlke")) sadeTemizle(ic); return; }
     css();
     // 1) Vitrin kartlarını işaretle (silinmez; sınıfla gizlenir)
     FAZLA.forEach(function (s) { ic.querySelectorAll(s).forEach(function (el) { if (!el.classList.contains("ym-fazla")) el.classList.add("ym-fazla"); }); });
     Array.prototype.forEach.call(ic.children, function (el) {
-      if (el.classList.contains("ym-fazla") || el.id === "rhIlk" || el.id === "ymNiyet" || el.id === "ymTam") return;
+      if (el.classList.contains("ym-fazla") || el.id === "rhIlk" || el.id === "ymNiyet" || el.id === "ymTam" || el.id === "ymUlke") return;
       if (el.classList.contains("kart") && FAZLA_KART.some(function (s) { return el.querySelector(s); }) && !el.querySelector('.olay, [onclick*="secimEkrani"], [onclick*="sandikAc"]')) el.classList.add("ym-fazla");
       if (el.classList.contains("bolum-bas") && FAZLA_BASLIK.test(norm(el.textContent).trim())) {
         el.classList.add("ym-fazla");
@@ -599,10 +790,23 @@
     // 2) İlk adımlar en üste: maaş kumbarasının hemen altına
     var kumbara = ic.querySelector(".pa-kumbara") || ic.querySelector(".pa-hero"), ilk = document.getElementById("rhIlk");
     var capa = kumbara || null;
-    if (ilk && capa && capa.nextElementSibling !== ilk) { capa.insertAdjacentElement("afterend", ilk); ilk._rhYer = 1; }
+    if (ilk && capa && capa.nextElementSibling !== ilk && !(capa.nextElementSibling && capa.nextElementSibling.id === "ymUlke" && capa.nextElementSibling.nextElementSibling === ilk)) { capa.insertAdjacentElement("afterend", ilk); }
+    if (ilk) ilk._rhYer = 1;
+    // 2b) "Türkiye'de şu an" (siyaset ve hepsi tarzında): kumbaranın altında, İlk adımların üstünde
+    var ulke = document.getElementById("ymUlke");
+    if (tarz() === "is") { if (ulke) ulke.remove(); ulke = null; }
+    else {
+      if (!V.meclis && !V.bekle.meclis) oku("meclis", "meclis").then(planla);
+      if (ulke && ulke.getAttribute("data-i") !== ulkeImza()) { ulke.remove(); ulke = null; }
+      if (!ulke) { var tu = document.createElement("div"); tu.innerHTML = ulkeHtml(); ulke = tu.firstChild; }
+      if (capa) { if (capa.nextElementSibling !== ulke) capa.insertAdjacentElement("afterend", ulke); }
+      else if (ic.firstElementChild !== ulke) ic.insertAdjacentElement("afterbegin", ulke);
+      if (ilk && ulke.nextElementSibling !== ilk && ilk.parentNode === ulke.parentNode) ulke.insertAdjacentElement("afterend", ilk);
+    }
     // 3) Niyet kutuları
     var niyet = document.getElementById("ymNiyet");
-    var once = (ilk && capa && ilk.parentNode === capa.parentNode) ? ilk : capa;
+    var once = (ilk && capa && ilk.parentNode === capa.parentNode) ? ilk : (ulke || capa);
+    if (niyet && niyet.getAttribute("data-t") !== tarz() + (partim() ? "p" : "")) { niyet.remove(); niyet = null; }
     if (!niyet) {
       var tmp = document.createElement("div"); tmp.innerHTML = niyetHtml(); niyet = tmp.firstChild;
       if (once) once.insertAdjacentElement("afterend", niyet); else ic.insertAdjacentElement("afterbegin", niyet);
@@ -618,7 +822,7 @@
     if (tam._m !== metin) { tam.innerHTML = metin; tam._m = metin; }
     if (ic.classList.contains("ym-sade") === T.tam) ic.classList.toggle("ym-sade", !T.tam);
   }
-  function planla() { if (T.z) return; T.z = requestAnimationFrame(function () { T.z = 0; try { sadeUygula(); } catch (_) {} }); }
+  function planla() { if (T.z) return; T.z = requestAnimationFrame(function () { T.z = 0; try { sadeUygula(); } catch (_) {} try { partilerUygula(); } catch (_) {} }); }
 
   /* ------------------------------------------------------------------ Menü çekmecesi ve menü araması */
   function cekmeceHtml() {
@@ -635,6 +839,7 @@
 
   window.SO_YARDIM = {
     ac: merkezAc, cevap: cevapAc, ara: ara, git: git,
+    partiSec: partiSecAc, partimAc: partimAc, tarzSec: tarzSec, tarz: tarz,
     cekmeceHtml: cekmeceHtml, sadeAcik: sadeAcik, sorular: function () { return SORU.slice(); },
     ipucu: function (k) { return IPUCU[k] || null; }
   };
