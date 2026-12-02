@@ -77,6 +77,24 @@ jobs:
         with:
           name: android
           path: cikti/
+      # GitHub'ın Mac derleyicileri kapasite yüzünden saatlerce bulunamayabiliyor (02.12.2026: üç derleme iOS'ta iptal oldu
+      # ve Android paketi de dala hiç yazılmadı). Android çıktısı iOS'u beklemeden dala yazılır; iOS işi bitince
+      # aynı dalı Android + iOS ile yeniden yazar.
+      - name: Android çıktısını "magaza-ciktilari" dalına yaz (iOS'u beklemeden)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/dal && mkdir -p /tmp/dal && cp -r cikti/* /tmp/dal/
+          echo "kaynak: ${GITHUB_SHA}" > /tmp/dal/BILGI.txt
+          echo "tarih: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> /tmp/dal/BILGI.txt
+          echo "ios: bu derlemede henüz yok (Mac derleyicisi bekleniyor; gelince dal yeniden yazılır)" >> /tmp/dal/BILGI.txt
+          git checkout --orphan magaza-ciktilari
+          git rm -rfq . > /dev/null
+          rm -rf ./* .github 2>/dev/null || true
+          cp -r /tmp/dal/* .
+          git add -A
+          git commit -qm "Mağaza paketleri — yalnız Android (${GITHUB_SHA::7})"
+          git push -f origin magaza-ciktilari
 
   ios:
     runs-on: macos-latest
