@@ -29,6 +29,20 @@
     },
     "SystemBars": {
       "style": "DARK"
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": []
+    }
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "packageOptions": {
+          "@capacitor-firebase/messaging": {
+            "symlink": true
+          }
+        }
+      }
     }
   }
 }

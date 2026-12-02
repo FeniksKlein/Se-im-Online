@@ -104,3 +104,17 @@ export async function calistir(ayar) {
   await rpc(ayar, "push_bitti", { p_sonuc: { basarili, hatalar, gecersiz } });
   return { alinan: kuyruk.length, gonderilen, basarili: basarili.length, hatali: Object.keys(hatalar).length, gecersiz: gecersiz.length };
 }
+
+// Kurulum denetimi: Google anahtarı alınır ve FCM'e "validate_only" (gönderilmeyen) bir konu mesajı yollanır.
+export async function dogrula(ayar) {
+  const hesap = ayar.hesap || {};
+  if (!hesap.client_email || !hesap.private_key || !hesap.project_id) return { tamam: false, adim: "servis_hesabi", hata: "FCM_SERVICE_ACCOUNT eksik ya da bozuk" };
+  let token;
+  try { token = await erisimAnahtari(hesap, ayar.fetch); }
+  catch (e) { return { tamam: false, adim: "google_anahtar", proje: hesap.project_id, hata: String(e && e.message || e).slice(0, 300) }; }
+  const r = await ayar.fetch(`https://fcm.googleapis.com/v1/projects/${hesap.project_id}/messages:send`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ validate_only: true, message: { topic: "kurulum_denetimi", notification: { title: "Deneme", body: "Gönderilmez" } } })
+  });
+  return { tamam: r.ok, adim: "fcm", proje: hesap.project_id, durum: r.status, ...(r.ok ? {} : { hata: (await r.text()).slice(0, 300) }) };
+}

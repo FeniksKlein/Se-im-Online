@@ -269,7 +269,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 02.12.2026: Yeni oyuncuyu tutma — karşılama ödülü, genel sohbette selam, kısa ilk ek iş + otomatik ücret, dönüş ödülü (yeni_oyuncu_ayar).
   'zz_20261202_yeni_oyuncu_tutma.sql',
   // 02.12.2026: Ara seçimde "ilin bu seçimde yok" engeli listeler kesinleşmeden de (ara_mv_bos ile).
-  'zz_20261202_ara_mv_oy_engeli_erken.sql'];
+  'zz_20261202_ara_mv_oy_engeli_erken.sql',
+  // 02.12.2026: Telefon bildirimleri (FCM) açılışı + bildirim süzgeci (düşük öncelik, toplu/kişisel/özel kotaları, sessiz saat 00–08 ertelemesi),
+  // pg_net, push_gizli_dogru. push_aktif ayrıca ve bilinçli açılır.
+  'zz_20261202_push_acilis.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
