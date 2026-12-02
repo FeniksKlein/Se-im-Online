@@ -164,6 +164,8 @@ for (const m of ['tbmm_salon.js','tbmm_merkez.js'])
   html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 // 02.12.2026: Milletvekili ara seçimi — Gündem kartı, il seçerek başvuru, genel başkan sıralama masası, kesin listeler (ara_mv_*). sandik.js'ten SONRA (sandikGundemHtml'i sarar).
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','ara_secim.js'),'utf8')+'</script></body>');
+// 02.12.2026: Hükümet Sözcüsü (hukumet_sozcu_*) — hukumetHtml'i sarar, kartı Kabine'nin üstüne koyar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hukumet_sozcu.js'),'utf8')+'</script></body>');
 // 02.12.2026: Yardım Merkezi ("Nasıl yapılır?": soru ara, adım adım cevap, "Beni oraya götür") + Sade Gündem (yeni oyuncu görünümü). EN SONDA: Gündem'in son hâlini düzenler.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yardim_merkezi.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();

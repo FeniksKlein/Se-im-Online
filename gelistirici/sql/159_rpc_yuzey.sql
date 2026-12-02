@@ -157,6 +157,7 @@ declare
     'basmod_ekip', 'basmod_masa_ata', 'basmod_yedek_ata', 'basmod_talimat', -- 01.12.2026: Baş moderatör ekip araçları
     'parti_kimlik_durum', 'parti_kimlik_teklif', 'parti_kimlik_oyla', 'parti_kimlik_geri_cek', -- 01.12.2026: Parti adı/renk üye oylaması
     'cb_miting_bilgi', 'cb_miting_duzenle', 'cb_miting_iptal', -- 01.12.2026: Cumhurbaşkanı adayı mitingleri
+    'hukumet_sozcu_panel', 'hukumet_sozcu_adaylari', 'hukumet_sozcu_ata', 'hukumet_sozcu_teklif_geri', 'hukumet_sozcu_yanit', 'hukumet_sozcu_gorevden_al', 'hukumet_sozcu_istifa', 'hukumet_sozcu_aciklama', -- 02.12.2026: Hükümet Sözcüsü
     'sirket_kurulus_rakip', -- 29.11.2026: Şirket kur ekranında il il rakip sayısı (Destek #412)
     -- 27.11.2026 Parti Genel Merkezleri
     'genel_merkez_panel', 'genel_merkez_yukselt', 'genel_merkez_bagis',
