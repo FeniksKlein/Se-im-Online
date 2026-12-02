@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "945158478098",
+    "project_id": "secim-online-bdb87",
+    "storage_bucket": "secim-online-bdb87.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:945158478098:android:854f5226c75f7cabc3fbcb",
+        "android_client_info": {
+          "package_name": "com.feniksklein.secimonline"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQazU2_Wwk_ST5DYpJ-fPGtXZlOkY3nsQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

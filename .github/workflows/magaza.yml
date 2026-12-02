@@ -77,6 +77,44 @@ jobs:
         with:
           name: android
           path: cikti/
+      # iOS projesi Mac gerektirmez (Swift Package Manager); burada hazırlanır, MacinCloud'da Xcode ile Archive edilir.
+      # Mac derleyicisi bulunamazsa da iOS projesi teslim edilebilsin diye. Hata Android paketini durdurmaz.
+      - name: iOS projesi (Linux'ta hazırlanır)
+        id: ios_linux
+        continue-on-error: true
+        working-directory: mobil
+        run: |
+          npx cap add ios
+          npx capacitor-assets generate --ios --iconBackgroundColor '#0E1530' --iconBackgroundColorDark '#0E1530' --splashBackgroundColor '#0E1530' --splashBackgroundColorDark '#0E1530'
+          npx cap sync ios
+          node hazirla.mjs
+          test -f ios/App/App/GoogleService-Info.plist
+          grep -q "MARKETING_VERSION = " ios/App/App.xcodeproj/project.pbxproj
+      - name: Proje arşivi (MacinCloud / Android Studio için)
+        if: steps.ios_linux.outcome == 'success'
+        continue-on-error: true
+        run: |
+          cd mobil && npm prune --omit=dev --no-audit --no-fund && cd ..
+          zip -qry cikti/SecimOnline-proje.zip mobil -x 'mobil/android/.gradle/*' 'mobil/android/app/build/*' 'mobil/android/build/*' 'mobil/android/capacitor-cordova-android-plugins/build/*'
+          ls -la cikti/
+      # GitHub'ın Mac derleyicileri kapasite yüzünden saatlerce bulunamayabiliyor (02.12.2026: üç derleme iOS'ta iptal oldu
+      # ve Android paketi de dala hiç yazılmadı). Android çıktısı iOS'u beklemeden dala yazılır; iOS işi bitince
+      # aynı dalı Android + iOS ile yeniden yazar.
+      - name: Android çıktısını "magaza-ciktilari" dalına yaz (iOS'u beklemeden)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf /tmp/dal && mkdir -p /tmp/dal && cp -r cikti/* /tmp/dal/
+          echo "kaynak: ${GITHUB_SHA}" > /tmp/dal/BILGI.txt
+          echo "tarih: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> /tmp/dal/BILGI.txt
+          if [ -f cikti/SecimOnline-proje.zip ]; then echo "ios: SecimOnline-proje.zip Linux'ta hazırlandı (Mac simülatör denetimi bekleniyor; gelince dal yeniden yazılır)" >> /tmp/dal/BILGI.txt; else echo "ios: bu derlemede henüz yok (Mac derleyicisi bekleniyor)" >> /tmp/dal/BILGI.txt; fi
+          git checkout --orphan magaza-ciktilari
+          git rm -rfq . > /dev/null
+          rm -rf ./* .github 2>/dev/null || true
+          cp -r /tmp/dal/* .
+          git add -A
+          git commit -qm "Mağaza paketleri — yalnız Android (${GITHUB_SHA::7})"
+          git push -f origin magaza-ciktilari
 
   ios:
     runs-on: macos-latest
