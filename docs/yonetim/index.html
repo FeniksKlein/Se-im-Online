@@ -738,6 +738,7 @@ async function panoSayfa(){
     <div class="hizli">
       <button data-git="erken"><b>Erken seçim ilan et</b><span>Genel seçim + CB takvimi</span></button>
       <button data-git="secimler"><b>Seçimi başlat veya uzat</b><span>Takvim ve sandık işlemleri</span></button>
+      <button data-git="ara"><b>Ara seçim ilan et</b><span>Boş milletvekillikleri · kalıcı usul</span></button>
       <button data-git="aday" ${bos ? "" : "disabled"}><b>MV adaylığı</b><span>CB adayları hariç toplu aday</span></button>
       <button data-git="oy"><b>Oy kullanamayanlar</b><span>Teşhis ve düzeltme</span></button>
     </div>
@@ -802,6 +803,7 @@ async function panoSayfa(){
   document.querySelectorAll("[data-git]").forEach(b => b.onclick = () => {
     const g = b.dataset.git;
     if(g === "erken") erkenSecimFormu();
+    else if(g === "ara") araSecimFormu();
     else if(g === "secimler") location.hash = "#/secimler";
     else if(g === "aday" && bos) mvAdaylikFormu(bos.secim);
     else if(g === "oy"){ const s = sec.suren[0] || sec.yaklasan[0]; if(s){ S.sekme = "oy"; location.hash = "#/secim/" + s.id; } else location.hash = "#/secimler"; }
@@ -994,6 +996,15 @@ function erkenSecimFormu(){
     <div class="alan"><label for="eSec">Seçim günü</label><input type="date" id="eSec" value="${g(ob)}"></div></div></div>`,
     `<button class="btn" data-kapat>Vazgeç</button><button class="btn btn-ana" id="eGit">Ön izleme</button>`);
   p.q("#eGit").onclick = () => { const on = p.q("#eOn").value, sc = p.q("#eSec").value; p.kapat(true); islemYap("genel_secim_olustur", { on_gun: on, secim_gun: sc }, () => { if(location.hash.includes("secimler")) secimlerSayfa(); else location.hash = "#/secimler"; }); };
+}
+function araSecimFormu(){
+  const g = d => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(d);
+  const p = pencere("Milletvekili ara seçimi ilan et", `<div class="form">
+    <p class="kucuk">Kalıcı ara seçim usulü uygulanır: milletvekili olmayan herkes boş sandalyesi olan illerden birini seçerek başvurur (ikamet şartı yok); partililerin başvurusu genel başkana düşer, partisizler bağımsız aday olur; sıralamayı genel başkanlar yapar; yalnız boş sandalyesi olan illerde oturanlar oy kullanır; baraj ve D'Hondt ara seçimin kendi oylarına göre uygulanır.</p>
+    <p class="kucuk soluk">Takvim seçtiğin güne göre kurulur: başvuru önceki gün 00.00–20.00 · sıralama seçim günü 02.00'ye kadar · oy 08.00–22.00 · sonuç 22.30 · göreve başlama ertesi gün 00.00. Boş sandalyeler o anki duruma göre hesaplanır.</p>
+    <div class="alan"><label for="aGun">Ara seçim (oy) günü</label><input type="date" id="aGun" value="${g(new Date(Date.now() + 2 * 86400000))}"></div></div>`,
+    `<button class="btn" data-kapat>Vazgeç</button><button class="btn btn-ana" id="aGit">Ön izleme</button>`);
+  p.q("#aGit").onclick = () => { const gun = p.q("#aGun").value; p.kapat(true); islemYap("mv_ara_ac", { gun }, () => { if(location.hash.includes("secimler")) secimlerSayfa(); else location.hash = "#/secimler"; }); };
 }
 function mvAdaylikFormu(s, sonra){
   const so = S.sozluk || { iller: [], partiler: [] };

@@ -84,3 +84,17 @@ Anayasa md.19 ile md.138 uyarınca, gerçekçi siyasette mahkeme kararı hukuka 
 - **2839 s. MSK md.33-34 (7393 s. Kanun):** Test modu (`her_aday_vekil`) kapatıldı. %7 ülke barajı; ittifak toplamı %7'yi geçerse ittifaktaki partiler barajı geçmiş sayılır; her ilde her parti kendi oyuyla D'Hondt; vekiller liste sırasıyla. Bağımsız aday D'Hondt'a tek kişilik liste olarak girer.
 - **Parti kuruluşu:** gerçekte 30 kurucu (SPK md.8); oyun uyarlaması **sabit 7 kurucu**. Tek kişilik kuruluş istisnaları (`eyetkin_parti_kur`, `matestappen_parti_kur`) kapatıldı.
 - Kaynak: `gelistirici/sql/zz_20261116_aday_belirleme_dhondt.sql`, arayüz `gelistirici/www/aday_belirleme.js` (Partiler kartı + GB "Aday belirleme" ekranı), test `gelistirici/test/aday_belirleme_arayuz.js`. Canlıya uygulandı (yedek `yedek_20261116_100055_747806`), oyuncu verisi değişmedi.
+
+## 2 Aralık 2026 — KALICI KURAL: Milletvekili ara seçimi usulü
+
+Oyun sahibinin kararı: "Ara seçimlerde bu yöntem kalıcı olsun; vekil ve il sayısı değişebilir ama ara seçim için bu yöntem kalıcı olsun." Bu usul değiştirilmez; yeni bir istek açıkça değiştirmedikçe bütün milletvekili ara seçimleri böyle yapılır.
+
+1. **Başvuru:** milletvekili olmayan herkes, boş sandalyesi olan illerin listesinden bir il seçerek başvurur. İkamet şartı yoktur (örn. Muğla'da oturan Denizli'den aday olabilir). Bir oyuncu tek ilden başvurur. Partililerin başvurusu Genel Başkanın önüne düşer; partisizler bağımsız aday olur.
+2. **Sıralama:** başvurular kapanınca il listelerini Genel Başkan (ya da seçim/teşkilat yetkili GBY) sıralar. Listeye alınmayan seçime giremez; sıralama yapılmayan ilde başvuru sırası geçerlidir.
+3. **Seçmen:** yalnız boş sandalyesi olan illerde oturanlar oy kullanır; ara seçim ilanından sonra o ile taşınan oy kullanamaz.
+4. **Hesap:** baraj (oyunun güncel baraj ayarı, ittifak birlikte) ve il içinde D'Hondt, ara seçimin kendi oylarına göre uygulanır. Seçilenler yalnız boş koltuklara oturur; mevcut vekiller, Meclis görevleri ve hükümet değişmez.
+5. **Sayılar sabit değildir:** boş sandalye her an il kontenjanı (`iller.mv_secim`) − görevdeki engelsiz vekil olarak hesaplanır. Milletvekili sayısı ya da il dağılımı değişse de usul aynıdır.
+6. **Standart takvim (oy günü G):** başvuru G-1 00.00–20.00 · sıralama G 02.00'ye kadar · oy G 08.00–22.00 · sonuç 22.30 · göreve başlama G+1 00.00. İlan: Yönetim Portalı › Kontrol merkezi › "Ara seçim ilan et". Genel seçim süreciyle çakışan ya da süren başka bir ara seçim varken ilan edilemez.
+
+Kaynak: `gelistirici/sql/zz_20261202_ara_mv_secim.sql`, `gelistirici/sql/zz_20261202_ara_mv_kalici.sql`, ekran `gelistirici/www/ara_secim.js`. Otomatik denetim: `gelistirici/test/gercekci_siyaset_sozlesmesi.py` (yayın öncesi zorunlu).
+

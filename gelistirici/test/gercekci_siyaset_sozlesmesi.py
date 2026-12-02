@@ -122,6 +122,33 @@ check("cbAdayTeklifCevap" in source, "CB adaylığı kabul/ret kullanıcı ekran
 check("ysk_secim_itiraz_karar" in adliye_js and "adlBaroMahkemeAta" in adliye_js,
       "YSK ve baro mahkeme atama ekranları istemcide mevcut")
 
+# 02.12.2026 — KALICI KURAL (Ercan): milletvekili ara seçimleri her zaman bu usulle yapılır.
+ara = sql("zz_20261202_ara_mv_secim.sql")
+ara_k = sql("zz_20261202_ara_mv_kalici.sql")
+ara_js = (ROOT / "www" / "ara_secim.js").read_text(encoding="utf-8")
+portal = (REPO / "docs" / "yonetim" / "index.html").read_text(encoding="utf-8")
+for f in ["zz_20261202_ara_mv_secim.sql", "zz_20261202_ara_mv_kalici.sql"]:
+    check(f"'{f}'" in builder, f"Ara seçim usulü kurulum listesinde: {f}")
+check("coalesce(i.mv_secim, i.mv) - (" in ara and "function oyun.ara_mv_bos" in ara,
+      "Ara seçim: boş sandalye sabit sayı değil, il kontenjanı − görevdeki vekil olarak hesaplanır")
+check("'Milletvekilleri ara seçimde aday olamaz.'" in ara, "Ara seçim: milletvekilleri aday olamaz")
+check("pc.il_id := p_il::smallint" in ara and "public.ara_mv_basvur(p_il int)" in ara,
+      "Ara seçim: aday boş sandalyesi olan ili seçer, ikamet şartı yok")
+check("public.ara_mv_sirala(p_il int, p_ids bigint[])" in ara and "Genel Başkan seni aday listesine almadı" in ara,
+      "Ara seçim: sıralamayı genel başkan yapar, listeye alınmayan seçime giremez")
+check("then 'mv_ara'" not in ara and "from oyun.ara_mv_il x where x.secim_id = s.id and x.il_id = p.il_id" in ara,
+      "Ara seçim: yalnız boş sandalyesi olan illerde oturanlar oy kullanır")
+check("baraj numeric := (select baraj from oyun.ayarlar where id = 1)" in ara and "oy::numeric / (kaz + 1)" in ara,
+      "Ara seçim: baraj ve D'Hondt ara seçimin kendi oylarına göre")
+check("when 'mv_ara'   then oyun._sonuc_mv_ara(s)" in ara and "IF s.tur='mv_ara' THEN PERFORM oyun.ara_mv_goreve_baslat" in ara,
+      "Ara seçim: sonuç ve göreve başlama ara seçim motoruna bağlı (genel seçim kurallarına dokunmaz)")
+check("oyun.tr_an(p_gun - 1, 20)" in ara_k and "oyun.tr_an(p_gun, 2)" in ara_k and "('mv_ara_ac'" in ara_k,
+      "Ara seçim: standart takvim ve Yönetim Portalı ilanı")
+check("'ara_mv_durum', 'ara_mv_basvur', 'ara_mv_geri_cek', 'ara_mv_sirala'" in rpc_yuzey, "Ara seçim RPC'leri kalıcı izin listesinde")
+check("window.araSecimEkrani" in ara_js and "ara_secim.js" in (ROOT / "build" / "derle.js").read_text(encoding="utf-8"),
+      "Ara seçim ekranı uygulama derlemesinde")
+check('islemYap("mv_ara_ac"' in portal, "Yönetim Portalında 'Ara seçim ilan et' düğmesi")
+
 errors = [name for passed, name in checks if not passed]
 for passed, name in checks:
     print(("OK  " if passed else "HATA ") + name)

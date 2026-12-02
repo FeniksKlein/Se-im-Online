@@ -3,6 +3,11 @@
 Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan, 23.11.2026). Kodlama bilmiyor; **her şeyi Türkçe, sade ve adım adım anlat.**
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
+## 02.12.2026 — 2026.12.02-2 Ara seçim usulü KALICI (Ercan: "vekil ve il sayısı değişebilir ama ara seçim için bu yöntem kalıcı olsun")
+- Kalıcı kural belgesi: `docs/GERCEKCI_SIYASET_YAYIN_SOZLESMESI_2026.md` son bölüm; CI denetimi `gercekci_siyaset_sozlesmesi.py` (ara seçim maddeleri).
+- `sql/zz_20261202_ara_mv_kalici.sql` (canlı migration `ara_mv_kalici_usul_20261202`, `ara_mv_kalici_engel_sirasi_20261202`): `oyun.ara_mv_standart(gün)`, `oyun.ara_mv_ac_engeli` (8 saat başvuru, boş sandalye yok, süren ara seçim, genel seçim çakışması), portal işlemi `mv_ara_ac` (ön izleme/uygula/geri al — geri alma yalnız başvuru yokken ve oylamadan önce). Portal: Kontrol merkezi › "Ara seçim ilan et" (`docs/yonetim/index.html` araSecimFormu).
+- `ara_mv_*` RPC'leri 159 kalıcı izin listesine eklendi (tam kurulumda yetki kaybolmasın).
+
 ## 02.12.2026 — 2026.12.02-1 Milletvekili ARA SEÇİMİ (sunucu canlıda; başvuru/sıralama ekranı web'de, telefonlar mağaza sürümünü bekler; OY telefonda mevcut pusulayla çalışır)
 - **Karar (Ercan):** boş 51 sandalye (24 il) için ara seçim. Takvim: başvuru 3 Aralık 00:00–20:00 (boş illerden biri seçilir; ikamet şartı yok, vekiller aday olamaz, partisizler bağımsız), genel başkan sıralaması 4 Aralık 02:00'ye kadar, oy 4 Aralık 08:00–22:00, sonuç 22:30, göreve başlama 5 Aralık 00:00. Yalnız ara seçim illerinde oturanlar oy kullanır (ilan anından sonra ile taşınan kullanamaz). Baraj (%7) ara seçimin kendi oylarına göre, il içinde D'Hondt.
 - **Tasarım:** seçim satırı türü `mv_ara` (secimler.id 113103, dönem `ara-mv-20261204`). `tur='mv'` arayan kurallar (yeni yasama dönemi, hükümet, hazine yardımı, CB adayı gösterme hakkı, beyanname…) bu seçimi GÖRMEZ. İstemciye `mv` diye sunulur (`durum_takvim`, `_secim_detay_ham` → `ara_mv_detay`); telefondaki "Genel Seçim" oy pusulası ve sonuç ekranı aynen çalışır.
