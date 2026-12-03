@@ -2280,7 +2280,7 @@ function bosMakamHtml(b){
 }
 async function hukumetHtml(){
   const ben = D.durum.profil, cbmiyim = ben.cb_mi, bakanim = ben.makamlar.find(x => x.tur === "bakan");
-  const kab = await API.rpc("kabine"), yurutmeyim = !!kab.yurutme_benim, parlamenter = kab.sistem === "parlamenter";
+  const kab = await API.rpc("kabine"), yurutmeyim = !!kab.yurutme_benim, parlamenter = false;
   const [u, panel, kl, bos, vp, siyasi] = await Promise.all([
     API.rpc("ulke_karnesi"),
     bakanim ? API.rpc("bakanlik_paneli") : null,
@@ -2503,7 +2503,7 @@ function kuralKart(k, m){
       : `<button class="btn ikinci" onclick="ekranAc(()=>kanunTeklifEkrani('duzenleme','${k.kod}'))">Bu konuda kanun teklifi ver</button>`) : ""}</div>`;
 }
 function anayasaDegerYaz(a){
-  if(a.kod==="hukumet_sistemi") return +a.deger===1?"Parlamenter sistem":"Cumhurbaşkanlığı sistemi";
+  if(a.kod==="hukumet_sistemi") return "Cumhurbaşkanlığı sistemi";
   if(["secim_baraji","yerel_yetki","erken_secim_esigi","vergi_tavani"].includes(a.kod)) return "%"+fmt(a.deger,a.kod==="secim_baraji"?1:0);
   if(a.kod==="cb_gorev_suresi") return fmt(a.deger)+" ay";
   if(a.kod==="milletvekili_sayisi") return fmt(a.deger)+" sandalye";
@@ -2719,10 +2719,10 @@ function arsaTeklif(id, asgari){
 }
 function siyasiSistemHtml(s){
   if(!s)return "";
-  const parl=s.sistem==="parlamenter", h=s.hukumet, k=s.kurulus, g=s.gensoru, er=s.erken_secim;
+  const parl=false, h=s.hukumet, k=s.kurulus, g=s.gensoru, er=s.erken_secim;
   const tip={tek_parti:"Tek parti hükümeti",koalisyon:"Koalisyon hükümeti",azinlik:"Azınlık hükümeti"};
   return `<div class="kart"><h2>Siyasi sistem</h2>
-    <div class="kv"><span class="k">Hükümet sistemi</span><span class="v">${parl?"Parlamenter":"Cumhurbaşkanlığı"}</span></div>
+    <div class="kv"><span class="k">Hükümet sistemi</span><span class="v">Cumhurbaşkanlığı</span></div>
     <div class="kv"><span class="k">TBMM</span><span class="v">${s.meclis.dolu} / ${s.meclis.toplam}</span></div>
     <div class="kv"><span class="k">Erken seçim eşiği</span><span class="v">${s.meclis.erken_secim_gerekli} kabul</span></div>
     ${parl ? (h ? `<div class="olay basvuru" style="margin-top:10px"><div class="baslik"><b>${e(h.basbakan)} · ${e(tip[h.tur]||h.tur)}</b><span class="rozet yesil">Görevde</span></div>
@@ -3083,7 +3083,7 @@ async function kanunTeklifEkrani(tur0, kod0){
       : tur === "secim" ? `<div class="alan"><label>Yeni baraj (%0-%10) · şu an %${fmt(u.baraj, 1)}</label><input id="pbaraj" type="number" step="0.5" value="${u.baraj}" inputmode="decimal"></div>`
       : tur === "iptal" ? `<div class="alan"><label>İptal edilecek karar</label><select id="pkarar">${kararlar.map(k => `<option value="${k.id}">${k.no} sayılı: ${e(k.baslik)}</option>`).join("") || `<option value="">Yürürlükte karar yok</option>`}</select></div>`
       : tur === "duzenleme" ? (kanunluk.length ? kuralSec(kanunluk, "dkod", kod0) : `<p class="kucuk">Bütün kurallar anayasaya bağlanmış; önce anayasa değişikliği gerekir.</p>`)
-      : tur === "anayasa" ? `<div class="alan"><label>Değişecek madde</label><select id="amadde"><option value="duzenleme">Bir kuralı anayasaya bağla</option><option value="serbest_birak">Bir kuralı anayasadan çıkar</option><option value="hukumet_sistemi">Hükümet sistemi</option><option value="secim_baraji">Seçim barajı</option><option value="cb_gorev_suresi">Cumhurbaşkanı görev süresi</option><option value="milletvekili_sayisi">Milletvekili sayısı</option><option value="yerel_yetki">Yerel yönetim yetkileri</option><option value="erken_secim_esigi">Erken seçim Meclis eşiği</option><option value="kararname_sinir">Cumhurbaşkanının kararname yetkisi</option><option value="vergi_tavani">Gelir vergisinin anayasal tavanı</option></select></div><div id="aparam"></div>` : "";
+      : tur === "anayasa" ? `<div class="alan"><label>Değişecek madde</label><select id="amadde"><option value="duzenleme">Bir kuralı anayasaya bağla</option><option value="serbest_birak">Bir kuralı anayasadan çıkar</option><option value="secim_baraji">Seçim barajı</option><option value="cb_gorev_suresi">Cumhurbaşkanı görev süresi</option><option value="milletvekili_sayisi">Milletvekili sayısı</option><option value="yerel_yetki">Yerel yönetim yetkileri</option><option value="erken_secim_esigi">Erken seçim Meclis eşiği</option><option value="kararname_sinir">Cumhurbaşkanının kararname yetkisi</option><option value="vergi_tavani">Gelir vergisinin anayasal tavanı</option></select></div><div id="aparam"></div>` : "";
     if (tur === "duzenleme") kuralBaglaForm("dkod", kanunluk);
     if (tur === "anayasa") { $("#amadde").onchange = anayasaForm; anayasaForm(); }
     if (tur === "vergi") { let z=null; const i=$("#pvergi"); const yaz=()=>{clearTimeout(z);z=setTimeout(async()=>{try{$("#pveretki").innerHTML=etkiOzet(await API.rpc("politika_onizle",{p_kod:"vergi",p_deger:+i.value}));}catch(err){$("#pveretki").textContent=hataCevir(err.message);}},250)}; i.oninput=yaz; yaz(); }
@@ -54672,7 +54672,7 @@ adliyeDosya=async function(id){
       kut('hb', IK.hb, 'Halk buluşmaları', s.hb_canli ? s.hb_canli + ' buluşma şu an canlı' : s.hb_ilimde ? 'İlinde ' + s.hb_ilimde + ' buluşma' : 'Vekiller halkla buluşuyor', s.hb_canli) +
       kut('karne', IK.karne, 'Vekil karnesi', 'Meclis sıralaması', 0) +
       kut('arsiv', IK.arsiv, 'Tutanak arşivi', 'Geçmiş birleşimler', 0) +
-      (o && o.gensoru_acik ? kut('gensoru', IK.gen, 'Gensoru', 'Hükümete güvensizlik', 0) : '<button type="button" class="tm-kut genis" data-git="gensoru">' + IK.gen + '<span class="o"><b>Gensoru</b><span>2017 Anayasa değişikliğiyle kaldırıldı; parlamenter sisteme geçilirse açılır.</span></span></button>') +
+      ('<button type="button" class="tm-kut genis" data-git="gensoru">' + IK.gen + '<span class="o"><b>Gensoru</b><span>2017 Anayasa değişikliğiyle kaldırıldı.</span></span></button>') +
       '</div>';
   }
   function izgaraBagla(kok) {
@@ -54683,7 +54683,7 @@ adliyeDosya=async function(id){
     if (ad === 'arsiv') { if (window.tbmmTutanakArsiviAc) window.tbmmTutanakArsiviAc(); return; }
     if (ad === 'gensoru') {
       if (ozetC.v && ozetC.v.gensoru_acik) { try { if (D) D.devletSekme = 'hukumet'; } catch (_) {} sekmeAc('devlet'); return; }
-      return form('Gensoru', '', '<p>Gensoru, 2017 Anayasa değişikliğiyle Cumhurbaşkanlığı Hükümet Sisteminde kaldırıldı. Bugün Meclis\'in denetim yolları: yazılı soru önergesi, genel görüşme, Meclis araştırması ve Meclis soruşturmasıdır (Anayasa m.98, 106).</p><p>Oyunda Türkiye parlamenter sisteme geçerse gensoru Devlet › Hükümet ekranında açılır.</p>', 'Anladım', function () { return Promise.resolve(); });
+      return form('Gensoru', '', '<p>Gensoru, 2017 Anayasa değişikliğiyle Cumhurbaşkanlığı Hükümet Sisteminde kaldırıldı. Bugün Meclis\'in denetim yolları: yazılı soru önergesi, genel görüşme, Meclis araştırması ve Meclis soruşturmasıdır (Anayasa m.98, 106).</p>', 'Anladım', function () { return Promise.resolve(); });
     }
     if (E[ad]) ekranAc(E[ad]);
   }

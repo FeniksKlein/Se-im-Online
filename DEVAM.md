@@ -4,6 +4,11 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — 2026.12.03-4 PARLAMENTER SİSTEM YOK (ekran web'de bu commit'le; sunucu kısmı ONAY BEKLİYOR)
+- **Karar (Ercan):** "Mecliste parlamenter sisteme geçiş önerisini kaldır, oyunda parlamenter sistemle ilgili hiçbir şey olmasın."
+- **Ekran** (`gelistirici/www/index.html`, `gelistirici/www/tbmm_merkez.js`; `www/` ve `docs/` aynı farkla yamandı): anayasa teklifinde "Hükümet sistemi" maddesi kaldırıldı; Siyasi sistem kartı ve Hükümet ekranı her zaman Cumhurbaşkanlığı sistemi (koalisyon/hükümet kurma/gensoru dalları kapalı); TBMM Gensoru kutusunda "parlamenter sisteme geçilirse açılır" metinleri silindi.
+- **Sunucu** `gelistirici/sql/zz_20261203_parlamenter_yok.sql`: parlamenter içerikli teklif engeli (tetikleyici) + #154 "Parlementer sisteme geçiş" teklifini `dustu` yapıp sahibine bildirim. CANLIYA UYGULANMADI. Not: #154'ün asıl içeriği "servet vergisini anayasaya bağla"; başlığı parlamenter. Anayasa tablosunda `hukumet_sistemi` zaten max 0 (değiştirilemez).
+
 ## 03.12.2026 — 2026.12.03-3 ANA MUHALEFET: iktidarın ittifak ortağı ana muhalefet sayılmaz (sunucu canlıda 03.12 ~10.40)
 - **Bildirim (Ercan):** "Ana muhalefet lideri Kamar görünüyor ama Kamar iktidar ittifak ortağı; ana muhalefet lideri Adil Karahanlı."
 - **Teşhis:** `oyun.ana_muhalefet()` iktidarı yalnız CB'nin şu anki partisinden alıyordu; CB (mehmetemincelik) partisiz olduğu için iktidar boş kalıyor, en büyük grup (CYP, sonra ittifak ortağı MBP) ana muhalefet çıkıyordu.

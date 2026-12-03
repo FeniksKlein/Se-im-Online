@@ -124,7 +124,7 @@
       kut('hb', IK.hb, 'Halk buluşmaları', s.hb_canli ? s.hb_canli + ' buluşma şu an canlı' : s.hb_ilimde ? 'İlinde ' + s.hb_ilimde + ' buluşma' : 'Vekiller halkla buluşuyor', s.hb_canli) +
       kut('karne', IK.karne, 'Vekil karnesi', 'Meclis sıralaması', 0) +
       kut('arsiv', IK.arsiv, 'Tutanak arşivi', 'Geçmiş birleşimler', 0) +
-      (o && o.gensoru_acik ? kut('gensoru', IK.gen, 'Gensoru', 'Hükümete güvensizlik', 0) : '<button type="button" class="tm-kut genis" data-git="gensoru">' + IK.gen + '<span class="o"><b>Gensoru</b><span>2017 Anayasa değişikliğiyle kaldırıldı; parlamenter sisteme geçilirse açılır.</span></span></button>') +
+      ('<button type="button" class="tm-kut genis" data-git="gensoru">' + IK.gen + '<span class="o"><b>Gensoru</b><span>2017 Anayasa değişikliğiyle kaldırıldı.</span></span></button>') +
       '</div>';
   }
   function izgaraBagla(kok) {
@@ -135,7 +135,7 @@
     if (ad === 'arsiv') { if (window.tbmmTutanakArsiviAc) window.tbmmTutanakArsiviAc(); return; }
     if (ad === 'gensoru') {
       if (ozetC.v && ozetC.v.gensoru_acik) { try { if (D) D.devletSekme = 'hukumet'; } catch (_) {} sekmeAc('devlet'); return; }
-      return form('Gensoru', '', '<p>Gensoru, 2017 Anayasa değişikliğiyle Cumhurbaşkanlığı Hükümet Sisteminde kaldırıldı. Bugün Meclis\'in denetim yolları: yazılı soru önergesi, genel görüşme, Meclis araştırması ve Meclis soruşturmasıdır (Anayasa m.98, 106).</p><p>Oyunda Türkiye parlamenter sisteme geçerse gensoru Devlet › Hükümet ekranında açılır.</p>', 'Anladım', function () { return Promise.resolve(); });
+      return form('Gensoru', '', '<p>Gensoru, 2017 Anayasa değişikliğiyle Cumhurbaşkanlığı Hükümet Sisteminde kaldırıldı. Bugün Meclis\'in denetim yolları: yazılı soru önergesi, genel görüşme, Meclis araştırması ve Meclis soruşturmasıdır (Anayasa m.98, 106).</p>', 'Anladım', function () { return Promise.resolve(); });
     }
     if (E[ad]) ekranAc(E[ad]);
   }
