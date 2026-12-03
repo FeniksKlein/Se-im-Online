@@ -2,7 +2,7 @@
 -- Hükümet sistemi Cumhurbaşkanlığı sistemidir, değiştirilemez.
 -- 1) Parlamenter sistemle ilgili kanun/anayasa teklifi verilemez.
 -- 2) Meclis'teki #154 "Parlementer sisteme geçiş" teklifi gündemden kaldırılır (durum = dustu), teklif sahibine bildirim gider.
--- NOT: Henüz canlıya UYGULANMADI (Ercan onayı bekleniyor).
+-- Canlıya uygulandı 03.12.2026 (Ercan: "Uygula"), migration parlamenter_yok_20261203.
 
 create or replace function oyun.kanun_parlamenter_engel()
 returns trigger language plpgsql set search_path to '' as $f$
