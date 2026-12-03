@@ -396,7 +396,9 @@ declare
     'tbmm_soru_ver', 'tbmm_soru_cevapla', 'tbmm_sorular', 'hb_planla', 'hb_iptal', 'hb_liste', 'hb_detay', 'hb_katil', 'hb_soru_sor', 'hb_soru_begen',
     'hb_yanitla', 'hb_puanla', 'hb_kaldir', 'hb_soru_kaldir', 'tbmm_vekil_karne', 'tbmm_meclis_siralama', 'tbmm_ozet',
     -- 03.12.2026 Şirket adı değiştirme (sql/zz_20261203_sirket_ad_degistir.sql)
-    'sirket_ad_bilgi', 'sirket_ad_degistir'
+    'sirket_ad_bilgi', 'sirket_ad_degistir',
+    -- 03.12.2026 Valilik görev masası ve İl Koordinasyon Kurulu (sql/zz_20261203_vali_gorevleri.sql)
+    'vali_masa', 'vali_gorev_tamamla', 'vali_kurul_ac', 'vali_kurul_davetlerim', 'vali_kurul_katil', 'vali_karneler'
   ];
 -- @@rpc_yuzey_izin_son@@
   anon_izin text[] := array['surum', 'uygulama_ayar'];

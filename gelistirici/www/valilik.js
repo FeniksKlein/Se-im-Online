@@ -11,7 +11,9 @@
   const bos = m => `<div class="bos" style="padding:10px 0">${m}</div>`;
   const kisi = k => k ? `<b>${e(k.kad)}</b>${k.unvan ? ` <span class="kucuk" style="color:var(--gold2)">${e(k.unvan)}</span>` : ""}` : "—";
   const OLAY = { atama: "Atandı", alindi: "Görevden alındı", istifa: "İstifa etti", nakil: "Başka ile atandı", dustu: "Görevi sona erdi" };
-  const EMIR = { devriye: ["Devriye ve asayiş", "Memnuniyet +0,3 · gelişim +0,2 · bütçe 150.000 ₺"], takviye: ["Takviye güvenlik", "Gelişim +0,6 · memnuniyet −0,5 · bütçe 500.000 ₺"], uzlasma: ["Uzlaşma masası", "Memnuniyet +0,8 · bütçe 100.000 ₺"] };
+  const EMIR = { devriye: ["Devriye ve asayiş", "Memnuniyet +0,3 · gelişim +0,2 · bütçe 150.000 ₺"], takviye: ["Takviye güvenlik", "Gelişim +0,6 · memnuniyet −0,5 · bütçe 500.000 ₺"], uzlasma: ["Uzlaşma masası", "Memnuniyet +0,8 · bütçe 100.000 ₺"],
+    afet_hazirlik: ["Afet tatbikatı ve hazırlık", "Gelişim +0,4 · memnuniyet +0,1 · bütçe 200.000 ₺"], trafik: ["Trafik denetimi", "Memnuniyet +0,2 · gelişim +0,2 · bütçe 120.000 ₺"],
+    piyasa: ["Fiyat ve piyasa denetimi", "Memnuniyet +0,5 · bütçe 150.000 ₺"], kis: ["Kış tedbirleri", "Memnuniyet +0,3 · gelişim +0,2 · bütçe 180.000 ₺"] };
 
   const NOTLAR = [
     ["İl ve vali", "Türkiye'de 81 il vardır. Mülki idare bölümleri il ve ilçedir. İlin genel idaresinin başı validir; ilçenin başında kaymakam, köyün başında muhtar bulunur. İl yönetiminin temel kanunu 5442 sayılı İl İdaresi Kanunu'dur."],
@@ -159,12 +161,130 @@
     return `<section class="vlx-kart"><h2>Valilik kariyerim</h2>${KX() ? KX().adimlar(["Akademi kaydı", "24 saat eğitim", "Sınav", "Vali havuzu", "Göreve atanma"], no) : ""}${ic}</section>`;
   }
 
+  /* ------------------------------------------------------------------ 03.12.2026 · Görev masası, İl Koordinasyon Kurulu, karne */
+  const GIKON = { kurul: "🏛", asayis_rapor: "🛡", denetim: "🔎", eylem: "📢", afet: "🚨", miting: "🎤", secim: "🗳", cimer: "✉", toren: "🇹🇷", halk: "🤝" };
+  const kalanYazi = t => { const ms = new Date(t).getTime() - simdi(); if (!(ms > 0)) return "süre doldu"; const dk = Math.ceil(ms / 6e4), sa = Math.floor(dk / 60), g = Math.floor(sa / 24);
+    return g >= 1 ? `${g} gün ${sa % 24} sa` : sa ? `${sa} sa ${dk % 60} dk` : `${dk} dk`; };
+  const karneRozet = k => { if (!k || k.puan == null) return `<span class="vlx-karne yok">karne yok</span>`;
+    const p = Number(k.puan), c = p >= 80 ? "iyi" : p >= 50 ? "orta" : "kotu"; return `<span class="vlx-karne ${c}">%${p}</span>`; };
+  function gorevStil() {
+    if (document.getElementById("vlGorevStil")) return;
+    const s = document.createElement("style"); s.id = "vlGorevStil";
+    s.textContent = `
+      .vlx-karne{display:inline-flex;align-items:center;font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap}
+      .vlx-karne.iyi{background:rgba(60,190,120,.16);color:#7EE0A8}.vlx-karne.orta{background:rgba(242,179,61,.16);color:#FFD98C}
+      .vlx-karne.kotu{background:rgba(230,80,80,.16);color:#FF9C9C}.vlx-karne.yok{background:var(--panel2);color:var(--mut)}
+      .vlx-brif{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+      .vlx-brif div{padding:10px 11px;border-radius:12px;background:var(--panel2);min-width:0}
+      .vlx-brif b{display:block;font-family:var(--disp);font-size:21px;line-height:1.1;color:#fff}
+      .vlx-brif span{display:block;font-size:12.5px;color:var(--txt2);margin-top:2px;line-height:1.3}
+      .vlx-gorev{display:flex;gap:11px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--panel2);margin:0 0 8px;box-shadow:inset 0 0 0 1px var(--line2)}
+      .vlx-gorev.acil{box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.6)}
+      .vlx-gorev .vlx-gi{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:rgba(76,123,217,.18)}
+      .vlx-gorev .vlx-gg{flex:1;min-width:0;overflow-wrap:anywhere}
+      .vlx-gorev .vlx-gg b{display:block;font-size:14.5px;line-height:1.3}
+      .vlx-gorev .vlx-gg p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--txt2)}
+      .vlx-gorev .vlx-gs{display:block;font-size:12.5px;margin-top:5px;color:#FFD98C}
+      .vlx-gorev .btn{width:100%;margin:9px 0 0;min-height:44px}
+      .vlx-secenek{display:grid;gap:8px;margin:8px 0 10px}
+      .vlx-secenek label{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2);font-size:14.5px;line-height:1.35;cursor:pointer}
+      .vlx-secenek label:has(input:checked){box-shadow:inset 0 0 0 2px #F2B33D;background:rgba(242,179,61,.10)}
+      .vlx-secenek input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:#F2B33D}
+      .vlx-secenek small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+      .vlx-modal textarea,.vlx-kart textarea,.vlx-kart input[type=text]{width:100%;min-width:0;box-sizing:border-box;font-size:16px;color-scheme:dark}
+      .vlx-uye{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13.5px;overflow-wrap:anywhere}
+      .vlx-uye:last-child{border-bottom:0}
+      .vlx-uye em{font-style:normal;color:var(--mut);font-size:12.5px}`;
+    document.head.appendChild(s);
+  }
+  function gorevKart(g) {
+    const ms = new Date(g.son).getTime() - simdi(), acil = ms < 6 * 36e5;
+    const btn = g.elle ? `<button class="btn altin" onclick="vlGorevAc(${Number(g.id)})">Görevi yerine getir</button>`
+      : g.kod === "kurul" ? `<button class="btn ikinci" onclick="vlKurulForm()">Kurulu topla</button>`
+      : g.kod === "cimer" ? `<button class="btn ikinci" onclick="typeof cimerEkrani==='function'?ekranAc(cimerEkrani):toast('CİMER ekranını aç',true)">CİMER'de yanıtla</button>` : "";
+    return `<div class="vlx-gorev${acil ? " acil" : ""}"><span class="vlx-gi" aria-hidden="true">${GIKON[g.kod] || "•"}</span><div class="vlx-gg"><b>${e(g.baslik)}</b><p>${e(g.aciklama || "")}</p>
+      <span class="vlx-gs">Son: ${tarihSaat(g.son)} · kalan ${kalanYazi(g.son)}</span>${btn}</div></div>`;
+  }
+  function gorevHtml(m) {
+    if (!m) return `<section class="vlx-kart">${bos("Görev masası yüklenemedi. Sayfayı yenile.")}</section>`;
+    gorevStil();
+    const k = m.karne || {}, acik = m.acik || [], kur = m.kurul;
+    const kurulAcik = kur && kur.durum === "acik" && new Date(kur.bit).getTime() > simdi();
+    const sonraki = m.kurul_sonraki && new Date(m.kurul_sonraki).getTime() > simdi() ? m.kurul_sonraki : null;
+    return `<section class="vlx-kart vlx-makam"><h2>${e(m.il)} Valiliği · görev masası</h2>
+        <p class="alt">Görevler otomatik gelir: haftalık kurul, asayiş raporu ve denetim; ilindeki eylem, afet, miting, seçim, CİMER başvurusu, resmî tören ve halk günü. Zamanında yaptığın görev karneni yükseltir ve kıdem kazandırır (günde en çok 2). Kaçırılan görevler Cumhurbaşkanı ve İçişleri Bakanı'na bildirilir.</p>
+        <div class="vlx-brif">
+          <div><b>${k.puan == null ? "—" : "%" + Number(k.puan)}</b><span>karne (30 gün)</span></div>
+          <div><b>${n(k.tamam || 0)} / ${n(k.kacirildi || 0)}</b><span>tamamlanan / kaçırılan</span></div>
+          <div><b>%${(m.il_durum || {}).memnuniyet ?? "—"}</b><span>il memnuniyeti</span></div>
+          <div><b>%${(m.il_durum || {}).gelisim ?? "—"}</b><span>il gelişimi</span></div>
+          <div><b>${n(m.aktif_eylem || 0)}</b><span>aktif eylem</span></div>
+          <div><b>${n(m.cimer_bekleyen || 0)}</b><span>bekleyen CİMER</span></div>
+        </div>
+        ${kv("Belediye başkanı", m.belediye_baskani ? kisi(m.belediye_baskani) : "—")}${kv("Milletvekilleri", n((m.milletvekilleri || []).length))}${kv("Ticaret odası başkanı", m.oda_baskani ? kisi(m.oda_baskani) : "—")}
+        ${(m.yakin_miting || []).length ? `<p class="kucuk" style="margin-top:8px">Yaklaşan mitingler: ${(m.yakin_miting || []).map(x => `${e(x.baslik || "miting")} (${tarihSaat(x.bas)})`).join(" · ")}</p>` : ""}
+      </section>
+      <section class="vlx-kart"><h2>Açık görevler <span class="kucuk">${acik.length}</span></h2>${acik.map(gorevKart).join("") || bos("Şu an açık görevin yok. Yeni görevler her 5 dakikada bir kontrol edilir.")}</section>
+      <section class="vlx-kart"><h2>İl Koordinasyon Kurulu</h2>
+        ${kurulAcik ? `<div class="vlx-bekle">Kurul toplantı hâlinde · ${kalanYazi(kur.bit)} kaldı · ${(kur.uyeler || []).filter(u => u.katildi).length}/${(kur.uyeler || []).length} katılım</div>
+            <b>${e(kur.konu)}</b><p class="alt" style="margin:4px 0 8px">${e(kur.gundem)}</p>
+            ${(kur.uyeler || []).map(u => `<div class="vlx-uye"><span>${e(u.kad)} <em>${e(u.rol)}</em>${u.gorus ? `<br><em>“${e(u.gorus)}”</em>` : ""}</span><span>${u.katildi ? "✓ katıldı" : "bekleniyor"}</span></div>`).join("") || bos("Davetli yok.")}`
+          : `<p class="alt">Kurul 2 saat toplantıda kalır. Belediye başkanı, milletvekilleri, ticaret odası başkanı ve partilerin il başkanları (${n(m.kurul_davetli || 0)} kişi) davet edilir; katılım arttıkça il gelişimi artar. 3 günde bir toplanabilir.</p>
+            ${kur ? kv("Son kurul", `${e(kur.konu)} · ${tarihSaat(kur.bas)}${kur.sonuc ? " · " + e(kur.sonuc) : ""}`) : ""}
+            ${sonraki ? `<div class="vlx-bekle">Yeni kurul ${tarihSaat(sonraki)} tarihinde toplanabilir.</div>` : `<button class="btn altin" onclick="vlKurulForm()">Kurulu topla</button>`}`}
+      </section>
+      <section class="vlx-kart"><h2>Son görevler</h2>${(m.gecmis || []).map(g => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(g.baslik)}</b><span class="kucuk">${g.durum === "tamam" ? "✓ tamamlandı " + tarihSaat(g.tamam_at) : "✗ kaçırıldı · son " + tarihSaat(g.son)}</span></div></div>`).join("") || bos("Henüz kapanan görev yok.")}</section>`;
+  }
+  function davetHtml(list) {
+    if (!(list || []).length) return "";
+    gorevStil();
+    return list.map(k => `<section class="vlx-kart vlx-makam"><h2>İl Koordinasyon Kurulu daveti</h2>
+      <p class="alt">${e(k.il)} Valisi ${e(k.vali)} seni kurula davet etti (${e(k.rol)}). Toplantı ${tarihSaat(k.bit)} tarihinde biter · ${k.katilan}/${k.davetli} katılım.</p>
+      <b>${e(k.konu)}</b><p class="alt" style="margin:4px 0 8px">${e(k.gundem)}</p>
+      ${k.katildi ? `<div class="vlx-bekle">Kurula katıldın${k.gorus ? ": “" + e(k.gorus) + "”" : "."}</div>`
+        : `<div class="alan"><label for="vlKG${Number(k.id)}">Görüşün (isteğe bağlı, en çok 600 karakter)</label><textarea id="vlKG${Number(k.id)}" rows="3" maxlength="600" placeholder="Kurula sunacağın görüş ya da öneri"></textarea></div>
+           <button class="btn altin" onclick="vlKurulKatil(${Number(k.id)})">Kurula katıl</button>`}</section>`).join("");
+  }
+  window.vlGorevAc = id => {
+    const m = window._vlMasa || {}, g = (m.acik || []).find(x => Number(x.id) === Number(id)); if (!g) return toast("Görev bulunamadı.", true);
+    const sec = g.secenekler || [];
+    const tl0 = x => Number(x) ? ` · ${tl(x)} (İçişleri bütçesi)` : "";
+    const etki = x => [Number(x.memnuniyet) ? `memnuniyet ${x.memnuniyet > 0 ? "+" : ""}${String(x.memnuniyet).replace(".", ",")}` : "", Number(x.gelisim) ? `gelişim +${String(x.gelisim).replace(".", ",")}` : ""].filter(Boolean).join(" · ");
+    const mm = modal(`<div class="vlx-modal"><h3 style="font-size:19px;font-weight:800">${e(g.baslik)}</h3><p class="alt" style="margin-top:6px">${e(g.aciklama || "")}</p>
+      ${sec.length ? `<div class="vlx-secenek" role="radiogroup" aria-label="Valilik kararı">${sec.map((x, i) => `<label><input type="radio" name="vlGS" value="${e(x.kod)}"${i === 0 ? " checked" : ""}><span><b>${e(x.ad)}</b><small>${e(x.aciklama || "")}${etki(x) ? " · " + etki(x) : ""}${tl0(x.maliyet)}</small></span></label>`).join("")}</div>` : ""}
+      ${g.rapor_min > 0 ? `<div class="alan"><label for="vlGR">${g.kod === "asayis_rapor" ? "Asayiş raporu" : g.kod === "toren" ? "Tören konuşman" : "Rapor / açıklama"} (en az ${g.rapor_min} karakter)</label><textarea id="vlGR" rows="5" maxlength="2000" placeholder="Ne yaptığını ve aldığın önlemleri yaz. Denetim, eylem ve afet açıklamaları gazetede yayımlanır."></textarea><div class="kucuk" id="vlGRS">0 / ${g.rapor_min}</div></div>` : ""}
+      <button class="btn altin" id="vlGT">Tamamla</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button></div>`);
+    const ta = mm.querySelector("#vlGR"); if (ta) ta.oninput = () => { mm.querySelector("#vlGRS").textContent = ta.value.trim().length + " / " + g.rapor_min; };
+    mm.querySelector("#vlGT").onclick = async ev => {
+      const s = mm.querySelector('input[name="vlGS"]:checked'), r = ta ? ta.value.trim() : "";
+      if (g.rapor_min > 0 && r.length < g.rapor_min) return toast(`En az ${g.rapor_min} karakter yazmalısın.`, true);
+      ev.target.disabled = true;
+      try { const d = await rpc("vali_gorev_tamamla", { p_gorev: Number(g.id), p_secim: s ? s.value : null, p_rapor: r });
+        modalKapat(); toast(`Görev tamamlandı${Number(d.kidem) > 0 ? " · +" + String(d.kidem).replace(".", ",") + " kıdem" : ""}.`); ozetOn.t = 0; await window.valilikEkrani();
+      } catch (err) { toast(hataCevir(err.message), true); ev.target.disabled = false; }
+    };
+  };
+  window.vlKurulForm = () => {
+    const mm = modal(`<div class="vlx-modal"><h3 style="font-size:19px;font-weight:800">İl Koordinasyon Kurulu</h3>
+      <p class="alt" style="margin-top:6px">Kurul 2 saat toplantıda kalır; davetliler bildirim alır, katılıp görüş yazabilir. Katılan her üye il gelişimini artırır.</p>
+      <div class="alan"><label for="vlKK">Konu</label><input type="text" id="vlKK" maxlength="120" placeholder="Ör. Kış hazırlıkları ve ulaşım"></div>
+      <div class="alan"><label for="vlKGd">Gündem (en az 30 karakter)</label><textarea id="vlKGd" rows="4" maxlength="1500" placeholder="Kurulda görüşülecek maddeler"></textarea></div>
+      <button class="btn altin" id="vlKT">Kurulu topla</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button></div>`);
+    mm.querySelector("#vlKT").onclick = async ev => {
+      ev.target.disabled = true;
+      try { const d = await rpc("vali_kurul_ac", { p_konu: mm.querySelector("#vlKK").value, p_gundem: mm.querySelector("#vlKGd").value });
+        modalKapat(); toast(`Kurul toplandı · ${n(d.davet || 0)} kişi davet edildi.`); await window.valilikEkrani();
+      } catch (err) { toast(hataCevir(err.message), true); ev.target.disabled = false; }
+    };
+  };
+  window.vlKurulKatil = id => calis(() => rpc("vali_kurul_katil", { p_kurul: Number(id), p_gorus: (document.getElementById("vlKG" + Number(id)) || {}).value || null }), "Kurula katıldın.");
+
   function makamHtml(d) {
     const g = d.gorevim; if (!g) return "";
     const sonraki = g.son_karar ? new Date(g.son_karar).getTime() + 6 * 36e5 : 0, bekle = sonraki > simdi();
     const ilk = Object.keys(EMIR)[0];
     return `<section class="vlx-kart vlx-makam"><div class="vlx-m-ust"><span class="vlx-plaka" style="height:38px;min-width:54px;font-size:21px">${plaka(g.il_id)}</span><div><h2>${e(g.il)} Valiliği</h2><div class="kucuk">Atayan ${e(g.atayan || "—")} · ${tarihSaat(g.bas)} tarihinden beri</div></div></div>
-      <p class="alt">İlin valisisin. İl güvenlik emirleri İçişleri Bakanlığı bütçesinden karşılanır; iki emir arasında 6 saat gerekir. İlindeki toplumsal olaylarda sert önlem yetkin vardır (Halk hareketleri ekranı).</p>
+      <p class="alt">İlin valisisin. İl güvenlik emirleri İçişleri Bakanlığı bütçesinden karşılanır; iki emir arasında 6 saat gerekir. İlindeki toplumsal olaylarda sert önlem yetkin vardır (Halk hareketleri ekranı). Kürsü'de "T.C. ${e(g.il)} Valiliği" kurumsal kimliğiyle paylaşım yapabilirsin; adının yanında her yerde valilik unvanın görünür.</p>
       ${kv("Görev süresi", g.bitis ? tarihSaat(g.bitis) + " tarihine kadar" : "Süresiz (Cumhurbaşkanı görevden alana kadar)")}${kv("Günlük maaş", tl(d.gunluk_maas))}${g.son_karar ? kv("Son il emri", tarihSaat(g.son_karar)) : ""}
       <h3 style="font-size:15px;margin:14px 0 2px">İl emri</h3>
       ${bekle ? `<div class="vlx-bekle">Yeni emir ${tarihSaat(sonraki)} tarihinde verilebilir (kalan ${kalan(sonraki - simdi()).replace(/:\d\d$/, "")}).</div>` : ""}
@@ -231,9 +351,15 @@
     if (!document.getElementById("vlKok")) yukleniyor("Valilik");
     let d; try { d = await rpc("vali_durum"); } catch (err) { return iskelet("Valilik", `<div class="bos">${e(hataCevir(err.message))}</div><button class="btn ikinci" onclick="yenidenCiz()">Tekrar dene</button>`, { geri: true }); }
     window._vlDurum = d;
+    const [masa, karneler, davetler] = await Promise.all([
+      d.gorevim ? rpc("vali_masa").catch(() => null) : Promise.resolve(null),
+      rpc("vali_karneler").catch(() => null), rpc("vali_kurul_davetlerim").catch(() => [])]);
+    window._vlMasa = masa;
+    const karneIl = {}; ((karneler || {}).valiler || []).forEach(v => { karneIl[v.il_id] = v; });
     const valiler = d.valiler || [], adaylar = d.adaylar || [];
     if (window._vlSecIl == null && d.gorevim) window._vlSecIl = Number(d.gorevim.il_id);
-    const SEK = [].concat(d.gorevim ? [["makam", "Makamım"]] : []).concat(d.cb ? [["atama", "Atama", adaylar.filter(a => !a.engel && !a.il).length ? String(adaylar.filter(a => !a.engel && !a.il).length) : ""]] : [])
+    const SEK = [].concat(d.gorevim ? [["gorev", "Görevler", masa && (masa.acik || []).length ? String(masa.acik.length) : ""], ["makam", "Makamım"]] : [])
+      .concat(d.cb ? [["atama", "Atama", adaylar.filter(a => !a.engel && !a.il).length ? String(adaylar.filter(a => !a.engel && !a.il).length) : ""]] : [])
       .concat([["kariyer", "Kariyerim"], ["valiler", "Valiler", String(valiler.length)], ["havuz", "Vali havuzu", String(adaylar.length)], ["kararlar", "Kararlar"]]);
     const varsay = SEK[0][0];
     const akt = KX() ? KX().secili("vl", SEK, varsay) : varsay;
@@ -245,13 +371,17 @@
         <div class="vlx-lejant"><span><i style="background:#4C7BD9"></i>Vali görevde</span><span><i style="background:#24305A;box-shadow:inset 0 0 0 1px #3a4778"></i>Vali yok</span>${d.gorevim ? '<span><i style="background:#F2B33D"></i>Senin ilin</span>' : ""}${Number(((D.durum || {}).profil || {}).il_id) && !(d.gorevim && Number(d.gorevim.il_id) === Number(D.durum.profil.il_id)) ? '<span><i style="background:#33437A;box-shadow:inset 0 0 0 1px #4a5c9a"></i>İkamet ilin</span>' : ""}</div>
         ${KX() ? KX().sayilar([[`${n(valiler.length)}<span style="font-size:14px;color:#C3CFEE"> / 81</span>`, "ilde vali görevde"], [n(adaylar.length), "havuzdaki aday"], [tl(d.gunluk_maas).replace(" ₺", "₺"), "günlük vali maaşı"]]) : ""}
         <div id="vlIlBilgi">${ilBilgiHtml(d, window._vlSecIl)}</div></section>
+      ${davetHtml(davetler)}
       ${KX() ? KX().sekmeler("vl", SEK, akt, "#4C7BD9") : ""}
+      ${d.gorevim ? pano("gorev", gorevHtml(masa)) : ""}
       ${d.gorevim ? pano("makam", makamHtml(d)) : ""}
       ${d.cb ? pano("atama", cbHtml(d)) : ""}
       ${pano("kariyer", kariyerHtml(d))}
       ${pano("valiler", `<section class="vlx-kart"><h2>Görevdeki valiler <span class="kucuk">${valiler.length} / 81 il</span></h2>
-        ${valiler.map(v => kisiSatir(v.vali, `<b>${e(v.il)}</b> · ${e(v.vali)}<span class="kucuk">göreve başlama ${tarihSaat(v.bas)}${v.sureli ? " · bitiş " + tarihSaat(v.bitis) : ""}</span>`,
-          d.cb ? `<button class="btn ikinci" onclick="vlGorevdenAl(${v.il_id},'${e(v.il)}','${e(v.vali)}')">Görevden al</button>` : "")).join("") || bos("Henüz atanmış vali yok.")}</section>`)}
+        ${(karneler && (karneler.ayin_valisi || []).length) ? `<div class="vlx-bekle">Ayın Valisi (${e(String(karneler.ayin_valisi[0].ay).slice(0, 7))}): <b>${e(karneler.ayin_valisi[0].vali)}</b> · ${e(karneler.ayin_valisi[0].il || "")} · karne %${karneler.ayin_valisi[0].karne}</div>` : ""}
+        <p class="kucuk" style="margin:0 0 6px">Karne: son 30 günde zamanında tamamlanan görevlerin oranı.</p>
+        ${valiler.map(v => { const kv2 = karneIl[v.il_id] || {}; gorevStil(); return kisiSatir(v.vali, `<b>${e(v.il)}</b> · ${e(v.vali)} ${karneRozet(kv2.karne)}<span class="kucuk">göreve başlama ${tarihSaat(v.bas)}${v.sureli ? " · bitiş " + tarihSaat(v.bitis) : ""}${kv2.karne ? ` · ${n(kv2.karne.tamam || 0)} tamam / ${n(kv2.karne.kacirildi || 0)} kaçırılan` : ""}</span>${kv2.son_rapor && kv2.son_rapor.metin ? `<span class="kucuk">Son asayiş raporu (${tarihSaat(kv2.son_rapor.zaman)}): ${e(String(kv2.son_rapor.metin).slice(0, 400))}</span>` : ""}`,
+          d.cb ? `<button class="btn ikinci" onclick="vlGorevdenAl(${v.il_id},'${e(v.il)}','${e(v.vali)}')">Görevden al</button>` : ""); }).join("") || bos("Henüz atanmış vali yok.")}</section>`)}
       ${pano("havuz", `<section class="vlx-kart"><h2>Vali havuzu <span class="kucuk">${adaylar.length} aday</span></h2>
         <p class="alt">Valilik sınavını geçen oyuncular. Cumhurbaşkanı ya da İçişleri Bakanı bu listeden atama yapar.</p>
         ${adaylar.map(a => kisiSatir(a.kad, `${kisi(a)}<span class="kucuk">${a.il ? e(a.il) + " Valisi" : "atama bekliyor"} · havuza giriş ${tarih(a.giris)}${a.atama_sayisi ? " · " + a.atama_sayisi + " atama" : ""}${a.engel ? " · siyasi görevde, atanamaz" : ""}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</span>`,

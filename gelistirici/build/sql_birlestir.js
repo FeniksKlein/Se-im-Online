@@ -291,7 +291,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 03.12.2026: TBMM Başkanı / TBMM Başkanvekili / <Parti> Grup Başkanvekili unvanları (unvan_hesap). ana_muhalefet_lideri'nden SONRA.
   'zz_20261203_tbmm_unvan.sql',
   // 03.12.2026: Talep kutusunda Kurucu masasına devredilen talepler baş moderatörlere de görünür ve bildirilir (mod_kutu_gorur, devir_eden). bas_moderator'den SONRA.
-  'zz_20261203_yonetime_devret_basmod.sql'];
+  'zz_20261203_yonetime_devret_basmod.sql',
+  // 03.12.2026: Valilik görev masası, İl Koordinasyon Kurulu, vali karnesi, valinin her yerde önce gelen unvanı (unvan_hesap sarmalayıcı → unvan_hesap_asil),
+  // Kürsü'de "T.C. <İl> Valiliği" kurumsal kimliği, CİMER → Valilik, genişleyen il emirleri. Unvan dosyalarından (tbmm_unvan) SONRA.
+  'zz_20261203_vali_gorevleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -43,9 +43,9 @@ function cimerYeniHtml(v){
   const iller = (VERI.iller || []).slice().sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   return `<div class="kart"><h2>Yeni başvuru</h2>
     <p class="alt">Şikâyet, talep, öneri ya da bilgi edinme başvurunu ilgili kuruma ilet. Başvurun o makamda görev yapan kişiye gider; yalnız sen ve o makam görürsün. Bugün ${v.bugun_kalan} başvuru hakkın kaldı.</p>
-    <div class="alan"><label>Kurum</label><select id="cmHedef"><option value="bakanlik">Bakanlık</option><option value="belediye">Belediye</option><option value="cb">Cumhurbaşkanlığı</option></select></div>
+    <div class="alan"><label>Kurum</label><select id="cmHedef"><option value="bakanlik">Bakanlık</option><option value="valilik">Valilik</option><option value="belediye">Belediye</option><option value="cb">Cumhurbaşkanlığı</option></select></div>
     <div class="alan" id="cmBakKut"><label>Bakanlık</label><select id="cmBak">${bakan.map(b => `<option value="${e(b.kod)}">${e(b.ad)} — ${b.bakan ? e(b.bakan) : "bakan yok, Cumhurbaşkanı bakar"}</option>`).join("")}</select></div>
-    <div class="alan" id="cmIlKut" hidden><label>Belediye</label><select id="cmIl">${iller.map(i => `<option value="${i.id}"${i.id === k.il_id ? " selected" : ""}>${e(i.ad)} Belediyesi</option>`).join("")}</select>
+    <div class="alan" id="cmIlKut" hidden><label id="cmIlEt">İl</label><select id="cmIl">${iller.map(i => `<option value="${i.id}"${i.id === k.il_id ? " selected" : ""}>${e(i.ad)}</option>`).join("")}</select>
       <div class="kucuk" id="cmIlNot" style="margin-top:4px"></div></div>
     <div class="kucuk" id="cmCbNot" hidden style="margin-top:6px">${k.cb ? `Başvurun Cumhurbaşkanı ${e(k.cb)} makamına iletilir.` : "Cumhurbaşkanlığı makamı boş; başvurun seçilecek Cumhurbaşkanına iletilir."}</div>
     <div class="alan"><label>Başvuru türü</label><div class="cimer-kat" id="cmKat">${Object.entries(CIMER_KAT).map(([kk, ad], i) => `<button type="button" data-kat="${kk}" class="${i === 0 ? "secili" : ""}">${ad}</button>`).join("")}</div></div>
@@ -56,8 +56,9 @@ function cimerYeniHtml(v){
 }
 function cimerYeniBagla(){
   const h = $("#cmHedef"); if (!h) return;
-  const goster = () => { $("#cmBakKut").hidden = h.value !== "bakanlik"; $("#cmIlKut").hidden = h.value !== "belediye"; $("#cmCbNot").hidden = h.value !== "cb"; ilNot(); };
+  const goster = () => { $("#cmBakKut").hidden = h.value !== "bakanlik"; $("#cmIlKut").hidden = h.value !== "belediye" && h.value !== "valilik"; $("#cmIlEt").textContent = h.value === "valilik" ? "Valilik (il)" : "Belediye (il)"; $("#cmCbNot").hidden = h.value !== "cb"; ilNot(); };
   const ilNot = () => { const n = $("#cmIlNot"); if (!n) return; const k = CIMER.veri.kurumlar || {};
+    if (h.value === "valilik") { n.textContent = +$("#cmIl").value === k.il_id ? (k.vali ? `Vali: ${k.vali}` : "Bu ilin şu an valisi yok; başvurun atanacak valiye iletilir.") : "Başvurun o ilin valisine iletilir; vali yoksa atanınca ulaşır."; return; }
     n.textContent = +$("#cmIl").value === k.il_id ? (k.belediye_baskani ? `Belediye başkanı: ${k.belediye_baskani}` : "Bu belediyenin şu an başkanı yok; başvurun seçilecek başkana iletilir.") : "Başvurun o ilin belediye başkanına iletilir; başkan yoksa seçilince ulaşır."; };
   h.onchange = goster; $("#cmIl").onchange = ilNot; goster();
   let kat = "sikayet";
@@ -66,7 +67,7 @@ function cimerYeniBagla(){
   $("#cmGonder").onclick = async () => {
     const b = $("#cmGonder"); b.disabled = true;
     try {
-      const r = await API.rpc("cimer_basvur", { p_hedef: h.value, p_bakanlik: h.value === "bakanlik" ? $("#cmBak").value : null, p_il: h.value === "belediye" ? +$("#cmIl").value : null,
+      const r = await API.rpc("cimer_basvur", { p_hedef: h.value, p_bakanlik: h.value === "bakanlik" ? $("#cmBak").value : null, p_il: (h.value === "belediye" || h.value === "valilik") ? +$("#cmIl").value : null,
         p_kategori: kat, p_konu: $("#cmKonu").value, p_metin: m.value });
       toast(r.muhatap_var ? "Başvurun ilgili makama iletildi." : "Başvurun kaydedildi; makam dolunca iletilecek.");
       HAPTIK && HAPTIK.hafif && HAPTIK.hafif();
@@ -86,7 +87,7 @@ async function cimerEkrani(sessiz){
     .concat([["karne", "Kurum karnesi"]]);
   if (!sekmeler.some(s => s[0] === CIMER.sekme)) CIMER.sekme = "yeni";
   let govde = `<div class="kart"><div class="cimer-bas"><div class="cimer-logo">CİMER</div><div><b style="font-family:var(--disp);font-size:20px">Cumhurbaşkanlığı İletişim Merkezi</b>
-      <div class="kucuk">Bakanlıklara, belediyelere ve Cumhurbaşkanlığına başvur</div></div></div></div>
+      <div class="kucuk">Bakanlıklara, valiliklere, belediyelere ve Cumhurbaşkanlığına başvur</div></div></div></div>
     <div class="sekme-cip" style="flex-wrap:wrap">${sekmeler.map(([k, ad]) => `<button data-cs="${k}" class="${CIMER.sekme === k ? "aktif" : ""}">${ad}</button>`).join("")}</div>`;
   if (CIMER.sekme === "yeni") govde += cimerYeniHtml(v);
   else if (CIMER.sekme === "benim") govde += `<div class="kart">${v.basvurularim.map(b => cimerSatirHtml(b, false)).join("") || `<div class="bos">Henüz başvurun yok.</div>`}</div>`;
