@@ -236,7 +236,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
        (factory&&manager?(()=>{
       const sat=stock.filter(x=>/^[a-z0-9_]+$/.test(String(x.urun))&&Number(x.adet)>0);
       if(!sat.length)return '';
-      if(!myStores.length)return '<h3>Kendi mağazana sevk</h3><p class="sm-note">Fabrika ürünleri oyun müşterisine doğrudan satılmaz, mağazalara toptan satılır. '+
+      if(!myStores.length)return '<h3>Kendi mağazana sevk</h3><p class="sm-note">Fabrika ürünleri mağazalara toptan satılır; birkaç saat satılmayan stoğu Toptancı Hali kendiliğinden alır (maliyetinin biraz üstüne, kâr hakkın bitince maliyetine). '+
         'Ürünlerini kendi mağazana aktarmak için önce yönettiğin bir market / mağaza şirketi kur. '+
         'Başka oyuncuların mağazaları da stoğundaki ürünleri belirlediğin toptan fiyattan satın alabilir.</p>';
       return '<h3>Kendi mağazana sevk</h3>'+sat.map(x=>

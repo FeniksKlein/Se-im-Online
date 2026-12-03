@@ -593,7 +593,7 @@ function panel(){
  secondary("Mevcut şirketimi bağla","tcConvert()")+
  secondary("Şirketlerime git","ekranAc(sirketYonetimEkrani)"));
  if(TC.sekme==="uretim"){
-  html+=card("Üretim ve toptan satış","Gıda, teknoloji veya yapı malzemeleri üreten fabrikalarda farklı ürünlerin parti kapasitesi ve üretim süresi vardır. Üretim bedeli emir verildiğinde düşer, ürünler süre sonunda satış stoklarına geçer.");
+  html+=card("Üretim ve toptan satış","Gıda, teknoloji veya yapı malzemeleri üreten fabrikalarda farklı ürünlerin parti kapasitesi ve üretim süresi vardır. Üretim bedeli emir verildiğinde düşer, ürünler süre sonunda satış stoklarına geçer.<br><b>Ürünlerin iki yoldan satılır:</b> (1) Oyuncuların market ve mağazaları stoğunu belirlediğin toptan fiyattan satın alır — en kârlı yol budur. (2) <b>Toptancı Hali</b> kendiliğinden çalışır: birkaç saat satılmayan stoğu maliyetinin biraz üstüne alır (haftalık kâr hakkın bitince maliyetine). Senin bir şey açman gerekmez.");
   html+=hint;
   const arr=own("fabrika");
   for(const s of arr){
@@ -606,6 +606,7 @@ function panel(){
    (s.il_ad?'<span class="tc-il">'+tm(s.il_ad)+(ie?' · üretim maliyeti ×'+Number(ie.uretim).toLocaleString("tr-TR",{maximumFractionDigits:2})+
      ' · müşteri yoğunluğu ×'+Number(ie.talep).toLocaleString("tr-TR",{maximumFractionDigits:1}):'')+'</span>':'')+
    '<p class="tc-hint">'+tm(tcCapacityDescription(s))+"</p>"+
+   '<div class="tc-ozet" data-tcth="'+Number(s.id)+'"><small class="tc-not">Toptancı Hali bilgisi yükleniyor…</small></div>'+
    bekleyen.map(q=>emirKart(q,"")).join(""),
    button("Üretim emri ver","tcProduce("+s.id+")")+
    secondary("⚙️ Otomatik üretim ayarla","tcAutoProduction("+s.id+")")+
@@ -773,9 +774,26 @@ async function ticaretMerkezEkrani(tab){
    (typeof window.ilEkonomileriEkrani==="function"?'<button class="btn ikinci" style="margin:0 0 10px" onclick="ekranAc(ilEkonomileriEkrani)">Şehir ekonomileri: 81 ilde kuruluş gideri ve müşteri</button>':'')+
    '<div id="tcPanelKok">'+panel()+'</div>';
   iskelet("Üretim ve Ticaret",html,{geri:true});
+  tcToptanciDoldur();
   if(tcSaatZaman)clearInterval(tcSaatZaman);
   tcSaatZaman=setInterval(tcSaatGuncelle,10000);
  }catch(err){iskelet("Üretim ve Ticaret",card("Bağlantı sorunu",tm(typeof hataCevir==="function"?hataCevir(err.message):err.message)),{geri:true});}
+}
+/* 03.12.2026 (Destek #864, #1015): fabrikanın Toptancı Hali satışları görünür. Sunucu: eko_toptanci_ozet(p_sirket). */
+async function tcToptanciDoldur(){
+ const kutular=[...document.querySelectorAll("[data-tcth]")];
+ for(const el of kutular){
+  const id=Number(el.getAttribute("data-tcth"));if(!id)continue;
+  try{
+   const o=await API.rpc("eko_toptanci_ozet",{p_sirket:id});
+   if(!o||!document.body.contains(el))continue;
+   const g=o.gun7||{},son=(o.son||[])[0];
+   el.innerHTML='<b>🏪 Toptancı Hali</b>'+(o.acik?' <small class="tc-not" style="display:inline">· açık, kendiliğinden çalışır</small>':' <small class="tc-not" style="display:inline">· şu anda kapalı</small>')+
+    '<div class="tc-ozet-izgara" style="margin-top:8px"><div><small>Son 7 gün</small><b>'+tm(String(Number(g.adet)||0))+' satış</b></div><div><small>Toplam</small><b>'+money(g.ciro)+'</b></div></div>'+
+    '<p class="tc-not">'+tm(String(o.bekleme_saat||3))+' saat satılmayan stoğunu maliyetinin %'+tm(String(o.marj||15))+' üstüne alır; haftalık kâr hakkın bitince maliyetine alır, böylece paran stokta kilitli kalmaz. Daha çok kazanmak için toptan fiyatını marketlerin alabileceği düzeyde tut.'+
+    (son?'<br>Son alım: '+tm(son.aciklama||"")+' · '+date(son.zaman):'')+'</p>';
+  }catch(_){el.remove();}
+ }
 }
 window.ticaretMerkezEkrani=ticaretMerkezEkrani;
 window.tcConvert=convert;window.tcProduce=produce;window.tcPrice=price;window.tcWholesale=wholesale;
