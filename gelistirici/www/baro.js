@@ -78,9 +78,27 @@ async function baroEkrani(){
 }
 window.baroEkrani=baroEkrani;
 window.baroSekme=k=>{SEKME=k;baroEkrani();};
+window.baroMahkemeUyeAta=async function(){
+ try{
+  const liste=(await API.rpc('mahkeme_aday_listesi')).filter(a=>a.uygun);
+  if(!liste.length)return toast('Şu an uygun aday yok. Mahkeme üyeliğine kendi rızasıyla aday olmuş, partisiz ve makamsız oyuncu bulunmalı.',true);
+  const m=modal('<h3>Baro adına Yüksek Mahkeme üyesi</h3><p class="alt">Yalnız kendi hesabından aday olmuş tarafsız oyunculardan birini seç. Atama hemen yürürlüğe girer.</p>'
+   +'<div class="alan"><select id="baroMhAday">'+liste.map(x=>'<option value="'+h(x.kad)+'">'+h(x.kad)+'</option>').join('')+'</select></div>'
+   +'<button class="btn altin" id="baroMhAta">Baro adına ata</button>');
+  m.querySelector('#baroMhAta').onclick=async()=>{
+   try{const r=await API.rpc('baro_mahkeme_ata',{p_kad:m.querySelector('#baroMhAday').value});
+    modalKapat();toast((r&&r.kisi?r.kisi+' ':'')+'Yüksek Mahkeme 2. üyesi olarak atandı.');await baroEkrani();}
+   catch(err){toast(hataCevir(err.message),true);}
+  };
+ }catch(err){toast(hataCevir(err.message),true);}
+};
+
 
 function panoHtml(d){
- let z='<div class="kart"><h3>📌 Duyurular</h3>';
+ let z='';
+ // 03.12.2026: Baro başkanı, baroya ait Yüksek Mahkeme koltuğuna baro adına üye atar
+ if(d.baskanim&&d.mahkeme_koltuk_bos)z+='<div class="kart" style="box-shadow:inset 0 0 0 1.5px rgba(217,178,106,.55)"><h3>⚖️ Yüksek Mahkeme 2. üye</h3><p class="alt">Baroya ait mahkeme koltuğu boş. Baro başkanı olarak, kendi rızasıyla aday olmuş partisiz ve makamsız bir oyuncuyu baro adına atayabilirsin.</p><button class="btn altin" onclick="baroMahkemeUyeAta()">Baro adına mahkeme üyesi ata</button></div>';
+ z+='<div class="kart"><h3>📌 Duyurular</h3>';
  if(d.baskanim)z+='<div class="alan"><textarea id="baroDuyuruMetin" rows="3" maxlength="3000" placeholder="Bütün üyelere bildirim olarak gider" '+TA+'></textarea></div><button class="btn altin" onclick="baroMesaj(true)">Duyuru yayımla</button>';
  z+=(d.duyurular||[]).map(m=>'<div class="liste-satir"><div class="orta"><b>Başkan Av. '+h(m.yazar)+'</b><p style="white-space:pre-wrap;margin-top:4px">'+h(m.metin)+'</p><div class="kucuk">'+h(stamp(m.zaman))+'</div></div>'+(m.silebilirim?'<button class="btn ikinci" style="width:auto" onclick="baroMesajSil('+m.id+')">Sil</button>':'')+'</div>').join('')
   +(!(d.duyurular||[]).length?'<p class="alt">Henüz duyuru yok.</p>':'')+'</div>';
