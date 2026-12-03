@@ -209,6 +209,7 @@ function sahneSecimGruplari(takvim) {
   const ben = (D.durum && D.durum.profil) || {}, benimParti = ben.parti && ben.parti.id, benimIl = ben.il_id;
   const gruplar = new Map();
   (takvim || []).forEach(s => {
+    if (s.ara_neden === "mv_ara" && s.tur !== "mv") s = Object.assign({}, s, { tur: "mv" });   // 03.12.2026: ara seçim tek kayıt
     const g = SEC_GRUP[s.tur]; if (!g || !s.oy_bas) return;
     if (s.hedef_parti_id && benimParti && +s.hedef_parti_id !== +benimParti) return;   // başka partinin kurultayı
     if (s.hedef_il_id && benimIl && +s.hedef_il_id !== +benimIl) return;               // başka ilin ara seçimi

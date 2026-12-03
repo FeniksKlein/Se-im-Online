@@ -1040,6 +1040,15 @@ function olayKarti(s){
   const p = D.durum.profil, tur = TUR[s.tur];
   const sa = siradakiAn(s);
   let cls = "", etiket = "", aksiyon = "";
+  // 03.12.2026: Milletvekili ara seçimi başvurusu kendi ekranından yapılır (il seçerek, oturduğu il şart değil)
+  if (s.ara_neden === "mv_ara" && s.asama === "basvuru" && typeof araSecimAc === "function") {
+    aksiyon = s.adayim || s.bagimsiz_adayim
+      ? `<span class="rozet yesil" style="margin-top:12px">✓ Ara seçim başvurun alındı</span><button class="btn ikinci" onclick="araSecimAc()">Başvurunu gör / geri çek</button>`
+      : `<p class="alt" style="margin-top:10px">Milletvekili olmayan herkes, oturduğu ile bakılmaksızın boş sandalyesi olan bir ilden aday olabilir.${p.parti ? "" : " Partin olmadığı için bağımsız aday olursun."}</p><button class="btn altin" onclick="araSecimAc()">İl seç ve aday ol</button>`;
+    return `<div class="olay basvuru"><div class="baslik"><b>${secimTakvimAdi(s)}</b><span class="rozet altin">Başvuru açık</span></div>
+    ${sa ? `<div class="alt" style="margin-top:6px">${sa.ad}: ${tarihSaat(sa.an)}</div><div class="sayac" data-an="${sa.an}">${kalan(sa.an - simdi())}</div>` : ""}
+    ${aksiyon}</div>`;
+  }
   if (s.asama === "basvuru" && tur.aday) {
     cls = "basvuru"; etiket = `<span class="rozet altin">Başvuru açık</span>`;
     const partiIci = !p.parti ? "Parti içi adaylık için parti üyeliği gerekir. Bağımsız aday olabilirsin."
@@ -1292,6 +1301,8 @@ async function secimEkrani(sid, sessiz){
   if (!sessiz) yukleniyor("Seçim");
   let s;
   try { s = await API.rpc("secim_detay", { p_secim: sid }); } catch (err) { if (sessiz) return; iskelet("Seçim", `<div class="bos">${e(hataCevir(err.message))}</div>`, { geri: true }); return; }
+  // 03.12.2026: ara seçimde oylama öncesi (başvuru, sıralama) ekran ara seçim ekranıdır
+  if (s.ara_tur === "mv_ara" && s.asama !== "oy" && s.asama !== "bitti" && s.asama !== "sayim" && typeof window.araSecimEkrani === "function") { if (!sessiz) await window.araSecimEkrani(); return; }
   if (s.tur === "mv" && s.asama !== "bitti" && typeof mvOrtakListePusulaBilgi === "function") await mvOrtakListePusulaBilgi(s);
   const tur = TUR[s.tur];
   let govde = `<div class="kart"><h3>${tur.ad}</h3><div class="alt">Oylama: ${tarih(s.oy_bas)}, ${saatYaz(s.oy_bas)}–${saatYaz(s.oy_bit)} · Sonuç: ${saatYaz(s.sonuc_at)}${s.goreve_bas ? ` · Göreve başlama: ${tarihSaat(s.goreve_bas)}` : ""}</div>
