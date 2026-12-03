@@ -1301,7 +1301,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       if (kp) kp.onclick = async () => { try { await API.rpc("mod_kutu_yanitla", { p_id: d.id, p_metin: null, p_kapat: true }); toast("Talep kapatıldı."); mmKutu(); } catch (err) { hata(err); } };
       const dv = k.querySelector("[data-devret]");
       if (dv) dv.onclick = () => {
-        const secenek = (r.masalar || []).filter(x => x.kod !== d.masa).concat(d.masa !== "kurucu" ? [{ kod: "kurucu", ad: "Kurucu (oyun yönetimi)" }] : []);
+        const secenek = (r.masalar || []).filter(x => x.kod !== d.masa).concat(d.masa !== "kurucu" ? [{ kod: "kurucu", ad: "Yönetime devret (kurucu ve baş moderatörler)" }] : []);
         const md = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">Talebi devret · #${d.id}</h3><p class="mm-alt" style="margin:4px 0 8px">Konu başka bir masanın alanındaysa oraya gönder.</p>
           ${secenek.map(x => `<button class="mm-btn" style="margin-top:8px" data-m="${esc(x.kod)}">${esc(x.ad)}</button>`).join("")}
           <button class="mm-btn cizgi" style="margin-top:8px" id="mmKVaz">Vazgeç</button>`);

@@ -289,7 +289,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 03.12.2026: Bakanlık hukuk müşavirliği (kadrolu bakanlık avukatı, giderler bakanlık bütçesinden, kasa birimi ve dava_muvekkil_mi NULL düzeltmesi) + UYAP Avukat Portalı.
   'zz_20261203_bakanlik_hukuk_uyap.sql',
   // 03.12.2026: TBMM Başkanı / TBMM Başkanvekili / <Parti> Grup Başkanvekili unvanları (unvan_hesap). ana_muhalefet_lideri'nden SONRA.
-  'zz_20261203_tbmm_unvan.sql'];
+  'zz_20261203_tbmm_unvan.sql',
+  // 03.12.2026: Talep kutusunda Kurucu masasına devredilen talepler baş moderatörlere de görünür ve bildirilir (mod_kutu_gorur, devir_eden). bas_moderator'den SONRA.
+  'zz_20261203_yonetime_devret_basmod.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

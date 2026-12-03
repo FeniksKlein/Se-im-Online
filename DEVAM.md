@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — 2026.12.03-12 "YÖNETİME DEVRET" BAŞ MODERATÖRLERE DE GELİR (sunucu canlıda 03.12 ~21.15, telefonlarda hemen; düğme adı web'de bu commit'le)
+- **İstek (Ercan):** "Mod ekibinde yönetime devret deyince baş moderatörlere de gelsin."
+- **Sunucu** `gelistirici/sql/zz_20261203_yonetime_devret_basmod.sql` (= `migrations/…`, canlı `yonetime_devret_basmod_20261203`): `destek_talep.devir_eden` (Kurucu masasına devreden görevli; `mod_kutu_devret('kurucu')` yazar, başka masaya devredilince boşalır). `oyun.mod_kutu_gorur`: Kurucu masasındaki DEVREDİLMİŞ talepleri baş moderatörler de görür/yanıtlar/kapatır/geri devreder; oyuncunun doğrudan Kurucu masasına düşen talepleri (görevli/kurucu hakkındaki şikâyet, öneri) yalnız kurucuda kalır; kimse kendisiyle ilgili talebi görmez. Devirde kurucuya ek olarak devreden hariç bütün baş moderatörlere bildirim (`DEVRET_BASMOD` yaması). Açık 4 eski devir (#990, #1016, #1047, #1080) `mod_kayit`'tan işaretlendi.
+- Geri alınan canlı deneme: halilmutlu kutusunda #1016/#1047/#1080 göründü, sıradan moderatör (mustafaozdm) Kurucu masasını görmedi; mustafaozdm'nin devrinde 2 baş moderatöre bildirim gitti; halilmutlu yanıtlayıp kapattı.
+- **Ekran** (`mod_merkezi.js`): devret penceresinde "Kurucu (oyun yönetimi)" → "Yönetime devret (kurucu ve baş moderatörler)".
+
 ## 03.12.2026 — 2026.12.03-11 TBMM UNVANLARI (sunucu canlıda 03.12 ~20.40, telefonlarda hemen; mağaza güncellemesi gerekmez)
 - **İstek (Ercan):** "TBMM Başkanı, başkanvekili falan bunların unvanları oyunda yazsın."
 - **Sunucu** `gelistirici/sql/zz_20261203_tbmm_unvan.sql` (= `migrations/…`, canlı `tbmm_unvan_20261203`, `oyun._yama` işaretleri `TBMM_UNVAN`, `TBMM_BSKV_UNVAN`): `oyun.unvan_hesap` — `tbmm` → "TBMM Başkanı" (Cumhurbaşkanından hemen sonra, parti eki yok); `bskv` → "TBMM Başkanvekili"; `grup_bskv` → "<KISA> Grup Başkanvekili" (makamlar.parti_id); ikisine de varsa " · CYP Genel Başkan Yardımcısı" eki. Sonra `unvan_yenile()`; `unvan-onbellek` cron'u her dakika yeniler (yeni seçilen TBMM Başkanı bir dakika içinde unvanını alır).
