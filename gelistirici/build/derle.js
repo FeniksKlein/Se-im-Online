@@ -168,6 +168,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hukumet_sozcu.js'),'utf8')+'</script></body>');
 // 03.12.2026: Cumhurbaşkanlığı Sözcüsü (cb_sozcu_*) — hukumet_sozcu.js'ten SONRA; kartı Hükümet Sözcüsü kartının üstüne koyar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','cb_sozcu.js'),'utf8')+'</script></body>');
+// 03.12.2026: UYAP Avukat Portalı + Bakanlık Hukuk Müşavirliği (uyap_portal, bakanlik_hukuk_panel). hukuk_burolari.js ve bakanlik_dava.js'ten SONRA.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','uyap.js'),'utf8')+'</script></body>');
 // 02.12.2026: Yardım Merkezi ("Nasıl yapılır?": soru ara, adım adım cevap, "Beni oraya götür") + Sade Gündem (yeni oyuncu görünümü). EN SONDA: Gündem'in son hâlini düzenler.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yardim_merkezi.js'),'utf8')+'</script></body>');
 // 03.12.2026: Şirket adı değiştirme (sirket_ad_*) — Şirketim › Özet'e kart; sirketTekSirketEkrani'nı en dıştan sarar.

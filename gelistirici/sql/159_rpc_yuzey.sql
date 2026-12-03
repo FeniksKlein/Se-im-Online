@@ -166,6 +166,7 @@ declare
     'masak_liste', 'masak_dosya_ac', 'masak_mali_dosya', 'masak_ayar_kaydet', 'masak_ustlen', 'masak_geri_al', 'masak_riskli', 'masak_para_izi', 'masak_aglar',
     'masak_incele_ac', 'masak_incele_liste', 'masak_incele_akis', 'masak_incele_detay', 'masak_incele_not', 'masak_incele_mesaj', 'masak_incele_dondur', 'masak_incele_karar', 'masak_incele_kapat', 'masak_incele_yeniden_ac', 'masak_incele_durum', -- 02.12.2026: MASAK oyuncu incelemesi
     'eko_toptanci_ozet', -- 03.12.2026: fabrika Toptancı Hali özeti
+    'bakanlik_hukuk_panel', 'bakanlik_avukat_adaylari', 'bakanlik_avukat_teklif', 'bakanlik_avukat_yanit', 'bakanlik_avukat_teklif_geri', 'bakanlik_avukat_maas', 'bakanlik_avukat_gorevden_al', 'bakanlik_avukat_istifa', 'bakanlik_dava_avukat_ata', 'uyap_portal', -- 03.12.2026: Bakanlık hukuk müşavirliği + UYAP
     'cb_sozcu_panel', 'cb_sozcu_adaylari', 'cb_sozcu_ata', 'cb_sozcu_teklif_geri', 'cb_sozcu_yanit', 'cb_sozcu_gorevden_al', 'cb_sozcu_istifa', 'cb_sozcu_aciklama', -- 03.12.2026: Cumhurbaşkanlığı Sözcüsü
     'admin_masak', 'admin_masak_karar', 'admin_min_uygulama', 'admin_mod_kayit', 'admin_moderator_ayarla', 'admin_moderatorler',
     'admin_oyuncu', 'admin_ozet', 'admin_sikayet_karar', 'admin_sikayetler', 'admin_supheler', 'admin_transferler_sayfa',
