@@ -4,6 +4,10 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — DETP GENEL BAŞKANLIK KURULTAYI (canlıda 03.12 ~13.40)
+- **Karar (Ercan):** "DETP'de 5 Aralık Cuma günü genel başkanlık seçimi için kurultay ayarla; saat 15:00'ten sonra üye olanlar oy kullanamasın."
+- Seçim #134171 (`kurultay`, ara, hedef_parti_id 25, donem `ara-gb-25-20261205-yonetim`, ara_neden `yonetim_karari`): adaylık 03.12 15:00 → 05.12 08:00; oy 05.12 08:00–22:00; sonuç 22:30; göreve başlama 23:00. Üyelik kesimi `onsecim_uyelik_kesim` = basvuru_bas = **03.12 15:00** (doğrulandı). `secim_takvim_istisna` satırı eklendi. Olay + 66 üyeye bildirim. Kayıt: `gelistirici/operasyonlar/20261203_detp_kurultay.sql`.
+
 ## 03.12.2026 — 2026.12.03-7 TOPTANCI HALİ: KİLİTLİ STOK ÇÖZÜLDÜ + SATIŞLAR GÖRÜNÜR (sunucu canlıda 03.12 ~13.10; ekran web'de bu commit'le)
 - **Şikâyetler:** Destek #864 (İzmirli: "fabrika ürünlerim satılmıyor, toptan kısmında seçenek yok, otopilotu nereden açarım"), #1015 (trksskl, ERDEM A.Ş.: "1 hafta önce ürettiklerim hâlâ satılmadı"), #858 (ararati: marketimde yalnız fast food satılıyor).
 - **Teşhis:** (1) #858 02.12-4 NPC hızlandırmasıyla zaten çözülmüş (21 Kebap 02.12'den beri zeytinyağı, kulaklık, çay, kahve satıyor). (2) Toptancı Hali alım miktarını haftalık toptancı KÂR hakkına bölüyordu (`floor(kalan / birim kâr)`): hak azalınca birim kârı büyük ürün (premium telefon ~8 bin ₺ kâr) hiç alınmıyor, hak 0 iken fabrika tamamen atlanıyordu → sermaye stokta kilitli (ERDEM: kalan hak 1.073 ₺, ~270 bin ₺ maliyetli stok). (3) Oyuncu Toptancı Hali satışını hiçbir yerde görmüyordu; ekranlar "fabrika ürünleri doğrudan satılmaz" diyordu.
