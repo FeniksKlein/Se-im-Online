@@ -42039,7 +42039,7 @@ document.addEventListener('click',async ev=>{
 
   const NOTLAR = [
     ["İl ve vali", "Türkiye'de 81 il vardır. Mülki idare bölümleri il ve ilçedir. İlin genel idaresinin başı validir; ilçenin başında kaymakam, köyün başında muhtar bulunur. İl yönetiminin temel kanunu 5442 sayılı İl İdaresi Kanunu'dur."],
-    ["Valinin konumu", "Vali, ilde Cumhurbaşkanı'nın temsilcisi ve idari yürütme vasıtasıdır. Valileri Cumhurbaşkanı atar ve görevden alır. İllerde hükümet politikasının uygulanmasından ve kamu hizmetlerinin eşgüdümünden vali sorumludur. Vali görevi başında olmadığında kendisine vali yardımcısı vekâlet eder."],
+    ["Valinin konumu", "Vali, ilde Cumhurbaşkanı'nın temsilcisi ve idari yürütme vasıtasıdır. Valileri Cumhurbaşkanı atar ve görevden alır; oyunda İçişleri Bakanı da vali atayıp görevden alabilir. İllerde hükümet politikasının uygulanmasından ve kamu hizmetlerinin eşgüdümünden vali sorumludur. Vali görevi başında olmadığında kendisine vali yardımcısı vekâlet eder."],
     ["Anayasa", "İdare, kuruluş ve görevleriyle bir bütündür; merkezden yönetim ve yerinden yönetim esaslarına dayanır. İllerin idaresi yetki genişliği esasına dayanır. Mahalli idareler il özel idaresi, belediye ve köydür; merkezî idarenin bunlar üzerindeki denetim yetkisine idari vesayet denir. Belediye başkanı seçimle gelir; kanun yapmak TBMM'nin işidir, valinin değil."],
     ["Yetkiler", "İldeki genel kolluk (emniyet ve jandarma) valinin emrindedir; ilin huzur ve güvenliğinden vali sorumludur. Vali, adli ve askerî kuruluşlar dışındaki devlet dairelerini denetler. Kanun ve Cumhurbaşkanlığı kararnamelerinin verdiği yetkiyi kullanmak için genel emir çıkarabilir. İl idare kuruluna vali başkanlık eder. İlde görevli memurlar hakkında soruşturma iznini vali verir."],
     ["Kamu düzeni ve afet", "Vali bir toplantı ya da gösteri yürüyüşünü en çok bir ay erteleyebilir; kamu düzeni için ildeki belirli yerlere giriş ve çıkışı en çok 15 gün sınırlayabilir. İlde afet ve acil durum yönetiminin sorumlusu validir."],
@@ -42264,7 +42264,7 @@ document.addEventListener('click',async ev=>{
     const pano = (k, h) => KX() ? KX().pano("vl", k, akt, h) : h;
     const kisiSatir = (ad, alt, sag) => `<div class="vl-satir"><span class="vlx-harf" style="--h:${KX() ? KX().ton(ad) : 220}" aria-hidden="true">${e(KX() ? KX().harfler(ad, 1) : "?")}</span><div class="vlx-s-g">${alt}</div>${sag || ""}</div>`;
     iskelet("Valilik", `<div id="vlKok" class="vlx">
-      <section class="vlx-kapak"><h2>Türkiye valilikleri</h2><p>Valiyi Cumhurbaşkanı atar; il genel idaresinin ve kamu düzeninin başıdır.</p>
+      <section class="vlx-kapak"><h2>Türkiye valilikleri</h2><p>Valiyi Cumhurbaşkanı ya da İçişleri Bakanı atar; il genel idaresinin ve kamu düzeninin başıdır.</p>
         ${haritaHtml(d)}
         <div class="vlx-lejant"><span><i style="background:#4C7BD9"></i>Vali görevde</span><span><i style="background:#24305A;box-shadow:inset 0 0 0 1px #3a4778"></i>Vali yok</span>${d.gorevim ? '<span><i style="background:#F2B33D"></i>Senin ilin</span>' : ""}${Number(((D.durum || {}).profil || {}).il_id) && !(d.gorevim && Number(d.gorevim.il_id) === Number(D.durum.profil.il_id)) ? '<span><i style="background:#33437A;box-shadow:inset 0 0 0 1px #4a5c9a"></i>İkamet ilin</span>' : ""}</div>
         ${KX() ? KX().sayilar([[`${n(valiler.length)}<span style="font-size:14px;color:#C3CFEE"> / 81</span>`, "ilde vali görevde"], [n(adaylar.length), "havuzdaki aday"], [tl(d.gunluk_maas).replace(" ₺", "₺"), "günlük vali maaşı"]]) : ""}
@@ -42277,7 +42277,7 @@ document.addEventListener('click',async ev=>{
         ${valiler.map(v => kisiSatir(v.vali, `<b>${e(v.il)}</b> · ${e(v.vali)}<span class="kucuk">göreve başlama ${tarihSaat(v.bas)}${v.sureli ? " · bitiş " + tarihSaat(v.bitis) : ""}</span>`,
           d.cb ? `<button class="btn ikinci" onclick="vlGorevdenAl(${v.il_id},'${e(v.il)}','${e(v.vali)}')">Görevden al</button>` : "")).join("") || bos("Henüz atanmış vali yok.")}</section>`)}
       ${pano("havuz", `<section class="vlx-kart"><h2>Vali havuzu <span class="kucuk">${adaylar.length} aday</span></h2>
-        <p class="alt">Valilik sınavını geçen oyuncular. Cumhurbaşkanı bu listeden atama yapar.</p>
+        <p class="alt">Valilik sınavını geçen oyuncular. Cumhurbaşkanı ya da İçişleri Bakanı bu listeden atama yapar.</p>
         ${adaylar.map(a => kisiSatir(a.kad, `${kisi(a)}<span class="kucuk">${a.il ? e(a.il) + " Valisi" : "atama bekliyor"} · havuza giriş ${tarih(a.giris)}${a.atama_sayisi ? " · " + a.atama_sayisi + " atama" : ""}${a.engel ? " · siyasi görevde, atanamaz" : ""}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</span>`,
           d.cb && !a.engel ? `<button class="btn ikinci" onclick="vlAdayAta('${e(a.kad)}')">Ata</button>` : "")).join("") || bos("Havuz boş.")}</section>`)}
       ${pano("kararlar", `<section class="vlx-kart"><h2>Son kararlar</h2>${(d.gecmis || []).map(g => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(g.kisi || "")}</b> · ${e(OLAY[g.olay] || g.olay)}${g.il ? " · " + e(g.il) : ""} <span class="kucuk">${tarihSaat(g.zaman)}</span>${g.aciklama ? `<span class="kucuk">${e(g.aciklama)}</span>` : ""}</div></div>`).join("") || bos("Henüz karar yok.")}</section>`)}
@@ -42287,7 +42287,7 @@ document.addEventListener('click',async ev=>{
 
   const calis = async (fn, basari) => { try { const r = await fn(); ozetOn.t = 0; if (basari) toast(basari); await window.valilikEkrani(); return r; } catch (err) { toast(hataCevir(err.message), true); } };
   window.vlBasvur = async () => { if (!await onayla("Mülki İdare Akademisi", `Kayıt harcı ${tl((window._vlDurum || {}).harc || 25000)} cüzdanından alınır. 24 saatlik eğitimden sonra valilik sınavına girebilirsin.`, "Kaydol")) return; return calis(() => rpc("vali_basvur"), "Akademiye kaydoldun."); };
-  window.vlHavuzCik = async () => { if (!await onayla("Havuzdan çık", "Vali havuzundan çıkarsan Cumhurbaşkanı seni atayamaz. Sınava yeniden girmeden dilediğinde geri dönebilirsin.", "Havuzdan çık", true)) return; return calis(() => rpc("vali_havuz_cik"), "Havuzdan çıktın."); };
+  window.vlHavuzCik = async () => { if (!await onayla("Havuzdan çık", "Vali havuzundan çıkarsan Cumhurbaşkanı ya da İçişleri Bakanı seni atayamaz. Sınava yeniden girmeden dilediğinde geri dönebilirsin.", "Havuzdan çık", true)) return; return calis(() => rpc("vali_havuz_cik"), "Havuzdan çıktın."); };
   window.vlHavuzGir = () => calis(() => rpc("vali_havuz_gir"), "Vali havuzuna döndün.");
   window.vlIstifa = async () => { if (!await onayla("Valilikten istifa", "Görevin sona erer; vali havuzunda aday olarak kalırsın.", "İstifa et", true)) return; return calis(() => rpc("vali_istifa"), "Valilik görevinden ayrıldın."); };
   window.vlAta = async () => { const k = $("#vlAday").value, il = Number($("#vlIl").value), ad = $("#vlIl").selectedOptions[0].textContent.split(" · ")[0];
