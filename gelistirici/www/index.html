@@ -621,6 +621,7 @@ const YUK = window.YUK = (function(){
   ["bakanlik_masasi","bakanlik_etkinlikleri","yurutme_butce_masasi","cuzdan_hareketleri","sirket_satis_raporu","ilan_sirket_raporu"].forEach(f => OKU.add(f));
   OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
   ["hukumet_sozcu_panel","hukumet_sozcu_adaylari"].forEach(f => OKU.add(f)); // 02.12.2026: Hükümet Sözcüsü (STABLE)
+  ["cb_sozcu_panel","cb_sozcu_adaylari"].forEach(f => OKU.add(f)); // 03.12.2026: Cumhurbaşkanlığı Sözcüsü (STABLE)
   const onb = new Map(), ucusta = new Map();
   let hataSay = 0, bekleSon = 0, nesil = 0, sonEtkilesim = 0;
   const sil = () => { onb.clear(); nesil++; };
@@ -804,7 +805,7 @@ const TUR = {
   bel:      { ad: "İl Belediye Başkanlığı Seçimi", kisa: "Belediye seçimi" },
   kurultay: { ad: "Kurultay — Genel Başkan Seçimi", kisa: "Kurultay", aday: "Genel başkanlığa aday ol" }
 };
-const MAKAM_AD = { mv: "Milletvekili", bel: "İl Belediye Başkanı", cb: "Cumhurbaşkanı", cb_yardimcisi: "Cumhurbaşkanı Yardımcısı", hukumet_sozcu: "Hükümet Sözcüsü", bakan: "Bakan", tbmm: "TBMM Başkanı", bskv: "TBMM Başkanvekili", grup_bskv: "Grup Başkanvekili" };
+const MAKAM_AD = { mv: "Milletvekili", bel: "İl Belediye Başkanı", cb: "Cumhurbaşkanı", cb_yardimcisi: "Cumhurbaşkanı Yardımcısı", hukumet_sozcu: "Hükümet Sözcüsü", cb_sozcu: "Cumhurbaşkanlığı Sözcüsü", bakan: "Bakan", tbmm: "TBMM Başkanı", bskv: "TBMM Başkanvekili", grup_bskv: "Grup Başkanvekili" };
 const makamYaz = (m) => m.tur === "bakan" ? (m.bakanlik_ad || "Bakanlık").replace("Bakanlığı", "Bakanı") : (MAKAM_AD[m.tur] || m.tur) + (m.il_ad ? " · " + m.il_ad : "");
 
 /* =====================================================================

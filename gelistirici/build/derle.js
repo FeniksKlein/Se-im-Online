@@ -166,6 +166,8 @@ for (const m of ['tbmm_salon.js','tbmm_merkez.js'])
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','ara_secim.js'),'utf8')+'</script></body>');
 // 02.12.2026: Hükümet Sözcüsü (hukumet_sozcu_*) — hukumetHtml'i sarar, kartı Kabine'nin üstüne koyar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hukumet_sozcu.js'),'utf8')+'</script></body>');
+// 03.12.2026: Cumhurbaşkanlığı Sözcüsü (cb_sozcu_*) — hukumet_sozcu.js'ten SONRA; kartı Hükümet Sözcüsü kartının üstüne koyar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','cb_sozcu.js'),'utf8')+'</script></body>');
 // 02.12.2026: Yardım Merkezi ("Nasıl yapılır?": soru ara, adım adım cevap, "Beni oraya götür") + Sade Gündem (yeni oyuncu görünümü). EN SONDA: Gündem'in son hâlini düzenler.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yardim_merkezi.js'),'utf8')+'</script></body>');
 // 03.12.2026: Şirket adı değiştirme (sirket_ad_*) — Şirketim › Özet'e kart; sirketTekSirketEkrani'nı en dıştan sarar.
