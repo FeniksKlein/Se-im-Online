@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — 2026.12.03-2 HESAP YAŞI MUAFİYETİ: 2 Aralık 23:59'a kadar üye olanlar (sunucu canlıda 03.12 ~10.20, telefonlarda hemen)
+- **Karar (Ercan):** "Oy kullanma ve aday olma şartını 2 Aralık 23:59'a kadar üye olanlar için kaldır."
+- **Sunucu** (`gelistirici/sql/zz_20261203_hesap_yasi_muafiyet.sql` = `migrations/…`, canlı `hesap_yasi_muafiyet_20261203`): `oyun.ayarlar.hesap_yasi_muaf_kesim` = 2026-12-02 23:59:59+03; `oyun.hesap_yasi_muaf(p)`. `oy_uyari` (oy: sandıktan 24 saat önce hesap) muaf hesapta aranmaz. Yeni `oyun.uyari_aday(p, ref)` = `uyari` ama muaf hesapta hesap yaşı yok; adaylık fonksiyonları (`ara_mv_uygunluk`, `aday_ol`, `bagimsiz_aday_ol`, `il_kongre_aday_ol`, `cb_aday_belirle`, `cb_aday_teklif_cevap`, `parti_aday_ata`, `parti_aday_uye_ara`, `_liste_tamamla_ata/il`, `yp_mv_uygunluk`) `uyari` yerine bunu çağırır. E-posta/cihaz doğrulaması, aynı cihaz şüphesi, kıdem şartı sürer. Para gönderme, kredi, parti/dernek kurma vb. hesap yaşı AYNEN.
+- 2.461 hesap muaf, 36 hesap (3 Aralık 00.00 sonrası) değil; ara seçimde 463 oyuncunun yaş engeli kalktı. Sınır doğrulandı (23.57 muaf, 00.00 değil). Canlıda geri alınan işlemle 2 Aralık 22.28 hesabı başvurdu; 3 Aralık hesabı hâlâ engelli.
+- Kapatmak: `update oyun.ayarlar set hesap_yasi_muaf_kesim = null where id = 1;`
+
 ## 03.12.2026 — 2026.12.03-1 ARA SEÇİM ADAYLIĞI: "milletvekili olmayanlar aday olamıyor" (sunucu canlıda 03.12 ~10.30, telefonlarda hemen; yeni kart web'de bu commit'le)
 - **Şikâyet (Ercan):** "Milletvekili adayı olmakta sıkıntı varmış, milletvekili olmayan oyuncular aday olamıyormuş; çöz, yayına al."
 - **Teşhis (canlı, 03.12 ~10.00):** başvuru 00.00'da açılmış, 10 saatte yalnız 6 başvuru. Son 3 günde aktif, milletvekili olmayan oyunculardan 357'si sunucuda sorunsuz başvurabiliyordu; 415'i "Hesabın en az 3 günlük olmalı" engeline takılıyordu (Yönetime Yaz #1004: "hesabım 23.16'da 3 gün oluyor, başvuru 20.00'de bitiyor"). Ayrıca ara seçim takvimde `mv` olarak geldiği için Gündem/Sandık'taki seçim kartında **hiç "aday ol" düğmesi yoktu**; başvuru yalnız Gündem'in üstündeki "Milletvekili Ara Seçimi" kartından yapılabiliyordu.
