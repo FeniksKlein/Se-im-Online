@@ -4,6 +4,11 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — 2026.12.03-3 ANA MUHALEFET: iktidarın ittifak ortağı ana muhalefet sayılmaz (sunucu canlıda 03.12 ~10.40)
+- **Bildirim (Ercan):** "Ana muhalefet lideri Kamar görünüyor ama Kamar iktidar ittifak ortağı; ana muhalefet lideri Adil Karahanlı."
+- **Teşhis:** `oyun.ana_muhalefet()` iktidarı yalnız CB'nin şu anki partisinden alıyordu; CB (mehmetemincelik) partisiz olduğu için iktidar boş kalıyor, en büyük grup (CYP, sonra ittifak ortağı MBP) ana muhalefet çıkıyordu.
+- **Düzeltme** (`zz_20261203_ana_muhalefet_ittifak.sql`, canlı `ana_muhalefet_ittifak_20261203`): CB partisizse onu kazandığı CB seçiminde aday gösteren parti iktidardır; iktidar partilerinin `ittifak_uyeler` ortakları da iktidar bloğundadır. Sonuç: ana muhalefet MKP (Adil Karahanlı, 66 MV); unvanlar yenilendi.
+
 ## 03.12.2026 — 2026.12.03-2 HESAP YAŞI MUAFİYETİ: 2 Aralık 23:59'a kadar üye olanlar (sunucu canlıda 03.12 ~10.20, telefonlarda hemen)
 - **Karar (Ercan):** "Oy kullanma ve aday olma şartını 2 Aralık 23:59'a kadar üye olanlar için kaldır."
 - **Sunucu** (`gelistirici/sql/zz_20261203_hesap_yasi_muafiyet.sql` = `migrations/…`, canlı `hesap_yasi_muafiyet_20261203`): `oyun.ayarlar.hesap_yasi_muaf_kesim` = 2026-12-02 23:59:59+03; `oyun.hesap_yasi_muaf(p)`. `oy_uyari` (oy: sandıktan 24 saat önce hesap) muaf hesapta aranmaz. Yeni `oyun.uyari_aday(p, ref)` = `uyari` ama muaf hesapta hesap yaşı yok; adaylık fonksiyonları (`ara_mv_uygunluk`, `aday_ol`, `bagimsiz_aday_ol`, `il_kongre_aday_ol`, `cb_aday_belirle`, `cb_aday_teklif_cevap`, `parti_aday_ata`, `parti_aday_uye_ara`, `_liste_tamamla_ata/il`, `yp_mv_uygunluk`) `uyari` yerine bunu çağırır. E-posta/cihaz doğrulaması, aynı cihaz şüphesi, kıdem şartı sürer. Para gönderme, kredi, parti/dernek kurma vb. hesap yaşı AYNEN.
