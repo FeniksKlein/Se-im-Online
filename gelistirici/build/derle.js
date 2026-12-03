@@ -168,6 +168,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hukumet_sozcu.js'),'utf8')+'</script></body>');
 // 02.12.2026: Yardım Merkezi ("Nasıl yapılır?": soru ara, adım adım cevap, "Beni oraya götür") + Sade Gündem (yeni oyuncu görünümü). EN SONDA: Gündem'in son hâlini düzenler.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yardim_merkezi.js'),'utf8')+'</script></body>');
+// 03.12.2026: Şirket adı değiştirme (sirket_ad_*) — Şirketim › Özet'e kart; sirketTekSirketEkrani'nı en dıştan sarar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sirket_ad_degis.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});

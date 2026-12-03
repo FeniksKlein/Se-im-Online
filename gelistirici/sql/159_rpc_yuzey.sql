@@ -391,7 +391,9 @@ declare
     'meclis_arastirma_uye_ol', 'meclis_arastirma_baskan_oy', 'meclis_arastirma_davet', 'meclis_arastirma_cevap', 'meclis_arastirma_rapor', 'meclis_arastirma_serh',
     'vekil_oy_kaydi', 'kom_salon', 'kom_konus', 'tbmm_dilekce_ver', 'tbmm_dilekceler', 'tbmm_dilekce_karar', 'tbmm_dilekce_bakan_cevap',
     'tbmm_soru_ver', 'tbmm_soru_cevapla', 'tbmm_sorular', 'hb_planla', 'hb_iptal', 'hb_liste', 'hb_detay', 'hb_katil', 'hb_soru_sor', 'hb_soru_begen',
-    'hb_yanitla', 'hb_puanla', 'hb_kaldir', 'hb_soru_kaldir', 'tbmm_vekil_karne', 'tbmm_meclis_siralama', 'tbmm_ozet'
+    'hb_yanitla', 'hb_puanla', 'hb_kaldir', 'hb_soru_kaldir', 'tbmm_vekil_karne', 'tbmm_meclis_siralama', 'tbmm_ozet',
+    -- 03.12.2026 Şirket adı değiştirme (sql/zz_20261203_sirket_ad_degistir.sql)
+    'sirket_ad_bilgi', 'sirket_ad_degistir'
   ];
 -- @@rpc_yuzey_izin_son@@
   anon_izin text[] := array['surum', 'uygulama_ayar'];
