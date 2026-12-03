@@ -279,7 +279,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 02.12.2026: Hükümet Sözcüsü makamı (hukumet_sozcu_*).
   'zz_20261202_hukumet_sozcusu.sql',
   // 02.12.2026: MASAK oyuncu incelemesi ("İncelemeye al", İncelemede sekmesi; masak_incele_*). masak_duzen'den SONRA.
-  'zz_20261202_masak_inceleme.sql'];
+  'zz_20261202_masak_inceleme.sql',
+  // 03.12.2026: Ana muhalefet = iktidar ve ittifak ortakları dışındaki en büyük grup (ana_muhalefet()).
+  'zz_20261203_ana_muhalefet_ittifak.sql',
+  // 03.12.2026: Ana muhalefet partisinin genel başkanına "Ana Muhalefet Lideri" unvanı (unvan_hesap). ittifak dosyasından SONRA.
+  'zz_20261203_ana_muhalefet_lideri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

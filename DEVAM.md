@@ -4,6 +4,10 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — 2026.12.03-6 ANA MUHALEFET LİDERİ UNVANI (sunucu canlıda 03.12 ~00.30, telefonlarda hemen; mağaza güncellemesi gerekmez)
+- **İstek (Ercan):** "Oyunda ana muhalefet partisi liderine Ana Muhalefet Lideri ibaresi ekle."
+- **Sunucu** `gelistirici/sql/zz_20261203_ana_muhalefet_lideri.sql` (canlı migration `zz_20261203_ana_muhalefet_lideri`): `oyun.unvan_hesap` — ana muhalefet partisinin GB'si "Ana Muhalefet Lideri · <KISA> Genel Başkanı"; sonra `unvan_yenile()`. Parti seçimi `oyun.ana_muhalefet()`'ten (güncel tanım 2026.12.03-3 ittifak dosyası). Her iki dosya `sql_birlestir.js` listesine eklendi (ittifak önce). Canlı doğrulama: MKP · "Ana Muhalefet Lideri · MKP Genel Başkanı"; diğer GB unvanları aynı.
+
 ## 03.12.2026 — 2026.12.03-5 YAYINEVİM SEKMESİ: stok yönetimi ve yeni baskı tek yerde (ekran web'de bu commit'le; telefonlar mağaza sürümüyle; sunucu değişikliği yok)
 - **Öneri (Destek #759, Vicyo; Ercan "bunu da düzenle"):** yayınevi yöneticisi stoğu biten kitaba yeni baskı yapmak için yüzlerce kitap arasında kaydırıyordu; kendi kitaplarını ve stok durumunu gördüğü ayrı sekme istendi.
 - **Kitaplar ekranı** (`gelistirici/www/kitap_vitrini.js`): yalnız yayınevi yöneticisine (benim_yayinevleri) görünen **"Yayınevim"** sekmesi (Dosyalarım'ın yanında; stoğu biten kitap sayısı kırmızı rozette). İçinde: birden çok yayınevi varsa yayınevi seçimi; "Stoğu biten / Az kalan (≤10) / Yayındaki tüm kitaplar" kutuları (dokununca süzer); karar bekleyen dosya afişi (→ Dosyalarım); kitap/yazar araması; liste stoğu en az olandan sıralı; her satırda **Yeni baskı** (10/50/100/200 hızlı seçim, gider ve baskı sonrası stok önizlemesi; `uc_kitap_islem('yenibaski')` — yetki, adet ve gider sunucuda doğrulanır). `window.soKitapYayinevimAc(süzgeç)` doğrudan açar.
