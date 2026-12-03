@@ -283,7 +283,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 03.12.2026: Ana muhalefet = iktidar ve ittifak ortakları dışındaki en büyük grup (ana_muhalefet()).
   'zz_20261203_ana_muhalefet_ittifak.sql',
   // 03.12.2026: Ana muhalefet partisinin genel başkanına "Ana Muhalefet Lideri" unvanı (unvan_hesap). ittifak dosyasından SONRA.
-  'zz_20261203_ana_muhalefet_lideri.sql'];
+  'zz_20261203_ana_muhalefet_lideri.sql',
+  // 03.12.2026: Kitap paneli sırası — yayınevi yöneticisinin bekleyen/stoğu biten kitapları listenin başında (mağazadaki eski uygulama da).
+  'zz_20261203_kitap_panel_sira.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

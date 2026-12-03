@@ -64,7 +64,8 @@ const shot = process.argv[2];
     const tasma = async () => page.evaluate(() => [...document.querySelectorAll('#icerik *, #modal *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(el).position !== 'fixed' && !el.closest('.kt-segment,.kt-raf,.segment'); }).map(el => el.className || el.tagName).slice(0, 5));
 
     // 1) Vitrin: Dosyalarım afişi
-    await page.evaluate(() => soKitapVitriniAc());
+    // 03.12.2026: yayınevi yöneticisi ekranı Yayınevim'de açar; afiş Vitrin'de
+    await page.evaluate(async () => { await soKitapVitriniAc(); soKitapSekme('vitrin'); });
     await page.waitForSelector('.kt-dosya-afis');
     const afis = await page.textContent('.kt-dosya-afis');
     assert.match(afis, /1 kitabın incelemede/, et('afiş bekleyen'));
@@ -127,6 +128,8 @@ const shot = process.argv[2];
     // 6) İş Dünyası › Kitap ve yayınevi
     await page.evaluate(() => ucEkonomiEkrani('kitap'));
     await page.waitForFunction(() => /Kitap yaz, yayımla/.test(document.querySelector('#icerik')?.textContent || ''));
+    // 03.12.2026: yöneticide varsayılan süzgeç Yayınevim; yazarın kendi dosyaları Kitaplarım'da
+    await page.evaluate(() => ucBookFilter('benim')); await page.waitForTimeout(150);
     const ue = await page.textContent('#icerik');
     assert.match(ue, /Yayınevi gördü/, et('İD: aşama'));
     assert.match(ue, /Karar en geç/, et('İD: son tarih'));
@@ -134,7 +137,9 @@ const shot = process.argv[2];
     assert.match(ue, /Geri çek/, et('İD: geri çek'));
     assert.match(ue, /Başka yayınevine de gönder/, et('İD: kopya'));
     assert.match(ue, /Yayınevinin gerekçesi: Metin kısa/, et('İD: gerekçe'));
-    assert.match(ue, /Karar için son/, et('İD: yayınevine süre'));
+    await page.evaluate(() => ucBookFilter('yayinevim')); await page.waitForTimeout(150);
+    const uy = await page.textContent('#icerik');
+    assert.match(uy, /Karar için son/, et('İD: yayınevine süre'));
     assert.doesNotMatch(ue, /Yayınevini değiştir/, et('İD: eski taşıma düğmesi yeni sunucuda yok'));
     assert.deepEqual(await tasma(), [], et('İD taşma'));
     await cek('is_dunyasi');
@@ -151,6 +156,8 @@ const shot = process.argv[2];
     await page.evaluate(() => { YENI = false; });
     await page.evaluate(() => ucEkonomiEkrani('kitap'));
     await page.waitForFunction(() => /Kitap yaz, yayımla/.test(document.querySelector('#icerik')?.textContent || ''));
+    // 03.12.2026: yöneticide varsayılan süzgeç Yayınevim; yazarın kendi dosyaları Kitaplarım'da
+    await page.evaluate(() => ucBookFilter('benim')); await page.waitForTimeout(150);
     const eski = await page.textContent('#icerik');
     assert.doesNotMatch(eski, /Başka yayınevine de gönder/, et('eski sunucu: kopya yok'));
     assert.match(eski, /Yayınevini değiştir/, et('eski sunucu: değiştir var'));
