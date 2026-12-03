@@ -4,6 +4,11 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — 2026.12.03-11 TBMM UNVANLARI (sunucu canlıda 03.12 ~20.40, telefonlarda hemen; mağaza güncellemesi gerekmez)
+- **İstek (Ercan):** "TBMM Başkanı, başkanvekili falan bunların unvanları oyunda yazsın."
+- **Sunucu** `gelistirici/sql/zz_20261203_tbmm_unvan.sql` (= `migrations/…`, canlı `tbmm_unvan_20261203`, `oyun._yama` işaretleri `TBMM_UNVAN`, `TBMM_BSKV_UNVAN`): `oyun.unvan_hesap` — `tbmm` → "TBMM Başkanı" (Cumhurbaşkanından hemen sonra, parti eki yok); `bskv` → "TBMM Başkanvekili"; `grup_bskv` → "<KISA> Grup Başkanvekili" (makamlar.parti_id); ikisine de varsa " · CYP Genel Başkan Yardımcısı" eki. Sonra `unvan_yenile()`; `unvan-onbellek` cron'u her dakika yeniler (yeni seçilen TBMM Başkanı bir dakika içinde unvanını alır).
+- Canlı doğrulama: 3 başkanvekili "TBMM Başkanvekili", 11 grup başkanvekili "CYP/MBP/MKP/YDP/TEP Grup Başkanvekili"; görevsiz MV "İl Milletvekili" aynı; geri alınan denemede tbmm makamı → "TBMM Başkanı". Ana Muhalefet Lideri satırı korundu.
+
 ## 03.12.2026 — 2026.12.03-10 BAKANLIK HUKUK MÜŞAVİRLİĞİ + KADROLU BAKANLIK AVUKATI + UYAP AVUKAT PORTALI (sunucu canlıda 03.12 ~20.30; ekran web'de bu commit'le, telefonlar 1.0.16 ile)
 - **İstek (Ercan):** "Bakanlıklar avukatı olmadığı için savunma yapamıyor; maaşlı bakanlık avukatı ya da bakanlık avukatla anlaşabilsin. Mahkeme cezaları, maaşı vs. hepsi bakanlık bütçesinden ödensin. Avukatlar için UYAP tarzı bir sistem ayarla."
 - **Kök nedenler (canlıda bulundu):** (1) `oyun.dava_muvekkil_mi` kurum davalı dosyada (`davali` boş) NULL dönüyordu; `not NULL` her avukatı eliyordu → Baro bakanlık/kurum dosyalarına avukat bulamıyordu ("görev alabilecek avukat yok"), otomatik atama da boş kalıyordu. Artık `coalesce(..., false)`. (2) `oyun.adliye_kurum_kes` bakanlık kasasını TL sanıyordu (kasa "milyar" biriminde, TL = kasa × `pazar_tl_milyar()` ≈ 151.493): 10.000 ₺ ceza bakanlığın bütün kasasını (~1,7 milyon ₺) silebilirdi; açık #168 (MEB) ve #170 (İçişleri) bu yüzden riskteydi. Artık TL'ye çevrilerek kesilir. (3) Bakanlık adına avukat ücreti, Baro ücreti ve (davalıyken) istinaf teminatı bakanın kendi cüzdanından alınıyordu.
