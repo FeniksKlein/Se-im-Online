@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 03.12.2026 — 2026.12.03-5 YAYINEVİM SEKMESİ: stok yönetimi ve yeni baskı tek yerde (ekran web'de bu commit'le; telefonlar mağaza sürümüyle; sunucu değişikliği yok)
+- **Öneri (Destek #759, Vicyo; Ercan "bunu da düzenle"):** yayınevi yöneticisi stoğu biten kitaba yeni baskı yapmak için yüzlerce kitap arasında kaydırıyordu; kendi kitaplarını ve stok durumunu gördüğü ayrı sekme istendi.
+- **Kitaplar ekranı** (`gelistirici/www/kitap_vitrini.js`): yalnız yayınevi yöneticisine (benim_yayinevleri) görünen **"Yayınevim"** sekmesi (Dosyalarım'ın yanında; stoğu biten kitap sayısı kırmızı rozette). İçinde: birden çok yayınevi varsa yayınevi seçimi; "Stoğu biten / Az kalan (≤10) / Yayındaki tüm kitaplar" kutuları (dokununca süzer); karar bekleyen dosya afişi (→ Dosyalarım); kitap/yazar araması; liste stoğu en az olandan sıralı; her satırda **Yeni baskı** (10/50/100/200 hızlı seçim, gider ve baskı sonrası stok önizlemesi; `uc_kitap_islem('yenibaski')` — yetki, adet ve gider sunucuda doğrulanır). `window.soKitapYayinevimAc(süzgeç)` doğrudan açar.
+- **Yeni Ekonomi › Kitap ve yayınevi** (`uc_ekonomi_yeni.js`): uzun liste yerine süzgeç düğmeleri — Yayınevim (varsayılan, yöneticiyse) / Stoğu biten / Kitaplarım / Tümü — ve "Stok yönetimi: Kitaplar › Yayınevim" düğmesi; süzgeç değişince sunucuya yeniden gidilmez (`paint()`).
+- Canlı web: `docs/index.html` ve `www/index.html` içindeki gömülü iki modül kaynakla birebir değiştirildi. Test `gelistirici/test/yayinevim_arayuz.js` (240 kitap, 320/390/1024 px, taşma yok, giriş 16 px) TAMAM.
+
 ## 03.12.2026 — 2026.12.03-4 PARLAMENTER SİSTEM YOK (sunucu canlıda 03.12 ~11.30, telefonlarda hemen; ekran web'de, telefonlar mağaza sürümüyle)
 - **Karar (Ercan):** "Mecliste parlamenter sisteme geçiş önerisini kaldır, oyunda parlamenter sistemle ilgili hiçbir şey olmasın."
 - **Ekran** (`gelistirici/www/index.html`, `gelistirici/www/tbmm_merkez.js`; `www/` ve `docs/` aynı farkla yamandı): anayasa teklifinde "Hükümet sistemi" maddesi kaldırıldı; Siyasi sistem kartı ve Hükümet ekranı her zaman Cumhurbaşkanlığı sistemi (koalisyon/hükümet kurma/gensoru dalları kapalı); TBMM Gensoru kutusunda "parlamenter sisteme geçilirse açılır" metinleri silindi.

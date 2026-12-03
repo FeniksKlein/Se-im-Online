@@ -41,12 +41,15 @@ async function open(which){
  yukleniyor("Yeni ekonomi");
  try{
   cache=await API.rpc({tarim:"uc_tarim_panel",kitap:"uc_kitap_panel",etkinlik:"uc_etkinlik_panel"}[tab]);
+  paint();
+ }catch(err){iskelet("Yeni Ekonomi",card("Bağlantı hatası",E(err.message||String(err)),btn("Tekrar dene","ucEkonomiEkrani('"+tab+"')")));toast(err.message||String(err),true);}
+}
+function paint(){
   const tabs=[["tarim","🌾 Tarım ve çiftlik"],["kitap","📚 Kitap ve yayınevi"],["etkinlik","🎟️ Etkinlikler"]];
   const head='<section class="sahne"><div class="ne">İŞ DÜNYASI · YENİ FAALİYETLER</div><h2 style="font-size:25px;margin:9px 0">Üret, yayımla, organize et</h2><p class="alt">Her işlem mevcut şirketin ve oyuncunun gerçek oyun bakiyesine bağlıdır. Satışlar ve giderler kalıcıdır.</p></section>'+
    '<div class="segment" style="overflow-x:auto;margin:14px 0">'+tabs.map(x=>'<button class="'+(tab===x[0]?'aktif':'')+'" onclick="ucEkonomiEkrani(\''+x[0]+'\')">'+x[1]+'</button>').join("")+'</div>';
   const body=tab==="tarim"?renderFarm():tab==="kitap"?renderBooks():renderEvents();
   iskelet("Yeni Ekonomi",head+body);
- }catch(err){iskelet("Yeni Ekonomi",card("Bağlantı hatası",E(err.message||String(err)),btn("Tekrar dene","ucEkonomiEkrani('"+tab+"')")));toast(err.message||String(err),true);}
 }
 window.ucEkonomiEkrani=open;
 function farmDialog(action,sirket,meta){
@@ -223,12 +226,33 @@ function waitInfo(k){   // yazarın bekleyen dosyası: ne zamandır inceleniyor,
  const since=hours<1?"1 saatten kısa süredir":hours<48?hours+" saattir":Math.floor(hours/24)+" gündür";
  return {can:now>=limit,text:"Gönderim: "+DT(k.gonderim)+" · "+since+" inceleniyor."+(now>=limit?" 24 saatlik inceleme süresi doldu; kitabını başka yayınevine taşıyabilirsin.":" Yanıt gelmezse "+DT(limit)+" sonrasında başka yayınevine taşıyabilirsin.")};
 }
+let bookFilter="";   // 03.12.2026 (Destek #759): yayınevi yöneticisi yüzlerce kitap arasında kaydırmasın
+window.ucBookFilter=f=>{bookFilter=f;if(tab==="kitap"&&cache)paint();else open("kitap");};
+function bookFilterBar(manages){
+ const all=cache?.kitaplar||[],mine=all.filter(k=>k.yazar_benim);
+ const press=all.filter(k=>manages.some(id=>Number(id)===Number(k.yayinevi))&&(k.durum==="yayinda"||k.durum==="teklif"));
+ const out=press.filter(k=>k.durum==="yayinda"&&Number(k.stok)<=0).length;
+ const chip=(key,label)=>'<button class="btn '+(bookFilter===key?'altin':'ikinci')+'" style="flex:1 1 120px;min-width:0;min-height:44px" onclick="ucBookFilter(\''+key+'\')">'+E(label)+'</button>';
+ return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px">'+
+  (manages.length?chip("yayinevim","🏢 Yayınevim ("+press.length+")")+chip("stok","📦 Stoğu biten ("+out+")"):"")+
+  chip("benim","✍️ Kitaplarım ("+mine.length+")")+chip("hepsi","📚 Tümü ("+all.length+")")+'</div>'+
+  (manages.length&&typeof window.soKitapYayinevimAc==="function"?btn("📦 Stok yönetimi: Kitaplar › Yayınevim","soKitapYayinevimAc('bitti')",true):"");
+}
 function renderBooks(){
+ const managesF=cache?.benim_yayinevleri||[];
+ if(!bookFilter||(!managesF.length&&(bookFilter==="yayinevim"||bookFilter==="stok")))bookFilter=managesF.length?"yayinevim":"hepsi";
  let out=card("📚 Kitap yaz, yayımla, telif kazan","Kitabına satış fiyatını <b>yazar olarak sen belirlersin</b>. Yayınevi yöneticisi onaylar ve baskı giderini karşılar. Yayımlanan kitabı diğer oyuncular oyun parasıyla satın alır; kitap, satın alanın kitaplığında kalır. Ayrıca sanal okur satışı yapılır. Yazar her satıştan <b>%15 telif</b> alır.",
  btn("✍️ Kitap yaz ve gönder","ucBookModal('teklif',0)")+
  btn("🏢 Medya şirketi kur","ekranAc(sirketYonetimEkrani)",true));
  const manages=cache?.benim_yayinevleri||[];
- for(const k of cache?.kitaplar||[]){
+ out+=bookFilterBar(manages);
+ const isPress=k=>manages.some(id=>Number(id)===Number(k.yayinevi));
+ let shown=(cache?.kitaplar||[]).filter(k=>bookFilter==="benim"?k.yazar_benim:
+   bookFilter==="yayinevim"?isPress(k)&&(k.durum==="yayinda"||k.durum==="teklif"):
+   bookFilter==="stok"?isPress(k)&&k.durum==="yayinda"&&Number(k.stok)<=0:true);
+ if(bookFilter==="yayinevim")shown=shown.slice().sort((a,b)=>(a.durum==="teklif"?-1:0)-(b.durum==="teklif"?-1:0)||(Number(a.stok)||0)-(Number(b.stok)||0));
+ if(!shown.length&&(cache?.kitaplar||[]).length)out+=card("Bu listede kitap yok",bookFilter==="stok"?"Stoğu biten kitabın yok.":bookFilter==="benim"?"Henüz kitap yazmadın.":"Yayınevinde bekleyen ya da yayımlanmış kitap yok.");
+ for(const k of shown){
    const own=manages.some(id=>Number(id)===Number(k.yayinevi));
    const wait=k.yazar_benim&&k.durum==="teklif"?waitInfo(k):null;
    const detail="Yazar: "+E(k.yazar)+" · Yayınevi: "+E(k.yayinevi_ad)+(k.yayinevi_sahip?" (sahibi "+E(k.yayinevi_sahip)+")":"")+"<p>"+E(k.ozet)+"</p>"+
