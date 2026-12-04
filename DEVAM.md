@@ -6,6 +6,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+
+## 04.12.2026 — 2026.12.04-9 VALİLER PARTİSİZ (BAĞIMSIZ), GÖREVDEYKEN ADAY OLAMAZ (sunucu canlıda)
+- **İstek (Ercan):** "Oyunda tüm valiler otomatik olarak parti üyeliğinden düşsün, bağımsız olsun." Kararları: mevcut valiler oy verme süren MV ara seçimi (04.12 22.00 kapanış) bozulmasın diye sandık kapanınca düşsün; vali aday da olamasın (aday olmak isteyen önce valilikten ayrılır).
+- **Gerçek dayanak:** Anayasa m.68, 2820 SPK m.11 (kamu görevlisi partiye üye olamaz), 2839 m.18 (aday olmak için görevden ayrılma).
+- **Sunucu** `gelistirici/sql/zz_20261204_vali_bagimsiz.sql` (= `migrations/20261204_vali_bagimsiz.sql`; `sql_birlestir.js` en sonda): `oyun.tg_vali_parti` (profiller.parti_id tetikleyicisi `vali_parti`: görevdeki vali partiye katılamaz, yönetim dahil); `oyun.vali_bagimsiz_yap(atama)` → 'tamam'/'bekle'/'secildi'/'yok': oy verme başlamamış seçimlerdeki bütün adaylıklarını siler (harç iadesi yok), `_ayril` ile partiden düşürür (GB/GBY/teşkilat görevi düşer), bildirim + olay; sandığı açık/sonucu bekleyen adaylıkta 'bekle'; seçilmiş makamdaysa (mv/cb/bel) valiliği biter, partisi düşmez. `icisleri_atama` tetikleyicisi `vali_atama_bagimsiz` (atama aktif olunca hemen; hata atamayı durdurmaz). Zamanlayıcı adımı `vali_bagimsiz` (5 dk) — **04.12 22.15'ten önce çalışmaz** (Ercan kararı; sabit tarih kapısı `oyun.vali_bagimsiz_tick` içinde). Yama: `oyun_yonetim.secim_adayligi_kamu_gorev_tg` kapsamına `mv_ara`, `cb_on`, `cb2` ve süreli atamalar eklendi (/* VALI_BAGIMSIZ */).
+- **Durum (04.12 ~19.10):** 44 görevdeki validen 21'i partiliydi. Geri alınan denemede: adaysız vali (Karakurt) ve belediye ön seçim adayı vali (gökhan) bağımsız oldu, adaylık silindi, tekrar partiye katılma reddedildi; ara seçim adayı 6 vali (Geçici, ozanovic, Tiryaki_0179, memoizmir, memo, TuranRiver) 'bekle'de kaldı. Gerçek düşürme 22.15 sonrası zamanlayıcıyla.
+- **Ekran:** `valilik.js` Makamım metnine kural cümlesi (docs/www gömülü bloklar birebir).
 ## 04.12.2026 — 2026.12.04-8 VALİLİK ÖDENEĞİ (sunucu canlıda; ekran web'de bu commit'le, telefonlar sonraki mağaza sürümüyle)
 - **Şikâyet (İçişleri Bakanı, WhatsApp, Ercan iletti):** valiler bakan müdahale edemeden İçişleri kasasından harcıyordu; kasa 30 → 5 milyar. Ölçüm: 03.12'de 17 il emri 18,48 milyar (emir başı ~1 milyar; bakanlığın günlük ödeneği 0,91 milyar).
 - **İstek (Ercan):** "Bunu da düzenle, gerçekçi olsun. Valilerin yapabileceği hizmetler, protokoller vs de öyle olsun."
