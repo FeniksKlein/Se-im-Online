@@ -297,7 +297,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261203_vali_gorevleri.sql',
   // 04.12.2026: Hoş geldin kıdemi kaldırıldı (karsilama_odul_ver, karsilama_mesaj_tg) + kurumsal hukuk danışmanlığı açıldı ve kurum talebi
   // (hukuk_danismanlik_talep / _talepler / _kurumlarim). zz_20261202_yeni_oyuncu_tutma ve hukuk büroları dosyalarından SONRA.
-  'zz_20261204_karsilama_danismanlik.sql'];
+  'zz_20261204_karsilama_danismanlik.sql',
+  // 04.12.2026: Öğretici görevler ("Oyunu öğren": 4 bölüm, ogretici_durum / _isaretle / _odul_al, oyun.ogretici_ayar). rehber dosyalarından SONRA.
+  'zz_20261204_ogretici_gorevler.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -535,6 +535,7 @@
       '<button type="button" class="' + (acik ? "on" : "") + '" data-ym="sade" aria-pressed="' + (acik ? "true" : "false") + '">' + (acik ? "Açık" : "Kapalı") + "</button></div>" +
       '<div class="kart" style="padding:4px 14px"><div class="ym-baglar">' +
       (window.REHBER ? '<button type="button" data-ym="tanitim"><span>Oyun tanıtımını yeniden izle</span><b>›</b></button>' : "") +
+      (window.SO_OGRETICI ? '<button type="button" data-ym="anatur"><span>Ekranı tanıt: neyin nerede olduğunu göster</span><b>›</b></button>' : "") +
       '<button type="button" data-ym-git="ilkadim"><span>İlk adımlarım</span><b>›</b></button>' +
       (fn("smMentorEkrani") ? '<button type="button" data-ym-git="mentor"><span>Deneyimli bir yol arkadaşı bul</span><b>›</b></button>' : "") +
       '<button type="button" data-ym-git="kurallar"><span>Oyun kuralları</span><b>›</b></button>' +
@@ -548,7 +549,9 @@
     var h = '<label class="ym-ara" for="ymAra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
       '<input id="ymAra" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ne yapmak istiyorsun? Örn: partiye katıl" aria-label="Soru ara" value="' + esc(M.q) + '"></label>' +
       '<div class="ym-konular" role="tablist">' + [["", "Öne çıkanlar"]].concat(KONU).map(function (k) { return '<button type="button" class="ym-konu' + (M.konu === k[0] && !M.q ? " on" : "") + '" data-ym-konu="' + k[0] + '">' + esc(k[1]) + "</button>"; }).join("") + "</div>" +
-      (ip && !M.q && !M.konu ? '<div class="ym-ipucu"><b>' + esc(ip[0]) + "</b><p>" + esc(ip[1]) + "</p></div>" : "") +
+      (ip && !M.q && !M.konu ? '<div class="ym-ipucu"><b>' + esc(ip[0]) + "</b><p>" + esc(ip[1]) + "</p>" +
+        // 04.12.2026: ışıklı tur (ogretici.js) — ekrana dönüp öğeleri tek tek gösterir
+        (window.SO_OGRETICI && SO_OGRETICI.turVar && SO_OGRETICI.turVar(M.sekme) ? '<button type="button" class="btn ikinci" style="margin-top:10px" data-ym="isik">Bu ekranı bana göster</button>' : "") + "</div>" : "") +
       '<div id="ymListe">' + listeHtml() + "</div>" + altHtml();
     isk("Nasıl yapılır?", h, { geri: !!(dx && dx.yigin && dx.yigin.length) });
     bagla();
@@ -573,6 +576,12 @@
     var sb = ic.querySelector('[data-ym="sade"]');
     if (sb) sb.onclick = function () { var yeni = !sadeAcik(); ls("ymSade", yeni ? "acik" : "kapali"); ls("ymSadeTam", null); T.tam = false; sb.classList.toggle("on", yeni); sb.textContent = yeni ? "Açık" : "Kapalı"; sb.setAttribute("aria-pressed", yeni ? "true" : "false"); bildir(yeni ? "Sade Gündem açıldı." : "Sade Gündem kapatıldı; Gündem'in tamamını göreceksin."); };
     var tb = ic.querySelector('[data-ym="tanitim"]'); if (tb) tb.onclick = function () { try { REHBER.karsilama(); } catch (_) {} };
+    var at = ic.querySelector('[data-ym="anatur"]'); if (at) at.onclick = function () { try { SO_OGRETICI.tur("ana"); } catch (_) {} };
+    var it = ic.querySelector('[data-ym="isik"]'); if (it) it.onclick = function () {
+      var k = M.sekme, dx = Dx();
+      try { if (dx && dx.yigin && dx.yigin.length) { var g = fn("geriGit"); if (g) g(); } else sekme(k); } catch (_) {}
+      setTimeout(function () { try { SO_OGRETICI.ekranTuru(k); } catch (_) {} }, 650);
+    };
   }
   function merkezAc(opt) {
     opt = opt || {};
@@ -785,7 +794,7 @@
     // 1) Vitrin kartlarını işaretle (silinmez; sınıfla gizlenir)
     FAZLA.forEach(function (s) { ic.querySelectorAll(s).forEach(function (el) { if (!el.classList.contains("ym-fazla")) el.classList.add("ym-fazla"); }); });
     Array.prototype.forEach.call(ic.children, function (el) {
-      if (el.classList.contains("ym-fazla") || el.id === "rhIlk" || el.id === "ymNiyet" || el.id === "ymTam" || el.id === "ymUlke" || el.id === "ymDavet") return;
+      if (el.classList.contains("ym-fazla") || el.id === "rhIlk" || el.id === "ogKart" || el.id === "ymNiyet" || el.id === "ymTam" || el.id === "ymUlke" || el.id === "ymDavet") return;
       if (el.classList.contains("kart") && FAZLA_KART.some(function (s) { return el.querySelector(s); }) && !el.querySelector('.olay, [onclick*="secimEkrani"], [onclick*="sandikAc"]')) el.classList.add("ym-fazla");
       if (el.classList.contains("bolum-bas") && FAZLA_BASLIK.test(norm(el.textContent).trim())) {
         el.classList.add("ym-fazla");
@@ -811,6 +820,8 @@
     // 3) Niyet kutuları
     var niyet = document.getElementById("ymNiyet");
     var once = (ilk && capa && ilk.parentNode === capa.parentNode) ? ilk : (ulke || capa);
+    // 04.12.2026: "Oyunu öğren" görev kartı (ogretici.js) İlk adımların hemen altında kalır; niyet kutuları onun altına
+    var ogk = document.getElementById("ogKart"); if (once && ogk && ogk.parentNode === once.parentNode) once = ogk;
     if (niyet && niyet.getAttribute("data-t") !== tarz() + (partim() ? "p" : "")) { niyet.remove(); niyet = null; }
     if (!niyet) {
       var tmp = document.createElement("div"); tmp.innerHTML = niyetHtml(); niyet = tmp.firstChild;

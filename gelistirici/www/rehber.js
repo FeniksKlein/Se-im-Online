@@ -176,7 +176,8 @@
     var bitir = function (gitIlk) {
       R.karsilamaAcik = false; katmanKapat();
       if (!karsilamaGoruldu()) isaretle("karsilama");
-      if (gitIlk) ilkAdimlaraGit();
+      // 04.12.2026: karşılamanın sonunda ışıklı "Oyunu tanı" turu (ogretici.js); yoksa İlk adımlara kaydır
+      if (gitIlk) { if (window.SO_OGRETICI && SO_OGRETICI.tur) SO_OGRETICI.tur("ana"); else ilkAdimlaraGit(); }
     };
     var ciz = function () {
       var k = kartlar[i], son = i === kartlar.length - 1;
@@ -242,6 +243,7 @@
     });
     h += '<div class="rh-alt-satir">' +
       '<button onclick="REHBER.karsilama()">Tanıtımı yeniden izle</button>' +
+      (window.SO_OGRETICI ? '<button onclick="SO_OGRETICI.tur(\'ana\')">Ekranı tanıt</button>' : "") +
       (fn("smMentorEkrani") ? '<button onclick="REHBER.mentor()">Yol arkadaşı bul</button>' : "") +
       (!ia.odul_hazir ? '<button onclick="REHBER.kartGizle()">Kartı gizle</button>' : "") + "</div></div>";
     return h;
@@ -293,6 +295,7 @@
     var bag = [];
     if (window.SO_YARDIM && SO_YARDIM.ac) bag.push(["nasil", "Nasıl yapılır? · Nerede ne var? (soru ara)"]);
     if (yeni && ia.adimlar && ia.adimlar.length && !(ia.bitti && !ia.odul_hazir)) bag.push(["ilk", "İlk adımlarım" + (ia.odul_hazir ? " · ödülün hazır" : "")]);
+    if (window.SO_OGRETICI && SO_OGRETICI.turVar && SO_OGRETICI.turVar(k)) bag.unshift(["tur", "Bu ekranı bana göster (ışıklı tur)"]);
     bag.push(["karsilama", "Oyun tanıtımını yeniden izle"]);
     if (fn("metinGoster")) bag.push(["kurallar", "Oyun nasıl oynanır? (kurallar)"]);
     if (fn("smMentorEkrani") && yeni) bag.push(["mentor", "Deneyimli bir yol arkadaşı bul"]);
@@ -311,6 +314,7 @@
         if (ne === "nasil") SO_YARDIM.ac({ sekme: k });
         else if (ne === "ilk") ilkAdimlaraGit();
         else if (ne === "karsilama") karsilamaAc(true);
+        else if (ne === "tur") SO_OGRETICI.ekranTuru(k);
         else if (ne === "kurallar") fn("metinGoster")("kurallar");
         else if (ne === "yardim") fn("yardimMasasiAc")();
         else if (ne === "mentor") mentor();
@@ -373,6 +377,8 @@
       if (!karsilamaGoruldu()) { if (!R.gosterilen.karsilama) { R.gosterilen.karsilama = 1; karsilamaAc(false); } return; }
       // Gündem'i karşılama zaten anlatıyor; orada ipucu kendiliğinden açılmaz (? düğmesi yine çalışır)
       var k = anaEkranAnahtari();
+      // 04.12.2026: ışıklı karşılaması olan ekranlarda (Devlet, Ekonomi, Sohbet) yazılı ipucu yerine tur açılır
+      if (k && k !== "gundem" && window.SO_OGRETICI && SO_OGRETICI.otoEkran && SO_OGRETICI.otoEkran(k)) return;
       if (k && k !== "gundem" && !ipucuGoruldu(k) && !R.gosterilen[k]) ipucuAc(k, true);
     }, 900);
   }

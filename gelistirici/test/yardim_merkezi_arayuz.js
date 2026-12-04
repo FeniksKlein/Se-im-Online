@@ -27,6 +27,8 @@ const shot = process.argv[2];
     await page.waitForFunction(() => window.SO_YARDIM && window.REHBER && typeof iskelet === 'function' && typeof sekmeAc === 'function' && typeof window.soPaMenu === 'function');
     await page.evaluate(() => {
       try { localStorage.clear(); } catch (_) {}
+      // 04.12.2026: ışıklı karşılamalar (ogretici.js) bu testin konusu değil; görülmüş say
+      try { localStorage.setItem('ogYerel', JSON.stringify({ tur_ana: 1, tur_menu: 1, tur_devlet: 1, tur_ekonomi: 1, tur_sohbet: 1 })); } catch (_) {}
       window.calls = [];
       const now = Date.now(), iso = (ms) => new Date(now + ms).toISOString();
       window.ST = { yeniHesap: true, bitti: false };
