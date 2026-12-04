@@ -310,7 +310,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261204_yeni_oyuncu_kararlar.sql',
   // 04.12.2026: Mesaj silme (kanalda kendi mesajın; özelde benden/herkesten) + özel mesaj gelen kutusunu boşaltma / konuşmayı silme
   // (ozel_mesaj_sil, ozel_sohbet_sil, ozel_kutu_bosalt, sohbet_mesaj_sil). sohbet ve mod nöbeti dosyalarından SONRA.
-  'zz_20261204_mesaj_silme.sql'];
+  'zz_20261204_mesaj_silme.sql',
+  // 04.12.2026: "Oyunu öğren" yalnız yeni başlayanlara (ilk 7 gün VE Vatandaş olmadan önce; ogretici_kapsamda). ogretici_gorevler'den SONRA.
+  'zz_20261204_ogretici_yeni_baslayan.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

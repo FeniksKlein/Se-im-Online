@@ -143,7 +143,7 @@ const shot = process.argv[2];
     await page.locator('#ogKart').scrollIntoViewIfNeeded(); await cek('6-odul');
     await page.click('#ogKart button.btn');
     await page.waitForFunction(() => calls.some(c => c.ad === 'ogretici_odul_al' && c.a.p_bolum === 1));
-    try { await page.waitForFunction(() => /Devlet ve hukuk/.test((document.querySelector('#ogKart .og-bolumler button.on') || {}).textContent || ''), null, { timeout: 5000 }); }
+    try { await page.waitForFunction(() => /Devlet ve hukuk/.test((document.querySelector('#ogKart .og-bolum-ad') || {}).textContent || ''), null, { timeout: 5000 }); }
     catch (e) { throw new Error('ödül sonrası kart: ' + await page.evaluate(() => { const k = document.getElementById('ogKart'); return (k ? k.outerHTML.slice(0, 600) : 'YOK') + ' | sekme=' + D.sekme + ' OGA=' + [...OGA].join(',') + ' gd=' + JSON.stringify((SO_OGRETICI.durum().bolumler||[]).map(b => [b.no, b.odul_alindi, b.hazir])) + ' calls=' + calls.filter(c => /ogretici/.test(c.ad)).map(c => c.ad + JSON.stringify(c.a)).slice(-6).join(';'); })); }
 
     // 6) Ekran karşılaması: yeni hesap Devlet'e ilk girişte ışıklı tur (yazılı ipucu yerine)

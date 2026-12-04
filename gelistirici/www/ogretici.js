@@ -56,31 +56,31 @@
       '#ogIsik .og-alt button{min-height:44px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:800;border:1px solid rgba(168,149,255,.6);background:transparent;color:#C9BFFF}',
       '#ogIsik .og-alt button.ana{background:#7B61FF;border-color:#7B61FF;color:#fff}',
       '@media (prefers-reduced-motion:reduce){#ogIsik .og-delik,#ogIsik .og-balon{transition:none}#ogIsik .og-delik::after,#ogIsik .og-balon .og-dokun::before{animation:none}}',
-      /* Görev kartı */
+      /* Görev kartı (sade) */
       '.og-kart{border:1px solid rgba(52,201,138,.4);background:linear-gradient(180deg,rgba(52,201,138,.08),transparent 60%),var(--panel,#141c3a)}',
-      '.og-kart .og-bas{display:flex;align-items:flex-start;gap:10px}',
-      '.og-kart .og-bas h2{margin:0;flex:1;min-width:0}',
+      '.og-kart .og-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.og-kart .og-bas h2{margin:0;flex:1 0 auto;white-space:nowrap}',
       '.og-kart .og-odul{flex:none;font-size:13px;font-weight:800;padding:5px 10px;border-radius:99px;background:rgba(52,201,138,.16);color:#7ff0bd;white-space:nowrap}',
-      '.og-bolumler{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto;scrollbar-width:none}',
-      '.og-bolumler::-webkit-scrollbar{display:none}',
-      '.og-bolumler button{flex:1 0 auto;min-height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line2,rgba(164,184,255,.19));background:transparent;color:var(--txt2,#C9D1E6);font-size:13.5px;font-weight:750;white-space:nowrap}',
-      '.og-bolumler button.on{background:var(--panel2,#1d2650);border-color:#34c98a;color:#fff}',
-      '.og-bolumler button.bitti{color:#7ff0bd}',
-      '.og-gorev{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}',
-      '.og-gorev .kutu{width:24px;height:24px;border-radius:7px;border:2px solid var(--panel3,rgba(255,255,255,.3));flex:none;display:grid;place-items:center;margin-top:1px}',
-      '.og-gorev.tamam .kutu{background:#34c98a;border-color:#34c98a}',
-      '.og-gorev.tamam .kutu::after{content:"";width:10px;height:5px;border:2.5px solid #0E1530;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}',
-      '.og-gorev .orta{flex:1;min-width:0}',
-      '.og-gorev .orta b{display:block;font-size:15.5px;line-height:1.3}',
-      '.og-gorev.tamam .orta b{opacity:.55;text-decoration:line-through}',
-      '.og-gorev .orta small{display:block;font-size:14px;line-height:1.4;opacity:.78;margin-top:3px}',
-      '.og-gorev.tamam .orta small{display:none}',
-      '.og-gorev .og-goster{flex:none;min-height:40px;min-width:72px;padding:0 12px;border-radius:12px;border:1px solid #34c98a;background:transparent;color:#7ff0bd;font-weight:800;font-size:14.5px}',
-      '.og-gorev.sira .og-goster{background:#1f9e6a;border-color:#1f9e6a;color:#fff}',
-      '.og-gorev .ist{font-size:12.5px;font-weight:650;opacity:.7}',
-      '.og-kart .og-alt-satir{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}',
-      '.og-kart .og-alt-satir button{background:none;border:0;color:inherit;opacity:.75;font-size:14.5px;font-weight:700;min-height:40px;padding:0;text-decoration:underline;text-underline-offset:3px}',
-      '.og-kart .og-tebrik{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(52,201,138,.12);border:1px solid rgba(52,201,138,.35);font-size:14.5px;line-height:1.45}'
+      '.og-kart .og-bolum-ad{margin-top:6px;font-size:14.5px;font-weight:750;color:var(--txt2,#C9D1E6)}',
+      '.og-kart .og-ilerle{display:flex;align-items:center;gap:10px;margin:8px 0 6px}',
+      '.og-kart .og-ilerle .rh-cubuk{flex:1;min-width:0;margin:0}',
+      '.og-kart .og-ilerle span{font-size:13.5px;font-weight:800;opacity:.8}',
+      '.og-siradaki{display:flex;gap:12px;align-items:center;margin:10px 0 6px;padding:12px;border-radius:14px;background:rgba(52,201,138,.10);border:1px solid rgba(52,201,138,.35)}',
+      '.og-siradaki .orta{flex:1;min-width:0}',
+      '.og-siradaki .orta b{display:block;font-size:16px;line-height:1.3}',
+      '.og-siradaki .orta small{display:block;font-size:14px;line-height:1.45;opacity:.82;margin-top:4px}',
+      '.og-siradaki .og-goster{flex:none;min-height:44px;min-width:84px;padding:0 14px;border-radius:12px;border:0;background:#1f9e6a;color:#fff;font-weight:800;font-size:15px}',
+      '.og-satir{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:10px;min-height:44px;padding:8px 2px;background:none;border:0;border-top:1px solid var(--line,rgba(255,255,255,.08));color:inherit;text-align:left;font:inherit}',
+      '.og-satir .kutu{width:18px;height:18px;border-radius:6px;border:2px solid var(--panel3,rgba(255,255,255,.3));flex:none}',
+      '.og-satir .ad{flex:1;min-width:0;font-size:15px;line-height:1.35}',
+      '.og-satir .ok{flex:none;font-size:20px;opacity:.6}',
+      '.og-kart .ist{font-size:12.5px;font-weight:650;opacity:.7}',
+      '.og-kart .og-alt-satir{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:14px;opacity:.8}',
+      '.og-kart .og-alt-satir span{flex:1;min-width:0}',
+      '.og-kart .og-alt-satir button{background:none;border:0;color:inherit;font-size:14.5px;font-weight:700;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}',
+      '.og-kart .og-tebrik{margin:10px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(52,201,138,.12);border:1px solid rgba(52,201,138,.35);font-size:14.5px;line-height:1.45}',
+      '.og-gizli{font-size:14px;opacity:.85}',
+      '.og-gizli button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:44px}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -437,33 +437,43 @@
     isikla(f(), { etiket: x ? x.b.ad : 'Görev', sonDugme: 'Tamam' }).then(function () { setTimeout(function () { durumAl(true).then(kartYenile); }, 1200); });
   }
 
+  // 04.12.2026 (2026.12.04-7): sade kart — Ercan: "Burası çok karışık olmuş." Bölüm sekmeleri ve uzun açıklama yığını yerine
+  // tek bölüm başlığı + ilerleme; yalnız SIRADAKİ görevin açıklaması ve büyük "Göster"i; kalanlar tek satır; bitenler tek satırda sayılır.
   function kartHtml(d) {
     var bl = (d && d.bolumler) || [];
     var siradaki = bl.filter(function (b) { return !b.odul_alindi; })[0];
     if (!siradaki) return '';
-    if (d.gizli) return '<div class="kart rh-gizli-not" id="ogKart">Oyunu öğren görevlerini gizledin. <button style="background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:40px" onclick="SO_OGRETICI.kartGoster()">Yeniden göster</button></div>';
-    var sec = bl.filter(function (b) { return b.no === G.secili && !b.odul_alindi; })[0] || siradaki;
+    if (d.gizli) return '<div class="kart rh-gizli-not og-gizli" id="ogKart">Oyunu öğren kartı gizli. <button onclick="SO_OGRETICI.kartGoster()">Göster</button></div>';
+    var sec = siradaki;
     var gs = sec.gorevler || [];
-    var n = gs.filter(function (g) { return g.tamam || G.yapilan[g.kod]; }).length;
-    var sira = -1; gs.forEach(function (g, i) { if (sira < 0 && !(g.tamam || G.yapilan[g.kod]) && g.zorunlu) sira = i; });
+    var bitti = function (g) { return !!(g.tamam || G.yapilan[g.kod]); };
+    var n = gs.filter(bitti).length;
+    var kalan = gs.filter(function (g) { return !bitti(g); });
+    kalan.sort(function (x, y) { return (y.zorunlu ? 1 : 0) - (x.zorunlu ? 1 : 0); });   // isteğe bağlılar sona
+    var bolNo = bl.indexOf(sec) + 1;
     var odul = (+d.odul_tl > 0 ? tl(d.odul_tl) : '') + (+d.odul_kidem > 0 ? (+d.odul_tl > 0 ? ' + ' : '') + String(d.odul_kidem).replace('.', ',') + ' kıdem' : '');
     var h = '<div class="kart og-kart" id="ogKart"><div class="og-bas"><h2>Oyunu öğren</h2>' + (odul ? '<span class="og-odul">Bölüm ödülü ' + esc(odul) + '</span>' : '') + '</div>' +
-      '<div class="alt">' + bl.filter(function (b) { return b.odul_alindi; }).length + ' / ' + bl.length + ' bölüm bitti. Her görevde "Göster"e bas; seni oraya götürür.</div>' +
-      '<div class="og-bolumler">' + bl.map(function (b) {
-        return '<button type="button" class="' + (b.no === sec.no ? 'on' : '') + (b.odul_alindi ? ' bitti' : '') + '" ' + (b.odul_alindi ? 'disabled' : 'onclick="SO_OGRETICI.bolum(' + Number(b.no) + ')"') + '>' + (b.odul_alindi ? '✓ ' : b.no + '. ') + esc(b.ad) + '</button>';
-      }).join('') + '</div>' +
-      '<div class="rh-cubuk"><i style="width:' + Math.round(n * 100 / Math.max(1, gs.length)) + '%"></i></div>';
-    if (sec.hazir) h += '<div class="og-tebrik"><b>' + esc(sec.ad) + '</b> bölümünü bitirdin.</div><button class="btn" onclick="SO_OGRETICI.odulAl(' + Number(sec.no) + ', this)">Bölüm ödülünü al' + (odul ? ' · ' + esc(odul) : '') + '</button>';
-    gs.forEach(function (g, i) {
-      var t = g.tamam || G.yapilan[g.kod];
-      h += '<div class="og-gorev' + (t ? ' tamam' : '') + (i === sira ? ' sira' : '') + '"><span class="kutu"></span><div class="orta"><b>' + esc(g.ad) + (!g.zorunlu && !t ? ' <span class="ist">(isteğe bağlı)</span>' : '') + '</b>' +
-        (!t ? '<small>' + esc(g.nerede) + '</small>' : '') + '</div>' +
-        (!t && GOSTER[g.kod] ? '<button type="button" class="og-goster" onclick="SO_OGRETICI.goster(\'' + esc(g.kod) + '\')">Göster</button>' : '') + '</div>';
+      '<div class="og-bolum-ad">Bölüm ' + bolNo + '/' + bl.length + ' · ' + esc(sec.ad) + '</div>' +
+      '<div class="og-ilerle"><div class="rh-cubuk"><i style="width:' + Math.round(n * 100 / Math.max(1, gs.length)) + '%"></i></div><span>' + n + '/' + gs.length + '</span></div>';
+    if (sec.hazir) {
+      h += '<div class="og-tebrik"><b>' + esc(sec.ad) + '</b> bölümünü bitirdin.</div><button class="btn" onclick="SO_OGRETICI.odulAl(' + Number(sec.no) + ', this)">Bölüm ödülünü al' + (odul ? ' · ' + esc(odul) : '') + '</button>';
+    }
+    kalan.forEach(function (g, i) {
+      var ilk = i === 0 && !sec.hazir;
+      var gst = GOSTER[g.kod] ? ' onclick="SO_OGRETICI.goster(\'' + esc(g.kod) + '\')"' : '';
+      if (ilk) {
+        h += '<div class="og-siradaki"><div class="orta"><b>' + esc(g.ad) + (!g.zorunlu ? ' <span class="ist">(isteğe bağlı)</span>' : '') + '</b><small>' + esc(g.nerede) + '</small></div>' +
+          (gst ? '<button type="button" class="og-goster"' + gst + '>Göster</button>' : '') + '</div>';
+      } else {
+        h += '<button type="button" class="og-satir"' + (gst || ' disabled') + '><span class="kutu"></span><span class="ad">' + esc(g.ad) + (!g.zorunlu ? ' <span class="ist">(isteğe bağlı)</span>' : '') + '</span>' + (gst ? '<span class="ok">›</span>' : '') + '</button>';
+      }
     });
-    h += '<div class="og-alt-satir"><button onclick="SO_OGRETICI.tur(\'ana\')">Ekranı tanıt (turu başlat)</button><button onclick="SO_OGRETICI.kartGizle()">Kartı gizle</button></div></div>';
+    h += '<div class="og-alt-satir">' + (n ? '<span>✓ ' + n + ' görev tamam</span>' : '<span>"Göster" seni oraya götürür.</span>') +
+      '<button onclick="SO_OGRETICI.kartGizle()">Gizle</button></div></div>';
     return h;
   }
   function kartYerlestir() {
+    css();   // 04.12.2026: kart stili yalnız tur açılınca ekleniyordu; kart stilsiz (karışık) görünüyordu.
     var dx = Dx(); if (!dx || dx.sekme !== 'gundem' || (dx.yigin && dx.yigin.length)) return;
     var ic = document.getElementById('icerik'); if (!ic || !G.d || !G.d.aktif) { var e0 = document.getElementById('ogKart'); if (e0 && (!G.d || !G.d.aktif)) e0.remove(); return; }
     var capa = ic.querySelector('#rhIlk') || ic.querySelector('#ymUlke') || ic.querySelector('.pa-kumbara') || ic.querySelector(':scope > .sahne');
