@@ -317,7 +317,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // gerçekçi il emri bedelleri. vali_gorevleri, cimer_cby_vali_icisleri ve sokak eylem dosyalarından SONRA.
   'zz_20261204_valilik_odenek.sql',
   // 04.12.2026: Valiler partisiz ve aday olamaz (atamada partiden düşer, partiye katılamaz; sandığı süren adaylıkta sonuç sonrası).
-  'zz_20261204_vali_bagimsiz.sql'];
+  'zz_20261204_vali_bagimsiz.sql',
+  // 04.12.2026: Valiye tek görev (avukatlık, oda/sendika/dernek başkanlığı yok; devlet görevi alınca valilik biter) + MV belediye başkanı seçilince vekillik otomatik düşer.
+  'zz_20261204_vali_tek_gorev.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
