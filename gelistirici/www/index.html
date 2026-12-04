@@ -3338,6 +3338,15 @@ const PUSH = {
       await this.konulariGuncelle();
     } catch (err) { console.warn("push", err); }
   },
+  // 04.12.2026: onay bekleyen başvuru sahibi. İzin verirse cihazı şimdiden kaydedilir; sunucu onay anında bildirim gönderir.
+  async onKayit(){
+    const FM = this.eklenti(); if (!FM) return;
+    try {
+      const izin = await FM.requestPermissions(); if (izin.receive !== "granted") return;
+      const { token } = await FM.getToken();
+      if (token) { await API.rpc("cihaz_kaydet", { p_token: token, p_platform: window.Capacitor.getPlatform() }); this.depo("push_token", token); }
+    } catch (err) { console.warn("push", err); }
+  },
   istenenKonular(){
     const p = D.durum.profil, a = p.bildirim_ayar || {}, k = ["duyuru"];
     if (a.secim !== false) { k.push("s_tum", "s_il_" + p.il_id); if (p.parti) k.push("s_parti_" + p.parti.id); }
@@ -4560,16 +4569,47 @@ async function surumKontrol(){
   } catch (_) {}
   return true;
 }
+// 04.12.2026: onay ekranı artık kendiliğinden yeniler. Ölçüm: onaylanan her 100 hesabın 13-20'si bu ekranda
+// uygulamayı kapatıp bir daha dönmüyordu (onay 1 dakikadan kısa sürse bile; "kontrol et"e basmak gerekiyordu).
+// Onay gelince oyun kendiliğinden açılır; telefonda bildirim izni verilirse onay anında bildirim de gider.
 function kayitDurumuEkrani(durum){
   const reddedildi = durum === "reddedildi";
-  $("#app").innerHTML = `<div class="karsila">${LOGO}<h1>${reddedildi ? "Başvurun reddedildi" : "Moderatör onayı bekleniyor"}</h1>
-    <p class="giris">${reddedildi ? "Oyuna katılım başvurun reddedildi. Aynı e-posta ve şifreyle, farklı bir ad soyad yazarak yeniden başvurabilirsin." : "Kayıt başvurun alındı. Moderatörler kullanıcı adını ve ad soyadını inceleyip onayladığında oyuna katılabileceksin."}</p>
+  if (D._kayitBekle) { clearTimeout(D._kayitBekle); D._kayitBekle = null; }
+  const telefon = !reddedildi && PUSH.eklenti();
+  $("#app").innerHTML = `<div class="karsila" id="kayitBekle" style="justify-content:flex-start">${LOGO}<h1>${reddedildi ? "Başvurun reddedildi" : "Başvurun alındı"}</h1>
+    <p class="giris">${reddedildi ? "Oyuna katılım başvurun reddedildi. Aynı e-posta ve şifreyle, farklı bir ad soyad yazarak yeniden başvurabilirsin." : "Bir moderatör kullanıcı adını ve ad soyadını inceliyor; onay genellikle birkaç dakika sürer. <b>Bu ekranı açık tut: onaylanınca oyun kendiliğinden açılır.</b>" + (telefon ? " Bildirimlere izin verirsen onaylandığında telefonuna da haber veririz." : "")}</p>
     <div class="kucuk" id="kayitNeden" style="margin:6px 0 12px"></div>
-    ${reddedildi ? '<button class="btn" onclick="profilOlusturEkrani()">Yeni ad soyad ile yeniden başvur</button>' : '<button class="btn" onclick="basla()">Onay durumunu kontrol et</button>'}
+    ${reddedildi ? '<button class="btn" onclick="profilOlusturEkrani()">Yeni ad soyad ile yeniden başvur</button>' : `<div class="kart" style="width:100%;box-sizing:border-box;text-align:left" aria-live="polite"><b id="kayitSayac">İnceleniyor…</b>
+      <div class="kucuk" style="margin-top:8px;line-height:1.5"><b>Beklerken: oyunda seni ne bekliyor?</b><br>
+      • Türkiye'yi oyuncular yönetiyor: Cumhurbaşkanından belediye başkanına her makamda gerçek bir oyuncu var ve her ay seçim yapılır.<br>
+      • İlk 5 dakikan: maaşını topla, bir ek iş başlat, ankette tarafını söyle, sohbete selam yaz. Ana sayfadaki "İlk adımların" kartı sırayla gösterir.<br>
+      • Başlangıç paran cüzdanında hazır olacak; 2. ve 3. gün dönüş ödülü de var.<br>
+      • Siyaset istemezsen şirket kur, avukat ya da gazeteci ol.</div></div>
+      <button class="btn" onclick="basla()">Onay durumunu şimdi kontrol et</button>`}
     <button class="btn ikinci" onclick="cikisYap()">Çıkış yap</button></div>`;
   API.rpc("kayit_durumum").then(k => { const el = $("#kayitNeden"); if (!el || !k) return;
     el.innerHTML = reddedildi ? `Ret gerekçesi: <b>${e(k.ret_neden || "belirtilmedi")}</b>${(k.reddedilen_isimler || []).length ? `<br>Reddedilen ad soyad: ${k.reddedilen_isimler.map(e).join(", ")}` : ""}`
       : `Başvuru: <b>${e(k.kad || "")}</b> · ${e(k.ad_soyad || "")}`; }).catch(() => {});
+  if (!reddedildi) { kayitBekleDongu(Date.now()); PUSH.onKayit(); }
+}
+// Onay durumunu sorar: ilk 5 dakika 6 sn'de bir, yarım saate kadar 15 sn'de bir, sonra dakikada bir. Ekran değişince durur.
+function kayitBekleDongu(bas){
+  const tur = async () => {
+    D._kayitBekle = null;
+    if (!$("#kayitBekle") || !$("#kayitSayac")) return;
+    if (document.hidden) { D._kayitBekle = setTimeout(tur, 4000); return; }
+    try {
+      const k = await API.rpc("kayit_durumum");
+      if (!$("#kayitBekle") || !$("#kayitSayac")) return;
+      if (k && k.durum === "onaylandi") { if (typeof toast === "function") toast("Başvurun onaylandı. Hoş geldin!"); return basla(); }
+      if (k && k.durum === "reddedildi") return kayitDurumuEkrani("reddedildi");
+      const dk = Math.floor((Date.now() - (k && k.basvuru_at ? new Date(k.basvuru_at).getTime() : bas)) / 60000);
+      $("#kayitSayac").textContent = dk < 1 ? "İnceleniyor · başvurun az önce ulaştı" : "İnceleniyor · " + dk + " dakikadır sırada";
+    } catch (_) {}
+    const gecen = Date.now() - bas;
+    D._kayitBekle = setTimeout(tur, gecen < 300000 ? 6000 : gecen < 1800000 ? 15000 : 60000);
+  };
+  D._kayitBekle = setTimeout(tur, 4000);
 }
 async function basla(){
   if (!await surumKontrol()) return;

@@ -299,7 +299,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // (hukuk_danismanlik_talep / _talepler / _kurumlarim). zz_20261202_yeni_oyuncu_tutma ve hukuk büroları dosyalarından SONRA.
   'zz_20261204_karsilama_danismanlik.sql',
   // 04.12.2026: Öğretici görevler ("Oyunu öğren": 4 bölüm, ogretici_durum / _isaretle / _odul_al, oyun.ogretici_ayar). rehber dosyalarından SONRA.
-  'zz_20261204_ogretici_gorevler.sql'];
+  'zz_20261204_ogretici_gorevler.sql',
+  // 04.12.2026: Yeni oyuncu yolculuğu: İlk adımlar sırası + gerçek oy kuralı notu (rehber_durum), karşılama kartları, yaşam döngüsü bildirimleri
+  // (yeni_oyuncu_yolculuk_tick), sohbette soruya rehber cevabı (yo_soru_tg), onay beklerken cihaz kaydı (cihaz_kaydet) + onay bildirimi.
+  // yeni_oyuncu_tutma, push_acilis ve ogretici_gorevler'den SONRA.
+  'zz_20261204_yeni_oyuncu_yolculuk.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
