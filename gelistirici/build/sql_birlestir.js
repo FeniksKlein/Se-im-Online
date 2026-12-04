@@ -303,7 +303,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 04.12.2026: Yeni oyuncu yolculuğu: İlk adımlar sırası + gerçek oy kuralı notu (rehber_durum), karşılama kartları, yaşam döngüsü bildirimleri
   // (yeni_oyuncu_yolculuk_tick), sohbette soruya rehber cevabı (yo_soru_tg), onay beklerken cihaz kaydı (cihaz_kaydet) + onay bildirimi.
   // yeni_oyuncu_tutma, push_acilis ve ogretici_gorevler'den SONRA.
-  'zz_20261204_yeni_oyuncu_yolculuk.sql'];
+  'zz_20261204_yeni_oyuncu_yolculuk.sql',
+  // 04.12.2026: Hızlı giriş (temiz başvuru anında açılır, moderatör sonradan inceler: hizli_giris_engel, kayit_sonradan_karar),
+  // yeni oyuncuya ilk 72 saatte tanıtım bildirimleri telefona gitmez (push_kisiye_tur), başlangıç ödülü için portre yeter (rehber_durum).
+  // yeni_oyuncu_yolculuk'tan SONRA.
+  'zz_20261204_yeni_oyuncu_kararlar.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

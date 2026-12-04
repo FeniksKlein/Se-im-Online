@@ -404,7 +404,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       <div class="mm-baslik" style="margin-top:0"><h3>${KM.i + 1} / ${L.length} bekleyen</h3><span class="mm-alt">${KM.karar} karar</span></div>
       <div class="mm-ilerleme"><i style="width:${yuzde}%"></i></div>
       <div class="mm-basvuru">
-        <span class="mm-etiket" style="--c:#5b8def">Yeni oyuncu başvurusu</span>
+        ${x.sonradan ? '<span class="mm-etiket" style="--c:#e0a43a">Ön onaylı hesap · sonradan inceleme</span>' : '<span class="mm-etiket" style="--c:#5b8def">Yeni oyuncu başvurusu</span>'}
         <div class="ad">${esc(x.ad_soyad || "Ad soyad yok")}</div>
         <div class="kad">@${esc(x.kad)}</div>
         <div style="margin-top:12px">
@@ -429,7 +429,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       try {
         if (goruldu) await API.rpc("mod_kayit_karar", { p_user: x.user_id, p_onay: onay, p_neden: neden || null, p_uyari_goruldu: true });
         else await API.rpc("admin_kayit_karar2", { p_user: x.user_id, p_onay: onay, p_neden: neden || null });
-        toast(onay ? `${x.kad} oyuna kabul edildi.` : `${x.kad} reddedildi.`);
+        toast(x.sonradan ? (onay ? `${x.kad} uygun bulundu.` : `${x.kad} için işlem yapıldı.`) : onay ? `${x.kad} oyuna kabul edildi.` : `${x.kad} reddedildi.`);
         KM.karar++; L.splice(KM.i, 1); kayitCiz();
       } catch (err) { hata(err); document.querySelectorAll(".mm-btn").forEach(b => b.disabled = false); }
     };
