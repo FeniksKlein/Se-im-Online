@@ -1216,7 +1216,7 @@ $f$;
 create or replace function public.gk_durum(p_surum bigint default 0, p_son bigint default 0)
 returns jsonb language plpgsql security definer set search_path to 'oyun', 'public', 'pg_temp' as $f$
 declare p oyun.profiller := oyun.profilim(); t timestamptz := oyun.simdi(); s oyun.gk_salon; b oyun.gk_birlesim; c oyun.gk_onbellek;
-  g jsonb; v boolean; sal int := 0; izl int := 0; yeni jsonb; gor boolean; gsurum bigint; bid bigint;
+  g jsonb; v boolean; sal int := 0; izl int := 0; yeni jsonb; gor boolean; gsurum bigint; bid bigint; v_okunan bigint;
 begin
   select * into s from oyun.gk_salon where id = 1;
   if s.sonraki is null or s.sonraki <= t then perform oyun.gk_ilerlet(t); select * into s from oyun.gk_salon where id = 1; end if;
@@ -1234,6 +1234,19 @@ begin
   else
     select x.id into bid from oyun.gk_birlesim x where x.acilis is not null order by x.acilis desc limit 1;
   end if;
+  -- 04.12.2026: sohbet listesindeki "TBMM Genel Kurulu" satırı salona açılır; salonu açan kişi
+  -- Genel Kurul kanalını okumuş sayılır (aksi hâlde rozet hiç sıfırlanmıyordu).
+  begin
+    if p.id is not null then
+      select max(m.id) into v_okunan from oyun.mesajlar m where m.kanal = 'meclis' and not m.gizli and m.zaman <= t;
+      if v_okunan is not null then
+        insert into oyun.kanal_okuma(user_id, kanal, son_id) values (p.id, 'meclis', v_okunan)
+        on conflict (user_id, kanal) do update set son_id = excluded.son_id
+          where oyun.kanal_okuma.son_id is null or oyun.kanal_okuma.son_id < excluded.son_id;
+      end if;
+    end if;
+  exception when others then null;
+  end;
   select * into c from oyun.gk_onbellek where anahtar = 'genel';
   if s.kirli and (c.zaman is null or c.zaman < t - interval '3 seconds') then
     perform oyun.gk_degisti(); select * into s from oyun.gk_salon where id = 1;
