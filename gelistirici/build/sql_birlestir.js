@@ -312,7 +312,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // (ozel_mesaj_sil, ozel_sohbet_sil, ozel_kutu_bosalt, sohbet_mesaj_sil). sohbet ve mod nöbeti dosyalarından SONRA.
   'zz_20261204_mesaj_silme.sql',
   // 04.12.2026: "Oyunu öğren" yalnız yeni başlayanlara (ilk 7 gün VE Vatandaş olmadan önce; ogretici_kapsamda). ogretici_gorevler'den SONRA.
-  'zz_20261204_ogretici_yeni_baslayan.sql'];
+  'zz_20261204_ogretici_yeni_baslayan.sql',
+  // 04.12.2026: Valilik ödeneği — valiler İçişleri kasasını doğrudan kullanmaz; il ödeneği, ek ödenek/takviye talebi, Bakan onayı,
+  // gerçekçi il emri bedelleri. vali_gorevleri, cimer_cby_vali_icisleri ve sokak eylem dosyalarından SONRA.
+  'zz_20261204_valilik_odenek.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
