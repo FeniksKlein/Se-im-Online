@@ -197,3 +197,67 @@ select oyun._yama('oyun.rehber_durum(oyun.profiller,timestamp with time zone)',
 update oyun.uygulama_ayar
    set deger = to_jsonb(replace(deger #>> '{}', 'sohbete selam yaz, portreni seç.', 'sohbete selam yaz, portreni seç (biyografi isteğe bağlı).')), guncelleme = now()
  where anahtar = 'rehber_kart_2' and (deger #>> '{}') like '%sohbete selam yaz, portreni seç.%';
+
+/* ---------- 4) Mükerrer hesap: otomatik ret (Ercan, 04.12.2026 12.06) ---------- */
+-- "Aynı cihazda 2. kez hesap açan veya cihazda engelli hesap olup 2. hesabı açmaya çalışan oyuncular direkt reddedilsin."
+-- Aynı cihazda başka (açık) hesap varsa başvuru moderatöre düşmeden reddedilir; oyuncu ret ekranında gerekçeyi görür.
+-- Cihazında engelli hesap olan zaten kapıda durduruluyordu (oyun.cihaz_basvuru_kapi); buradaki 'engelli' dalı onun yedeğidir.
+-- Yalnız internet bağlantısı aynı olanlar reddedilmez; moderatör onayına gider. Kendi sildiği hesaplar ve muaf cihazlar sayılmaz.
+-- Kapatmak: update oyun.yeni_oyuncu_ayar set mukerrer_ret = false where id;
+alter table oyun.yeni_oyuncu_ayar add column if not exists mukerrer_ret boolean not null default true;
+
+create or replace function oyun.cihaz_mukerrer(h uuid)
+returns jsonb language plpgsql stable security definer set search_path to '' as $$
+declare t timestamptz := oyun.simdi(); v text;
+begin
+  if oyun.cihaz_yasak_muaf(h) then return null; end if;
+  select string_agg(distinct p.kad, ', ') into v
+    from oyun.oturumlar a join oyun.oturumlar b on b.cihaz = a.cihaz and b.user_id <> a.user_id
+    join oyun.profiller p on p.id = b.user_id
+   where a.user_id = h and a.cihaz is not null and a.cihaz is distinct from a.iz
+     and p.yasakli and (p.engel_bitis is null or p.engel_bitis > t) and not oyun.cihaz_kendi_silme(p.engel_neden, p.kad);
+  if v is not null then return jsonb_build_object('tur', 'engelli', 'kad', v); end if;
+  select string_agg(distinct p.kad, ', ') into v
+    from oyun.oturumlar a join oyun.oturumlar b on b.cihaz = a.cihaz and b.user_id <> a.user_id
+    join oyun.profiller p on p.id = b.user_id
+   where a.user_id = h and a.cihaz is not null and a.cihaz is distinct from a.iz
+     and not (p.yasakli and (p.engel_bitis is null or p.engel_bitis > t)) and not oyun.cihaz_kendi_silme(p.engel_neden, p.kad);
+  if v is not null then return jsonb_build_object('tur', 'acik', 'kad', v); end if;
+  return null;
+end $$;
+revoke all on function oyun.cihaz_mukerrer(uuid) from public, anon, authenticated;
+
+create or replace function oyun_yonetim.mukerrer_otomatik_ret(u uuid)
+returns boolean language plpgsql security definer set search_path to '' as $$
+declare a oyun.yeni_oyuncu_ayar; m jsonb; b oyun_yonetim.kayit_basvurulari; n text; t timestamptz := clock_timestamp();
+begin
+  select * into a from oyun.yeni_oyuncu_ayar where id;
+  if not coalesce(a.aktif and a.mukerrer_ret, false) then return false; end if;
+  m := oyun.cihaz_mukerrer(u);
+  if m is null then return false; end if;
+  select * into b from oyun_yonetim.kayit_basvurulari where user_id = u;
+  n := case when m ->> 'tur' = 'engelli'
+            then 'Bu cihazda engellenmiş bir hesap var; engelli oyuncu yeni hesap açamaz.'
+            else 'Bu cihazda zaten bir hesap var; aynı cihazdan ikinci hesap açılamaz. Kendi hesabınla giriş yap.' end
+       || ' Farklı ad soyadla yeniden başvurmak sonucu değiştirmez. Yanlışlık olduğunu düşünüyorsan: ' || oyun.iletisim();
+  update oyun_yonetim.kayit_basvurulari
+     set durum = 'reddedildi', karar_at = t, karar_veren = null, ret_neden = n, red_sayisi = red_sayisi + 1
+   where user_id = u;
+  insert into oyun_yonetim.kayit_karar_log (user_id, kad, ad_soyad, ad_norm, karar, neden, veren, zaman)
+  values (u, b.kad, null, null, 'ret', left(format('Otomatik ret · mükerrer hesap (%s: %s) · başvuru adı: %s',
+            case when m ->> 'tur' = 'engelli' then 'aynı cihazda engelli hesap' else 'aynı cihazda başka hesap' end, m ->> 'kad', coalesce(b.ad_soyad, '—')), 300), null, t);
+  return true;
+end $$;
+revoke all on function oyun_yonetim.mukerrer_otomatik_ret(uuid) from public, anon, authenticated;
+
+select oyun._yama('public.kayit_basvuru_gonder(text,integer,text)',
+  $a$  /*hizli_giris*/ begin$a$,
+  $b$  /*mukerrer_ret*/ if oyun_yonetim.mukerrer_otomatik_ret(u) then
+    return jsonb_build_object('durum','reddedildi','otomatik',true);
+  end if;
+  /*hizli_giris*/ begin$b$,
+  '/*mukerrer_ret*/', true);
+select oyun._yama('public.admin_kayit_basvurulari()',
+  $a$'karar_veren',case when b\.otomatik and b\.karar_veren is null$a$,
+  $b$'karar_veren',case when b.durum='reddedildi' and b.karar_veren is null and b.karar_at is not null then 'Otomatik ret' /*oto_ret*/ when b.otomatik and b.karar_veren is null$b$,
+  '/*oto_ret*/');
