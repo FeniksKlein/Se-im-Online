@@ -58,7 +58,12 @@ const shot = process.argv[2];
           hukuk_buro_profil: { id: 4, ad: 'Uygar Hukuk Bürosu', kurucu: 'uygarzk', sehir: 'İstanbul', kurulus: G, aktif_avukat: 3, kazanilan: 3, kaybedilen: 1, tamamlanan: 4, itibar: 63, istinaf_basari: 1, danismanlik_aktif: 1, avukatlar: ['uygarzk', 'celal'] },
           hukuk_danismanlik_kurumum: [{ id: 10, buro: 'Uygar Hukuk Bürosu', buro_id: 4, itibar: 63, kurum_tur: 'parti', kurum_id: 2, kurum: 'MBP', gun: 30, ucret: 300000, aciklama: 'Bütün davalarınızı takip ederiz.', durum: 'teklif', olusturma: G }],
           hukuk_buro_kasa_cek: { tamam: true }, hukuk_buro_prim_ode: { tamam: true }, hukuk_buro_uye_cikar: { tamam: true }, hukuk_danismanlik_teklif: { tamam: true, id: 11 }, hukuk_danismanlik_karar: { durum: 'aktif' },
-          hukuk_gorev_teklif: { tamam: true, id: 6, durum: 'avukat_bekliyor' }, hukuk_gorev_yanit: { durum: 'atandi' }, avukat_teklif_karar_kurum: { durum: 'kabul' }, hukuk_danismanlik_iptal: { tamam: true } };
+          hukuk_gorev_teklif: { tamam: true, id: 6, durum: 'avukat_bekliyor' }, hukuk_gorev_yanit: { durum: 'atandi' }, avukat_teklif_karar_kurum: { durum: 'kabul' }, hukuk_danismanlik_iptal: { tamam: true },
+          // 04.12.2026: kurum talebi
+          hukuk_danismanlik_kurumlarim: [{ tur: 'parti', id: 2, ad: 'MBP', sozlesmeli: false }, { tur: 'sirket', id: 151, ad: 'Batı Kargo', sozlesmeli: true }],
+          hukuk_danismanlik_talepler: [{ id: 1, kurum_tur: 'sirket', kurum_id: 999, kurum: 'Doğu Tekstil Sanayi ve Ticaret Anonim Şirketi', gun: 15, aciklama: 'Açık davamız var', zaman: G, isteyen: 'Ali Veli', teklif_verildi: false, sozlesmeli: false },
+                                       { id: 2, kurum_tur: 'parti', kurum_id: 2, kurum: 'MBP', gun: 30, aciklama: '', zaman: G, isteyen: 'Ben', teklif_verildi: true, sozlesmeli: false }],
+          hukuk_danismanlik_talep: { tamam: true, id: 1 } };
         if (ad in sabit) return sabit[ad];
         throw new Error('sahte: ' + ad); } };
       D.durum = { profil: { il_id: 34, kad: 'Ben', parti: null, makamlar: [], cuzdan: { para: 30000 } } }; D.sekme = 'adliye'; D.yigin = [];
@@ -141,6 +146,39 @@ const shot = process.argv[2];
     await page.click('#evet');
     await page.waitForFunction(() => calls.some(c => c.ad === 'hukuk_danismanlik_karar'));
     assert.deepEqual((await cagri('hukuk_danismanlik_karar'))[0], { p_id: 10, p_kabul: true });
+
+    // 6b) 04.12.2026: Kurum yetkilisi bürodan teklif ister (nasıl işler kutusu + talep)
+    await page.evaluate(() => hukukKurumTeklifleri());
+    await page.waitForSelector('text=Nasıl işler?');
+    await tasma('kurum_nasil'); await yaz('7b_kurum_nasil');
+    await page.getByRole('button', { name: 'Bir hukuk bürosundan teklif iste' }).click();
+    await page.waitForSelector('#hbBuro');
+    assert.equal(await page.locator('#hbKurum option').count(), 1, 'sözleşmeli kurum listelenmemeli');
+    await page.selectOption('#hbBuro', '1'); await page.selectOption('#hbGun', '15'); await page.fill('#hbNot', 'Davamız var');
+    await tasma('kurum_iste'); await yaz('7c_kurum_iste');
+    await page.click('#hbGonder');
+    await page.waitForFunction(() => calls.some(c => c.ad === 'hukuk_danismanlik_talep'));
+    assert.deepEqual((await cagri('hukuk_danismanlik_talep'))[0], { p_buro: 1, p_kurum_tur: 'parti', p_kurum_id: 2, p_gun: 15, p_aciklama: 'Davamız var' });
+    // Büro profilinden doğrudan iste
+    await page.evaluate(() => hukukBuroProfil(4));
+    await page.getByRole('button', { name: 'Kurumum için bu bürodan teklif iste' }).click();
+    await page.waitForSelector('#hbKurum'); assert.equal(await page.locator('#hbBuro').count(), 0);
+    await page.click('#hbGonder');
+    await page.waitForFunction(() => calls.filter(c => c.ad === 'hukuk_danismanlik_talep').length === 2);
+    assert.equal((await cagri('hukuk_danismanlik_talep'))[1].p_buro, 4);
+    // 6c) Büro sahibi gelen talebe teklif verir (ön doldurulmuş pencere)
+    await page.evaluate(() => { ROL = 'sahip'; D.yigin = []; hukukBuroAc(); });
+    await page.waitForSelector('text=Senden teklif isteyen kurumlar');
+    t = await page.locator('#icerik').textContent();
+    assert.match(t, /Teklif verdin/); assert.match(t, /Açık davamız var/);
+    await tasma('buro_talep'); await yaz('7d_buro_talep');
+    await page.getByRole('button', { name: 'Bu kuruma teklif ver' }).click();
+    await page.waitForSelector('#hbUcret');
+    assert.equal(await page.inputValue('#hbTur'), 'sirket'); assert.equal(await page.inputValue('#hbSirket'), '999'); assert.equal(await page.inputValue('#hbGun'), '15');
+    await page.fill('#hbUcret', '45000'); await page.click('#hbGonder');
+    await page.waitForFunction(() => calls.filter(c => c.ad === 'hukuk_danismanlik_teklif').length >= 2);
+    const tk = await cagri('hukuk_danismanlik_teklif');
+    assert.deepEqual(tk[tk.length - 1], { p_kurum_tur: 'sirket', p_kurum_id: 999, p_gun: 15, p_ucret: 45000, p_aciklama: '' });
 
     // 7) Dava dosyası: zorunlu değilken ve zorunluyken
     await page.evaluate(() => { D.yigin = []; return adliyeDosya(25); });

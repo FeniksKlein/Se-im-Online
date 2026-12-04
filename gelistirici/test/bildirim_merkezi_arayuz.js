@@ -16,6 +16,10 @@ const klasor = process.argv[2] || null;
 const veri = require('./veri/gorunum_ornek.js');
 
 const SINIF = [
+  // 04.12.2026: metindeki açık yol konu kelimesinden önce gelir ("Mahkeme" geçen Meclis araştırması Adliye'ye gitmez)
+  ['Genel Kurul oylaması: "Mahkeme Başkanı Bağımsız Olmalı" konusunda Meclis araştırması açılsın mı? 24 saat içinde oy ver (Meclis › Araştırma).', 'acil', 'm_arastirma'],
+  ['Gaziantep milletvekili ara seçimi için sandık açıldı. 22:00\'e kadar oyunu kullanabilirsin (Gündem › Genel Seçim).', 'duyuru', 'sandik'],
+  ['Yüksek Mahkeme 3. üye seçimi: partin adına bir aday gösterebilirsin (Adliye › Yüksek Mahkeme). Son: 04.12 18:00.', 'duyuru', 'adliye'],
   ['Kriz masası: Çöp toplama krizi. 24 saat içinde karar ver (Yönetim › Belediye).', 'acil', 'yonetim'],
   ['Kriz masası: Çöp toplama krizi için 24 saatte karar vermedin. Belediye bütçesi zarar gördü.', 'ozel', 'yonetim'],
   ['Kura ile Adliye 12 istinaf jürisine seçildin. 6 saat içinde kararı onayla.', 'acil', 'adliye'],

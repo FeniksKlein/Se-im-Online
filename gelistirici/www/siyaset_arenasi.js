@@ -257,6 +257,8 @@
     var ic = document.getElementById('icerik'); if (!ic) return;
     ic.querySelectorAll('.kisisel').forEach(function (k) {
       if (k.querySelector('.sa-bag') || !/Genel Kurul|gölge|Gölge|haftalık hedef|oylaması .* bitiyor|ödülünü kazandın/.test(k.textContent || '')) return;
+      // 04.12.2026: Meclis araştırması oylamaları Arena'da değil Meclis › Araştırma'da; Arena düğmesi yanlış yere götürüyordu.
+      if (/Meclis araştırması|Meclis › Araştırma|Meclis > Araştırma/.test(k.textContent || '')) return;
       var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'er-bag sa-bag'; btn.textContent = 'Siyaset Arenası ›';
       var t = k.textContent || '';
       var s = /gölge|Gölge/.test(t) ? 'golge' : /haftalık hedef/.test(t) ? 'hedef' : /ödülünü/.test(t) ? 'sira' : 'bugun';

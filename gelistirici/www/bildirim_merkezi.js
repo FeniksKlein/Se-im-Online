@@ -48,7 +48,26 @@
   const OZEL = /genel kurul|temettu|halka arz|bilanco|ihale|karari kesinlesti|mahkeme kararini|basarim|kredi|miting yetkisi|tahsil edildi|yeni siparis|paylasimina yanit verdi|cimer|spk|rekabet kurumu|affetti|cekilmen|kurucu davetine|genel baskansiz|kadrosunda .{0,20}bos|atayabilirsin|satis tamamlandi|ilan meydani/;
   const MECLIS = /grup karari|kanun teklifi|vergi kanunu|anayasa degisikligi|oylama|meclis|tbmm|veto|yasama|grup konusmasi|grup gunu|grup toplantisi|tuzuk|partimize katildi|partimizden ayrildi|birlesti|kurultay|on secim|grup baskanvekil|partisinin adi|genel baskani yeni|teskilatli/;
 
+  // 04.12.2026: Bildirim metninde açık yol yazıyorsa — "(Meclis › Araştırma)", "(Sandık › Kurultay)" —
+  // düğme o yola gider. Önceden konu başlığındaki kelimeler rotayı saptırıyordu: "Mahkeme Başkanı
+  // Bağımsız Olmalı" konulu Meclis araştırması oylaması "Adliye'ye git" gösteriyordu.
+  function yolRota(t) {
+    const m = t.match(/\(([^()]*[›>][^()]*)\)/); if (!m) return null;
+    const y = m[1].replace(/^(ve|veya)\s+/, "").trim();
+    if (/^meclis [›>] .{0,20}arastirma/.test(y)) return "m_arastirma";
+    if (/^(meclis|devlet [›>] meclis)/.test(y)) return "meclis";
+    if (/^devlet [›>] bakanlik etkinlik/.test(y)) return "bk_etkinlik";
+    if (/^devlet/.test(y)) return "devlet";
+    if (/^(sandik|gundem [›>] (genel secim|secim))/.test(y)) return "sandik";
+    if (/^gundem/.test(y)) return "gundem";
+    if (/^adliye/.test(y)) return "adliye";
+    if (/^(partiler|parti sayfasi)/.test(y)) return "parti";
+    if (/^(menu [›>] tv|studyo)/.test(y)) return "tv";
+    return null;
+  }
   function rotaBul(t) {
+    const yr = yolRota(t); if (yr) return yr;
+    if (/meclis arastirma/.test(t)) return "m_arastirma";
     // 27.10.2026: bakanlık masası bildirimleri
     if (/^bakanlik: /.test(t)) {
       if (/ilimizde .{0,80}duzenliyor|katilimciyla tamamlandi/.test(t)) return "bk_etkinlik";
@@ -105,6 +124,8 @@
     valilik: { ad: "Valiliğe git", ac: () => ekranAc(valilikEkrani), var: () => typeof valilikEkrani === "function" },
     gozalti: { ad: "Gözaltı ve Avukat", ac: () => ekranAc(gozaltiMerkeziEkrani), var: () => typeof gozaltiMerkeziEkrani === "function" },
     ilan:    { ad: "İlan Meydanı’na git", ac: () => ekranAc(ilanMeydaniEkrani), var: () => typeof ilanMeydaniEkrani === "function" },
+    m_arastirma: { ad: "Meclis araştırmasına git", ac: () => window.tbmmMerkez.git("ar"), var: () => !!(window.tbmmMerkez && typeof window.tbmmMerkez.git === "function") },
+    sandik:  { ad: "Sandık’a git", ac: () => window.sandikAc(), var: () => typeof window.sandikAc === "function" },
     meclis:  { ad: "Meclis'e git", ac: () => sekmeAc("meclis"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.meclis === "function" },
     parti:   { ad: "Partilere git", ac: () => sekmeAc("parti"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.parti === "function" },
     devlet:  { ad: "Devlet'e git", ac: () => sekmeAc("devlet"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.devlet === "function" },
