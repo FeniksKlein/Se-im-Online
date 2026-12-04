@@ -170,6 +170,7 @@ declare
     'hukuk_danismanlik_kurumlarim', 'hukuk_danismanlik_talep', 'hukuk_danismanlik_talepler', -- 04.12.2026: kurum bürodan danışmanlık teklifi ister
     'ogretici_durum', 'ogretici_isaretle', 'ogretici_odul_al', -- 04.12.2026: öğretici görevler
     'ozel_mesaj_sil', 'ozel_sohbet_sil', 'ozel_kutu_bosalt', 'sohbet_mesaj_sil', -- 04.12.2026: mesaj silme + gelen kutusunu boşaltma
+    'valilik_butce', 'vali_odenek_iste', 'vali_odenek_geri_cek', 'icisleri_odenek_karar', 'icisleri_odenek_gonder', 'icisleri_odenek_geri_al', -- 04.12.2026: valilik ödeneği
     'cb_sozcu_panel', 'cb_sozcu_adaylari', 'cb_sozcu_ata', 'cb_sozcu_teklif_geri', 'cb_sozcu_yanit', 'cb_sozcu_gorevden_al', 'cb_sozcu_istifa', 'cb_sozcu_aciklama', -- 03.12.2026: Cumhurbaşkanlığı Sözcüsü
     'admin_masak', 'admin_masak_karar', 'admin_min_uygulama', 'admin_mod_kayit', 'admin_moderator_ayarla', 'admin_moderatorler',
     'admin_oyuncu', 'admin_ozet', 'admin_sikayet_karar', 'admin_sikayetler', 'admin_supheler', 'admin_transferler_sayfa',

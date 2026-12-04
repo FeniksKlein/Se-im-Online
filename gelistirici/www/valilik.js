@@ -11,9 +11,11 @@
   const bos = m => `<div class="bos" style="padding:10px 0">${m}</div>`;
   const kisi = k => k ? `<b>${e(k.kad)}</b>${k.unvan ? ` <span class="kucuk" style="color:var(--gold2)">${e(k.unvan)}</span>` : ""}` : "—";
   const OLAY = { atama: "Atandı", alindi: "Görevden alındı", istifa: "İstifa etti", nakil: "Başka ile atandı", dustu: "Görevi sona erdi" };
-  const EMIR = { devriye: ["Devriye ve asayiş", "Memnuniyet +0,3 · gelişim +0,2 · bütçe 150.000 ₺"], takviye: ["Takviye güvenlik", "Gelişim +0,6 · memnuniyet −0,5 · bütçe 500.000 ₺"], uzlasma: ["Uzlaşma masası", "Memnuniyet +0,8 · bütçe 100.000 ₺"],
-    afet_hazirlik: ["Afet tatbikatı ve hazırlık", "Gelişim +0,4 · memnuniyet +0,1 · bütçe 200.000 ₺"], trafik: ["Trafik denetimi", "Memnuniyet +0,2 · gelişim +0,2 · bütçe 120.000 ₺"],
-    piyasa: ["Fiyat ve piyasa denetimi", "Memnuniyet +0,5 · bütçe 150.000 ₺"], kis: ["Kış tedbirleri", "Memnuniyet +0,3 · gelişim +0,2 · bütçe 180.000 ₺"] };
+  /* 04.12.2026: bedel artık sunucudan (valilik_butce.bedeller, milyar ₺) gelir; valinin emirleri valilik ödeneğinden ödenir. */
+  const EMIR = { devriye: ["Devriye ve asayiş", "Memnuniyet +0,3 · gelişim +0,2"], takviye: ["Takviye güvenlik kuvveti", "Gelişim +0,6 · memnuniyet −0,5 · Bakanlıktan istenir, gideri Bakanlık karşılar"], uzlasma: ["Uzlaşma masası", "Memnuniyet +0,8"],
+    afet_hazirlik: ["Afet tatbikatı ve hazırlık", "Gelişim +0,4 · memnuniyet +0,1"], trafik: ["Trafik denetimi", "Memnuniyet +0,2 · gelişim +0,2"],
+    piyasa: ["Fiyat ve piyasa denetimi", "Memnuniyet +0,5"], kis: ["Kış tedbirleri", "Memnuniyet +0,3 · gelişim +0,2"] };
+  const mly = x => (Number(x) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + " milyar ₺";
 
   const NOTLAR = [
     ["İl ve vali", "Türkiye'de 81 il vardır. Mülki idare bölümleri il ve ilçedir. İlin genel idaresinin başı validir; ilçenin başında kaymakam, köyün başında muhtar bulunur. İl yönetiminin temel kanunu 5442 sayılı İl İdaresi Kanunu'dur."],
@@ -248,7 +250,8 @@
   window.vlGorevAc = id => {
     const m = window._vlMasa || {}, g = (m.acik || []).find(x => Number(x.id) === Number(id)); if (!g) return toast("Görev bulunamadı.", true);
     const sec = g.secenekler || [];
-    const tl0 = x => Number(x) ? ` · ${tl(x)} (İçişleri bütçesi)` : "";
+    const olc = Number(((window._vlButce || {}).olcek)) || 0;
+    const tl0 = x => Number(x) ? ` · ${olc ? mly(Number(x) / olc) : tl(x)} (valilik ödeneğinden)` : " · bedelsiz";
     const etki = x => [Number(x.memnuniyet) ? `memnuniyet ${x.memnuniyet > 0 ? "+" : ""}${String(x.memnuniyet).replace(".", ",")}` : "", Number(x.gelisim) ? `gelişim +${String(x.gelisim).replace(".", ",")}` : ""].filter(Boolean).join(" · ");
     const mm = modal(`<div class="vlx-modal"><h3 style="font-size:19px;font-weight:800">${e(g.baslik)}</h3><p class="alt" style="margin-top:6px">${e(g.aciklama || "")}</p>
       ${sec.length ? `<div class="vlx-secenek" role="radiogroup" aria-label="Valilik kararı">${sec.map((x, i) => `<label><input type="radio" name="vlGS" value="${e(x.kod)}"${i === 0 ? " checked" : ""}><span><b>${e(x.ad)}</b><small>${e(x.aciklama || "")}${etki(x) ? " · " + etki(x) : ""}${tl0(x.maliyet)}</small></span></label>`).join("")}</div>` : ""}
@@ -279,21 +282,88 @@
   };
   window.vlKurulKatil = id => calis(() => rpc("vali_kurul_katil", { p_kurul: Number(id), p_gorus: (document.getElementById("vlKG" + Number(id)) || {}).value || null }), "Kurula katıldın.");
 
+  function emirBedel(k) {
+    const b = ((window._vlButce || {}).bedeller || {})[k]; if (b == null) return "";
+    return k === "takviye" ? ` · Bakanlık gideri ${mly(b)}` : ` · valilik ödeneğinden ${mly(b)}`;
+  }
   function makamHtml(d) {
     const g = d.gorevim; if (!g) return "";
     const sonraki = g.son_karar ? new Date(g.son_karar).getTime() + 6 * 36e5 : 0, bekle = sonraki > simdi();
     const ilk = Object.keys(EMIR)[0];
     return `<section class="vlx-kart vlx-makam"><div class="vlx-m-ust"><span class="vlx-plaka" style="height:38px;min-width:54px;font-size:21px">${plaka(g.il_id)}</span><div><h2>${e(g.il)} Valiliği</h2><div class="kucuk">Atayan ${e(g.atayan || "—")} · ${tarihSaat(g.bas)} tarihinden beri</div></div></div>
-      <p class="alt">İlin valisisin. İl güvenlik emirleri İçişleri Bakanlığı bütçesinden karşılanır; iki emir arasında 6 saat gerekir. İlindeki toplumsal olaylarda sert önlem yetkin vardır (Halk hareketleri ekranı). Kürsü'de "T.C. ${e(g.il)} Valiliği" kurumsal kimliğiyle paylaşım yapabilirsin; adının yanında her yerde valilik unvanın görünür.</p>
+      <p class="alt">İlin valisisin. İl emirleri ve görev kararlarının gideri, İçişleri Bakanlığının ilin emrine gönderdiği <b>valilik ödeneğinden</b> karşılanır (Bütçe sekmesi); ödenek yetmezse gerekçeli ek ödenek istersin, Bakanlık kabul ya da ret eder. Tören, ziyaret, kurul, denetim, rapor ve CİMER gibi rutin valilik işleri bedelsizdir. Takviye güvenlik kuvveti Bakanlıktan istenir. İki emir arasında 6 saat gerekir. İlindeki toplumsal olaylarda sert önlem yetkin vardır (gideri yine valilik ödeneğinden). Kürsü'de "T.C. ${e(g.il)} Valiliği" kurumsal kimliğiyle paylaşım yapabilirsin; adının yanında her yerde valilik unvanın görünür.</p>
       ${kv("Görev süresi", g.bitis ? tarihSaat(g.bitis) + " tarihine kadar" : "Süresiz (Cumhurbaşkanı görevden alana kadar)")}${kv("Günlük maaş", tl(d.gunluk_maas))}${g.son_karar ? kv("Son il emri", tarihSaat(g.son_karar)) : ""}
       <h3 style="font-size:15px;margin:14px 0 2px">İl emri</h3>
       ${bekle ? `<div class="vlx-bekle">Yeni emir ${tarihSaat(sonraki)} tarihinde verilebilir (kalan ${kalan(sonraki - simdi()).replace(/:\d\d$/, "")}).</div>` : ""}
       <input type="hidden" id="vlEmir" value="${ilk}">
-      <div class="vlx-emir" role="group" aria-label="İl emri türü">${Object.keys(EMIR).map(k => `<button type="button" data-vl-emir="${k}" aria-pressed="${k === ilk}" onclick="vlEmirSec('${k}')"><b>${EMIR[k][0]}</b><small>${EMIR[k][1]}</small></button>`).join("")}</div>
+      <div class="vlx-emir" role="group" aria-label="İl emri türü">${Object.keys(EMIR).map(k => `<button type="button" data-vl-emir="${k}" aria-pressed="${k === ilk}" onclick="vlEmirSec('${k}')"><b>${EMIR[k][0]}</b><small>${EMIR[k][1]}${emirBedel(k)}</small></button>`).join("")}</div>
       <div class="alan"><label for="vlGerekce">Gerekçe (en az 25 karakter)</label><textarea id="vlGerekce" maxlength="1500" rows="3" placeholder="Neden bu önlemi alıyorsun? Gündem'de ve kayıtlarda görünür."></textarea></div>
       <div class="vl-iki"><button class="btn altin" ${bekle ? "disabled" : ""} onclick="vlEmirVer(${g.atama_id})">Emri ver</button><button class="btn tehlike" onclick="vlIstifa()">Valilikten istifa et</button></div></section>`;
   }
   window.vlEmirSec = k => { const h = $("#vlEmir"); if (h) h.value = k; document.querySelectorAll("[data-vl-emir]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vlEmir === k))); };
+
+  /* ------------------------------------------------------------------ 04.12.2026 · Valilik ödeneği (sunucu: zz_20261204_valilik_odenek.sql) */
+  const TALEP_DURUM = { bekliyor: "Karar bekliyor", kabul: "Kabul edildi", kismi: "Kısmen kabul", red: "Reddedildi", dustu: "Süresi doldu", iptal: "Geri çekildi" };
+  const HAREKET = { odenek: "Ödenek", gider: "Harcama", iade: "Geri çekildi" };
+  function talepSatir(v) {
+    const ad = v.tur === "takviye" ? "Takviye güvenlik kuvveti" : `Ek ödenek · ${mly(v.tutar)}`;
+    return `<div class="vl-satir"><div class="vlx-s-g"><b>${ad}</b> · ${e(TALEP_DURUM[v.durum] || v.durum)}${v.onaylanan != null && v.tur !== "takviye" && v.durum !== "red" ? " · " + mly(v.onaylanan) : ""}
+      <span class="kucuk">${tarihSaat(v.olusturma)}${v.karar_veren_ad ? " · karar " + e(v.karar_veren_ad) : ""}${v.karar_notu ? " · “" + e(v.karar_notu) + "”" : ""}</span></div></div>`;
+  }
+  function butceHtml(b) {
+    const v = b.vali, lim = b.limit || {};
+    return `<section class="vlx-kart vlx-makam"><h2>${e(v.il)} Valiliği ödeneği</h2>
+      <div class="vlx-ozet"><b>${mly(v.kasa)}</b><span>kullanılabilir ödenek<br>İçişleri Bakanlığı ilin emrine gönderir</span></div>
+      <p class="alt">Gerçekte olduğu gibi valilik, bakanlık kasasını doğrudan kullanmaz: Bakanlık ödeneği ilin emrine gönderir, vali bu ödenek kadar harcar. Ödenek yetmezse gerekçeli ek ödenek istersin; Bakanlık kabul eder, kısmen kabul eder ya da reddeder. Karar verilmeyen talep 48 saatte düşer.</p>
+      ${v.acik ? `<div class="vlx-bekle"><b>${v.acik.tur === "takviye" ? "Takviye güvenlik talebi" : "Ek ödenek talebi · " + mly(v.acik.tutar)}</b> İçişleri Bakanlığının kararını bekliyor (son ${tarihSaat(v.acik.son)}).<br><button class="btn ikinci" style="margin-top:8px" onclick="vlTalepGeriCek(${Number(v.acik.id)})">Talebi geri çek</button></div>`
+        : `<h3 style="font-size:15px;margin:14px 0 2px">Ek ödenek iste</h3>
+      <div class="alan"><label for="vlOT">Tutar (milyar ₺, ${String(lim.en_az || 0.05).replace(".", ",")}–${lim.en_cok || 5})</label><input type="number" id="vlOT" inputmode="decimal" min="${lim.en_az || 0.05}" max="${lim.en_cok || 5}" step="0.05" value="0.5"></div>
+      <div class="alan"><label for="vlOG">Gerekçe (en az 30 karakter)</label><textarea id="vlOG" rows="3" maxlength="1500" placeholder="Ödeneği hangi işte kullanacaksın? Ör. kış tedbirleri, afet hazırlığı, asayiş uygulamaları"></textarea></div>
+      <button class="btn altin" onclick="vlOdenekIste()">Talebi Bakanlığa gönder</button>`}
+      <h3 style="font-size:15px;margin:16px 0 4px">Hareketler</h3>
+      ${(v.hareketler || []).map(h => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(HAREKET[h.tur] || h.tur)}</b> · <span style="color:${Number(h.tutar) < 0 ? "#ff8a8a" : "#7ddc9a"}">${Number(h.tutar) > 0 ? "+" : ""}${mly(h.tutar)}</span><span class="kucuk">${tarihSaat(h.zaman)} · ${e(h.aciklama || "")} · bakiye ${mly(h.bakiye)}</span></div></div>`).join("") || bos("Henüz hareket yok. Bakanlık ödenek gönderince burada görünür.")}
+      <h3 style="font-size:15px;margin:16px 0 4px">Talepler</h3>
+      ${(v.talepler || []).map(talepSatir).join("") || bos("Henüz talep yok.")}</section>`;
+  }
+  function odenekHtml(b) {
+    const k = b.bakanlik;
+    return `<section class="vlx-kart" style="box-shadow:inset 0 0 0 1.5px rgba(76,123,217,.55)"><h2>İçişleri Bakanlığı · valilik ödenekleri</h2>
+      <div class="vlx-ozet"><b>${mly(k.kasa)}</b><span>bakanlık kasası<br>valiliklere buradan ödenek gönderilir</span></div>
+      <p class="alt">Valiler yalnız illerine gönderdiğin ödenek kadar harcama yapabilir. Ek ödenek taleplerini kabul eder, tutarı düşürerek kısmen kabul eder ya da reddedersin. Talepsiz ödenek gönderebilir, kullanılmayan ödeneği geri çekebilirsin.</p>
+      <h3 style="font-size:15px;margin:12px 0 4px">Bekleyen talepler <span class="kucuk">${(k.bekleyen || []).length}</span></h3>
+      ${(k.bekleyen || []).map(v => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(v.il)}</b> · ${e(v.vali || "")} · ${v.tur === "takviye" ? "Takviye güvenlik kuvveti (Bakanlık gideri " + mly(v.tutar) + ")" : "Ek ödenek " + mly(v.tutar)}
+        <span class="kucuk">Gerekçe: ${e(v.gerekce)}</span><span class="kucuk">İl ödeneği şu an ${mly(v.il_kasa)} · son karar ${tarihSaat(v.son)}</span>
+        <div class="vl-iki" style="margin-top:8px"><button class="btn altin" onclick="vlTalepKarar(${Number(v.id)},true)">${v.tur === "takviye" ? "Onayla, sevk et" : "Kabul et"}</button><button class="btn ikinci" onclick="vlTalepKarar(${Number(v.id)},false)">Reddet</button></div></div></div>`).join("") || bos("Bekleyen talep yok.")}
+      <h3 style="font-size:15px;margin:16px 0 4px">İl ödenekleri</h3>
+      ${(k.iller || []).map(i => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(i.il)}</b> · ${mly(i.kasa)}<span class="kucuk">${i.vali ? "Vali " + e(i.vali) : "vali yok"} · son 7 günde harcanan ${mly(i.harcanan_7g)}</span>
+        <div class="vl-iki" style="margin-top:6px"><button class="btn ikinci" onclick="vlOdenekGonder(${Number(i.il_id)},'${e(i.il)}')">Ödenek gönder</button>${Number(i.kasa) > 0 ? `<button class="btn ikinci" onclick="vlOdenekGeriAl(${Number(i.il_id)},'${e(i.il)}',${Number(i.kasa)})">Geri çek</button>` : ""}</div></div></div>`).join("") || bos("Görevde vali olan il yok.")}
+      <h3 style="font-size:15px;margin:16px 0 4px">Son kararlar</h3>
+      ${(k.son_kararlar || []).map(v => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(v.il)}</b> · ${v.tur === "takviye" ? "Takviye" : "Ödenek " + mly(v.tutar)} · ${e(TALEP_DURUM[v.durum] || v.durum)}${v.onaylanan != null && v.tur !== "takviye" ? " · " + mly(v.onaylanan) : ""}<span class="kucuk">${v.karar_at ? tarihSaat(v.karar_at) : ""}${v.karar_veren ? " · " + e(v.karar_veren) : ""}</span></div></div>`).join("") || bos("Henüz karar yok.")}</section>`;
+  }
+  const sayiOku = v => Number(String(v || "").replace(",", "."));
+  window.vlOdenekIste = () => { const t = sayiOku($("#vlOT").value), g = ($("#vlOG").value || "").trim();
+    if (!(t > 0)) return toast("Geçerli bir tutar yaz.", true); if (g.length < 30) return toast("Gerekçe en az 30 karakter olmalı.", true);
+    return calis(() => rpc("vali_odenek_iste", { p_tur: "odenek", p_tutar: t, p_gerekce: g }), "Ödenek talebi İçişleri Bakanlığına gönderildi."); };
+  window.vlTalepGeriCek = async id => { if (!await onayla("Talebi geri çek", "Talep Bakanlığın listesinden kalkar.", "Geri çek", true)) return; return calis(() => rpc("vali_odenek_geri_cek", { p_talep: id }), "Talep geri çekildi."); };
+  const tutarModal = (baslik, aciklama, varsay, dugme, cb, notEtiket) => {
+    const mm = modal(`<div class="vlx-modal"><h3 style="font-size:19px;font-weight:800">${baslik}</h3><p class="alt" style="margin-top:6px">${aciklama}</p>
+      ${varsay != null ? `<div class="alan"><label for="vlMT">Tutar (milyar ₺)</label><input type="number" id="vlMT" inputmode="decimal" min="0.01" step="0.05" value="${varsay}"></div>` : ""}
+      <div class="alan"><label for="vlMN">${notEtiket || "Not (isteğe bağlı)"}</label><textarea id="vlMN" rows="2" maxlength="600"></textarea></div>
+      <button class="btn altin" id="vlMOk">${dugme}</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button></div>`);
+    mm.querySelector("#vlMOk").onclick = async ev => { ev.target.disabled = true; const t = mm.querySelector("#vlMT"); modalKapat();
+      await cb(t ? sayiOku(t.value) : null, mm.querySelector("#vlMN").value.trim() || null); };
+  };
+  window.vlTalepKarar = (id, kabul) => {
+    const v = (((window._vlButce || {}).bakanlik || {}).bekleyen || []).find(x => Number(x.id) === Number(id)); if (!v) return toast("Talep bulunamadı.", true);
+    if (!kabul) return tutarModal(`${e(v.il)} · talebi reddet`, "Vali gerekçeni bildirim olarak görür.", null, "Reddet", (_, nt) => calis(() => rpc("icisleri_odenek_karar", { p_talep: id, p_kabul: false, p_tutar: null, p_not: nt }), "Talep reddedildi."), "Ret gerekçesi (isteğe bağlı)");
+    if (v.tur === "takviye") return tutarModal(`${e(v.il)} · takviye güvenlik`, `Kuvvet iline sevk edilir; gider (${mly(v.tutar)}) bakanlık kasasından karşılanır.`, null, "Onayla, sevk et", (_, nt) => calis(() => rpc("icisleri_odenek_karar", { p_talep: id, p_kabul: true, p_tutar: null, p_not: nt }), "Takviye kuvvet sevk edildi."));
+    tutarModal(`${e(v.il)} · ek ödenek`, `Talep edilen ${mly(v.tutar)}. Tutarı düşürürsen kısmen kabul etmiş olursun.`, v.tutar, "Ödeneği gönder",
+      (t, nt) => calis(() => rpc("icisleri_odenek_karar", { p_talep: id, p_kabul: true, p_tutar: t, p_not: nt }), "Ödenek valiliğe aktarıldı."));
+  };
+  window.vlOdenekGonder = (il, ad) => tutarModal(`${e(ad)} Valiliğine ödenek`, "Tutar bakanlık kasasından ilin valilik ödeneğine aktarılır.", 0.5, "Gönder",
+    (t, nt) => calis(() => rpc("icisleri_odenek_gonder", { p_il: il, p_tutar: t, p_not: nt }), "Ödenek gönderildi."));
+  window.vlOdenekGeriAl = (il, ad, kasa) => tutarModal(`${e(ad)} · ödeneği geri çek`, `Valilikte ${mly(kasa)} kullanılmamış ödenek var. Geri çekilen tutar bakanlık kasasına döner.`, kasa, "Geri çek",
+    (t, nt) => calis(() => rpc("icisleri_odenek_geri_al", { p_il: il, p_tutar: t, p_not: nt }), "Ödenek geri çekildi."));
 
   function cbHtml(d) {
     if (!d.cb) return "";
@@ -355,10 +425,15 @@
       d.gorevim ? rpc("vali_masa").catch(() => null) : Promise.resolve(null),
       rpc("vali_karneler").catch(() => null), rpc("vali_kurul_davetlerim").catch(() => [])]);
     window._vlMasa = masa;
+    const butce = await rpc("valilik_butce").catch(() => null);
+    window._vlButce = butce;
+    const bk = butce && butce.bakanlik, bv = butce && butce.vali;
     const karneIl = {}; ((karneler || {}).valiler || []).forEach(v => { karneIl[v.il_id] = v; });
     const valiler = d.valiler || [], adaylar = d.adaylar || [];
     if (window._vlSecIl == null && d.gorevim) window._vlSecIl = Number(d.gorevim.il_id);
     const SEK = [].concat(d.gorevim ? [["gorev", "Görevler", masa && (masa.acik || []).length ? String(masa.acik.length) : ""], ["makam", "Makamım"]] : [])
+      .concat(bv ? [["butce", "Bütçe", bv.acik ? "1" : ""]] : [])
+      .concat(bk ? [["odenek", "Ödenekler", (bk.bekleyen || []).length ? String(bk.bekleyen.length) : ""]] : [])
       .concat(d.cb ? [["atama", "Atama", adaylar.filter(a => !a.engel && !a.il).length ? String(adaylar.filter(a => !a.engel && !a.il).length) : ""]] : [])
       .concat([["kariyer", "Kariyerim"], ["valiler", "Valiler", String(valiler.length)], ["havuz", "Vali havuzu", String(adaylar.length)], ["kararlar", "Kararlar"]]);
     const varsay = SEK[0][0];
@@ -375,6 +450,8 @@
       ${KX() ? KX().sekmeler("vl", SEK, akt, "#4C7BD9") : ""}
       ${d.gorevim ? pano("gorev", gorevHtml(masa)) : ""}
       ${d.gorevim ? pano("makam", makamHtml(d)) : ""}
+      ${bv ? pano("butce", butceHtml(butce)) : ""}
+      ${bk ? pano("odenek", odenekHtml(butce)) : ""}
       ${d.cb ? pano("atama", cbHtml(d)) : ""}
       ${pano("kariyer", kariyerHtml(d))}
       ${pano("valiler", `<section class="vlx-kart"><h2>Görevdeki valiler <span class="kucuk">${valiler.length} / 81 il</span></h2>
@@ -399,8 +476,14 @@
   window.vlAta = async () => { const k = $("#vlAday").value, il = Number($("#vlIl").value), ad = $("#vlIl").selectedOptions[0].textContent.split(" · ")[0];
     if (!await onayla("Vali ataması", `${e(k)}, ${e(ad)} Valiliğine atanacak. Atama hemen yürürlüğe girer.`, "Ata")) return; return calis(() => rpc("vali_ata", { p_kad: k, p_il: il }), "Atama yapıldı."); };
   window.vlGorevdenAl = async (il, ad, vali) => { if (!await onayla("Görevden al", `${e(ad)} Valisi ${e(vali)} görevden alınacak ve vali havuzuna dönecek.`, "Görevden al", true)) return; return calis(() => rpc("vali_gorevden_al", { p_il: il, p_gerekce: null }), "Vali görevden alındı."); };
-  window.vlEmirVer = id => { const g = ($("#vlGerekce").value || "").trim(); if (g.length < 25) return toast("Gerekçe en az 25 karakter olmalı.", true);
-    return calis(() => rpc("icisleri_il_emir_ver", { p_atama: id, p_tur: $("#vlEmir").value, p_gerekce: g }), "İl emri verildi."); };
+  window.vlEmirVer = async id => { const g = ($("#vlGerekce").value || "").trim(); if (g.length < 25) return toast("Gerekçe en az 25 karakter olmalı.", true);
+    const tur = $("#vlEmir").value, b = window._vlButce || {};
+    if (tur === "takviye" && b.vali && !b.yetkili) {
+      if (g.length < 30) return toast("Takviye talebinin gerekçesi en az 30 karakter olmalı.", true);
+      if (!await onayla("Takviye güvenlik kuvveti iste", "Talep İçişleri Bakanlığına gider. Bakanlık 48 saat içinde onaylarsa kuvvet iline sevk edilir ve gideri Bakanlık karşılar.", "Talebi gönder")) return;
+      return calis(() => rpc("vali_odenek_iste", { p_tur: "takviye", p_tutar: null, p_gerekce: g }), "Takviye talebi İçişleri Bakanlığına gönderildi.");
+    }
+    return calis(() => rpc("icisleri_il_emir_ver", { p_atama: id, p_tur: tur, p_gerekce: g }), "İl emri verildi."); };
 
   window.vlNotlar = function () {
     modal(`<h3 style="font-size:19px;font-weight:800">Mülki İdare ders notları</h3>
