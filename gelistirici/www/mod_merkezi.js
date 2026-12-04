@@ -427,9 +427,13 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     const karar = async (onay, neden, goruldu) => {
       document.querySelectorAll(".mm-btn").forEach(b => b.disabled = true);
       try {
-        if (goruldu) await API.rpc("mod_kayit_karar", { p_user: x.user_id, p_onay: onay, p_neden: neden || null, p_uyari_goruldu: true });
-        else await API.rpc("admin_kayit_karar2", { p_user: x.user_id, p_onay: onay, p_neden: neden || null });
-        toast(x.sonradan ? (onay ? `${x.kad} uygun bulundu.` : `${x.kad} için işlem yapıldı.`) : onay ? `${x.kad} oyuna kabul edildi.` : `${x.kad} reddedildi.`);
+        let kr = null;
+        if (goruldu) kr = await API.rpc("mod_kayit_karar", { p_user: x.user_id, p_onay: onay, p_neden: neden || null, p_uyari_goruldu: true });
+        else kr = await API.rpc("admin_kayit_karar2", { p_user: x.user_id, p_onay: onay, p_neden: neden || null });
+        // 04.12.2026: ad / kullanıcı adı reddinde oyuncu engellenmez; adı sıfırlanıp oyuna alınır, ücretsiz değiştirme hakkı verilir.
+        const adDegisti = kr && (kr.ad_degisti || /^ad_degisti/.test(kr.sonuc || ""));
+        toast(adDegisti ? `${x.kad}: ad uygun değil; oyuncu oyuna alındı, adını ücretsiz değiştirmesi için bildirim gitti.`
+          : x.sonradan ? (onay ? `${x.kad} uygun bulundu.` : `${x.kad} için işlem yapıldı.`) : onay ? `${x.kad} oyuna kabul edildi.` : `${x.kad} reddedildi.`);
         KM.karar++; L.splice(KM.i, 1); kayitCiz();
       } catch (err) { hata(err); document.querySelectorAll(".mm-btn").forEach(b => b.disabled = false); }
     };
@@ -447,7 +451,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     };
     $("#mmAtla").onclick = () => { API.rpc("mod_ustlen", { p_tur: "kayit", p_anahtar: x.user_id, p_birak: true }).catch(() => {}); KM.i++; if (KM.i >= L.length) KM.i = 0; kayitCiz(); };
     $("#mmRed").onclick = () => {
-      const m = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">Reddetme gerekçesi</h3><p class="mm-alt" style="margin:4px 0 8px">Oyuncu gerekçeyi görür ve farklı ad soyadla yeniden başvurabilir.</p>
+      const m = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">Reddetme gerekçesi</h3><p class="mm-alt" style="margin:4px 0 8px">Ad soyad / kullanıcı adı gerekçesinde oyuncu engellenmez: oyuna alınır, adı sıfırlanır ve ücretsiz değiştirme hakkı verilir. Mükerrer hesap gerekçesinde başvuru reddedilir.</p>
         <div class="mm-secim" id="mmRetSec">${RET.map((r, i) => `<button data-v="${i}" style="--c:#e5574f"><i></i>${r[1]}</button>`).join("")}</div>
         <label class="mm-alan" for="mmRetMetin">Gerekçe</label><textarea class="mm-girdi" id="mmRetMetin" maxlength="300">${esc(x.uyari ? RET[0][0] : cihazGuclu(x) ? RET[5][0] : "")}</textarea>
         <button class="mm-btn kirmizi" style="margin-top:10px" id="mmRetOk">Reddet</button><button class="mm-btn cizgi" style="margin-top:8px" id="mmRetVaz">Vazgeç</button>`);
