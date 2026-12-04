@@ -307,7 +307,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 04.12.2026: Hızlı giriş (temiz başvuru anında açılır, moderatör sonradan inceler: hizli_giris_engel, kayit_sonradan_karar),
   // yeni oyuncuya ilk 72 saatte tanıtım bildirimleri telefona gitmez (push_kisiye_tur), başlangıç ödülü için portre yeter (rehber_durum).
   // yeni_oyuncu_yolculuk'tan SONRA.
-  'zz_20261204_yeni_oyuncu_kararlar.sql'];
+  'zz_20261204_yeni_oyuncu_kararlar.sql',
+  // 04.12.2026: Mesaj silme (kanalda kendi mesajın; özelde benden/herkesten) + özel mesaj gelen kutusunu boşaltma / konuşmayı silme
+  // (ozel_mesaj_sil, ozel_sohbet_sil, ozel_kutu_bosalt, sohbet_mesaj_sil). sohbet ve mod nöbeti dosyalarından SONRA.
+  'zz_20261204_mesaj_silme.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
