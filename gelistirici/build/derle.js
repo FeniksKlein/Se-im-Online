@@ -176,6 +176,9 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sirket_ad_degis.js'),'utf8')+'</script></body>');
 // 04.12.2026: Öğretici — ışıklı tur (SO_ISIK), ekran karşılamaları ve "Oyunu öğren" görev zinciri (ogretici_durum). EN SONDA: rehber.js ve yardim_merkezi.js'ten sonra.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','ogretici.js'),'utf8')+'</script></body>');
+// 06.12.2026: Mağaza mal alma ekranı (türe göre, satıcılar ucuzdan pahalıya) + derneğe bağış görünürlüğü. EN SONDA (tcWholesale, stkBagisModal'ı değiştirir).
+for (const m of ['tedarik_secici.js','dernek_bagis.js'])
+  html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});

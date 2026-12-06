@@ -231,7 +231,7 @@ const TICARET = { sirketler: [{ id: 5, ad: 'AlpEMarket', tur: 'magaza', kategori
   if (await page.evaluate(() => typeof ticaretMerkezEkrani === 'function' && typeof tcWholesale === 'function')) {
     await page.evaluate(() => ticaretMerkezEkrani('magaza')); await bekle(500);
     await page.evaluate(() => tcWholesale(5)); await bekle();
-    t = await modalMetin(); assert.match(t, /Mağazandaki stok: 16 adet/); assert.match(t, /Ekmek/); assert.match(t, /Mağazanda bu üründen 12 adet/);
+    t = await modalMetin(); assert.match(t, /16 adet/); assert.match(t, /mağazandaki stok/); assert.match(t, /Ekmek/); assert.match(t, /sende 12/); // 06.12.2026: yeni mal alma ekranı (tedarik_secici.js)
     await yazModal('15_toptan_stok'); await page.evaluate(() => modalKapat());
   } else console.log('UYARI: ticaret modülü yüklenmedi, toptan testi atlandı');
 

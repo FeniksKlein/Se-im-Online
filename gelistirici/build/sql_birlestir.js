@@ -333,7 +333,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 06.12.2026: Yüksek Mahkeme Meclis üyesi seçimi 4. tur kesin sonuç (TBMM Başkanlığı ile aynı usul).
   'zz_20261206_mahkeme_meclis_4_tur.sql',
   // 06.12.2026: şube dengesi (bağımsız şube tavanı + zarar koruması), kadrolu avukat bakanlık adına dava, istinaf erişimi.
-  'zz_20261206_sube_istinaf_kadrolu.sql'];
+  'zz_20261206_sube_istinaf_kadrolu.sql',
+  // 06.12.2026: derneğe bağış görünürlüğü (public.dernek_bagis_ozet; yalnız okuma).
+  'zz_20261206_dernek_bagis_gorunur.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

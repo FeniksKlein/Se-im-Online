@@ -202,10 +202,14 @@ window.sirketTekSirketEkrani=async function(id,tab){
       '<p class="sm-note">Süre dolunca ürünler stoğa geçer. Birim maliyete '+safe(company?.il_ad||'ilin')+' üretim çarpanı dahildir. Ayrıntılı üretim ekranı: Üretim ve Ticaret.</p>'+
       '<div class="alan"><label>Üretilecek adet</label><input id="sm_adet" type="number" min="1" step="1" value="10"></div>'+
       action('Üretim emri ver','sirketMerkezTicaretYap('+id+',\'uret\')','altin'):'')+
+     // 06.12.2026: tek uzun açılır liste yerine türe göre ayrılmış, satıcıları ucuzdan pahalıya gösteren ekran (tedarik_secici.js).
      (store&&manager?'<h3>Mal satın al / Toptan tedarik</h3>'+
-      '<div class="alan"><label>Satıcı ve ürün</label><select id="sm_satici">'+vendors.map((v,k)=>'<option value="'+k+'">'+safe(v.ad)+' · '+safe(v.urun)+' · '+v.adet+' adet · '+money(v.fiyat)+'/adet</option>').join('')+'</select></div>'+
-      '<div class="alan"><label>Alınacak adet</label><input id="sm_adet" type="number" min="1" step="1" value="1"></div>'+
-      (vendors.length?action('Şirket kasasıyla mal al','sirketMerkezTicaretYap('+id+',\'toptan\')','altin'):'<p class="alt">Şu an stoklu tedarikçi bulunmuyor.</p>'):'')+
+      (vendors.length?'<p class="sm-note">'+vendors.length+' satıcı teklifi var. Ürünler türüne göre ayrılır; her ürünün satıcıları en ucuzdan başlayarak sıralanır.</p>'+
+       (typeof window.tedarikSecici==='function'?action('🛒 Ürün seç ve fiyatları karşılaştır','tedarikSecici('+id+',{yenile:function(){sirketTekSirketEkrani('+id+',\'faaliyet\')}})','altin'):
+       '<div class="alan"><label>Satıcı ve ürün</label><select id="sm_satici">'+vendors.map((v,k)=>'<option value="'+k+'">'+safe(urunAd(v.urun))+' · '+safe(v.ad)+' · '+v.adet+' adet · '+money(v.fiyat)+'/adet</option>').join('')+'</select></div>'+
+       '<div class="alan"><label>Alınacak adet</label><input id="sm_adet" type="number" min="1" step="1" value="1"></div>'+
+       action('Şirket kasasıyla mal al','sirketMerkezTicaretYap('+id+',\'toptan\')','altin')):
+       '<p class="alt">Şu an stoklu tedarikçi bulunmuyor.</p>'):'')+
      '<h3>Üretim emirleri</h3>'+
      (production.length?production.slice(0,8).map(p=>{
        // 02.11.2026: "hazir" bitiş saatidir; eskiden her emirde "Hazır" yazıyordu. Durum ve saatler açıkça gösterilir.
