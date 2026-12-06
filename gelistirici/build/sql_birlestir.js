@@ -329,7 +329,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261206_tbmm_baskan_4_tur.sql',
   // 06.12.2026: Yayımlanmış kitabın haklarını geri alma (baskı tükenip yayınevi 72 saatte yeni baskı yapmazsa ya da yayınevi kapanınca).
   // kitap_yayinevi_degistir, kitap_takip ve kitap_panel_sira'dan SONRA (uc_kitap_islem / uc_kitap_panel yerinde yama).
-  'zz_20261206_kitap_haklari_geri_al.sql'];
+  'zz_20261206_kitap_haklari_geri_al.sql',
+  // 06.12.2026: Yüksek Mahkeme Meclis üyesi seçimi 4. tur kesin sonuç (TBMM Başkanlığı ile aynı usul).
+  'zz_20261206_mahkeme_meclis_4_tur.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
