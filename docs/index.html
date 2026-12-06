@@ -8516,15 +8516,37 @@ function adlMahkemeMeclisSecimHtml(D){
  return h;
 }
 function adlMahkemeAdayGosterModal(parti){
- const D=ADL.mms||{},p=(D.gb_partilerim||[]).find(x=>x.id===parti)||{},liste=D.uygun_adaylar||[];
- const m=modal('<p class="alt">Partin adına Yüksek Mahkeme 3. üyeliğine bir aday göster. Aday partisiz ve makamsız olmalı, mahkeme adaylığını kendi hesabından kabul etmiş olmalı. Aynı kişiyi iki parti gösteremez. Süre bitene kadar değiştirebilirsin.</p>'
-  +(liste.length?'<div class="alan"><label>Aday</label><select id="adlMmsAday">'+liste.map(k=>'<option value="'+e(k)+'"'+(k===p.aday?' selected':'')+'>'+e(k)+'</option>').join('')+'</select></div>'
-    :'<p class="kucuk">Şu an adaylığı kabul etmiş uygun oyuncu yok.</p>')
-  +(liste.length?'<button class="btn altin" id="adlMmsGonder">Adayı göster</button>':'')
+ /* 06.12.2026: kolay aday ekranı — ad soyadla arama, dokunarak seçme, onay */
+ const D=ADL.mms||{},p=(D.gb_partilerim||[]).find(x=>x.id===parti)||{};
+ const liste=(D.uygun_detay&&D.uygun_detay.length)?D.uygun_detay:(D.uygun_adaylar||[]).map(k=>({kad:k}));
+ const sure=D.secim&&D.secim.aday_bit?' Aday gösterme son: <b>'+adlTarih(D.secim.aday_bit)+'</b> · oylama '+adlTarih(D.secim.oylama_bas)+'.':'';
+ const m=modal('<p class="alt">Partin adına Yüksek Mahkeme üyeliğine <b>bir aday</b> göster.'+sure+' Listede yalnız adaylığı kabul etmiş, partisiz ve makamsız oyuncular var. Süre bitene kadar değiştirebilirsin.</p>'
+  +(p.aday?'<div class="kart" style="margin:8px 0"><span class="kucuk">Şu anki adayın</span><br><b>'+e(p.aday)+'</b></div>':'')
+  +(liste.length?'<div class="alan"><label>Ara (ad soyad, kullanıcı adı ya da il)</label><input id="adlMmsAra" type="search" autocomplete="off" style="font-size:16px" placeholder="Örn. Ahmet"></div>'
+    +'<div id="adlMmsListe" style="max-height:46vh;overflow:auto;margin:6px 0"></div>'
+    +'<p class="kucuk" id="adlMmsSecili">Listeden bir isme dokun.</p>'
+    +'<button class="btn altin" id="adlMmsGonder" disabled>Adayı göster</button>'
+    :'<p class="kucuk">Şu an adaylığı kabul etmiş uygun oyuncu yok. Aday olmak isteyen oyuncu Adliye › "Tarafsız mahkeme üyesi adayı ol" ile kabul verince burada görünür.</p>')
   +(p.aday?'<button class="btn ikinci" id="adlMmsGeri">Adaylığı geri çek</button>':''));
  adlFormBaslik(m,"Yüksek Mahkeme adayı"+(p.ad?' · '+p.ad:''));
+ let secili=null;
+ const kutu=m.querySelector("#adlMmsListe"),ara=m.querySelector("#adlMmsAra"),btn=m.querySelector("#adlMmsGonder"),bilgi=m.querySelector("#adlMmsSecili");
+ const kucult=s=>String(s||"").toLocaleLowerCase("tr-TR");
+ const ciz=()=>{
+  if(!kutu)return;
+  const q=kucult(ara&&ara.value);
+  const sat=liste.filter(a=>!q||kucult(a.ad).includes(q)||kucult(a.kad).includes(q)||kucult(a.il).includes(q));
+  kutu.innerHTML=sat.map(a=>{const dolu=a.diger_parti&&a.diger_parti!==p.kisa;
+   return '<div class="liste-satir" data-kad="'+e(a.kad)+'" style="cursor:'+(dolu?'default':'pointer')+';'+(dolu?'opacity:.5;':'')+(secili===a.kad?'outline:2px solid var(--altin,#d4a017);border-radius:10px;':'')+'"><div class="orta"><b>'+e(a.ad||a.kad)+'</b> <span class="kucuk">@'+e(a.kad)+(a.il?' · '+e(a.il):'')+(dolu?' · '+e(a.diger_parti)+' gösterdi':'')+'</span></div>'+(secili===a.kad?'<span class="rozet altin">Seçildi</span>':'')+'</div>';}).join('')
+   ||'<p class="kucuk">Aramaya uyan aday yok.</p>';
+  kutu.querySelectorAll('.liste-satir').forEach(el=>el.onclick=()=>{const a=liste.find(x=>x.kad===el.dataset.kad);if(!a||(a.diger_parti&&a.diger_parti!==p.kisa))return;secili=a.kad;bilgi.innerHTML='Seçilen: <b>'+e(a.ad||a.kad)+'</b>';btn.disabled=false;ciz();});
+ };
+ if(ara)ara.oninput=ciz;
+ ciz();
  const gonder=async kad=>{try{await API.rpc("mahkeme_meclis_aday_goster",{p_parti:parti,p_kad:kad});modalKapat();toast(kad?"Adayınız Meclis'e bildirildi.":"Adaylık geri çekildi.");await adliyeEkrani();}catch(err){toast(hataCevir(err.message),true);}};
- const g=m.querySelector("#adlMmsGonder");if(g)g.onclick=()=>gonder(m.querySelector("#adlMmsAday").value);
+ if(btn)btn.onclick=async()=>{if(!secili)return;const a=liste.find(x=>x.kad===secili)||{};
+  if(typeof onayla==="function"&&!await onayla("Adayı onayla","<b>"+e(a.ad||secili)+"</b> partin adına Yüksek Mahkeme üyeliğine aday gösterilecek. Süre bitene kadar değiştirebilirsin.","Onayla"))return;
+  gonder(secili);};
  const r=m.querySelector("#adlMmsGeri");if(r)r.onclick=()=>gonder("");
 }
 async function adlMeclisOyModal(sira,kad){
