@@ -2700,11 +2700,11 @@ async function partiyeKatil(id){
   const bagimsiz = !ben.parti && (D.durum.takvim || []).some(x => x.bagimsiz_adayim);
   if (bagimsiz && !await onayla("Bağımsız adaylığın düşecek", "Partiye katılırsan bağımsız adaylığın iptal edilecek. Başvuru harcı geri verilmez. Başvuru süresi hâlâ açıksa partinden aday adayı olabilirsin. Devam edilsin mi?", "Devam et", true)) return;
   if (!await onayla("Partiye katıl", `${not} Başvuru süresi açıkken partiye yeni katılmış olsan da aday olabilirsin. Parti içi seçimlerde oy kullanmak için başvuru açılmadan önce üye olma şartı devam eder.`, "Katıl")) return;
-  try { await islem(() => API.rpc("partiye_katil", { p_parti: id }), "Partiye katıldın."); yenidenCiz(); } catch (_) {}
+  try { await islem(() => API.rpc("partiye_katil", { p_parti: id }), "Partiye katıldın."); try { await durumYenile(); } catch (_) {} yenidenCiz(); } catch (_) {}
 }
 async function partidenAyril(){
   if (!await onayla("Partiden ayrıl", "Sonuçlanmamış tüm adaylıkların düşer. Genel başkan veya yardımcısıysan görevin biter. Seçilmiş makamın varsa bağımsız olarak devam eder.", "Ayrıl", true)) return;
-  try { await islem(() => API.rpc("partiden_ayril"), "Partiden ayrıldın."); yenidenCiz(); } catch (_) {}
+  try { await islem(() => API.rpc("partiden_ayril"), "Partiden ayrıldın."); try { await durumYenile(); } catch (_) {} yenidenCiz(); } catch (_) {}
 }
 async function gbyModal(pid){
   const p = await API.rpc("parti_detay", { p_parti: pid });
