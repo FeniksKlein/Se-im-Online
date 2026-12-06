@@ -21,6 +21,8 @@
   const tutar=Number(d.karar==='tazminat'?d.tazminat_tutar:d.tazminat_talep)||0;
   return Math.min(150000,Math.max(50000,Math.round(tutar*0.10/1000)*1000));
  }
+ // 06.12.2026: başvuruda peşin yalnız istinaf harcı (oyun.mahkeme_ayar.istinaf_pesin, 5.000 ₺); ret halinde kalan gider sonradan tahsil edilir
+ function pesin(d){return Math.min(gider(d),5000);}
 
  // 1) Dosya etiketi
  const eskiEtiket=window.adlEtiket;
@@ -78,7 +80,7 @@
    let h=eskiIst.apply(this,arguments);
    if(d&&d.durum==='karar'&&ek&&ek.kesin===false&&!ek.istinaf&&h){
     h=h.replace(/<\/div>\s*$/,'<p class="kucuk" style="margin-top:6px">İstinafa başvururken kararı kaybeden taraftan '
-     +esc(tl(gider(d)))+' teminat peşin alınır. Daire kararı bozarsa ya da çoğunlukla karar veremezse iade edilir; başvuruyu reddederse yargılama gideri olarak kalır.</p></div>');
+     +esc(tl(pesin(d)))+' istinaf harcı peşin alınır; Daire kararı bozarsa ya da çoğunlukla karar veremezse iade edilir. Başvuruyu reddederse toplam '+esc(tl(gider(d)))+' yargılama gideri ödenir (peşin harç düşülür, kalanı sonradan tahsil edilir).</p></div>');
    }
    return h;
   };
@@ -89,14 +91,14 @@
   const d=dava(id);
   const m=modal('<p class="alt">İstinafı 3 üyeli İstinaf Dairesi inceler. Üyeler her dosya için kurayla belirlenir; kimlikleri gizlidir, dosyada yalnız “Üye 1, Üye 2, Üye 3” olarak görünürler. Davanın taraflarıyla, taraf partilerle ya da taraflarla davası, ortaklığı bulunan kimse heyette yer almaz. '
    +'Üye 8 saat oyuna girmezse ya da 12 saat içinde oy vermezse yerine kurayla yenisi gelir. 3 üyeden 2’si aynı yönde oy verince karar çıkar.</p>'
-   +'<div class="kart" style="border-left:4px solid var(--kirmizi,#c0392b);margin:8px 0"><b>İstinaf teminatı: '+esc(tl(gider(d)))+' (peşin)</b>'
-   +'<p class="alt" style="margin-top:6px">Bu tutar başvururken cüzdandan (parti davasında parti kasasından) alınır; yeterli para yoksa başvuru yapılamaz. İstinaf Dairesi kararı bozarsa ya da çoğunlukla karar veremezse teminat iade edilir; başvuruyu reddederse yargılama gideri olarak kalır (CMK m.325, HMK m.326).'
+   +'<div class="kart" style="border-left:4px solid var(--kirmizi,#c0392b);margin:8px 0"><b>Peşin istinaf harcı: '+esc(tl(pesin(d)))+'</b>'
+   +'<p class="alt" style="margin-top:6px">Bu tutar başvururken cüzdandan (parti davasında parti kasasından) alınır. İstinaf Dairesi kararı bozarsa ya da çoğunlukla karar veremezse iade edilir. Başvuruyu reddederse toplam '+esc(tl(gider(d)))+' yargılama gideri ödenir; peşin harç düşülür, kalanı sonradan tahsil edilir (CMK m.325, HMK m.326). Bireyler avukatsız başvurabilir; şirket ve parti davalarında başvuruyu avukat yapar.'
    +(d&&d.karar==='beraat'?' Beraat bozulursa dosya, yaptırım ya da tutar belirlenmek üzere Yüksek Mahkemeye döner; o karar kesindir.':'')+'</p></div>'
    +adlAlan('İtiraz gerekçen (20–4000)','adlIstGerekce','textarea')
    +'<button class="btn altin" id="adlIstGonder">İstinafa başvur</button>');
   adlFormBaslik(m,'İstinaf · Dava #'+id);
   m.querySelector('#adlIstGonder').onclick=async()=>{
-   if(typeof onayla==='function'&&!await onayla('İstinafa başvur','Şimdi '+tl(gider(d))+' teminat alınır. Karar bozulursa iade edilir; başvuru reddedilirse geri verilmez.','Başvur',true))return;
+   if(typeof onayla==='function'&&!await onayla('İstinafa başvur','Şimdi '+tl(pesin(d))+' istinaf harcı alınır. Karar bozulursa iade edilir; başvuru reddedilirse toplam '+tl(gider(d))+' yargılama gideri ödenir.','Başvur',true))return;
    adlIslem(()=>API.rpc('adliye_istinaf',{p_dava:id,p_gerekce:m.querySelector('#adlIstGerekce').value}),'İstinaf başvurun alındı; dosya İstinaf Dairesine verildi.',id);
   };
  };
