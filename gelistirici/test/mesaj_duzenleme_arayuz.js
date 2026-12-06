@@ -57,7 +57,7 @@ const shot = process.argv[2];
       await page.click('.shm[data-id="13"] .shm-b');
       await page.waitForSelector('#modal [data-es="duzenle"]');
       await page.click('#modal [data-es="duzenle"]');
-      await page.waitForSelector('#shDzTa');
+      await page.waitForSelector('#shDzTa'); await page.waitForTimeout(250);  // açılıştaki imleç yerleştirmesi bitsin
       assert.equal(await page.inputValue('#shDzTa'), 'Yeni mesajim yazim hatali');
       const fs16 = await page.$eval('#shDzTa', e => parseFloat(getComputedStyle(e).fontSize));
       assert.ok(fs16 >= 16, 'giriş yazısı en az 16px: ' + fs16);
@@ -103,7 +103,7 @@ const shot = process.argv[2];
       await page.click('.shm[data-id="102"] .shm-b');
       await page.waitForSelector('#modal [data-es="duzenle"]');
       await page.click('#modal [data-es="duzenle"]');
-      await page.waitForSelector('#shDzTa');
+      await page.waitForSelector('#shDzTa'); await page.waitForTimeout(250);  // açılıştaki imleç yerleştirmesi bitsin
       await page.fill('#shDzTa', 'Benim kanal mesajım (düzeltildi)');
       await page.click('#modal [data-es="kaydet"]');
       await page.waitForFunction(() => /düzeltildi/.test(document.querySelector('.shm[data-id="102"]').innerText));

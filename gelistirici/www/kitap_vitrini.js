@@ -401,7 +401,7 @@ function imzaHtml(){
    Yazar gönderdiği kitabı ve her yayınevindeki aşamasını görür: gönderildi → yayınevi gördü → karar (72 saat).
    Metni okur, başka yayınevine de gönderir (aynı anda en çok 3), bekleyen dosyayı geri çeker.
    Yayınevi yöneticisine gelen dosyalar listelenir. Sunucu: uc_kitap_panel + uc_kitap_islem (kopya_gonder, geri_cek). */
-var RET={ret:"Yayınevi reddetti",sure:"Süre doldu, dosya sana iade edildi",geri_cekti:"Dosyayı geri çektin",baska_yayinevi:"Başka yayınevinde yayımlandığı için geri çekildi"};
+var RET={ret:"Yayınevi reddetti",sure:"Süre doldu, dosya sana iade edildi",geri_cekti:"Dosyayı geri çektin",baska_yayinevi:"Başka yayınevinde yayımlandığı için geri çekildi",haklar_geri:"Baskı tükendiği için haklarını geri aldın"};
 function yeniSunucu(){return !!(veri&&veri.inceleme_saat);}
 function tumKitaplar(){return Array.isArray(veri&&veri.kitaplar)?veri.kitaplar:[];}
 function tumBul(x){var n=id(x);return tumKitaplar().find(function(k){return id(k.id)===n;});}
@@ -445,7 +445,7 @@ function adimlarHtml(k){
  return '<ol class="kt-adimlar">'+a.join("")+'</ol>';
 }
 function durumEtiket(k){
- return k.durum==="yayinda"?"YAYINDA":k.durum==="teklif"?"İNCELEMEDE":k.ret_kod==="geri_cekti"?"GERİ ÇEKİLDİ":k.ret_kod==="sure"?"İADE EDİLDİ":k.ret_kod==="baska_yayinevi"?"GERİ ÇEKİLDİ":"REDDEDİLDİ";
+ return k.durum==="yayinda"?"YAYINDA":k.durum==="teklif"?"İNCELEMEDE":k.ret_kod==="geri_cekti"?"GERİ ÇEKİLDİ":k.ret_kod==="sure"?"İADE EDİLDİ":k.ret_kod==="baska_yayinevi"?"GERİ ÇEKİLDİ":k.ret_kod==="haklar_geri"?"HAKLAR SENDE":"REDDEDİLDİ";
 }
 function eserHtml(g){
  var k=g.ana,yayinda=g.dosyalar.some(function(x){return x.durum==="yayinda";});
