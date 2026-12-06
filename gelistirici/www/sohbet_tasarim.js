@@ -211,7 +211,7 @@
       h += '<div class="shr-kim"><span class="shm-av">' + av(m.kad, renk, 34) + '</span><span class="shr-ad"><b>' + esc(m.kad) + '</b>' + nisan(m.unvan) + (m.yeni ? '<span class="rh-yeni-rozet" title="Son 7 günde oyuna katıldı">Yeni</span>' : '') +
         (m.benim ? '<em>Siz</em>' : '') + '<small>' + esc([rol, parti].filter(Boolean).join(' · ') || 'Üye') + '</small></span><time>' + esc(saat(m.zaman)) + '</time></div>';
     }
-    h += '<div class="shr-metin">' + alintiHtml(m) + '<span class="shm-tx">' + metinHtml(m.metin) + '</span>' + (m._bekle || m._hata ? '<span class="shr-dur">' + tikHtml(m, S) + (m._hata ? ' Kayda geçmedi, dokunarak tekrar deneyin' : ' Kayda geçiyor') + '</span>' : '') + '</div></div>';
+    h += '<div class="shr-metin">' + alintiHtml(m) + '<span class="shm-tx">' + metinHtml(m.metin) + '</span>' + (m.duzenlendi ? '<span class="shr-dz">düzenlendi</span>' : '') + (m._bekle || m._hata ? '<span class="shr-dur">' + tikHtml(m, S) + (m._hata ? ' Kayda geçmedi, dokunarak tekrar deneyin' : ' Kayda geçiyor') + '</span>' : '') + '</div></div>';
     return h;
   }
   function kanalIkon(kod, boy) {
@@ -665,12 +665,12 @@
     if (S.resmi) return resmiKayit(m, S, ilk, son);
     var em = m.yanit ? 0 : emojiSayisi(m.metin), renk = (m.parti && m.parti.renk) || '#9aa6cc';
     var kanalBaskasi = !S.ozel && !m.benim;
-    var cls = 'shm' + (m.benim ? ' benim' : '') + (ilk ? ' ilk' : '') + (son ? ' son' : '') + (em ? ' emoji e' + Math.min(em, 4) : '') + (m._bekle ? ' bekle' : '') + (m._hata ? ' hata' : '');
+    var cls = 'shm' + (m.benim ? ' benim' : '') + (ilk ? ' ilk' : '') + (son ? ' son' : '') + (em ? ' emoji e' + Math.min(em, 4) : '') + (m._bekle ? ' bekle' : '') + (m._hata ? ' hata' : '') + (m.duzenlendi ? ' dz' : '');
     var h = '<div class="' + cls + '" data-id="' + esc(m.id) + '" data-kad="' + esc(m.kad || S.kad || '') + '">';
     if (kanalBaskasi) h += '<span class="shm-av">' + (son ? av(m.kad, renk, 32) : '') + '</span>';
     h += '<div class="shm-b">';
     if (kanalBaskasi && ilk) h += '<div class="shm-kim"><b style="color:' + esc(renkAcik(renk)) + '">' + esc(adG(m)) + '</b>' + nickH(m) + nisan(m.unvan) + (m.yeni ? '<span class="rh-yeni-rozet" title="Son 7 günde oyuna katıldı">Yeni</span>' : '') + (m.unvan ? '<small>' + esc(m.unvan) + '</small>' : m.parti && m.parti.kisa ? '<small>' + esc(m.parti.kisa) + '</small>' : '') + '</div>';
-    h += alintiHtml(m) + '<span class="shm-tx">' + (em ? esc(m.metin) : metinHtml(m.metin)) + '</span><span class="shm-ne"><time>' + esc(saat(m.zaman)) + '</time>' + tikHtml(m, S) + '</span></div></div>';
+    h += alintiHtml(m) + '<span class="shm-tx">' + (em ? esc(m.metin) : metinHtml(m.metin)) + '</span><span class="shm-ne">' + (m.duzenlendi ? '<span class="shm-dz">düzenlendi</span>' : '') + '<time>' + esc(saat(m.zaman)) + '</time>' + tikHtml(m, S) + '</span></div></div>';
     return h;
   }
   // Koyu zeminde okunabilsin diye parti rengini aç
@@ -933,6 +933,9 @@
     var md = modal('<div class="sh-sayfa"><div class="sh-sayfa-onizle"><div class="shm-mini' + (benim ? ' benim' : '') + '">' + esc(String(m.metin).slice(0, 220)) + (String(m.metin).length > 220 ? '…' : '') + '</div><small>' + (benim ? 'Sen' : esc(kad)) + ' · ' + esc(gunBaslik(m.zaman)) + ' ' + esc(saat(m.zaman)) + '</small></div>' +
       (m.id && n(m.id) > 0 ? '<div class="sh-tp-sec" role="group" aria-label="Tepki ver">' + tpListe(S).map(function (em) { var bn = S.tepki && S.tepki[id] && S.tepki[id].ben === em; return '<button type="button" class="' + (bn ? 'ben' : '') + '" data-es="tp" data-em="' + esc(em) + '">' + esc(em) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="sh-es-grup">' + (yanitlanir(m) ? sat('yanit', I_YANIT, 'Yanıtla') : '') +
+      /* 06.12.2026: mesaj düzenleme — kendi mesajın, gönderdikten sonra 15 dk (sunucu: sohbet_mesaj_duzenle / ozel_mesaj_duzenle) */
+      (duzenlenir(S, m) ? sat('duzenle', I.kalem, 'Düzenle') : '') +
+      (m.duzenlendi && S.duzen && S.duzen.gecmis && n(m.id) > 0 ? sat('dzgecmis', I.saat, 'Düzenleme geçmişi') : '') +
       (!ozel && S.sabitYetki && n(m.id) > 0 ? (sabitMi(S, id) ? sat('sabitsil', I_IGNE, 'Sabitlemeyi kaldır') : sat('sabit', I_IGNE, 'Sabitle')) : '') + sat('kopya', I.kopya, 'Metni kopyala') +
       (!benim && !ozel && !yon ? sat('dm', I.mesaj, kad + ' kişisine özel mesaj') + sat('kart', I.kart, 'Oyuncu kartı') : '') +
       (!benim && ozel ? sat('kart', I.kart, 'Oyuncu kartı') : '') +
@@ -960,7 +963,98 @@
       if (k === 'sikayet') { sikayetModal(ozel ? 'ozel' : 'mesaj', +id, kad, el); }
       if (k === 'ysil') { modalKapat(); yonetimMesajSil(S, m); }
       if (k === 'msil') { modalKapat(); mesajSilSayfasi(S, m); }
+      if (k === 'duzenle') { modalKapat(); duzenleSayfasi(S, m); }
+      if (k === 'dzgecmis') { modalKapat(); duzenGecmisi(S, m); }
     });
+  }
+
+  /* =====================================================================
+     06.12.2026 · MESAJ DÜZENLEME
+     Sunucu: sohbet_mesaj_duzenle(p_kanal, p_mesaj, p_metin) / ozel_mesaj_duzenle(p_mesaj, p_metin) /
+     mesaj_duzenleme_gecmisi(p_tur, p_mesaj). sohbet_oku/ozel_oku: mesajda 'duzenlendi', son 2 saatte düzenlenenler
+     'duzenlenen', ayar 'mesaj_duzenleme' {dk, en_cok, gecmis}. Bayrak gelmezse (eski sunucu) düğme görünmez.
+     Kural: kendi mesajın, gönderdikten sonra 15 dk, en çok 5 kez; Genel Kurul, yönetim mesajı, sabitlenmiş mesaj düzenlenmez.
+     ===================================================================== */
+  function duzenlenir(S, m) {
+    if (!S || !S.duzen || !m || !m.benim || !(n(m.id) > 0) || m._bekle || m._hata || m.gorevli) return false;
+    if (!S.ozel && (S.kanal === 'meclis' || S.kanal === 'yardim' || sabitMi(S, m.id))) return false;
+    var t = Date.parse(m.zaman); if (!t) return false;
+    return suan() - t < n(S.duzen.dk || 15) * 60e3;
+  }
+  function duzenStil() {
+    if (document.getElementById('shDuzenStil')) return;
+    var st = document.createElement('style'); st.id = 'shDuzenStil';
+    st.textContent =
+      '.shm-dz{font-style:italic;margin-right:4px;opacity:.9}' +
+      '.shm.dz .shm-tx::after{width:108px}.shm.dz.benim .shm-tx::after{width:126px}.shm-kanal .shm.dz.benim .shm-tx::after{width:108px}' +
+      '.shr-dz{display:inline-block;margin-left:6px;font-size:11px;font-style:italic;color:var(--sh-soluk,#8e98bd)}' +
+      '.sh-dz-ta{display:block;width:100%;box-sizing:border-box;min-height:110px;max-height:46vh;margin:2px 0 6px;padding:11px 12px;border-radius:12px;border:1px solid rgba(164,184,255,.28);background:#0f1631;color:inherit;font:inherit;font-size:16px;line-height:1.4;resize:vertical}' +
+      '.sh-dz-ta:focus{outline:none;border-color:#a895ff;box-shadow:0 0 0 3px rgba(168,149,255,.25)}' +
+      '.sh-dz-alt{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--sh-soluk,#8e98bd);margin-bottom:10px}' +
+      '.sh-dz-alt b.asim{color:#ff9fb2}' +
+      '.sh-dzg{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;margin:4px 0 10px}' +
+      '.sh-dzg-s{padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.06)}' +
+      '.sh-dzg-s small{display:block;font-size:11.5px;color:var(--sh-soluk,#8e98bd);margin-bottom:3px}' +
+      '.sh-dzg-s p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.4}' +
+      '.sh-dzg-s.ilk{border-left:3px solid #ffb35c}';
+    document.head.appendChild(st);
+  }
+  /* Sunucunun bildirdiği düzenlemeleri açık ekrana uygula (sohbet_oku / ozel_oku → duzenlenen) */
+  function duzenlenenUygula(S, liste) {
+    if (!S || !S.liste || !liste || !liste.length) return;
+    var degisti = false;
+    liste.forEach(function (d) {
+      var m = S.liste.find(function (x) { return String(x.id) === String(d.id); });
+      if (m && (m.metin !== d.metin || m.duzenlendi !== d.duzenlendi)) { m.metin = d.metin; m.duzenlendi = d.duzenlendi; degisti = true; }
+    });
+    if (degisti) { var ak = $1('#akis'); if (ak) akisCiz(ak, S, null); }
+  }
+  function duzenleSayfasi(S, m) {
+    duzenStil();
+    var sinir = S.ozel ? 3000 : 1500, kalanDk = Math.max(1, Math.ceil((n(S.duzen && S.duzen.dk || 15) * 60e3 - (suan() - Date.parse(m.zaman))) / 60e3));
+    var md = modal('<div class="sh-sayfa"><div class="sh-sayfa-onizle" style="text-align:left"><b style="display:block;font-size:15px;margin-bottom:6px">Mesajı düzenle</b>' +
+      '<textarea class="sh-dz-ta" id="shDzTa" maxlength="' + sinir + '" enterkeyhint="done" aria-label="Mesaj metni"></textarea>' +
+      '<div class="sh-dz-alt"><span>Herkes “düzenlendi” etiketini görür. Yaklaşık ' + kalanDk + ' dk içinde düzenleyebilirsin.</span><b id="shDzSay"></b></div></div>' +
+      '<div class="sh-es-grup"><button type="button" class="sh-es" data-es="kaydet">' + I.kalem + '<span>Kaydet</span></button></div>' +
+      '<button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');
+    var ta = $1('#shDzTa', md), say = $1('#shDzSay', md);
+    ta.value = m.metin;
+    var sayGuncelle = function () { var l = ta.value.length; say.textContent = l + ' / ' + sinir; say.classList.toggle('asim', l > sinir); };
+    ta.addEventListener('input', sayGuncelle); sayGuncelle();
+    setTimeout(function () { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }, 60);
+    var gonderiliyor = false;
+    md.addEventListener('click', async function (ev) {
+      var b = ev.target.closest('[data-es]'); if (!b) return;
+      var k = b.getAttribute('data-es');
+      if (k === 'vaz') { modalKapat(); return; }
+      if (k !== 'kaydet' || gonderiliyor) return;
+      var yeni = ta.value.trim();
+      if (!yeni) { tst('Mesaj boş olamaz. Silmek istiyorsan “Mesajımı sil”i kullan.', true); return; }
+      if (yeni === String(m.metin).trim()) { modalKapat(); return; }
+      gonderiliyor = true; b.disabled = true;
+      try {
+        var r = S.ozel ? await API.rpc('ozel_mesaj_duzenle', { p_mesaj: n(m.id), p_metin: yeni })
+                       : await API.rpc('sohbet_mesaj_duzenle', { p_kanal: S.kanal, p_mesaj: n(m.id), p_metin: yeni });
+        modalKapat();
+        if (r && r.gizli) { gizlenenDus(S, [m.id]); tst('Mesajın yayından kaldırıldı.', true); return; }
+        m.metin = (r && r.metin) || yeni; m.duzenlendi = (r && r.duzenlendi) || new Date(suan()).toISOString();
+        var ak = $1('#akis'); if (ak) akisCiz(ak, S, null);
+        hafif(); tst('Mesaj düzenlendi.');
+      } catch (err) { gonderiliyor = false; b.disabled = false; tst(hataYaz(err), true); }
+    });
+  }
+  async function duzenGecmisi(S, m) {
+    duzenStil();
+    try {
+      var r = await API.rpc('mesaj_duzenleme_gecmisi', { p_tur: S.ozel ? 'ozel' : 'kanal', p_mesaj: n(m.id) });
+      var k = (r && r.kayitlar) || [];
+      var satir = function (ad, zaman, metin, ilk) { return '<div class="sh-dzg-s' + (ilk ? ' ilk' : '') + '"><small>' + esc(ad) + (zaman ? ' · ' + esc(gunBaslik(zaman)) + ' ' + esc(saat(zaman)) : '') + '</small><p>' + esc(metin) + '</p></div>'; };
+      var h = k.length ? satir('İlk hâli', m.zaman, k[0].eski, true) + k.map(function (x, i) { return satir((i + 1) + '. düzenleme', x.zaman, x.yeni); }).join('')
+                       : '<div class="sh-dzg-s"><p>Kayıt bulunamadı.</p></div>';
+      modal('<div class="sh-sayfa"><div class="sh-sayfa-onizle" style="text-align:left"><b style="display:block;font-size:15px;margin-bottom:2px">Düzenleme geçmişi</b><small>' + esc((r && r.kad) || '') + ' · görüntüleme denetim günlüğüne yazılır</small></div>' +
+        '<div class="sh-dzg">' + h + '</div><button type="button" class="sh-es-vaz" data-es="vaz">Kapat</button></div>')
+        .addEventListener('click', function (ev) { if (ev.target.closest('[data-es="vaz"]')) modalKapat(); });
+    } catch (err) { tst(hataYaz(err), true); }
   }
 
   function silinir(S, m) {
@@ -1088,7 +1182,9 @@
       }
       if (r.aktif) durumGuncelle(r.aktif, r.unvan);
       if (r.silinebilir) S.silinebilir = true;
+      if (r.mesaj_duzenleme) { S.duzen = r.mesaj_duzenleme; duzenStil(); }
       if (!ilk && r.gizlenen && r.gizlenen.length) gizlenenDus(S, r.gizlenen);
+      if (!ilk && r.duzenlenen && r.duzenlenen.length) duzenlenenUygula(S, r.duzenlenen);
       if (r.mesajlar && r.mesajlar.length) { S.sonId = r.mesajlar[r.mesajlar.length - 1].id; if (!ilk) yeniEkle(akis, S, r.mesajlar); }
       return r;
     };
@@ -1187,6 +1283,8 @@
       if (r.mesajlar && r.mesajlar.length) { S.sonId = r.mesajlar[r.mesajlar.length - 1].id; yeniEkle(akis, S, r.mesajlar); }
       if (r.gizlenen && r.gizlenen.length) gizlenenDus(S, r.gizlenen);
       if (r.mesaj_silme) S.silinebilir = true;
+      if (r.mesaj_duzenleme) { S.duzen = r.mesaj_duzenleme; duzenStil(); }
+      if (r.duzenlenen && r.duzenlenen.length) duzenlenenUygula(S, r.duzenlenen);
       sabitGuncelle(S, r);
       return r;
     };
@@ -1197,6 +1295,7 @@
       if (OG) grupTemaKur(kanal, r.baslik || (oz && oz.baslik) || 'Sohbet grubu');
       S.liste = r.mesajlar || [];
       if (r.mesaj_silme) S.silinebilir = true;
+      if (r.mesaj_duzenleme) { S.duzen = r.mesaj_duzenleme; duzenStil(); }
       if (S.liste.length) { S.sonId = S.liste[S.liste.length - 1].id; S.ilkId = S.liste[0].id; }
       if (S.liste.length < 40) S.bitti = true;
       S.bosHtml = R ? '<div class="shm-bos shr-bos" style="--ar:' + R.renk + '"><span class="shr-arma buyuk">' + ARMA + '</span><small>' + esc(R.kurum) + '</small><b>' + esc(r.baslik || R.oturum) + '</b><p>' + esc(R.bos) + '</p></div>'
