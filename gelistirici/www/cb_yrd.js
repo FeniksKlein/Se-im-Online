@@ -97,11 +97,11 @@
   };
   window.cbYrdVekaletSec = function () {
     const m=modal(`<h3>Sınırlı koordinasyon vekâleti</h3><p class="alt">Yardımcı, başka yardımcının ekonomik önerisini değerlendirebilir. Atama, kararname ve para harcama yetkisi verilmez. Cumhurbaşkanı değişirse geçersizdir.</p>
-      <div class="alan"><label>Yardımcı</label><select id="cyvs">${(sonPanel?.alanlar||[]).filter(a=>a.kad).map(a=>`<option value="${a.sira}">${a.sira}. ${e(a.kad)}</option>`).join('')}</select></div>
+      <div class="alan"><label>Yardımcı</label>${(sonPanel?.alanlar||[]).some(a=>a.kad)?`<select id="cyvs">${(sonPanel?.alanlar||[]).filter(a=>a.kad).map(a=>`<option value="${a.sira}">${a.sira}. ${e(a.kad)}</option>`).join('')}</select>`:`<p class="alt" id="cyvs" data-bos="1">Görevde yardımcın yok. Önce Cumhurbaşkanı yardımcısı ata.</p>`}</div>
       <div class="alan"><label>Süre</label><select id="cyvh"><option value="0">Mevcut vekâleti kaldır</option><option value="1">1 saat</option><option value="3">3 saat</option><option value="6">6 saat</option><option value="12">12 saat</option><option value="24">24 saat</option></select></div>
       <button class="btn altin" id="cyvg">Uygula</button>`);
     $('#cyvh',m).value='3';
-    $('#cyvg',m).onclick=async()=>{try{await islem(()=>API.rpc('cb_yrd_vekalet_ayarla',{p_sira:+$('#cyvs',m).value,p_saat:+$('#cyvh',m).value}),'Vekâlet ayarı güncellendi.');modalKapat();await yenile();}catch(_){}};
+    $('#cyvg',m).onclick=async()=>{if($('#cyvs',m)?.dataset?.bos)return toast('Görevde yardımcın yok; vekâlet verilemez.',true);try{await islem(()=>API.rpc('cb_yrd_vekalet_ayarla',{p_sira:+$('#cyvs',m).value,p_saat:+$('#cyvh',m).value}),'Vekâlet ayarı güncellendi.');modalKapat();await yenile();}catch(_){}};
   };
   window.cbYrdDosyaAc = function () {
     if (!sonPanel?.yardimci_sira||sonPanel.parlamenter) return;
