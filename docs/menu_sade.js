@@ -102,7 +102,7 @@
     if(!ucLoaderPromise){
       ucLoaderPromise=new Promise((resolve,reject)=>{
         const script=document.createElement("script");
-        script.src="uc_ekonomi_yeni.js?v=20261015-medya-1";
+        script.src="uc_ekonomi_yeni.js?v=20261206-tahmin";
         script.onload=resolve;
         script.onerror=()=>reject(new Error("Yeni ekonomi ekranları yüklenemedi"));
         document.body.appendChild(script);

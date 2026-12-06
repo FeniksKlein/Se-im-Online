@@ -293,18 +293,45 @@ function renderBooks(){
  if(!(cache?.kitaplar||[]).length)out+=card("Henüz kitap yok","İlk eserini yayınevine gönderebilirsin.");
  return out;
 }
+function ucTahminBagla(m){
+ const kutu=m.querySelector("#ucTahmin"); if(!kutu)return;
+ let zam=null,sira=0;
+ const hesapla=async()=>{
+  const my=++sira;
+  const cap=Number(val(m,"ucCapacity")),bilet=Number(val(m,"ucTicket")),dt=new Date(val(m,"ucDate"));
+  if(!(cap>=30&&cap<=500&&bilet>=50&&bilet<=3000)){kutu.innerHTML=note("Kapasite 30–500, bilet 50–3000 ₺ olmalı.");return;}
+  kutu.innerHTML='<p class="alt">Tahmin hesaplanıyor…</p>';
+  try{
+   const r=await command("uc_etkinlik_tahmin",{p_sirket:Number(val(m,"ucCompany")),p_tur:val(m,"ucType"),p_il:Number(val(m,"ucCity")),
+     p_kapasite:cap,p_bilet:bilet,p_zaman:Number.isFinite(dt.getTime())?dt.toISOString():null});
+   if(my!==sira)return;
+   const renk=x=>Number(x)>=0?"#3ecf8e":"#ff6b6b";
+   kutu.innerHTML='<b>📊 Tahmini sanal katılım: '+Number(r.dusuk)+'–'+Number(r.yuksek)+' kişi</b> (salon '+cap+')<br>'+
+     'Tahmini net sonuç: <b style="color:'+renk(r.net_dusuk)+'">'+TL(r.net_dusuk)+'</b> ile <b style="color:'+renk(r.net_yuksek)+'">'+TL(r.net_yuksek)+'</b> arası<br>'+
+     (r.onerilen_bilet?('💡 Bu il ve tarih için en kârlı bilet fiyatı yaklaşık <b>'+TL(r.onerilen_bilet)+'</b> (tahmini net '+TL(r.onerilen_net)+')<br><button class="btn ikinci" type="button" id="ucTahminUygula">Bu fiyatı kullan</button><br>')
+       :'⚠️ Bu il ve tarihte talep zayıf; fiyat ne olursa olsun en iyi ihtimalle başa baş kapanır.<br>')+
+     '<span class="kucuk">Aynı ilde ±24 saatte '+Number(r.rakip_etkinlik)+' etkinlik · şirketinin haftalık etkinliği '+Number(r.haftalik_etkinlik)+'. '+E(r.not||"")+'</span>';
+   const u=kutu.querySelector("#ucTahminUygula");
+   if(u)u.onclick=()=>{m.querySelector("#ucTicket").value=r.onerilen_bilet;hesapla();};
+  }catch(err){if(my===sira)kutu.innerHTML=note("Tahmin şu an alınamadı.");}
+ };
+ const tetik=()=>{clearTimeout(zam);zam=setTimeout(hesapla,450);};
+ ["ucCompany","ucType","ucCity","ucDate","ucCapacity","ucTicket"].forEach(id=>{const x=m.querySelector("#"+id);if(x){x.addEventListener("input",tetik);x.addEventListener("change",tetik);}});
+ hesapla();
+}
 function eventDialog(mode,id){
  if(mode==="kur"){
   const companies=eventCo().filter(s=>["medya","ajans"].includes(s.sektor));
   if(!companies.length)return toast("Önce bir medya veya ajans şirketi kur.",true);
   const when=new Date(Date.now()+48*3600000).toISOString().slice(0,16);
-  return dialog("🎟️ Yeni organizasyon",select("ucCompany","Organizatör şirket",companies.map(x=>[x.id,x.ad+" · "+TL(x.kasa)]))+
+  const m=dialog("🎟️ Yeni organizasyon",select("ucCompany","Organizatör şirket",companies.map(x=>[x.id,x.ad+" · "+TL(x.kasa)]))+
    field("ucName","Etkinlik adı","")+
    select("ucType","Etkinlik tipi",[["konferans","Konferans"],["forum","Ekonomik forum"],["konser","Konser"],["fuar","Fuar"]])+
    select("ucCity","Etkinlik ili",(cache?.iller||[]).map(x=>[x.id,x.ad]))+
    field("ucDate","Etkinlik tarihi (12 saat–7 gün içinde)",when,"datetime-local")+
    field("ucCapacity","Salon kapasitesi (30–500)",100,"number",30,500)+
    field("ucTicket","Bilet fiyatı (50–3000 ₺)",400,"number",50,3000)+
+   '<div id="ucTahmin" class="kart" style="padding:12px;margin:8px 0"></div>'+
    note("Salon kirası = 5.000 ₺ + kapasite × 80 ₺ (peşin). Etkinlik bitince türe göre %5–9 personel/hizmet gideri, %3 biletleme komisyonu ve oyundaki KDV/kâr vergileri ayrı hesaplanır. Net sonuçta tüm kalemler gösterilir."),
    "Organizasyonu oluştur",async el=>{
     const cap=Number(val(el,"ucCapacity")),ticket=Number(val(el,"ucTicket"));
@@ -315,6 +342,7 @@ function eventDialog(mode,id){
       p_veri:{baslik:val(el,"ucName"),tur:val(el,"ucType"),il:Number(val(el,"ucCity")),
         zaman:dt.toISOString(),kapasite:cap,bilet:ticket}});
    });
+  ucTahminBagla(m);return m;
  }
  const evt=(cache?.etkinlikler||[]).find(x=>Number(x.id)===Number(id));if(!evt)return;
  if(mode==="bilet_al")return eventAct("bilet_al",id,{});
