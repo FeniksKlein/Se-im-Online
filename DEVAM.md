@@ -1964,3 +1964,7 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **RPC:** `vali_masa`, `vali_gorev_tamamla`, `vali_kurul_ac`, `vali_kurul_davetlerim`, `vali_kurul_katil`, `vali_karneler`.
 - **Sunucu:** `gelistirici/sql/zz_20261203_vali_gorevleri.sql` (canlı migration'lar `vali_gorevleri_20261203_1..3`). Canlıda geri alınan işlemle denendi (görev tamamlama, denetim, kurul aç/katıl/kapanış, Kürsü valilik paylaşımı, CİMER valilik başvuru→görev→yanıt→tamam).
 - **Arayüz:** `gelistirici/www/valilik.js` (Görevler sekmesi, görev penceresi, kurul formu, kurul daveti kartı, Valiler'de karne + Ayın Valisi), `cimer_ek.js` (Valilik seçeneği). Test: `gelistirici/test/vali_gorev_arayuz.js` (390 + 320 px) geçti. Yeni ekranlar web'de hemen; telefonda bir sonraki mağaza sürümüyle.
+
+## 2026-12-07 · Adı reddedilen oyuncu yeni ad yazmadan oynayamaz (canlıda)
+- **Bildirim (halilmutlu / Ercan):** ad soyadı reddedilen oyuncu isimsiz oynamaya devam ediyordu. 04.12 kararı sürer (hesap engellenmez, yeni ad ücretsiz); ad yazılana kadar oyun açılmaz.
+- **Sunucu:** `gelistirici/sql/zz_20261207_ad_yenileme_zorunlu.sql` (canlı migration `ad_yenileme_zorunlu_20261207`; mevcut hesapları işaretleyen son UPDATE ayrı çalıştırıldı). `kayit_basvurulari.ad_bekliyor`; kapı `oyun.ben()` ve `durum()` içinde. Mağazadaki uygulama var olan ret / yeni ad soyad ekranını açar. Yeni ad Kayıt masasına yeniden inceleme kartı olarak düşer. Adı hiç reddedilmemiş adsız eski hesaplara dokunmaz.
