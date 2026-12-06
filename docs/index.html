@@ -3252,7 +3252,7 @@ async function partiDetay(id){
   const sozcuBilgi = await API.rpc("parti_sozcu_bilgi", { p_parti: id }).catch(() => null);
   iskelet(e(p.kisa), `
     <div class="kart" style="text-align:center"><div class="amb" style="margin:0 auto 10px;width:72px;height:72px;border-radius:20px;background:${e(p.renk)}22">${amblemSvg(p.amblem, p.renk).replace("<svg", '<svg style="width:42px;height:42px;color:' + e(p.renk) + '"')}</div>
-      <h3 style="font-size:21px">${e(p.ad)}</h3><button class="btn altin" onclick="aliciBagisModal('parti',${p.id},decodeURIComponent('${encodeURIComponent(p.ad).replace(/\x27/g,"%27")}'))">Bu partiye bağış yap</button><div class="alt">${p.sistem ? "Kurucu parti" : `${tarih(p.kurulus)} tarihinde ${e(p.kurucu || "")} kurdu`}</div>
+      <h3 style="font-size:21px">${e(p.ad)}</h3><button class="btn altin" onclick="aliciBagisModal('parti',${p.id},decodeURIComponent('${encodeURIComponent(p.ad).replace(/\x27/g,"%27")}'))">Bu partiye bağış yap</button><div class="alt">${p.sistem ? "Kurucu parti" : p.kurucu ? `${tarih(p.kurulus)} tarihinde ${e(p.kurucu)} kurdu` : ""}</div>
       <div style="display:flex;justify-content:center;gap:16px;margin-top:12px">
         <div><b style="font-size:20px">${p.uye}</b><div class="kucuk">üye</div></div><div><b style="font-size:20px">${p.vekil}</b><div class="kucuk">vekil</div></div><div><b style="font-size:20px">${p.belediye}</b><div class="kucuk">belediye</div></div></div></div>
     <div class="kart"><h3>Parti Sözcüsü</h3><div class="kv"><span class="k">Görevdeki sözcü</span><span class="v">${e((sozcuBilgi && sozcuBilgi.sozcu) || "Henüz atanmadı")}</span></div>
