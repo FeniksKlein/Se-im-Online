@@ -65,7 +65,15 @@
     if (/^(menu [›>] tv|studyo)/.test(y)) return "tv";
     return null;
   }
+  // 06.12.2026 (öneri #1366): metinde dava numarası varsa düğme doğrudan o dosyayı açar ("Dava #12",
+  // "Adliye #12", "#12 numaralı davada", "dava açtı (#12)"). Gözaltı/ifade/hukuki iş numaraları ayrı sayaçtır, karışmaz.
+  function davaNo(t) {
+    if (t.indexOf("#") < 0 || /gozalti|ifade|hukuki is/.test(t)) return 0;
+    const m = t.match(/(?:dava|adliye|dosya)\s*#\s*(\d{1,12})/) || t.match(/#(\d{1,12}) numarali dava/) || t.match(/dava acti \(#(\d{1,12})\)/);
+    const n = m ? Number(m[1]) : 0; return Number.isSafeInteger(n) && n > 0 ? n : 0;
+  }
   function rotaBul(t) {
+    const dn = davaNo(t); if (dn) return "dosya:" + dn;
     const yr = yolRota(t); if (yr) return yr;
     if (/meclis arastirma/.test(t)) return "m_arastirma";
     // 27.10.2026: bakanlık masası bildirimleri
@@ -112,6 +120,7 @@
 
   const ROTA = {
     yonetim: { ad: "Yönetime git", ac: () => sekmeAc("yonetim"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.yonetim === "function" },
+    dosya:   { ad: "Dosyaya git", ac: (n) => { if (typeof window.davaDosyasiAc === "function") window.davaDosyasiAc(n); else if (n) ekranAc(() => adliyeDosya(n)); else sekmeAc("adliye"); }, var: () => typeof adliyeDosya === "function" || typeof window.davaDosyasiAc === "function" },
     adliye:  { ad: "Adliye'ye git", ac: () => sekmeAc("adliye"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.adliye === "function" },
     banka:   { ad: "Bankaya git", ac: () => ekranAc(bankaEkrani), var: () => typeof bankaEkrani === "function" },
     kursu:   { ad: "Kürsü’ye git", ac: () => ekranAc(() => kursuEkrani("bildirim")), var: () => typeof kursuEkrani === "function" },
@@ -134,7 +143,9 @@
     bk_etkinlik:{ ad: "Etkinliğe git", ac: () => ekranAc(bakanlikEtkinlikleriEkrani), var: () => typeof bakanlikEtkinlikleriEkrani === "function" },
     butce:      { ad: "Devlet bütçesine git", ac: () => ekranAc(devletButcesiEkrani), var: () => typeof devletButcesiEkrani === "function" }
   };
-  function rotaGit(r) { try { if (ROTA[r] && ROTA[r].var()) { bantKapat(); ROTA[r].ac(); } } catch (_) {} }
+  // "dosya:12" gibi parametreli yollar: ROTA.dosya'ya numarayla gider.
+  function rotaCoz(r) { const m = /^dosya:(\d{1,12})$/.exec(String(r || "")); return m ? { k: "dosya", n: Number(m[1]) } : { k: r, n: 0 }; }
+  function rotaGit(r) { try { const c = rotaCoz(r); if (ROTA[c.k] && ROTA[c.k].var()) { bantKapat(); ROTA[c.k].ac(c.n); } } catch (_) {} }
   window.bmRotaGit = rotaGit;
 
   /* ---------------- Yerel kayıtlar (yalnız bu cihaz) ---------------- */
@@ -346,7 +357,7 @@
     if (rota === "kursu" || /^kursu:|paylasim/.test(t)) return "kursu";
     if (/gazete|manset|yayimlandi|haftanin ozeti/.test(t)) return "basin";
     if (/miting|meydan|halk bulusmasi|protesto|basin toplantisi/.test(t)) return "miting";
-    if (rota === "adliye" || /dava|mahkeme|juri|istinaf|savunma|baro|avukat/.test(t)) return "adliye";
+    if (rota === "adliye" || /^dosya:/.test(rota || "") || /dava|mahkeme|juri|istinaf|savunma|baro|avukat/.test(t)) return "adliye";
     if (rota === "banka" || /kredi|taksit|vadesiz|mevduat|havale|banka/.test(t)) return "banka";
     if (rota === "meclis" || /meclis|tbmm|kanun|oylama|grup karari|anayasa/.test(t)) return "meclis";
     if (/basarim|statun|tebrik|rozet/.test(t)) return "odul";
@@ -376,7 +387,8 @@
     return { bas: "", govde: m };
   }
   window.bmBasAyir = basAyir;
-  const rotaVar = (r) => { try { return !!(r && ROTA[r] && ROTA[r].var()); } catch (_) { return false; } };
+  const rotaVar = (r) => { try { const c = rotaCoz(r); return !!(r && ROTA[c.k] && ROTA[c.k].var()); } catch (_) { return false; } };
+  const rotaAd = (r) => { const c = rotaCoz(r); return ROTA[c.k] ? ROTA[c.k].ad : ""; };
   // Aynı kalıptaki tekrarlar (ör. her gün gelen "… zarar ediyor") Bekleyen işler'de bir kez görünsün.
   const saatSade = (z) => { try { return typeof saatYaz === "function" ? saatYaz(z) : zamanYaz(z); } catch (_) { return zamanYaz(z); } };
   const iskeletMetin = (s) => katla(s).replace(/[\d.,:;₺%'’"“”]+/g, "#").replace(/\s+/g, " ").trim();
@@ -394,9 +406,9 @@
       alt.className = "bildirim-alt";
       const zs = alt.querySelector(":scope > span"); if (zs) zs.remove();
     }
-    const git = rotaVar(k.rota) && (k.kat === "acil" || k.kat === "ozel");
+    const git = rotaVar(k.rota) && (k.kat === "acil" || k.kat === "ozel" || /^dosya:/.test(k.rota));
     if (git && alt && !alt.querySelector(".bm-git"))
-      alt.insertAdjacentHTML("beforeend", `<button type="button" class="bildirim-goster bm-git" onclick="event.stopPropagation();bmRotaGit('${k.rota}')">${kac(ROTA[k.rota].ad)} ›</button>`);
+      alt.insertAdjacentHTML("beforeend", `<button type="button" class="bildirim-goster bm-git" onclick="event.stopPropagation();bmRotaGit('${k.rota}')">${kac(rotaAd(k.rota))} ›</button>`);
     const p = basAyir(x.metin), z = kac(saatSade(x.zaman));
     govde.removeAttribute("style");
     govde.className = "bm-r-govde";
@@ -507,7 +519,7 @@
         ${dikkat.map(o => { const p = basAyir(o.x.metin); return `<div class="bm-d-oge" data-id="${kac(o.x.id)}">
           <div class="bm-d-metin${p.bas ? "" : " tek"}">${p.bas ? `<b class="bm-d-bas">${kac(p.bas)}</b>` : ""}<span class="bm-d-govde">${kac(p.govde)}</span></div>
           <div class="bm-d-alt"><time>${kac(zamanYaz(o.x.zaman))}</time>
-          ${rotaVar(o.rota) ? `<button type="button" class="bm-dugme" onclick="bmRotaGit('${o.rota}')">${kac(ROTA[o.rota].ad)} ›</button>` : ""}
+          ${rotaVar(o.rota) ? `<button type="button" class="bm-dugme" onclick="bmRotaGit('${o.rota}')">${kac(rotaAd(o.rota))} ›</button>` : ""}
           <button type="button" class="bm-dugme sade" data-gordum="${kac(o.x.id)}">Gördüm</button></div></div>`; }).join("")}
         ${tekli ? "" : `<div class="bm-isler-alt"><button type="button" class="bm-isler-hepsi" data-hepsi="1">Hepsini gördüm</button></div>`}`;
       ic.insertBefore(isler, ic.firstChild);
@@ -622,7 +634,7 @@
     b.id = "bmBant"; b.setAttribute("role", "alert");
     b.innerHTML = `<div class="bm-b-ust">Bekleyen iş</div><p>${kac(o.metin)}</p>
       <div class="bm-b-alt"><span class="kucuk">${ek > 0 ? `+${ek} süreli bildirim daha` : zamanYaz(o.zaman)}</span>
-      ${o.rota && ROTA[o.rota] && ROTA[o.rota].var() ? `<button type="button" class="bm-dugme" data-git="${o.rota}">${kac(ROTA[o.rota].ad)}</button>` : ""}
+      ${rotaVar(o.rota) ? `<button type="button" class="bm-dugme" data-git="${o.rota}">${kac(rotaAd(o.rota))}</button>` : ""}
       <button type="button" class="bm-dugme" data-ac="1">Bildirimleri aç</button></div>
       <button type="button" class="bm-b-kapat" aria-label="Kapat">×</button>`;
     b.querySelector(".bm-b-kapat").onclick = bantKapat;

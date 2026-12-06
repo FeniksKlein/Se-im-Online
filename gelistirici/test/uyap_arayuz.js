@@ -16,7 +16,8 @@ const portal = {
     { id: 20, vekalet: 4, aktif: false, taraf: 'davali', tur: 'diger', muvekkil: 'Eski', karsi: 'X', kaynak: 'sozlesme', ucret: 1000, durum: 'karar', karar: 'beraat', kesin: true }
   ],
   tebligat: [{ zaman: saat(-2), dava: 168, tur: 'beyan', baslik: 'Davacı beyanı · rcp_typ', metin: 'Bakan böyle dedi' }, { zaman: saat(-5), dava: 96, tur: 'karar', baslik: 'Karar tebliği · beraat', metin: 'Gerekçe' }],
-  teklifler: [{ id: 9, dava: 77, taraf: 'davali', tutar: 5000, prim: 10, olusturma: saat(-3) }],
+  teklifler: [{ id: 9, dava: 77, taraf: 'davali', tutar: 5000, prim: 10, olusturma: saat(-3), tur: 'hakaret', muvekkil: 'Zeynep Kaya', karsi: 'Mert', dava_durum: 'acik' }],
+  teklif_sonuc: [{ id: 8, dava: 96, taraf: 'davaci', tutar: 9000, prim: 0, durum: 'kabul', kabul_at: saat(-4), olusturma: saat(-5), tur: 'tazminat', muvekkil: 'Uzun Bir Müvekkil Adı Soyadı' }],
   kazanc: { vekalet_30: 30000, maas_30: 8000, aktif_dosya: 3, karara_baglanan_30: 1 }
 };
 const panel = {
@@ -56,7 +57,7 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     // 0) Adliye girişinde UYAP ve müşavirlik düğmesi
     await ekran('0_adliye', () => iskelet('Adliye', '<div class="kart">Adliye</div>'));
     let t = await yazi();
-    assert.ok(t.includes('UYAP Avukat Portalı'), 'Adliye girişi yok');
+    assert.ok(t.includes('Davalarım ve Müvekkillerim'), 'Adliye girişi yok');
     assert.ok(t.includes('hukuk müşavirliği'), 'müşavirlik girişi yok: ' + t.slice(0, 200));
     // 1) UYAP: dosyalar, sıralama, işlem bekleyen rozeti
     await ekran('1_uyap', () => uyapAc('dosya'));
@@ -79,7 +80,18 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     await ekran('6_kadro', () => uyapSekme('kadro')); t = await yazi(); assert.ok(t.includes('120.000 ₺') && t.includes('Kabul et'), 'kadro teklifi');
     await p.evaluate(() => uyapKadroYanit(7, true)); await p.waitForTimeout(400);
     assert.deepEqual((await son('bakanlik_avukat_yanit'))[1], { p_id: 7, p_kabul: true });
-    await ekran('7_teklif', () => uyapSekme('teklif')); t = await yazi(); assert.ok(t.includes('Dosya #77'), 'teklifler');
+    await ekran('7_teklif', () => uyapSekme('teklif')); t = await yazi(); assert.ok(t.includes('Dosya #77') && t.includes('Zeynep Kaya') && t.includes('kabul edildi'), 'teklifler');
+    // 06.12.2026: Müvekkillerim — müvekkile göre gruplu, dosyaya dokununca dosya açılır
+    await ekran('7b_muvekkil', () => uyapSekme('muvekkil')); t = await yazi();
+    assert.ok(t.includes('Millî Eğitim Bakanlığı') && t.includes('Ali Veli') && t.includes('işlem bekliyor'), 'müvekkillerim');
+    await p.evaluate(() => { window.__acilan = 0; window.adliyeDosya = function (n) { window.__acilan = n; }; try { adliyeDosya = window.adliyeDosya; } catch (_) {} });
+    await p.click('text=Dosya #50 · İftira'); await p.waitForTimeout(150);
+    assert.equal(await p.evaluate(() => window.__acilan), 50, 'müvekkil dosyası açılmadı');
+    // Bildirimden dosyaya: metindeki dava numarası
+    const rot = await p.evaluate(() => ['Dava #224 avukatlık teklifiniz kabul edildi.', '#132 numaralı davada partiniz davalıdır.', 'Ali hakkınızda dava açtı (#88). 24 saat', 'Gözaltı #5 (dosya #9)', 'Meclis oylaması başladı'].map(m => bmKategori(m).rota));
+    assert.deepEqual(rot, ['dosya:224', 'dosya:132', 'dosya:88', 'gozalti', 'meclis'], 'bildirim yolu: ' + JSON.stringify(rot));
+    await p.evaluate(() => { window.__acilan = 0; bmRotaGit('dosya:224'); }); await p.waitForTimeout(150);
+    assert.equal(await p.evaluate(() => window.__acilan), 224, 'bildirimden dosya açılmadı');
     await p.evaluate(() => uyapSekme('dosya'));
     await p.evaluate(() => uyapSuz('kapanan')); await p.waitForTimeout(200); t = await yazi(); assert.ok(t.includes('Dosya #20'), 'kapananlar');
     // 5) Bakanlık Hukuk Müşavirliği

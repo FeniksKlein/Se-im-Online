@@ -165,13 +165,37 @@ function kadroSekme(){
  return h;
 }
 function teklifSekme(){
- var l=Array.isArray(U.v&&U.v.teklifler)?U.v.teklifler:[];
- if(!l.length)return '<div class="kart"><p class="alt">Bekleyen vekâlet teklifin yok. Dava dosyalarına Adliye ekranından teklif verebilirsin.</p></div>';
- return l.map(function(t){
-  return '<div class="uy-dosya"><div class="bas"><b>'+(t.taraf==="davali"?"Davalı":"Davacı")+' vekâleti teklifi</b><span class="no">Dosya #'+id(t.dava)+'</span></div>'+
-   '<div class="uy-is"><span class="uy-rz sari">Müvekkil yanıtı bekleniyor</span><span class="uy-rz gri">'+tl(t.tutar)+(t.prim>0?' · %'+sayi(t.prim)+' prim':'')+'</span><span class="son">'+es(zaman(t.olusturma))+'</span></div>'+
+ var l=Array.isArray(U.v&&U.v.teklifler)?U.v.teklifler:[],so=Array.isArray(U.v&&U.v.teklif_sonuc)?U.v.teklif_sonuc:[];
+ var h=l.length?'<h3 style="font-size:15px;margin:0 0 8px">Yanıt bekleyen tekliflerim</h3>'+l.map(function(t){
+  var kapali=t.dava_durum&&t.dava_durum!=="acik"&&t.dava_durum!=="karar";
+  return '<div class="uy-dosya"><div class="bas"><b>'+(t.tur?es(turAd(t.tur))+' davası · ':'')+(t.taraf==="davali"?"Davalı":"Davacı")+' vekâleti</b><span class="no">Dosya #'+id(t.dava)+'</span></div>'+
+   (t.muvekkil?'<p class="uy-taraf"><b>Müvekkil:</b> '+es(t.muvekkil)+(t.karsi?'<br><b>Karşı taraf:</b> '+es(t.karsi):'')+'</p>':'')+
+   '<div class="uy-is"><span class="uy-rz '+(kapali?'gri">Dosya kapandı':'sari">Müvekkil yanıtı bekleniyor')+'</span><span class="uy-rz gri">'+tl(t.tutar)+(t.prim>0?' · %'+sayi(t.prim)+' prim':'')+'</span><span class="son">'+es(zaman(t.olusturma))+'</span></div>'+
    '<div class="uy-dug"><button class="btn ikinci" onclick="uyapDosyaAc('+id(t.dava)+')">Dosyayı aç</button></div></div>';
- }).join("");
+ }).join(""):'<div class="kart"><p class="alt">Yanıt bekleyen vekâlet teklifin yok. Dava dosyalarına Adliye ekranından teklif verebilirsin.</p></div>';
+ if(so.length)h+='<h3 style="font-size:15px;margin:14px 0 8px">Son 14 günde sonuçlananlar</h3><div class="kart" style="padding:4px 12px">'+so.map(function(t){
+  var ok=t.durum==="kabul";
+  return '<div class="uy-olay" role="button" tabindex="0" onclick="uyapDosyaAc('+id(t.dava)+')"><i>'+(ok?'✅':'✖️')+'</i><div><b>Dosya #'+id(t.dava)+(t.tur?' · '+es(turAd(t.tur)):'')+' · '+(ok?'kabul edildi':'reddedildi')+'</b><small>'+(t.muvekkil?'Müvekkil: '+es(t.muvekkil)+' · ':'')+tl(t.tutar)+(t.prim>0?' · %'+sayi(t.prim)+' prim':'')+' · '+es(zaman(t.kabul_at||t.olusturma))+'</small></div></div>';
+ }).join("")+'</div>';
+ return h;
+}
+/* 06.12.2026 (öneri #1366): Müvekkillerim — dosyalar müvekkile göre gruplanır; her dosyaya tek dokunuşla gidilir. */
+function muvekkilSekme(){
+ var g={},sira=[];
+ dosyalar().forEach(function(f){var k=String(f.muvekkil||"—");if(!g[k]){g[k]=[];sira.push(k);}g[k].push(f);});
+ if(!sira.length)return '<div class="kart"><p class="alt">Henüz müvekkilin yok. Teklifin kabul edilince ya da Baro seni görevlendirince müvekkilin burada görünür.</p></div>';
+ var puan=function(k){return g[k].some(function(f){var d=durumu(f);return f.aktif&&(d.is==="savunma"||d.is==="istinaf");})?0:g[k].some(function(f){return f.aktif&&!(f.durum==="karar"&&f.kesin);})?1:2;};
+ sira.sort(function(a,b){return puan(a)-puan(b)||g[b].length-g[a].length||a.localeCompare(b,"tr");});
+ return '<input class="uy-ara" type="search" placeholder="Müvekkil ya da dosya no ara" aria-label="Müvekkil ara" oninput="uyapAra(this.value)">'+
+  sira.map(function(k){
+  var l=g[k],sur=l.filter(function(f){return f.aktif&&!(f.durum==="karar"&&f.kesin);}).length,bek=l.filter(function(f){var d=durumu(f);return f.aktif&&(d.is==="savunma"||d.is==="istinaf");}).length;
+  var kurum=l[0].kurum==="bakanlik"?"Bakanlık":l[0].kurum==="parti"?"Parti":l[0].kurum?"Kurum":"Kişi";
+  var ara=[k].concat(l.map(function(f){return f.id;})).join(" ").toLocaleLowerCase("tr-TR");
+  return '<div class="uy-dosya" data-uy-ara="'+es(ara)+'"><div class="bas"><b>'+es(k)+'</b><span class="no">'+kurum+' · '+l.length+' dosya</span></div>'+
+   '<div class="uy-is">'+(sur?'<span class="uy-rz sari">'+sur+' süren</span>':'<span class="uy-rz gri">Süren dosya yok</span>')+(bek?'<span class="uy-rz kirmizi">'+bek+' işlem bekliyor</span>':'')+'</div>'+
+   l.map(function(f){var d=durumu(f);return '<div class="uy-olay" role="button" tabindex="0" onclick="uyapDosyaAc('+id(f.id)+')"><i>📁</i><div><b>Dosya #'+id(f.id)+' · '+es(turAd(f.tur))+'</b><small>'+(f.taraf==="davali"?"Davalı":"Davacı")+' vekili · karşı taraf: '+es(f.karsi||"—")+'<br><span class="uy-rz '+d.c+'">'+es(d.t)+'</span>'+(d.son?' Son: '+es(zaman(d.son)):'')+'</small></div></div>';}).join("")+
+   '</div>';
+ }).join("")+'<p class="uy-not" id="uyAraBos" hidden>Aramana uyan müvekkil yok.</p>';
 }
 function uyapHtml(){
  var v=U.v||{},a=v.avukat||{},kz=v.kazanc||{},tb=(v.tebligat||[]).length,bek=bekleyenSay(),kt=(v.kadro_teklifleri||[]).length;
@@ -188,12 +212,13 @@ function uyapHtml(){
  else if(a.buro_engel&&!v.kadro)h+='<div class="kart"><p class="alt"><b>Not:</b> '+es(a.buro_engel)+'</p></div>';
  h+='<div class="uy-ozet"><div><b>'+sayi(kz.aktif_dosya)+'</b><small>Süren dosya</small></div><div class="'+(bek?"kirmizi":"")+'"><b>'+sayi(bek)+'</b><small>İşlem bekleyen</small></div>'+
   '<div><b>'+sayi(tb)+'</b><small>Tebligat (14 gün)</small></div><div><b>'+es(tl((Number(kz.vekalet_30)||0)+(Number(kz.maas_30)||0)))+'</b><small>30 gün kazanç</small></div></div>';
- var sek=[["dosya","Dosyalarım",bek],["takvim","Takvim",0],["tebligat","Tebligat",0],["kadro","Kadrom",kt],["teklif","Tekliflerim",0]];
+ var sek=[["dosya","Dosyalarım",bek],["muvekkil","Müvekkillerim",0],["takvim","Takvim",0],["tebligat","Tebligat",0],["kadro","Kadrom",kt],["teklif","Tekliflerim",0]];
  h+='<div class="uy-sek" role="tablist">'+sek.map(function(s){return '<button role="tab" aria-selected="'+(U.sekme===s[0])+'" class="'+(U.sekme===s[0]?"aktif":"")+'" onclick="uyapSekme(\''+s[0]+'\')">'+s[1]+(s[2]?'<span>'+s[2]+'</span>':'')+'</button>';}).join("")+'</div>';
- h+='<div id="uyGovde">'+(U.sekme==="takvim"?takvimSekme():U.sekme==="tebligat"?tebligatSekme():U.sekme==="kadro"?kadroSekme():U.sekme==="teklif"?teklifSekme():dosyaSekme())+'</div>';
+ h+='<div id="uyGovde">'+(U.sekme==="takvim"?takvimSekme():U.sekme==="tebligat"?tebligatSekme():U.sekme==="kadro"?kadroSekme():U.sekme==="teklif"?teklifSekme():U.sekme==="muvekkil"?muvekkilSekme():dosyaSekme())+'</div>';
  return h;
 }
 function uyapCiz(){stil();iskelet("UYAP Avukat Portalı",uyapHtml(),{geri:true});if(U.ara&&U.sekme==="dosya")window.uyapAra(U.ara);}
+window.davaDosyasiAc=function(d){if(!id(d)||typeof adliyeDosya!=="function")return;if(typeof modalKapat==="function")modalKapat();if(typeof ekranAc==="function")ekranAc(function(){return adliyeDosya(id(d));});else adliyeDosya(id(d));};
 async function uyapEkrani(){
  stil();
  if(!U.v&&typeof yukleniyor==="function")yukleniyor("UYAP Avukat Portalı");
@@ -385,7 +410,7 @@ function kisayol(baslik){
  stil();
  var ic=document.getElementById("icerik");if(!ic||document.getElementById("uyGiris"))return;
  if(adliye){
-  ic.insertAdjacentHTML("afterbegin",'<div class="kart" id="uyGiris"><div class="uy-giris"><button class="btn altin" onclick="uyapAc()">⚖️ UYAP Avukat Portalı</button><span id="uyGirisBak"></span></div></div>');
+  ic.insertAdjacentHTML("afterbegin",'<div class="kart" id="uyGiris"><div class="uy-giris"><button class="btn altin" onclick="uyapAc()">⚖️ Davalarım ve Müvekkillerim (UYAP)</button><span id="uyGirisBak"></span></div></div>');
  }
  yetki().then(function(v){
   if(!v||!v.yetkili)return;

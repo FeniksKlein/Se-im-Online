@@ -3372,7 +3372,9 @@ const PUSH = {
   yonlendir(v){
     if (!D.durum || !D.durum.profil) { D._bekleyenYon = v; return; }
     modalKapat(); D.yigin = [];
-    if (v.ekran === "ozel" && v.kad) { D.sekme = "sohbet"; ekranAc(() => ozelEkrani(v.kad)); }
+    // 06.12.2026: kişisel bildirimde dava numarası varsa (sunucu 'dava' ekler) doğrudan dosya açılır.
+    if (v.dava && Number(v.dava) > 0 && typeof adliyeDosya === "function") { D.sekme = "adliye"; ekranAc(() => adliyeDosya(+v.dava)); }
+    else if (v.ekran === "ozel" && v.kad) { D.sekme = "sohbet"; ekranAc(() => ozelEkrani(v.kad)); }
     else if (v.ekran === "secim" && v.id) { D.sekme = "gundem"; ekranAc(() => secimEkrani(+v.id)); }
     else if (v.ekran === "referandum" && v.id) { D.sekme = "gundem"; ekranAc(() => referandumEkrani(+v.id)); }
     else if (v.ekran === "rapor" && typeof raporEkrani === "function") { D.sekme = "gundem"; ekranAc(raporEkrani); }
