@@ -44,7 +44,7 @@
     window[ad]=function(){
       if(!kamuEkYukle)kamuEkYukle=new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.src='kamu_20261022.js?v=20261022-4';
+        script.src='kamu_20261022.js?v=20261206-1';
         script.onload=resolve;
         script.onerror=()=>reject(new Error('Kamu/İcra modülü yüklenemedi'));
         document.head.appendChild(script);

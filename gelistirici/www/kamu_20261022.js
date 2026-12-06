@@ -74,11 +74,11 @@ window.kamuToptanEkrani=async function(){
    html+='<div class="kart"><b>'+esc(o.satici_ad)+' → '+esc(o.alici_ad)+'</b>'+
     row('Ürün ve miktar',o.urun+' × '+o.adet)+row('Toplam',money(o.toplam))+row('Durum',o.durum);
    if(o.durum==='teklif'&&o.satici_yetkili){
-     html+=btn('Siparişi kabul et','kamuToptanKarar('+Number(o.id)+',"kabul")','altin')+
-           btn('Reddet','kamuToptanKarar('+Number(o.id)+',"ret")');
+     html+=btn('Siparişi kabul et','kamuToptanKarar('+Number(o.id)+',\'kabul\')','altin')+
+           btn('Reddet','kamuToptanKarar('+Number(o.id)+',\'ret\')');
    }
    if(o.durum==='teklif'&&o.alici_yetkili){
-    html+=btn('Teklifi iptal et','kamuToptanKarar('+Number(o.id)+',"iptal")');
+    html+=btn('Teklifi iptal et','kamuToptanKarar('+Number(o.id)+',\'iptal\')');
    }
    html+='</div>';
   });
