@@ -236,14 +236,20 @@
   }
 
   /* ---------- Gündem: manşet, duvar, moderatör kartı ---------- */
-  function gundemHtml(g) {
-    if (!g) return '';
+  // 06.12.2026: manşetler ayrı kapta (#m2Manset) çizilir; Gündem sıralayıcısı onu Sandık'ın hemen
+  // altına koyar (gundem_yayin_makam.js). Destekçiler Duvarı ve "Manşet onayı" #m2Gundem'de kalır.
+  function mansetHtml(g) {
     var h = '';
-    (g.manset || []).forEach(function (m) {
+    (g && g.manset || []).forEach(function (m) {
       var kalan = m.bit ? Math.max(0, Math.ceil((new Date(m.bit).getTime() - simdiMs()) / 3600000)) : 0;
       h += '<div class="m2-manset"><div class="m2-manset-ust"><span>Manşet · Sponsorlu</span><span>' + (kalan ? kalan + ' sa kaldı' : '') + '</span></div>' +
         '<div class="m2-manset-ic"><b>' + esc(m.baslik) + '</b><small>' + esc(m.parti ? m.parti.ad : m.ad) + '</small></div></div>';
     });
+    return h;
+  }
+  function gundemHtml(g) {
+    if (!g) return '';
+    var h = '';
     if (g.manset_onay) h += '<button type="button" class="m2-modkart" data-m2="mansetOnay"><b style="flex:1">Manşet onayı · ' + n(g.manset_onay) + ' bekliyor</b><span>' + I.ok.replace('<svg', '<svg style="width:18px;height:18px"') + '</span></button>';
     var dv = (g.duvar || []).slice(0, 6);
     if (dv.length) {
@@ -264,9 +270,11 @@
       if (!g) return; var k = ic(); if (!k || !document.querySelector('.ust h1') || !/Gündem/.test(document.querySelector('.ust h1').textContent)) return;
       var html = gundemHtml(g), eski = document.getElementById('m2Gundem');
       if (eski) { if (eski.innerHTML !== html) eski.innerHTML = html; } else {
-        // Manşet Gündem'in en üstünde durur (haber şeridi yeni tasarımda gizli olabilir)
         k.insertAdjacentHTML('afterbegin', '<div id="m2Gundem">' + html + '</div>');
       }
+      var mh = mansetHtml(g), mk0 = document.getElementById('m2Manset');
+      if (mk0) { if (!mh) mk0.remove(); else if (mk0.innerHTML !== mh) mk0.innerHTML = mh; }
+      else if (mh) k.insertAdjacentHTML('afterbegin', '<div id="m2Manset">' + mh + '</div>');
       var mk = document.querySelector('[data-m2="mansetOnay"]'); if (mk) mk.onclick = function () { ekranAc(mansetOnayEkrani); };
     });
   }

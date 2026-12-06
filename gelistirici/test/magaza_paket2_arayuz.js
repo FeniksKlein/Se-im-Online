@@ -144,8 +144,8 @@ const shot = process.argv[2];
 
     // 2) Gündem: manşet, duvar, manşet onayı
     await page.evaluate(() => { D.sekme = 'gundem'; D.yigin = []; iskelet('Gündem', '<div class="serit"><span class="etiket">Gündem</span><div class="kaydir"><span>x</span></div></div><div class="kart">Gündem içeriği</div>'); });
-    await page.waitForSelector('#m2Gundem .m2-manset');
-    const gd = await page.textContent('#m2Gundem');
+    await page.waitForSelector('#m2Manset .m2-manset');
+    const gd = (await page.textContent('#m2Manset')) + (await page.textContent('#m2Gundem'));
     assert.match(gd, /Manşet · Sponsorlu/, et('manşet etiketi')); assert.match(gd, /Kasım 2026 destekçileri/, et('duvar')); assert.match(gd, /Manşet onayı · 2 bekliyor/, et('mod kartı'));
     assert.deepEqual(await tasma(), [], et('gündem taşma'));
     await cek('gundem');

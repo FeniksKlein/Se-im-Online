@@ -101,6 +101,7 @@
  // verilen reklam, gerçek parayla alınan yerlerden daha iyi yerde durmasın diye kişisel bölümün
  // altına, pano reklamının yanına iner: "Basın, yayın ve topluluk" başlığının hemen üstü
  // (soSponsorYerlestir). Cevap bekleyen kamuoyu anketi (.aj-anket) üstte kalır.
+ // 06.12.2026 (Ercan): gerçek parayla alınan Gündem Manşeti (#m2Manset) Sandık'ın hemen altında.
  // Mağaza / sponsor / siyaset merkezi farklı async ekran oluşturuculardan geldiği için,
  // önceki sırayı bozan DOM eklemeleri ve yeni #icerik oluşumları birlikte izlenir.
  var soGundemGozlemci=null,soSiralamada=false;
@@ -129,6 +130,7 @@
    var reklamlar=cocuklar.filter(function(x){return x.matches(".aj-ek")&&!x.matches(".aj-sponsor");});
    var kayan=bul(".serit");
    var sandik=bul(".so-sandik-giris");
+   var manset=bul("#m2Manset");
    var secim=bul(".secim-ust,.so-canli-oylama");
    // Canlı seçim farklı modülden geldiğinde, içerikte görünen "Aktif Seçimler"
    // üst başlığından da tespit edilir (HTML sınıfı değişse bile).
@@ -151,7 +153,7 @@
    var akis=bul(".so-canli-akis");
    var hafta=bul(".sm-gundem");
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[magaza].concat(reklamlar,[kayan,sandik,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
+   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{

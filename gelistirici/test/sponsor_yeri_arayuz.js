@@ -1,4 +1,5 @@
 // Gündem'de ajans "Sponsorlu" kartının yeri (sahte RPC; 390 ve 320 px) — 06.12.2026
+// Gerçek parayla alınan Gündem Manşeti (#m2Manset) Sandık'ın hemen altında.
 // Kural (Ercan): oyun parasıyla verilen Sponsorlu kart en üstte durmaz. Kişisel bölümün altında,
 // pano reklamının yanında, "Basın, yayın ve topluluk" başlığının hemen üstündedir.
 // Cevap bekleyen kamuoyu anketi üstte kalır. Kısayol bölümü çizilmemişse kart Akış'ın hemen önüne iner.
@@ -77,6 +78,11 @@ const shot = process.argv[2];
     assert.match(y.sonra, /so-kisa-bas/, et('kartın hemen altı Basın, yayın başlığı'));
     assert.doesNotMatch(y.ilk || '', /aj-sponsor/, et('Gündemin ilk kartı sponsor değil'));
     assert.match(y.ilk, /so-sandik-giris/, et('Gündemin ilk kartı Sandık'));
+    // Gerçek parayla alınan Gündem Manşeti Sandık'ın hemen altında
+    await page.waitForSelector('#icerik > #m2Manset .m2-manset');
+    assert.equal(await page.evaluate(() => { const m = document.querySelector('#icerik > #m2Manset'); return m && m.previousElementSibling && m.previousElementSibling.classList.contains('so-sandik-giris'); }), true, et('Manşet Sandıkın hemen altında'));
+    assert.match(await page.textContent('#m2Manset'), /Manşet · Sponsorlu[\s\S]*üçüncü köprü/, et('manşet metni'));
+    assert.equal(await page.$('#m2Gundem .m2-manset'), null, et('manşet aşağıda tekrar yok'));
     assert.ok(y.tepe > y.sandikTepe + 400, et('kart Sandık ve karşılama kartının altında (' + y.tepe + ')'));
     assert.ok(y.tepe < y.basinTepe, et('kart Basın, yayın başlığının üstünde'));
     assert.ok(y.tasma <= 1, et('yatay taşma ' + y.tasma));
@@ -117,7 +123,7 @@ const shot = process.argv[2];
       ic.insertAdjacentHTML('afterbegin', ajansGundemHtml({ reklam: { metin: 'Deneme reklamı', kim: 'Aday', ajans: 'Ajans' } }));
     });
     await page.waitForTimeout(300);
-    const yalin = await page.evaluate(() => [...document.getElementById('icerik').children].map(x => x.className.split(' ').filter(c => /serit|sandik|aj-sponsor|akis/.test(c))[0] || 'diger'));
+    const yalin = await page.evaluate(() => [...document.getElementById('icerik').children].filter(x => !/^m2/.test(x.id)).map(x => x.className.split(' ').filter(c => /serit|sandik|aj-sponsor|akis/.test(c))[0] || 'diger'));
     assert.deepEqual(yalin.slice(0, 4), ['serit', 'so-sandik-giris', 'aj-sponsor', 'so-canli-akis'], et('yalın çizimde sıra: şerit, Sandık, sponsor, Akış'));
 
     await page.close();

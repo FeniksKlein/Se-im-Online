@@ -605,7 +605,7 @@
     if (a.cekirdek_bitti || a.odul_alindi || a.bitti) return false;
     return Date.now() - k < SADE_GUN * 864e5;
   }
-  var FAZLA = ["#mgSerit", "#tvGundemKart", "#rpSerit", ".so-kisa-bas", ".so-kisa-grid", ".so-canli-akis", "#m2Gundem", ".sa-gk", ".sos-menu-karti", ".pa-hizli"];
+  var FAZLA = ["#mgSerit", "#tvGundemKart", "#rpSerit", ".so-kisa-bas", ".so-kisa-grid", ".so-canli-akis", "#m2Gundem", "#m2Manset", ".sa-gk", ".sos-menu-karti", ".pa-hizli"];
   var FAZLA_KART = ['[onclick*="cimerEkrani"]', '[onclick*="raporEkrani"]', '[onclick*="tvKanallariEkrani"]'];
   var FAZLA_BASLIK = /^(turkiye|son gelismeler)/;      // norm() ile karşılaştırılır (başlıklar CSS ile büyük harf)
   var IK = {
