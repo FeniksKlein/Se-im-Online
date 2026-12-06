@@ -23,7 +23,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 ## 06.12.2026 — 2026.12.06-0 TBMM BAŞKANLIĞI 4. TUR KESİN SONUÇ (sunucu canlıda 06.12 ~04.20)
 - **İstek (Ercan):** "4. turda bitip o turda en çok oyu alanın oyuna bakılmaksızın seçilmesi lazımdı." Hata: 4. turda katılım ≥ 1/3 şartı vardı (600'de 109 oy) → 9. tura kadar tekrarlandı.
 - **Sunucu** `zz_20261206_tbmm_baskan_4_tur.sql` (`oyun.meclis_tick`): 4. tur son tur, en çok oyu alan seçilir; eşitlikte 3. tur oyu, sonra adaylık sırası. 4. tur bildirimine "Son turdur" notu. Veri düzeltmesi: seçim #2 → kurtbaba29 4. turda 59 oyla (05.12 23.45), 5–9. turlar listeden çıkarıldı, akışa düzeltme haberi.
-- **AÇIK:** Yüksek Mahkeme Meclis üyesi seçimi (`oyun.mahkeme_meclis_secim_tick`) aynı hatayı taşıyor (4. turda 1/3 katılım şartı, 6. turda sonuçsuz). Ercan'a soruldu; onay gelince aynı kural uygulanacak.
+- **Yüksek Mahkeme Meclis üyesi seçimi** (Ercan: "Düzelt", canlıda 06.12 ~04.55): `zz_20261206_mahkeme_meclis_4_tur.sql` — `oyun.mahkeme_meclis_secim_tick` aynı kurala geçti (4. tur son tur, şartı taşıyan en çok oylu seçilir; eşitlikte 3. tur oyu, sonra adaylık sırası). Geri alınan deneme: 12 oyla 4. tur → 7 oy alan seçildi. 06.12 seçimi (adaylık 18.00'e kadar, oylama 20.00) bu kuralla yapılır.
 
 ## 04.12.2026 — 2026.12.04-11 GENEL BAŞKAN TEK TUŞLA İSTİFA (sunucu canlıda, mağaza güncellemesi gerekmez)
 - **İstek (Ercan):** "Parti genel başkanı istediği zaman istifa edebilsin tek tuşla."
