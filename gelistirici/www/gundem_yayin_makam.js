@@ -95,19 +95,38 @@
  var kaynakIskelet=window.iskelet;
  if(typeof kaynakIskelet!=="function")return;
 
- // Gündem sıralaması için TEK KAYNAK: Mağaza > Sponsorlu > kayan VTR >
- // canlı oy verme > Basın/Yayın > gerçek Akış. Diğer Gündem blokları bu altılının arkasında.
+ // Gündem sıralaması için TEK KAYNAK: Mağaza > kamuoyu anketi > kayan VTR > Sandık >
+ // canlı oy verme > Basın/Yayın > gerçek Akış. Diğer Gündem blokları bunların arkasında.
+ // 06.12.2026 (Ercan): ajansın "Sponsorlu" reklam kartı artık en üstte DEĞİL. Oyun parasıyla
+ // verilen reklam, gerçek parayla alınan yerlerden daha iyi yerde durmasın diye kişisel bölümün
+ // altına, pano reklamının yanına iner: "Basın, yayın ve topluluk" başlığının hemen üstü
+ // (soSponsorYerlestir). Cevap bekleyen kamuoyu anketi (.aj-anket) üstte kalır.
  // Mağaza / sponsor / siyaset merkezi farklı async ekran oluşturuculardan geldiği için,
  // önceki sırayı bozan DOM eklemeleri ve yeni #icerik oluşumları birlikte izlenir.
  var soGundemGozlemci=null,soSiralamada=false;
+ // Sponsorlu kartı yerine taşır. Kısayol bölümü çizilmişse kartı onun içine alır ve null döner;
+ // bölüm yoksa (eski/yalın çizim) kart üst düzeyde kalır ve Akış'ın hemen önüne dizilmek üzere döner.
+ function soSponsorYerlestir(icerik){
+   var sponsor=icerik.querySelector(".aj-sponsor");
+   if(!sponsor)return null;
+   var hedef=icerik.querySelector(":scope>.so-gundem-kisa>.so-kisa-bas");
+   if(!hedef)return sponsor.parentNode===icerik?sponsor:null;
+   if(hedef.previousElementSibling!==sponsor){
+     soSiralamada=true;
+     // Var olan kart taşınır, yeniden çizilmez: gösterim sayımı ve içerik aynı kalır.
+     try{hedef.parentNode.insertBefore(sponsor,hedef);}finally{soSiralamada=false;}
+   }
+   return null;
+ }
  function soGundemDomSirala(icerik){
    if(!icerik||!icerik.isConnected||soSiralamada)return;
    var baslik=document.querySelector(".ust h1");
    if(!baslik||baslik.textContent.trim()!=="Gündem")return;
+   var sponsor=soSponsorYerlestir(icerik);
    var cocuklar=Array.from(icerik.children);
    function bul(sel){return cocuklar.find(function(x){return x.matches(sel);})||null;}
    var magaza=bul("#mgSerit,.mg-serit");
-   var reklamlar=cocuklar.filter(function(x){return x.matches(".aj-sponsor,.aj-ek");});
+   var reklamlar=cocuklar.filter(function(x){return x.matches(".aj-ek")&&!x.matches(".aj-sponsor");});
    var kayan=bul(".serit");
    var sandik=bul(".so-sandik-giris");
    var secim=bul(".secim-ust,.so-canli-oylama");
@@ -132,7 +151,7 @@
    var akis=bul(".so-canli-akis");
    var hafta=bul(".sm-gundem");
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[magaza].concat(reklamlar,[kayan,sandik,secim,yayin,akis,hafta]).filter(Boolean);
+   var ust=[magaza].concat(reklamlar,[kayan,sandik,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{

@@ -2,6 +2,8 @@
    Reklam ve anket ajansları. Arka uç: 86_reklam_anket_ajansi.sql
    Partiler ve adaylar oyuncuların kurduğu ajanslardan reklam ve kamuoyu araştırması satın alır.
    Reklam hedef ildeki oyuncuların Gündem'inde "Sponsorlu" kart olarak çıkar; anketi gerçek oyuncular cevaplar.
+   Kartın Gündem'deki yeri gundem_yayin_makam.js'te (soSponsorYerlestir): en üstte değil, pano reklamının
+   altında, "Basın, yayın ve topluluk" başlığının hemen üstünde. Anket kartı üstte kalır.
    ===================================================================== */
 "use strict";
 const AJ = { il: null, liste: null, yonetim: null };
