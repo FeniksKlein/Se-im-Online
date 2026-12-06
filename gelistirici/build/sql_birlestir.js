@@ -321,7 +321,12 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 04.12.2026: Valiye tek görev (avukatlık, oda/sendika/dernek başkanlığı yok; devlet görevi alınca valilik biter) + MV belediye başkanı seçilince vekillik otomatik düşer.
   'zz_20261204_vali_tek_gorev.sql',
   // 04.12.2026: Genel başkan tek tuşla istifa (vekil seçme zorunluluğu kalktı; tetikleyici vekâleten GB + olağanüstü kurultay).
-  'zz_20261204_gb_tek_tus_istifa.sql'];
+  'zz_20261204_gb_tek_tus_istifa.sql',
+  // 06.12.2026: Mesaj düzenleme (kendi mesajın, 15 dk, en çok 5 kez; eski hâli moderatöre görünür) — sohbet_oku/ozel_oku 'duzenlendi'/'duzenlenen'.
+  // mesaj_silme'den SONRA (sohbet_oku/ozel_oku tam hâlleri onu içerir).
+  'zz_20261206_mesaj_duzenleme.sql',
+  // 06.12.2026: TBMM Başkanlığı 4. tur kesin sonuç (katılım şartı yok, en çok oy alan seçilir; eşitlikte 3. tur oyu, sonra adaylık sırası).
+  'zz_20261206_tbmm_baskan_4_tur.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
