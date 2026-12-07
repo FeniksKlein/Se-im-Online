@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 07.12.2026 — 2026.12.07-3 BAKANLIK HESAP DEFTERİ: GERÇEK ₺ TUTARI + HER KALEM ADIYLA (sunucu canlıda 07.12; tutar biçimi web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan, beta oyuncusunun ekran görüntüsüyle):** "Ayda 200 bin, günde ~6 bin kadro maaşı bütçede 0,04 görünüyor; doğruysa düzelt. Bakanlık bütçesinde diğer giderler yazanları detaylandır."
+- **Bulgu:** kesinti doğruydu (6.667 ₺ = 0,0438 "milyar", kamu kuru ~152.057 ₺); yalnız gösterim yanıltıcıydı. "Kasadan çıkış / Diğer çıkış" kayıtlarının tamamı bakanlık resmî programı (64), kalanı il güvenlik emri (17); "Kasaya giriş" ihale iadesiydi.
+- **Sunucu** `zz_20261207_bakanlik_defteri.sql` (= `migrations/20261207_bakanlik_defteri.sql`, canlı `bakanlik_defteri_20261207`): `bakanlik_hareket.tl` (hukuk/dava kalemlerinde gerçek ₺; tetikleyici yazar), yeni türler `program` ve `emir`, `oyun.bk_tur_ad` (eski uygulamanın tanımadığı türü adıyla gönderir), `oyun.bk_ihale_ad`; /* BK_DEFTER */ yamaları: `tg_bakanlik_kasa_hareket`, `resmi_program_yap`, `icraat_yap`, `ihale_ac`, `ihale_iade`, `sektor_politika_ayarla`, `rekabet_ac`, `spk_inceleme_ac`, `bakanlik_dava_ac`, `adliye_istinaf`, `istinaf_teminat_kapat`, `bakanlik_masasi`, `butce_raporu`. Eski kayıtların yalnız açıklama/türü düzeltildi; tutar, bakiye ve karne hesabı aynı. Kasadan para düşen yeni işlev yazılırsa `oyun.bm_neden(tur, açıklama)` çağrılmalı.
+- **Ekran** `bakanlik_masasi.js`: defter ve 30 günlük dağılımda birimli tutar (₺ / milyon ₺ / milyar ₺), maaş-avukat-dava kalemlerinde gerçek ₺, altta kur notu. Mağazadaki uygulamada ₺ tutarı açıklamanın sonunda yazar.
+- **Test:** `bakanlik_masasi`, `bakanlik_vitrini`, `kamu_maliyesi` arayüz testleri TAMAM; canlıda geri alınan deneme (program, icraat, ihale, iade, maaş).
+
 ## 07.12.2026 — 2026.12.07-2 KURUMLARIN AVUKAT ÜCRETLERİ ŞEFFAF VE DOĞRU (sunucu canlıda 07.12; liste kartı web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** "Kurumların avukat ücretleri neyse şeffaf şekilde oyunda yazsın (detay olmasın); ücretler doğru değilse doğru yazsın yeter."
 - **Yanlış olan:** süresinde avukat tutmayan kuruma Baro avukat atayınca 20.000 ₺ kurum kasasından kesiliyor ama dosyada "Ücretsiz / adli yardım" yazıyordu (#134, #147, #152, #160, #164). Para doğruydu, yalnız gösterim yanlıştı.

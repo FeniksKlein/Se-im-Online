@@ -75,6 +75,12 @@
     ziyaret: "Saha ziyareti", ihale: "Kamu ihalesi", tesvik: "Teşvik", denetim: "Denetim", dava: "Dava / icra",
     iade: "Hazine'ye iade", aktarim: "Ödenek aktarımı", tavan: "Tavan", gelir: "Diğer giriş", gider: "Diğer çıkış"
   };
+  /* 07.12.2026: defter tutarı birimiyle yazılır; oyuncuya ₺ ile ödenen kalemde (maaş, avukat, dava) gerçek ₺ tutarı (x.tl) */
+  var defterTutar = function (t, tl) {
+    if (tl != null) return sayi(Math.abs(tl)) + " ₺";
+    var v = Math.abs(Number(t) || 0);
+    return v > 0 && v < 1 ? (v * 1000).toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " milyon ₺" : v.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " milyar ₺";
+  };
   var IK = {
     kasa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10.5h18M16.5 15h1.5M7 6V5a2 2 0 0 1 2-2h8"/></svg>',
     icraat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
@@ -879,19 +885,20 @@
       var mx = Math.max.apply(null, dg.map(function (x) { return Number(x.giris) + Number(x.cikis); })) || 1;
       h += '<div class="bmv-bas"><h3>Son 30 gün: para nereden geldi, nereye gitti?</h3></div><div class="bmv-liste">' + dg.map(function (x) {
         var g = Number(x.giris) || 0, c = Number(x.cikis) || 0;
-        return '<div class="bmv-dag"><div class="bmv-dag-ust"><span>' + esc(HAREKET_AD[x.tur] || x.tur) + '</span><span>' + (g ? '<b class="art">+' + sayi(g, 2) + '</b>' : '') + (c ? '<b class="eks">−' + sayi(c, 2) + '</b>' : '') + '</span></div>' +
+        return '<div class="bmv-dag"><div class="bmv-dag-ust"><span>' + esc(HAREKET_AD[x.tur] || x.tur) + '</span><span>' + (g ? '<b class="art">+' + defterTutar(g, c ? null : x.tl) + '</b>' : '') + (c ? '<b class="eks">−' + defterTutar(c, g ? null : x.tl) + '</b>' : '') + '</span></div>' +
           '<div class="bmv-dag-bar">' + (g ? '<i class="art" style="width:' + (g / mx * 100).toFixed(1) + '%"></i>' : '') + (c ? '<i class="eks" style="width:' + (c / mx * 100).toFixed(1) + '%"></i>' : '') + '</div></div>';
-      }).join("") + '</div><p class="bmv-not">Tutarlar milyar ₺. Yeşil giriş, kırmızı çıkış.</p>';
+      }).join("") + '</div><p class="bmv-not">Yeşil giriş, kırmızı çıkış.</p>';
     }
     var hr = v.hareketler || [];
-    h += '<div class="bmv-bas"><h3>Hesap defteri</h3><span>Herkese açık · milyar ₺</span></div>';
+    h += '<div class="bmv-bas"><h3>Hesap defteri</h3><span>Herkese açık</span></div>';
     if (!hr.length) h += '<div class="bmv-liste"><div class="bmv-bos">Hesap defteri 27 Ekim 2026\'dan itibaren tutuluyor; ilk hareket burada görünecek.</div></div>';
     else {
       h += '<div class="bmv-liste' + (hr.length > 8 ? ' kisalt' : '') + '">' + hr.map(function (x) {
         var t = Number(x.tutar) || 0, tavan = x.tur === "tavan", cls = tavan ? "" : t > 0 ? "art" : "eks";
-        return '<div class="bmv-defter"><i class="bmv-defter-ik ' + cls + '">' + (tavan ? IK2.kilit : t > 0 ? IK2.giris : IK2.cikan) + '</i><span class="bmv-satir-orta"><b>' + esc(x.aciklama) + '</b><small>' +
-          esc(oncesi(x.zaman)) + (x.kim ? ' · ' + esc(x.kim) : '') + ' · bakiye ' + sayi(x.bakiye, 2) + '</small></span><b class="bmv-tutar ' + cls + '">' + (tavan ? 'tavan' : (t > 0 ? '+' : '−') + sayi(Math.abs(t), 2)) + '</b></div>';
-      }).join("") + '</div>' + (hr.length > 8 ? '<button type="button" class="bmv-defter-daha" onclick="bmDefterAc(this)">Tüm hareketler (' + hr.length + ')</button>' : '');
+        return '<div class="bmv-defter"><i class="bmv-defter-ik ' + cls + '">' + (tavan ? IK2.kilit : t > 0 ? IK2.giris : IK2.cikan) + '</i><span class="bmv-satir-orta"><b>' + esc(x.aciklama_sade || x.aciklama) + '</b><small>' +
+          esc(oncesi(x.zaman)) + (x.kim ? ' · ' + esc(x.kim) : '') + ' · bakiye ' + sayi(x.bakiye, 2) + ' milyar ₺</small></span><b class="bmv-tutar ' + cls + '">' + (tavan ? 'tavan' : (t > 0 ? '+' : '−') + defterTutar(t, x.tl)) + '</b></div>';
+      }).join("") + '</div>' + (hr.length > 8 ? '<button type="button" class="bmv-defter-daha" onclick="bmDefterAc(this)">Tüm hareketler (' + hr.length + ')</button>' : '') +
+        (v.tl_birim ? '<p class="bmv-not">Maaş, avukat ve dava giderleri ödenen gerçek ₺ tutarıyla yazılır; kasadan kamu kuruyla düşer (1 milyar ₺ ödenek = ' + sayi(v.tl_birim) + ' ₺).</p>' : '');
     }
     return h + butceAnlat(v) + '<button type="button" class="bmv-btn tam cizgi" onclick="ekranAc(devletButcesiEkrani)">Devlet bütçesi ve bütün bakanlıklar</button>';
   }

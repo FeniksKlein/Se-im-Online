@@ -19,9 +19,12 @@ const ICRAATLAR = [
 const MASA = {
   kod: 'adalet', ad: 'Adalet Bakanlığı', yetki: 'bakan', simdi: S(0), bakan: { kad: 'Deniz', parti: { kisa: 'CTP', renk: '#c22' }, bas: S(-200) },
   yurutme: 'Ercan', sistem: 'baskanlik', kasa: 42.5, pay: 8, gunluk: 0.813, tavan: 100, ozet7: { gelir: 5.69, gider: 3.5 },
-  dagilim30: [{ tur: 'gunluk', giris: 12.2, cikis: 0 }, { tur: 'icraat', giris: 0, cikis: 6 }, { tur: 'etkinlik', giris: 0, cikis: 3 }, { tur: 'odenek', giris: 10, cikis: 0 }],
+  dagilim30: [{ tur: 'gunluk', giris: 12.2, cikis: 0 }, { tur: 'icraat', giris: 0, cikis: 6 }, { tur: 'etkinlik', giris: 0, cikis: 3 }, { tur: 'odenek', giris: 10, cikis: 0 }, { tur: 'Resmî programlar', giris: 0, cikis: 0.3, tl: null }, { tur: 'Avukat giderleri', giris: 0, cikis: 0.04, tl: -6667 }],
+  tl_birim: 152057,
   hareketler: [
     { zaman: S(-1), tutar: 0.813, bakiye: 42.5, tur: 'gunluk', aciklama: 'Günlük bütçe ödeneği (bütçe kanunu payı)', kim: null },
+    { zaman: S(-2), tutar: -0.0438, bakiye: 42.46, tur: 'hukuk', tl: -6667, aciklama: 'Kadrolu avukat maaşı · Av. mustafaozdm · 6.667 ₺', aciklama_sade: 'Kadrolu avukat maaşı · Av. mustafaozdm', kim: null },
+    { zaman: S(-3), tutar: -0.3, bakiye: 42.2, tur: 'program', tl: null, aciklama: 'Kurum denetimi (Ankara)', aciklama_sade: 'Kurum denetimi (Ankara)', kim: 'Deniz' },
     { zaman: S(-5), tutar: -3, bakiye: 41.69, tur: 'etkinlik', aciklama: 'Etkinlik: Adalet Fuarı (Ankara)', kim: 'Deniz' },
     { zaman: S(-30), tutar: 0, bakiye: 100, tur: 'tavan', aciklama: 'Kasa tavanda (100 milyar ₺): 0,81 milyar ₺ ödenek Hazine\'de kaldı', kim: null }],
   icraatlar: ICRAATLAR, politikalar: [],
@@ -142,7 +145,7 @@ const TICARET = { sirketler: [{ id: 5, ad: 'AlpEMarket', tur: 'magaza', kategori
   await page.evaluate(() => bmGorevOdul('icraat2')); await bekle();
   let c = await son('bakanlik_gorev_odul_al'); assert.equal(c.args.p_kod, 'adalet'); assert.equal(c.args.p_gorev, 'icraat2');
   // sekmeler
-  for (const [s, ad, kalip] of [['icraat', '02_masa_icraat', /Harç muafiyeti[\s\S]*Uygula · 3/], ['etkinlik', '03_masa_etkinlik', /Sürüyor[\s\S]*Hukuk Haftası/], ['butce', '04_masa_butce', /Hesap defteri[\s\S]*Günlük bütçe ödeneği/], ['iletisim', '05_masa_iletisim', /Saha ziyaretleri[\s\S]*İzmir/]]) {
+  for (const [s, ad, kalip] of [['icraat', '02_masa_icraat', /Harç muafiyeti[\s\S]*Uygula · 3/], ['etkinlik', '03_masa_etkinlik', /Sürüyor[\s\S]*Hukuk Haftası/], ['butce', '04_masa_butce', /Resmî programlar\s*−300 milyon ₺[\s\S]*Hesap defteri[\s\S]*Günlük bütçe ödeneği[\s\S]*−6\.667 ₺[\s\S]*Kurum denetimi/], ['iletisim', '05_masa_iletisim', /Saha ziyaretleri[\s\S]*İzmir/]]) {
     await page.evaluate((s) => bmSekme(s), s); await bekle();
     t = await metin(); assert.match(t, kalip, s); temiz(t, s); await yaz(ad);
   }
