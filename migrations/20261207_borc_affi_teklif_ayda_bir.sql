@@ -18,3 +18,12 @@ begin
     end if;
   end if;']);
 end $y$;
+
+-- Canlıdaki ozel_kanun_teklif'te "veri" hem değişken hem sütun adıydı: af teklifi "column reference veri is ambiguous" ile düşüyordu.
+do $y$
+declare f regprocedure := 'oyun.ozel_kanun_teklif(oyun.profiller,text,numeric,text,text,timestamptz)'::regprocedure; a text := '(veri->>''ozel_tur''=''borc_affi'' or veri->>''eylem''=''borc_affi'')';
+begin
+  if position(a in pg_get_functiondef(f)) > 0 then
+    perform oyun.fn_yama(f, '/*AF_VERI*/', array[a, '(kanunlar.veri->>''ozel_tur''=''borc_affi'' or kanunlar.veri->>''eylem''=''borc_affi'') /*AF_VERI*/']);
+  end if;
+end $y$;
