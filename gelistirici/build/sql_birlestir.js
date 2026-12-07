@@ -345,7 +345,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 07.12.2026: yasaklı kelimeli ad başvuruda durur, Kayıt masasında takılmaz.
   'zz_20261207_kayit_yasakli_ad.sql',
   // 07.12.2026: kredi faiz affı Meclis'e 30 günde bir teklif edilebilir. kanun_teklif_kota'dan SONRA.
-  'zz_20261207_borc_affi_teklif_ayda_bir.sql'];
+  'zz_20261207_borc_affi_teklif_ayda_bir.sql',
+  // 08.12.2026: mahkeme Meclis üyesi seçiminde oy dökümü + belediye ortak aday alanları. mahkeme_meclis_4_tur'dan SONRA.
+  'zz_20261208_destek_1570_1587.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 08.12.2026 — MAHKEME SEÇİMİ OY DÖKÜMÜ + BELEDİYE ORTAK ADAYI (destek #1570, #1587; yalnız sunucu, canlıda 08.12)
+- **#1587:** Yüksek Mahkeme Meclis üyesi seçimi bitince tur oyları ekrandan kalkıyordu. `oyun.mahkeme_meclis_oy_dokumu` bütün turların oylarını sonuç metnine ve gazete haberine ekler; 7 Aralık seçimi de güncellendi. Seçim kuralı aynı.
+- **#1570:** `bel_destek_durum` ekranın okuduğu `ortak` ve `kad` alanlarını da gönderir; `acik` yalnız belediye ön seçimi sonuçlanınca true. Ortak aday öner → kabul akışı canlıda geri alınan denemeyle doğrulandı.
+- Dosya: `zz_20261208_destek_1570_1587.sql` (= `migrations/20261208_destek_1570_1587.sql`, canlı `destek_1570_1587_20261208`).
+
 ## 07.12.2026 — KREDİ FAİZ AFFI MECLİS'E AYDA BİR TEKLİF EDİLİR (yalnız sunucu, canlıda 07.12)
 - **İstek (Ercan):** "Kredilerin silinmesi oylaması faize dönmüştü ya, o da ayda bir teklif edilebilsin, sürekli değil."
 - **Çözüm** `zz_20261207_borc_affi_teklif_ayda_bir.sql` (canlı `borc_affi_teklif_ayda_bir_20261207`; /*AF_AYDA_BIR*/ `oyun.kanun_teklif_denetim`): son `borc_affi` teklifinden 30 gün geçmeden yenisi verilemez; ret, düşme, veto ve geri çekme de sayılır (02.12'de "Mükerrer" diye birleştirilenler sayılmaz). Affın uygulanması zaten 30 günde birdi (`borc_affi_son_30`, kanun + kararname).
