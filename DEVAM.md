@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 07.12.2026 — KREDİ FAİZ AFFI MECLİS'E AYDA BİR TEKLİF EDİLİR (yalnız sunucu, canlıda 07.12)
+- **İstek (Ercan):** "Kredilerin silinmesi oylaması faize dönmüştü ya, o da ayda bir teklif edilebilsin, sürekli değil."
+- **Çözüm** `zz_20261207_borc_affi_teklif_ayda_bir.sql` (canlı `borc_affi_teklif_ayda_bir_20261207`; /*AF_AYDA_BIR*/ `oyun.kanun_teklif_denetim`): son `borc_affi` teklifinden 30 gün geçmeden yenisi verilemez; ret, düşme, veto ve geri çekme de sayılır (02.12'de "Mükerrer" diye birleştirilenler sayılmaz). Affın uygulanması zaten 30 günde birdi (`borc_affi_son_30`, kanun + kararname).
+- **Depoda eksik:** 05.12'deki "anapara affedilmez" kuralı (`borc_affi_kapsam`, `borc_affi_son_30`, `borc_affi_etki/uygula/karar/kararname`, `ozel_kanun_teklif`, `ekonomi_kanun_teklif` son hâlleri) yalnız canlıda; kaynak SQL'de eski (anaparayı silen) hâli duruyor. Kurulum dosyası canlıda yeniden çalıştırılmadan önce canlıdan depoya alınmalı.
+
 ## 07.12.2026 — KAYIT MASASINDA TAKILAN YASAKLI ADLI BAŞVURU (yalnız sunucu, canlıda 07.12; uygulama güncellemesi gerekmez)
 - **İstek (Ercan):** "Apo Bardakçı" başvurusu kabul edilirken "Terör, bölücülük…" hatası; adı ve nicki Abdullah Bardakçı yapılıp oyuna alınsın. Yapıldı (kad `AbdullahBardakçı`, FeniksKlein kararıyla).
 - **Sebep:** `bolucu_metin` süzgeci yalnız `oyun.profiller`'e yazarken çalışıyordu; başvuru kaydediliyor, karar anında (kabul ve adla ret) profil açılamıyordu.
