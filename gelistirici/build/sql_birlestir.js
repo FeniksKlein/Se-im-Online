@@ -341,7 +341,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 07.12.2026: kurumların avukat ücretleri şeffaf ve doğru (yalnız gösterim). hukuk_burolari, bakanlik_hukuk_uyap'tan SONRA.
   'zz_20261207_kurum_avukat_ucretleri.sql',
   // 07.12.2026: bakanlık hesap defteri — gerçek ₺ tutarı ve adlı kalemler. EN SONDA (icraat, ihale, program, istinaf işlevlerinin son hâline yama).
-  'zz_20261207_bakanlik_defteri.sql'];
+  'zz_20261207_bakanlik_defteri.sql',
+  // 07.12.2026: yasaklı kelimeli ad başvuruda durur, Kayıt masasında takılmaz.
+  'zz_20261207_kayit_yasakli_ad.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

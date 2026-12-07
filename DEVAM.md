@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 07.12.2026 — KAYIT MASASINDA TAKILAN YASAKLI ADLI BAŞVURU (yalnız sunucu, canlıda 07.12; uygulama güncellemesi gerekmez)
+- **İstek (Ercan):** "Apo Bardakçı" başvurusu kabul edilirken "Terör, bölücülük…" hatası; adı ve nicki Abdullah Bardakçı yapılıp oyuna alınsın. Yapıldı (kad `AbdullahBardakçı`, FeniksKlein kararıyla).
+- **Sebep:** `bolucu_metin` süzgeci yalnız `oyun.profiller`'e yazarken çalışıyordu; başvuru kaydediliyor, karar anında (kabul ve adla ret) profil açılamıyordu.
+- **Çözüm** `zz_20261207_kayit_yasakli_ad.sql` (= `migrations/20261207_kayit_yasakli_ad.sql`, canlı `kayit_yasakli_ad_20261207`; /*YASAKLI_AD*/): `kayit_basvuru_gonder` yasaklı kelimeyi başvuruda açıklamayla reddeder; `kayit_ad_red_kabul` yasaklı adı profile yazmadan işler. Yasaklı kelime listesi değişmedi.
+
 ## 07.12.2026 — 2026.12.07-3 BAKANLIK HESAP DEFTERİ: GERÇEK ₺ TUTARI + HER KALEM ADIYLA (sunucu canlıda 07.12; tutar biçimi web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan, beta oyuncusunun ekran görüntüsüyle):** "Ayda 200 bin, günde ~6 bin kadro maaşı bütçede 0,04 görünüyor; doğruysa düzelt. Bakanlık bütçesinde diğer giderler yazanları detaylandır."
 - **Bulgu:** kesinti doğruydu (6.667 ₺ = 0,0438 "milyar", kamu kuru ~152.057 ₺); yalnız gösterim yanıltıcıydı. "Kasadan çıkış / Diğer çıkış" kayıtlarının tamamı bakanlık resmî programı (64), kalanı il güvenlik emri (17); "Kasaya giriş" ihale iadesiydi.
