@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 07.12.2026 — 2026.12.07-1 TOPTAN TİCARETTE TEKLİF İPTALİ (yalnız ekran; web'de bu commit'le, telefonlar sonraki mağaza sürümüyle; sunucu değişmedi)
+- **İstek (Ercan / destek #1501):** "Ticarette tekliflerimi iptal edemiyorum, tüm teklifleri iptal etmek istiyorum." Bulgu: iptal düğmesi vardı ama formun altında, ekran dışındaydı; toplu iptal yoktu; onay penceresindeki "Vazgeç" yanlış anlaşılabiliyordu. Kayıtlarda oyuncunun telefonundan hiç iptal isteği gitmemiş.
+- **Ekran** `kamu_20261022.js` (Şirketler Arası Ticaret; üç kopya): açık teklifler en üstte "Verdiğin teklifler" kartında, her birinde "Teklifi iptal et", birden fazlaysa "Tüm tekliflerimi iptal et (N)". Onay düğmeleri "Evet, iptal et" / "Hayır, teklif kalsın". Durumlar Türkçe; 24 saati geçen teklif "Süresi doldu" görünür. Toplu iptal mevcut `kamu_toptan_islem('iptal')` RPC'sini sırayla çağırır; biri hata verirse diğerleri sürer.
+- **Bilinen eksik (yapılmadı):** `kamu_toptan_islem('teklif')` fabrika sahibine bildirim göndermiyor; 07.12'de canlıdaki 16 teklifin hiçbiri yanıtlanmamıştı.
+- **Test:** yeni `gelistirici/test/toptan_iptal_arayuz.js` (390/320) TAMAM; `tedarik_bagis_arayuz.js` TAMAM.
+
 ## 06.12.2026 — 2026.12.06-6 GÜNDEM'DE "SPONSORLU" KARTIN YERİ + MANŞET YUKARI (-7) (yalnız ekran; web'de bu commit'le, telefonlar sonraki mağaza sürümüyle; sunucu değişmedi)
 - **İstek (Ercan, ekran görüntüsüyle):** "Sponsorluyu daha farklı bir yere alalım, oyundaki paralı reklamlar bile bu kadar iyi yerde gözükmüyor." Bulgu: reklam ajansı kartı (`.aj-sponsor`, oyun parasıyla alınır) Gündem'in en üstündeydi (şerit ve Sandık'tan bile önce); pano reklamı kişisel bölümün ortasında, gerçek parayla alınan Gündem Manşeti kartı (`#m2Gundem`, 299,99 TL) ise Kürsü'nün de altındaydı.
 - **Yeni yer:** kişisel bölümün (karşılama, kumbara, ek işler, kısayollar, TV, pano) altında, pano reklamının yanında — "Basın, yayın ve topluluk" başlığının (`.so-kisa-bas`) hemen üstü. Gündem'in ilk kartı artık Sandık (şerit varsa şerit). Cevap bekleyen kamuoyu anketi (`.aj-anket`) üstte kaldı. Kısayol bölümü çizilmemişse kart Akış'ın hemen önüne iner.

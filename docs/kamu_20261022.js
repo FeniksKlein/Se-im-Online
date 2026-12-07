@@ -56,12 +56,34 @@ window.kamuButceKaydet=async function(){
  }catch(err){error(err);}
 };
 
+// 07.12.2026: verilen toptan teklifler en üstte; tek tek ya da toplu iptal (destek #1501).
+const ktDurumAd={teklif:'Yanıt bekliyor',tamam:'Tamamlandı',ret:'Reddedildi',iptal:'İptal edildi',suresi_doldu:'Süresi doldu'};
+const ktDurum=o=>o.durum==='teklif'&&o.son_tarih&&new Date(o.son_tarih).getTime()<Date.now()?'suresi_doldu':o.durum;
+let ktAcik=[],ktMesgul=false;
+function ktIptalSor(baslikMetni,metin,dugme){
+ const cevap=onayla(baslikMetni,metin,dugme,true);
+ const h=document.querySelector('#modal #hayir');if(h)h.textContent='Hayır, teklif kalsın';
+ return cevap;
+}
 window.kamuToptanEkrani=async function(){
  baslik('Şirketler Arası Ticaret');
  try{
   const d=await rpc('kamu_toptan_panel'); const my=(d.sirketler||[]).filter(s=>s.tur==='magaza');
   let html='<div class="kart"><h2>🏭 Fabrikadan mağazaya ticaret</h2>'+
     para('Mağaza teklif verir; fabrikanın yetkilisi kabul ettiğinde ürün stoku, şirket kasaları ve üretici vergisi mevcut ticaret motoruyla aynı işlemde güncellenir.')+'</div>';
+  const acik=(d.teklifler||[]).filter(o=>o.alici_yetkili&&ktDurum(o)==='teklif');
+  ktAcik=acik.map(o=>Number(o.id));
+  if(acik.length){
+   html+='<div class="kart" id="ktVerdigim"><h2>Verdiğin teklifler ('+acik.length+')</h2>'+
+    para('Fabrika kabul edene kadar iptal edebilirsin. Kasandan para çıkmadığı için iptal ücretsizdir.');
+   acik.forEach(o=>{
+    html+='<div class="kart"><b>'+esc(o.satici_ad)+' → '+esc(o.alici_ad)+'</b>'+
+     row('Ürün ve miktar',o.urun+' × '+o.adet)+row('Toplam',money(o.toplam))+
+     btn('Teklifi iptal et','kamuToptanKarar('+Number(o.id)+',\'iptal\')','tehlike')+'</div>';
+   });
+   if(acik.length>1)html+=btn('Tüm tekliflerimi iptal et ('+acik.length+')','kamuToptanTumIptal()','tehlike');
+   html+='</div>';
+  }
   if(my.length){
    html+='<div class="kart"><h2>Toptan sipariş teklifi oluştur</h2><div class="alan"><label>Alıcı mağazam</label><select id="kt_alici">'+my.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.ad)+'</option>').join('')+'</select></div>';
    html+='<div class="alan"><label>Fabrika ve ürünü</label><select id="kt_stok">'+(d.stoklar||[]).map(s=>
@@ -71,20 +93,18 @@ window.kamuToptanEkrani=async function(){
        btn('Nakit + çekle ödeme teklif et','cekToptanTeklifModal()','ikinci')+
        '<p class="alt">Çekli ödemede satıcı kabul etmeden şirket kasasından para çıkmaz ve çek düzenlenmez. Peşin miktarı ve vadeyi sen belirlersin.</p></div>';
   }
-  html+='<div class="kart"><h2>Gelen ve giden teklifler</h2>';
-  (d.teklifler||[]).forEach(o=>{
+  html+='<div class="kart"><h2>Gelen ve geçmiş teklifler</h2>';
+  const diger=(d.teklifler||[]).filter(o=>!ktAcik.includes(Number(o.id))||o.satici_yetkili);
+  diger.forEach(o=>{
    html+='<div class="kart"><b>'+esc(o.satici_ad)+' → '+esc(o.alici_ad)+'</b>'+
-    row('Ürün ve miktar',o.urun+' × '+o.adet)+row('Toplam',money(o.toplam))+row('Durum',o.durum);
-   if(o.durum==='teklif'&&o.satici_yetkili){
+    row('Ürün ve miktar',o.urun+' × '+o.adet)+row('Toplam',money(o.toplam))+row('Durum',ktDurumAd[ktDurum(o)]||o.durum);
+   if(ktDurum(o)==='teklif'&&o.satici_yetkili){
      html+=btn('Siparişi kabul et','kamuToptanKarar('+Number(o.id)+',\'kabul\')','altin')+
            btn('Reddet','kamuToptanKarar('+Number(o.id)+',\'ret\')');
    }
-   if(o.durum==='teklif'&&o.alici_yetkili){
-    html+=btn('Teklifi iptal et','kamuToptanKarar('+Number(o.id)+',\'iptal\')');
-   }
    html+='</div>';
   });
-  html+=(d.teklifler||[]).length?'':'<p class="alt">Henüz açık sipariş yok.</p>';
+  html+=diger.length?'':'<p class="alt">Gelen ya da geçmiş teklif yok.</p>';
   html+='</div>';
   sayfa('Şirketler Arası Ticaret',html);
  }catch(err){sayfa('Şirketler Arası Ticaret','<div class="kart">'+esc(err.message)+'</div>');}
@@ -99,8 +119,32 @@ window.kamuToptanTeklif=async function(){
  }catch(err){error(err);}
 };
 window.kamuToptanKarar=async function(id,eylem){
- try{if(!await onayla('Ticaret sözleşmesi','İşlem: '+esc(eylem)+'. Onaylıyor musun?','Onayla'))return;
- await rpc('kamu_toptan_islem',{p_eylem:eylem,p_id:id});toast('Sipariş güncellendi.');kamuToptanEkrani();}catch(err){error(err);}
+ if(ktMesgul)return;
+ try{
+  const tamam=eylem==='iptal'
+   ?await ktIptalSor('Teklifi iptal et','Bu teklif geri çekilecek ve fabrika artık kabul edemeyecek.','Evet, iptal et')
+   :await onayla('Ticaret sözleşmesi',eylem==='kabul'?'Sipariş kabul edilecek; ürün mağazaya, bedel kasana geçecek.':'Sipariş reddedilecek.',eylem==='kabul'?'Kabul et':'Reddet');
+  if(!tamam)return;
+  ktMesgul=true;
+  const r=await rpc('kamu_toptan_islem',{p_eylem:eylem,p_id:id});
+  toast(r&&r.durum==='suresi_doldu'?'Teklifin süresi zaten dolmuş.':eylem==='iptal'?'Teklifin iptal edildi.':eylem==='kabul'?'Sipariş tamamlandı.':'Sipariş reddedildi.');
+  kamuToptanEkrani();
+ }catch(err){error(err);}finally{ktMesgul=false;}
+};
+window.kamuToptanTumIptal=async function(){
+ const liste=ktAcik.slice();if(ktMesgul||!liste.length)return;
+ if(!await ktIptalSor('Tüm teklifleri iptal et','Yanıt bekleyen '+liste.length+' teklifin geri çekilecek.','Evet, hepsini iptal et'))return;
+ ktMesgul=true;let iptal=0,hata=null;
+ try{
+  // Biri bu arada kabul/ret edilmişse diğerlerinin iptali durmaz.
+  for(const id of liste){
+   try{await rpc('kamu_toptan_islem',{p_eylem:'iptal',p_id:id});iptal++;}catch(err){hata=err;}
+  }
+ }finally{ktMesgul=false;}
+ if(!hata)toast(iptal+' teklif iptal edildi.');
+ else if(iptal)toast(iptal+' teklif iptal edildi, '+(liste.length-iptal)+' teklif iptal edilemedi. Güncel durum listede.',true);
+ else error(hata);
+ kamuToptanEkrani();
 };
 
 const kurumAdlari={vali:'Vali',emniyet_muduru:'İl Emniyet Müdürü',spk_baskani:'SPK Başkanı',rekabet_baskani:'Rekabet Kurumu Başkanı',
