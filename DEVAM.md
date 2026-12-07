@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 07.12.2026 — 2026.12.07-2 KURUMLARIN AVUKAT ÜCRETLERİ ŞEFFAF VE DOĞRU (sunucu canlıda 07.12; liste kartı web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** "Kurumların avukat ücretleri neyse şeffaf şekilde oyunda yazsın (detay olmasın); ücretler doğru değilse doğru yazsın yeter."
+- **Yanlış olan:** süresinde avukat tutmayan kuruma Baro avukat atayınca 20.000 ₺ kurum kasasından kesiliyor ama dosyada "Ücretsiz / adli yardım" yazıyordu (#134, #147, #152, #160, #164). Para doğruydu, yalnız gösterim yanlıştı.
+- **Sunucu** `zz_20261207_kurum_avukat_ucretleri.sql` (= `migrations/20261207_kurum_avukat_ucretleri.sql`, canlı `kurum_avukat_ucretleri_20261207`): `baro_adli_yardim.kurum_ucret` (kesilen gerçek tutar; 5 eski kayıt kasa hareketinden dolduruldu), `oyun.vekalet_ucreti`, `oyun.vekalet_ucret_metin`, `oyun.kurum_avukat_ucretleri()`; yamalar /* KURUM_UCRET */: `hukuk_zorunlu_tick`, `avukat_dava_durum`, `avukat_durum` (`kurum_ucretleri`), `hukuk_burolar_json`. Yeni RPC yok; para kuralı değişmedi.
+- **Ekran:** Adliye › Avukat Ofisleri › "Kurumların avukat ücretleri" (kurum · avukat/büro · ücret; ay / gün / dava). Mağazadaki uygulamada şimdiden: dava dosyasındaki ücret, büro satırında "Danışmanlık: …", kadrolu avukat satırında bakanlık ve maaş.
+- **Test:** `hukuk_burolari_arayuz.js` (yeni kart dahil) ve `uyap_arayuz.js` TAMAM. `avukat_zorunlu_arayuz.js` ve `baro_arayuz.js` bu değişiklikten önce de kırmızı.
+
 ## 07.12.2026 — 2026.12.07-1 TOPTAN TİCARETTE TEKLİF İPTALİ (yalnız ekran; web'de bu commit'le, telefonlar sonraki mağaza sürümüyle; sunucu değişmedi)
 - **İstek (Ercan / destek #1501):** "Ticarette tekliflerimi iptal edemiyorum, tüm teklifleri iptal etmek istiyorum." Bulgu: iptal düğmesi vardı ama formun altında, ekran dışındaydı; toplu iptal yoktu; onay penceresindeki "Vazgeç" yanlış anlaşılabiliyordu. Kayıtlarda oyuncunun telefonundan hiç iptal isteği gitmemiş.
 - **Ekran** `kamu_20261022.js` (Şirketler Arası Ticaret; üç kopya): açık teklifler en üstte "Verdiğin teklifler" kartında, her birinde "Teklifi iptal et", birden fazlaysa "Tüm tekliflerimi iptal et (N)". Onay düğmeleri "Evet, iptal et" / "Hayır, teklif kalsın". Durumlar Türkçe; 24 saati geçen teklif "Süresi doldu" görünür. Toplu iptal mevcut `kamu_toptan_islem('iptal')` RPC'sini sırayla çağırır; biri hata verirse diğerleri sürer.

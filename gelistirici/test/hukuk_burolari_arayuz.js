@@ -49,7 +49,7 @@ const shot = process.argv[2];
           avukat_durum: { hesap_uygun: true, yonetici: false, harc: 100000, kontenjan: 4, aktif_avukat: 3, bekleyen: 0, kontenjan_bilgi: { aktif_oyuncu: 36, oran: 10, min: 2, elle: null, pasif_gun: 14 }, bekleme_listesi: [],
             akademi: { baslangic: G, egitim_bitti: G, sinav_gecildi: G, son_puan: 17, pratik1: G, pratik2: G }, ruhsat: { durum: 'aktif', sira: null, ruhsat_at: G, harc_odendi: true }, calisabilir: true, engel: null,
             baro: { uyeyim: true, sicil: 1001, durum: 'aktif' }, sinav_sorular: [], uygulamalar: [], avukatlar: [],
-            burolar: [{ id: 4, ad: 'Uygar Hukuk Bürosu', kurucu: 'uygarzk', sehir: 'İstanbul · İtibar 63 · 3 kazanılan / 1 kaybedilen', uye_sayi: 3 }], benim_burom: { id: 4, ad: 'Uygar Hukuk Bürosu · Kasa: 119.500 ₺' }, gecmis: [] },
+            burolar: [{ id: 4, ad: 'Uygar Hukuk Bürosu', kurucu: 'uygarzk', sehir: 'İstanbul · İtibar 63 · 3 kazanılan / 1 kaybedilen', uye_sayi: 3 }], kurum_ucretleri: [{ kurum: 'Hazine ve Maliye Bakanlığı', avukat: 'Av. mustafa', ucret: 200000, birim: 'ay' }, { kurum: 'Batı Kargo Lojistik ve Taşımacılık Anonim Şirketi', avukat: 'Uygar Hukuk Bürosu', ucret: 600000, birim: '30 gün' }, { kurum: 'MBP', avukat: 'Av. celal', ucret: 0, birim: 'dava #25' }], benim_burom: { id: 4, ad: 'Uygar Hukuk Bürosu · Kasa: 119.500 ₺' }, gecmis: [] },
           baro_durum: null, adliye_detay: { beyanlar: [], yorumlar: [], ilgililer: [] }, adliye_dava_ek: { kesin: false, heyet_sayi: 3, gerekli: 2, oy_sayi: 0, istinaf_hakkim: false },
           avukat_dava_durum: { teklifler: [{ id: 3, avukat: 'Celal', taraf: 'davali', tutar: 15000, prim: 0, aciklama: 'Davanızı alırım', durum: 'bekliyor', cevaplayabilirim: true }], vekaletler: [] }, avukat_pazarlik_liste: [],
           baro_dava_bilgi: { benim_taraf: null, muvekkil_taraf: 'davali', vekilim_var: false, dava_acik: true, taraf_zorunlu: ZORUNLU, istinaf_zorunlu: ZORUNLU, istinaf_acik: false, kaybeden: null, sinir: 50000, cuzdan: 30000, baro_uye_sayi: 2, talepler: [], sikayet_edilebilir: [] },
@@ -78,6 +78,10 @@ const shot = process.argv[2];
     await page.waitForSelector('#hbGiris');
     let t = await page.locator('#icerik').textContent();
     assert.match(t, /Hukuk bürom/); assert.match(t, /Sıralamalar/); assert.match(t, /Kurumuma gelen danışmanlık teklifleri/); assert.match(t, /İtibar 63/);
+    // 07.12.2026: kurumların avukat ücretleri
+    const ku = await page.locator('#kurumAvukatUcret').textContent();
+    assert.match(ku, /Hazine ve Maliye BakanlığıAv\. mustafa200\.000 ₺ay/); assert.match(ku, /600\.000 ₺30 gün/); assert.match(ku, /Ücretsizdava #25/);
+    assert.ok(await page.locator('#kurumAvukatUcret').isVisible());
     await tasma('adliye'); await yaz('1_adliye');
 
     // 2) Hukuk bürom — sahip

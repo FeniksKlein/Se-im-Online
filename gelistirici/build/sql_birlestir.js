@@ -337,7 +337,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 06.12.2026: derneğe bağış görünürlüğü (public.dernek_bagis_ozet; yalnız okuma).
   'zz_20261206_dernek_bagis_gorunur.sql',
   // 07.12.2026: ad soyadı reddedilen oyuncu yeni ad yazmadan oynayamaz. yeni_oyuncu_kararlar'dan SONRA.
-  'zz_20261207_ad_yenileme_zorunlu.sql'];
+  'zz_20261207_ad_yenileme_zorunlu.sql',
+  // 07.12.2026: kurumların avukat ücretleri şeffaf ve doğru (yalnız gösterim). hukuk_burolari, bakanlik_hukuk_uyap'tan SONRA.
+  'zz_20261207_kurum_avukat_ucretleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

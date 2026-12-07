@@ -97,9 +97,13 @@ function hukukCiz(s,primler){
  const avukatlarHtml='<div class="kart"><h3>Avukatlar ('+(s.avukatlar||[]).length+')</h3><p class="alt">Başarı oranı yalnız kesinleşmiş, düşmemiş gerçek davalardan hesaplanır. Disiplin cezaları Türkiye Barosu kararlarıdır.</p>'
  +(s.avukatlar||[]).map(avukatKart).join('')+(!(s.avukatlar||[]).length?'<p class="alt">Henüz ruhsatlı avukat yok.</p>':'')+'</div>';
  const burolarHtml='<div class="kart"><h3>Hukuk büroları</h3>'
- +(s.burolar||[]).map(b=>'<div class="liste-satir"><div class="orta"><b>'+h(b.ad)+'</b><div class="kucuk">'+h(b.sehir)+' · Kurucu: '+h(b.kurucu)+' · '+b.uye_sayi+' avukat</div></div></div>').join('')
+ +(s.burolar||[]).map(b=>'<div class="liste-satir"><div class="orta"><b>'+h(b.ad)+'</b><div class="kucuk">'+h(b.sehir_kisa||b.sehir)+' · Kurucu: '+h(b.kurucu)+' · '+b.uye_sayi+' avukat</div></div></div>').join('')
  +(!(s.burolar||[]).length?'<p class="alt">Henüz hukuk bürosu açılmamış.</p>':'')+'</div>';
- return avukatlarHtml+burolarHtml+z;
+ // 07.12.2026: kurumların avukat ücretleri herkese açık (kurum · avukat/büro · ücret)
+ const ucretHtml=Array.isArray(s.kurum_ucretleri)?'<div class="kart" id="kurumAvukatUcret"><h3>Kurumların avukat ücretleri</h3>'
+ +s.kurum_ucretleri.map(k=>'<div class="liste-satir"><div class="orta" style="min-width:0"><b>'+h(k.kurum)+'</b><div class="kucuk">'+h(k.avukat)+'</div></div><div style="text-align:right;flex:0 0 auto"><b>'+(Number(k.ucret)>0?money(k.ucret):'Ücretsiz')+'</b><div class="kucuk">'+h(k.birim)+'</div></div></div>').join('')
+ +(!s.kurum_ucretleri.length?'<p class="alt">Şu anda avukatı olan kurum yok.</p>':'')+'</div>':'';
+ return avukatlarHtml+burolarHtml+ucretHtml+z;
 }
 // Mahkeme ve dava açma düğmesi en üstte kalır; meslek bölümü tam onların altına girer.
 function meslekYerlestir(govde,panel){
@@ -222,7 +226,7 @@ window.avukatDavetYanit=(bid,kabul)=>act('avukat_buro_davet_cevap',{p_buro:bid,p
 function davaHukukHtml(data,davaId,calisabilir){
  let html='<div class="kart" id="avukatHukukPanel"><h3>⚖️ Vekâlet ve avukat teklifleri</h3><p class="alt">Mahkemeye savunma ve beyanı yalnız ruhsatlı, baroya kayıtlı ve müvekkilce yetkilendirilmiş avukat sunar; taraflar (kişi, parti, kurum) mahkemeye doğrudan yazamaz. Ücret pazarlıkla belirlenir; başarı primi en fazla %25 olabilir.</p>';
  if(calisabilir)html+='<button class="btn altin" onclick="avukatTeklifModal('+davaId+')">Bu davaya avukatlık teklifi ver</button>';
- (data.vekaletler||[]).forEach(v=>{html+='<div class="liste-satir"><div class="orta"><b>Av. '+h(v.avukat)+' · '+h(v.taraf==='davaci'?'Davacı vekili':'Davalı vekili')+'</b><div class="kucuk">'+(Number(v.ucret)>0?money(v.ucret):'Ücretsiz / adli yardım')+' · '+(v.aktif?'Aktif vekâlet':'Sona erdi')+'</div></div>'+(v.aktif&&v.benim?'<button class="btn ikinci" style="width:auto" onclick="avukatVekaletIptal('+v.id+','+davaId+')">Vekâleti bitir</button>':'')+'</div>';});
+ (data.vekaletler||[]).forEach(v=>{html+='<div class="liste-satir"><div class="orta"><b>Av. '+h(v.avukat)+' · '+h(v.taraf==='davaci'?'Davacı vekili':'Davalı vekili')+'</b><div class="kucuk">'+(v.ucret_metin?h(v.ucret_metin):Number(v.ucret)>0?money(v.ucret):'Ücretsiz / adli yardım')+' · '+(v.aktif?'Aktif vekâlet':'Sona erdi')+'</div></div>'+(v.aktif&&v.benim?'<button class="btn ikinci" style="width:auto" onclick="avukatVekaletIptal('+v.id+','+davaId+')">Vekâleti bitir</button>':'')+'</div>';});
  (data.teklifler||[]).forEach(t=>{html+='<div class="liste-satir"><div class="orta"><b>Av. '+h(t.avukat)+' · '+h(t.taraf==='davaci'?'Davacı tarafı':'Davalı tarafı')+'</b><div class="kucuk">Teklif: '+money(t.tutar)+' · Başarı primi: %'+h(t.prim)+' · '+h(t.durum)+'</div>'+(t.aciklama?'<p class="kucuk">'+h(t.aciklama)+'</p>':'')+'</div>'+(t.durum==='bekliyor'&&t.cevaplayabilirim?'<div style="display:flex;flex-direction:column;gap:4px"><button class="btn altin" style="width:auto" onclick="avukatTeklifKarar('+t.id+',true,'+davaId+')">Kabul et</button><button class="btn ikinci" style="width:auto" onclick="avukatKarsiTeklifModal('+t.id+','+davaId+')">Pazarlık</button><button class="btn ikinci" style="width:auto" onclick="avukatTeklifKarar('+t.id+',false,'+davaId+')">Reddet</button></div>':'')+'</div>';});
  (data.pazarlik||[]).forEach(z=>{html+='<div class="liste-satir"><div class="orta"><b>Karşı teklif: Av. '+h(z.avukat)+'</b><div class="kucuk">'+money(z.tutar)+' · %'+h(z.prim)+' prim · '+h(z.durum)+'</div></div>'+(z.avukat_miyim&&z.durum==='bekliyor'?'<button class="btn altin" style="width:auto" onclick="avukatPazarlikKarar('+z.teklif_id+',true,'+davaId+')">Kabul et</button><button class="btn ikinci" style="width:auto" onclick="avukatPazarlikKarar('+z.teklif_id+',false,'+davaId+')">Reddet</button>':'')+'</div>';});
  if((data.vekaletler||[]).some(v=>v.aktif&&v.avukat_miyim))html+='<button class="btn altin" onclick="avukatSavunmaModal('+davaId+')">Vekil sıfatıyla hukuki savunma ver</button>';

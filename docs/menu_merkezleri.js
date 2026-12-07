@@ -274,7 +274,7 @@
       }
       if(el.id==="hukukIslerimKart"){grup.mahkeme.push(el.outerHTML);return;}
       if(/(Avukatlar\s*\(|Avukatlık ve Kontenjan|Dava kazanma primi hesaplarım)/i.test(h)){grup.avukatlar.push(el.outerHTML);return;}
-      if(/^(Hukuk büroları|Hukuk bürom)/i.test(h)){grup.ofisler.push(el.outerHTML);return;}
+      if(/^(Hukuk büroları|Hukuk bürom|Kurumların avukat ücretleri)/i.test(h)){grup.ofisler.push(el.outerHTML);return;}
       if(/Türkiye Barosu/i.test(h)){grup.baro.push(el.outerHTML);return;}
       if(/^(Seçim sonuçlarına itiraz|İtiraz dosyaları)/i.test(h)){grup.itiraz.push(el.outerHTML);return;}
       if(el.getAttribute("onclick") && el.getAttribute("onclick").includes("adliyeDosya("))return;
