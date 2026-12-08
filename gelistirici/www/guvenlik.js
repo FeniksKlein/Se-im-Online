@@ -7,7 +7,7 @@
 const GV = { sekme: "parti", parti: null, masakDurum: "yeni", masak: null, masakTur: null, masakAra: null, masakOff: 0, maliKad: null, maliGun: 7 };
 const gvTL = (x) => tlYaz(Math.round(+x || 0));
 const GV_TUR = { ani_servet: "Ani servet artışı", tekrarlayan_ticaret: "Tekrarlayan karşılıklı ticaret", parti_harcama: "Büyük parti harcaması", ihale_kayirma: "Aynı partiye ihale", kredi_sermaye: "Krediden hemen sonra şirkete sermaye", davet_suistimal: "Şüpheli davet zinciri" };
-const GV_DURUM = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar verildi", el_koyuldu: "El konuldu" };
+const GV_DURUM = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar verildi", el_koyuldu: "El konuldu", izleme: "İzleme kaydı" };
 const GV_IKON = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>';
 function gvHata(baslik, err){ iskelet(baslik, `<div class="kart">${e(hataCevir(err.message))}</div>`, { geri: true }); }
 
@@ -62,8 +62,8 @@ async function masakEkrani(){
     const son = Math.min(+v.toplam || 0, (+v.offset || 0) + (v.kayitlar || []).length);
     iskelet("MASAK", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${GV_IKON}</span><div><h2>Şüpheli işlem incelemesi</h2>
-        <p class="alt">Sunucu olağan dışı para hareketlerini kendiliğinden kaydeder. İncele: temizse kapat, kuşkuluysa ihtar ver, haksız kazançsa paraya el koy (cüzdan yetmezse banka vadesiz hesabından alınır; hazineye geçer, herkese açık listede görünür).</p></div></div>
-        <p class="pz-not">MASAK'ı yalnız Finans Masası ve kurucu görür ve karar verir. Eşikler: 24 saatte ${gvTL(a.masak_servet_esik * en)} üstü gelir · tek seferde ${gvTL(a.masak_havale_esik * en)} üstü transfer · ${gvTL(a.masak_devir_esik * en)} üstü şirket/emlak devri · parti kasasından ${gvTL(a.parti_masak_esik)} üstü harcama. Ayrıca: yeni hesaba yüklü para, çok kişiden para toplama, sık aktarım, borcu takipteyken para kaçırma, hesabı boşaltma, müzayedede aşırı fiyat.</p>
+        <p class="alt">Yalnız riskli işlemler dosya olur; en riskli üstte durur. İncele: temizse kapat, kuşkuluysa ihtar ver, haksız kazançsa paraya el koy (cüzdan yetmezse banka vadesiz hesabından alınır; hazineye geçer, herkese açık listede görünür).</p></div></div>
+        <p class="pz-not">MASAK'ı yalnız Finans Masası ve kurucu görür ve karar verir. Her işlem 0-100 puanlanır: aynı cihaz ya da bağlantı, besleme hesap, borçtan para kaçırma, önceki ceza ve aşırı tutar puanı yükseltir. ${fmt(a.masak_puan_esik || 40)} ve üstü dosya olur; altı karar beklemez, "İzleme kaydı"nda durur. Aynı kişinin riskli işlemleri tek dosyada toplanır.</p>
         <div class="vit-dugme" style="margin-top:10px"><button class="btn altin yarim" id="gvDosyaAc">Dosya aç</button><button class="btn ikinci yarim" id="gvMaliAra">Mali dosya sorgula</button><button class="btn ikinci yarim" id="gvRisk">Risk listesi</button><button class="btn ikinci yarim" id="gvAglar">Para ağları</button>${v.yonetici ? `<button class="btn ikinci yarim" id="gvEsik">Eşikleri değiştir</button>` : ""}</div></div>
       ${gvSekmeHtml()}
       <div class="segment" style="margin-bottom:10px">${Object.keys(GV_DURUM).map(k => `<button class="${GV.masakDurum === k ? "aktif" : ""}" data-gvd="${k}">${GV_DURUM[k]} (${fmt(say[k] || 0)})</button>`).join("")}</div>
@@ -112,7 +112,7 @@ async function masakEkrani(){
   } catch (err) { gvHata("MASAK", err); }
 }
 const GV_ALAN = 'style="width:100%;min-width:0;box-sizing:border-box;font-size:16px"';
-const GV_GECMIS = { karar_temiz: "Temiz kararı", karar_ihtar: "İhtar", karar_el_koy: "El koyma", ustlen: "Görevli üstlendi", birak: "Üstlenme bırakıldı", geri_al: "Karar geri alındı", yeniden_ac: "Dosya yeniden açıldı" };
+const GV_GECMIS = { karar_temiz: "Temiz kararı", karar_ihtar: "İhtar", karar_el_koy: "El koyma", ustlen: "Görevli üstlendi", birak: "Üstlenme bırakıldı", geri_al: "Karar geri alındı", yeniden_ac: "Dosya yeniden açıldı", izleme: "İzleme kaydına alındı" };
 const GV_RISK = { yuksek: ["Yüksek risk", "var(--al2)"], orta: ["Orta risk", "#e0a43a"], dusuk: ["Düşük risk", "var(--good)"] };
 function gvRiskCip(r){
   if (!r) return "";
@@ -237,7 +237,7 @@ function masakEsik(){
   const a = (GV.masak || {}).ayar || {};
   const satir = (id, ad, deger, not) => `<div class="alan"><label for="${id}">${ad}</label><input id="${id}" ${GV_ALAN} type="number" inputmode="numeric" min="10000" step="10000" value="${Math.round(+deger || 0)}"><span class="kucuk" style="display:block;margin-top:4px">${not}</span></div>`;
   const md = modal(`<h3 style="font-size:19px;font-weight:800">MASAK eşikleri</h3>
-    <p class="alt" style="margin-top:6px">Bu tutarların üstündeki hareketler kendiliğinden MASAK'a düşer. Rakamlar enflasyonla birlikte yükselir.</p>
+    <p class="alt" style="margin-top:6px">Bu tutarların üstündeki hareketler MASAK'a kaydedilir; yalnız risk puanı yüksek olanlar dosya olur. Rakamlar enflasyonla birlikte yükselir.</p>
     ${satir("gvE1", "24 saatte gelir (₺)", a.masak_servet_esik, "Ani servet artışı")}
     ${satir("gvE2", "Tek seferde transfer (₺)", a.masak_havale_esik, "Havale, hediye, banka içi havale. Diğer aktarım kuralları bu rakama oranlıdır.")}
     ${satir("gvE3", "Şirket / emlak devri (₺)", a.masak_devir_esik, "Büyük bedelli devir")}
@@ -253,7 +253,7 @@ async function masakMaliDosya(kad, gun){
   yukleniyor("Mali dosya");
   try {
     const [d] = await Promise.all([API.rpc("masak_mali_dosya", { p_kad: kad, p_gun: GV.maliGun }), gvIncYukle()]), t = d.toplam || {};
-    const D_AD = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar", el_koyuldu: "El konuldu" };
+    const D_AD = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar", el_koyuldu: "El konuldu", izleme: "İzleme kaydı" };
     iskelet("Mali dosya", `
       <div class="kart"><h2 style="overflow-wrap:anywhere">${e(d.ad_soyad || d.kad)}</h2>
         <p class="alt">${e(d.kad)}${d.parti ? " · " + e(d.parti) : ""} · kayıt ${tarihSaat(d.olusturma)}${d.son_gorulme ? " · son görülme " + tarihSaat(d.son_gorulme) : ""}</p>
@@ -372,7 +372,7 @@ async function masakIncelemeDosyasi(id){
     const [d, a] = await Promise.all([API.rpc("masak_incele_detay", { p_id: id }), API.rpc("masak_incele_akis", { p_id: id, p_gun: GV.incGun, p_offset: GV.incOff, p_tur: GV.incTur })]);
     const o = d.oyuncu || {}, acik = d.durum === "acik", ms = d.mali_sinir || {}, oz = d.ozet7 || {};
     const son = Math.min(+a.toplam || 0, (+a.offset || 0) + (a.kayitlar || []).length);
-    const D_AD = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar", el_koyuldu: "El konuldu" };
+    const D_AD = { yeni: "İncelenmedi", temiz: "Temiz", ihtar: "İhtar", el_koyuldu: "El konuldu", izleme: "İzleme kaydı" };
     iskelet("MASAK incelemesi", `
       <style>.gv-inc-izgara{display:block}@media(min-width:900px){.gv-inc-izgara{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}}</style>
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${GV_IKON}</span><div style="min-width:0"><h2 style="overflow-wrap:anywhere">${e(o.ad_soyad || o.kad)}</h2>

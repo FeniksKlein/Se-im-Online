@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 09.12.2026 — 2026.12.09-2 MASAK: YALNIZ RİSKLİ İŞLEM DOSYA OLUR (sunucu canlıda 09.12 gece; mağazadaki uygulamada liste, puan ve sıralama çalışır; "İzleme kaydı" sekmesi web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** "MASAK aşırı kapsamlı oldu, altından kalkılamıyor. Gerçek hayattaki gibi yalnız riskli şeyler gelsin."
+- **Ölçüm:** 535 dosyanın 433'ü temiz; ani_servet 179 dosyada 0 yaptırım; 08.12'de 57 yeni dosya, 74 bekleyen.
+- **Sunucu** `zz_20261209_masak_risk_esigi.sql` (= `migrations/…`, canlı `masak_risk_esigi_20261209`): bütün işaretler `oyun.masak_ekle` kapısından geçer; `oyun.masak_onem` 0-100 puanlar (tür ağırlığı + aynı cihaz 40 / az kişili IP 25 / davet 10 + kapalı hesap + tutar katı + yeni hesap + önceki ceza + başka işaretler + çok besleyen). `guvenlik_ayar.masak_puan_esik` = 40: üstü `yeni`, altı `izleme` (karar beklemez, silinmez, sonraki puana katkı verir). Kişi başına tek açık dosya: sonraki riskli işaret `ana_id` ile açık dosyaya eklenir. Yeni tür eklenirse `masak_onem`e ağırlık yaz (yazılmazsa 40 = dosya olur).
+- **Yanlış alarm düzeltmeleri:** ani servet kredi, banka/mevduat çekişi, bloke ve sermaye iadesi, mağaza satın almasını saymaz. Besleme kuralı "iz" (telefon modeli; bir izde 227 oyuncu) ve kalabalık IP'yi bağ saymaz (`oyun.masak_bag`).
+- **Geçmişte deneme:** 14 el koymanın 13'ü eşiğin üstünde, 433 temizin 59'u. Kuyruk bir kez toparlandı (`migrations/20261209_masak_kuyruk_toparla.sql`, tekrar çalıştırılmaz): 74 → 21 dosya (40 izlemeye, 13 birleşti).
+- **Karar bekliyor:** #521 (ararati, 113.300 ₺ el koyma) yalnız telefon modeli eşleşmesiyle işaretlenmişti; cihaz, IP, davet bağı yok.
+- **Test:** migration içinde geri alınan sınama (7 madde), `guvenlik_arayuz`, `masak_inceleme_arayuz`, `mod_merkezi_arayuz` TAMAM.
+
 ## 09.12.2026 — 2026.12.09-1 KASASI EKSİYE DÜŞEN ŞİRKET HEMEN BATMAZ, KONKORDATOYA GİRER (destek #1548, #1661; sunucu canlıda 09.12 gece; yalnız iki açıklama metni web'de bu commit'le)
 - **Olay:** MSY İNŞAAT (Safi) 5.678 ₺, Milli İnşaat LTD. ŞTİ. (ernstemr/ergun35) 360 ₺ kasa açığıyla 07.12'de anında battı; ellerinde onar satılık konut/dükkân vardı. Var olan 14 günlük konkordato bu yolda atlanıyordu.
 - **Kural (Ercan onayı: "Uygula")** `zz_20261209_iflas_yerine_konkordato.sql` (= `migrations/…`, canlı `iflas_yerine_konkordato_20261209`; /*KONK_ONCE*/): `pazar_hesapla` ve `ajans_hesapla` kasa < 0 olunca şirketi kapatmaz, `oyun.konkordato_baslat` çağırır. 14 gün sonunda kasa >= 0 ise kurtulur, değilse `konkordato_tick` iflas ettirir. Banka hariç.
