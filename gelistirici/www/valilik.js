@@ -365,6 +365,26 @@
   window.vlOdenekGeriAl = (il, ad, kasa) => tutarModal(`${e(ad)} · ödeneği geri çek`, `Valilikte ${mly(kasa)} kullanılmamış ödenek var. Geri çekilen tutar bakanlık kasasına döner.`, kasa, "Geri çek",
     (t, nt) => calis(() => rpc("icisleri_odenek_geri_al", { p_il: il, p_tutar: t, p_not: nt }), "Ödenek geri çekildi."));
 
+  /* 08.12.2026: Valiler Kararnamesi — bütün valilerin yeri tek kararla değişir; başarılı vali büyük ile gider, sıralamada küçük bir kura payı vardır. */
+  function kararnameHtml(k) {
+    if (!k || !k.yetkili) return "";
+    const l = k.valiler || [], bekle = k.sonraki && new Date(k.sonraki).getTime() > Date.now();
+    return `<section class="vlx-kart" id="vlKararname"><h2>Valiler Kararnamesi</h2>
+      <p class="alt">Tek kararla görevdeki bütün valilerin yeri değişir. Sistem son 30 gündeki görev karnesine, faaliyetlere ve aktifliğe bakar: başarılı valiler daha büyük illere atanır, sıralamada küçük bir kura payı vardır. Kimse aynı ilde kalmaz, kimse görevden alınmaz. ${n(k.bekleme_gun)} günde bir çıkarılabilir.</p>
+      ${l.length ? `<details><summary class="kucuk" style="cursor:pointer;padding:8px 0">Valilerin başarı puanları (${n(l.length)})</summary>${l.map(v => `<div class="kv"><span class="k">${e(v.vali)} · ${e(v.il)}</span><span class="v">${n(v.puan)}</span></div>`).join("")}</details>` : ""}
+      ${k.son ? `<p class="kucuk">Son kararname: ${tarihSaat(k.son.zaman)} · ${e(k.son.makam)} ${e(k.son.imzalayan)} · ${n(k.son.vali_sayi)} vali</p>` : ""}
+      ${bekle ? `<p class="kucuk">Yeni kararname ${tarihSaat(k.sonraki)} tarihinden sonra çıkarılabilir.</p>`
+        : l.length < k.en_az ? `<p class="kucuk">Kararname için görevde en az ${n(k.en_az)} vali olmalı.</p>`
+        : `<div class="alan"><label for="vlKarGerekce">Gerekçe (en az 20 karakter)</label><textarea id="vlKarGerekce" maxlength="500" rows="3" placeholder="Örnek: Valilerimizin tecrübesinden farklı illerde yararlanılması"></textarea></div>
+        <button class="btn altin" onclick="vlKararnameCikar()">Kararnameyi imzala</button>`}</section>`;
+  }
+  window.vlKararnameCikar = async () => {
+    const g = (($("#vlKarGerekce") || {}).value || "").trim(), k = window._vlKararname || {};
+    if (g.length < 20) return toast("Gerekçe en az 20 karakter olmalı.", true);
+    if (!await onayla("Valiler Kararnamesi", `Görevdeki ${n((k.valiler || []).length)} valinin ili hemen değişecek ve karar Resmî Gazete'de yayımlanacak. Geri alınamaz; yeni kararname ${n(k.bekleme_gun)} gün sonra çıkarılabilir.`, "İmzala", true)) return;
+    return calis(() => rpc("vali_kararname", { p_gerekce: g }), "Valiler Kararnamesi yayımlandı.");
+  };
+
   function cbHtml(d) {
     if (!d.cb) return "";
     const adaylar = (d.adaylar || []).filter(a => !a.engel), vali = {};
@@ -372,7 +392,7 @@
     const bosIl = (d.iller || []).filter(i => !vali[i.id]), doluIl = (d.iller || []).filter(i => vali[i.id]);
     const sec = Number(window._vlSecIl) || 0;
     const opt = i => `<option value="${i.id}"${Number(i.id) === sec ? " selected" : ""}>${e(i.ad)}${vali[i.id] ? " · vali: " + e(vali[i.id].vali) : " · boş"}</option>`;
-    return `<section class="vlx-kart" style="box-shadow:inset 0 0 0 1.5px rgba(76,123,217,.55)"><h2>Cumhurbaşkanlığı · vali atamaları</h2>
+    return kararnameHtml(window._vlKararname) + `<section class="vlx-kart" style="box-shadow:inset 0 0 0 1.5px rgba(76,123,217,.55)"><h2>Cumhurbaşkanlığı · vali atamaları</h2>
       <p class="alt">Havuzdaki adayı dilediğin ile atarsın; atama hemen yürürlüğe girer. İlin mevcut valisi varsa görevden alınmış olur; görevdeki bir valiyi seçersen başka ile atanır.</p>
       <div class="vlx-ozet"><b>${n(bosIl.length)}</b><span>ilde vali yok<br>${n(adaylar.filter(a => !a.il).length)} aday atama bekliyor</span></div>
       ${adaylar.length ? `<div class="alan"><label for="vlAday">Aday</label><select id="vlAday">${adaylar.map(a => `<option value="${e(a.kad)}">${e(a.kad)}${a.il ? " · şu an " + e(a.il) + " Valisi" : " · bekliyor"}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</option>`).join("")}</select></div>
@@ -421,6 +441,7 @@
     if (!document.getElementById("vlKok")) yukleniyor("Valilik");
     let d; try { d = await rpc("vali_durum"); } catch (err) { return iskelet("Valilik", `<div class="bos">${e(hataCevir(err.message))}</div><button class="btn ikinci" onclick="yenidenCiz()">Tekrar dene</button>`, { geri: true }); }
     window._vlDurum = d;
+    window._vlKararname = d.cb ? await rpc("vali_kararname_durum").catch(() => null) : null;
     const [masa, karneler, davetler] = await Promise.all([
       d.gorevim ? rpc("vali_masa").catch(() => null) : Promise.resolve(null),
       rpc("vali_karneler").catch(() => null), rpc("vali_kurul_davetlerim").catch(() => [])]);

@@ -64,6 +64,7 @@
      }
      return go(typeof yonetimEkrani==="function"?yonetimEkrani:window.yonetimEkrani);
    }
+   if(tur==="Vali")return go(window.valilikEkrani);
    if(["tbmm","bskv","grup_bskv","mv"].indexOf(tur)!==-1)return sekmeAc("meclis");
    if(["cb","cb_yardimcisi","bakan"].indexOf(tur)!==-1){
      D.devletSekme="hukumet";
@@ -323,6 +324,7 @@
    if(tur==="cb_yardimcisi")return ["🏛️","Cumhurbaşkanlığı ve hükümet işleri"];
    if(tur==="bakan")return ["📋","Bakanlık politikaları, icraatlar ve ihaleler"];
    if(tur==="tbmm"||tur==="bskv"||tur==="grup_bskv")return ["⚖️","Meclis yönetimi, teklifler ve oylamalar"];
+   if(tur==="Vali")return ["🏛️","Valilik görevleri, il emirleri, ödenek ve etkinlikler"];
    if(tur==="mv")return ["🗳️","Kanun teklifleri, oylamalar ve soru önergeleri"];
    return ["🏅","Makam işlemlerini aç"];
  }

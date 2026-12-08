@@ -510,7 +510,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
               ? onayla("Hesabı kapat", `${esc(x.hedef)} adlı oyuncunun hesabı kapatılacak; görevleri düşer, mesajları gizlenir.`, "Kapat", true)
               : onayla("İncelemeye al", `İçerik gizlenir, ${esc(x.hedef)} 24 saat oyuna giremez ve kalıcı engel talebin ikinci bir görevlinin onayına gider.`, "Uygula", true))) return;
         try { const r = await API.rpc("admin_sikayet_karar", { p_tur: x.tur, p_kayit: x.kayit_id || null, p_hedef_kad: x.hedef, p_islem: b.dataset.k });
-          const dv = b.dataset.k === "yok_say" && Array.isArray(r) && r.some(z => anah(z) === anah(x) && z.devir);
+          const dv = Array.isArray(r) && r.some(z => anah(z) === anah(x) && z.devir); // 08.12.2026: çıkar çatışmasında Gizle de devredilir
           toast(dv ? "Çıkar çatışması: karar tarafsız moderatöre devredildi." : "Karar uygulandı."); mmSikayet(); }
         catch (err) { hata(err); }
       });

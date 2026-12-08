@@ -110,6 +110,13 @@ async function yonetimEkrani(){
       : `<div class="kart"><p class="alt">Bakanlık yetkin henüz aktif değil. Teklifi Bildirimler bölümünden kabul etmelisin.</p></div>`;
   }
 
+  const vali = mk.find(x => x.tur === "Vali");
+  if (vali) {
+    h += `<div class="kart ynt-bolum"><h2>${e(vali.il_ad || "")} Valiliği</h2>
+      <p class="alt" style="margin-top:6px">Görevlerin, il emirleri, valilik ödeneği, etkinlikler ve kurul toplantıları.</p>
+      <button class="btn altin" onclick="ekranAc(valilikEkrani)">Valilik makamına git</button></div>`;
+  }
+
   // 4) Meclis görevleri
   if (meclisMk.length) {
     h += `<div class="kart ynt-bolum"><div class="baslik" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">TBMM</h2><span class="rozet">${meclisMk.map(x => e(makamYaz(x))).join(" · ")}</span></div>

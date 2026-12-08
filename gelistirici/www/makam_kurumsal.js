@@ -49,7 +49,7 @@
     'Hizmet': sv('<path d="M14.5 3.5l6 6-2 2-6-6zM12.5 5.5L4 14l2 2 1-1 1 1 1-1 1 1 1-1 1 1 6.5-6.5"/><path d="M4 20h7"/>')
   };
   var ik = function (kat) { return KAT_IK[kat] || KAT_IK.Program; };
-  var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı' };
+  var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', cb_yardimcisi: 'Cumhurbaşkanı Yardımcılığı', vali: 'Valilik', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı' };
   var ETKI_AD = { buyume: 'Büyüme', enflasyon: 'Enflasyon', issizlik: 'İşsizlik', memnuniyet: 'Ülke memnuniyeti', gelisim: 'İl gelişimi', hazine: 'Hazine' };
 
   /* ---------------- veri ---------------- */

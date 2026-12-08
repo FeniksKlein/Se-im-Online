@@ -806,7 +806,7 @@ const TUR = {
   kurultay: { ad: "Kurultay — Genel Başkan Seçimi", kisa: "Kurultay", aday: "Genel başkanlığa aday ol" }
 };
 const MAKAM_AD = { mv: "Milletvekili", bel: "İl Belediye Başkanı", cb: "Cumhurbaşkanı", cb_yardimcisi: "Cumhurbaşkanı Yardımcısı", hukumet_sozcu: "Hükümet Sözcüsü", cb_sozcu: "Cumhurbaşkanlığı Sözcüsü", bakan: "Bakan", tbmm: "TBMM Başkanı", bskv: "TBMM Başkanvekili", grup_bskv: "Grup Başkanvekili" };
-const makamYaz = (m) => m.tur === "bakan" ? (m.bakanlik_ad || "Bakanlık").replace("Bakanlığı", "Bakanı") : (MAKAM_AD[m.tur] || m.tur) + (m.il_ad ? " · " + m.il_ad : "");
+const makamYaz = (m) => m.tur === "bakan" ? (m.bakanlik_ad || "Bakanlık").replace("Bakanlığı", "Bakanı") : m.tur === "Vali" ? (m.il_ad ? m.il_ad + " Valisi" : "Vali") : (MAKAM_AD[m.tur] || m.tur) + (m.il_ad ? " · " + m.il_ad : "");
 
 /* =====================================================================
    3) DURUM VE GEZİNME
@@ -2762,7 +2762,7 @@ function ekIstifaButonlari(p){
 function gorevCakisma(yeni){
   const p = D.durum.profil, roller = p.makamlar.map(m => m.tur).concat(p.gb ? ["gb"] : [], p.gby ? ["gby"] : []);
   const uyumlu = (a, b) => (a === b && (a === "gb" || a === "gby")) || [["mv","gby"],["gby","mv"],["gb","cb"],["cb","gb"],["gb","mv"],["mv","gb"]].some(c => c[0] === a && c[1] === b);
-  const AD = { mv: "milletvekilliğin", bel: "belediye başkanlığın", cb: "cumhurbaşkanlığın", bakan: "bakanlığın", gb: "genel başkanlığın", gby: "genel başkan yardımcılığın" };
+  const AD = { mv: "milletvekilliğin", bel: "belediye başkanlığın", cb: "cumhurbaşkanlığın", bakan: "bakanlığın", Vali: "valiliğin", gb: "genel başkanlığın", gby: "genel başkan yardımcılığın" };
   return roller.filter(r => !uyumlu(r, yeni)).map(r => AD[r]);
 }
 async function gbyIstifa(){
@@ -3825,7 +3825,7 @@ function hayatCiz(h){
       <div class="baslik"><b>Maaş kumbarası</b><span class="rozet ${dolu ? "kirmizi" : "altin"}">${dolu ? "Doldu!" : fmt(kb.saat, 1) + " / " + fmt(kb.kapasite || 16) + " saat"}</span></div>
       <div class="sayac" style="font-size:30px">${tlYaz(kb.birikmis)}</div>
       <div class="bar"><i style="width:${Math.min(100, kb.saat * 100 / (kb.kapasite || 16))}%;background:${dolu ? "var(--al)" : "var(--ink)"}"></i></div>
-      <div class="kucuk" style="margin-top:6px">${dolu ? "Kumbara dolu, birikme durdu. Hemen topla!" : `Dolmasına <span data-an="${dolma}">${kalan(dolma - simdi())}</span>. Saatte ${fmt(s.net, 1)} ₺ net birikir; ${fmt(kb.kapasite || 16)} saatten sonra durur.`}${kb.vekil_kesinti > 0 ? `<br>Meclis devamsızlık kesintisi: vekil maaşından %${fmt(kb.vekil_kesinti, 1)} kesiliyor.` : ""}</div>
+      <div class="kucuk" style="margin-top:6px">${dolu ? "Kumbara dolu, birikme durdu. Hemen topla!" : `Dolmasına <span data-an="${dolma}">${kalan(dolma - simdi())}</span>. Saatte ${fmt(s.net, 1)} ₺ net birikir; ${fmt(kb.kapasite || 16)} saatten sonra durur.`}${kb.vekil_kesinti > 0 ? `<br>Meclis devamsızlık kesintisi: vekil maaşından %${fmt(kb.vekil_kesinti, 1)} kesiliyor.` : ""}${(() => { const v = ((D.durum && D.durum.profil && D.durum.profil.makamlar) || []).find(x => x.tur === "Vali"); return v && v.gunluk_maas ? `<br><span id="valiMaasNot">Vali maaşın buraya dahil değil: günde ${tlYaz(v.gunluk_maas)} her gece doğrudan cüzdanına yatar.</span>` : ""; })()}</div>
       ${desteklerBugun ? `<div class="kucuk" style="margin-top:4px;color:var(--good)">Bugünkü destekler ilk toplamada yatar: ${kb.gunluk_destek.devlet ? tlYaz(kb.gunluk_destek.devlet) + " devlet" : ""}${kb.gunluk_destek.devlet && kb.gunluk_destek.belediye ? " + " : ""}${kb.gunluk_destek.belediye ? tlYaz(kb.gunluk_destek.belediye) + " belediye" : ""}</div>` : ""}
       ${kb.seri > 1 ? `<div class="kucuk" style="margin-top:4px">${kb.seri}. gün serisi: maaşa +%${fmt(kb.seri_bonus)}${h.bugun_toplandi ? "" : " (bugün topla, seri sürsün)"}</div>` : `<div class="kucuk" style="margin-top:4px">Her gün gelip toplarsan seri kurarsın: her gün +%5, en fazla +%30.</div>`}
       <button class="btn ${dolu || !h.bugun_toplandi ? "" : "ikinci"}" id="hTopla" ${kb.birikmis >= 1 || !h.bugun_toplandi ? "" : "disabled"}>Topla</button></div>

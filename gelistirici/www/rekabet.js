@@ -7,12 +7,15 @@
     kar: ['Haftanın kâr liderleri', 'Son 7 günün faaliyet gelirleri eksi faaliyet giderleri. Sermaye yatırma ve hisse satışı kâr sayılmaz.', '₺'],
     satis: ['NPC satış liderleri', 'Son 7 günde NPC müşterilere yapılan satışların cirosu.', '₺'],
     takipci: ['Kürsü’nün en çok takip edilenleri', 'Yasaklı hesaplar hariç toplam takipçi sayısı.', 'takipçi'],
+    kidem: ['Kıdem liderleri', 'Oyundaki toplam kıdem puanı. Kıdem; her gün maaş toplamak, oy kullanmak, vaat tutmak ve resmî etkinliklerle artar.', 'kıdem'],
+    vergi: ['Vergi rekortmenleri', 'Son 30 günde kişisel olarak ödenen vergi: maaş vergisi, tapu harcı ve şirket devir vergisi.', '₺'],
+    vergi_sirket: ['Vergi rekortmeni şirketler', 'Son 30 günde şirketin ödediği KDV, kurumlar vergisi, stopaj ve damga vergisi.', '₺'],
     mulk: ['Gayrimenkul liderleri', 'Oyuncuya ait iki mülk sistemindeki toplam mülk sayısı.', 'mülk']
   };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   function draw() {
     var b = boards[selected], rows = data && data[selected] || [];
-    var html = '<div class="rp"><header><small>TÜRKİYE’NİN İLK 10’U</small><h2>Rekabet Panosu</h2><p>Servet, ticaret ve sosyal etkinin liderleri.</p></header><nav aria-label="Sıralamalar">' + Object.keys(boards).map(function(k) { return '<button type="button" data-rp="'+k+'" aria-pressed="'+(k===selected)+'">'+esc(boards[k][0])+'</button>'; }).join('') + '</nav><h3>'+esc(b[0])+'</h3><p class="rp-note">'+esc(b[1])+'</p><ol>';
+    var html = '<div class="rp"><header><small>TÜRKİYE’NİN İLK 10’U</small><h2>Rekabet Panosu</h2><p>Servet, ticaret, vergi, kıdem ve sosyal etkinin liderleri.</p></header><nav aria-label="Sıralamalar">' + Object.keys(boards).map(function(k) { return '<button type="button" data-rp="'+k+'" aria-pressed="'+(k===selected)+'">'+esc(boards[k][0])+'</button>'; }).join('') + '</nav><h3>'+esc(b[0])+'</h3><p class="rp-note">'+esc(b[1])+'</p><ol>';
     html += rows.map(function(r,i) { return '<li><span class="rp-rank">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><span class="rp-name">'+esc(r.ad)+'</span><strong>'+Number(r.deger).toLocaleString('tr-TR',{maximumFractionDigits:0})+' <small>'+b[2]+'</small></strong></li>'; }).join('');
     html += '</ol>' + (!rows.length?'<p>Bu sıralama için henüz kayıt yok.</p>':'') + '<footer>5 dakikada bir güncellenir · Son hesaplama: '+esc(new Date(data.zaman).toLocaleString('tr-TR'))+'<br>Yasaklı oyuncular ve onların yönettiği şirketler listelenmez. Eşitlikte ada göre sıralanır.</footer><button type="button" class="btn" id="rp-refresh">Yenile</button></div>';
     iskelet('Rekabet Panosu', html, {geri:true});

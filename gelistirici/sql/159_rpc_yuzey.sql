@@ -171,6 +171,7 @@ declare
     'ogretici_durum', 'ogretici_isaretle', 'ogretici_odul_al', -- 04.12.2026: öğretici görevler
     'ozel_mesaj_sil', 'ozel_sohbet_sil', 'ozel_kutu_bosalt', 'sohbet_mesaj_sil', -- 04.12.2026: mesaj silme + gelen kutusunu boşaltma
     'sohbet_mesaj_duzenle', 'ozel_mesaj_duzenle', 'mesaj_duzenleme_gecmisi', -- 06.12.2026: mesaj düzenleme
+    'vali_kararname', 'vali_kararname_durum', 'hukuk_bakanlik_listesi', -- 08.12.2026: Valiler Kararnamesi, bakanlık danışmanlığı
     'dernek_bagis_ozet', -- 06.12.2026: derneğe bağış görünürlüğü (bağışçılar, öne çıkanlar)
     'valilik_butce', 'vali_odenek_iste', 'vali_odenek_geri_cek', 'icisleri_odenek_karar', 'icisleri_odenek_gonder', 'icisleri_odenek_geri_al', -- 04.12.2026: valilik ödeneği
     'cb_sozcu_panel', 'cb_sozcu_adaylari', 'cb_sozcu_ata', 'cb_sozcu_teklif_geri', 'cb_sozcu_yanit', 'cb_sozcu_gorevden_al', 'cb_sozcu_istifa', 'cb_sozcu_aciklama', -- 03.12.2026: Cumhurbaşkanlığı Sözcüsü

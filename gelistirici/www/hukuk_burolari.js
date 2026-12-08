@@ -27,6 +27,7 @@ const IN='style="width:100%;min-width:0;box-sizing:border-box;padding:12px;borde
 const alan=(etiket,ic)=>'<div class="alan"><label style="font-size:15px">'+etiket+'</label>'+ic+'</div>';
 const kv=(k,v)=>'<div class="kv"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
 const tirnak=s=>h(JSON.stringify(String(s??'')));
+const KTUR=t=>t==='parti'?'Siyasi parti':t==='bakanlik'?'Bakanlık':'Şirket';
 const TUR={pay:'Avukatlık ücreti payı',prim_payi:'Başarı primi payı',danismanlik:'Danışmanlık sözleşmesi',sahip_cekim:'Sahibin çekimi',prim_odeme:'Çalışan primi',otomatik_aktarim:'Sahibe otomatik aktarım',kapanis:'Kapanış devri',iade:'İade'};
 const SDURUM={teklif:['Yanıt bekliyor','sari'],aktif:['Sürüyor','yesil'],ret:['Reddedildi',''],iptal:['Geri çekildi',''],bitti:['Tamamlandı','altin']};
 const GDURUM={avukat_bekliyor:['Avukatın yanıtı bekleniyor','sari'],muvekkil_bekliyor:['Kurum onayı bekleniyor','sari'],atandi:['Görevlendirildi','yesil'],ret:['Avukat kabul etmedi',''],iptal:['Düştü','']};
@@ -85,17 +86,17 @@ function uyelerHtml(d){
 }
 function sozlesmeHtml(d){
  const sahip=d.burom.sahibi,acik=(d.kural||{}).danismanlik_acik,l=d.sozlesmeler||[];
- let z='<div class="kart"><h3>🤝 Kurumsal danışmanlık</h3><p class="alt">Şirketler ve siyasi partilerle 7, 15 ya da 30 günlük hukuk danışmanlığı sözleşmesi. Bedel kurumun kasasından büro kasasına geçer; sözleşme süresince kurumun davalarına büro avukatları ek ücret almadan görevlendirilir.</p>';
+ let z='<div class="kart"><h3>🤝 Kurumsal danışmanlık</h3><p class="alt">Şirketler, siyasi partiler ve bakanlıklarla 7, 15 ya da 30 günlük hukuk danışmanlığı sözleşmesi. Bedel kurumun kasasından büro kasasına geçer; sözleşme süresince kurumun davalarına büro avukatları ek ücret almadan görevlendirilir.</p>';
  if(!acik)z+='<p class="kucuk" style="color:var(--warn)">Kurumsal danışmanlık yönetim tarafından henüz açılmadı.</p>';
  l.forEach(s=>{
   z+='<div class="liste-satir" style="align-items:flex-start;flex-wrap:wrap"><div class="orta"><b>'+h(s.kurum)+'</b> '+rozet(SDURUM[s.durum]||[s.durum,''])
-   +'<div class="kucuk">'+(s.kurum_tur==='parti'?'Siyasi parti':'Şirket')+' · '+h(s.gun)+' gün'+(s.ucret!=null?' · '+para(s.ucret):'')+(s.durum==='aktif'?' · Bitiş: '+h(stamp(s.bit)):' · '+h(stamp(s.olusturma)))+'</div></div>'
+   +'<div class="kucuk">'+KTUR(s.kurum_tur)+' · '+h(s.gun)+' gün'+(s.ucret!=null?' · '+para(s.ucret):'')+(s.durum==='aktif'?' · Bitiş: '+h(stamp(s.bit)):' · '+h(stamp(s.olusturma)))+'</div></div>'
    +(sahip&&s.durum==='aktif'?'<button class="btn ikinci" style="flex:1 1 100%;margin-top:6px" onclick="hukukGorevTeklif('+Number(s.id)+')">Kurumun davasına avukat görevlendir</button>':'')
    +(sahip&&s.durum==='teklif'?'<button class="btn ikinci" style="flex:1 1 100%;margin-top:6px" onclick="hukukTeklifGeriCek('+Number(s.id)+')">Teklifi geri çek</button>':'')+'</div>';
  });
  if(!l.length)z+='<p class="kucuk">Henüz sözleşme yok.</p>';
  if(sahip&&acik)z+='<div id="hbTalepKutu"></div><button class="btn altin" onclick="hukukDanismanlikTeklif()">Kuruma danışmanlık teklif et</button>'
-  +'<p class="kucuk">Teklifi sen verirsin: kurumu (şirket ya da parti) seç, süreyi ve bedeli yaz. Kurumun yetkilisi Adliye › “Kurumuma gelen danışmanlık teklifleri”nden kabul eder; bedel kurum kasasından büro kasana geçer.</p>';
+  +'<p class="kucuk">Teklifi sen verirsin: kurumu (şirket, parti ya da bakanlık) seç, süreyi ve bedeli yaz. Kurumun yetkilisi Adliye › “Kurumuma gelen danışmanlık teklifleri”nden kabul eder; bedel kurum kasasından büro kasana geçer.</p>';
  return z+'</div>';
 }
 function gorevHtml(d){
@@ -141,7 +142,7 @@ async function talepYukle(){
  if(!TALEP.length||!document.getElementById('hbTalepKutu'))return;
  k.innerHTML='<h4 style="margin:10px 0 4px">Senden teklif isteyen kurumlar</h4>'+TALEP.map((x,i)=>'<div class="liste-satir" style="align-items:flex-start;flex-wrap:wrap"><div class="orta"><b>'+h(x.kurum)+'</b> '
   +(x.sozlesmeli?rozet(['Başka büroyla sözleşmeli','']):x.teklif_verildi?rozet(['Teklif verdin','yesil']):rozet(['Teklif bekliyor','sari']))
-  +'<div class="kucuk">'+(x.kurum_tur==='parti'?'Siyasi parti':'Şirket')+' · '+h(x.gun)+' gün istendi · '+h(x.isteyen)+' · '+h(stamp(x.zaman))+'</div>'
+  +'<div class="kucuk">'+KTUR(x.kurum_tur)+' · '+h(x.gun)+' gün istendi · '+h(x.isteyen)+' · '+h(stamp(x.zaman))+'</div>'
   +(x.aciklama?'<div class="kucuk" style="white-space:pre-wrap">“'+h(x.aciklama)+'”</div>':'')+'</div>'
   +(!x.sozlesmeli&&!x.teklif_verildi?'<button class="btn altin" style="flex:1 1 100%;margin-top:6px" onclick="hukukTalepYanitla('+i+')">Bu kuruma teklif ver</button>':'')+'</div>').join('');
 }
@@ -182,13 +183,16 @@ window.hukukDanismanlikTeklif=async(on)=>{
  on=on&&typeof on==='object'?on:null;
  let kurumlar=[];try{kurumlar=await RPC('adliye_kurum_listesi');if(!Array.isArray(kurumlar))kurumlar=[];}catch(_){kurumlar=[];}
  const sirketler=kurumlar.filter(x=>x.tur==='sirket'),partiler=((typeof ADL!=='undefined'&&ADL&&ADL.partiler)||[]).slice();
+ let bakanliklar=[];try{bakanliklar=await RPC('hukuk_bakanlik_listesi');if(!Array.isArray(bakanliklar))bakanliklar=[];}catch(_){bakanliklar=[];}
+ if(on&&on.tur==='bakanlik'&&!bakanliklar.some(x=>Number(x.id)===Number(on.id)))bakanliklar.unshift({id:on.id,ad:on.ad});
  if(on&&on.tur==='sirket'&&!sirketler.some(x=>Number(x.id)===Number(on.id)))sirketler.unshift({tur:'sirket',id:on.id,ad:on.ad});
  if(on&&on.tur==='parti'&&!partiler.some(x=>Number(x.id)===Number(on.id)))partiler.unshift({id:on.id,ad:on.ad});
  const tavan=Number((SON&&SON.kural&&SON.kural.danismanlik_gunluk_tavan)||0);
  const m=modal('<p class="alt">Teklif kurumun yetkilisine bildirilir ve 72 saat geçerlidir. Kabul edilirse bedel kurum kasasından büro kasasına geçer.</p>'
-  +alan('Kurum türü','<select id="hbTur" '+IN+'><option value="sirket">Şirket</option><option value="parti">Siyasi parti</option></select>')
+  +alan('Kurum türü','<select id="hbTur" '+IN+'><option value="sirket">Şirket</option><option value="parti">Siyasi parti</option>'+(bakanliklar.length?'<option value="bakanlik">Bakanlık</option>':'')+'</select>')
   +'<div id="hbSirketKutu">'+alan('Şirket ara','<input id="hbAra" placeholder="Şirket adı" '+IN+'>')+alan('Şirket','<select id="hbSirket" '+IN+'></select>')+'</div>'
   +'<div id="hbPartiKutu" style="display:none">'+alan('Parti','<select id="hbParti" '+IN+'>'+partiler.map(x=>'<option value="'+Number(x.id)+'">'+h(x.ad)+'</option>').join('')+'</select>')+'</div>'
+  +'<div id="hbBakanlikKutu" style="display:none">'+alan('Bakanlık','<select id="hbBakanlik" '+IN+'>'+bakanliklar.map(x=>'<option value="'+Number(x.id)+'">'+h(x.ad)+'</option>').join('')+'</select>')+'<p class="kucuk">Bedel bakanlık kasasından ödenir; kamu parası olduğu için bedelin üst sınırı kadrolu avukatın azami maaşı kadardır.</p></div>'
   +alan('Süre','<select id="hbGun" '+IN+'><option value="7">7 gün</option><option value="15">15 gün</option><option value="30">30 gün</option></select>')
   +alan('Sözleşme bedeli (₺)','<input id="hbUcret" type="number" inputmode="numeric" min="0" step="1" '+IN+'>')
   +alan('Not (isteğe bağlı)','<textarea id="hbNot" rows="3" maxlength="500" '+IN+'></textarea>')
@@ -197,10 +201,10 @@ window.hukukDanismanlikTeklif=async(on)=>{
  const tur=m.querySelector('#hbTur'),ss=m.querySelector('#hbSirket'),ara=m.querySelector('#hbAra');
  const listele=()=>{const q=ara.value.trim().toLocaleLowerCase('tr');ss.innerHTML=sirketler.filter(x=>!q||String(x.ad).toLocaleLowerCase('tr').includes(q)).slice(0,200).map(x=>'<option value="'+h(x.id)+'">'+h(x.ad)+'</option>').join('');};
  listele();ara.oninput=listele;
- tur.onchange=()=>{m.querySelector('#hbSirketKutu').style.display=tur.value==='sirket'?'':'none';m.querySelector('#hbPartiKutu').style.display=tur.value==='parti'?'':'none';};
- if(on){tur.value=on.tur;tur.onchange();if(on.tur==='sirket')ss.value=String(on.id);else m.querySelector('#hbParti').value=String(on.id);if([7,15,30].includes(Number(on.gun)))m.querySelector('#hbGun').value=String(on.gun);}
+ tur.onchange=()=>{m.querySelector('#hbSirketKutu').style.display=tur.value==='sirket'?'':'none';m.querySelector('#hbPartiKutu').style.display=tur.value==='parti'?'':'none';m.querySelector('#hbBakanlikKutu').style.display=tur.value==='bakanlik'?'':'none';};
+ if(on){tur.value=on.tur;tur.onchange();if(on.tur==='sirket')ss.value=String(on.id);else m.querySelector(on.tur==='bakanlik'?'#hbBakanlik':'#hbParti').value=String(on.id);if([7,15,30].includes(Number(on.gun)))m.querySelector('#hbGun').value=String(on.gun);}
  m.querySelector('#hbGonder').onclick=async()=>{
-  const id=Number(tur.value==='sirket'?ss.value:m.querySelector('#hbParti').value),u=Math.floor(Number(m.querySelector('#hbUcret').value)),g=Number(m.querySelector('#hbGun').value);
+  const id=Number(tur.value==='sirket'?ss.value:m.querySelector(tur.value==='bakanlik'?'#hbBakanlik':'#hbParti').value),u=Math.floor(Number(m.querySelector('#hbUcret').value)),g=Number(m.querySelector('#hbGun').value);
   if(!id)return toast('Kurumu seç.',true);
   if(!(u>=0)||m.querySelector('#hbUcret').value==='')return toast('Sözleşme bedelini yaz.',true);
   if(tavan>0&&u>tavan*g)return toast(g+' günlük sözleşmenin bedeli en çok '+para(tavan*g)+' olabilir.',true);
@@ -222,11 +226,11 @@ window.hukukGorevTeklif=sid=>{
 window.hukukKurumTeklifleri=async()=>{
  let l,kr=[];try{[l,kr]=await Promise.all([RPC('hukuk_danismanlik_kurumum'),RPC('hukuk_danismanlik_kurumlarim').catch(()=>[])]);}catch(err){return hata(err);}
  l=Array.isArray(l)?l:[];KURUMLARIM=Array.isArray(kr)?kr:[];
- let z='<p class="alt">Genel başkanı ya da yetkili yardımcısı olduğun partiye ve yöneticisi olduğun şirketlere gelen hukuk danışmanlığı teklifleri. Kabul edersen bedel kurum kasasından ödenir.</p>'
+ let z='<p class="alt">Genel başkanı ya da yetkili yardımcısı olduğun partiye, yöneticisi olduğun şirketlere ve bakanı olduğun bakanlığa gelen hukuk danışmanlığı teklifleri. Kabul edersen bedel kurum kasasından ödenir.</p>'
   +'<div class="kart" style="background:var(--bg);margin:8px 0"><b>Nasıl işler?</b>'
   +'<p class="kucuk" style="margin-top:4px">1) Teklifi hukuk bürosu verir: büro sahibi Adliye › Hukuk bürom › Kurumsal danışmanlık › “Kuruma danışmanlık teklif et”.<br>2) Kurumun yetkilisi teklifi burada kabul eder; bedel kurum kasasından büro kasasına geçer.<br>3) Sözleşme süresince (7, 15 ya da 30 gün) büro avukatları kurumun davalarına ek ücret almadan görevlendirilir.</p>'
   +(KURUMLARIM.length?'<button class="btn altin" style="margin-top:6px" onclick="hukukDanismanlikIste()">Bir hukuk bürosundan teklif iste</button>'
-    :'<p class="kucuk" style="margin-top:4px">Teklif isteyebilmek için partide genel başkan ya da hukuk/mali yetkili genel başkan yardımcısı, şirkette yönetici olmalısın.</p>')
+    :'<p class="kucuk" style="margin-top:4px">Teklif isteyebilmek için partide genel başkan ya da hukuk/mali yetkili genel başkan yardımcısı, şirkette yönetici, bakanlıkta bakan olmalısın.</p>')
   +'<button class="btn ikinci" style="margin-top:6px" onclick="modalKapat();hukukSiralamaAc()">Hukuk bürolarını incele</button>'
   +'<button class="btn ikinci" style="margin-top:6px" onclick="modalKapat();hukukBuroAc()">Büro sahibiysen: Hukuk büroma git</button></div>';
  l.forEach(s=>{
@@ -248,7 +252,7 @@ window.hukukDanismanlikIste=async(buroId)=>{
  let burolar=[];
  if(!buroId){try{const s=await RPC('hukuk_siralama');burolar=(s&&s.itibar)||[];}catch(_){burolar=[];}if(!burolar.length)return toast('Şu an teklif istenebilecek hukuk bürosu yok.',true);}
  const m=modal('<p class="alt">Seçtiğin büronun sahibine bildirim gider. Büro sahibi teklifini (süre ve bedel) gönderince “Kurumuma gelen danışmanlık teklifleri”nde görürsün; kabul etmedikçe kurum kasasından para çıkmaz.</p>'
-  +alan('Kurum','<select id="hbKurum" '+IN+'>'+kr.map((x,i)=>'<option value="'+i+'">'+h(x.ad)+' ('+(x.tur==='parti'?'parti':'şirket')+')</option>').join('')+'</select>')
+  +alan('Kurum','<select id="hbKurum" '+IN+'>'+kr.map((x,i)=>'<option value="'+i+'">'+h(x.ad)+' ('+(x.tur==='parti'?'parti':x.tur==='bakanlik'?'bakanlık':'şirket')+')</option>').join('')+'</select>')
   +(buroId?'':alan('Hukuk bürosu','<select id="hbBuro" '+IN+'>'+burolar.map(b=>'<option value="'+Number(b.id)+'">'+h(b.ad)+' · itibar '+h(Math.round(Number(b.puan||0)))+'</option>').join('')+'</select>'))
   +alan('İstenen süre','<select id="hbGun" '+IN+'><option value="7">7 gün</option><option value="15">15 gün</option><option value="30" selected>30 gün</option></select>')
   +alan('Not (isteğe bağlı)','<textarea id="hbNot" rows="3" maxlength="300" placeholder="Örnek: Parti kapatma davasında temsil istiyoruz" '+IN+'></textarea>')

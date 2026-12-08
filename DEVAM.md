@@ -5,6 +5,23 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 08.12.2026 — 2026.12.08-1 BETA GRUBU GERİ BİLDİRİMLERİ, 5–8 Aralık (sunucu canlıda 08.12 ~23.20; ekranlar web'de bu commit'le, telefonlar sonraki mağaza sürümüyle)
+- **İstek (Ercan):** WhatsApp beta grubunda cumartesiden beri yazılan hatalar ve mantıklı öneriler düzeltilip yayına alınsın.
+- **Sunucu** `zz_20261208_beta_geri_bildirim.sql` (= `migrations/20261208_beta_geri_bildirim.sql`; canlıda üç parça: `beta_geri_bildirim_20261208_a`, `…_b_bakanlik_danismanlik`, `…_c_valiler_kararnamesi`). Her parça kendi içinde geri alınan denemeyle uygulandı.
+  - **Sendika ↔ vali döngüsü:** `oyun.oda_tick` boş işveren sendikası başkanlığını valiye veriyor, `vali_bagimsiz_tick` geri alıyordu (10 dk'da bir bildirim). Artık vali ve kapalı hesap başkan olamaz; uygun üye yoksa makam boş kalır (/*SENDIKA_VALI*/).
+  - **Komisyon kontenjanı (#1260):** `kom_kontenjan`, `kom_uyeler`, `komisyon_katil` vekilin seçildiği partiye değil ŞU ANKİ partisine bakar (94 vekil etkileniyordu; kural `vekil_parti_sayim` ile aynı).
+  - **CB yardımcısı makam kabulü (#1263):** `rp_makamlar` + program `cy_kabul`. Belediye başkanı/vali kabul daveti il eşleşmesi yüzünden yanıtlanamıyordu (/*KABUL_IL*/).
+  - **Vali unvanı:** `durum().profil.makamlar` içine `tur:'Vali'` (büyük V bilerek: mağazadaki uygulama "Vali · Trabzon" yazar). Vali maaşı zaten her gece cüzdana yatıyordu (kumbaradan ayrı); atama bildiriminde ve Hayat ekranında yazar.
+  - **Moderatör çıkar çatışması:** davalı olunan oyuncuda "Gizle" hata vermek yerine dosyayı kendiliğinden tarafsız moderatöre devreder (/*CIKAR_DEVIR*/; şikâyet + Kürsü). Tarafsızlık kuralı aynı.
+  - **Toptan teklif bildirimi:** teklif gelince fabrikaya, kabul/retde mağazaya (`oyun.toptan_bildir`). #1382/#1506'daki çalışmayan "kabul et" düğmesi 06.12'de web'de düzelmişti (33c3adb); telefonlar mağaza sürümünü bekliyor.
+  - **Rekabet Panosu:** `kidem`, `vergi` (kişi), `vergi_sirket` (son 30 gün).
+  - **Bakanlığa hukuk danışmanlığı:** `bakanliklar.no` (sayısal kimlik), kurum türü `bakanlik`; bedel bakanlık kasasından, aylık tavan kadrolu avukat azami maaşı (250.000 ₺; tarife `bakanlik_danismanlik_aylik_max`). Bakan "teklif iste" yolunu mağazadaki uygulamadan da kullanabilir.
+  - **Valiler Kararnamesi:** `public.vali_kararname(gerekce)`, `vali_kararname_durum()`, tablo `vali_kararname`, puan `oyun.vali_basari` (%60 karne, %25 faaliyet, %15 aktiflik). CB ya da İçişleri Bakanı, 30 günde bir; başarılı vali büyük ile, küçük kura payıyla; kimse aynı ilde kalmaz.
+  - **Yeni resmî programlar:** belediye (muhtarlar, ücretsiz ulaşım, park açılışı, spor turnuvası), valilik (kabul, muhtarlar, okul/hastane ziyareti).
+- **Önceden çözülmüştü:** bakanlık defterinde 0,04 (07.12), kadrolu avukatın bakanlık adına davası, istinaf, şube geliri (06.12).
+- **Karar bekliyor (yapılmadı):** belediye meclisi (oda başkanı + vekiller + belediye başkanı), Asgari Ücret Tespit Komisyonu, bakan/belediye/vali yardımcısı kadrosu, mahkeme kararıyla belediyeye kayyum.
+- **Test:** yeni `beta_geri_bildirim_arayuz.js` (390/320), `rekabet.test.js`, `vali_odenek`, `vali_gorev`, `hukuk_burolari`, `yonetim`, `mod_cikar_yon`, `mod_merkezi`, `toptan_iptal`, `sandik`, `ogretici`, `sponsor_yeri` TAMAM.
+
 ## 08.12.2026 — MAHKEME SEÇİMİ OY DÖKÜMÜ + BELEDİYE ORTAK ADAYI (destek #1570, #1587; yalnız sunucu, canlıda 08.12)
 - **#1587:** Yüksek Mahkeme Meclis üyesi seçimi bitince tur oyları ekrandan kalkıyordu. `oyun.mahkeme_meclis_oy_dokumu` bütün turların oylarını sonuç metnine ve gazete haberine ekler; 7 Aralık seçimi de güncellendi. Seçim kuralı aynı.
 - **#1570:** `bel_destek_durum` ekranın okuduğu `ortak` ve `kad` alanlarını da gönderir; `acik` yalnız belediye ön seçimi sonuçlanınca true. Ortak aday öner → kabul akışı canlıda geri alınan denemeyle doğrulandı.
