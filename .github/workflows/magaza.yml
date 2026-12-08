@@ -95,7 +95,8 @@ jobs:
         continue-on-error: true
         run: |
           cd mobil && npm prune --omit=dev --no-audit --no-fund && cd ..
-          zip -qry cikti/SecimOnline-proje.zip mobil -x 'mobil/android/.gradle/*' 'mobil/android/app/build/*' 'mobil/android/build/*' 'mobil/android/capacitor-cordova-android-plugins/build/*'
+          # 09.12.2026: kaynak haritaları (*.map) derlemede kullanılmaz; arşiv GitHub'ın 100 MB sınırını aşmasın.
+          zip -qry cikti/SecimOnline-proje.zip mobil -x 'mobil/node_modules/*.map' 'mobil/android/.gradle/*' 'mobil/android/app/build/*' 'mobil/android/build/*' 'mobil/android/capacitor-cordova-android-plugins/build/*'
           ls -la cikti/
       # GitHub'ın Mac derleyicileri kapasite yüzünden saatlerce bulunamayabiliyor (02.12.2026: üç derleme iOS'ta iptal oldu
       # ve Android paketi de dala hiç yazılmadı). Android çıktısı iOS'u beklemeden dala yazılır; iOS işi bitince
@@ -158,7 +159,7 @@ jobs:
           mkdir -p cikti
           cd mobil && npm prune --omit=dev --no-audit --no-fund && cd ..
           rm -rf mobil/ios/App/build mobil/ios/DerivedData
-          zip -qry cikti/SecimOnline-proje.zip mobil -x 'mobil/android/.gradle/*' 'mobil/android/app/build/*' 'mobil/android/build/*'
+          zip -qry cikti/SecimOnline-proje.zip mobil -x 'mobil/node_modules/*.map' 'mobil/android/.gradle/*' 'mobil/android/app/build/*' 'mobil/android/build/*'
           cp surumler-ios.txt cikti/ios-surumler.txt
       - uses: actions/download-artifact@v4
         with:
