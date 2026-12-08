@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 09.12.2026 — KİTAP BASKI GİDERİ ADIYLA YAZAR (destek #1691; yalnız sunucu, canlıda 09.12 gece)
+- Baskı gideri şirket işlemlerinde "Diğer kasa çıkışı" görünüyordu. `uc_kitap_islem` artık `sirket_kasa_log`a "Yeni baskı gideri: «kitap», 50 adet × 2.000 ₺ fiyatın %40'ı" yazar; `sirket_kasa_kaynak.loglar=true` (çift satır olmaz). Eski satırlar "Kitap baskı gideri" oldu. Kâr/vergi hesapları aynı.
+- Dosya `zz_20261209_kitap_baski_gideri.sql` (canlı `kitap_baski_gideri_satiri_20261209`; migration içinde geri alınan sınama).
+
 ## 09.12.2026 — 2026.12.09-2 MASAK: YALNIZ RİSKLİ İŞLEM DOSYA OLUR (sunucu canlıda 09.12 gece; mağazadaki uygulamada liste, puan ve sıralama çalışır; "İzleme kaydı" sekmesi web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** "MASAK aşırı kapsamlı oldu, altından kalkılamıyor. Gerçek hayattaki gibi yalnız riskli şeyler gelsin."
 - **Ölçüm:** 535 dosyanın 433'ü temiz; ani_servet 179 dosyada 0 yaptırım; 08.12'de 57 yeni dosya, 74 bekleyen.
