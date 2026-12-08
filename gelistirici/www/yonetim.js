@@ -30,7 +30,7 @@ function yonetimParti(){ const p = yonetimProfil(); return !!(p && p.parti && (p
 // Alt menüde "Yönetim" sekmesi: en az bir makamı ya da parti yönetim görevi olana açılır
 function yonetimVarMi(){ return yonetimMakamlari().length > 0 || yonetimParti(); }
 // CİMER başvurusu alabilen makamlar: belediye başkanı, bakan, Cumhurbaşkanı (boş bakanlıklara CB bakar)
-function cimerMakamVar(){ return yonetimMakamlari().some(x => x.tur === "bel" || x.tur === "bakan" || x.tur === "cb"); }
+function cimerMakamVar(){ return yonetimMakamlari().some(x => x.tur === "bel" || x.tur === "bakan" || x.tur === "cb" || x.yardimci); }
 
 async function yonetimEkrani(){
   yukleniyor("Yönetim");

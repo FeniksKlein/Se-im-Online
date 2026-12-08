@@ -5,6 +5,19 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 08.12.2026 — 2026.12.08-3 YARDIMCI KADROSU + ASGARİ ÜCRET KOMİSYONU + RAPOR AÇIKLARI (sunucu canlıda 08.12; ekran metinleri web'de bu commit'le, telefonlar eski ekranla da kullanır)
+- **İstek (Ercan):** önceki listeden uygun olanları yap (seçim Claude'a bırakıldı: komisyon + yardımcılar); "Beta Hmm" sohbetinin son 3-4 günündeki mantıklı önerileri düzelt, yayına al.
+- **Sunucu** `zz_20261208_rapor_yardimci_asgari.sql` (= `migrations/20261208_rapor_yardimci_asgari.sql`; canlı `beta_rapor_20261208_a, b1, b2, c, d, e, f`). Yeni public RPC yok; hepsi makam ajandasından (`resmi_program_*`) çalışır.
+  - **Yardımcılar:** tablo `oyun.makam_yardimci`; bakan/belediye başkanı/vali birer yardımcı. Teklif (`bk|bl|vl_yrd_ata`) → `resmi_kabul_davetleri` → kabulde `makam_yrd_basla`. Şart `makam_yrd_engel`: 3 günlük hesap, başka görevi yok, bağlantılı hesap değil, vali yardımcısı partisiz. Maaş günlük: bakan yrd vekil maaşının %50'si, diğerleri %40'ı, yalnız oyuna girilen günler. `makam_yrd_tick` (30 dk) maaş öder, makam sahibi değişince görevi bitirir. CİMER'i yanıtlayabilirler.
+  - **Komisyon:** `asgari_komisyon`, `asgari_komisyon_uye`; devlet/işçi/işveren, kesim başına en çok 5. Kesimlerin orta oyu, sonra üç kesimin ortası. En az 2 kesim ve 3 oy yoksa değişmez; düşmez, en çok +%20. Olağan: her ay 25'i 12.00 – 27'si 20.00. Olağanüstü: `politika_ayarla('asgari')` artık 48 saatlik çağrıdır (toplantıdan 15, değişiklikten 7 gün sonra; ayın 20-27'si arası kapalı). Meclis'te asgari ücret teklifi kapandı.
+  - **Belediye seçimi kilidi** (`bel_secim_kilidi`): kredi, imar barışı, arsa satışı 4 gün önceden; ihale sandık açılınca; yeni başkan göreve başlayana kadar.
+  - **Aday gözaltı koruması** (`aday_gozalti_engel`): sandıktan 12 saat önce – oylama sonu.
+  - **Servet vergisi ve adli yardım:** altın/döviz/borsa yatırımı (adli yardımda şirket kasasındaki pay da) sayılır.
+  - **Kurultay imza paydası** yalnız imza atabilecek üyeler; **serbest metinli kanun** "tavsiye niteliğinde" (28 eski kayda da yazıldı); **tasfiye** ortak cari borcunu paydan düşer; **MASAK** `yuksek_maas` dosyası.
+- **Zaten çözülmüştü:** mesaj silmede şikâyetli mesaj istisnası, hisseyle şirket limiti aşma, etkinlik zararı, mahkeme adayı düğmesi.
+- **Bilerek yapılmadı:** sıfır oyla ara seçim ve aynı partiden ikinci imza kuralı (Ercan'ın 4.12 ve 25.11 kararlarına aykırı), bağımsız vekile parti yasağı, yeter sayı değişikliği, özel sohbet taraması. **Karar bekliyor:** belediye meclisi, belediyeye kayyum.
+- **Test:** canlıda geri alınan denemeler (yardımcı: bakan, vali, belediye; komisyon çağrı-oy-sonuç; tasfiye 3 borç durumu), yeni `yardimci_asgari_arayuz.js` (390/320), `beta_geri_bildirim_arayuz`, `yonetim_arayuz`, sözleşme testleri TAMAM.
+
 ## 08.12.2026 — 2026.12.08-2 İŞ İLANINDA KÂRA GÖRE TABAN MAAŞ (destek #1629; sunucu canlıda 08.12 gece; döküm kartı web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** KnnCml'nin "işletmenin kârına göre taban maaş, kârın %20-30'u çalışana" önerisi mantıklıysa yayına alınsın.
 - **Ölçüm:** formül aynen uygulansaydı kişi başı pay ortanca ~174 ₺ çıkıyordu (mevcut taban 1.500 ₺); kuruluş maliyetini 30 güne bölüp düşmek çoğu şirkette kârı sıfırlıyordu. Bu yüzden pay, genel tabanın ÜSTÜNE eklenir; kuruluş maliyeti yerine 7 günden yeni şirket muaf.
@@ -27,7 +40,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
   - **Valiler Kararnamesi:** `public.vali_kararname(gerekce)`, `vali_kararname_durum()`, tablo `vali_kararname`, puan `oyun.vali_basari` (%60 karne, %25 faaliyet, %15 aktiflik). CB ya da İçişleri Bakanı, 30 günde bir; başarılı vali büyük ile, küçük kura payıyla; kimse aynı ilde kalmaz.
   - **Yeni resmî programlar:** belediye (muhtarlar, ücretsiz ulaşım, park açılışı, spor turnuvası), valilik (kabul, muhtarlar, okul/hastane ziyareti).
 - **Önceden çözülmüştü:** bakanlık defterinde 0,04 (07.12), kadrolu avukatın bakanlık adına davası, istinaf, şube geliri (06.12).
-- **Karar bekliyor (yapılmadı):** belediye meclisi (oda başkanı + vekiller + belediye başkanı), Asgari Ücret Tespit Komisyonu, bakan/belediye/vali yardımcısı kadrosu, mahkeme kararıyla belediyeye kayyum.
+- **Karar bekliyor (yapılmadı):** belediye meclisi (oda başkanı + vekiller + belediye başkanı), mahkeme kararıyla belediyeye kayyum.
 - **Test:** yeni `beta_geri_bildirim_arayuz.js` (390/320), `rekabet.test.js`, `vali_odenek`, `vali_gorev`, `hukuk_burolari`, `yonetim`, `mod_cikar_yon`, `mod_merkezi`, `toptan_iptal`, `sandik`, `ogretici`, `sponsor_yeri` TAMAM.
 
 ## 08.12.2026 — MAHKEME SEÇİMİ OY DÖKÜMÜ + BELEDİYE ORTAK ADAYI (destek #1570, #1587; yalnız sunucu, canlıda 08.12)

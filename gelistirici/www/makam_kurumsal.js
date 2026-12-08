@@ -49,7 +49,7 @@
     'Hizmet': sv('<path d="M14.5 3.5l6 6-2 2-6-6zM12.5 5.5L4 14l2 2 1-1 1 1 1-1 1 1 1-1 1 1 6.5-6.5"/><path d="M4 20h7"/>')
   };
   var ik = function (kat) { return KAT_IK[kat] || KAT_IK.Program; };
-  var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', cb_yardimcisi: 'Cumhurbaşkanı Yardımcılığı', vali: 'Valilik', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı' };
+  var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', cb_yardimcisi: 'Cumhurbaşkanı Yardımcılığı', vali: 'Valilik', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı', bakan_yrd: 'Bakan Yardımcılığı', bel_yrd: 'Belediye Başkan Yardımcılığı', vali_yrd: 'Vali Yardımcılığı', asgari_kom: 'Asgari Ücret Tespit Komisyonu' };
   var ETKI_AD = { buyume: 'Büyüme', enflasyon: 'Enflasyon', issizlik: 'İşsizlik', memnuniyet: 'Ülke memnuniyeti', gelisim: 'İl gelişimi', hazine: 'Hazine' };
 
   /* ---------------- veri ---------------- */
@@ -143,21 +143,23 @@
       '<p class="dk-berat-g">' + (gerekce ? esc(gerekce) : '<i>Gerekçe bu satıra yazılacak</i>') + '</p>' +
       '<div class="dk-berat-alt"><span>' + esc(trh(simdiMs())) + '</span><span class="dk-imza"><b>' + esc(ben) + '</b><small>' + esc(m.unvan || '') + '</small></span></div></div></div>';
   }
+  function yrdTeklif(p) { return /_yrd_ata$/.test(p.kod); }
   function formAc(kod, makam) {
     var b = bulProg(kod, makam); if (!b || !b.p) return;
     var p = b.p, m = b.m, sec = { hedef: '' };
     var hazir = !p.hazir || new Date(p.hazir).getTime() <= simdiMs();
     var iller = (typeof VERI !== 'undefined' && VERI.iller ? VERI.iller.slice() : []).sort(function (a, c) { return a.ad.localeCompare(c.ad, 'tr'); });
     var h = '<div class="dk-form"><div class="dk-form-bas"><span class="dk-prog-ik k-' + esc(p.kategori) + '">' + ik(p.kategori) + '</span><div><small>' + esc(m.unvan) + ' · ' + esc(p.kategori) + '</small><h3>' + esc(p.ad) + '</h3></div></div>' +
-      '<p class="dk-form-acik">' + esc(p.aciklama) + '</p><div class="dk-cipler">' + etkiCipler(p) + '<span class="dk-cip">' + esc(maliyetYaz(p)) + '</span><span class="dk-cip">' + Math.round(p.bekleme_saat) + ' saatte bir</span></div>';
+      '<p class="dk-form-acik">' + esc(p.aciklama) + '</p><div class="dk-cipler">' + etkiCipler(p) + '<span class="dk-cip">' + esc(maliyetYaz(p)) + '</span>' + (p.bekleme_saat > 0 ? '<span class="dk-cip">' + Math.round(p.bekleme_saat) + ' saatte bir</span>' : '') + '</div>';
     if (p.il_mod === 'sec') h += '<div class="alan"><label>Program hangi ilde?</label><select id="dkIl">' + iller.map(function (i) { return '<option value="' + i.id + '">' + esc(i.ad) + '</option>'; }).join('') + '</select></div>';
     else if (p.il_mod === 'kendi' && m.il) h += '<p class="dk-yer">' + sv('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>') + esc(m.il) + '</p>';
-    if (p.hedef) h += '<div class="alan"><label>' + (p.nisan ? 'Kime verilecek?' : 'Kimi kabul edeceksin?') + '</label><input id="dkAra" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oyuncu adıyla ara"></div><div id="dkSonuc" class="dk-sonuc"></div>';
+    if (p.hedef) h += '<div class="alan"><label>' + (p.nisan ? 'Kime verilecek?' : yrdTeklif(p) ? 'Kimi yardımcın yapacaksın?' : 'Kimi kabul edeceksin?') + '</label><input id="dkAra" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oyuncu adıyla ara"></div><div id="dkSonuc" class="dk-sonuc"></div>';
     if (p.secenekler) h += '<div class="alan"><label>' + (p.kategori === 'Diplomasi' ? 'Hangi ülke?' : 'Seçim') + '</label><select id="dkSec">' + p.secenekler.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select></div>';
     else h += '<div class="alan"><label>' + esc(p.metin_ipucu || 'Not') + (p.nisan ? '' : ' <span class="kucuk">(isteğe bağlı)</span>') + '</label><textarea id="dkMetin" rows="2" maxlength="1000" placeholder="' + esc(p.metin_ipucu || '') + '"></textarea></div>';
     if (p.nisan) h += '<div id="dkBerat">' + beratOnizle(p, m, '', '') + '</div>';
-    if (p.kategori === 'Kabul' && p.hedef && !p.nisan) h += '<p class="dk-not">Bu işlem önce oyuncuya davet gönderir. Oyuncu Bildirimler bölümünden kabul etmedikçe görüşme yapılmış sayılmaz, kıdem verilmez ve protokole kaydedilmez. Davet 72 saat geçerlidir.</p>';
-    h += '<button class="btn altin dk-onay" id="dkOnay"' + (hazir ? '' : ' disabled') + '>' + (hazir ? (p.nisan ? 'Beratı imzala ve tevcih et' : (p.kategori === 'Kabul' && p.hedef ? 'Makam daveti gönder' : 'Programı onayla')) : 'Yeniden düzenlenebilir: ' + esc(saatYaz(p.hazir))) + '</button></div>';
+    if (yrdTeklif(p)) h += '<p class="dk-not">Oyuncuya görev teklifi gider. Bildirimler bölümünden 72 saat içinde kabul ederse göreve başlar. Yeni bir teklif gönderirsen öncekinin yerine geçer.</p>';
+    else if (p.kategori === 'Kabul' && p.hedef && !p.nisan) h += '<p class="dk-not">Bu işlem önce oyuncuya davet gönderir. Oyuncu Bildirimler bölümünden kabul etmedikçe görüşme yapılmış sayılmaz, kıdem verilmez ve protokole kaydedilmez. Davet 72 saat geçerlidir.</p>';
+    h += '<button class="btn altin dk-onay" id="dkOnay"' + (hazir ? '' : ' disabled') + '>' + (hazir ? (p.nisan ? 'Beratı imzala ve tevcih et' : (yrdTeklif(p) ? 'Görev teklifi gönder' : p.kategori === 'Kabul' && p.hedef ? 'Makam daveti gönder' : p.kod === 'au_oy' ? 'Oyumu kullan' : 'Programı onayla')) : 'Yeniden düzenlenebilir: ' + esc(saatYaz(p.hazir))) + '</button></div>';
     var md = modal(h);
     var ara = $q('#dkAra', md), sonuc = $q('#dkSonuc', md), mt = $q('#dkMetin', md), zz = null;
     var beratYenile = function () { var bb = $q('#dkBerat', md); if (bb) bb.innerHTML = beratOnizle(p, m, sec.hedef, mt ? mt.value.trim() : ''); };
@@ -191,7 +193,7 @@
       try {
         PANEL.v = await API.rpc('resmi_program_yap', arg); PANEL.t = simdiMs();
         modalKapat();
-        if (p.kategori === 'Kabul' && p.hedef && !p.nisan) tst(arg.p_hedef + ' oyuncusuna makam daveti gönderildi. Karşı tarafın onayı bekleniyor.');
+        if (p.kategori === 'Kabul' && p.hedef && !p.nisan) tst(arg.p_hedef + ' oyuncusuna ' + (yrdTeklif(p) ? 'görev teklifi' : 'makam daveti') + ' gönderildi. Karşı tarafın onayı bekleniyor.');
         else kutla(p.nisan ? p.nisan + ' tevcih edildi' : p.ad, p.nisan ? arg.p_hedef : (arg.p_metin || m.unvan));
         yenile();
       } catch (err) { btn.disabled = false; btn.classList.remove('muhurle'); tst(hataYaz(err), true); }

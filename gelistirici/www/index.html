@@ -1676,7 +1676,7 @@ function politikaBagla(){
         et.innerHTML = `Bütçeye etkisi: <b class="${r.gunluk > 0 ? "kotu" : "iyi"}">${r.gunluk > 0 ? "−" : "+"}${fmt(Math.abs(r.gunluk), 2)} milyar ₺/gün</b>${r.enflasyon ? ` · enflasyon <b class="${r.enflasyon > 0 ? "kotu" : "iyi"}">${r.enflasyon > 0 ? "+" : ""}${fmt(r.enflasyon, 1)} puan</b>` : ""}`;
       } catch (_) {} }, 300); };
     bt.onclick = async () => {
-      try { await API.rpc("politika_ayarla", { p_kod: kod, p_deger: +inp.value }); toast("Karar Resmî Gazete'de yayımlandı."); (window.bakanSonrasiYenile || devletEkrani)(); }
+      try { const pr = await API.rpc("politika_ayarla", { p_kod: kod, p_deger: +inp.value }); toast(pr && pr.komisyon ? "Komisyona oyun yazıldı: " + pr.oy : "Karar Resmî Gazete'de yayımlandı."); (window.bakanSonrasiYenile || devletEkrani)(); }
       catch (err) { toast(hataCevir(err.message), true); }
     };
   });
@@ -2346,7 +2346,7 @@ async function kanunTeklifEkrani(tur0, kod0){
   const politik = await API.rpc("cb_bagimsiz_kampanyalar",{p_on_secim:null});
   const cbMi = D.durum.profil.makamlar.some(x=>x.tur==="cb");
   const TURLER = [["serbest","Kanun (serbest metin)"],["vergi","Gelir vergisi oranı kanunu"],["borc_affi","Kredi borç affı kanunu"],["duzenleme","Kural kanunu (mevzuat)"],["butce","Bütçe kanunu"],["secim","Seçim kanunu (baraj)"],["iptal","Kararname iptali"],["anayasa","Anayasa değişikliği"]].filter(([k])=>!politik.gercekci || (cbMi ? k==="butce" : k!=="butce"));
-  iskelet("Kanun teklifi", `<div class="kart"><button class="btn altin" onclick="ekranAc(ekonomiYasaEkrani)">Ekonomik yasa paketleri (10 teklif)</button><button class="btn ikinci" onclick="ekranAc(ozelYasaEkrani)">Asgari ücret / Dokunulmazlık yasası</button></div>
+  iskelet("Kanun teklifi", `<div class="kart"><button class="btn altin" onclick="ekranAc(ekonomiYasaEkrani)">Ekonomik yasa paketleri (10 teklif)</button><button class="btn ikinci" onclick="ekranAc(ozelYasaEkrani)">Dokunulmazlık yasası</button></div>
     <div class="kart"><div class="alan" style="margin-top:0"><label>Teklifin türü</label><select id="ktur">${TURLER.map(([k, a]) => `<option value="${k}" ${k === tur ? "selected" : ""}>${a}</option>`).join("")}</select></div>
       <p class="kucuk" id="tacik" style="margin-top:8px"></p>
       <div class="alan"><label>Başlık</label><input id="kbaslik" maxlength="120"></div>
@@ -3190,10 +3190,10 @@ async function bildirimEkrani(){
 }
 async function resmiKabulYanit(id, kabul) {
   if (!Number.isSafeInteger(Number(id)) || Number(id) <= 0) return;
-  if (!await onayla("Makam görüşmesi", kabul ? "Resmî makam davetini kabul edersen görüşme tamamlanır ve protokole kaydedilir." : "Bu makam davetini reddetmek istiyor musun?", kabul ? "Kabul et" : "Reddet")) return;
+  if (!await onayla("Makam görüşmesi", kabul ? "Kabul edersen davet protokole kaydedilir; görev teklifiyse göreve hemen başlarsın." : "Bu makam davetini reddetmek istiyor musun?", kabul ? "Kabul et" : "Reddet")) return;
   try {
     const yanit = await API.rpc("resmi_kabul_yanit", { p_id: Number(id), p_kabul: !!kabul });
-    toast(yanit.durum === "kabul" ? "Daveti kabul ettin. Görüşme resmî kayda geçti." : yanit.durum === "ret" ? "Daveti reddettin. Makam sahibine bilgi verildi." : "Davetin süresi dolmuş.");
+    toast(yanit.durum === "kabul" ? "Kabul ettin. Resmî kayda geçti." : yanit.durum === "ret" ? "Daveti reddettin. Makam sahibine bilgi verildi." : "Davetin süresi dolmuş.");
     bildirimEkrani();
   } catch (err) { toast(hataCevir(err.message), true); }
 }
@@ -3267,7 +3267,7 @@ const METIN = {
     <h4>Anayasa değişikliği ve halk oylaması</h4>
     <p>Yetki sırası: Anayasa › Kanun › Cumhurbaşkanlığı kararnamesi. Kanunla düzenlenen konuda kararname çıkarılamaz; anayasaya bağlanan kural ancak yeni bir anayasa değişikliğiyle değişir. Anayasa değişikliğini bir milletvekili teklif eder; 24 saatte vekillerin üçte biri imza vermelidir. Meclis gizli oyla oylar: beşte üç kabul çıkarsa değişiklik halk oylamasına gider; üçte iki çıkarsa cumhurbaşkanı yayımlar ya da halkoyuna sunar. Halk oylamasında oylamadan önce kayıtlı bütün oyuncular belirlenen gün 08:00–20:00 arası sandığa gider ve Evet ya da Hayır mührü basar; oy gizlidir, sonuç il il açıklanır. Geçerli oyların yarısından fazlası Evet ise değişiklik yürürlüğe girer.</p>
     <p>Bütçe kanunu gelir vergisinin alt ve üst sınırını (hükümet bu bant içinde ayarlar), belediyelerin vergi payını, partilere hazine yardımını ve bakanlıkların bütçe payını belirler. Asgari ücreti Meclis değil hükümet belirler.</p>
-    <p>Cumhurbaşkanı günde en fazla 3 kararname çıkarır (anayasa değişikliğiyle değişebilir): il desteği, bakanlıklara ek ödenek, bayram ikramiyesi (7 günde bir), kural düzenlemesi, tahvil ihracı (60 günde faiziyle geri ödenir), özelleştirme ve serbest karar. Ekonomiyi cumhurbaşkanı ve kabine yönetir: Çalışma Bakanı asgari ücreti (en fazla %30 artış, 7 günde bir), kıdem primini ve yeni oyunculara sosyal desteği; Maliye Bakanı gelir vergisini; Ulaştırma Bakanı taşınma desteğini belirler. Cumhurbaşkanı bunların hepsini değiştirebilir. Bakanlar ayrıca kasalarındaki parayla icraat yapar: maaş desteği, geçim masrafını düşüren tedbirler, vergi iadesi, afet yardımı, il yatırımları.</p>
+    <p>Cumhurbaşkanı günde en fazla 3 kararname çıkarır (anayasa değişikliğiyle değişebilir): il desteği, bakanlıklara ek ödenek, bayram ikramiyesi (7 günde bir), kural düzenlemesi, tahvil ihracı (60 günde faiziyle geri ödenir), özelleştirme ve serbest karar. Ekonomiyi cumhurbaşkanı ve kabine yönetir: Çalışma Bakanı kıdem primini ve yeni oyunculara sosyal desteği; Maliye Bakanı gelir vergisini; Ulaştırma Bakanı taşınma desteğini belirler. Cumhurbaşkanı bunların hepsini değiştirebilir. Asgari ücreti Asgari Ücret Tespit Komisyonu belirler: devlet, işçi ve işveren temsilcileri her ayın 25-27 arası oylar (bir seferde en fazla %20 artış). Bakanlar ayrıca kasalarındaki parayla icraat yapar: maaş desteği, geçim masrafını düşüren tedbirler, vergi iadesi, afet yardımı, il yatırımları.</p>
     <h4>Para nasıl kazanılır (Hayat sekmesi)</h4>
     <p><b>Maaş kumbarası:</b> maaşın saat saat birikir ama en fazla 16 saatlik birikir (Meclis bunu 12–24 saat arasında değiştirebilir); gelip "Topla" demezsen birikme durur. Kumbara dolunca telefonuna bildirim gelir. <b>Seri:</b> her gün gelip toplarsan maaşına +%5 eklenir (en fazla +%30); bir gün atlarsan seri sıfırlanmaz, bir basamak geri gider. <b>Statü:</b> topladığın her gün +1, kullandığın her oy +3 kıdem puanı kazandırır: Yeni Gelen → Vatandaş → Saygın Vatandaş → Kanaat Önderi → Duayen → Yaşayan Efsane. Her basamak maaşına kıdem primi kadar ekler. <b>Reklam izle:</b> günde 5 kez, her biri 2 saatlik maaş. Mağazadan ₺ paketi de alınabilir.</p>
     <p>Maaşın = asgari ücret × statü × ilinin refahı × destekler. Seçilmiş makamlar ayrıca maaş alır (gerçek oranlarla: cumhurbaşkanı, bakan, milletvekili asgari ücretin yaklaşık 11-13 katı; il belediye başkanı ilin büyüklüğüne göre 6-11 katı). Kesintiler: gelir vergisi (asgari ücret muaftır), kent vergisi ve günlük geçim masrafı (enflasyonla artar).</p>
@@ -3860,7 +3860,7 @@ function hayatCiz(h){
       <div class="kv"><span class="k">Kent vergisi %${fmt(kb.kent_oran, 1)}</span><span class="v kotu">−${gun(s.kent)} ₺</span></div>
       <div class="kv"><span class="k">Geçim masrafı${kb.gecim_indirim ? ` <span class="kucuk">(−%${fmt(kb.gecim_indirim)} indirimli)</span>` : ""}</span><span class="v kotu">−${gun(s.gecim)} ₺</span></div>
       <div class="kv"><span class="k"><b style="color:var(--txt)">Net (günde 3 kez toplarsan)</b></span><span class="v iyi">${gun(s.net)} ₺</span></div>
-      <p class="kucuk" style="margin-top:6px">Asgari ücreti ve vergiyi hükümet, kent vergisini belediye başkanı belirler. Geçim masrafı enflasyonla artar; belediyenin kent lokantası, ulaşım ve kira yardımı hizmetleri düşürür.</p></div>
+      <p class="kucuk" style="margin-top:6px">Asgari ücreti devlet-işçi-işveren komisyonu, vergiyi hükümet, kent vergisini belediye başkanı belirler. Geçim masrafı enflasyonla artar; belediyenin kent lokantası, ulaşım ve kira yardımı hizmetleri düşürür.</p></div>
     <div class="kart"><h2>Sana işleyen hizmetler</h2>
       ${h.etkiler.map(x => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">${e(x.kaynak)}</b>${x.bit ? `<span class="kucuk" style="white-space:nowrap">son ${tarih(x.bit)}</span>` : ""}</div>${etkiCip(x.etkiler)}</div>`).join("")
         || `<div class="bos">Şu an sana işleyen bir hizmet yok. Belediye başkanından kent lokantası, hükümetten destek iste — ya da aday ol, sen vaat et!</div>`}</div>
@@ -4359,7 +4359,7 @@ async function oybKarDagit(id){
 }
 async function ozelYasaEkrani(){
  const d=await API.rpc("ozel_yasa_durum");
- iskelet("Asgari ücret ve dokunulmazlık",`<div class="kart"><h2>Asgari ücret kanunu</h2><p class="alt">Mevcut asgari ücret: ${fmt(d.asgari)} ₺. Yeni tutar şirket personel giderlerini etkiler.</p><div class="alan"><label>Yeni asgari ücret (₺)</label><input id="ozel_asgari" type="number" min="10000" max="500000" value="${d.asgari}"></div><button class="btn altin" onclick="ozelYasaSun('asgari')">Meclise teklif et</button></div>
+ iskelet("Dokunulmazlık ve asgari ücret",`<div class="kart"><h2>Asgari ücret</h2><p class="alt">Mevcut asgari ücret: ${fmt(d.asgari)} ₺. Asgari ücreti Asgari Ücret Tespit Komisyonu belirler: devlet, işçi ve işveren temsilcileri her ayın 25-27 arası oylar. Meclis kanunuyla değiştirilemez.</p></div>
  <div class="kart"><h2>Siyasi dokunulmazlık kanunu</h2><p class="alt">Mevcut durum: ${d.dokunulmazlik?'Yürürlükte':'Yürürlükte değil'}. Bu kanun milletvekillerinin hukuki statüsüne ilişkin bir oyun kuralı belirler.</p><div class="alan"><label>Önerilen karar</label><select id="ozel_dokunulmazlik"><option value="1">Dokunulmazlık getirilsin</option><option value="0">Dokunulmazlık kaldırılsın</option></select></div><button class="btn altin" onclick="ozelYasaSun('dokunulmazlik')">Meclise teklif et</button></div>`,{geri:true});
 }
 async function ozelYasaSun(tur){const v=Number(document.getElementById("ozel_"+tur).value);try{await API.rpc("ozel_yasa_teklif",{p_tur:tur,p_deger:v});toast("Kanun teklifi Meclise sunuldu");ozelYasaEkrani()}catch(err){toast(hataCevir(err.message),true)}}
