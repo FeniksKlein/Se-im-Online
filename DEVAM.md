@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 09.12.2026 — 2026.12.09-1 KASASI EKSİYE DÜŞEN ŞİRKET HEMEN BATMAZ, KONKORDATOYA GİRER (destek #1548, #1661; sunucu canlıda 09.12 gece; yalnız iki açıklama metni web'de bu commit'le)
+- **Olay:** MSY İNŞAAT (Safi) 5.678 ₺, Milli İnşaat LTD. ŞTİ. (ernstemr/ergun35) 360 ₺ kasa açığıyla 07.12'de anında battı; ellerinde onar satılık konut/dükkân vardı. Var olan 14 günlük konkordato bu yolda atlanıyordu.
+- **Kural (Ercan onayı: "Uygula")** `zz_20261209_iflas_yerine_konkordato.sql` (= `migrations/…`, canlı `iflas_yerine_konkordato_20261209`; /*KONK_ONCE*/): `pazar_hesapla` ve `ajans_hesapla` kasa < 0 olunca şirketi kapatmaz, `oyun.konkordato_baslat` çağırır. 14 gün sonunda kasa >= 0 ise kurtulur, değilse `konkordato_tick` iflas ettirir. Banka hariç.
+- **Tek seferlik geri açma** `migrations/20261209_iflas_iki_sirket_geri_acma.sql` (kurulum dosyasına girmez, tekrar çalıştırılmaz): iki şirket batış anındaki açıkla, ortakları, konutları ve KREDİ BORÇLARIYLA (1.789.494 ₺ / 1.514.314 ₺) döndü, konkordatoya girdi; kapalı kaldıkları günlerin taksiti ve günlük hesabı işlenmedi; otopilot fiyatı yeniden hesaplandı. CK MEDYA (haksız kazanç dosyası) açılmadı.
+- **Bilgi:** iki inşaat şirketinin günlük faaliyeti en iyi ayarda bile zararda (kuruluş koruması bitti); kazançları konut satışından gelir.
+- **Test:** canlıda geri alınan deneme (açık kalma, 14 gün sonunda iflas, kasa artıdaysa kurtulma).
+
 ## 08.12.2026 — 2026.12.08-3 YARDIMCI KADROSU + ASGARİ ÜCRET KOMİSYONU + RAPOR AÇIKLARI (sunucu canlıda 08.12; ekran metinleri web'de bu commit'le, telefonlar eski ekranla da kullanır)
 - **İstek (Ercan):** önceki listeden uygun olanları yap (seçim Claude'a bırakıldı: komisyon + yardımcılar); "Beta Hmm" sohbetinin son 3-4 günündeki mantıklı önerileri düzelt, yayına al.
 - **Sunucu** `zz_20261208_rapor_yardimci_asgari.sql` (= `migrations/20261208_rapor_yardimci_asgari.sql`; canlı `beta_rapor_20261208_a, b1, b2, c, d, e, f`). Yeni public RPC yok; hepsi makam ajandasından (`resmi_program_*`) çalışır.

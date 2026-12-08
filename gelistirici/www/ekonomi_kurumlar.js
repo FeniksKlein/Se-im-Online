@@ -224,7 +224,7 @@ async function konkordatoEkrani(){
     const v = EK.konk = await API.rpc("konkordato_ekrani");
     iskelet("Konkordato ve iflas", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${EK_IKON.konk}</span><div><h2>Batan şirketler</h2>
-        <p class="alt">Zarar eden şirketlerin kasası eksiye düşer. Konkordato 14 günlük kurtarma süresidir; bu sürede ortaklar sermaye koymazsa şirket iflas eder.</p></div></div>
+        <p class="alt">Zarar eden şirketlerin kasası eksiye düşer. Konkordato 14 günlük kurtarma süresidir; kasa bu sürede satışlarla ya da ortakların koyduğu parayla artıya geçmezse şirket iflas eder.</p></div></div>
         <p class="pz-not">${e(v.kural)}</p></div>
       ${(v.riskli || []).length ? `<div class="kart"><h2>Zor durumdaki şirketlerim</h2>${v.riskli.map(s => `<div class="pz-satir"><span class="sol"><b>${e(s.ad)}</b>
           <span class="kucuk" style="display:block">Kasa ${ekTL(s.kasa)} · otomatik konkordato eşiği ${ekTL(s.otomatik_esik)}</span></span>

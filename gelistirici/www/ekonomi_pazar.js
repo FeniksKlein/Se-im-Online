@@ -60,7 +60,7 @@ async function pazarMerkezEkrani(){
     iskelet("Rekabetçi şirketler", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${PZ_IKON.sirket}</span><div><h2>Kendi işini kur, rakiplerinle yarış</h2>
         <p class="alt">Şirketin seçtiğin ilde faaliyet gösterir. O ilin pazarını aynı türdeki oyuncu şirketleriyle paylaşırsın: boş ilde kazanırsın, kalabalık ilde fiyat savaşı zarar ettirir.</p></div></div>
-        <p class="pz-not">Fiyatını ve kaliteni sen seçersin. Kâr her gün hesaplanır ve ortaklara ödenir, %${fmt(k.kurumlar)} kurumlar vergisi hazineye, belediyenin ruhsat harcı il kasasına gider. Kasası biten şirket iflas eder.</p></div>
+        <p class="pz-not">Fiyatını ve kaliteni sen seçersin. Kâr her gün hesaplanır ve ortaklara ödenir, %${fmt(k.kurumlar)} kurumlar vergisi hazineye, belediyenin ruhsat harcı il kasasına gider. Kasası eksiye düşen şirket 14 günlük konkordatoya girer; açık kapanmazsa iflas eder.</p></div>
       <div class="kart"><h2>Üç adımda şirket</h2>
         <div class="kv"><span>1. Aşağıdan şirket türünü seç</span><b>Okul, hastane, market…</b></div>
         <div class="kv"><span>2. Haritadan rakibi az ili seç</span><b>Fırsat çubuğu</b></div>

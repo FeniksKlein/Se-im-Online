@@ -353,7 +353,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 08.12.2026: iş ilanında kâra göre taban maaş (destek #1629). kademeli_getiri_istihdam'dan SONRA (yerinde yamalar).
   'zz_20261208_kardan_taban_maas.sql',
   // 08.12.2026: rapor açıkları, bakan/belediye/vali yardımcısı kadrosu, Asgari Ücret Tespit Komisyonu
-  'zz_20261208_rapor_yardimci_asgari.sql'];
+  'zz_20261208_rapor_yardimci_asgari.sql',
+  // 09.12.2026: kasası eksiye düşen şirket hemen batmaz, konkordatoya girer (destek #1661). pazar_hesapla/ajans_hesapla'nın son hâline yama, EN SONDA.
+  'zz_20261209_iflas_yerine_konkordato.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
