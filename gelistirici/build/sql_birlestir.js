@@ -359,7 +359,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: MASAK'a yalnız riskli işlem dosya olarak düşer (puan eşiği, tek dosya, izleme kaydı). masak_tarama ve masak_* yamalarından SONRA, EN SONDA.
   'zz_20261209_masak_risk_esigi.sql',
   // 09.12.2026: kitap baskı gideri şirket hareketlerinde adıyla yazar (destek #1691). Kitap yamalarından SONRA.
-  'zz_20261209_kitap_baski_gideri.sql'];
+  'zz_20261209_kitap_baski_gideri.sql',
+  // 09.12.2026: milletvekili fezlekesi ve dokunulmazlığın kaldırılması. mahkeme_tick, baro_dava_bilgi ve dokunulmazlik_engel'in son hâline yama, EN SONDA.
+  'zz_20261209_mv_fezleke.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

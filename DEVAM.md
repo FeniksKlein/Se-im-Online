@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 09.12.2026 — 2026.12.09-3 MİLLETVEKİLİ FEZLEKESİ (sunucu canlıda 09.12 gece; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** "Milletvekillerine fezleke düzenleme gelsin, gerçekte nasılsa öyle olsun; mantığı, usulü."
+- **Akış** `zz_20261209_mv_fezleke.sql` (= `migrations/…`, canlı `mv_fezleke_20261209`): suç duyurusu (her oyuncu, günde 2) → Yüksek Mahkeme üyesi fezleke yazar ya da takipsizlik verir (üye başına günde 3) → ad çekmeyle 5 kişilik Hazırlık Komisyonu 48 sa → Karma Komisyon (Anayasa + Adalet komisyonu geçerli üyeleri) 48 sa → Genel Kurul açık oylama 48 sa, katılanların yarısından fazlası ve en az 151 kabul → AYM başvurusu 48 sa, karar 48 sa → kamu davası. Süreler `oyun.mvf_ayar`.
+- **Erteleme:** Karma Komisyon ertelerse bir vekil 24 saatte itiraz edip Genel Kurula götürür. Kalkmayan dosya silinmez; vekillik bitince (24 saat sonra) dava açılır. Yeniden seçilen için Meclis'in yeni kararı gerekir; süren davası durur.
+- **Bağımsızlık:** davacı = fezlekeyi yazan üye, bu yüzden `dava_heyeti` onu hâkim saymaz; AYM aşamasında da oy veremez. İlgili vekil ve Meclis Başkanı oy kullanamaz.
+- **Dokunulmazlık yalnız o dosya için kalkar:** `oyun.mvf_dava_serbest(dava)`; `mahkeme_tick`, `baro_dava_bilgi`, `tg_dava_tekrar_engel`, `dokunulmazlik_engel` yerinde yamalandı (/*MVF*/). Gözaltı koruması sürüyor. Zamanlayıcı adımı `mv_fezleke` (5 dk).
+- Hiç yayımlanmamış eski taslak `zz_20261117_mv_fezleke_dokunulmazlik.sql` silindi.
+- **Ekran** `www/mv_fezleke.js`: Adliye ve Meclis › Yasama.
+- **Test:** yerel PG senaryosu, canlıda geri alınan uçtan uca deneme, `mv_fezleke_arayuz` TAMAM. `meclis_sandalye_arayuz` önceki sürümde de aynı metin beklentisiyle kalıyor ("Öz geçmiş" / "Öz Geçmiş").
+
 ## 09.12.2026 — KİTAP BASKI GİDERİ ADIYLA YAZAR (destek #1691; yalnız sunucu, canlıda 09.12 gece)
 - Baskı gideri şirket işlemlerinde "Diğer kasa çıkışı" görünüyordu. `uc_kitap_islem` artık `sirket_kasa_log`a "Yeni baskı gideri: «kitap», 50 adet × 2.000 ₺ fiyatın %40'ı" yazar; `sirket_kasa_kaynak.loglar=true` (çift satır olmaz). Eski satırlar "Kitap baskı gideri" oldu. Kâr/vergi hesapları aynı.
 - Dosya `zz_20261209_kitap_baski_gideri.sql` (canlı `kitap_baski_gideri_satiri_20261209`; migration içinde geri alınan sınama).
