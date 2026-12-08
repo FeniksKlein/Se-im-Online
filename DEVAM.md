@@ -5,6 +5,18 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 09.12.2026 — 2026.12.09-4 SİYASET YARIŞMASI: HAFTALIK, ELEME USULÜ, 15 SORU (sunucu canlıda 09.12 gece, KAPALI bekliyor; ekran web'de bu commit'le, telefonlarda 1.0.17 ile)
+- **İstek (Ercan):** "Haftalık eleme usulü 15 soruluk yarışma; herkes aynı anda başlar, bilemeyen elenir, hepsini bilen ödül alır. Cevap süresi 10-12-15 saniye: düşünmeye zaman kalsın, araştırmaya kalmasın. 15/15 yapan olmazsa para diğer haftaya devretsin."
+- **⚠️ SORULAR DEPOYA YAZILMAZ** (depo herkese açık). Yalnız canlı `oyun.sy_soru` tablosunda; migration'a da konmaz (`execute_sql` ya da yönetici ekranı). İlk 15 soru yüklü, kaynakları kontrol edildi.
+- **Kurallar** (`oyun.sy_ayar`): pazar 21.00, büyük seçim günüyse ertesi gün; 5 kolay + 5 orta (12 sn), 5 zor (15 sn); havuz 500 bin ₺, kazananlara eşit, kişi başı en çok havuzun %20'si; 15/15 yoksa devreder, en çok 1 milyon ₺; kazanan varsa havuz 500 bine döner. Ücretsiz, 3 günlük hesap, cihaz başına bir kişi, yönetici hesabı yarışamaz.
+- **Çalışma:** takvim (`sy_yarisma_soru.acilis/kapanis/son`) başlamadan 10 dk önce yazılır; hangi sorunun açık olduğunu saat belirler, saniyelik zamanlayıcı yok. `sy_tick` (1 dk): planlama, 15 dk önce bildirim, soru hazırlama, bitirme ve ödeme. Şık sırası oyuncuya özel; doğru cevap süre bitmeden hiçbir RPC'den dönmez.
+- **Kendiliğinden açılır:** son 3 günde girenlerin %60'ı 2026.12.09-4 ve üstü sürümdeyse `aktif=true` olur, yöneticiye bildirim gider. (09.12'de oyuncuların %99'u telefonda, 2026.12.02-10.)
+- **Soru biterse:** 4 gün kala yöneticiye günlük bildirim; yarışma anında her zorlukta 5 soru yoksa bir hafta ertelenir.
+- **Ekran** `www/siyaset_yarismasi.js`: Gündem kartı (Sandık ve manşetin altında) ve yarışma ekranı; yöneticide soru ekle / tarih / iptal / aç-kapat.
+- **Dosyalar:** `zz_20261209_siyaset_yarismasi.sql` (= `migrations/…`, canlı `siyaset_yarismasi_a/b/c_20261209`).
+- **Test:** yerel PG senaryosu (katılım, sızıntı, süre, eleme, ödeme, devir, erteleme, yönetim); canlıda geri alınan deneme, 199 oyuncu: soru 0,24 ms, cevap 0,37 ms, sonuç 0,48 ms. `siyaset_yarismasi_arayuz`, `sandik_arayuz`, `ara_secim_arayuz` TAMAM.
+- **Mağaza:** `mobil/magaza.json` 1.0.17 (19), notlar `mobil/SURUM_1_0_17.md`.
+
 ## 09.12.2026 — 2026.12.09-3 MİLLETVEKİLİ FEZLEKESİ (sunucu canlıda 09.12 gece; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** "Milletvekillerine fezleke düzenleme gelsin, gerçekte nasılsa öyle olsun; mantığı, usulü."
 - **Akış** `zz_20261209_mv_fezleke.sql` (= `migrations/…`, canlı `mv_fezleke_20261209`): suç duyurusu (her oyuncu, günde 2) → Yüksek Mahkeme üyesi fezleke yazar ya da takipsizlik verir (üye başına günde 3) → ad çekmeyle 5 kişilik Hazırlık Komisyonu 48 sa → Karma Komisyon (Anayasa + Adalet komisyonu geçerli üyeleri) 48 sa → Genel Kurul açık oylama 48 sa, katılanların yarısından fazlası ve en az 151 kabul → AYM başvurusu 48 sa, karar 48 sa → kamu davası. Süreler `oyun.mvf_ayar`.

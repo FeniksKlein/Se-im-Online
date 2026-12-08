@@ -361,7 +361,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: kitap baskı gideri şirket hareketlerinde adıyla yazar (destek #1691). Kitap yamalarından SONRA.
   'zz_20261209_kitap_baski_gideri.sql',
   // 09.12.2026: milletvekili fezlekesi ve dokunulmazlığın kaldırılması. mahkeme_tick, baro_dava_bilgi ve dokunulmazlik_engel'in son hâline yama, EN SONDA.
-  'zz_20261209_mv_fezleke.sql'];
+  'zz_20261209_mv_fezleke.sql',
+  // 09.12.2026: haftalık Siyaset Yarışması (yarisma_*). Sorular depoda DEĞİL, yalnız canlı oyun.sy_soru tablosunda.
+  'zz_20261209_siyaset_yarismasi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

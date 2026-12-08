@@ -620,6 +620,7 @@ const YUK = window.YUK = (function(){
   // 27.10.2026: bakanlık masası, devlet bütçesi, cüzdan hareketleri ve şirket inceleme raporu salt okunur
   ["bakanlik_masasi","bakanlik_etkinlikleri","yurutme_butce_masasi","cuzdan_hareketleri","sirket_satis_raporu","ilan_sirket_raporu"].forEach(f => OKU.add(f));
   OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
+  ["yarisma_durum","yarisma_soru","yarisma_sonuc"].forEach(f => OKU.add(f)); // 09.12.2026: Siyaset Yarışması (STABLE)
   ["hukumet_sozcu_panel","hukumet_sozcu_adaylari"].forEach(f => OKU.add(f)); // 02.12.2026: Hükümet Sözcüsü (STABLE)
   ["cb_sozcu_panel","cb_sozcu_adaylari"].forEach(f => OKU.add(f)); // 03.12.2026: Cumhurbaşkanlığı Sözcüsü (STABLE)
   const onb = new Map(), ucusta = new Map();
