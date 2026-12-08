@@ -32,7 +32,8 @@ const shot = process.argv[2];
         dilimler: [{ alt: 0, ust: 500000, oran: 2.5 }, { alt: 500000, ust: 2000000, oran: 1.2 }, { alt: 2000000, ust: 5000000, oran: 0.6 }, { alt: 5000000, ust: null, oran: 0.3 }],
         patron: { aktif: false, bitis: null, ek: 250000 }, sirketler: [{ id: 168, ad: 'BALKES A.Ş', sermaye: 445000, pay: 100, olgunluk: 72 }] };
       const sirket = () => ({ sirket_id: 168, ad: 'BALKES A.Ş', kasa: 105000, sermaye: 445000, kontenjan: 3, kontenjan_birim: 200000, kontenjan_max: 10,
-        piyasa_ucret: 2500, katma_kat: 1.35, maas_taban: 1500, maas_tavan: 20000,
+        piyasa_ucret: 2500, katma_kat: 1.35, maas_taban: 2650, maas_tavan: 20000,
+        taban_detay: ESKI ? undefined : { taban: 2650, genel: 1500, pay: 1150, gunluk_kar: 13850, oran: 25, kontenjan: 3, ust: 3000, yeni: false },
         ilan: { id: 2, sirket_id: 168, sirket: 'BALKES A.Ş', sektor: 'Sanayi Üretimi', il: 'Balıkesir', maas: 2500, kontenjan: 2, dolu: 1, aciklama: 'Fabrikamıza işçi aranıyor', acik: true, odeme_guvenli: true },
         basvurular: ST.bas, calisanlar: ST.cal, son7: { mesai: 4, maas: 10000, katma: 13500, vergi: 875 } });
       const panel = () => ({ acik: true, piyasa_ucret: 2500, maas_taban: 1500, maas_tavan: 20000, katma_kat: 1.35, pasif_gun: 7, min_hesap_gun: 3, ek_is_kalan: 4,
@@ -101,6 +102,9 @@ const shot = process.argv[2];
     assert.match(p, /Mehmet Uzunisimlioğlu Kaya/, et('çalışan'));
     assert.match(p, /Bugün mesaide/, et('mesai etiketi'));
     assert.match(p, /3\.375/, et('katma değer örneği'));
+    const tb = await page.textContent('#kiTaban');
+    assert.match(tb, /1\.500/, et('genel taban')); assert.match(tb, /\+1\.150/, et('kâr payı')); assert.match(tb, /2\.650/, et('şirket tabanı'));
+    assert.equal(await page.inputValue('#kiMaas'), '2650', et('tabanın altındaki eski ilan maaşı tabana çekilir'));
     assert.deepEqual(await tasma(), [], et('personel taşma'));
     await cek('personel');
     await page.fill('#kiMaas', '3000'); await page.fill('#kiKont', '3');

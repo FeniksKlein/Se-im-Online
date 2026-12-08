@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 08.12.2026 — 2026.12.08-2 İŞ İLANINDA KÂRA GÖRE TABAN MAAŞ (destek #1629; sunucu canlıda 08.12 gece; döküm kartı web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** KnnCml'nin "işletmenin kârına göre taban maaş, kârın %20-30'u çalışana" önerisi mantıklıysa yayına alınsın.
+- **Ölçüm:** formül aynen uygulansaydı kişi başı pay ortanca ~174 ₺ çıkıyordu (mevcut taban 1.500 ₺); kuruluş maliyetini 30 güne bölüp düşmek çoğu şirkette kârı sıfırlıyordu. Bu yüzden pay, genel tabanın ÜSTÜNE eklenir; kuruluş maliyeti yerine 7 günden yeni şirket muaf.
+- **Kural** `zz_20261208_kardan_taban_maas.sql` (= `migrations/20261208_kardan_taban_maas.sql`, canlı `kardan_taban_maas_20261208`; /*KAR_TABAN*/): taban = 1.500 + son 7 tam günün günlük ort. kârı × %25 / kontenjan (50 ₺'ye aşağı yuvarlanır), en çok 3.000 ₺ (katma değer 3.375 ₺'nin altında: işçi almak zarar ettirmez). Kârdan personel mesaisi ve ihale blokesi/iadesi hariç. `oyun.ist_taban`, `oyun.ist_taban_detay`; ayarlar `kg_ayar.taban_kar_oran / taban_ust / taban_basla`.
+- Süren sözleşmeler aynen; maaş tabanın altına düşürülemez, artırmak serbest. Kuraldan önceki taban altı ilanda işçi alırken önce ilan güncellenir. Mağazadaki uygulama yeni alt sınırı (`maas_taban`) zaten gösterir.
+- **Uygulama anında:** 316 şirketten 91'inde taban 1.500'ün üstünde; açık 156 ilandan 12'si tabanın altında.
+- **Test:** `kademe_istihdam_arayuz.js` (390/320) TAMAM; canlıda geri alınan deneme (ilan, düşürme, artırma, eski ilanla alım).
+
 ## 08.12.2026 — 2026.12.08-1 BETA GRUBU GERİ BİLDİRİMLERİ, 5–8 Aralık (sunucu canlıda 08.12 ~23.20; ekranlar web'de bu commit'le, telefonlar sonraki mağaza sürümüyle)
 - **İstek (Ercan):** WhatsApp beta grubunda cumartesiden beri yazılan hatalar ve mantıklı öneriler düzeltilip yayına alınsın.
 - **Sunucu** `zz_20261208_beta_geri_bildirim.sql` (= `migrations/20261208_beta_geri_bildirim.sql`; canlıda üç parça: `beta_geri_bildirim_20261208_a`, `…_b_bakanlik_danismanlik`, `…_c_valiler_kararnamesi`). Her parça kendi içinde geri alınan denemeyle uygulandı.

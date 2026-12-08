@@ -120,6 +120,17 @@
     catch (err) { iskelet("Personel", `<div class="kart"><p class="alt">${esc(hataYaz(err))}</p></div>`, { geri: true }); return; }
     personelCiz(d);
   };
+  /* Kâra göre taban maaş (08.12.2026 · sunucu: sql/zz_20261208_kardan_taban_maas.sql) */
+  function tabanHtml(d) {
+    const t = d.taban_detay; if (!t) return "";
+    const neden = t.yeni ? "Şirket 7 günden yeni olduğu için şimdilik yalnız genel taban geçerli."
+      : Number(t.pay) > 0 ? `Son 7 günde günlük ortalama kâr ${tl(t.gunluk_kar)}. Bunun ${yuzde(t.oran)}'i ${Number(t.kontenjan)} kişilik kontenjana bölünür.`
+      : "Son 7 günün kârı ek pay çıkarmıyor; yalnız genel taban geçerli.";
+    return `<div id="kiTaban" style="margin-top:12px"><div class="kv"><span class="k">Genel taban</span><span class="v">${tl(t.genel)}</span></div>
+      <div class="kv"><span class="k">Kârdan çalışan payı</span><span class="v">+${tl(t.pay)}</span></div>
+      <div class="kv"><span class="k"><b>Bu şirketin taban maaşı</b></span><span class="v"><b>${tl(t.taban)}</b></span></div>
+      <p class="ki-not">${neden} Taban en çok ${tl(t.ust)} olur.</p></div>`;
+  }
   function personelCiz(d) {
     const id = Number(d.sirket_id), il = d.ilan;
     const katmaOrnek = Math.round(Math.min(2500, d.piyasa_ucret) * d.katma_kat);
@@ -130,11 +141,12 @@
       ${d.son7 && Number(d.son7.mesai) > 0 ? `<div class="kv"><span class="k">Son 7 gün</span><span class="v">${d.son7.mesai} mesai · net ${tl((d.son7.katma || 0) - (d.son7.maas || 0) - (d.son7.vergi || 0))}</span></div>` : ""}
     </section>`;
     h += `<section class="kart ki-form"><h2>İş ilanı ${il && il.acik ? '<span class="ki-etiket">Yayında</span>' : il ? '<span class="ki-etiket sari">Kapalı</span>' : ""}</h2>
-      <label for="kiMaas">Günlük maaş (₺)</label><input id="kiMaas" type="number" inputmode="numeric" min="${d.maas_taban}" max="${d.maas_tavan}" step="100" value="${il ? Number(il.maas) : d.piyasa_ucret}">
+      <label for="kiMaas">Günlük maaş (₺)</label><input id="kiMaas" type="number" inputmode="numeric" min="${d.maas_taban}" max="${d.maas_tavan}" step="100" value="${Math.max(Number(d.maas_taban) || 0, il ? Number(il.maas) : Number(d.piyasa_ucret))}">
       <label for="kiKont">Kaç kişi alınacak</label><input id="kiKont" type="number" inputmode="numeric" min="1" max="${d.kontenjan}" step="1" value="${il ? Math.min(Number(il.kontenjan), d.kontenjan) : 1}">
       <label for="kiAcik">Kısa açıklama (isteğe bağlı)</label><textarea id="kiAcik" maxlength="300" placeholder="Örneğin: Fabrikamıza düzenli çalışacak arkadaş arıyoruz.">${esc(il ? il.aciklama : "")}</textarea>
       <div class="ki-dugmeler"><button type="button" class="btn altin" id="kiIlanVer">${il && il.acik ? "İlanı güncelle" : "İlanı yayınla"}</button>
       ${il && il.acik ? `<button type="button" class="btn ikinci" id="kiIlanKapat">İlanı kapat</button>` : ""}</div>
+      ${tabanHtml(d)}
       <p class="ki-not">Maaş ${tl(d.maas_taban)} – ${tl(d.maas_tavan)} arası. Kasada en az 7 günlük maaş varsa ilanında "ödeme güvenli" görünür.</p></section>`;
     const bas = d.basvurular || [];
     h += `<section class="kart"><h2>Başvurular <span class="kucuk">${bas.length}</span></h2>${bas.length ? bas.map(b => `<div class="ki-satir"><div class="ki-orta"><b>${esc(b.ad)}</b><span>Kıdem ${esc(b.kidem)} · ${tarih(b.zaman)}${b.mesaj ? " · “" + esc(b.mesaj) + "”" : ""}</span></div>
