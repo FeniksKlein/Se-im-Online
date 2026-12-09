@@ -390,7 +390,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: Hayır eseri açılış töreni (hayir_toren*): protokol, konuşma, tepki, kurdele. hayir_eserleri'nden SONRA.
   'zz_20261209_hayir_toren.sql',
   // 09.12.2026: Parti değiştiren milletvekili için güncel parti esas (grup kararı bildirimi, vekil sayıları). Destek #1642.
-  'zz_20261209_mv_guncel_parti.sql'];
+  'zz_20261209_mv_guncel_parti.sql',
+  // 09.12.2026: Parti değişince sözcülük ve açık seçim müşahitliği de düşer (eski partinin bildirimi gitmesin).
+  'zz_20261209_parti_degisim_gorev.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

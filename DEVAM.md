@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-19 KENDİ PARTİSİ DIŞINDA PARTİ BİLDİRİMİ YOK (yalnız sunucu, canlıda)
+- **İstek (Ercan):** herkes için: kimseye kendi partisi dışında parti bildirimi gitmesin.
+- **Tarama:** parti adına bildirim alan görevlerin hepsi (GBY, GBY yetkisi, il başkanlığı/yönetimi, kollar, teşkilat, PDK, grup başkanlığı, gölge kabine, GB) parti değişince zaten düşüyordu; görevdeki vekiller -18 ile düzeldi. İki istisna: `parti_sozcu` (1 kayıt) ve açık seçimdeki `musahit` (1 kayıt).
+- **Düzeltme** `gelistirici/sql/zz_20261209_parti_degisim_gorev.sql`: `profiller` üzerinde `parti_degisim_gorev` tetikleyicisi — parti değişince eski partinin sözcülüğü silinir, açık seçim müşahitliği `iptal_at` ile düşer; mevcut iki eski kayıt temizlendi. Doğrulama: eski kayıt 0; sözcü partiden ayrılınca sözcülük 0 (geri alınan deneme).
+- **Kural:** partiye özel bildirim alıcısı her zaman `profiller.parti_id` ile seçilir; parti adına yeni görev tablosu eklenirse bu tetikleyiciye eklenir.
+
 ## 09.12.2026 — 2026.12.09-18 PARTİ DEĞİŞTİREN VEKİL: GÜNCEL PARTİ ESAS (yalnız sunucu, canlıda; mağaza güncellemesi gerekmez)
 - **Destek #1642 (Cimri_Arsaa):** CYP'den seçilip DETP'ye geçen vekile hâlâ CYP grup kararı bildirimi geliyordu.
 - **Sebep:** `makamlar.parti_id` seçildiği partidir; sandalye sayımı (`vekil_parti_sayim`) `profiller.parti_id`'yi esas alırken 7 fonksiyon görevdeki vekil için seçim partisini okuyordu. Canlıda 92 vekilde fark vardı.
