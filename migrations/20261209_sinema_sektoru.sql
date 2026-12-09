@@ -509,13 +509,13 @@ end $f$;
 
 -- ---------------------------------------------------------------- gün kapanışı
 create or replace function oyun.sn_gun_kapat(p_gun date) returns jsonb language plpgsql set search_path='' as $f$
-declare t timestamptz := oyun.simdi(); r record; g numeric; top numeric := 0; npc numeric := 0; tlm numeric := oyun.pazar_tl_milyar(); sw numeric; ai numeric; hedef numeric; yeni numeric; odeyen bigint[] := '{}';
+declare t timestamptz := oyun.simdi(); r record; g numeric; top numeric := 0; npc numeric := 0; tlm numeric := oyun.pazar_tl_milyar(); sw numeric; ai numeric; hedef numeric; yeni numeric; odeyen bigint[] := '{}'; ri oyun.sn_isletme;
 begin
   -- 1) Günlük gider: ödeyemeyen işletme o gün gelir yazamaz
-  for r in select * from oyun.sn_isletme where aktif order by id for update loop
-    g := oyun.sn_gunluk_gider(r);
-    if r.kasa >= g then perform oyun.sn_kasa(r.id, -g, 'Günlük işletme gideri', t); odeyen := odeyen || r.id;
-    else perform oyun.bildir(oyun.sn_yonetici(r.id), format('⚠️ %s günlük giderini (%s ₺) ödeyemedi; bugün gelir yazılmadı. Kasaya sermaye koy.', r.ad, oyun.tl(g)), t);
+  for ri in select * from oyun.sn_isletme where aktif order by id for update loop
+    g := oyun.sn_gunluk_gider(ri);
+    if ri.kasa >= g then perform oyun.sn_kasa(ri.id, -g, 'Günlük işletme gideri', t); odeyen := odeyen || ri.id;
+    else perform oyun.bildir(oyun.sn_yonetici(ri.id), format('⚠️ %s günlük giderini (%s ₺) ödeyemedi; bugün gelir yazılmadı. Kasaya sermaye koy.', ri.ad, oyun.tl(g)), t);
     end if;
   end loop;
   -- 2) Oyuncu sinemaları
@@ -555,11 +555,11 @@ begin
   update oyun.sn_aktor a set izlenme = a.izlenme + z.s from (
     select x.user_id, sum(gi.seyirci) s from oyun.sn_gise gi join oyun.sn_rol x on x.film_id = gi.film_id and x.user_id is not null where gi.gun = p_gun group by x.user_id) z where z.user_id = a.user_id;
   -- 5) Platformlar: abone hedefe yaklaşır, günlük abonelik geliri yazılır
-  for r in select j.* from oyun.sn_isletme j where j.tur = 'platform' and j.aktif and j.id = any(odeyen) order by j.id loop
-    hedef := coalesce(oyun.sn_platform_hedef(r, t), 0);
-    yeni := greatest(0, round(r.abone + (hedef - r.abone) * oyun.sn_p('plat_hiz')));
-    update oyun.sn_isletme set abone = yeni where id = r.id;
-    perform oyun.sn_kasa(r.id, yeni * r.abone_ucret / 30, format('Abonelik geliri (%s abone)', oyun.tl(yeni)), t);
+  for ri in select j.* from oyun.sn_isletme j where j.tur = 'platform' and j.aktif and j.id = any(odeyen) order by j.id loop
+    hedef := coalesce(oyun.sn_platform_hedef(ri, t), 0);
+    yeni := greatest(0, round(ri.abone + (hedef - ri.abone) * oyun.sn_p('plat_hiz')));
+    update oyun.sn_isletme set abone = yeni where id = ri.id;
+    perform oyun.sn_kasa(ri.id, yeni * ri.abone_ucret / 30, format('Abonelik geliri (%s abone)', oyun.tl(yeni)), t);
   end loop;
   -- 6) Vizyonu biten filmler
   update oyun.sn_salon x set film_id = null, bas = null from oyun.sn_film f where f.id = x.film_id and f.durum = 'vizyon' and f.vizyon_bas <= t - make_interval(days => oyun.sn_p('vizyon_gun')::int);
