@@ -23,7 +23,7 @@ update oyun.sn_ayar set p = '{
  "film_3":0.30,"film_5":0.72,"film_7":1.43,"ekip_1":0.12,"ekip_2":0.30,"mekan_kira":0.048,"mekan_doga":0.072,
  "kadro_min_3":0.036,"kadro_max_3":0.072,"kadro_min_5":0.072,"kadro_max_5":0.143,"kadro_min_7":0.143,"kadro_max_7":0.286,
  "egitim":0.06,"egitim_gun":3,"komisyon":0.20,"ajans_kota":15,
- "gise_kat":18,"ref_bilet_taban":60,"ref_bilet_puan":12,"esneklik":1.6,"salon_kap":1400,"il_us":0.6,"w0":2,
+ "gise_kat":26,"ref_bilet_taban":60,"ref_bilet_puan":12,"esneklik":1.6,"salon_kap":1400,"il_us":0.6,"w0":2,
  "npc_kapsama":0.20,"npc_w0":5,"ithal_puan":5,"vizyon_gun":21,
  "pay_sinema":0.50,"pay_yapim":0.45,"pay_bel":0.05,
  "plat_gelir":0.4,"plat_ref":90,"plat_w0":6,"plat_hiz":0.06,"plat_esneklik":1.2,"plat_yeni_gun":14,

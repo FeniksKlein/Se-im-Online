@@ -365,7 +365,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: haftalık Siyaset Yarışması (yarisma_*). Sorular depoda DEĞİL, yalnız canlı oyun.sy_soru tablosunda.
   'zz_20261209_siyaset_yarismasi.sql',
   // 09.12.2026: mağaza teşvik paketi (Başlangıç Paketi görünür + ikram, kart hatırlatması, abonelik hazırlığı, destek ligi). magaza_durum ve odeme_isle'nin son hâline yama, EN SONDA.
-  'zz_20261209_magaza_tesvik.sql'];
+  'zz_20261209_magaza_tesvik.sql',
+  // 09.12.2026: Sinema ve Dizi sektörü (sn_*, sinema_*). Kendi içinde kapalı modül; oyun.sirketler'e dokunmaz.
+  'zz_20261209_sinema_sektoru.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

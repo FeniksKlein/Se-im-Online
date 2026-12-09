@@ -4,6 +4,22 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-6 SİNEMA VE DİZİ SEKTÖRÜ (sunucu canlıda, KAPALI bekliyor; ekranlar web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** kazancı yönlendirecek yeni sektör: yapım şirketi, cast ajansı, sinema, Netflix tarzı yayın platformu, aktörlük. Kuruluş pahalı ve kıdemli, kazanç aşırı değil, para hemen çıkmasın; sinema sahibi bilet fiyatını kendi belirlesin, tahmini kazancı görsün ama kesin olmadığı yazsın.
+- **Kendi içinde kapalı modül** `zz_20261209_sinema_sektoru.sql` (= `migrations/20261209_sinema_sektoru.sql`): işletmeler `oyun.sn_isletme`'de, `oyun.sirketler`'e DOKUNMAZ (şirket hakkı, ruhsat, haftalık pasif gelir, halka arz, MASAK bu işletmeleri görmez). Oyunla bağ: `para_islem` (tür `sinema`), `bildir`, `kidem_puani`, `ajans_yayinla`, `il_durum.kasa`, `zamanlayici_adim` (`sinema`, 10 dk).
+- **Servet endeksi** `sn_ayar.endeks` (başlangıç 4,19 mn = 09.12'de en zengin 50 oyuncunun ortalama net serveti). Her pazartesi `net_servet_tablo()` ile yeniden ölçülür, hiç düşmez, haftada en çok %50 artar. Bütün tutarlar endeksin katıdır; katsayılar `sn_ayar.p` (jsonb), `oyun.sn_p('anahtar')`.
+- **Kuruluş (ortak girişim):** `sn_kurulus` emanet havuzu, 7 gün; hedef = kuruluş bedeli (silinir) + işletme sermayesi (kasada kalır). Bedel: ajans 1×, yapım 3×, plato 2×, platform 8×, sinema 1,5–4× (ilin vekil sayısına göre). Kıdem: ajans 30, sinema 50, yapım 60, platform 75. En büyük pay kurucuda kalır; yönetici = en büyük ortak.
+- **Yapım:** 3/5/7 gün; kadro 3/5/8 kişi (`sn_roller`), ücret tek kadro bütçesinden sabit paylarla; yan rolde figüran (puan −0,15). İlişkili taraf (`sn_iliskili`: ortak, aynı cihaz, davet bağı) varsa kadro bütçesi tabana iner. Puan `sn_puan_tahmin` ± 0,5 şans. Bütçe çekim başlarken kasadan çıkar.
+- **Aktör:** kıdem 30, 14 günlük hesap, ajans kabulü (kota 15), eğitim 0,06× endeks ve 3 gün; ilk 3 yapımda başrol yok; haftada 1 başrol + 1 başka rol; görevdeki CB, CB yardımcısı ve bakan olamaz. Komisyon %20 ajans kasasına.
+- **Sinema:** 3 salon; bilet 40–400 ₺, sahibi belirler. Günlük seyirci = il potansiyeli × ağırlık / max(ildeki toplam ağırlık, 2); ağırlık = kalite × vizyon haftası (1 / 0,6 / 0,35) × min(1,25, (önerilen bilet / bilet)^1,6); salon kapasitesi 1.400. `salon_tahmin` alt-üst aralık verir, `kesin:false`. Bilet payı sinema %50, yapımcı %45, il kasası %5. Film yoksa "ithal film" (puan 5, yapımcı payı oluşmaz). Sineması olmayan illerde yapımcıya %20 kapsamalı "Anadolu gösterimi" payı.
+- **Platform:** lisans bandı puana göre, vizyonun 2. haftasından itibaren, film başına en çok 2 platform. Abone hedefi ülke havuzunu katalog kalitesi/tazeliği ve ücretle paylaşır; abone her gün hedefe %6 yaklaşır; 14 gün yeni yayın yoksa hedef günde %2 düşer.
+- **Kâr kilidi:** ilk 14 gün dağıtım yok; sonra haftada (kasa − sermaye)'nin en çok %25'i. Günlük gideri ödeyemeyen işletme o gün gelir yazamaz.
+- **RPC:** `sinema_durum()`, `sinema_isletme(p_id)`, `sinema_islem(p_islem, p_veri)`. Kapalıyken yalnız yönetici görür. Açmak: `update oyun.sn_ayar set aktif = true;` (ya da yönetici hesabından `sinema_islem('yonet_ac')`).
+- **Ekran** `www/sinema_sektoru.js` (`SO_SINEMA_SEKTORU_V1`; `derle.js`'te en sonda, `sandikGundemHtml`'i sarar): Gündem kartı (`#snGirisYer`, `soGundemDomSirala`'da yarışmanın altında), sektör ana ekranı, dört işletme ekranı, aktörlük kartı. `docs/index.html` ve `www/index.html` bu blokla ve sıralama satırıyla yamandı.
+- **Test:** `test/sinema_canli_deneme.sql` — canlıda GERİ ALINAN uçtan uca senaryo (kuruluş, aktör, film, çekim, vizyon, salon/fiyat tahmini, gün kapanışı, lisans, hafta kapanışı, kâr kilidi, üç RPC). `test/sinema_sektoru_arayuz.js` (390 ve 320 px, taşma yok, giriş 16 px) TAMAM.
+- **Bilinen sınırlar:** işletme payı satılamaz/devredilemez; vali aktörlük yasağı yok (vali kaydı makamlar tablosunda değil); KDV/kurumlar vergisi kesilmez (yalnız %5 il payı); rakamlar yalnız tek senaryoyla denendi, çok oyunculu denge canlı veride izlenmeli (`sn_ayar.p` ile ayarlanır).
+
+
 
 ## 09.12.2026 — 2026.12.09-5 MAĞAZA TEŞVİK PAKETİ (finans raporu önerileri 2–12; sunucu canlıda, ekranlar web'de bu commit'le, telefonlarda 1.0.18 ile)
 - **İstek (Ercan):** finans raporundaki 13 öneriden "1 ve 13 hariç kalanı uygula" (1 = Apple Small Business Program, 13 = Almanya pazarlaması).
