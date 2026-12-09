@@ -117191,6 +117191,13 @@ update oyun.yts_ayar set p = '{"stopaj":0.15,"harc":0.30,"kasa_gun":7,"omur":180
   "prim_ust":0.6,"tarife_min":0.6,"tarife_max":1.3,"tarife_adim":0.2,"tarife_ara_gun":7,"piyasa_orani":0.6,
   "hazine_taban":100,"butce_milyar":25,"hesap_gun":7,"maden_durus":0.05,
   "d1":500000,"d2":2000000,"d3":5000000,"k1":1,"k2":0.6,"k3":0.35,"k4":0.2}'::jsonb || p;
+-- 09.12.2026 akşam (Ercan: "150 binden başlamasın, daha yüksek rakamlardan başlasın; oyuncular para satın alıp kurabilsin"):
+-- giriş 1 milyon ₺; kademe eşikleri fiyatlarla birlikte büyütüldü (aktif şirketin Kademeli Getiri'sinin altında kalır). Bir kez uygulanır.
+do $fiyat2$ begin
+  if exists (select 1 from oyun.yts_ayar where not (p ? 'fiyat_v2')) then
+    update oyun.yts_ayar set p = p || '{"d1":1000000,"d2":5000000,"d3":15000000,"k1":1,"k2":0.45,"k3":0.2,"k4":0.1,"fiyat_v2":true}'::jsonb;
+  end if;
+end $fiyat2$;
 create or replace function oyun.yts_p(k text) returns numeric language sql stable set search_path='' as $f$ select (p ->> k)::numeric from oyun.yts_ayar $f$;
 
 create table if not exists oyun.yts_tip (
@@ -117199,18 +117206,25 @@ create table if not exists oyun.yts_tip (
   degisken numeric not null default 0.05, mevsim text not null default 'yok', kapasite int not null, sira int not null default 0,
   aciklama text not null default '', aktif boolean not null default true);
 insert into oyun.yts_tip(kod, ad, sinif, kaynak, bedel, oran, statu, degisken, mevsim, kapasite, sira, aciklama) values
-  ('gunes_cati','Çatı güneş paneli (GES)','enerji','hazine',150000,0.017,1,0.15,'gunes',20,1,'Küçük ama hızlı kendini öder. Kışın üretim düşer, yazın artar.'),
-  ('biyogaz','Biyogaz tesisi','enerji','hazine',800000,0.015,1,0.05,'yok',6,2,'Hayvan ve tarım atığından elektrik. Hava durumundan etkilenmez.'),
-  ('gunes_arazi','Arazi güneş santrali (GES)','enerji','hazine',1500000,0.017,2,0.20,'gunes',6,3,'Güneşli illerde en iyi getiri. Mevsim ve bulut etkiler.'),
-  ('ruzgar','Rüzgâr santrali (RES)','enerji','hazine',2000000,0.0135,2,0.30,'ruzgar',4,4,'Ege ve Trakya''da güçlü. Günlük oynaması en yüksek tesis.'),
-  ('hes','Küçük hidroelektrik (HES)','enerji','hazine',2500000,0.014,3,0.10,'su',3,5,'Akarsuyu bol illerde. Baharda coşar, yaz sonunda düşer.'),
-  ('jeotermal','Jeotermal santral (JES)','enerji','hazine',3000000,0.012,3,0.03,'yok',3,6,'Yalnız jeotermal kaynağı olan illerde. En istikrarlı tesis.'),
-  ('zeytinlik','Zeytinlik','tarim','piyasa',400000,0.011,1,0.08,'hasat',8,7,'Yalnız zeytin yetişen illerde. Hasat aylarında (Ekim–Ocak) gelir artar.'),
-  ('soguk_depo','Soğuk hava deposu','ticari','piyasa',600000,0.010,1,0.05,'yok',6,8,'Meyve ve sebze depolama kirası. Tarım illerinde daha dolu.'),
-  ('depo','Lojistik deposu','ticari','piyasa',1000000,0.0085,1,0.03,'yok',6,9,'Kira gibi en güvenli gelir. Büyük ticaret şehirlerinde dolu.'),
-  ('maden','Maden ruhsatı ve ocağı','maden','piyasa',5000000,0.022,3,0.10,'yok',2,10,'En yüksek getiri, en yüksek risk: denetimde durabilir, ilde halk eylemi %100''e ulaşırsa ocak kapanır.')
+  ('gunes_cati','Çatı güneş paneli (GES)','enerji','hazine',1000000,0.017,1,0.15,'gunes',20,1,'Küçük ama hızlı kendini öder. Kışın üretim düşer, yazın artar.'),
+  ('biyogaz','Biyogaz tesisi','enerji','hazine',2500000,0.015,1,0.05,'yok',6,2,'Hayvan ve tarım atığından elektrik. Hava durumundan etkilenmez.'),
+  ('gunes_arazi','Arazi güneş santrali (GES)','enerji','hazine',5000000,0.017,2,0.20,'gunes',6,3,'Güneşli illerde en iyi getiri. Mevsim ve bulut etkiler.'),
+  ('ruzgar','Rüzgâr santrali (RES)','enerji','hazine',7500000,0.0135,2,0.30,'ruzgar',4,4,'Ege ve Trakya''da güçlü. Günlük oynaması en yüksek tesis.'),
+  ('hes','Küçük hidroelektrik (HES)','enerji','hazine',10000000,0.014,3,0.10,'su',3,5,'Akarsuyu bol illerde. Baharda coşar, yaz sonunda düşer.'),
+  ('jeotermal','Jeotermal santral (JES)','enerji','hazine',12000000,0.012,3,0.03,'yok',3,6,'Yalnız jeotermal kaynağı olan illerde. En istikrarlı tesis.'),
+  ('zeytinlik','Zeytinlik','tarim','piyasa',1500000,0.011,1,0.08,'hasat',8,7,'Yalnız zeytin yetişen illerde. Hasat aylarında (Ekim–Ocak) gelir artar.'),
+  ('soguk_depo','Soğuk hava deposu','ticari','piyasa',2000000,0.010,1,0.05,'yok',6,8,'Meyve ve sebze depolama kirası. Tarım illerinde daha dolu.'),
+  ('depo','Lojistik deposu','ticari','piyasa',3000000,0.0085,1,0.03,'yok',6,9,'Kira gibi en güvenli gelir. Büyük ticaret şehirlerinde dolu.'),
+  ('maden','Maden ruhsatı ve ocağı','maden','piyasa',20000000,0.022,3,0.10,'yok',2,10,'En yüksek getiri, en yüksek risk: denetimde durabilir, ilde halk eylemi %100''e ulaşırsa ocak kapanır.')
 on conflict (kod) do update set ad = excluded.ad, sinif = excluded.sinif, kaynak = excluded.kaynak, statu = excluded.statu, degisken = excluded.degisken,
   mevsim = excluded.mevsim, sira = excluded.sira, aciklama = excluded.aciklama;
+do $fiyat2t$ begin
+  if not exists (select 1 from oyun.yts_tip where kod = 'gunes_cati' and bedel >= 1000000) and exists (select 1 from oyun.yts_ayar where (p ->> 'fiyat_v2') = 'true' and not (p ? 'fiyat_v2_tip')) then
+    update oyun.yts_tip t set bedel = v.b from (values ('gunes_cati',1000000),('biyogaz',2500000),('gunes_arazi',5000000),('ruzgar',7500000),('hes',10000000),
+      ('jeotermal',12000000),('zeytinlik',1500000),('soguk_depo',2000000),('depo',3000000),('maden',20000000)) v(k, b) where t.kod = v.k;
+    update oyun.yts_ayar set p = p || '{"fiyat_v2_tip":true}'::jsonb;
+  end if;
+end $fiyat2t$;
 
 -- İl potansiyeli: 1 = en iyi; listede olmayan il için türün varsayılanı (yts_pot_varsayilan). 0 = kurulamaz.
 create table if not exists oyun.yts_potansiyel (tip text not null references oyun.yts_tip(kod), il_id smallint not null references oyun.iller(id), pot numeric not null check (pot between 0 and 1), primary key (tip, il_id));
@@ -117402,7 +117416,7 @@ begin
     perform oyun.para_islem(u, -(kb.bedel + kb.prim), 'tesis', format('%s kurulumu · %s', ty.ad, ilad), t, 0);
     perform oyun.hazine_kaydet('yatirim_tesis', (kb.bedel * oyun.yts_p('harc') + kb.prim) / birim, format('%s lisans, harç ve kapasite primi · %s', ty.ad, ilad));
     insert into oyun.yts_tesis(sahip, tip, il_id, bedel, prim, kuruldu) values (u, ty.kod, il, kb.bedel, kb.prim, t) returning * into x;
-    if kb.bedel >= 2000000 then
+    if kb.bedel >= 5000000 then
       perform oyun.ajans_yayinla('yts:kur:' || x.id, 'ekonomi', format('Yeni yatırım: %s (%s)', ty.ad, ilad),
         format('%s %s ilinde %s kurdu.', oyun.vyt_ad(u), ilad, lower(ty.ad)), '', 30, null, il, t);
     end if;
