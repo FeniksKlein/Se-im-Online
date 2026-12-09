@@ -12,7 +12,7 @@ function sahte() {
     hafta: [{ gun: '2026-12-08', ciro: 549260, seyirci: 3731 }, { gun: '2026-12-09', ciro: 596486, seyirci: 4045 }] };
   const rol = (no, r, pay, aktor, durum, fig) => ({ no, rol: r, pay, durum, figuran: !!fig, aktor, yildiz: aktor ? 46 : null, ucret: 4800 * pay });
   const ISL = {
-    1: Object.assign({}, ORT, { id: 1, tur: 'yapim', ad: 'Yedi Tepe Yapım', il: 35, plato: false, plato_bedel: 8400000,
+    1: Object.assign({}, ORT, { id: 1, tur: 'yapim', ad: 'Yedi Tepe Yapım', il: 35, plato: false, plato_bedel: 8400000, yapim_hat: 1, ekip_azami: 4, ekip_bedel: 4200000, ekip_gider: 25140,
       fiyat: { film_3: 1300000, film_5: 3000000, film_7: 6000000, ekip_1: 500000, ekip_2: 1300000, kira: 200000, doga: 300000, kadro: { 3: [150000, 300000], 5: [300000, 600000], 7: [600000, 1200000] } },
       filmler: [{ id: 9, ad: 'Son Sandık 3', tur: 'siyasi_gerilim', sure: 5, ekipman: 1, mekan: 'doga', durum: 'kadro', puan: null, kadro_butce: 480000, butce: 5480000, tahmin: 7, lisanslar: [],
           roller: [rol(1, 'bas', 40, 'Deniz Aksoy', 'kabul'), rol(2, 'yardimci', 20, 'Selin Kara', 'teklif'), rol(3, 'yardimci', 20, null, 'bos'), rol(4, 'yan', 10, null, 'kabul', true), rol(5, 'yan', 10, null, 'bos')] },
@@ -22,10 +22,10 @@ function sahte() {
       aktorler: [{ id: 'a1', ad: 'Deniz Aksoy', yildiz: 62, yapim: 7, ajans: 'Perde Cast Ajansı', iliskili: false }, { id: 'a2', ad: 'Çok Uzun Adlı Aktör Örneği Bey', yildiz: 20, yapim: 1, ajans: 'Perde Cast Ajansı', iliskili: true }] }),
     2: Object.assign({}, ORT, { id: 2, tur: 'ajans', ad: 'Perde Cast Ajansı', il: 6, kasa: 576800, gider: 10056, sermaye: 500000, kota: 15,
       aktorler: [{ id: 'b1', ad: 'Yeni Aday', durum: 'basvuru', yildiz: 0, yapim: 0, izlenme: 0, kidem: 34 }, { id: 'a1', ad: 'Deniz Aksoy', durum: 'aktif', yildiz: 62, yapim: 7, izlenme: 412000, kidem: 88 }, { id: 'a3', ad: 'Ece Yıldız', durum: 'egitim', yildiz: 0, yapim: 0, izlenme: 0, kidem: 41 }] }),
-    3: Object.assign({}, ORT, { id: 3, tur: 'sinema', ad: 'Kordon Sineması', il: 35, kasa: 1071170, gider: 41700, sermaye: 1000000, il_seyirci: 3995, salon_kap: 1400, ithal_puan: 5, ithal_ref: 120,
+    3: Object.assign({}, ORT, { id: 3, tur: 'sinema', ad: 'Kordon Sineması', il: 35, kasa: 1071170, gider: 41700, sermaye: 1000000, il_seyirci: 4611, salon_kap: 1800, koltuk: 0, koltuk_azami: 4, koltuk_adim: 300, koltuk_bedel: 1000000, salon_bedel: 2500000, salon_azami: 6, ithal_acik: false, ithal_puan: 5, ithal_ref: 120,
       salonlar: [{ no: 1, film: 1, ithal: false, bilet: 150, ad: 'Son Sandık 2', tur: 'siyasi_gerilim', puan: 8.1, hafta: 2, dun: { seyirci: 1148, ciro: 172200 }, tahmin: 1068 },
-        { no: 2, film: null, ithal: true, bilet: 110, ad: 'İthal film', tur: null, puan: 5, hafta: null, dun: null, tahmin: 450 }, { no: 3, film: null, ithal: false, bilet: 120, ad: null, tur: null, puan: null, hafta: null, dun: null, tahmin: null }] }),
-    4: Object.assign({}, ORT, { id: 4, tur: 'platform', ad: 'Perde+', il: 34, kasa: 2895250, gider: 104750, sermaye: 4200000, abone: 206500, abone_ucret: 90, hedef: 240000, son_yayin: iso(t - 3 * 864e5), yeni_gun: 14,
+        { no: 2, film: 2, ithal: false, bilet: 150, ad: 'Bozkırda Gece', tur: 'dram', puan: 7.9, hafta: 1, dun: null, tahmin: 950 }] }),
+    4: Object.assign({}, ORT, { id: 4, tur: 'platform', ad: 'Perde+', il: 34, kasa: 2895250, gider: 104750, sermaye: 4200000, abone: 206500, abone_ucret: 90, hedef: 240000, sunucu: 250000, sunucu_blok: 50000, sunucu_bedel: 1300000, sunucu_gider: 16760, son_yayin: iso(t - 3 * 864e5), yeni_gun: 14,
       katalog: [{ film: 1, ad: 'Son Sandık 2', tur: 'siyasi_gerilim', puan: 8.1, zaman: iso(t - 3 * 864e5), bedel: 2200000, durum: 'kabul' }, { film: 2, ad: 'Bozkırda Gece', tur: 'dram', puan: 7.9, zaman: iso(t - 9 * 864e5), bedel: 1900000, durum: 'kabul' },
         { film: 4, ad: 'Ankara Ekspresi', tur: 'macera', puan: 4.8, zaman: iso(t - 20 * 864e5), bedel: 300000, durum: 'kabul' }, { film: 6, ad: 'Meclisin Bir Günü', tur: 'belgesel', puan: 6.8, zaman: iso(t), bedel: 900000, durum: 'teklif' }],
       pazar: [{ film: 3, ad: 'Kulis', tur: 'komedi', puan: 6.4, yapim: 'Kırlangıç Film', taban: 750000, tavan: 1300000 }] }) };
@@ -67,12 +67,12 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     await p.evaluate(() => iskelet('Gündem', '')); await p.waitForTimeout(500); assert.equal(await p.locator('.sn-giris:visible').count(), 1, 'Gündem kartı yok'); await ekran('0_kart');
     await p.click('.sn-giris:visible'); await bekle('HAFTANIN GİŞESİ'); await bekle('SEKTÖRE GİR'); await bekle('Kabul'); await ekran('1_ana');
     await p.evaluate(() => snKur('sinema')); await ekran('1b_kur'); await p.evaluate(() => modalKapat());
-    for (const [id, ad, metin] of [[1, 'yapim', 'Çekime başla'], [2, 'ajans', 'BAŞVURULAR'], [3, 'sinema', 'SALON 1'], [4, 'platform', 'LİSANS PAZARI']]) {
+    for (const [id, ad, metin] of [[1, 'yapim', 'Yeni çekim ekibi kur'], [2, 'ajans', 'BAŞVURULAR'], [3, 'sinema', '3. salonu aç'], [4, 'platform', 'Sunucu kapasitesi']]) {
       await p.evaluate(id => snAc(id), id); await bekle(metin); await ekran('2_' + ad);
       if (ad === 'yapim') { await p.evaluate(() => snFilmForm()); await ekran('2_yapim_form'); await p.evaluate(() => modalKapat()); await p.evaluate(() => snAktorSec(9, 3, 'yardimci')); await ekran('2_yapim_aktor'); await p.evaluate(() => modalKapat()); }
       if (ad === 'sinema') { await p.evaluate(() => snSalonFiyat(1)); await p.click('#snGor'); await p.waitForFunction(() => document.getElementById('snTahmin').textContent.includes('kesin değildir')); await ekran('2_sinema_fiyat');
         await p.click('#snTamam'); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => __son.filter(x => x[0] === 'sinema_islem' && x[1].p_islem === 'salon_fiyat' && x[1].p_veri.bilet === 150).length), 1, 'fiyat isteği');
-        await p.evaluate(() => snSalonFilm(3)); await ekran('2_sinema_film'); await p.evaluate(() => modalKapat()); }
+        await p.evaluate(() => snSalonFilm(2)); await ekran('2_sinema_film'); await p.evaluate(() => modalKapat()); }
       await p.evaluate(() => geriGit()); await p.waitForTimeout(300);
     }
     await p.close();

@@ -35,7 +35,15 @@ begin
     'ajans_kasa', (select kasa from oyun.sn_isletme where id = i2));
   perform oyun.sn_yapim_islem(u[1], 'vizyon', jsonb_build_object('film', fid));
   res := res || jsonb_build_object('salon1_150', oyun.sn_sinema_islem(u[3], 'vizyon', jsonb_build_object('isletme', i3, 'no', 1, 'film', fid, 'bilet', 150)) -> 'tahmin',
-    'salon2_ithal_110', oyun.sn_sinema_islem(u[3], 'vizyon', jsonb_build_object('isletme', i3, 'no', 2, 'ithal', true, 'bilet', 110)) -> 'tahmin');
+    'salon_sayi', (select count(*) from oyun.sn_salon where isletme_id = i3));
+  begin perform oyun.sn_sinema_islem(u[3], 'vizyon', jsonb_build_object('isletme', i3, 'no', 2, 'ithal', true, 'bilet', 110)); res := res || '{"ithal":"ACIK KALMIS"}'::jsonb; exception when others then res := res || jsonb_build_object('ithal', sqlerrm); end;
+  -- Büyüme yatırımları
+  perform oyun.sn_para_islem(u[3], 'sermaye', jsonb_build_object('isletme', i3, 'tutar', 10000000));
+  perform oyun.sn_para_islem(u[4], 'sermaye', jsonb_build_object('isletme', i4, 'tutar', 10000000));
+  res := res || jsonb_build_object('yatirim', jsonb_build_array(oyun.sn_yatirim_islem(u[3], 'salon_ac', jsonb_build_object('isletme', i3)), oyun.sn_yatirim_islem(u[3], 'koltuk_artir', jsonb_build_object('isletme', i3)),
+    oyun.sn_yatirim_islem(u[1], 'ekip_kur', jsonb_build_object('isletme', i1)), oyun.sn_yatirim_islem(u[4], 'sunucu_al', jsonb_build_object('isletme', i4))));
+  res := res || jsonb_build_object('yatirim_sonra', (select jsonb_agg(jsonb_build_object('tur', tur, 'bedel', bedel, 'gider', oyun.sn_gunluk_gider(x), 'koltuk', koltuk, 'hat', yapim_hat, 'sunucu', sunucu) order by id) from oyun.sn_isletme x),
+    'salon_sayi2', (select count(*) from oyun.sn_salon where isletme_id = i3));
   res := res || jsonb_build_object('s1_fiyat_90', oyun.sn_sinema_islem(u[3], 'tahmin', jsonb_build_object('isletme', i3, 'no', 1, 'film', fid, 'bilet', 90)) -> 'tahmin',
     's1_fiyat_300', oyun.sn_sinema_islem(u[3], 'tahmin', jsonb_build_object('isletme', i3, 'no', 1, 'film', fid, 'bilet', 300)) -> 'tahmin');
   res := res || jsonb_build_object('gun1', oyun.sn_gun_kapat(current_date), 'kasa1', (select jsonb_object_agg(tur, kasa) from oyun.sn_isletme), 'film1', (select jsonb_build_object('gise', gise, 'seyirci', seyirci) from oyun.sn_film where id = fid));
@@ -58,7 +66,7 @@ begin
   res := res || jsonb_build_object('yapim_panel', j - 'aktorler' - 'hareket' - 'filmler', 'film_panel', j -> 'filmler' -> 0);
   perform set_config('request.jwt.claims', json_build_object('sub', u[3], 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', u[3]::text, true);
-  res := res || jsonb_build_object('sinema_panel', public.sinema_isletme(i3) - 'hareket', 'rpc_tahmin', public.sinema_islem('salon_tahmin', jsonb_build_object('isletme', i3, 'no', 3, 'ithal', true, 'bilet', 120)));
+  res := res || jsonb_build_object('sinema_panel', public.sinema_isletme(i3) - 'hareket', 'rpc_tahmin', public.sinema_islem('salon_tahmin', jsonb_build_object('isletme', i3, 'no', 1, 'film', fid, 'bilet', 120)));
   perform set_config('request.jwt.claims', json_build_object('sub', u[4], 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', u[4]::text, true);
   res := res || jsonb_build_object('platform_panel', public.sinema_isletme(i4) - 'hareket');
