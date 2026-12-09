@@ -1,83 +1,33 @@
-/* 09.12.2026 · SADE MENÜLER (Ercan: "sadece orta menü değil, tüm menüler; herkes için aynı").
-   Hiçbir özellik kaldırılmaz, hiçbir öğe yeniden oluşturulmaz: var olan öğeler yalnız etiketlenir ya da gizlenip yerine kısa düğme konur.
-   1) Kısayol şeridi: ana ekranlarda farklı modüllerin alt alta eklediği, yalnız düğmeden oluşan giriş kartları (en az iki tane ise)
-      oldukları yerde tek satırlık, yana kayan bir şeritte toplanır. Düğmeye basınca asıl düğme tıklanır.
-   2) Gündem üç sekmeye ayrılır: Bugün · Haberler · Keşfet. Öğeler yerinden oynatılmaz (sıralayıcı: gundem_yayin_makam.js),
-      yalnız data-smt ile etiketlenir; görünürlüğü CSS belirler. Mağaza, manşet, pano gibi ücretli yerler hep Bugün'de kalır. */
+/* 09.12.2026 · SADE GÜNDEM (Ercan: "herkes için aynı menü sadeleşmesi").
+   Gündem üç sekmeye ayrılır: Bugün · Haberler · Keşfet. Hiçbir özellik kaldırılmaz, hiçbir öğe yerinden oynatılmaz ya da yeniden
+   oluşturulmaz (sıralayıcı: gundem_yayin_makam.js); öğeler yalnız data-smt ile etiketlenir, görünürlüğü CSS belirler.
+   Sandık, manşet, pano, sponsor, mağaza gibi yerler ve oyuncunun kendi kartları hep Bugün'de kalır.
+   Yeni oyuncunun sade Gündem'i (yardim_merkezi.js: ym-sade) açıkken sekme çıkmaz; "Gündemin tamamını göster" deyince gelir.
+   Öteki ana ekranlara (Devlet, Ekonomi, Sohbet) dokunulmaz: giriş düğmelerini premium arayüz zaten hızlı karolarda topluyor,
+   canlı bilgi taşıyan kartlar (Piyasa panosu, öne çıkan kart, Aday Vitrini, UYAP) olduğu gibi kalmalı. */
 (function () {
   "use strict";
   if (window.SO_SADE_MENULER_V1) return;
   window.SO_SADE_MENULER_V1 = true;
-  var SEKME = "bugun", mesgul = false, planli = false;
-  var KISA_EKRAN = /^(Devlet|Ekonomi|Partiler|Adliye|Türkiye|Hayat|Meclis|Dernekler)$/;
-  /* Yalnız aşağıda adı geçen "giriş" kartları şeride alınır. Genel bir tahmin yürütülmez: başka bir kartın düğmesi asla gizlenmez.
-     Canlı bilgi taşıyan kartlara (Piyasa panosu endeksi, öne çıkan Valilik/Ticaret Odası kartı, Aday Vitrini, UYAP girişi) dokunulmaz. */
-  var OZEL = { gzAdliyeKisayol: 1, "cek-bank-quick": 1 };
-  var IZINLI = /^(ekranAc\(cbUlusaSeslenislerEkrani\)|window\.icisleriKomutaAc\(\)|ekranAc\(koalisyonPazarlikEkrani\)|ekranAc\(internetBankaciligiEkrani\)|cekMerkeziAc\(\))$/;
+  var SEKME = "bugun", mesgul = false;
 
   function stil() {
     if (document.getElementById("smStil")) return;
     var s = document.createElement("style"); s.id = "smStil";
-    s.textContent = ".sm-gizli{display:none!important}"
-      + ".sm-kisayol{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -2px 12px;padding:2px}.sm-kisayol::-webkit-scrollbar{display:none}"
-      + ".sm-kisayol button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:44px;max-width:78vw;padding:0 15px;display:flex;align-items:center;border-radius:14px;font-size:14px;font-weight:700;color:#e6eaf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(160deg,#222c58,#191f42);box-shadow:inset 0 0 0 1px rgba(164,184,255,.16)}"
-      + ".sm-kisayol button:focus-visible,#smSekme button:focus-visible{outline:2px solid #F1D48A;outline-offset:2px}"
-      + "#smSekme{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 14px 8px}"
-      + "#smSekme button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:grid;place-items:center;border-radius:13px;font-size:14.5px;font-weight:750;color:#9aa6c9;background:rgba(164,184,255,.07);box-shadow:inset 0 0 0 1px rgba(164,184,255,.1)}"
+    s.textContent = "#smSekme{flex:none;display:flex;gap:6px;padding:8px 14px 8px}#smSekme button[hidden]{display:none!important}"
+      + "#smSekme button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:0;min-height:44px;display:grid;place-items:center;border-radius:13px;font-size:14.5px;font-weight:750;color:#9aa6c9;background:rgba(164,184,255,.07);box-shadow:inset 0 0 0 1px rgba(164,184,255,.1)}"
       + "#smSekme button.aktif{background:linear-gradient(135deg,#7a5af0,#5b47d6);color:#fff;box-shadow:none}"
+      + "#smSekme button:focus-visible{outline:2px solid #F1D48A;outline-offset:2px}"
       + ["bugun", "haber", "kesfet"].map(function (p) { return '#icerik[data-smp="' + p + '"]>[data-smt]:not([data-smt="' + p + '"]),#icerik[data-smp="' + p + '"]>.so-gundem-kisa>[data-smt]:not([data-smt="' + p + '"]){display:none!important}'; }).join("")
       + '#icerik[data-smp="haber"]>.so-gundem-kisa{display:none!important}';
     document.head.appendChild(s);
   }
   function baslik() { var h = document.querySelector(".ust h1"); return h ? h.textContent.trim() : ""; }
   function anaEkran() { return !document.querySelector(".ust .geri"); }
-  function sade(x) { return String(x || "").replace(/\s+/g, ""); }
-  function etiket(x) {
-    x = String(x || "").replace(/\s+/g, " ").replace(/^[^0-9A-Za-zÇĞİÖŞÜçğıöşü]+/, "").trim().split(" / ")[0];
-    if (x.length > 30 && x.indexOf(" · ") > 11) x = x.split(" · ")[0];
-    return x;
-  }
 
-  /* ---------- 1) Kısayol şeridi ---------- */
-  function kartKisayol(el) {
-    if (!el.matches("div.kart")) return null;
-    var b = [].slice.call(el.querySelectorAll("button")); if (!b.length || b.length > 3) return null;
-    if (!(el.id && OZEL[el.id])) {
-      if (!b.every(function (x) { return IZINLI.test(String(x.getAttribute("onclick") || "").trim()); })) return null;   // tanımadığımız düğme: dokunma
-      if (sade(el.textContent) !== sade(b.map(function (x) { return x.textContent; }).join(""))) return null;            // içinde düğme dışında içerik var: dokunma
-    }
-    return b.map(function (x) { return { ad: etiket(x.textContent), hedef: x }; });
-  }
-  function kisayolUygula(ic) {
-    var l = [], gorulen = {}, kartlar = [];
-    [].forEach.call(ic.children, function (el) {
-      if (el.classList.contains("sm-kisayol")) return;
-      var k = el._smk || kartKisayol(el); if (!k) return;
-      el._smk = k; kartlar.push(el);
-      k.forEach(function (x) { if (x.ad && !gorulen[x.ad]) { gorulen[x.ad] = 1; l.push(x); } });
-    });
-    var serit = ic.querySelector(":scope>.sm-kisayol");
-    // Tek kısayol için şerit kurulmaz: kazanç yoktur, kart olduğu gibi kalır.
-    if (l.length < 2) { if (serit) serit.remove(); kartlar.forEach(function (el) { if (el.classList.contains("sm-gizli")) el.classList.remove("sm-gizli"); }); return; }
-    kartlar.forEach(function (el) { if (!el.classList.contains("sm-gizli")) el.classList.add("sm-gizli"); });
-    var imza = l.map(function (x) { return x.ad; }).join("|");
-    if (!serit) { serit = document.createElement("div"); serit.className = "sm-kisayol"; serit.setAttribute("role", "navigation"); serit.setAttribute("aria-label", "Kısayollar"); }
-    if (serit._imza !== imza) {
-      serit._imza = imza; serit._hedef = l; serit.innerHTML = "";
-      l.forEach(function (x, i) { var b = document.createElement("button"); b.type = "button"; b.textContent = x.ad; b.setAttribute("data-smi", i); serit.appendChild(b); });
-    } else serit._hedef = l;
-    // Şerit, yerine geçtiği ilk kartın olduğu yere bir kez konur; hiçbir kartın sırası değiştirilmez, başka modülle yer yarışına girilmez.
-    if (serit.parentNode !== ic) ic.insertBefore(serit, kartlar[0]);
-  }
-  document.addEventListener("click", function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest(".sm-kisayol button") : null; if (!b) return;
-    var h = b.parentNode._hedef && b.parentNode._hedef[Number(b.getAttribute("data-smi"))];
-    if (h && h.hedef && h.hedef.isConnected) h.hedef.click();
-  });
-
-  /* ---------- 2) Gündem sekmeleri ---------- */
   function gundemBolum(el) {
-    if (el.matches(".serit,.so-canli-akis,.sm-gundem,.vit-gazete,.meclis-serit")) return "haber";
+    // Kürsü'nün canlı akışı (.so-canli-akis) bilerek Bugün'de kalır: insanlar ve sohbet hiçbir sekmenin arkasına saklanmaz.
+    if (el.matches(".serit,.sm-gundem,.vit-gazete,.meclis-serit")) return "haber";
     if (el.matches(".sa-gk,.sos-menu-karti")) return "kesfet";
     if (el.matches(".kart,section")) {
       var h = el.querySelector("h2"), t = h ? h.textContent.replace(/^[^0-9A-Za-zÇĞİÖŞÜçğıöşü]+/, "").trim() : "";
@@ -105,23 +55,29 @@
       if (el.hasAttribute("data-smt") || el.matches("#mgSerit,.mg-serit") || !el.offsetHeight && !el.children.length) return;
       el.setAttribute("data-smt", gundemBolum(el));
     });
+    // İçinde gösterecek bir şey olmayan sekme çıkmaz (boş sekme olmaz); seçili sekme boşaldıysa Bugün'e dönülür.
+    [].forEach.call(cubuk.children, function (b) {
+      var k = b.getAttribute("data-smp"), bos = k !== "bugun" && !ic.querySelector(':scope>[data-smt="' + k + '"],:scope>.so-gundem-kisa>[data-smt="' + k + '"]');
+      if (b.hidden !== bos) b.hidden = bos;
+      if (bos && SEKME === k) { SEKME = "bugun"; var ilk = cubuk.querySelector('[data-smp="bugun"]'); if (ilk && !ilk.classList.contains("aktif")) { ilk.className = "aktif"; ilk.setAttribute("aria-selected", "true"); } if (b.classList.contains("aktif")) { b.className = ""; b.setAttribute("aria-selected", "false"); } }
+    });
+    var gorunen = [].filter.call(cubuk.children, function (b) { return !b.hidden; }).length;
+    if ((cubuk.style.display === "none") !== (gorunen < 2)) cubuk.style.display = gorunen < 2 ? "none" : "";   // yalnız Bugün kaldıysa çubuk da çıkmaz
     if (ic.getAttribute("data-smp") !== SEKME) ic.setAttribute("data-smp", SEKME);
   }
 
   function uygula() {
-    planli = false; if (mesgul) return; mesgul = true;
+    if (mesgul) return; mesgul = true;
     try {
       stil();
-      var ic = document.getElementById("icerik"), ad = baslik(), cubuk = document.getElementById("smSekme");
-      if (ic && ad === "Gündem" && anaEkran() && !ic.classList.contains("ym-sade")) gundemUygula(ic);
+      var ic = document.getElementById("icerik"), cubuk = document.getElementById("smSekme");
+      if (ic && baslik() === "Gündem" && anaEkran() && !ic.classList.contains("ym-sade")) gundemUygula(ic);
       else { if (cubuk) cubuk.remove(); if (ic && ic.hasAttribute("data-smp")) ic.removeAttribute("data-smp"); }
-      if (ic && anaEkran() && KISA_EKRAN.test(ad)) kisayolUygula(ic);
-    } catch (e) { if (window.console) console.warn("Sade menüler:", e); }
+    } catch (e) { if (window.console) console.warn("Sade Gündem:", e); }
     mesgul = false;
   }
-  /* Gözlemci çizimden önce (mikro görev) çalışır: gizlenecek öğe bir an bile görünmez. Kendi yazdıklarımız yeni bir tur açar ama o tur hiçbir şey değiştirmez. */
-  function planla() { uygula(); }
   function kur() {
+    /* Gözlemci çizimden önce (mikro görev) çalışır: gizlenecek öğe bir an bile görünmez. Kendi yazdıklarımız yeni bir tur açar ama o tur hiçbir şey değiştirmez. */
     var app = document.getElementById("app") || document.body; new MutationObserver(uygula).observe(app, { childList: true, subtree: true });
     /* Ekran yeniden çizilince iskelet eski kaydırmayı geri yükler; o an yeni içerik henüz etiketsizdir (gizlenecekler görünür).
        Etiketleme hemen burada yapılır ve kaydırma aynı değere yeniden yazılır: Gündem kendiliğinden tazelenirken ekran oynamaz. */
@@ -130,7 +86,7 @@
       if (typeof eski === "function" && !eski._sm) {
         var yeni = function () {
           var r = eski.apply(this, arguments);
-          if (arguments[0] !== "Gündem") return r;   // öteki ekranlarda hiçbir ölçüm yapılmaz; iş gözlemciye kalır
+          if (arguments[0] !== "Gündem") return r;   // öteki ekranlarda hiçbir ölçüm yapılmaz
           try { var ic = document.getElementById("icerik"), y = ic ? ic.scrollTop : 0; uygula(); if (ic && y && ic.scrollTop !== y) ic.scrollTop = y; } catch (e) {}
           return r;
         };
@@ -139,6 +95,6 @@
     } catch (e) {}
     uygula();
   }
-  window.SO_SADE_MENULER = { sekme: function (k) { SEKME = k; planla(); } };
+  window.SO_SADE_MENULER = { sekme: function (k) { SEKME = k; uygula(); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
 })();
