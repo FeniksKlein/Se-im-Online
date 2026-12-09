@@ -327,6 +327,19 @@
       '@media (max-width:360px){.g-anket-kart .g-anket-ok{display:none}}',
       '.am-canli{margin:0 0 4px}.am-canli:empty{display:none}.am-canli .olay{margin-bottom:10px}.am-canli .sahne{margin:0 0 12px}',
       '.am-hesap-ust{margin:0 0 6px}.am-hesap-ust .pa-hero{margin-bottom:12px}',
+      // Hesabım › Statü kartı (10.12.2026)
+      '.am-st{margin:0 0 12px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#1d2650,#121833);border:1px solid rgba(255,255,255,.08)}',
+      '.am-st-ust{display:flex;align-items:center;gap:12px}.am-st-rozet{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,#f5c84c,#b8862b);color:#1b1404;box-shadow:0 6px 18px rgba(245,200,76,.25)}',
+      '.am-st-ad{flex:1;min-width:0}.am-st-ad small{display:block;font-size:11px;letter-spacing:.08em;color:var(--mut,#9aa3c0);font-weight:700}.am-st-ad b{display:block;font-size:19px;line-height:1.2}',
+      '.am-st-puan{text-align:right}.am-st-puan b{display:block;font-size:22px;line-height:1.1;color:#f5c84c}.am-st-puan small{font-size:11px;color:var(--mut,#9aa3c0)}',
+      '.am-st-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:12px 0 6px;overflow:hidden}.am-st-bar i{display:block;height:100%;width:var(--y);border-radius:inherit;background:linear-gradient(90deg,#f5c84c,#ffdf7e)}',
+      '.am-st-not{margin:0;font-size:13px;line-height:1.45;color:#c9d1e6}.am-st-not b{color:#fff}',
+      '.am-st-mer{margin-top:12px;display:grid;gap:6px}',
+      '.am-st-b{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;align-items:start;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid transparent}',
+      '.am-st-b.ben{background:rgba(245,200,76,.1);border-color:rgba(245,200,76,.45)}.am-st-b.gecti{opacity:.72}',
+      '.am-st-b>span{grid-row:span 2;font-size:17px;text-align:center;line-height:1.3}.am-st-b>b{font-size:14px}.am-st-b>em{font-style:normal;font-size:12px;color:var(--mut,#9aa3c0);white-space:nowrap}',
+      '.am-st-b>p{grid-column:2/4;margin:0;font-size:12.5px;line-height:1.4;color:#c9d1e6}.am-st-b.ben>em{color:#f5c84c;font-weight:800}',
+      '.am-st-alt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.am-st-alt button{flex:1;min-height:40px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:13px;padding:8px 10px}',
       /* merkez sayfaları */
       '.am-m{--am-r1:#7b61ff;--am-r2:#2a2156}',
       '.am-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 16px;margin:0 0 14px;background:radial-gradient(120% 140% at 100% 0%,var(--am-r1) 0%,transparent 55%),linear-gradient(150deg,var(--am-r2),#0c1230);border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 36px -18px var(--am-r1)}',
@@ -501,6 +514,7 @@
       var yok = document.getElementById('amYok'); if (yok) yok.classList.toggle('acik', !bulundu);
     });
     canliDoldur(k);
+    if (k === 'ben') statuDoldur();
     var tum = document.getElementById('amTumAra');
     if (tum) tum.onclick = function () {
       var q = ara ? ara.value : '', mf = g('soPaMenu'); if (!mf) return; mf();
@@ -512,7 +526,46 @@
   function hesabimUst() {
     var h = '';
     try { var f = g('soPaKarsilama'); if (f) h += f(); } catch (_) {}
-    return '<div class="am-hesap-ust">' + h + '<div id="amOgYer"></div></div>';
+    return '<div class="am-hesap-ust">' + h + '<div id="amStatuYer"></div><div id="amOgYer"></div></div>';
+  }
+  // 10.12.2026 (Ercan): Statü puanı (kıdem) Hesabım'da görünür; her statünün açtığı haklar tek bakışta.
+  // Veriler sunucudaki fiyat_tarifesi'nden gelir (eşikler, maaş çarpanı, şirket hakkı, açılan işlemler); burada sabit yok.
+  var ST_SIMGE = ['○', '●', '★', '✦', '🏅', '👑'];
+  var ST_EK = { 0: 'Oy vermek, mitinglere ve etkinliklere katılmak, partiye üye olmak, sohbet ve Kürsü', 4: 'Duayen Rozeti: profilinde seçkin kıdem görünümü', 5: 'Yaşayan Efsane Nişanı: en üst prestij rütbesi' };
+  var ST_ON = null;
+  function statuHtml(v) {
+    var b = v.ben || {}, st = v.statuler || [], sh = b.sirket || {}; if (!st.length || b.statu == null) return '';
+    var no = Number(b.statu), kidem = Number(b.kidem || 0), esik0 = st[no] ? Number(st[no].esik) : 0;
+    var y = b.sonraki_esik ? Math.max(0, Math.min(100, 100 * (kidem - esik0) / Math.max(1, Number(b.sonraki_esik) - esik0))) : 100;
+    var kalan = b.sonraki_esik ? Math.max(0, Math.ceil((Number(b.sonraki_esik) - kidem) * 10) / 10) : 0;
+    var fmt = function (n) { return Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 }); };
+    var mer = st.map(function (s) {
+      var n = Number(s.basamak), haklar = [];
+      if (ST_EK[n] && n === 0) haklar.push(ST_EK[n]);
+      (s.acilan || []).forEach(function (x) { haklar.push(x); });
+      if (n > 0) haklar.push('maaş ×' + Number(s.maas_carpan).toLocaleString('tr-TR') + ', ' + s.sirket_hakki + ' şirket hakkı');
+      if (ST_EK[n] && n > 0) haklar.push(ST_EK[n]);
+      return '<div class="am-st-b' + (n === no ? ' ben' : n < no ? ' gecti' : '') + '"><span>' + (n < no ? '✓' : ST_SIMGE[n] || '○') + '</span><b>' + esc(s.ad) + '</b><em>' + (n === no ? 'Sen buradasın' : fmt(s.esik) + ' puan') + '</em><p>' + esc(haklar.join(' · ')) + '</p></div>';
+    }).join('');
+    return '<section class="am-st" aria-label="Statü puanın"><div class="am-st-ust"><span class="am-st-rozet">' + (ST_SIMGE[no] || '○') + '</span>' +
+      '<div class="am-st-ad"><small>STATÜN</small><b>' + esc(b.statu_ad || (st[no] || {}).ad || '') + '</b></div>' +
+      '<div class="am-st-puan"><b>' + fmt(kidem) + '</b><small>statü puanı' + (b.sonraki_esik ? ' / ' + fmt(b.sonraki_esik) : '') + '</small></div></div>' +
+      '<div class="am-st-bar"><i style="--y:' + y.toFixed(1) + '%"></i></div>' +
+      '<p class="am-st-not">' + (b.sonraki_ad ? '<b>' + esc(b.sonraki_ad) + '</b> statüsüne <b>' + fmt(kalan) + ' puan</b> kaldı. ' : '<b>En yüksek statüdesin.</b> ') +
+      'Puan her gün maaşını topladıkça (+1), oy kullandıkça (+3), mitinge, Meclis çalışmasına ve etkinliklere katıldıkça artar. Şirket hakkın: ' + (sh.kullanilan || 0) + '/' + (sh.hak || 0) + '.</p>' +
+      '<div class="am-st-mer">' + mer + '</div>' +
+      '<p class="am-st-not" style="margin-top:10px">Statü seçimde fazladan oy vermez; her seçmenin tek oyu vardır.</p>' +
+      (var_('fiyatTarifesiEkrani') ? '<div class="am-st-alt"><button type="button" onclick="ekranAc(fiyatTarifesiEkrani)">Fiyat Tarifesi ve bütün şartlar ›</button></div>' : '') + '</section>';
+  }
+  function statuDoldur() {
+    var yer = document.getElementById('amStatuYer'); if (!yer) return;
+    if (ST_ON && Date.now() - ST_ON.t < 60000) { yer.innerHTML = statuHtml(ST_ON.v); return; }
+    var anahtar = (Dx() || {})._ekranNo;
+    API.rpc('fiyat_tarifesi').then(function (v) {
+      if (!v) return; ST_ON = { v: v, t: Date.now() };
+      var y2 = document.getElementById('amStatuYer'); if (!y2 || (Dx() || {})._ekranNo !== anahtar) return;
+      y2.innerHTML = statuHtml(v);
+    }).catch(function () {});
   }
 
   /* ---------------------------------------------------------------- merkezlerin başındaki bekleyen işler */

@@ -1226,7 +1226,9 @@
     if (Date.now() - sonSerit < 1500) return; sonSerit = Date.now();
     rpc("bakanlik_etkinlikleri", { p_limit: 10 }).then(function (d) {
       var ic = document.getElementById("icerik"), h1 = document.querySelector("header.ust h1");
-      if (!ic || !h1 || h1.textContent !== "Gündem" || document.getElementById("bmGundemSerit")) return;
+      // 10.12.2026 (Ercan): alt menü açıkken etkinlik şeridi Gündem yerine Devlet merkezinde (kahraman kartının altında)
+      var amDev = window.SO_ALT_MENU ? document.querySelector('[data-am-merkez="devlet"]') : null;
+      if (!ic || !h1 || (window.SO_ALT_MENU ? !amDev : h1.textContent !== "Gündem") || document.getElementById("bmGundemSerit")) return;
       var ak = ((d && d.liste) || []).filter(function (x) { return x.aktif && !x.duzenleyen_benim; });
       if (!ak.length) return;
       var ilim = d.il_id, ilde = ak.filter(function (x) { return x.il_id && Number(x.il_id) === Number(ilim); })[0], x = ilde || ak[0];
@@ -1235,6 +1237,7 @@
       el.id = "bmGundemSerit"; el.className = "bkm-serit"; el.setAttribute("role", "button"); el.setAttribute("style", stilAB(x.bakanlik));
       el.onclick = function () { ekranAc(etkinliklerEkrani); };
       el.innerHTML = '<span class="bkm-sik">' + IK.etkinlik + '</span><span class="bkm-so"><b>' + esc(x.ad) + (x.il ? " · " + esc(x.il) : "") + '</b><small><span class="bkm-canli">Bakanlık etkinliği</span> · ' + (katilmadi ? "katıl, kıdem kazan" : "katıldın") + (ak.length > 1 ? " · " + ak.length + " etkinlik sürüyor" : "") + '</small></span><span class="bkm-ok">›</span>';
+      if (amDev) { var can = amDev.querySelector("#amCanli"); if (can) can.parentNode.insertBefore(el, can); else amDev.appendChild(el); return; }
       var kum = ic.querySelector(".pa-kumbara, [data-pa-hizli]");
       var hedef = kum ? (ic.querySelector("[data-pa-hizli]") || kum) : null;
       if (hedef && hedef.parentNode) hedef.parentNode.insertBefore(el, hedef.nextSibling); else ic.insertBefore(el, ic.firstChild);
@@ -1258,7 +1261,7 @@
     iskelet = window.iskelet = function (baslik) {
       var r = eskiIskelet.apply(this, arguments);
       try {
-        if (baslik === "Gündem") setTimeout(gundemSerit, 30);
+        if (window.SO_ALT_MENU ? baslik === "Devlet\u2060" : baslik === "Gündem") setTimeout(gundemSerit, 30);
         else if (baslik === "Devlet" && typeof D === "object" && D && (D.devletSekme || "hukumet") === "hukumet") setTimeout(hukumetKart, 30);
       } catch (_) {}
       return r;

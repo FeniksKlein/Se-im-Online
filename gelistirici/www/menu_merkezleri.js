@@ -515,11 +515,10 @@
     var durum=kisisel.length?eKpiBolum("Benim ekonomik durumum","Kişisel şirket performansım",kisisel):"";
     var islemler=eBolum("Hemen işlem yap","Kategoriler değil, doğrudan işlemler",[
       eTile("➕","Şirket kur","Yeni şirket kuruluşu","soMenuGit('sirketKurulumFormuAc')",true),
-      (typeof window.ticaretOdasiEkrani==="function"?eTile("🏛️","Ticaret Odası","Oda seçimi, aidat, sendikalar","soMenuGit('ticaretOdasiEkrani')"):""),
+      // 10.12.2026 (Ercan): Ticaret Odası ve Para gönder buradan kaldırıldı — üstteki Ticaret Odası kartında ve Mobil Şube'de var
       (typeof window.isciSendikaEkrani==="function"?eTile("✊","İşçi sendikaları","Zam, grev, miting, uzlaşma","soMenuGit('isciSendikaEkrani')"):""),
       eTile("🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket ve hisse","soMenuGit('ilanMeydaniEkrani')"),
       eTile("🔨","Müzayede Evi","Koleksiyon eserlerine pey ver","soMenuGit('muzayedeEkrani')"),
-      eTile("💸","Para gönder","Oyuncuya banka transferi","soMenuGit('paraGonderModal')"),
       eTile("🤝","Ortaklık işlemleri","Davetler, ortaklık, hisse devri","soMenuGit('ortaklikEkrani')"),
       eTile("📋","İhaleye katıl","Kamu ihalesine teklif ver","soMenuGit('ihaleEkrani')")
     ]);

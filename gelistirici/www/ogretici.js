@@ -501,6 +501,8 @@
     var var_ = document.getElementById('ogYonlen');
     var bl = (G.d && G.d.aktif && !G.d.gizli && G.d.bolumler) || [];
     var sec = bl.filter(function (b) { return !b.odul_alindi; })[0];
+    // 10.12.2026 (Ercan): Gündem'deki kısa yol kaldırıldı; "Oyunu öğren" yalnız Hesabım'da (alt menü açıkken)
+    if (window.SO_ALT_MENU) sec = null;
     if (!sec) { if (var_) var_.remove(); return; }
     var gs = sec.gorevler || [], n = gs.filter(function (g) { return !!(g.tamam || G.yapilan[g.kod]); }).length;
     var html = '<button type="button" class="kart og-yonlen" id="ogYonlen" onclick="SO_OGRETICI.hesabimaGit()"><span class="og-y-ik">🎓</span><span class="og-y-o"><b>Oyunu öğren</b><small>Bölüm ' + (bl.indexOf(sec) + 1) + '/' + bl.length + ' · ' + esc(sec.ad) + ' · ' + n + '/' + gs.length + ' görev</small></span><span class="og-y-ok">Devam et ›</span></button>';

@@ -87,9 +87,10 @@ const shot = process.argv[2];
     // (otomatik karşılama turu Gündem'e geri çekmesin diye bu adımda tur görülmüş sayılır; tur 2. adımda elle açılır)
     await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('ogYerel') || '{}'); o.tur_ana = 1; localStorage.setItem('ogYerel', JSON.stringify(o)); } catch (_) {} });
     await page.evaluate(() => sekmeAc('gundem'));
-    await page.waitForSelector('#icerik #ogYonlen', { timeout: 8000 });
-    kontrol(!(await page.$('#icerik #ogKart')), 'Gündem\'de kartın kendisi yok');
-    await page.click('#ogYonlen');
+    // 10.12.2026 (Ercan): Gündem'deki "Oyunu öğren" kısa yolu da kaldırıldı; yalnız Hesabım'da
+    await page.waitForTimeout(1500);
+    kontrol(!(await page.$('#icerik #ogKart')) && !(await page.$('#icerik #ogYonlen')), 'Gündem\'de Oyunu öğren yok');
+    await page.evaluate(() => SO_OGRETICI.hesabimaGit());
     await page.waitForSelector('#icerik #ogKart', { timeout: 8000 });
     await page.waitForTimeout(1200);
     const komsu = await page.evaluate(() => { const r = document.getElementById('amOgYer'); return [...(r ? r.parentNode.children : [])].map(e => (e.id || e.className || e.tagName).toString().slice(0, 30)).join(' / '); });

@@ -158,8 +158,9 @@
    var yayin=bul(".so-gundem-kisa");
    var akis=bul(".so-canli-akis");
    var hafta=bul(".sm-gundem");
+   var pano=bul("#rpSerit"); // 10.12.2026 (Ercan): reklam panoları Kürsü (Akış) bölümünün hemen altında
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,duvar,anket,yarisma,sinema,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
+   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,duvar,anket,yarisma,sinema,secim,yayin,sponsor,akis,pano,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{

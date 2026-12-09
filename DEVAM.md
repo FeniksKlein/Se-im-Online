@@ -4,6 +4,13 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-08 HESABIM STATÜ KARTI + GÜNDEM TAŞIMALARI (yalnız istemci)
+- Bakanlık etkinliği şeridi (#bmGundemSerit, bakanlik_masasi.js) alt menü açıkken Gündem yerine Devlet merkezinde, kahraman kartının altında.
+- Gündem'deki "Oyunu öğren › Devam et" kısa yolu (#ogYonlen) alt menüde gösterilmez; kart yalnız Hesabım'da.
+- Reklam panosu şeridi (#rpSerit) Gündem sıralamasında Kürsü (Akış) bölümünün hemen altında (soGundemDomSirala: akis, pano, hafta).
+- Hesabım: #amStatuYer'de Statü kartı — statü, statü puanı (kıdem) / sonraki eşik, ilerleme çubuğu, puan kazanma yolları ve 6 basamaklı merdiven (açılan işlemler, maaş çarpanı, şirket hakkı). Veri fiyat_tarifesi RPC'sinden, 60 sn önbellek.
+- Ekonomi › Hemen işlem yap: Ticaret Odası ve Para gönder kısa yolları kaldırıldı (üstte Ticaret Odası kartı ve Mobil Şube var).
+
 ## 10.12.2026 — 2026.12.10-07 SEÇİM MERKEZİ: PANONUN ALTINDA ADAY GİRİŞİ
 - Gündem'deki "Belediye başkanı adayları" afişi (aday_vitrini.js, sahnenin altına eklenen #bavGundem / genel seçimde #avGundem) Seçim merkezinde sıradaki seçim panosunun altına geliyor: `window.avGirisleriEkle`, alt_menu.js canlı blok yerleşince çağırır.
 

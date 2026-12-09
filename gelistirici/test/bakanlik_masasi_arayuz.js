@@ -199,8 +199,11 @@ const TICARET = { sirketler: [{ id: 5, ad: 'AlpEMarket', tur: 'magaza', kategori
 
   // 5) Gündem şeridi ve Devlet › Hükümet kartı
   console.log('adım 5');
+  // 10.12.2026: alt menü açıkken şerit Gündem'de değil, Devlet merkezinde
   await page.evaluate(() => { D.yigin = []; D.sekme = 'gundem'; iskelet('Gündem', '<div class="kart">akış</div>'); }); await bekle(500);
-  assert.ok(await page.evaluate(() => !!document.getElementById('bmGundemSerit')), 'Gündem etkinlik şeridi');
+  assert.ok(await page.evaluate(() => !window.SO_ALT_MENU || !document.getElementById('bmGundemSerit')), 'Gündem\'de etkinlik şeridi yok');
+  await page.evaluate(() => { if (window.SO_ALT_MENU) sekmeAc('k_devlet'); }); await bekle(700);
+  assert.ok(await page.evaluate(() => !!document.getElementById('bmGundemSerit')), 'Devlet merkezinde etkinlik şeridi');
   await page.evaluate(() => { D.sekme = 'devlet'; D.devletSekme = 'hukumet'; iskelet('Devlet', '<div class="segment"><button class="aktif">Hükümet</button><button>Mevzuat</button></div><div class="kart">bağış</div><div class="kart">kabine</div>'); }); await bekle(400);
   t = await metin(); assert.match(t, /Bakanlık masam/); assert.match(t, /Bakanlık etkinlikleri — katıl/);
 

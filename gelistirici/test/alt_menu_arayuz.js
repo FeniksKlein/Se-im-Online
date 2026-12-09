@@ -23,7 +23,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
     await page.waitForFunction(() => window.SO_ALT_MENU && typeof iskelet === 'function' && typeof EKRAN === 'object' && EKRAN.k_medya, null, { timeout: 30000 });
     await page.evaluate(() => {
       const s = (g) => new Date(Date.now() + g * 864e5).toISOString();
-      API = { rpc: async (ad) => { if (ad === 'kanunlar') return [{ id: 7, baslik: 'Deneme Kanun Teklifi', durum: 'oylamada', oy_bas: s(-1), oy_bit: s(1), oy_verdim: false }]; if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 3, ozel: 2, sohbet: 2 } }; if (/liste|lar$|ler$|larim$|lerim$|haklarim$/.test(ad)) return []; return {}; } };
+      API = { rpc: async (ad) => { if (ad === 'kanunlar') return [{ id: 7, baslik: 'Deneme Kanun Teklifi', durum: 'oylamada', oy_bas: s(-1), oy_bit: s(1), oy_verdim: false }]; if (ad === 'fiyat_tarifesi') return { ben: { kidem: 12.5, statu: 1, statu_ad: 'Vatandaş', sonraki_ad: 'Saygın Vatandaş', sonraki_esik: 30, sirket: { hak: 1, kullanilan: 0 } }, statuler: [['Yeni Gelen', 0, [], 1, 0], ['Vatandaş', 10, ['Şirket ve dükkân kurmak', 'Gazete kurmak'], 1.12, 1], ['Saygın Vatandaş', 30, ['Parti kurma başvurusu'], 1.24, 2], ['Kanaat Önderi', 75, ['Banka kurmak'], 1.36, 3], ['Duayen', 150, [], 1.48, 5], ['Yaşayan Efsane', 300, [], 1.6, 8]].map((x, i) => ({ basamak: i, ad: x[0], esik: x[1], acilan: x[2], maas_carpan: x[3], sirket_hakki: x[4] })) }; if (ad === 'bakanlik_etkinlikleri') return { il_id: 6, liste: [{ id: 1, aktif: true, ad: 'Ulaşım çalıştayı', il: 'Ankara', il_id: 6, bakanlik: 'ulastirma', benim: true }] }; if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 3, ozel: 2, sohbet: 2 } }; if (/liste|lar$|ler$|larim$|lerim$|haklarim$/.test(ad)) return []; return {}; } };
       D.durum = { profil: { id: 'x', il_id: 6, kad: 'ben', parti: { id: 5, ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828' }, gb: true, makamlar: [{ tur: 'mv' }], cuzdan: { para: 1000, dolu: true }, olusturma: s(-10), yetkiler: { liste: [] }, yonetici: true }, takvim: [], simdi: s(0) };
       D.okunmamis = { bildirim: 3, ozel: 2, sohbet: 2 }; D.yigin = [];
       setInterval(() => { if (window.SO_KESINTISIZ) SO_KESINTISIZ.eylem = Date.now(); }, 50);
@@ -99,6 +99,8 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
       rapor.push('gündem ' + JSON.stringify(gd));
       if (gd.grid || gd.hizli || !gd.anket || gd.ideoloji || gd.meclisOy || !gd.magaza) hatalar.push('gündem düzeni: ' + JSON.stringify(gd));
       if (!/h1.*am-magaza.*rh-soru/i.test(gd.sira.replace(/H1/, 'h1'))) hatalar.push('Mağaza ? solunda değil: ' + gd.sira);
+      const gd3 = await page.evaluate(() => ({ etkinlik: !!document.getElementById('bmGundemSerit'), ogYon: !!document.getElementById('ogYonlen') }));
+      if (gd3.etkinlik || gd3.ogYon) hatalar.push('Gündem\'de kalmaması gerekenler: ' + JSON.stringify(gd3));
       await page.setViewportSize({ width: 390, height: 2400 }); await page.screenshot({ path: `${klasor}/390_gundem_tam.png` }); await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate(() => sekmeAc('k_meclis')); await page.waitForTimeout(800);
       const mc = await page.evaluate(() => ({ canli: (document.getElementById('amCanli') || {}).textContent || '', rozet: (document.querySelector('[data-am-sekme="meclis"] .sayi') || {}).textContent }));
@@ -108,7 +110,12 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
       await page.evaluate(() => sekmeAc('k_ben')); await page.waitForTimeout(600);
       const hb = await page.evaluate(() => ({ hero: !!document.querySelector('#icerik [data-pa-hesap]'), og: !!document.getElementById('amOgYer') }));
       if (!hb.hero || !hb.og) hatalar.push('Hesabım üst kısmı: ' + JSON.stringify(hb));
+      const st = await page.evaluate(() => (document.querySelector('#amStatuYer .am-st') || {}).textContent || '');
+      if (!/12,5/.test(st) || !/Saygın Vatandaş/.test(st) || !/Banka kurmak/.test(st)) hatalar.push('Hesabım statü kartı eksik: ' + st.slice(0, 120));
       await page.setViewportSize({ width: 390, height: 1500 }); await page.screenshot({ path: `${klasor}/390_hesabim_ust.png` }); await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => sekmeAc('k_devlet')); await page.waitForTimeout(800);
+      if (!(await page.evaluate(() => !!document.querySelector('[data-am-merkez="devlet"] #bmGundemSerit')))) hatalar.push('Devlet merkezinde bakanlık etkinliği şeridi yok');
+      await page.screenshot({ path: `${klasor}/390_devlet_ust.png` });
       await page.evaluate(() => sekmeAc('k_secim')); await page.waitForTimeout(600);
       if (!(await page.evaluate(() => !!document.querySelector('#amCanli .sahne')))) hatalar.push('Seçim merkezinde sıradaki seçim panosu yok');
       await page.setViewportSize({ width: 390, height: 1500 }); await page.screenshot({ path: `${klasor}/390_secim_ust.png` }); await page.setViewportSize({ width: 390, height: 844 });
