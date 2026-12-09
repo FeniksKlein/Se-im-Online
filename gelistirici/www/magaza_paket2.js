@@ -1,4 +1,4 @@
-/* 27.11.2026 · MAĞAZA PAKETİ 2 — istemci (sürüm 2026.11.27-4)
+/* 27.11.2026 · MAĞAZA PAKETİ 2 — istemci (sürüm 2026.11.27-4; tören tasarımları 2026.12.10-09)
    Sunucu: sql/zz_20261127_magaza_paket2.sql. Ürünler aktif=false başlar; mağazada yalnız Ercan açtığı ürünler görünür.
    Bu modül:
    • Mağaza: yeni ürün satırları, hak kullanma düğmeleri (vitrin, manşet, hediye/parti kartı, plaka, mazbata, kongre sloganı)
@@ -119,10 +119,58 @@
       '.m2-konfeti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}',
       '.m2-konfeti i{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px;animation:m2Dus linear forwards}',
       '@keyframes m2Dus{to{transform:translateY(110vh) rotate(720deg)}}',
-      '.m2-zafer{position:fixed;inset:0;z-index:9998;background:rgba(5,8,20,.82);display:flex;align-items:center;justify-content:center;padding:20px}',
-      '.m2-zafer-k{max-width:360px;width:100%;background:#11162C;border:2px solid #F2C94C;border-radius:20px;padding:24px 18px;text-align:center;color:#EEF1F8}',
-      '.m2-zafer-k svg{width:52px;height:52px;color:#F2C94C}.m2-zafer-k h2{font-size:23px;margin:8px 0 4px}.m2-zafer-k .btn{margin-top:14px}',
-      '@media (prefers-reduced-motion: reduce){.m2-kongre-bayrak svg,.m2-isiklar svg,.m2-konfeti i{animation:none}}'
+      '@media (prefers-reduced-motion: reduce){.m2-kongre-bayrak svg,.m2-isiklar svg,.m2-konfeti i{animation:none}}',
+      /* 10.12.2026 tören tasarımları */
+      '.m2-mazbata{margin:12px 0;border-radius:6px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 1px rgba(176,141,60,.5);background:#F1E3BC}.m2-mazbata svg{display:block;width:100%;height:auto}',
+      '.m2-kongre{position:relative;border-radius:14px;overflow:hidden;margin:6px 0 2px;border:1px solid rgba(242,201,76,.6);background:radial-gradient(130% 160% at 0% 55%,#C8102E 0%,#7A0B1F 42%,#16204A 100%);box-shadow:0 8px 20px rgba(0,0,0,.35)}',
+      '.m2-kongre::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 14% 70%,rgba(255,255,255,.07) 0 5deg,transparent 5deg 13deg);pointer-events:none}',
+      '.m2-kongre::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#F2C94C 30%,#FFF1B8 50%,#F2C94C 70%,transparent)}',
+      '.m2-kg-flama{position:relative;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2730%27 height=%2715%27%3E%3Cpath d=%27M1 1h13L7.5 13z%27 fill=%27%23E30A17%27/%3E%3Cpath d=%27M16 1h13l-6.5 12z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M0 1.2h30%27 stroke=%27%23F2C94C%27 stroke-width=%271.4%27/%3E%3C/svg%3E") repeat-x;background-size:30px 15px;animation:m2Flama 3s ease-in-out infinite;transform-origin:top center}',
+      '@keyframes m2Flama{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86)}}',
+      '.m2-kg-sahne{position:relative;display:flex;align-items:center;gap:12px;padding:8px 12px 13px}',
+      '.m2-kongre .m2-kongre-bayrak{flex:none;width:66px;height:44px;background:none;display:flex;align-items:flex-start;position:relative;padding-left:4px}',
+      '.m2-kongre .m2-kongre-bayrak::before{content:"";position:absolute;left:0;top:-2px;width:3px;height:48px;border-radius:2px;background:linear-gradient(#FFF1B8,#B08D3C)}',
+      '.m2-kongre .m2-kongre-bayrak svg{width:62px;height:31px;border-radius:2px;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:m2Dalga 2.4s ease-in-out infinite;transform-origin:left center}',
+      '@keyframes m2Dalga{0%,100%{transform:skewY(0deg) scaleX(1)}50%{transform:skewY(-3deg) scaleX(.96)}}',
+      '.m2-kg-yazi{flex:1;min-width:0}.m2-kg-yazi small{display:block;font-size:10.5px;letter-spacing:2px;font-weight:800;color:#F2C94C;line-height:1.4}',
+      '.m2-kg-yazi b{display:block;font-family:Georgia,"Noto Serif",serif;font-size:18px;line-height:1.22;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55);overflow-wrap:anywhere;margin-top:2px}',
+      '.m2-dv{position:relative;border-radius:18px;padding:14px 14px 12px;margin:0 0 12px;background:linear-gradient(180deg,#1C2552 0%,#111838 60%,#0D1330 100%);border:1px solid rgba(242,201,76,.45);box-shadow:inset 0 0 0 4px #0F1533,inset 0 0 0 5px rgba(242,201,76,.22),0 8px 22px rgba(0,0,0,.35);overflow:hidden}',
+      '.m2-dv::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 0%,rgba(242,201,76,.16),transparent 70%);pointer-events:none}',
+      '.m2-dv-bas{position:relative;text-align:center;margin:2px 0 12px}',
+      '.m2-dv-taç{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#FFF1B8,#D9A93A 55%,#8C6B24);box-shadow:0 0 0 3px rgba(242,201,76,.25),0 4px 14px rgba(242,201,76,.35)}.m2-dv-taç svg{width:24px;height:24px;color:#3A2A06}',
+      '.m2-dv-bas h3{display:block;text-align:center;margin:2px 0 0;font-family:Georgia,"Noto Serif",serif;font-size:21px;letter-spacing:1px;background:linear-gradient(100deg,#C9973A 10%,#FFF1B8 45%,#E7B848 60%,#C9973A 90%);-webkit-background-clip:text;background-clip:text;color:transparent}',
+      '.m2-dv-bas small{display:block;font-size:11px;letter-spacing:2.5px;font-weight:800;color:#C9D1E6;opacity:.8;text-transform:uppercase}',
+      '.m2-dv-liste{position:relative;display:grid;gap:7px}',
+      '.m2-dv-p{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 18px;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.45);background-size:220% 100%}',
+      '.m2-dv-p::before,.m2-dv-p::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.85),rgba(0,0,0,.45))}.m2-dv-p::before{left:6px}.m2-dv-p::after{right:6px}',
+      '.m2-dv-altin{background-image:linear-gradient(110deg,#8A6A1F 0%,#E9C66A 18%,#FBE7A6 30%,#C69C3C 46%,#F3D98A 62%,#A47A26 100%);color:#2A1D04;animation:m2Parla 5s ease-in-out infinite}',
+      '.m2-dv-gumus{background-image:linear-gradient(110deg,#6F7686 0%,#D6DAE2 22%,#F4F6FA 34%,#A6ADBB 50%,#E9ECF2 66%,#7C8392 100%);color:#1E2330}',
+      '.m2-dv-bronz{background-image:linear-gradient(110deg,#6B3E1E 0%,#C98A5A 22%,#F0BE90 34%,#A5643A 50%,#E1A574 66%,#7A4523 100%);color:#2A1408}',
+      '@keyframes m2Parla{0%,100%{background-position:0% 0}50%{background-position:100% 0}}',
+      '.m2-dv-no{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;opacity:.75;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}',
+      '.m2-dv-ad{flex:1;min-width:0;font-family:Georgia,"Noto Serif",serif;font-size:15.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.45)}',
+      '.m2-dv-k{flex:none;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;opacity:.78}',
+      '.m2-dv-p.ilk{min-height:50px}.m2-dv-p.ilk .m2-dv-ad{font-size:17px}',
+      '.m2-dv-dip{position:relative;text-align:center;margin-top:10px;font-size:12.5px;color:#C9D1E6;opacity:.85}.m2-dv .m2-onur-git{position:relative;text-align:center;margin:4px auto 0}',
+      '.m2-dv.m2-duvar-bos{border:1px solid rgba(242,201,76,.45);padding:12px 14px}.m2-dv.m2-duvar-bos>svg{width:22px;height:22px;padding:7px;box-sizing:content-box;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1B8,#D9A93A 55%,#8C6B24);color:#3A2A06}',
+      '.m2-zafer{position:fixed;inset:0;z-index:9998;background:radial-gradient(120% 90% at 50% 20%,#1B2457 0%,#0A0F26 55%,#03050D 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}',
+      '.m2-zf-hava{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
+      '.m2-zf-isik{position:absolute;bottom:-6%;width:44vw;max-width:300px;height:115vh;background:linear-gradient(to top,rgba(242,201,76,.3),rgba(242,201,76,0) 78%);clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);transform-origin:50% 100%;pointer-events:none;animation:m2Projektor 5.5s ease-in-out infinite alternate}',
+      '.m2-zf-isik.l{left:-10%}.m2-zf-isik.r{right:-10%;animation-delay:-2.75s}',
+      '@keyframes m2Projektor{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}',
+      '.m2-zafer-k{position:relative;max-width:370px;width:100%;max-height:calc(100vh - 40px);overflow:auto;background:linear-gradient(180deg,rgba(30,40,88,.96),rgba(12,17,44,.97));border:1px solid rgba(242,201,76,.7);border-radius:22px;padding:30px 20px 20px;text-align:center;color:#EEF1F8;box-shadow:0 0 0 4px rgba(242,201,76,.12),0 0 60px rgba(242,201,76,.22),0 24px 60px rgba(0,0,0,.6);animation:m2Gir .6s cubic-bezier(.2,1.3,.4,1) both}',
+      '@keyframes m2Gir{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:none}}',
+      '.m2-zf-serit{display:inline-block;margin:-8px 0 8px;padding:8px 26px;background:linear-gradient(100deg,#B8862B,#FFF0B3 45%,#E7B848 60%,#B8862B);color:#2A1E05;font-size:12px;font-weight:900;letter-spacing:4px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}',
+      '.m2-zf-amblem{width:86px;height:86px;margin:2px auto 0}.m2-zf-amblem svg{width:100%;height:100%}',
+      '.m2-zf-ust{font-size:13px;letter-spacing:2px;font-weight:800;color:#C9D1E6;text-transform:uppercase;margin-top:6px}',
+      '.m2-zf-baslik{margin:2px 0 4px;font-family:Georgia,"Noto Serif",serif;font-size:54px;line-height:1.05;font-weight:700;letter-spacing:9px;padding-left:9px;background:linear-gradient(100deg,#B8862B 20%,#FFF1B8 40%,#E9B949 55%,#B8862B 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:m2Parla 3.2s linear infinite;filter:drop-shadow(0 3px 10px rgba(242,201,76,.35))}',
+      '.m2-zf-ad{font-size:21px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}.m2-zf-gorev{font-family:Georgia,"Noto Serif",serif;font-style:italic;font-size:16.5px;color:#C9D1E6;margin-top:2px}',
+      '.m2-zf-oran{position:relative;width:132px;height:132px;margin:14px auto 6px}.m2-zf-oran svg{width:100%;height:100%;transform:rotate(-90deg)}',
+      '.m2-zf-oran .dolum{transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)}',
+      '.m2-zf-oran div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.m2-zf-oran b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}.m2-zf-oran small{font-size:10.5px;letter-spacing:2px;font-weight:800;color:#C9D1E6}',
+      '.m2-zf-rozet{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 14px;border-radius:999px;border:1px solid rgba(242,201,76,.6);background:rgba(242,201,76,.12);color:#F2C94C;font-weight:800;font-size:14px}.m2-zf-rozet svg{width:16px;height:16px}',
+      '.m2-zf-not{font-size:13px;color:#C9D1E6;margin:10px 0 4px;line-height:1.45}.m2-zafer-k .btn{margin-top:10px;width:100%;min-height:48px}.m2-zafer-k .btn.altin{background:linear-gradient(100deg,#B8862B,#FFF0B3 45%,#E7B848 60%,#B8862B);color:#2A1E05;border:0;font-weight:900}.m2-zafer-k .btn.altin svg{color:#2A1E05}',
+      '@media (prefers-reduced-motion: reduce){.m2-kg-flama,.m2-kongre .m2-kongre-bayrak svg,.m2-dv-altin,.m2-zf-isik,.m2-zf-baslik,.m2-zafer-k{animation:none}}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -255,14 +303,14 @@
     if (g.manset_onay) h += '<button type="button" class="m2-modkart" data-m2="mansetOnay"><b style="flex:1">Manşet onayı · ' + n(g.manset_onay) + ' bekliyor</b><span>' + I.ok.replace('<svg', '<svg style="width:18px;height:18px"') + '</span></button>';
     var dv = (g.duvar || []).slice(0, 6);
     if (dv.length) {
-      h += '<div class="m2-duvar"><h3>' + I.taç + esc(g.ay_ad || '') + ' destekçileri</h3>' + dv.map(function (x) {
-        return '<div class="m2-duvar-s m2-' + kademeAd(x.kademe) + '">' + (x.kademe === 3 ? I.taç : I.madalya) + '<span>' + esc(x.ad) + '</span><span class="m2-cip ' + kademeAd(x.kademe) + '" style="flex:none">' + kademeYazi(x.kademe) + '</span></div>';
-      }).join('') + ((g.duvar || []).length > 6 ? '<div class="kucuk" style="margin-top:4px">ve ' + ((g.duvar || []).length - 6) + ' destekçi daha</div>' : '') +
-        '<div class="kucuk" style="margin-top:6px">Oyunu ayakta tutanlara teşekkürler.</div>' +
+      h += '<div class="m2-duvar m2-dv"><div class="m2-dv-bas"><div class="m2-dv-taç">' + I.taç + '</div><h3>Destekçiler Duvarı</h3><small>' + esc(g.ay_ad || '') + ' destekçileri</small></div><div class="m2-dv-liste">' + dv.map(function (x, i) {
+        return '<div class="m2-dv-p m2-dv-' + kademeAd(x.kademe) + (i === 0 && x.kademe === 3 ? ' ilk' : '') + '"><span class="m2-dv-no">' + (i + 1) + '</span><span class="m2-dv-ad">' + esc(x.ad) + '</span><span class="m2-dv-k">' + kademeYazi(x.kademe) + '</span></div>';
+      }).join('') + '</div>' +
+        '<div class="m2-dv-dip">' + ((g.duvar || []).length > 6 ? 've ' + ((g.duvar || []).length - 6) + ' destekçi daha · ' : '') + 'Oyunu ayakta tutanlara teşekkürler.</div>' +
         (window.destekciOnurAc ? '<button type="button" class="m2-onur-git" onclick="destekciOnurAc()">Tüm zamanların onur listesi ›</button>' : '') + '</div>';
     } else if (window.destekciOnurAc) {
       // 09.12.2026 (Ercan): duvar boşken de görünür; tek satır, onur listesine açılır.
-      h += '<button type="button" class="m2-duvar m2-duvar-bos" onclick="destekciOnurAc()">' + I.taç + '<span><b>' + esc(g.ay_ad || '') + ' Destekçiler Duvarı</b><small>Bu ay henüz boş. İlk destekçinin adı en üste yazılır.</small></span><em>Onur listesi ›</em></button>';
+      h += '<button type="button" class="m2-duvar m2-duvar-bos m2-dv" onclick="destekciOnurAc()">' + I.taç + '<span><b>' + esc(g.ay_ad || '') + ' Destekçiler Duvarı</b><small>Bu ay henüz boş. İlk destekçinin adı en üste yazılır.</small></span><em>Onur listesi ›</em></button>';
     }
     return h;
   }
@@ -527,16 +575,225 @@
     };
   }
 
-  /* ---------- Mazbata ---------- */
-  function mazbataHtml(z) {
-    var oran = z.oy_orani != null ? '%' + String(z.oy_orani).replace('.', ',') : '—';
-    var tar = z.tarih ? new Date(z.tarih).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul' }) : '';
-    return '<div class="m2-mazbata"><div class="m2-mazbata-ic"><div class="ust">SEÇİM SİMÜLASYONU ONLINE · SEÇİM KURULU</div><h4>MAZBATA</h4>' +
-      '<div style="width:60px;height:1px;background:#B08D3C;margin:6px auto 8px"></div><div style="font-size:12.5px">' + esc(z.donem || '') + ' seçiminde</div>' +
-      '<div class="ad">' + esc(z.ad) + '</div><div style="font-size:13px">' + esc(z.gorev) + ' seçilmiştir.</div>' +
-      '<div class="alt2"><div style="text-align:left">Oy oranı<br><b style="color:#1B2140;font-size:13px">' + esc(oran) + '</b></div><div class="m2-muhur">SSO<br>MÜHÜR</div>' +
-      '<div style="text-align:right">Tarih<br><b style="color:#1B2140;font-size:13px">' + esc(tar) + '</b></div></div><div class="dip">Oyun içi belgedir</div></div></div>';
+  /* ---------- 10.12.2026 Tören tasarımları (Ercan: "aşırı basit duruyor") ----------
+     Mazbata, Seçim Gecesi Kutlaması ve paylaşım görselleri tek SVG kaynağından çizilir; ekranda ve
+     paylaşılan PNG'de aynı görünür. Amblem, mühür ve imzalar oyuna özgüdür (gerçek kurum amblemi yok).
+     Paylaşım görsellerinde oyunun web adresi YOKTUR. */
+  var TSAY = 0;
+  var SERIF = "Georgia,'Noto Serif','Times New Roman',serif";
+  var EL = "'Snell Roundhand','Apple Chancery','Segoe Script','Dancing Script','Brush Script MT',cursive";
+  var SANS = "-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+  function f1(v) { return Math.round(v * 10) / 10; }
+  function oranYazi(o) { return o != null ? '%' + String(o).replace('.', ',') : '—'; }
+  function uzunTarih(t) {
+    if (!t) return '';
+    try { return new Date(t).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; }
   }
+  // Defne dalı (sol dal çizilir, sağ dal aynası)
+  function defne(cx, cy, r, renk, kal) {
+    var h = '', a0 = 100, a1 = 238, adim = 9, i, f, x, y, rot, L = r * 0.16, W = r * 0.062;
+    var rad = function (d) { return d * Math.PI / 180; };
+    h += '<path d="M' + f1(cx + r * Math.cos(rad(94))) + ' ' + f1(cy + r * Math.sin(rad(94))) + ' A' + r + ' ' + r + ' 0 0 1 ' + f1(cx + r * Math.cos(rad(a1 + 4))) + ' ' + f1(cy + r * Math.sin(rad(a1 + 4))) + '" fill="none" stroke="' + renk + '" stroke-width="' + (kal || 1.4) + '" stroke-linecap="round"/>';
+    for (i = 0; i < adim; i++) {
+      f = a0 + i * (a1 - a0) / (adim - 1);
+      x = cx + r * Math.cos(rad(f)); y = cy + r * Math.sin(rad(f)); rot = f + 90;
+      [[1, -28], [-1, 28]].forEach(function (s) {
+        var ox = x + Math.cos(rad(f)) * s[0] * W * 1.6 + Math.cos(rad(rot)) * L * 0.45, oy = y + Math.sin(rad(f)) * s[0] * W * 1.6 + Math.sin(rad(rot)) * L * 0.45;
+        h += '<ellipse cx="' + f1(ox) + '" cy="' + f1(oy) + '" rx="' + f1(L * 0.55) + '" ry="' + f1(W) + '" transform="rotate(' + f1(rot + s[1]) + ' ' + f1(ox) + ' ' + f1(oy) + ')" fill="' + renk + '"/>';
+      });
+    }
+    return '<g>' + h + '</g><g transform="translate(' + (2 * cx) + ' 0) scale(-1 1)">' + h + '</g>';
+  }
+  function yildiz(cx, cy, R, r, renk) {
+    var p = [], i, a;
+    for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; p.push(f1(cx + (i % 2 ? r : R) * Math.cos(a)) + ',' + f1(cy + (i % 2 ? r : R) * Math.sin(a))); }
+    return '<polygon points="' + p.join(' ') + '" fill="' + renk + '"/>';
+  }
+  // Oyunun Seçim Kurulu amblemi: defne çelengi içinde sandık
+  function amblem(cx, cy, r, renk) {
+    var w = r * 0.62, hh = r * 0.4, x = cx - w / 2, y = cy - hh * 0.05;
+    return defne(cx, cy, r * 0.84, renk, r / 30) +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + f1(r) + '" fill="none" stroke="' + renk + '" stroke-width="' + f1(r / 34) + '"/>' +
+      '<g fill="none" stroke="' + renk + '" stroke-width="' + f1(r / 22) + '" stroke-linejoin="round" stroke-linecap="round">' +
+      '<rect x="' + f1(cx - w * 0.22) + '" y="' + f1(y - hh * 0.95) + '" width="' + f1(w * 0.44) + '" height="' + f1(hh * 1.1) + '" transform="rotate(-8 ' + cx + ' ' + f1(y) + ')"/>' +
+      '<path d="M' + f1(cx - w * 0.1) + ' ' + f1(y - hh * 0.45) + 'l' + f1(w * 0.07) + ' ' + f1(hh * 0.18) + 'l' + f1(w * 0.14) + ' -' + f1(hh * 0.32) + '" transform="rotate(-8 ' + cx + ' ' + f1(y) + ')"/>' +
+      '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(w) + '" height="' + f1(hh) + '" rx="' + f1(r / 30) + '" fill="' + (renk === '#B08D3C' ? '#FBF5E4' : 'none') + '"/>' +
+      '<path d="M' + f1(cx - w * 0.26) + ' ' + f1(y + hh * 0.001) + 'h' + f1(w * 0.52) + '"/>' +
+      '<path d="M' + f1(x + w * 0.12) + ' ' + f1(y + hh * 0.55) + 'h' + f1(w * 0.76) + '" stroke-width="' + f1(r / 40) + '"/></g>' +
+      yildiz(cx, cy + r * 0.66, r * 0.08, r * 0.035, renk);
+  }
+  // Mum mühür (kırmızı, kenarı dalgalı, çevresinde yazı)
+  function muhur(cx, cy, R, u) {
+    var p = [], i, a, rr;
+    for (i = 0; i < 48; i++) { a = i / 48 * Math.PI * 2; rr = R * (1 + 0.045 * Math.sin(a * 7) + 0.03 * Math.sin(a * 13 + 1)); p.push(f1(cx + rr * Math.cos(a)) + ',' + f1(cy + rr * Math.sin(a))); }
+    var y = R * 0.6;
+    return '<defs><radialGradient id="' + u + 'm" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#D9474D"/><stop offset=".55" stop-color="#A8262B"/><stop offset="1" stop-color="#6A1217"/></radialGradient>' +
+      '<path id="' + u + 'my" d="M' + cx + ' ' + f1(cy + y) + ' A' + f1(y) + ' ' + f1(y) + ' 0 1 1 ' + cx + ' ' + f1(cy - y) + ' A' + f1(y) + ' ' + f1(y) + ' 0 1 1 ' + cx + ' ' + f1(cy + y) + '"/></defs>' +
+      '<g transform="rotate(-10 ' + cx + ' ' + cy + ')"><polygon points="' + p.join(' ') + '" fill="url(#' + u + 'm)"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + f1(R * 0.8) + '" fill="none" stroke="rgba(255,225,225,.5)" stroke-width="' + f1(R / 26) + '"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + f1(R * 0.44) + '" fill="none" stroke="rgba(255,225,225,.45)" stroke-width="' + f1(R / 34) + '"/>' +
+      '<text font-family="' + SANS + '" font-size="' + f1(R * 0.19) + '" font-weight="800" letter-spacing="' + f1(R * 0.04) + '" fill="#FBE3E3"><textPath href="#' + u + 'my" xlink:href="#' + u + 'my" startOffset="50%" text-anchor="middle">SEÇİM KURULU</textPath></text>' +
+      yildiz(cx, cy, R * 0.3, R * 0.13, '#FBE3E3') + '</g>';
+  }
+  function imza(x, y, tur, etiket) {
+    var d = tur === 1 ? 'M-78 6 C-62 -24 -44 28 -28 -2 S-6 -18 2 8 S22 16 34 -12 S52 -4 60 8 S74 12 82 2 M-54 16 C-20 2 20 -2 70 -8'
+      : 'M-70 10 C-58 -20 -40 -16 -38 6 S-20 22 -8 -6 S6 -24 16 2 S32 18 44 -4 C52 -14 62 -8 78 4 M-40 -16 L-30 18';
+    return '<g transform="translate(' + x + ' ' + y + ')"><path d="' + d + '" fill="none" stroke="#1B2140" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>' +
+      '<path d="M-92 16h184" stroke="#8C6B24" stroke-width="1"/><text x="0" y="36" text-anchor="middle" font-family="' + SANS + '" font-size="12" font-weight="800" letter-spacing="2.5" fill="#7A6A44">' + etiket + '</text></g>';
+  }
+  // Mazbata belgesi: 1000 × 700
+  function mazbataIc(z, u) {
+    var ad = String(z.ad || ''), gorev = String(z.gorev || ''), pa = z.parti || null;
+    var fs = Math.min(74, Math.floor(1500 / Math.max(8, ad.length)));
+    var no = 'No. SSO-' + String(z.id || z.secim_id || 0).padStart(6, '0');
+    var veriY = pa ? 518 : 500;
+    var desen = '<pattern id="' + u + 'd" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#F1E3BC"/>' +
+      '<path d="M14 3l3.2 7.8L25 14l-7.8 3.2L14 25l-3.2-7.8L3 14l7.8-3.2z" fill="none" stroke="#A9832F" stroke-width="1.1"/><circle cx="14" cy="14" r="2.1" fill="#A9832F"/>' +
+      '<path d="M0 0l5 5M28 0l-5 5M0 28l5-5M28 28l-5-5" stroke="#A9832F" stroke-width="1"/></pattern>';
+    var kose = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><rect x="-9" y="-9" width="18" height="18" transform="rotate(45)" fill="#F7EED3" stroke="#B08D3C" stroke-width="1.4"/>' + yildiz(0, 0, 6, 2.6, '#B08D3C') + '</g>'; };
+    return '<defs>' + desen +
+      '<radialGradient id="' + u + 'k" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#FFFDF6"/><stop offset=".7" stop-color="#FAF3E0"/><stop offset="1" stop-color="#EFE2BF"/></radialGradient></defs>' +
+      '<rect width="1000" height="700" rx="4" fill="url(#' + u + 'd)"/>' +
+      '<rect x="0" y="0" width="1000" height="700" rx="4" fill="none" stroke="#8C6B24" stroke-width="5"/>' +
+      '<rect x="30" y="30" width="940" height="640" fill="url(#' + u + 'k)"/>' +
+      '<rect x="30" y="30" width="940" height="640" fill="none" stroke="#8C6B24" stroke-width="2.5"/>' +
+      '<rect x="42" y="42" width="916" height="616" fill="none" stroke="#B08D3C" stroke-width="1.3"/>' +
+      '<rect x="48" y="48" width="904" height="604" fill="none" stroke="#B08D3C" stroke-width=".6"/>' +
+      kose(48, 48) + kose(952, 48) + kose(48, 652) + kose(952, 652) +
+      '<g opacity=".055">' + amblem(500, 392, 225, '#1B2140') + '</g>' +
+      amblem(500, 106, 46, '#B08D3C') +
+      '<text x="500" y="184" text-anchor="middle" font-family="' + SANS + '" font-size="14" font-weight="800" letter-spacing="4" fill="#8C6B24">SEÇİM SİMÜLASYONU ONLINE</text>' +
+      '<text x="500" y="204" text-anchor="middle" font-family="' + SANS + '" font-size="11.5" font-weight="700" letter-spacing="5" fill="#A08A57">SEÇİM KURULU</text>' +
+      '<text x="507" y="262" text-anchor="middle" font-family="' + SERIF + '" font-size="54" font-weight="700" letter-spacing="14" fill="#1B2140">MAZBATA</text>' +
+      '<g stroke="#B08D3C" stroke-width="1.4" fill="#B08D3C"><path d="M372 284h104M524 284h104"/><rect x="493" y="277" width="14" height="14" transform="rotate(45 500 284)"/><circle cx="366" cy="284" r="2.6"/><circle cx="634" cy="284" r="2.6"/></g>' +
+      '<text x="500" y="336" text-anchor="middle" font-family="' + SERIF + '" font-size="23" font-style="italic" fill="#3A3F5C">' + esc(z.donem || '') + ' döneminde yapılan seçimde</text>' +
+      '<text x="500" y="410" text-anchor="middle"><tspan font-family="' + SERIF + '" font-size="24" font-style="italic" fill="#3A3F5C">Sayın </tspan><tspan font-family="' + EL + '" font-size="' + fs + '" fill="#1B2140">' + esc(ad) + '</tspan></text>' +
+      '<path d="M250 432h500" stroke="#B08D3C" stroke-width=".9"/>' +
+      '<text x="500" y="474" text-anchor="middle" font-family="' + SERIF + '" font-size="' + (gorev.length > 30 ? 24 : 28) + '" fill="#1B2140">' + esc(gorev) + ' olarak seçilmiştir.</text>' +
+      (pa ? '<text x="500" y="503" text-anchor="middle" font-family="' + SANS + '" font-size="14" font-weight="800" letter-spacing="2" fill="' + esc(pa.renk || '#4A5272') + '">' + esc(String(pa.ad || '').toLocaleUpperCase('tr')) + '</text>' : '') +
+      '<text x="500" y="' + veriY + '" text-anchor="middle" font-family="' + SANS + '" font-size="17" fill="#5A6078" dy="' + (pa ? 18 : 22) + '">Oy oranı <tspan font-weight="800" fill="#1B2140">' + esc(oranYazi(z.oy_orani)) + '</tspan>   ·   Seçim tarihi <tspan font-weight="800" fill="#1B2140">' + esc(uzunTarih(z.tarih)) + '</tspan></text>' +
+      imza(236, 588, 1, 'KURUL BAŞKANI') + imza(764, 588, 2, 'KURUL ÜYESİ') +
+      muhur(500, 588, 44, u) +
+      '<text x="500" y="645" text-anchor="middle" font-family="' + SANS + '" font-size="12" fill="#9A9478" letter-spacing=".5">' + no + ' · Oyun içi belgedir, resmî niteliği yoktur.</text>';
+  }
+  function mazbataSvg(z) {
+    var u = 'mz' + (++TSAY);
+    return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 700" role="img" aria-label="' +
+      esc('Mazbata: ' + (z.ad || '') + ', ' + (z.gorev || '') + ' seçilmiştir') + '">' + mazbataIc(z, u) + '</svg>';
+  }
+  // Paylaşım görseli (Instagram dikey 1080 × 1350)
+  function paylasimCerceve(u, ust, alt, govde) {
+    var isin = '';
+    for (var i = 0; i < 16; i++) { var a = -Math.PI / 2 + (i - 7.5) * 0.11; isin += '<path d="M540 -40 L' + f1(540 + 1700 * Math.cos(a - 0.025)) + ' ' + f1(-40 + 1700 * Math.sin(a - 0.025) * -1) + ' L' + f1(540 + 1700 * Math.cos(a + 0.025)) + ' ' + f1(-40 + 1700 * Math.sin(a + 0.025) * -1) + 'Z"/>'; }
+    return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1350" viewBox="0 0 1080 1350">' +
+      '<defs><radialGradient id="' + u + 'b" cx="50%" cy="38%" r="80%"><stop offset="0" stop-color="#1C2858"/><stop offset=".6" stop-color="#0E1532"/><stop offset="1" stop-color="#060914"/></radialGradient>' +
+      '<filter id="' + u + 'g" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#000" flood-opacity=".6"/></filter></defs>' +
+      '<rect width="1080" height="1350" fill="url(#' + u + 'b)"/><g fill="#F2C94C" opacity=".035">' + isin + '</g>' +
+      '<g opacity=".9">' + amblem(540, 112, 44, '#D9B45A') + '</g>' +
+      '<text x="540" y="200" text-anchor="middle" font-family="' + SANS + '" font-size="25" font-weight="800" letter-spacing="8" fill="#E2C06A">' + ust + '</text>' +
+      govde +
+      '<text x="540" y="1214" text-anchor="middle" font-family="' + SANS + '" font-size="40" font-weight="800" fill="#EEF1F8">Seçim Simülasyonu Online</text>' +
+      '<text x="540" y="1258" text-anchor="middle" font-family="' + SANS + '" font-size="20" fill="#8A90A8" letter-spacing="1">' + alt + '</text></svg>';
+  }
+  function mazbataKareSvg(z) {
+    var u = 'mk' + (++TSAY);
+    return paylasimCerceve(u, 'SEÇİM KURULU MAZBATASI', 'Oyun içi belgedir',
+      '<g transform="translate(40 300)" filter="url(#' + u + 'g)">' + mazbataIc(z, u + 'i') + '</g>' +
+      '<text x="540" y="1100" text-anchor="middle" font-family="' + SERIF + '" font-size="30" font-style="italic" fill="#C9D1E6">' + esc(z.gorev || '') + ' · ' + esc(oranYazi(z.oy_orani)) + '</text>');
+  }
+  function svgPng(svg, W, H) {
+    return new Promise(function (ok, red) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement('canvas'); c.width = W; c.height = H;
+          c.getContext('2d').drawImage(img, 0, 0, W, H);
+          c.toBlob(function (b) { if (b) ok(b); else red(new Error('Görsel oluşturulamadı.')); }, 'image/png');
+        } catch (e) { red(e); }
+      };
+      img.onerror = function () { red(new Error('Görsel oluşturulamadı.')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  async function gorselPaylas(blob, dosyaAd, baslik, metin) {
+    var dosya = null; try { dosya = new File([blob], dosyaAd, { type: 'image/png' }); } catch (e) {}
+    if (dosya && navigator.canShare && navigator.canShare({ files: [dosya] })) {
+      try { await navigator.share({ files: [dosya], title: baslik, text: metin }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    var url = URL.createObjectURL(blob), zf = document.querySelector('.m2-zafer');
+    if (zf) zf.style.zIndex = '50';
+    modal('<h3>' + esc(baslik) + '</h3><p class="alt">Görsele basılı tutup kaydedebilir ya da indirip X ve Instagram\'da paylaşabilirsin.</p><img src="' + url + '" alt="' + esc(baslik) + '" style="width:100%;border-radius:10px">' +
+      '<a class="btn altin" href="' + url + '" download="' + esc(dosyaAd) + '" style="display:block;text-align:center;margin-top:10px;min-height:48px;line-height:28px">Görseli indir</a>');
+  }
+
+  // Seçim gecesi: havai fişek (canvas; hareket azaltma açıksa çizmez)
+  function havaiFisek(c, sure) {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var x = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W, H, p = [], son = 0, bas = performance.now();
+      var renk = ['#F2C94C', '#FFE9A6', '#F0454B', '#FFFFFF', '#8FBEFF', '#34C98A'];
+      function boy() { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      boy();
+      function patlat() {
+        var cx = W * (0.15 + Math.random() * 0.7), cy = H * (0.1 + Math.random() * 0.35), r = renk[Math.floor(Math.random() * renk.length)], adet = 54;
+        for (var i = 0; i < adet; i++) { var a = i / adet * Math.PI * 2, v = 2.2 + Math.random() * 2.4; p.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, o: 1, r: r }); }
+      }
+      function kare(t) {
+        if (!c.isConnected) return;
+        if (t - bas > (sure || 14000) && !p.length) { x.clearRect(0, 0, W, H); return; }
+        if (!document.hidden && t - bas < (sure || 14000) && t - son > 650) { son = t; patlat(); if (Math.random() < 0.4) patlat(); }
+        x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, 0, W, H);
+        x.globalCompositeOperation = 'lighter';
+        for (var i = p.length - 1; i >= 0; i--) {
+          var q = p[i]; q.x += q.vx; q.y += q.vy; q.vy += 0.045; q.vx *= 0.985; q.vy *= 0.985; q.o -= 0.012;
+          if (q.o <= 0) { p.splice(i, 1); continue; }
+          x.globalAlpha = q.o; x.fillStyle = q.r; x.beginPath(); x.arc(q.x, q.y, 1.9, 0, Math.PI * 2); x.fill();
+        }
+        x.globalAlpha = 1; requestAnimationFrame(kare);
+      }
+      requestAnimationFrame(kare);
+    } catch (e) {}
+  }
+  function sayac(el, hedef) {
+    if (!el) return;
+    var t0 = performance.now(), sure = 1600;
+    (function adim(t) {
+      var k = Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = '%' + (hedef * e).toFixed(1).replace('.', ',');
+      if (k < 1 && el.isConnected) requestAnimationFrame(adim); else el.textContent = oranYazi(hedef);
+    })(t0);
+  }
+  function fisekSvg(cx, cy, r, renk, n0) {
+    var h = '', i, a, n2 = n0 || 22;
+    for (i = 0; i < n2; i++) {
+      a = i / n2 * Math.PI * 2;
+      h += '<path d="M' + f1(cx + Math.cos(a) * r * 0.25) + ' ' + f1(cy + Math.sin(a) * r * 0.25) + 'L' + f1(cx + Math.cos(a) * r) + ' ' + f1(cy + Math.sin(a) * r) + '" stroke="' + renk + '" stroke-width="3" stroke-linecap="round" opacity=".75"/>' +
+        '<circle cx="' + f1(cx + Math.cos(a) * r * 1.08) + '" cy="' + f1(cy + Math.sin(a) * r * 1.08) + '" r="4" fill="' + renk + '"/>';
+    }
+    return h;
+  }
+  function zaferKareSvg(z, ad) {
+    var u = 'zf' + (++TSAY), o = z.oy_orani != null ? n(z.oy_orani) : null, C = 2 * Math.PI * 92;
+    var g = '<defs><linearGradient id="' + u + 'a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9C7424"/><stop offset=".35" stop-color="#FFF0B3"/><stop offset=".55" stop-color="#E7B848"/><stop offset="1" stop-color="#9C7424"/></linearGradient>' +
+      '<linearGradient id="' + u + 'i" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F2C94C" stop-opacity=".28"/><stop offset="1" stop-color="#F2C94C" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="M60 1350 L250 1350 L520 260 L420 260Z" fill="url(#' + u + 'i)"/><path d="M1020 1350 L830 1350 L560 260 L660 260Z" fill="url(#' + u + 'i)"/>' +
+      fisekSvg(140, 580, 90, '#F2C94C') + fisekSvg(940, 560, 100, '#F0454B', 26) + fisekSvg(905, 930, 72, '#8FBEFF', 18) + fisekSvg(175, 920, 76, '#FFFFFF', 18) +
+      '<g transform="translate(330 266)"><path d="M0 0h420l-24 24 24 24H0l24-24z" fill="url(#' + u + 'a)"/><text x="210" y="33" text-anchor="middle" font-family="' + SANS + '" font-size="22" font-weight="900" letter-spacing="7" fill="#2A1E05">SEÇİM GECESİ</text></g>' +
+      '<text x="540" y="470" text-anchor="middle" font-family="' + SERIF + '" font-size="150" font-weight="700" letter-spacing="18" fill="url(#' + u + 'a)">ZAFER</text>' +
+      (ad ? '<text x="540" y="560" text-anchor="middle" font-family="' + SANS + '" font-size="' + Math.min(60, Math.floor(1700 / Math.max(10, ad.length))) + '" font-weight="800" fill="#FFFFFF">' + esc(ad) + '</text>' : '') +
+      '<text x="540" y="616" text-anchor="middle" font-family="' + SERIF + '" font-size="34" font-style="italic" fill="#C9D1E6">' + esc(z.gorev || '') + '</text>';
+    if (o != null) {
+      g += '<g transform="translate(540 820)"><circle r="92" fill="rgba(10,14,34,.7)" stroke="rgba(242,201,76,.18)" stroke-width="16"/>' +
+        '<circle r="92" fill="none" stroke="url(#' + u + 'a)" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + f1(C * Math.min(100, o) / 100) + ' ' + f1(C) + '" transform="rotate(-90)"/>' +
+        '<text y="16" text-anchor="middle" font-family="' + SANS + '" font-size="52" font-weight="900" fill="#FFFFFF">' + esc(oranYazi(o)) + '</text>' +
+        '<text y="50" text-anchor="middle" font-family="' + SANS + '" font-size="18" font-weight="700" letter-spacing="3" fill="#C9D1E6">OY ORANI</text></g>';
+    }
+    if (z.rozet) g += '<g transform="translate(540 1010)"><rect x="-230" y="-34" width="460" height="64" rx="32" fill="rgba(242,201,76,.14)" stroke="#E2C06A" stroke-width="2"/><text y="9" text-anchor="middle" font-family="' + SANS + '" font-size="26" font-weight="800" fill="#F2C94C">' + esc(z.rozet) + '</text></g>';
+    return paylasimCerceve(u, 'SEÇİM SİMÜLASYONU ONLINE', 'Seçim gecesi kutlaması', g);
+  }
+
+  /* ---------- Mazbata ---------- */
+  function mazbataHtml(z) { return '<div class="m2-mazbata">' + mazbataSvg(z) + '</div>'; }
   async function mazbataListeModal(kad) {
     var md = modal('<h3>Mazbatalar</h3><div class="yukleniyor">Yükleniyor…</div>');
     try {
@@ -561,6 +818,12 @@
     });
   }
   function mazbataPaylas(z) {
+    svgPng(mazbataKareSvg(z), 1080, 1350)
+      .then(function (b) { return gorselPaylas(b, 'mazbata.png', 'Mazbatam', (z.ad || '') + ' · ' + (z.gorev || '') + ' — Seçim Simülasyonu Online'); })
+      .catch(function () { mazbataPaylasSade(z); });
+  }
+  // Yedek: SVG çizilemeyen eski WebView'lerde düz kanvas görseli
+  function mazbataPaylasSade(z) {
     try {
       var c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H;
       var x = c.getContext('2d');
@@ -715,8 +978,8 @@
   /* ---------- Kongre Paketi: yalnız kurultay süresince sohbette ve profilde (oy pusulasında ayrıcalık YOK) ---------- */
   var BAYRAK = '<svg viewBox="0 0 120 60" aria-hidden="true"><rect width="120" height="60" fill="#E30A17"/><circle cx="46" cy="30" r="14" fill="#fff"/><circle cx="50" cy="30" r="11.2" fill="#E30A17"/><polygon points="62,30 71.3,27 65.6,34.9 65.6,25.1 71.3,33" fill="#fff"/></svg>';
   function kongreAfis(slogan) {
-    return '<div class="m2-kongre" data-m2kongre="1"><div class="m2-kongre-bayrak">' + BAYRAK + '</div><div class="m2-kongre-afis">' + I.bayrak.replace('<svg', '<svg style="width:15px;height:15px"') +
-      '<span style="flex:1">' + esc(String(slogan || '').toLocaleUpperCase('tr')) + '</span><span style="font-size:10.5px;color:#C9D1E6;font-weight:700">Genel başkan adayı</span></div></div>';
+    return '<div class="m2-kongre" data-m2kongre="1"><div class="m2-kg-flama" aria-hidden="true"></div><div class="m2-kg-sahne"><div class="m2-kongre-bayrak">' + BAYRAK + '</div>' +
+      '<div class="m2-kg-yazi"><small>Kurultay · Genel başkan adayı</small><b>' + esc(String(slogan || '').toLocaleUpperCase('tr')) + '</b></div></div></div>';
   }
   // Kısa alkış sesi (sentezlenmiş; dosya indirmez)
   function alkis(sure) {
@@ -773,12 +1036,32 @@
   }
   function kutlamaKontrol() {
     var m = m2Durum(); var z = m && m.kutlama_bekleyen; if (!z || document.querySelector('.m2-zafer')) return;
-    var oran = z.oy_orani != null ? ' · %' + String(z.oy_orani).replace('.', ',') : '';
+    var p = profil() || {}, ad = String(p.ad || p.kad || ''), o = z.oy_orani != null ? n(z.oy_orani) : null, C = 2 * Math.PI * 52;
     var d = document.createElement('div'); d.className = 'm2-zafer';
-    d.innerHTML = '<div class="m2-zafer-k">' + I.kupa + '<h2>Tebrikler, kazandın</h2><div class="kucuk">' + esc(z.gorev) + oran + '</div>' +
-      '<div style="margin-top:10px"><span class="m2-cip altin">' + esc(z.rozet) + '</span></div><p class="kucuk" style="margin-top:10px">Türkiye sohbetine tebrik kartın düştü; zafer rozetin profilinde.</p>' +
-      '<button type="button" class="btn altin" id="m2ZaferTamam" style="min-height:48px">Teşekkürler</button></div>';
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Seçim gecesi kutlaması');
+    d.innerHTML = '<canvas class="m2-zf-hava" aria-hidden="true"></canvas><div class="m2-zf-isik l" aria-hidden="true"></div><div class="m2-zf-isik r" aria-hidden="true"></div>' +
+      '<div class="m2-zafer-k"><div class="m2-zf-serit">SEÇİM GECESİ</div>' +
+      '<div class="m2-zf-amblem"><svg viewBox="0 0 100 100" aria-hidden="true">' + defne(50, 50, 40, '#E2C06A', 1.6) + '<g transform="translate(29 27) scale(1.75)" fill="none" stroke="#F2C94C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></g></svg></div>' +
+      '<div class="m2-zf-ust">Tebrikler, kazandın</div><h2 class="m2-zf-baslik">ZAFER</h2>' +
+      (ad ? '<div class="m2-zf-ad">' + esc(ad) + '</div>' : '') + '<div class="m2-zf-gorev">' + esc(z.gorev) + '</div>' +
+      (o != null ? '<div class="m2-zf-oran"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="m2ZfAl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8862B"/><stop offset=".45" stop-color="#FFF1B8"/><stop offset="1" stop-color="#E7B848"/></linearGradient></defs>' +
+        '<circle cx="60" cy="60" r="52" fill="rgba(5,8,22,.6)" stroke="rgba(242,201,76,.16)" stroke-width="10"/><circle class="dolum" cx="60" cy="60" r="52" fill="none" stroke="url(#m2ZfAl)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + f1(C) + '" stroke-dashoffset="' + f1(C) + '"/></svg>' +
+        '<div><b>%0</b><small>OY ORANI</small></div></div>' : '') +
+      (z.rozet ? '<div><span class="m2-zf-rozet">' + I.madalya + esc(z.rozet) + '</span></div>' : '') +
+      '<p class="m2-zf-not">Türkiye sohbetine tebrik kartın düştü; zafer rozetin profilinde.</p>' +
+      '<button type="button" class="btn altin" id="m2ZaferPaylas">' + I.paylas.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Zafer kartını paylaş</button>' +
+      '<button type="button" class="btn ikinci" id="m2ZaferTamam">Teşekkürler</button></div>';
     document.body.appendChild(d); konfeti(120); alkis(2);
+    havaiFisek(d.querySelector('.m2-zf-hava'), 14000);
+    if (o != null) {
+      var dl = d.querySelector('.dolum');
+      setTimeout(function () { if (dl) dl.style.strokeDashoffset = f1(C * (1 - Math.min(100, Math.max(0, o)) / 100)); sayac(d.querySelector('.m2-zf-oran b'), o); }, 350);
+    }
+    d.querySelector('#m2ZaferPaylas').onclick = function () {
+      svgPng(zaferKareSvg(z, ad), 1080, 1350)
+        .then(function (b) { return gorselPaylas(b, 'zafer.png', 'Seçim gecesi zaferim', (ad ? ad + ' · ' : '') + (z.gorev || '') + ' — Seçim Simülasyonu Online'); })
+        .catch(hata);
+    };
     d.querySelector('#m2ZaferTamam').onclick = function () { d.remove(); rpc('kutlama_goruldu', { p_id: z.id }).catch(function () {}); if (m) m.kutlama_bekleyen = null; };
   }
 
@@ -838,5 +1121,6 @@
   kur();
   M2.kur = function () { apiSar(); iskeletSar(); partiSar(); kartSar(); };
   M2.kutlamaKontrol = kutlamaKontrol;
+  M2.tasarim = { mazbataHtml: mazbataHtml, mazbataKareSvg: mazbataKareSvg, zaferKareSvg: zaferKareSvg, kongreAfis: kongreAfis, gundemHtml: gundemHtml, svgPng: svgPng };
   setTimeout(M2.kur, 2500);
 })();

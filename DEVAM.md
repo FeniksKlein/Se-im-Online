@@ -4,6 +4,15 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-09 TÖREN TASARIMLARI: MAZBATA, SEÇİM GECESİ, KONGRE AFİŞİ, DESTEKÇİLER DUVARI (yalnız istemci)
+- **İstek (Ercan):** Mazbata gerçek mazbata gibi süslü olsun (örnek: altın desenli çerçeve, el yazısı isim, imzalar); seçim gecesi kutlaması, kongre paketi ve destekçiler duvarı da aynı kalitede.
+- **magaza_paket2.js:** Mazbata artık tek SVG kaynağından (ekranda ve paylaşılan PNG'de aynı): desenli altın çerçeve, köşe rozetleri, oyuna özgü Seçim Kurulu amblemi (defne çelengi + sandık; gerçek kurum amblemi YOK), filigran, "Sayın" + el yazısı isim, parti adı parti renginde, oy oranı/tarih, iki kurgusal imza (Kurul Başkanı/Üyesi), mum mühür, belge no (SSO-000123), "Oyun içi belgedir, resmî niteliği yoktur". Paylaşım 1080×1350 lacivert sahne; SVG çizilemezse eski düz kanvas görseli (mazbataPaylasSade) yedek.
+- **Seçim Gecesi:** tam ekran gece sahnesi — havai fişek (canvas), sallanan projektörler, altın "SEÇİM GECESİ" kurdelesi, parlayan "ZAFER", oyuncu adı, oy oranı halkası (sayaçla dolar), rozet, **Zafer kartını paylaş** (1080×1350 PNG) + Teşekkürler. Konfeti ve alkış aynen; kutlama_goruldu aynen.
+- **Kongre afişi:** kırmızı-lacivert miting sahnesi, flama şeridi, direkli dalgalanan bayrak, ışık huzmeleri, "Kurultay · Genel başkan adayı" + slogan (büyük harf).
+- **Destekçiler Duvarı (Gündem):** onur duvarı — taç amblemi, altın başlık, kademe başına altın/gümüş/bronz metal plakalar (sıra no, vidalar, altında parıltı), boş durumda da aynı tarz.
+- Paylaşım görsellerinde web adresi yok. Hareket azaltma açıksa animasyonlar durur. `M2.tasarim` test için dışa açık.
+- Test: destekci_onur_arayuz TAMAM; magaza_paket2_arayuz 1–6. adımlar TAMAM (7. adım Genel Merkez bu değişiklikten önce de kırık); tasarımlar Playwright ile 390 px'te görüntülenip denetlendi.
+
 ## 10.12.2026 — 2026.12.10-08 HESABIM STATÜ KARTI + GÜNDEM TAŞIMALARI (yalnız istemci)
 - Bakanlık etkinliği şeridi (#bmGundemSerit, bakanlik_masasi.js) alt menü açıkken Gündem yerine Devlet merkezinde, kahraman kartının altında.
 - Gündem'deki "Oyunu öğren › Devam et" kısa yolu (#ogYonlen) alt menüde gösterilmez; kart yalnız Hesabım'da.
