@@ -596,7 +596,8 @@
       eTile("💱","Kuyumcu ve döviz ofisleri","Oyuncu dükkânları, alış-satış","soMenuGit('meslekOfisEkrani')"),
       eTile("📊","Borsa","Hisseler ve piyasa hareketleri","soMenuGit('borsaEkrani')"),
       eTile("🚀","Halka arzlar","Yeni şirketlere yatırım","soMenuGit('halkaArzPazarEkrani')"),
-      eTile("🧾","Belediye tahvilleri","Tahvil getirileri ve işlemler","soMenuGit('belediyeTahvilEkrani')")
+      eTile("🧾","Belediye tahvilleri","Tahvil getirileri ve işlemler","soMenuGit('belediyeTahvilEkrani')"),
+      (typeof window.yatirimTesisleriAcik==="function"&&window.yatirimTesisleriAcik())?eTile("⚡","Yatırım tesisleri","Güneş, rüzgâr, maden: her gün gelir","soMenuGit('yatirimTesisleriEkrani')"):""
     ])
     +eBolum("Ekonomik görünüm","Rapor ve istatistikler",[
       eTile("📊","Ekonomi raporu","Piyasa, büyüme ve rekabet","soMenuGit('ekonomiMerkeziEkrani')")

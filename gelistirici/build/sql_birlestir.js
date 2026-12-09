@@ -376,7 +376,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261209_muzik_sektoru.sql',
   'zz_20261209_muzik_mekan_il.sql',
   // 09.12.2026: Vali yetkileri (vyt_*). Sinema ve müzik işlevlerini yamalar; onlardan SONRA.
-  'zz_20261209_vali_yetkileri.sql'];
+  'zz_20261209_vali_yetkileri.sql',
+  // 09.12.2026: Yatırım tesisleri (yts_*): güneş, rüzgâr, jeotermal, HES, biyogaz, maden, depo, zeytinlik.
+  'zz_20261209_yatirim_tesisleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

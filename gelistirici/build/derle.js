@@ -189,6 +189,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','muzik_sektoru.js'),'utf8')+'</script></body>');
 // 09.12.2026: Vali yetkileri (vali_yetki*) — Valilik ekranına Yetkiler / Yasaklar / İlim sekmeleri.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','vali_yetkileri.js'),'utf8')+'</script></body>');
+// 09.12.2026: Yatırım tesisleri (yts_*) — Menü › Hayat ve para karosu + Ekonomi › Piyasalar kutusu.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yatirim_tesisleri.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});
