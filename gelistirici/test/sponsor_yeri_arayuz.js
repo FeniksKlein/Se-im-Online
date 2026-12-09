@@ -65,6 +65,7 @@ const shot = process.argv[2];
       return { say: ic.querySelectorAll('.aj-sponsor').length, ilk: ad(gorunen[0]), ust: s ? ad(s.parentNode) : null, once: s ? ad(s.previousElementSibling) : null, sonra: s ? ad(s.nextElementSibling) : null,
         tepe: s ? Math.round(s.getBoundingClientRect().top + scrollY) : null, sandikTepe: (() => { const k = ic.querySelector(':scope>.so-sandik-giris'); return k ? Math.round(k.getBoundingClientRect().top + scrollY) : null; })(),
         basinTepe: (() => { const k = ic.querySelector('.so-kisa-bas'); return k ? Math.round(k.getBoundingClientRect().top + scrollY) : null; })(),
+        basinOnce: (() => { const k = ic.querySelector('.so-kisa-bas'); return !!(s && k && (s.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING)); })(),   // 09.12.2026: basın kısayolları Keşfet sekmesinde; sıra belge sırasıyla ölçülür
         tasma: document.documentElement.scrollWidth - innerWidth };
     });
     const bekle = () => page.waitForFunction(() => { const s = document.querySelector('#icerik .aj-sponsor'), p = document.querySelector('#icerik .pa-hero'); return s && p && s.nextElementSibling && s.nextElementSibling.classList.contains('so-kisa-bas'); });
@@ -84,7 +85,7 @@ const shot = process.argv[2];
     assert.match(await page.textContent('#m2Manset'), /Manşet · Sponsorlu[\s\S]*üçüncü köprü/, et('manşet metni'));
     assert.equal(await page.$('#m2Gundem .m2-manset'), null, et('manşet aşağıda tekrar yok'));
     assert.ok(y.tepe > y.sandikTepe + 400, et('kart Sandık ve karşılama kartının altında (' + y.tepe + ')'));
-    assert.ok(y.tepe < y.basinTepe, et('kart Basın, yayın başlığının üstünde'));
+    assert.ok(y.basinOnce, et('kart Basın, yayın başlığının üstünde'));
     assert.ok(y.tasma <= 1, et('yatay taşma ' + y.tasma));
     assert.equal(await page.evaluate(() => calls.filter(c => c.ad === 'ajans_gundem').length), 1, et('gösterim tek kez sayılır'));
     assert.match(await page.textContent('#icerik .aj-sponsor'), /Sponsorlu · Demokratik Türkiye Partisi[\s\S]*Vizyon Reklam ve Anket Ajansı aracılığıyla/, et('kart metni'));

@@ -249,6 +249,12 @@
     '#paMenu .pa-karo small{display:block;margin-top:2px;font-size:11.5px;color:#8f9bc0;line-height:1.3}',
     '#paMenu .pa-karo .sayi,#paMenu .pa-karo .pa-rz{position:absolute;top:9px;right:9px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#f0454b;color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center}',
     '#paMenu .pa-karo .pa-rz.yesil{background:#21a874}',
+    '#paMenu .pa-sik{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#paMenu .pa-sik .pa-karo{min-height:84px;padding:10px 4px 9px;align-items:center;text-align:center;gap:7px;box-shadow:inset 0 0 0 1px rgba(241,212,138,.3)}#paMenu .pa-sik .pa-karo small,#paMenu .pa-sik .pa-karo .pa-rz,#paMenu .pa-sik .pa-karo .sayi{display:none}#paMenu .pa-sik .pa-karo b{font-size:12.5px;line-height:1.15}',
+    '#paMenu .pa-sekme{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:18px}#paMenu .pa-sekme button{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;display:grid;place-items:center;border-radius:13px;font-size:14px;font-weight:750;color:#9aa6c9;background:rgba(164,184,255,.07);box-shadow:inset 0 0 0 1px rgba(164,184,255,.1)}#paMenu .pa-sekme button.aktif{background:linear-gradient(135deg,#7a5af0,#5b47d6);color:#fff;box-shadow:none}#paMenu .pa-sekme button:focus-visible{outline:2px solid #F1D48A;outline-offset:2px}',
+    '#paMenu .pa-panel{margin-top:10px}#paMenu .pa-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#paMenu .pa-liste{display:block;border-radius:18px;background:linear-gradient(160deg,#1c2549,#151c3b);box-shadow:inset 0 0 0 1px rgba(164,184,255,.09);padding:2px 12px}',
+    '#paMenu .pa-liste .pa-karo{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 22px 9px 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid rgba(164,184,255,.09);overflow:visible}#paMenu .pa-liste .pa-karo:first-child{border-top:0}#paMenu .pa-liste .pa-karo>span:nth-child(2){flex:1;min-width:0}#paMenu .pa-liste .pa-karo b{font-size:15.5px}#paMenu .pa-liste .pa-karo small{font-size:13px;line-height:1.35;margin-top:2px}',
+    '#paMenu .pa-liste .pa-karo::after{content:"›";position:absolute;right:2px;top:50%;transform:translateY(-50%);color:#7f8bb0;font-size:18px}#paMenu .pa-liste .pa-karo .pa-rz,#paMenu .pa-liste .pa-karo .sayi{position:static;flex:none}#paMenu .pa-liste .pa-karo.aktif b{color:#cabdff}',
+    '#paMenu .pa-hesap .pa-karo{min-height:76px;padding:10px 8px;gap:6px}#paMenu .pa-hesap .pa-karo small{display:none}',
     '#paMenu .pa-alt{margin-top:18px;text-align:center;font-size:12px;color:#6e7a9c}',
     '@keyframes paYuksel{from{transform:translateY(100%)}to{transform:none}}',
     '@keyframes paIn{to{transform:translateY(100%)}}',
@@ -858,9 +864,20 @@
     var renk = { '@gmerkez': ['#f2c46d', '#2a2140'], '@banka': ['#b33a5c', '#3b1832'], '@ilan': ['#d99a2b', '#45301a'], '@muzayede': ['#c99a3a', '#4a1a2e'], '@kursu': ['#8b6cff', '#3d1650'], '@magaza': ['#7a5af0', '#2a1f5e'], '@bildirim': ['#e0565b', '#45182a'], '@yonetici': ['#7b8bb8', '#232b4c'], '@pano': ['#ff8a3d', '#4a1d2e'], '@tv': ['#e5484d', '#3d1626'], '@oda': ['#2f9e8f', '#143a3c'], '@valilik': ['#4c7bd9', '#1b2a52'], '@aday': ['#d4a537', '#3a2a12'], '@ilmasa': ['#2f9e8f', '#3a2a12'], '@gozalti': ['#c18a3e', '#3a1f2a'] }[k];
     var a1 = renk ? renk[0] : b.a1, a2 = renk ? renk[1] : b.a2;
     var ik = { '@gmerkez': 'banka', '@banka': 'banka', '@ilan': 'ilan', '@muzayede': 'cekic', '@kursu': 'kursu', '@magaza': 'magaza', '@bildirim': 'zil', '@yonetici': 'ayar', '@pano': 'pano', '@tv': 'tv', '@oda': 'sehir', '@valilik': 'bayrak', '@aday': 'sandik', '@ilmasa': 'sehir', '@gozalti': 'terazi' }[k] || (B[k] && B[k].ik) || k;
-    return '<button type="button" class="pa-karo' + (ak ? ' aktif' : '') + (k === '@kursu' ? ' pa-karo-genis' : '') + '" style="--k1:' + a1 + ';--k2:' + a2 + '" onclick="' + eylem + '"><span class="pa-ki">' + ikon(ik) + '</span><span><b>' + esc(ad) + '</b><small>' + esc(alt) + '</small></span>' + (rz || '') + '</button>';
+    return '<button type="button" class="pa-karo' + (ak ? ' aktif' : '') + '" data-pk="' + esc(ad) + '" style="--k1:' + a1 + ';--k2:' + a2 + '" onclick="' + eylem + '"><span class="pa-ki">' + ikon(ik) + '</span><span><b>' + esc(ad) + '</b><small>' + esc(alt) + '</small></span>' + (rz || '') + '</button>';
   }
   function yeniRz() { try { return window.SO_ONE_CIKAN && window.SO_ONE_CIKAN.yeniMi() ? '<span class="pa-rz yesil">Yeni</span>' : ''; } catch (e) { return ''; } }
+  var PA_SEKME = 0;
+  function sikOku() { try { return JSON.parse(localStorage.getItem('so_menu_sik') || '{}') || {}; } catch (e) { return {}; } }
+  window.soPaSekme = function (n) {
+    PA_SEKME = n; var el = document.getElementById('paMenu'); if (!el) return;
+    [].forEach.call(el.querySelectorAll('.pa-panel'), function (x) { x.hidden = Number(x.getAttribute('data-sek')) !== n; });
+    [].forEach.call(el.querySelectorAll('.pa-sekme button'), function (x, i) { x.className = i === n ? 'aktif' : ''; x.setAttribute('aria-selected', i === n); });
+  };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('#paMenu [data-pk]') : null; if (!b) return;
+    try { var s = sikOku(), k = b.getAttribute('data-pk'); Object.keys(s).forEach(function (a) { s[a] = Math.round(s[a] * 95) / 100; }); s[k] = (s[k] || 0) + 1; localStorage.setItem('so_menu_sik', JSON.stringify(s)); } catch (e) {}
+  }, true);
   function menuHtml() {
     var p = profil() || {}, cz = p.cuzdan || {}, ok = okunmamis(), d = Dx();
     var yon = false; try { var yv = g('yonetimVarMi'); yon = !!(yv && yv()); } catch (e) {}
@@ -868,48 +885,66 @@
     var m = SON.meclis_rehber || SON.meclis, pf = g('portre'), foto = '';
     try { foto = pf && p.kad ? pf(p.kad, p.parti && p.parti.renk) : ''; } catch (e) {}
     var kb = bolum('ben');
+    // 09.12.2026 (Ercan): Menü herkes için aynı ve sade. Dört başlık (sekme) + satır satır bölümler; hiçbir bölüm gizli değil.
+    // Devlet ve Ekonomi alt menüde olduğu için burada tekrar edilmez. En üstte oyuncunun en çok açtığı dört bölüm durur.
+    var dis = function (kosul, k, ad, alt, kod) { return kosul ? karo(k, ad, alt, 'soPaMenuKapat();' + kod) : ''; };
     var gruplar = [
       ['Siyaset', [
-        g('kursuEkrani') ? karo('@kursu', 'Kürsü', 'Takip et, paylaş, gündem', on('kursu')) : '',
-        g('reklamPanolariEkrani') ? karo('@pano', 'Reklam Panoları', 'Afiş tasarla, il il yayınla', on('pano')) : '',
-        g('tvKanallariEkrani') ? karo('@tv', 'TV Kanalları', 'Canlı yayın, siyasi düello', on('tv'), yeniRz()) : '',
-        g('valilikEkrani') ? karo('@valilik', 'Valilik', 'Sınav, havuz, atama', on('valilik'), yeniRz()) : '',
+        karo('parti', 'Partiler', p.parti ? p.parti.kisa + ' ve ittifaklar' : 'Katıl ya da kendi partini kur', on('sekme', 'parti')),
+        karo('meclis', 'Meclis', m && m.dolu != null ? m.dolu + '/' + (m.toplam || 600) + ' sandalye · kanun ve oylama' : 'Kanun teklifleri ve oylamalar', on('sekme', 'meclis')),
+        karo('harita', 'Türkiye', '81 il haritası, hangi ilde kim güçlü', on('sekme', 'harita')),
+        g('adayVitriniAc') ? karo('@aday', 'Aday Vitrini', 'İl il milletvekili adayları', on('adayVitrini'), yeniRz()) : '',
         g('genelMerkezAc') && p.parti ? karo('@gmerkez', 'Genel Merkez', 'Partinin binası, inşaat fonu', on('genelMerkez'), yeniRz()) : '',
-        g('adayVitriniAc') ? karo('@aday', 'Aday Vitrini', 'İl il MV adayları, lansman', on('adayVitrini'), yeniRz()) : '',
-        g('ilBaskanligiGiris') && p.parti ? karo('@ilmasa', 'İl Başkanlığı', 'İl örgütü masası, kongre', on('ilMasasi'), yeniRz()) : '',
-        karo('meclis', 'Meclis', m && m.dolu != null ? m.dolu + '/' + (m.toplam || 600) + ' sandalye' : 'Kanun ve oylama', on('sekme', 'meclis')),
-        karo('parti', 'Partiler', p.parti ? p.parti.kisa + ' ve ittifaklar' : 'Katıl ya da kur', on('sekme', 'parti')),
-        karo('adliye', 'Adliye', 'Dava ve avukat', on('sekme', 'adliye')),
-        g('gozaltiMerkeziEkrani') ? karo('@gozalti', 'Gözaltı ve Avukat', 'Müdafi, müvekkil, baro', on('gozalti')) : '',
-        karo('harita', 'Türkiye', '81 il haritası', on('sekme', 'harita')),
-        karo('dernek', 'Dernekler', 'Sivil toplum', on('sekme', 'dernek')),
-        karo('devlet', bel ? 'Belediyem' : 'Devlet', bel ? 'Makamım' : 'Hükümet', on('sekme', 'devlet'))
+        g('ilBaskanligiGiris') && p.parti ? karo('@ilmasa', 'İl Başkanlığı', 'Partinin il örgütü ve kongresi', on('ilMasasi'), yeniRz()) : '',
+        g('valilikEkrani') ? karo('@valilik', 'Valilik', 'Sınavla vali ol, ilini yönet', on('valilik'), yeniRz()) : ''
       ]],
-      ['Hayat ve para', [
-        karo('ekonomi', 'Rekabet Panosu', 'En zenginler ve ilk 10', on('rekabet')),
-        karo('hayat', 'Hayat', 'Maaş, görev, statü', on('sekme', 'hayat'), cz.dolu ? '<span class="pa-rz yesil">Topla</span>' : ''),
-        karo('@banka', 'Mobil Şube', 'Hesap, kart, kredi', on('mobilSube')),
-        karo('@ilan', 'İlan Meydanı', 'Ev, dükkân, hisse', on('ilan')),
-        karo('@muzayede', 'Müzayede', 'Pey ver, koleksiyon yap', on('muzayede')),
-        g('ticaretOdasiEkrani') ? karo('@oda', 'Ticaret Odası', 'Oda seçimi, sendikalar', on('oda'), yeniRz()) : '',
-        g('isciSendikaEkrani') ? karo('dernek', 'İşçi Sendikaları', 'Zam, grev, eylem', on('isen'), yeniRz()) : '',
-        karo('ekonomi', 'Ekonomi', 'Şirket ve piyasa', on('sekme', 'ekonomi')),
-        karo('@magaza', 'Mağaza', 'Kart ve paketler', on('magaza'))
+      ['Para', [
+        karo('hayat', 'Hayat', 'Maaşını topla, görev yap, statünü yükselt', on('sekme', 'hayat'), cz.dolu ? '<span class="pa-rz yesil">Topla</span>' : ''),
+        karo('@banka', 'Mobil Şube', 'Hesap, kart, kredi ve havale', on('mobilSube')),
+        karo('@ilan', 'İlan Meydanı', 'Ev, dükkân ve hisse ilanları', on('ilan')),
+        karo('@muzayede', 'Müzayede', 'Açık artırmayla al, sat', on('muzayede')),
+        g('ticaretOdasiEkrani') ? karo('@oda', 'Ticaret Odası', 'Oda seçimi ve işveren tarafı', on('oda'), yeniRz()) : '',
+        karo('ekonomi', 'Rekabet Panosu', 'En zenginler ve ilk 10 listeleri', on('rekabet')),
+        karo('@magaza', 'Mağaza', 'Kartlar ve paketler', on('magaza'))
       ]],
-      ['Hesabım', [
-        karo('ben', 'Profilim', 'Kimlik ve ayarlar', on('sekme', 'ben')),
-        karo('@bildirim', 'Bildirimler', 'Son gelişmeler', on('bildirim'), rozet(sayi(ok.bildirim))),
-        (p.yonetici || (p.yetkiler && p.yetkiler.moderator)) ? karo('@yonetici', p.yonetici ? 'Yönetici' : 'Moderasyon', 'Moderasyon Merkezi', on('yonetici')) : (yon ? karo('devlet', 'Makamım', 'Yönetim', on('sekme', 'devlet')) : '')
+      ['Medya', [
+        g('kursuEkrani') ? karo('@kursu', 'Kürsü', 'Oyunun sosyal ağı: paylaş, takip et', on('kursu')) : '',
+        g('tvKanallariEkrani') ? karo('@tv', 'TV Kanalları', 'Canlı yayınları izle ya da program yap', on('tv'), yeniRz()) : '',
+        dis(g('soYayinGit'), '@tv', 'Gazeteler ve Dergiler', 'Oku, köşe yaz ya da gazete çıkar', 'soYayinGit(&quot;basin&quot;)'),
+        dis(g('soYayinGit'), '@gmerkez', 'Kitaplar', 'Kitap oku, yaz ve yayımla', 'soYayinGit(&quot;kitap&quot;)'),
+        g('reklamPanolariEkrani') ? karo('@pano', 'Reklam Panoları', 'Afiş tasarla, il il yayınla', on('pano')) : '',
+        dis(g('siyasetYarismasiAc'), '@aday', 'Siyaset Yarışması', 'Haftalık 15 soru, bilenler ödülü paylaşır', 'siyasetYarismasiAc()')
+      ]],
+      ['Hukuk', [
+        karo('adliye', 'Adliye', 'Dava aç, davanı takip et', on('sekme', 'adliye')),
+        g('gozaltiMerkeziEkrani') ? karo('@gozalti', 'Gözaltı ve Avukat', 'Avukat tut, müdafi ve baro işlemleri', on('gozalti')) : '',
+        karo('dernek', 'Dernekler', 'Üye ol, açıklama ve eylem düzenle', on('sekme', 'dernek')),
+        g('isciSendikaEkrani') ? karo('dernek', 'İşçi Sendikaları', 'Zam iste, grev ve eylem yap', on('isen'), yeniRz()) : ''
       ]]
     ];
+    var hesap = [
+      karo('ben', 'Profilim', 'Kimlik ve ayarlar', on('sekme', 'ben')),
+      karo('@bildirim', 'Bildirimler', 'Son gelişmeler', on('bildirim'), rozet(sayi(ok.bildirim))),
+      (p.yonetici || (p.yetkiler && p.yetkiler.moderator)) ? karo('@yonetici', p.yonetici ? 'Yönetici' : 'Moderasyon', 'Moderasyon Merkezi', on('yonetici')) : (yon || bel ? karo('devlet', bel ? 'Belediyem' : 'Makamım', 'Yönetim', on('sekme', 'devlet')) : '')
+    ].filter(Boolean).join('');
+    // Sık kullanılanlar: bu cihazda en çok açılan dört bölüm (sayaç yoksa en yaygın dört bölüm)
+    var hepsi = {}; gruplar.forEach(function (gr) { gr[1].forEach(function (h) { var mm = /data-pk="([^"]*)"/.exec(h || ''); if (mm) hepsi[mm[1]] = h; }); });
+    var sayac = sikOku(), sik = Object.keys(hepsi).sort(function (a, b) { return (sayac[b] || 0) - (sayac[a] || 0); }).filter(function (a) { return sayac[a] > 0; });
+    ['Partiler', 'Kürsü', 'Hayat', 'Mobil Şube'].forEach(function (a) { if (hepsi[a] && sik.indexOf(a) < 0) sik.push(a); });
+    var sikHtml = sik.slice(0, 4).map(function (a) { return hepsi[a]; }).join('');
+    if (PA_SEKME >= gruplar.length) PA_SEKME = 0;
+    var grupHtml = '<section class="pa-grup"><h3>Sık kullandıkların</h3><div class="pa-izgara pa-sik">' + sikHtml + '</div></section>' +
+      '<div class="pa-sekme" role="tablist">' + gruplar.map(function (gr, n) { return '<button type="button" role="tab" aria-selected="' + (n === PA_SEKME) + '" class="' + (n === PA_SEKME ? 'aktif' : '') + '" onclick="soPaSekme(' + n + ')">' + gr[0] + '</button>'; }).join('') + '</div>' +
+      gruplar.map(function (gr, n) { return '<section class="pa-grup pa-panel" data-sek="' + n + '"' + (n === PA_SEKME ? '' : ' hidden') + '><h3 class="pa-gizli">' + gr[0] + '</h3><div class="pa-izgara pa-liste">' + gr[1].filter(Boolean).join('') + '</div></section>'; }).join('') +
+      '<section class="pa-grup"><h3>Hesabım</h3><div class="pa-izgara pa-hesap">' + hesap + '</div></section>';
     return '<div class="pa-perde" onclick="soPaMenuKapat()"></div><div class="pa-cekmece" role="dialog" aria-modal="true" aria-label="Tüm bölümler"><div class="pa-tutamac"></div>' +
       '<div class="pa-cb"><h2>Tüm bölümler</h2><button type="button" class="pa-kapat" aria-label="Kapat" onclick="soPaMenuKapat()">' + IK.kapat + '</button></div>' +
       (p.kad ? '<button type="button" class="pa-kim" style="--k1:' + kb.a1 + ';--k2:' + kb.a2 + '" onclick="' + on('sekme', 'ben') + '"><span class="pa-pp">' + foto + '</span><span class="pa-km"><b>' + esc(p.kad) + '</b><small>' + esc(rolYaz(p)) + (p.parti ? ' · ' + esc(p.parti.kisa) : '') + '</small></span><span class="pa-cz">' + esc(kisaTl(cz.para)) + '</span></button>' : '') +
       (window.SO_YARDIM && SO_YARDIM.cekmeceHtml ? SO_YARDIM.cekmeceHtml() : '') +
       '<label class="pa-ara" for="paAraKutu"><span class="pa-ara-simge">' + IK.ara + '</span><input id="paAraKutu" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ara: partiye katıl, seçim sonucu, şirket kur…" aria-label="Menülerde ara" oninput="soPaAra(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();soPaAraAc(0)}"></label>' +
       '<div id="paAramaSonuc" class="pa-ara-sonuc" hidden aria-live="polite"></div>' +
-      '<div id="paGruplar">' + gruplar.map(function (gr) { var ic = gr[1].filter(Boolean).join(''); return ic ? '<section class="pa-grup"><h3>' + gr[0] + '</h3><div class="pa-izgara">' + ic + '</div></section>' : ''; }).join('') +
-      '<div class="pa-alt">Gündem, Devlet, Ekonomi ve Sohbet her zaman alt menüde.</div></div></div>';
+      '<div id="paGruplar">' + grupHtml +
+      '<div class="pa-alt">Devlet ve Ekonomi alt menüde olduğu için burada tekrar edilmez.</div></div></div>';
   }
   /* ---------- Menü çekmecesi: genel arama ---------- */
   function normal(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/[ıİ]/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u'); }

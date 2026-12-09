@@ -257,8 +257,8 @@
       return [
         { hedef: '.pa-cekmece .ym-cekmece', bekle: 3000, baslik: 'Nasıl yapılır? · Nerede ne var?', metin: 'Bir şeyi yapmayı bilmiyorsan buraya yaz ("partiye nasıl katılırım", "seçim sonuçları"); adım adım anlatır, seni oraya götürür.' },
         { hedef: '.pa-cekmece .pa-ara', baslik: 'Arama', metin: 'Bölüm adını bilmiyorsan aramaya yaz: "şirket", "avukat", "miting"…' },
-        { hedef: { sec: '.pa-cekmece .pa-grup', metin: /^Siyaset/ }, baslik: 'Siyaset', metin: 'Kürsü (oyunun sosyal ağı), Meclis, Partiler, Aday Vitrini, Adliye, Türkiye haritası, Dernekler.' },
-        { hedef: { sec: '.pa-cekmece .pa-grup', metin: /^Hayat ve para/ }, baslik: 'Hayat ve para', metin: 'Hayat (maaş, statü), Mobil Şube (banka), İlan Meydanı, Müzayede, Ekonomi ve Mağaza.' },
+        { hedef: '.pa-cekmece .pa-sik', baslik: 'Sık kullandıkların', metin: 'En çok açtığın dört bölüm hep en üstte durur.' },
+        { hedef: '.pa-cekmece .pa-sekme', baslik: 'Dört başlık', metin: 'Siyaset, Para, Medya ve Hukuk. Birine dokun, o başlığın bölümleri altında listelenir. Her satırda ne işe yaradığı yazar.' },
         { hedef: { sec: '.pa-cekmece .pa-grup', metin: /^Hesabım/ }, baslik: 'Hesabım', metin: 'Profilin, bildirimlerin ve ayarların. Yönetime yazmak (soru, sorun, şikâyet) da Profilim\'de.' }
       ];
     } },

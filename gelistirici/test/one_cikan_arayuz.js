@@ -91,7 +91,7 @@ const SEKME = {
         const et = d.ad + ' / ' + k + ' / ' + gen + 'px';
         assert.ok(kart, et + ': kart yok');
         assert.equal(kart.sayi, 1, et + ': ekranda tek öne çıkan kart olmalı');
-        assert.ok(kart.ust < 700, et + ': kart ilk ekranda olmalı (üst ' + kart.ust + ')');
+        assert.ok(kart.ust < 760, et + ': kart ilk ekranda olmalı (üst ' + kart.ust + ')');   // 09.12.2026: Gündem sekme çubuğu 60 px yer tutar
         assert.ok(kart.gen >= gen - 40 && kart.sayfa <= kart.ekran + 1, et + ': genişlik/taşma ' + kart.gen + ' / ' + kart.sayfa);
         assert.ok(kart.yuk >= 72, et + ': kart en az 72 px yüksek olmalı (' + kart.yuk + ')');
         for (const b of d.bekle[k]) assert.ok(kart.metin.toLocaleLowerCase('tr-TR').includes(b.toLocaleLowerCase('tr-TR')), et + ': "' + b + '" yok → ' + kart.metin);

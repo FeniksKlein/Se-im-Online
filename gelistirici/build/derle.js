@@ -181,6 +181,8 @@ for (const m of ['tedarik_secici.js','dernek_bagis.js'])
   html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 // 09.12.2026: Siyaset Yarışması (yarisma_*) — Gündem kartı + canlı eleme ekranı. sandik.js ve ara_secim.js'ten SONRA (sandikGundemHtml'i sarar).
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','siyaset_yarismasi.js'),'utf8')+'</script></body>');
+// 09.12.2026: Sade menüler — ekran tepesindeki düğme kartları tek şeritte, Gündem üç sekmede. EN SONA eklenir (bütün ekleyicilerden sonra).
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sade_menuler.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});
