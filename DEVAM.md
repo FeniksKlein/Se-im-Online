@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-13 ÖZEL SOHBETLERİ LİSTEDEN SİLME (ekran web'de; telefonlar sonraki mağaza sürümüyle; sunucu çağrısı ONAY BEKLİYOR)
+- **İstek (Ercan):** "Oyunda özel mesajları, kişilerle sohbetleri silme özelliği gelsin." 04.12'deki "Konuşmayı sil" yalnız konuşma içindeki ⋯ menüsündeydi; oyuncu bulamıyordu.
+- **Ekran** `sohbet_tasarim.js` (docs/www gömülü blok birebir; `mobil/`'e dokunulmadı): gelen kutusunda satıra **basılı tut** (bilgisayarda sağ tık) → Konuşmayı aç / Birden fazla seç / Konuşmayı sil. "Sohbetler" başlığında **Sil** çipi (320 px altında yalnız çöp ikonu) → seçim modu: satırlarda yuvarlak onay kutusu, "Tümünü seç / Seçimi kaldır", "Vazgeç", altta yapışkan "n konuşmayı sil" (onaylı). Seçim modunda satıra dokunmak konuşmayı açmaz; Özel/Kanallar değişince seçim kapanır. Gelen kutusu altındaki açıklamaya basılı tutma ipucu eklendi.
+- **Sunucu** `gelistirici/sql/zz_20261209_sohbet_toplu_sil.sql` (= `migrations/20261209_sohbet_toplu_sil.sql`; `sql_birlestir.js` listesinde EN SONDA; 159 listesinde): `ozel_sohbetler_sil(p_kadlar text[])` en çok 200 kişi, tek çağrı, yalnız çağıranın kutusundan (04.12 kuralıyla aynı: satır silinmez, karşı taraf görür, yeni mesajla konuşma yeniden açılır), `ozel_kutu_bosalt` ile aynı kilit. **Canlıya alınmadı (araç onayı verilmedi).** Ekran, sunucu bu çağrıyı tanımazsa (PGRST202) mevcut `ozel_sohbet_sil` ile tek tek siler; yani özellik şimdiden çalışır.
+- **Test:** yeni `gelistirici/test/sohbet_toplu_sil_arayuz.js` (390/320; basılı tut, çoklu seçim, tümünü seç, taşma, 44 px) TAMAM; `mesaj_silme_arayuz.js` TAMAM.
+
 ## 09.12.2026 — 2026.12.09-12 YATIRIM TESİSLERİ (sunucu canlıda, KAPALI; telefonların %60'ı bu sürüme geçince kendiliğinden açılır; ekran web'de)
 - **İstek (Ercan):** "Bir kere kurup sabit gelir sağlayabilmek için yatırım… rüzgar türbini, güneş tarlası… kira gibi her gün tahsil" → oyuncu gözünden örnekler onaylandı → "İşle".
 - **Kalıcı ilke:** getiri sırası mevduat < tesis (zahmetsiz) < aktif şirket (Kademeli Getiri). İlk fiyatlar ve kademe aşağıdaki FİYAT REVİZYONU ile değişti.

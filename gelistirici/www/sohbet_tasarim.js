@@ -248,7 +248,9 @@
   }
   function dmSatir(x) {
     var yeni = n(x.okunmamis), renk = x.parti && x.parti.renk;
-    return '<button type="button" class="sh-k' + (yeni ? ' yeni' : '') + '" data-sh="dm" data-kad="' + esc(x.kad) + '">' +
+    var sec = !!ST.sec, secili = sec && !!ST.sec[secAnahtar(x.kad)];
+    return '<button type="button" class="sh-k' + (yeni ? ' yeni' : '') + (sec ? ' sec' : '') + (secili ? ' secili' : '') + '" data-sh="dm" data-kad="' + esc(x.kad) + '"' + (sec ? ' aria-pressed="' + secili + '"' : '') + '>' +
+      (sec ? '<span class="sh-k-kutu" aria-hidden="true">' + (secili ? I_SEC_TIK : '') + '</span>' : '') +
       '<span class="sh-k-av' + (aktifMi(x) ? ' cev' : '') + '">' + av(x.kad, renk, 54) + '</span>' +
       '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(adG(x)) + '</b>' + nickH(x) + nisan(x.unvan) + '<time>' + esc(listeZaman(x.zaman)) + '</time></span>' +
       '<span class="sh-k-alt"><span class="sh-k-m">' + onizleme(x) + '</span>' + (yeni ? '<i class="sh-k-say">' + (yeni > 99 ? '99+' : yeni) + '</i>' : '') + '</span>' +
@@ -284,16 +286,18 @@
     var yeni = dm.filter(function (x) { return n(x.okunmamis) > 0; }).length;
     var cevSay = dm.filter(aktifMi).length;
     return (q ? '' : '<div class="sh-hikaye" role="list" aria-label="Kişiler">' + hikayeler(dm) + '</div>') +
+      (ST.sec ? secBaslik(liste) :
       '<div class="sh-bas"><h3>Sohbetler</h3>' +
+      '<button type="button" class="sh-cip sh-cip-sec" data-sh="secAc" aria-label="Silmek için konuşma seç">' + I_COP + '<span>Sil</span></button>' +
       '<span class="sh-cipler"><button type="button" class="sh-cip' + (!ST.yalnizYeni ? ' on' : '') + '" data-sh="suz" data-v="0">Tümü <small>' + dm.length + '</small></button>' +
-      '<button type="button" class="sh-cip' + (ST.yalnizYeni ? ' on' : '') + '" data-sh="suz" data-v="1">Okunmamış <small>' + yeni + '</small></button></span></div>' +
+      '<button type="button" class="sh-cip' + (ST.yalnizYeni ? ' on' : '') + '" data-sh="suz" data-v="1">Okunmamış <small>' + yeni + '</small></button></span></div>') +
       (cevSay && !q ? '<div class="sh-ipucu"><span class="sh-nokta"></span>' + cevSay + ' kişi şu an oyunda — yazarsan hemen görür.</div>' : '') +
       '<div class="sh-liste" id="shDmListe">' + (liste.length ? liste.map(dmSatir).join('') :
         '<div class="sh-bos kucuk"><p>' + (q ? '“' + esc(ST.ara) + '” ile eşleşen konuşma yok.' : 'Okunmamış mesajın yok. Hepsini okudun.') + '</p>' +
         (q ? '<button type="button" class="sh-btn" data-sh="araOyuncu">' + I.ara + 'Oyuncularda ara</button>' : '') + '</div>') + '</div>' +
       /* 04.12.2026: gelen kutusunu boşalt (yalnız kendi kutundan; sunucu: ozel_kutu_bosalt) */
-      (q ? '' : '<div class="sh-bosalt"><button type="button" class="sh-btn sh-btn-sil" data-sh="kutuBosalt">' + I_COP + 'Gelen kutusunu boşalt</button>' +
-        '<small>Konuşmalar yalnız senin kutundan silinir; karşı taraf görmeye devam eder.</small></div>');
+      (ST.sec ? secCubuk() : q ? '' : '<div class="sh-bosalt"><button type="button" class="sh-btn sh-btn-sil" data-sh="kutuBosalt">' + I_COP + 'Gelen kutusunu boşalt</button>' +
+        '<small>Konuşmalar yalnız senin kutundan silinir; karşı taraf görmeye devam eder. İpucu: bir konuşmaya basılı tutarak da silebilirsin.</small></div>');
   }
   function kanalSatir(k, buyuk, istekSay, ekCip) {
     if (!k) return '';
@@ -463,10 +467,18 @@
     if (!el || !el.closest('#app, #modal')) return;
     var a = el.getAttribute('data-sh');
     switch (a) {
-      case 'dm': hafif(); var kad = el.getAttribute('data-kad'); ekranAc(function () { return ozelEkrani(kad); }); break;
+      case 'dm':
+        if (Date.now() - UZUN_AT < 700) break; /* basılı tutma sayfası açıldı; ardından gelen tıklamayı yut */
+        hafif(); var kad = el.getAttribute('data-kad');
+        if (ST.sec && el.classList.contains('sh-k')) { secDegistir(kad); break; }
+        ekranAc(function () { return ozelEkrani(kad); }); break;
+      case 'secAc': hafif(); ST.sec = {}; govdeTazele(true); break;
+      case 'secKapat': ST.sec = null; govdeTazele(true); break;
+      case 'secTumu': hafif(); secTumu(); break;
+      case 'secSil': hafif(); secilenleriSil(); break;
       case 'kanal': hafif(); var kn = el.getAttribute('data-kanal'); ekranAc(function () { return sohbetEkrani(kn); }); break;
       case 'kilit': tst(el.getAttribute('data-kilit') || 'Bu kanal şimdilik kilitli.'); break;
-      case 'seg': if (ST.seg !== el.getAttribute('data-v')) { hafif(); ST.seg = el.getAttribute('data-v'); try { sessionStorage.setItem('shSeg', ST.seg); } catch (e) {} govdeTazele(true); var ic = document.getElementById('icerik'); if (ic) ic.scrollTop = 0; } break;
+      case 'seg': if (ST.seg !== el.getAttribute('data-v')) { hafif(); ST.sec = null; ST.seg = el.getAttribute('data-v'); try { sessionStorage.setItem('shSeg', ST.seg); } catch (e) {} govdeTazele(true); var ic = document.getElementById('icerik'); if (ic) ic.scrollTop = 0; } break;
       case 'modNobet': hafif(); if (typeof mmNobet === 'function') ekranAc(mmNobet); break;
       case 'destek': hafif(); if (typeof window.yonetimeYazEkrani === 'function') ekranAc(window.yonetimeYazEkrani); break;
       case 'suz': ST.yalnizYeni = el.getAttribute('data-v') === '1'; govdeTazele(true); break;
@@ -488,6 +500,99 @@
      Sunucu: ozel_kutu_bosalt / ozel_sohbet_sil / ozel_mesaj_sil(p_mesaj, p_herkesten) / sohbet_mesaj_sil(p_mesaj).
      Özel mesajda silme yalnız silenin kutusundan olur; "herkesten sil" kendi mesajın için 1 saat içinde.
      ===================================================================== */
+  /* 09.12.2026 · KONUŞMALARI LİSTEDEN SİL (tek tek ve toplu)
+     Basılı tut (telefon) / sağ tık (bilgisayar) → "Konuşmayı sil" · başlıktaki "Sil" → çoklu seçim → "Sil (n)".
+     Sunucu: ozel_sohbetler_sil(p_kadlar text[]) tek çağrı; yoksa (eski sunucu) ozel_sohbet_sil tek tek. Yalnız senin kutundan. */
+  var UZUN_AT = 0;
+  var I_SEC_TIK = sv('<path d="M5 12.5l4.2 4.2L19 7"/>');
+  function secAnahtar(kad) { return String(kad || '').toLocaleLowerCase('tr-TR'); }
+  function secSayi() { return ST.sec ? Object.keys(ST.sec).length : 0; }
+  function secBaslik(liste) {
+    var hepsi = liste.length && liste.every(function (x) { return ST.sec[secAnahtar(x.kad)]; });
+    return '<div class="sh-bas sh-bas-sec"><button type="button" class="sh-cip" data-sh="secKapat">Vazgeç</button>' +
+      '<h3>' + (secSayi() ? secSayi() + ' seçildi' : 'Konuşma seç') + '</h3>' +
+      '<span class="sh-cipler"><button type="button" class="sh-cip' + (hepsi ? ' on' : '') + '" data-sh="secTumu">' + (hepsi ? 'Seçimi kaldır' : 'Tümünü seç') + '</button></span></div>';
+  }
+  function secCubuk() {
+    var k = secSayi();
+    return '<div class="sh-secbar"><button type="button" class="sh-btn sh-btn-sil" data-sh="secSil"' + (k ? '' : ' disabled') + '>' + I_COP + (k ? k + ' konuşmayı sil' : 'Silmek için konuşma seç') + '</button>' +
+      '<small>Yalnız senin kutundan silinir; karşı taraf mesajları görmeye devam eder.</small></div>';
+  }
+  function secDegistir(kad) {
+    var a = secAnahtar(kad); if (!ST.sec) ST.sec = {};
+    if (ST.sec[a]) delete ST.sec[a]; else ST.sec[a] = kad;
+    govdeTazele(true);
+  }
+  function secTumu() {
+    var g = document.querySelectorAll('#shDmListe .sh-k[data-kad]');
+    var hepsi = g.length && Array.prototype.every.call(g, function (b) { return ST.sec[secAnahtar(b.getAttribute('data-kad'))]; });
+    Array.prototype.forEach.call(g, function (b) { var kd = b.getAttribute('data-kad'); if (hepsi) delete ST.sec[secAnahtar(kd)]; else ST.sec[secAnahtar(kd)] = kd; });
+    govdeTazele(true);
+  }
+  async function sohbetleriSilSunucu(kadlar) {
+    try { return await API.rpc('ozel_sohbetler_sil', { p_kadlar: kadlar }); }
+    catch (err) {
+      var m = String((err && (err.message || err.code)) || err);
+      if (!/PGRST202|Could not find the function|ozel_sohbetler_sil/i.test(m)) throw err; /* yalnız sunucu henüz bu çağrıyı tanımıyorsa */
+      for (var i = 0; i < kadlar.length; i++) await API.rpc('ozel_sohbet_sil', { p_kad: kadlar[i] });
+      return { tamam: true, konusma: kadlar.length };
+    }
+  }
+  async function secilenleriSil() {
+    var kadlar = ST.sec ? Object.keys(ST.sec).map(function (a) { return ST.sec[a]; }) : [];
+    if (!kadlar.length) { tst('Önce silmek istediğin konuşmaları seç.'); return; }
+    var ok = await onayla(kadlar.length + ' konuşma silinsin mi?', 'Seçtiğin konuşmalar <b>yalnız senin kutundan</b> silinir ve geri alınamaz. Karşı taraflar mesajları görmeye devam eder. Biri yeniden yazarsa konuşma yeni mesajla açılır.', 'Sil', true);
+    if (!ok) return;
+    try {
+      await sohbetleriSilSunucu(kadlar);
+      var sil = {}; kadlar.forEach(function (k) { sil[secAnahtar(k)] = 1; });
+      ST.dm = (ST.dm || []).filter(function (x) { return !sil[secAnahtar(x.kad)]; });
+      ST.sec = null; govdeTazele(true);
+      tst(kadlar.length + ' konuşma silindi.');
+      try { rozetGuncelle(await API.rpc('rozetler')); } catch (e) {}
+      try { kisayolSay(); } catch (e) {}
+    } catch (err) { tst(hataYaz(err), true); }
+  }
+  function satirSayfasi(kad) {
+    var x = (ST.dm || []).find(function (y) { return secAnahtar(y.kad) === secAnahtar(kad); }) || { kad: kad };
+    var ad = adG(x);
+    UZUN_AT = Date.now(); hafif();
+    var md = modal('<div class="sh-sayfa"><div class="sh-sayfa-onizle"><b class="sh-sayfa-ad">' + esc(ad) + '</b><small>' + esc(String(x.son || '').slice(0, 120)) + '</small></div>' +
+      '<div class="sh-es-grup">' +
+      '<button type="button" class="sh-es" data-es="ac">' + I.yeni + '<span>Konuşmayı aç</span></button>' +
+      '<button type="button" class="sh-es" data-es="sec">' + I_SEC_TIK + '<span>Birden fazla seç</span></button>' +
+      '<button type="button" class="sh-es kirmizi" data-es="sil">' + I_COP + '<span>Konuşmayı sil<small class="sh-es-alt">Yalnız senin kutundan silinir</small></span></button>' +
+      '</div><button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');
+    md.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-es]'); if (!b) return;
+      var k = b.getAttribute('data-es'); modalKapat();
+      if (k === 'ac') ekranAc(function () { return ozelEkrani(kad); });
+      else if (k === 'sec') { ST.sec = {}; ST.sec[secAnahtar(kad)] = kad; govdeTazele(true); }
+      else if (k === 'sil') sohbetiSil(kad, ad);
+    });
+  }
+  /* Basılı tutma: yalnız gelen kutusu listesindeki satırlar; kaydırmayı bozmaz. */
+  (function () {
+    var t = null, bas = null;
+    var iptal = function () { if (t) { clearTimeout(t); t = null; } bas = null; };
+    document.addEventListener('touchstart', function (ev) {
+      iptal();
+      if (!ev.touches || ev.touches.length !== 1 || ST.sec) return;
+      var el = ev.target.closest && ev.target.closest('#shDmListe .sh-k[data-kad]'); if (!el) return;
+      bas = { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+      t = setTimeout(function () { t = null; if (bas) satirSayfasi(el.getAttribute('data-kad')); }, 520);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (ev) {
+      if (!bas || !ev.touches || !ev.touches.length) return;
+      if (Math.abs(ev.touches[0].clientX - bas.x) > 10 || Math.abs(ev.touches[0].clientY - bas.y) > 10) iptal();
+    }, { passive: true });
+    document.addEventListener('touchend', iptal, { passive: true });
+    document.addEventListener('touchcancel', iptal, { passive: true });
+    document.addEventListener('contextmenu', function (ev) {
+      var el = ev.target.closest && ev.target.closest('#shDmListe .sh-k[data-kad]'); if (!el) return;
+      ev.preventDefault(); if (!ST.sec) satirSayfasi(el.getAttribute('data-kad'));
+    });
+  })();
   async function kutuBosalt() {
     var say = (ST.dm || []).length;
     if (!say) { tst('Gelen kutun zaten boş.'); return; }
@@ -506,6 +611,7 @@
     if (!ok) return;
     try {
       await API.rpc('ozel_sohbet_sil', { p_kad: kad });
+      ST.sec = null;
       ST.dm = (ST.dm || []).filter(function (x) { return String(x.kad).toLocaleLowerCase('tr-TR') !== String(kad).toLocaleLowerCase('tr-TR'); });
       tst('Konuşma silindi.');
       try { rozetGuncelle(await API.rpc('rozetler')); } catch (e) {}
@@ -1541,6 +1647,17 @@
     '.sh-cipler{display:flex;gap:6px}',
     '.sh-bosalt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 16px 26px;text-align:center}',
     '.sh-bosalt small{font-size:13px;line-height:1.4;color:var(--sh-soluk);max-width:340px}',
+    /* 09.12.2026: konuşma seçip silme */
+    '.sh-cip-sec{display:inline-flex;align-items:center;gap:5px;margin-left:8px;color:#ff8db5}.sh-cip-sec svg{width:15px;height:15px}',
+    '@media (max-width:359px){.sh-cip-sec span{display:none}.sh-cip-sec{padding-left:10px;padding-right:10px}}',
+    '.sh-bas-sec{gap:8px}.sh-bas-sec h3{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sh-k.sec{-webkit-user-select:none;user-select:none}.sh-k.secili{background:rgba(255,79,139,.10)}',
+    '.sh-k-kutu{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--sh-soluk);box-sizing:border-box;color:#fff}',
+    '.sh-k.secili .sh-k-kutu{border-color:transparent;background:var(--sh-grad)}.sh-k-kutu svg{width:16px;height:16px;stroke-width:3}',
+    '.sh-secbar{position:sticky;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:rgba(12,17,38,.96);border-top:1px solid var(--sh-cizgi);box-sizing:border-box;width:100%}',
+    '.sh-secbar .sh-btn{width:100%;min-height:48px;justify-content:center}.sh-secbar .sh-btn[disabled]{opacity:.5}',
+    '.sh-secbar small{font-size:13px;line-height:1.4;color:var(--sh-soluk);text-align:center}',
+    '.sh-sayfa-ad{display:block;font-size:16px;margin-bottom:4px}',
     '.sh-btn.sh-btn-sil{color:#ff8a8a!important;border-color:rgba(255,99,99,.35)!important;min-height:44px}',
     '.sh-btn.sh-btn-sil svg{width:18px;height:18px}',
     '.sh-es-alt{display:block;font-size:12.5px;font-weight:500;opacity:.75;margin-top:2px}',

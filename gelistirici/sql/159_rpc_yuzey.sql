@@ -172,7 +172,7 @@ declare
     'bakanlik_hukuk_panel', 'bakanlik_avukat_adaylari', 'bakanlik_avukat_teklif', 'bakanlik_avukat_yanit', 'bakanlik_avukat_teklif_geri', 'bakanlik_avukat_maas', 'bakanlik_avukat_gorevden_al', 'bakanlik_avukat_istifa', 'bakanlik_dava_avukat_ata', 'uyap_portal', -- 03.12.2026: Bakanlık hukuk müşavirliği + UYAP
     'hukuk_danismanlik_kurumlarim', 'hukuk_danismanlik_talep', 'hukuk_danismanlik_talepler', -- 04.12.2026: kurum bürodan danışmanlık teklifi ister
     'ogretici_durum', 'ogretici_isaretle', 'ogretici_odul_al', -- 04.12.2026: öğretici görevler
-    'ozel_mesaj_sil', 'ozel_sohbet_sil', 'ozel_kutu_bosalt', 'sohbet_mesaj_sil', -- 04.12.2026: mesaj silme + gelen kutusunu boşaltma
+    'ozel_mesaj_sil', 'ozel_sohbet_sil', 'ozel_kutu_bosalt', 'sohbet_mesaj_sil', 'ozel_sohbetler_sil', -- 04.12.2026: mesaj silme + gelen kutusunu boşaltma
     'sohbet_mesaj_duzenle', 'ozel_mesaj_duzenle', 'mesaj_duzenleme_gecmisi', -- 06.12.2026: mesaj düzenleme
     'vali_kararname', 'vali_kararname_durum', 'hukuk_bakanlik_listesi', -- 08.12.2026: Valiler Kararnamesi, bakanlık danışmanlığı
     'dernek_bagis_ozet', -- 06.12.2026: derneğe bağış görünürlüğü (bağışçılar, öne çıkanlar)
