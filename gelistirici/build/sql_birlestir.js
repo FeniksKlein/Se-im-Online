@@ -369,7 +369,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: Sinema ve Dizi sektörü (sn_*, sinema_*). Kendi içinde kapalı modül; oyun.sirketler'e dokunmaz.
   'zz_20261209_sinema_sektoru.sql',
   // 09.12.2026: sinema ekosistemi (NPC kısa yolları kapalı), büyüme yatırımları, sunucu kapasitesi, kendiliğinden açılış. sinema_sektoru'ndan SONRA (fn_yama).
-  'zz_20261209_sinema_ekosistem.sql'];
+  'zz_20261209_sinema_ekosistem.sql',
+  // 09.12.2026: sinema maliyetleri sabit; haftalık servet ölçümü kaldırıldı.
+  'zz_20261209_sinema_sabit_maliyet.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
