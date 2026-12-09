@@ -4,6 +4,13 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-18 PARTİ DEĞİŞTİREN VEKİL: GÜNCEL PARTİ ESAS (yalnız sunucu, canlıda; mağaza güncellemesi gerekmez)
+- **Destek #1642 (Cimri_Arsaa):** CYP'den seçilip DETP'ye geçen vekile hâlâ CYP grup kararı bildirimi geliyordu.
+- **Sebep:** `makamlar.parti_id` seçildiği partidir; sandalye sayımı (`vekil_parti_sayim`) `profiller.parti_id`'yi esas alırken 7 fonksiyon görevdeki vekil için seçim partisini okuyordu. Canlıda 92 vekilde fark vardı.
+- **Düzeltme** `gelistirici/sql/zz_20261209_mv_guncel_parti.sql` (yerinde yama, işaret `mv_guncel_parti`): `grup_karar` (bildirim), `siyasi_sistem`, `genel_merkez_panel`, `il_masa`, `ay_raporu`, `adliye_mahkeme`, `aym_basvur`. Geçmiş dönem listeleri seçim partisini göstermeye devam eder; veri değişmedi.
+- **Doğrulama (geri alınan işlem):** CYP kararı → Cimri_Arsaa'ya bildirim 0; JÖN kararı → JÖN'e sonradan geçen 42 vekilden 41'i (kararı veren hariç), JÖN dışı 0. DETP'nin Meclis grubu yok (9 vekil), grup kararı alamaz.
+- **Kural:** yeni Meclis/parti kodunda görevdeki vekilin partisi için `makamlar.parti_id` değil `profiller.parti_id` kullanılır.
+
 ## 09.12.2026 — 2026.12.09-17 HAYIR ESERİ AÇILIŞ TÖRENİ (sunucu canlıda; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** açılış töreni; oyuncular ve protokol katılabilsin, bağışçı konuşma yapsın.
 - **Sunucu** `gelistirici/sql/zz_20261209_hayir_toren.sql` (canlı `zz_20261209_hayir_toren`): tablolar `hayir_toren, _katilim, _davet, _soz, _tepki`; RPC `hayir_toren, hayir_torenler, hayir_toren_katil, _konus, _tepki, _kurdele, _zaman, _davet, _gizle`; cron `hayir-toren` (dakikada bir: başlayınca bildirim, bitince kapanış haberi). `hayir_eser_ac` eser açılınca töreni planlar; `hayir_il` + `torenler`, `hayir_eser_detay` + `toren`.
