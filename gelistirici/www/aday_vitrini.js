@@ -762,6 +762,7 @@
   }
   function durdurDisari() { if (!document.getElementById('avLansman')) durdur(); }
 
+  window.avGirisleriEkle = girisleriEkle;   // 10.12.2026: Seçim merkezi, sıradaki seçim panosunu koyunca aday girişlerini ister
   window.adayVitriniEkrani = ekran;
   window.adayVitriniAc = function () { ac(ekran); };
   window.adayVitriniIl = function (id) { ac(function () { ilEkrani(+id); }); };

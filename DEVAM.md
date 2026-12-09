@@ -4,6 +4,9 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-07 SEÇİM MERKEZİ: PANONUN ALTINDA ADAY GİRİŞİ
+- Gündem'deki "Belediye başkanı adayları" afişi (aday_vitrini.js, sahnenin altına eklenen #bavGundem / genel seçimde #avGundem) Seçim merkezinde sıradaki seçim panosunun altına geliyor: `window.avGirisleriEkle`, alt_menu.js canlı blok yerleşince çağırır.
+
 ## 10.12.2026 — 2026.12.10-06 EKONOMİ ÖZET DÜZENİ + ALT ÇUBUK ROZETLERİ (yalnız istemci)
 - Özet'te Mobil Şube tek: ikinci "Bankacılık · Tek merkez" kartı (mobilSubeOneCikar) Özet'ten çıkarıldı (Bankalar sekmesinde duruyor).
 - Özet sırası: Mobil Şube → **Hemen işlem yap** → "Göstergeler ve haklar" küçük ızgarası (Ticaret Odası, Piyasa panosu, Ekonomik Denge, Fiyat Tarifesi kartları başka modüllerden gelir; menu_merkezleri.js `ekoOzetYerlestir` gözcüsü onları #soEkoOzetGrid'e taşır ve küçültür, dokununca kendi ekranı açılır; diğer alt sekmelerde gizli) → banka sahibi işlemleri → kişisel durum → Türkiye ekonomisi göstergeleri. ticaret_odasi.js kartı ızgara varsa oraya koyar.

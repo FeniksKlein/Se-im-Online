@@ -545,6 +545,7 @@
       if (!yer || !h || (Dx() || {})._ekranNo !== anahtar) return;
       yer.innerHTML = (k === 'secim' ? '' : '<section class="am-bolum"><h3>' + (k === 'meclis' ? 'Bugün Meclis' : 'Seni bekleyenler') + '</h3></section>') + h;
       try { if (typeof portreleriTazele === 'function') portreleriTazele(yer); } catch (_) {}
+      if (k === 'secim') try { var av = g('avGirisleriEkle'); if (av) av(''); } catch (_) {}   // panonun altına Belediye/Milletvekili adayları girişi
     }, function () {});
   }
 
