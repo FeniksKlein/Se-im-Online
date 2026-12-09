@@ -59526,8 +59526,9 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
   }
 
   /* ---------- veri ---------- */
-  function durumAl(zorla) {
-    if (!zorla && S.d && Date.now() - S.at < 60000) return Promise.resolve(S.d);
+  // Gündem kartı 5 dakikada bir, sektör ekranları dakikada bir tazelenir (sunucu yükü).
+  function durumAl(zorla, sure) {
+    if (!zorla && S.d && Date.now() - S.at < (sure || 60000)) return Promise.resolve(S.d);
     return API.rpc("sinema_durum").then(function (v) { S.d = v; S.at = Date.now(); return v; });
   }
   function yap(islem, veri, mesaj) {
@@ -59771,7 +59772,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
       // Gündem bu işlevi bir çizimde birden çok kez çağırabilir: kart tek kalsın.
       var tekle = function () { var l = document.querySelectorAll("#snGirisYer"); for (var i = 1; i < l.length; i++) l[i].remove(); };
       setTimeout(tekle, 0);
-      durumAl(false).then(function () { tekle(); var x = el("snGirisYer"); if (x) { var h = girisIc(); if (x.innerHTML !== h) x.innerHTML = h; } }, function () {});
+      durumAl(false, 300000).then(function () { tekle(); var x = el("snGirisYer"); if (x) { var h = girisIc(); if (x.innerHTML !== h) x.innerHTML = h; } }, function () {});
       return once + '<div id="snGirisYer">' + girisIc() + "</div>";
     } catch (_) { return once; }
   };
