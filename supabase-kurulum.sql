@@ -117226,6 +117226,14 @@ do $fiyat2t$ begin
   end if;
 end $fiyat2t$;
 
+-- Tür başına ömür (üretim günü). Büyük tesis kendini geç öder; ömrü uzun tutulur ki ömür boyu ~2 katını getirsin
+-- (Ercan 09.12 akşam: "uygula" — aktif şirket hep önde kalsın, büyük tesis de kâr bıraksın). Boşsa ayardaki 'omur'.
+alter table oyun.yts_tip add column if not exists omur int check (omur is null or omur between 30 and 1000);
+update oyun.yts_tip t set omur = v.o from (values ('gunes_cati',180),('zeytinlik',240),('soguk_depo',300),('biyogaz',210),('depo',365),
+  ('gunes_arazi',240),('ruzgar',365),('hes',400),('jeotermal',480),('maden',365)) v(k, o) where t.kod = v.k and t.omur is null;
+create or replace function oyun.yts_omur(p_tip text) returns numeric language sql stable set search_path='' as $f$
+  select coalesce((select omur from oyun.yts_tip where kod = p_tip), oyun.yts_p('omur')) $f$;
+
 -- İl potansiyeli: 1 = en iyi; listede olmayan il için türün varsayılanı (yts_pot_varsayilan). 0 = kurulamaz.
 create table if not exists oyun.yts_potansiyel (tip text not null references oyun.yts_tip(kod), il_id smallint not null references oyun.iller(id), pot numeric not null check (pot between 0 and 1), primary key (tip, il_id));
 create or replace function oyun.yts_pot_varsayilan(p_tip text) returns numeric language sql immutable set search_path='' as $f$
@@ -117310,7 +117318,7 @@ create or replace function oyun.yts_garanti() returns boolean language sql stabl
 -- Bir tesisin bugünkü NOMİNAL günlük net getirisi (hava hariç, kişi kademesi dahil)
 create or replace function oyun.yts_nominal(x oyun.yts_tesis, p_kademe numeric, p_gun date) returns numeric language sql stable set search_path='' as $f$
   select x.bedel * ty.oran * oyun.yts_pot(x.tip, x.il_id) * p_kademe * oyun.yts_mevsim(ty.mevsim, p_gun)
-    * case when x.uretim_gun >= oyun.yts_p('omur') then oyun.yts_p('yasli_verim') else 1 end
+    * case when x.uretim_gun >= oyun.yts_omur(x.tip) then oyun.yts_p('yasli_verim') else 1 end
     * case when ty.kaynak = 'hazine' then (select case when oyun.yts_garanti() then tarife else oyun.yts_p('piyasa_orani') end from oyun.yts_ayar) else 1 end
   from oyun.yts_tip ty where ty.kod = x.tip $f$;
 create or replace function oyun.yts_bugun() returns date language sql stable set search_path='' as $f$ select (oyun.simdi() at time zone 'Europe/Istanbul')::date $f$;
@@ -117436,14 +117444,14 @@ begin
     if x.id is null then raise exception 'Böyle bir tesisin yok.'; end if;
     select * into ty from oyun.yts_tip where kod = x.tip;
     if p_islem = 'yenile' then
-      if x.uretim_gun < oyun.yts_p('omur') * 0.5 then raise exception 'Tesis ömrünün yarısını doldurmadan yenilenemez.'; end if;
+      if x.uretim_gun < oyun.yts_omur(x.tip) * 0.5 then raise exception 'Tesis ömrünün yarısını doldurmadan yenilenemez.'; end if;
       n := round(x.bedel * oyun.yts_p('yenile'));
       perform oyun.para_islem(u, -n, 'tesis', format('%s yenileme', ty.ad), t, 0);
       perform oyun.hazine_kaydet('yatirim_tesis', n * oyun.yts_p('harc') / birim, format('%s yenileme harcı', ty.ad));
       update oyun.yts_tesis set uretim_gun = 0, yenileme = yenileme + 1 where id = x.id;
       return jsonb_build_object('tamam', true, 'odenen', n);
     end if;
-    n := round(x.bedel * oyun.yts_p('sokum') * greatest(0, 1 - x.uretim_gun / oyun.yts_p('omur')));
+    n := round(x.bedel * oyun.yts_p('sokum') * greatest(0, 1 - x.uretim_gun / oyun.yts_omur(x.tip)));
     top := x.kasa;
     update oyun.yts_tesis set durum = 'sokuldu', sokuldu = t, kasa = 0, toplam_tahsil = toplam_tahsil + top where id = x.id;
     if top + n >= 1 then perform oyun.para_islem(u, round(top + n), 'tesis', format('%s söküm bedeli ve kalan gelir', ty.ad), t, round(top * stopaj / (1 - stopaj))); end if;
@@ -117486,7 +117494,7 @@ begin
     'iller', (select jsonb_agg(jsonb_build_object('id', id, 'ad', ad) order by ad) from oyun.iller),
     'katalog', (select jsonb_agg(jsonb_build_object('kod', ty.kod, 'ad', ty.ad, 'sinif', ty.sinif, 'kaynak', ty.kaynak, 'oran', ty.oran, 'statu', ty.statu,
         'statu_ad', oyun.statu_ad(ty.statu), 'aciklama', ty.aciklama, 'degisken', ty.degisken, 'mevsim', oyun.yts_mevsim(ty.mevsim, gun),
-        'pot', oyun.yts_pot(ty.kod, il), 'bedel', kb.bedel, 'prim', kb.prim, 'dolu', kb.dolu, 'kap', kb.kap,
+        'pot', oyun.yts_pot(ty.kod, il), 'omur', oyun.yts_omur(ty.kod), 'bedel', kb.bedel, 'prim', kb.prim, 'dolu', kb.dolu, 'kap', kb.kap,
         -- kurarsa: yeni kademeyle bu tesisin günlük net tahmini ve amorti
         'tahmin', round(ty.bedel * ty.oran * oyun.yts_pot(ty.kod, il) * oyun.yts_mevsim(ty.mevsim, gun)
             * ((top + ty.bedel) * oyun.yts_kademe(top + ty.bedel) - top * kd) / ty.bedel
@@ -117496,7 +117504,7 @@ begin
         'tavan', round(oyun.yts_p('kasa_gun') * oyun.yts_nominal(x, kd, gun)), 'gunluk', round(oyun.yts_nominal(x, kd, gun)),
         'son_net', x.son_net, 'son_hava', x.son_hava, 'son_not', x.son_not, 'toplam', x.toplam_tahsil, 'uretim_gun', x.uretim_gun,
         'kuruldu', x.kuruldu, 'yenileme', x.yenileme, 'kaynak', ty.kaynak,
-        'sokum', round(x.bedel * oyun.yts_p('sokum') * greatest(0, 1 - x.uretim_gun / oyun.yts_p('omur'))), 'yenile_bedel', round(x.bedel * oyun.yts_p('yenile')))
+        'omur', oyun.yts_omur(x.tip), 'sokum', round(x.bedel * oyun.yts_p('sokum') * greatest(0, 1 - x.uretim_gun / oyun.yts_omur(x.tip))), 'yenile_bedel', round(x.bedel * oyun.yts_p('yenile')))
         order by x.id), '[]'::jsonb)
       from oyun.yts_tesis x join oyun.yts_tip ty on ty.kod = x.tip join oyun.iller i on i.id = x.il_id where x.sahip = u and x.durum = 'aktif'),
     'dun', (select jsonb_build_object('gun', g.gun, 'tesis', g.tesis, 'hazine_tl', g.hazine_tl, 'piyasa_tl', g.piyasa_tl, 'olcek', g.olcek) from oyun.yts_gun g order by g.gun desc limit 1),
