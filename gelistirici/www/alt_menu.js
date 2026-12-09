@@ -267,7 +267,7 @@
           { ad: 'Cüzdan hareketleri', alt: 'Son gelen ve giden paralar', ik: 'para', git: ekran('cuzdanEkrani'), gor: function () { return var_('cuzdanEkrani'); } },
           { ad: 'Mobil Şube', alt: 'Hesap, kart, kredi, birikim, FAST', ik: 'banka', git: pa('mobilSube'), gor: function () { return var_('mobilSubeEkrani'); } },
           { ad: 'Görevler', alt: 'Günlük, haftalık ve kalıcı görevler', ik: 'gorev', git: pa('gorev'), gor: function () { return var_('gorevEkrani'); } },
-          { ad: 'Ek işler', alt: 'Bir iş seç, çalış, ücretini al', ik: 'canta', git: pa('ekis'), gor: function () { return var_('ekIslerEkrani'); } },
+          { ad: 'Ek işler', alt: 'Bir iş seç, çalış, ücretini al', ik: 'canta', git: pa('ekis'), gor: function () { return var_('ekIslerEkrani') && !(var_('soPaKarsilama') && var_('ekIsSeridi')); } },
           { ad: 'Mağaza', alt: 'Siyaset Kartı, paketler ve destek', ik: 'magaza', git: pa('magaza'), gor: function () { return var_('magazaEkrani'); } }
         ]],
         ['Ben ve diğerleri', [
@@ -324,7 +324,8 @@
       '.g-anket-kart .g-anket-o{flex:1;min-width:0}.g-anket-kart b{display:block;font-size:16px;color:#fff}.g-anket-kart small{display:block;font-size:13px;line-height:1.4;color:rgba(235,240,255,.78);margin-top:2px}',
       '.g-anket-kart .g-anket-ok{flex:none;font-size:13px;font-weight:800;color:#2a1d07;background:#ffd978;border-radius:999px;padding:7px 11px}',
       '@media (max-width:360px){.g-anket-kart .g-anket-ok{display:none}}',
-      '.am-canli{margin:0 0 4px}.am-canli:empty{display:none}.am-canli .olay{margin-bottom:10px}',
+      '.am-canli{margin:0 0 4px}.am-canli:empty{display:none}.am-canli .olay{margin-bottom:10px}.am-canli .sahne{margin:0 0 12px}',
+      '.am-hesap-ust{margin:0 0 6px}.am-hesap-ust .pa-hero{margin-bottom:12px}',
       /* merkez sayfaları */
       '.am-m{--am-r1:#7b61ff;--am-r2:#2a2156}',
       '.am-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 16px;margin:0 0 14px;background:radial-gradient(120% 140% at 100% 0%,var(--am-r1) 0%,transparent 55%),linear-gradient(150deg,var(--am-r2),#0c1230);border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 36px -18px var(--am-r1)}',
@@ -456,7 +457,7 @@
     var h = '<div class="am-m" data-am-merkez="' + k + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '">' +
       '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
       '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
-      '<div class="am-canli" id="amCanli"></div>';
+      '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
     m.bolumler.forEach(function (bl) {
       var kartlar = bl[1].filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
       if (!kartlar.length) return;
@@ -506,16 +507,24 @@
     };
   }
 
+  // 10.12.2026 (Ercan): Gündem'deki selamlama kartı, Ek İşler ve "Oyunu öğren" kartı Hesabım'ın başında
+  function hesabimUst() {
+    var h = '';
+    try { var f = g('soPaKarsilama'); if (f) h += f(); } catch (_) {}
+    return '<div class="am-hesap-ust">' + h + '<div id="amOgYer"></div></div>';
+  }
+
   /* ---------------------------------------------------------------- merkezlerin başındaki bekleyen işler */
   // 10.12.2026 (Ercan): Gündem'deki Meclis oylamaları (vekil teklifleri, Meclis seçimleri), CB onayı bekleyen kanunlar ve
   // CB adayı kararı ilgili merkeze taşındı. Hesap index.html'deki ortak işlevlerle (oylanacakSec vb.) yapılır.
   var CANLI = {
     meclis: async function () {
-      if (!makamVar('mv') || !var_('oylanacakSec')) return '';
+      var arena = var_('saArenaKart') ? await saArenaKart() : { html: '' };
+      if (!makamVar('mv') || !var_('oylanacakSec')) return arena.html;
       var r = await Promise.all([API.rpc('kanunlar', { p_limit: 40 }).catch(function () { return []; }), API.rpc('meclis_baskanlik').catch(function () { return null; })]);
       var oy = oylanacakSec(r[0], true), ms = meclisBekleyenSec(r[1]);
       bekleyenYaz('meclis', oy.length + ms.length);
-      return oylanacakHtml(oy) + (var_('meclisSecimKart') ? ms.map(meclisSecimKart).join('') : '');
+      return arena.html + oylanacakHtml(oy) + (var_('meclisSecimKart') ? ms.map(meclisSecimKart).join('') : '');
     },
     devlet: async function () {
       var p = profil(); if (!p.cb_mi || !var_('onaylanacakSec')) return '';
@@ -523,7 +532,8 @@
       bekleyenYaz('devlet', on.length);
       return onaylanacakHtml(on);
     },
-    parti: async function () { return var_('cbKararKarti') ? cbKararKarti() : ''; }
+    parti: async function () { return var_('cbKararKarti') ? cbKararKarti() : ''; },
+    secim: async function () { var d = Dx(); return var_('sahneHtml') && d && d.durum ? sahneHtml(d.durum.takvim || []) : ''; }
   };
   function bekleyenYaz(k, n) { var d = Dx(); if (!d) return; d._bekleyenIs = d._bekleyenIs || {}; if (d._bekleyenIs[k] === n) return; d._bekleyenIs[k] = n; var nav = document.querySelector('nav.am-nav'); if (nav) { nav.classList.remove('am-nav'); navKur(nav); } }
   function canliDoldur(k) {
@@ -532,7 +542,7 @@
     Promise.resolve().then(CANLI[k]).then(function (h) {
       var yer = document.getElementById('amCanli');
       if (!yer || !h || (Dx() || {})._ekranNo !== anahtar) return;
-      yer.innerHTML = '<section class="am-bolum"><h3>Seni bekleyenler</h3></section>' + h;
+      yer.innerHTML = (k === 'secim' ? '' : '<section class="am-bolum"><h3>' + (k === 'meclis' ? 'Bugün Meclis' : 'Seni bekleyenler') + '</h3></section>') + h;
       try { if (typeof portreleriTazele === 'function') portreleriTazele(yer); } catch (_) {}
     }, function () {});
   }

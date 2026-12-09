@@ -498,6 +498,16 @@
     kursu: function (alt) { var f = g('kursuEkrani'); f ? ac(function () { return f(alt); }) : hata(); },
     akis: function () { var f = g('kursuEkrani') || g('akisEkrani'); f ? ac(function () { return f(); }) : hata(); }
   };
+  // Hesabım merkezi için: Gündem'deki selamlama kartı + Ek İşler şeridi (alt_menu.js çağırır)
+  window.soPaKarsilama = function () {
+    var d = Dx(), p = profil(); if (!d || !p || !p.kad) return '';
+    var cz = p.cuzdan || {}, ok = (d.durum && d.durum.okunmamis) || d.okunmamis || {};
+    var tarih = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+    try {
+      return hero('gundem', { ust: tarih, baslik: selam() + ', ' + p.kad, alt: rolYaz(p) + ' · ' + (p.parti ? p.parti.ad : 'Bağımsız'), cip: cipler([siradakiSecim(d)]),
+        veri: veri([['Cüzdan', kisaTl(cz.para), cz.para, 'kisa'], ['Okunmamış', tr(sayi(ok.sohbet) + sayi(ok.ozel)), sayi(ok.sohbet) + sayi(ok.ozel)]]) }).replace('data-pa-hero="gundem"', 'data-pa-hesap="1"') + ekIsSerit();
+    } catch (e) { return ''; }
+  };
   window.soPa = function (ad) { var a = [].slice.call(arguments, 1); try { menuKapat(true); if (EYLEM[ad]) EYLEM[ad].apply(null, a); } catch (e) { if (window.console) console.warn('Premium arayüz:', e); hata(); } };
   function on(ad) { var a = [].slice.call(arguments, 1).map(function (x) { return JSON.stringify(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }); return 'soPa(&quot;' + ad + '&quot;' + (a.length ? ',' + a.join(',') : '') + ')'; }
 
@@ -630,6 +640,8 @@
       var cz = p.cuzdan || {}, ok = (d.durum && d.durum.okunmamis) || d.okunmamis || {};
       var parti = p.parti ? p.parti.ad : 'Bağımsız';
       var tarih = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+      // 10.12.2026 (Ercan): selamlama kartı ve Ek İşler Hesabım sekmesine taşındı; Gündem'de yalnız maaş kumbarası (görünmez çapa ile)
+      if (window.SO_ALT_MENU) return '<span data-pa-hero="gundem" hidden></span>' + kumbaraSerit(p);
       return hero('gundem', {
         ust: tarih, baslik: selam() + ', ' + p.kad, alt: rolYaz(p) + ' · ' + parti,
         cip: cipler([siradakiSecim(d)]),

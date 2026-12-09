@@ -220,6 +220,7 @@
         A.yargi = yargi;
         ic.insertBefore(y.firstChild, ic.firstChild);
       }
+      if (window.SO_ALT_MENU) { if (o.acik && o.vekil && !o.yoklamada) saYoklama(true); return; }   // 10.12.2026: kart Meclis merkezinde (saArenaKart)
       d.innerHTML = '<button type="button" class="kart sa-gk' + (o.acik ? ' canli' : '') + '" onclick="ekranAc(siyasetArenasiEkrani)"><span class="sa-is-g"><small>Siyaset Arenası</small><b>' + ust + '</b><small>' + esc(alt) + '</small></span>' +
         (l.length ? '<i class="sa-rozet">' + l.length + '</i>' : '') + '<em>›</em></button>';
       var yk = ic.querySelector('.sa-yargi'); if (yk && yk.nextSibling) ic.insertBefore(d.firstChild, yk.nextSibling); else ic.insertBefore(d.firstChild, ic.firstChild);
@@ -227,6 +228,18 @@
     } catch (_) { /* modül kurulmadıysa sessiz */ }
   }
   window.saGundemEkle = gundemEkle;
+  // Meclis merkezinin başı için Siyaset Arenası kartı (alt_menu.js)
+  window.saArenaKart = async function () {
+    try {
+      stil();
+      var r = await Promise.all([rpc('meclis_oturum'), rpc('bekleyen_islerim').catch(function () { return []; })]);
+      var o = r[0] || {}, l = r[1] || []; A.v.bugun = o; A.v.isler = l;
+      var ust = o.acik ? '<span class="sa-canli">● CANLI</span> Genel Kurul toplantıda' : new Date(o.bit) < new Date() ? 'Genel Kurul yarın 21:00\'de' : 'Genel Kurul bu akşam 21:00 · ' + kalan(o.bas) + ' sonra';
+      var alt = (l.length ? l.length + ' iş seni bekliyor' : 'Bekleyen işin yok') + ' · ' + (o.oylamalar || []).length + ' oylama · sıralamalar ve gölge kabine';
+      return { html: '<button type="button" class="kart sa-gk' + (o.acik ? ' canli' : '') + '" onclick="ekranAc(siyasetArenasiEkrani)"><span class="sa-is-g"><small>Siyaset Arenası</small><b>' + ust + '</b><small>' + esc(alt) + '</small></span>' +
+        (l.length ? '<i class="sa-rozet">' + l.length + '</i>' : '') + '<em>›</em></button>', is: l.length };
+    } catch (_) { return { html: '', is: 0 }; }
+  };
   window.saYargiGit = function () { var x = A.yargi; if (!x) return; if (typeof adliyeDosya === 'function') return ekranAc(function () { return adliyeDosya(x.id); }); try { sekmeAc('adliye'); } catch (_) {} };
   if (typeof gundemEkrani === 'function') {
     var eskiG = gundemEkrani;

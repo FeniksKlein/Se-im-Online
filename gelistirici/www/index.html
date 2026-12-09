@@ -1164,7 +1164,7 @@ async function gundemEkrani(){
     ${seritHtml(haber)}
     ${typeof gundemEkUst === "function" ? gundemEkUst(EK) : ""}
     ${typeof krizGundemHtml === "function" ? krizGundemHtml(krizBilgi) : ""}
-    ${sahneHtml(d.takvim)}
+    ${window.SO_ALT_MENU ? "" : sahneHtml(d.takvim)}
     <div class="kart vit-gazete"><h2>📰 Gazeteler ve Dergiler</h2>
       <div class="vit-dugme"><button class="btn altin" onclick="ekranAc(basinYayinRafEkrani)">Gazeteler ve Dergiler</button><button class="btn ikinci" onclick="otomatikGazeteEkrani()">Türkiye Gündem</button></div>
       <p class="kucuk">Haberler, köşe yazıları ve canlı siyasi gelişmeler</p></div>

@@ -4,6 +4,15 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-05 GÜNDEM'DEN KONU SEKMELERİNE TAŞIMALAR (2) (yalnız istemci)
+- Cüzdan çipindeki altın + (mağaza) kaldırıldı (magaza.js; kart ödülü kırmızı noktası artık üst çubuktaki Mağaza düğmesinde).
+- Hesabım merkezinin başına: selamlama kartı (premium `soPaKarsilama`, data-pa-hesap) + Ek İşler şeridi + "Oyunu öğren" kartı (#amOgYer çapası; ogretici.js kartYerlestir SO_ALT_MENU'de k_ben'e yerleşir). Hesabım ızgarasındaki Ek işler kutusu (şerit varken) gizli. Gündem'de yalnız maaş kumbarası kaldı (premium HERO.gundem görünmez çapa + kumbara).
+- Gündem'de öğrenme sürerken tek satır `#ogYonlen` "Oyunu öğren · Bölüm x/y · n/m görev · Devam et ›" → Hesabım. Karşılama turu ("Oyunu tanı") bitince kartaGit artık Hesabım › Oyunu öğren'e götürür (oyuna başlayan yönlendirilir).
+- Yönetici duyuru bandı (uygulama_ayar.duyuru_bandi, şu an "Yeni misin?…") yalnız Hesabım'da (yonetici_kontrol.js).
+- Siyaset Arenası kartı Gündem'den Meclis merkezine ("Bugün Meclis", `saArenaKart`); yargı (İstinaf/Yüksek Mahkeme) görev kartı Gündem'de kalır, Genel Kurul yoklaması aynı.
+- Sıradaki seçim panosu (geri sayım, aşamalar, ay şeridi; `sahneHtml`) Gündem'den Seçim merkezinin başına; Belediye başkanı adayları girişi Seçim merkezinde zaten var.
+- Testler: alt_menu_arayuz (Gündem'de taşınanlar yok, Hesabım üstü, Seçim panosu), ogretici_arayuz (kart Hesabım'da, Gündem yönlendirmesi), yardim_merkezi (sade Gündem'de .ei-serit beklenmez) TAMAM.
+
 ## 10.12.2026 — 2026.12.10-04 GENEL KURUL: TUTANAK KENDİLİĞİNDEN KAYMIYOR (Destek #1759; yalnız istemci)
 - **Şikâyet (iOS, Meclis Başkanvekili):** Başkanlık paneli açıkken Genel Kurul tutanağı hiçbir şey yapmadan yukarı/aşağı kayıyordu.
 - **Sebep:** iPhone Safari'de kaydırma çapası (`overflow-anchor`) yok. Salon 5 sn'de bir tazelenirken tutanağın ÜSTÜNDEKİ Başkanlık kürsüsü (söz sırası, kürsüde, gündem dışı istemler), pano ve kürsü kartları yeniden çiziliyor; boyları değişince altındaki tutanak itiliyordu (ölçüm: 4 yeni söz isteminde 413 px). Android Chrome çapa kullandığı için orada görünmüyordu.

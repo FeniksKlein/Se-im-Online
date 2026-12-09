@@ -93,6 +93,9 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
     if (gen === 390) {
       await page.evaluate(() => sekmeAc('gundem')); await page.waitForTimeout(1500);
       const gd = await page.evaluate(() => ({ grid: !!document.querySelector('#icerik .so-kisa-grid'), hizli: !!document.querySelector('#icerik [data-pa-hizli]'), anket: !!document.getElementById('gAnketKart'), ideoloji: /Partilerin ideolojilerini/.test(document.getElementById('icerik').textContent), meclisOy: /teklif oyunu bekliyor|oyunu bekleyen/.test(document.getElementById('icerik').textContent), magaza: !!document.querySelector('#app>header .am-magaza'), sira: [...document.querySelector('#app>header').children].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(x => x.className || x.tagName).join(' | '), rozet: (document.querySelector('[data-am-sekme="meclis"] .sayi') || {}).textContent }));
+      const gd2 = await page.evaluate(() => ({ hero: !!document.querySelector('#icerik .pa-hero'), sahne: !!document.querySelector('#icerik > .sahne'), arena: !!document.querySelector('#icerik .sa-gk:not(.sa-yargi)'), arti: !!document.querySelector('.ust .mg-arti'), kumbara: !!document.querySelector('#icerik .pa-kumbara') }));
+      rapor.push('gündem2 ' + JSON.stringify(gd2));
+      if (gd2.hero || gd2.sahne || gd2.arena || gd2.arti) hatalar.push('gündemde taşınması gerekenler kaldı: ' + JSON.stringify(gd2));
       rapor.push('gündem ' + JSON.stringify(gd));
       if (gd.grid || gd.hizli || !gd.anket || gd.ideoloji || gd.meclisOy || !gd.magaza) hatalar.push('gündem düzeni: ' + JSON.stringify(gd));
       if (!/h1.*am-magaza.*rh-soru/i.test(gd.sira.replace(/H1/, 'h1'))) hatalar.push('Mağaza ? solunda değil: ' + gd.sira);
@@ -102,6 +105,13 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
       rapor.push('meclis canlı ' + JSON.stringify(mc));
       if (!/Deneme Kanun Teklifi/.test(mc.canli)) hatalar.push('Meclis merkezinde bekleyen teklif yok');
       await page.screenshot({ path: `${klasor}/390_meclis_canli.png` });
+      await page.evaluate(() => sekmeAc('k_ben')); await page.waitForTimeout(600);
+      const hb = await page.evaluate(() => ({ hero: !!document.querySelector('#icerik [data-pa-hesap]'), og: !!document.getElementById('amOgYer') }));
+      if (!hb.hero || !hb.og) hatalar.push('Hesabım üst kısmı: ' + JSON.stringify(hb));
+      await page.setViewportSize({ width: 390, height: 1500 }); await page.screenshot({ path: `${klasor}/390_hesabim_ust.png` }); await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => sekmeAc('k_secim')); await page.waitForTimeout(600);
+      if (!(await page.evaluate(() => !!document.querySelector('#amCanli .sahne')))) hatalar.push('Seçim merkezinde sıradaki seçim panosu yok');
+      await page.setViewportSize({ width: 390, height: 1500 }); await page.screenshot({ path: `${klasor}/390_secim_ust.png` }); await page.setViewportSize({ width: 390, height: 844 });
     }
     // Menü düğmesi çekmeceyi açar
     await page.evaluate(() => document.querySelector('nav.am-nav .am-menu').click());

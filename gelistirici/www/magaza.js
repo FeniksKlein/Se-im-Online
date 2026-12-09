@@ -255,11 +255,13 @@
     if (!c.classList.contains("mg-cip")) {
       c.classList.add("mg-cip"); c.setAttribute("onclick", "ekranAc(typeof cuzdanEkrani==='function'?cuzdanEkrani:magazaEkrani)");
       c.setAttribute("aria-label", "Cüzdan: gelen ve giden paralar"); c.title = "Cüzdan";
-      c.insertAdjacentHTML("beforeend", `<span class="mg-arti" role="button" aria-label="Mağaza: cüzdanına ₺ ekle" title="Mağaza" onclick="event.stopPropagation();ekranAc(magazaEkrani)">${SVG.arti}</span>`);
+      // 10.12.2026 (Ercan): + ile mağazaya giriş kaldırıldı; üst çubukta ayrı "Mağaza" düğmesi var (alt_menu.js)
+      if (!window.SO_ALT_MENU) c.insertAdjacentHTML("beforeend", `<span class="mg-arti" role="button" aria-label="Mağaza: cüzdanına ₺ ekle" title="Mağaza" onclick="event.stopPropagation();ekranAc(magazaEkrani)">${SVG.arti}</span>`);
     }
     const nokta = !!(M.durum && M.durum.kart && M.durum.kart.odul_alinabilir);
-    const n = c.querySelector(".mg-nokta");
-    if (nokta && !n) c.insertAdjacentHTML("beforeend", `<span class="mg-nokta"></span>`); else if (!nokta && n) n.remove();
+    const hedef = (window.SO_ALT_MENU && document.querySelector(".ust .am-magaza")) || c;
+    const n = hedef.querySelector(".mg-nokta");
+    if (nokta && !n) hedef.insertAdjacentHTML("beforeend", `<span class="mg-nokta"></span>`); else if (!nokta && n) n.remove();
   }
   // Gündem'in en üstünde mağaza şeridi
   function gundemSeridi() {

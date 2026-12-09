@@ -179,7 +179,9 @@
           let ust = "";
           if (YK.ayar && YK.ayar.bakim === true && sahipMi()) ust += `<div class="km-bakim-ust">Bakım modu açık: oyuncular şu an giremiyor. Kapatmak için Kontrol Merkezi › Ayarlar.</div>`;
           const band = YK.ayar && typeof YK.ayar.duyuru_bandi === "string" ? YK.ayar.duyuru_bandi.trim() : "";
-          if (band && (!opt || !opt.geri)) ust += `<div class="km-band">${e(band)}</div>`;
+          // 10.12.2026 (Ercan): duyuru bandı (ör. "Yeni misin?…") yalnız Hesabım sekmesinde
+          const bandYeri = !window.SO_ALT_MENU || (typeof D !== "undefined" && D && D.sekme === "k_ben");
+          if (band && bandYeri && (!opt || !opt.geri)) ust += `<div class="km-band">${e(band)}</div>`;
           if (ust) ic.insertAdjacentHTML("afterbegin", ust);
         }
         if ((baslik === "Yönetici paneli" || baslik === "Moderatör paneli") && ic && !ic.querySelector(".km-giris") && (sahipMi() || yetkiVar("para") || yetkiVar("makam"))) {

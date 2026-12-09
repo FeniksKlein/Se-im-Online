@@ -100,7 +100,8 @@ const shot = process.argv[2];
     assert.match(await page.textContent('#ymNiyet .ym-izgara'), /Partileri incele[\s\S]*Seçimler ve oy[\s\S]*Kim yönetiyor\?[\s\S]*Aday ol/, et('siyaset niyetleri'));
     for (const s of ['#tvGundemKart', '#rpSerit', '.so-kisa-grid', '.so-canli-akis', '.sa-gk', '.pa-hizli']) assert.equal(await gorunur(s), false, et('sade: gizli ' + s));
     assert.equal(await page.$$eval('#icerik > .bolum-bas', l => l.filter(x => x.offsetHeight > 0).map(x => x.textContent.trim().slice(0, 5)).join('|')), 'Bugün', et('sade: yalnız Bugün başlığı'));
-    for (const s of ['.so-sandik-giris', '.pa-kumbara', '.ei-serit', '#rhIlk', '#ymNiyet']) assert.equal(await gorunur(s), true, et('sade: görünür ' + s));
+    for (const s of ['.so-sandik-giris', '.pa-kumbara', '#rhIlk', '#ymNiyet'])  // 10.12.2026: Ek İşler (.ei-serit) Hesabım'a taşındı
+    assert.equal(await gorunur(s), true, et('sade: görünür ' + s));
     assert.equal(await page.$$eval('#ymNiyet .ym-kutu', l => l.length), 6, et('6 niyet kutusu'));
     assert.match(await page.textContent('#rhIlk .rh-donus'), /Yarın tekrar gel.*3\.000 ₺ \+ 1 kıdem.*ertesi gün 5\.000 ₺/, et('dönüş ödülü satırı'));
     if (await page.evaluate(() => typeof window.davetEkrani === 'function')) assert.ok(await gorunur('#ymDavet'), et('davet kartı'));

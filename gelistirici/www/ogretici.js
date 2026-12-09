@@ -59,6 +59,9 @@
       /* Görev kartı (sade) */
       '.og-kart{border:1px solid rgba(52,201,138,.4);background:linear-gradient(180deg,rgba(52,201,138,.08),transparent 60%),var(--panel,#141c3a)}',
       '.og-kart .og-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.og-yonlen{all:unset;box-sizing:border-box;display:flex!important;align-items:center;gap:12px;width:100%;cursor:pointer;padding:12px 14px!important;margin-bottom:12px;border-radius:var(--r,18px);border:1px solid rgba(52,201,138,.45);background:linear-gradient(90deg,rgba(52,201,138,.16),var(--panel,#141c3a) 70%)}',
+      '.og-yonlen .og-y-ik{flex:none;font-size:24px}.og-yonlen .og-y-o{flex:1;min-width:0}.og-yonlen b{display:block;font-size:15.5px;color:#fff}.og-yonlen small{display:block;font-size:12.5px;color:rgba(220,235,230,.78);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.og-yonlen .og-y-ok{flex:none;font-size:13px;font-weight:800;color:#06291b;background:#34c98a;border-radius:999px;padding:7px 11px}',
       '.og-kart .og-bas h2{margin:0;flex:1 0 auto;white-space:nowrap}',
       '.og-kart .og-odul{flex:none;font-size:13px;font-weight:800;padding:5px 10px;border-radius:99px;background:rgba(52,201,138,.16);color:#7ff0bd;white-space:nowrap}',
       '.og-kart .og-bolum-ad{margin-top:6px;font-size:14.5px;font-weight:750;color:var(--txt2,#C9D1E6)}',
@@ -309,6 +312,7 @@
     });
   }
   function kartaGit() {
+    if (window.SO_ALT_MENU) return hesabimaGit();   // 10.12.2026: oyuna başlayan, tanıtım turunun sonunda Hesabım › Oyunu öğren'e gider
     var el = document.getElementById('ogKart') || document.getElementById('rhIlk');
     if (el) try { el.scrollIntoView({ block: 'start', behavior: azHareket() ? 'auto' : 'smooth' }); } catch (_) {}
   }
@@ -474,9 +478,11 @@
   }
   function kartYerlestir() {
     css();   // 04.12.2026: kart stili yalnız tur açılınca ekleniyordu; kart stilsiz (karışık) görünüyordu.
-    var dx = Dx(); if (!dx || dx.sekme !== 'gundem' || (dx.yigin && dx.yigin.length)) return;
+    var dx = Dx(), yer = window.SO_ALT_MENU ? 'k_ben' : 'gundem';   // 10.12.2026 (Ercan): kart Hesabım sekmesinde
+    if (window.SO_ALT_MENU && dx && dx.sekme === 'gundem' && !(dx.yigin && dx.yigin.length)) { yonlendirmeYerlestir(); return; }
+    if (!dx || dx.sekme !== yer || (dx.yigin && dx.yigin.length)) return;
     var ic = document.getElementById('icerik'); if (!ic || !G.d || !G.d.aktif) { var e0 = document.getElementById('ogKart'); if (e0 && (!G.d || !G.d.aktif)) e0.remove(); return; }
-    var capa = ic.querySelector('#rhIlk') || ic.querySelector('#ymUlke') || ic.querySelector('.pa-kumbara') || ic.querySelector(':scope > .sahne');
+    var capa = yer === 'k_ben' ? ic.querySelector('#amOgYer') : (ic.querySelector('#rhIlk') || ic.querySelector('#ymUlke') || ic.querySelector('.pa-kumbara') || ic.querySelector(':scope > .sahne'));
     var var_ = document.getElementById('ogKart');
     var html = kartHtml(G.d);
     if (!html) { if (var_) var_.remove(); return; }
@@ -488,6 +494,25 @@
       if (var_._ogHtml !== html) { var t2 = document.createElement('div'); t2.innerHTML = html; var y = t2.firstChild; y._ogHtml = html; var_.replaceWith(y); var_ = y; }
       if (capa && capa.nextElementSibling !== var_ && capa !== var_) capa.insertAdjacentElement('afterend', var_);
     }
+  }
+  // Gündem'de, öğrenme sürerken tek satırlık "Oyunu öğren" yönlendirmesi (kartın kendisi Hesabım'da)
+  function yonlendirmeYerlestir() {
+    var ic = document.getElementById('icerik'); if (!ic) return;
+    var var_ = document.getElementById('ogYonlen');
+    var bl = (G.d && G.d.aktif && !G.d.gizli && G.d.bolumler) || [];
+    var sec = bl.filter(function (b) { return !b.odul_alindi; })[0];
+    if (!sec) { if (var_) var_.remove(); return; }
+    var gs = sec.gorevler || [], n = gs.filter(function (g) { return !!(g.tamam || G.yapilan[g.kod]); }).length;
+    var html = '<button type="button" class="kart og-yonlen" id="ogYonlen" onclick="SO_OGRETICI.hesabimaGit()"><span class="og-y-ik">🎓</span><span class="og-y-o"><b>Oyunu öğren</b><small>Bölüm ' + (bl.indexOf(sec) + 1) + '/' + bl.length + ' · ' + esc(sec.ad) + ' · ' + n + '/' + gs.length + ' görev</small></span><span class="og-y-ok">Devam et ›</span></button>';
+    if (var_ && var_._h === html) return;
+    var t = document.createElement('div'); t.innerHTML = html; var yeni = t.firstChild; yeni._h = html;
+    if (var_) var_.replaceWith(yeni);
+    else { var capa = ic.querySelector('#rhIlk') || ic.querySelector('.pa-kumbara') || ic.querySelector('.so-sandik-giris'); if (capa) capa.insertAdjacentElement('afterend', yeni); else ic.insertBefore(yeni, ic.firstChild); }
+  }
+  function hesabimaGit() {
+    var sa = typeof sekmeAc === 'function' ? sekmeAc : null; if (!sa) return;
+    sa('k_ben');
+    var dene = 0, t = setInterval(function () { var el = document.getElementById('ogKart'); if (el || ++dene > 30) { clearInterval(t); if (el) try { el.scrollIntoView({ block: 'start', behavior: azHareket() ? 'auto' : 'smooth' }); } catch (_) {} } }, 120);
   }
   function kartYenile() { try { kartYerlestir(); } catch (_) {} }
   async function odulAl(no, btn) {
@@ -527,6 +552,7 @@
     goster: goster,
     bolum: function (no) { G.secili = no; kartYenile(); },
     odulAl: odulAl,
+    hesabimaGit: function () { hesabimaGit(); },
     kartGizle: function () { if (G.d) G.d.gizli = true; kartYenile(); if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'gizle' }).catch(function () {}); bildir('Kart gizlendi. ? › Nasıl yapılır? ya da Gündem\'den yeniden açabilirsin.'); },
     kartGoster: function () { if (G.d) G.d.gizli = false; kartYenile(); if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'goster' }).catch(function () {}); },
     durum: function () { return G.d; },

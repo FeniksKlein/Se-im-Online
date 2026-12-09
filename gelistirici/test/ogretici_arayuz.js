@@ -83,11 +83,17 @@ const shot = process.argv[2];
     const cek = async (ad) => { if (!shot) return; fs.mkdirSync(shot, { recursive: true }); await page.screenshot({ path: path.join(shot, 'og-' + gen + '-' + ad + '.png') }); };
 
     // 1) Gündem'de görev kartı İlk adımların altında
+    // 10.12.2026: kart Hesabım sekmesinde; Gündem'de tek satırlık "Oyunu öğren" yönlendirmesi
+    // (otomatik karşılama turu Gündem'e geri çekmesin diye bu adımda tur görülmüş sayılır; tur 2. adımda elle açılır)
+    await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('ogYerel') || '{}'); o.tur_ana = 1; localStorage.setItem('ogYerel', JSON.stringify(o)); } catch (_) {} });
     await page.evaluate(() => sekmeAc('gundem'));
+    await page.waitForSelector('#icerik #ogYonlen', { timeout: 8000 });
+    kontrol(!(await page.$('#icerik #ogKart')), 'Gündem\'de kartın kendisi yok');
+    await page.click('#ogYonlen');
     await page.waitForSelector('#icerik #ogKart', { timeout: 8000 });
     await page.waitForTimeout(1200);
-    const komsu = await page.evaluate(() => { const r = document.getElementById('rhIlk'); return [...(r ? r.parentNode.children : [])].map(e => (e.id || e.className || e.tagName).toString().slice(0, 30)).join(' / '); });
-    kontrol(await page.evaluate(() => { const r = document.getElementById('rhIlk'); return r && r.nextElementSibling && r.nextElementSibling.id === 'ogKart'; }), 'kart İlk adımların hemen altında: ' + komsu);
+    const komsu = await page.evaluate(() => { const r = document.getElementById('amOgYer'); return [...(r ? r.parentNode.children : [])].map(e => (e.id || e.className || e.tagName).toString().slice(0, 30)).join(' / '); });
+    kontrol(await page.evaluate(() => D.sekme === 'k_ben' && (() => { const r = document.getElementById('amOgYer'); return r && r.nextElementSibling && r.nextElementSibling.id === 'ogKart'; })()), 'kart Hesabım başında: ' + komsu + ' · ' + await page.evaluate(() => D.sekme + ' ' + (document.querySelector('#app h1')||{}).textContent + ' ' + (document.getElementById('ogKart')||{parentNode:{}}).parentNode.className));
     let t = await page.locator('#ogKart').textContent();
     kontrol(/Oyunu öğren/.test(t) && /2\.500 ₺ \+ 1 kıdem/.test(t) && /Seçimler ve sandık/.test(t) && /isteğe bağlı/.test(t), 'kart içeriği: ' + t.slice(0, 200));
     await page.locator('#ogKart').scrollIntoViewIfNeeded(); await cek('1-kart');
@@ -114,7 +120,7 @@ const shot = process.argv[2];
     kontrol(await page.evaluate(() => calls.some(c => c.ad === 'rehber_isaretle' && c.a.p_anahtar === 'ipucu:tur_ana')), 'tur görüldü işaretlendi');
 
     // 3) "Göster" (Meclis): Menü'ye dokun → Meclis karosuna dokun → Meclis açılır, ziyaret sayılır
-    await page.evaluate(() => sekmeAc('gundem')); await page.waitForSelector('#icerik #ogKart');
+    await page.evaluate(() => sekmeAc('k_ben')); await page.waitForSelector('#icerik #ogKart');
     await page.evaluate(() => SO_OGRETICI.goster('meclis'));
     await balonBekle(/^Önce Menü$/);
     await cek('4-goster-menu');
@@ -138,6 +144,7 @@ const shot = process.argv[2];
     await page.click('#ogIsik .og-bitir'); kontrol(!(await page.$('#ogIsik')), 'Turu bitir kapatır');
 
     // 5) Bölüm ödülü: 1. bölüm zorunluları tamam → "Bölüm ödülünü al"
+    await page.evaluate(() => sekmeAc('k_ben')); await page.waitForSelector('#icerik #ogKart');
     await page.evaluate(() => { ['sandik', 'sonuc', 'meclis', 'aday'].forEach(k => OGZ.add(k)); return SO_OGRETICI.yenile(); });
     await page.waitForSelector('#ogKart .og-tebrik');
     await page.locator('#ogKart').scrollIntoViewIfNeeded(); await cek('6-odul');
@@ -166,7 +173,7 @@ const shot = process.argv[2];
     await page.evaluate(() => soPaMenuKapat());
 
     // 8) Kartı gizle / göster
-    await page.evaluate(() => sekmeAc('gundem')); await page.waitForSelector('#ogKart');
+    await page.evaluate(() => sekmeAc('k_ben')); await page.waitForSelector('#ogKart');
     await page.evaluate(() => SO_OGRETICI.kartGizle()); await page.waitForSelector('#ogKart.rh-gizli-not');
     await page.evaluate(() => SO_OGRETICI.kartGoster()); await page.waitForSelector('#ogKart.og-kart');
     await page.close();
