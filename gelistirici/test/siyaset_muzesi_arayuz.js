@@ -34,7 +34,16 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'siyaset_muzesi
         rekorlar: [{ sira: '1', baslik: 'En yüksek oyla seçilen Cumhurbaşkanı', deger: '%59,8', kisi: kisi('mehmetemincelik', 'mehmetemincelik') },
                    { sira: '6', baslik: 'En büyük hayırsever', deger: '32.700.000 ₺', kisi: kisi('kak', 'Kemal Ak') },
                    { sira: '7', baslik: 'En kalabalık parti', deger: '622 üye', ne: 'Cumhuriyet Yolu Partisi', renk: '#c62828' }],
-        sayilar: { oyuncu: 3504, kanun: 57, secim: 14, parti: 9, eser: 0 } };
+        sayilar: { oyuncu: 3504, kanun: 57, secim: 14, parti: 9, eser: 0 },
+        acilis: s(-17), ziyaret: { bugun: 54, toplam: 1234 },
+        genel_baskanlar: [
+          { parti: { ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828' }, liste: [Object.assign(kisi('ag', 'AbdullahGencer'), { tarih: s(-14), oy_orani: 42.4, katilim: 225, aday: 17, gorevde: false })] },
+          { parti: { ad: 'Milliyetçi Birlik Partisi', kisa: 'MBP', renk: '#ef8f00' }, liste: [Object.assign(kisi('kb', 'Dursun KAMAR'), { tarih: s(-14), oy_orani: 44, katilim: 84, aday: 8, gorevde: false }), Object.assign(kisi('et', 'Talat Enver Çok Uzun Soyadlıoğlu'), { tarih: s(-3), oy_orani: 41, katilim: 105, aday: 10, gorevde: true })] }],
+        cb_secimleri: [
+          { tur: 'cb', tarih: s(-9), katilim: 567, adaylar: [Object.assign(kisi('mehmetemincelik', 'mehmetemincelik'), { oy: 258, oran: 45.5, kazandi: false, aday_parti: { kisa: 'CYP', renk: '#c62828' } }), Object.assign(kisi('ak', 'Adil KARAHANLI'), { oy: 145, oran: 25.6, kazandi: false, aday_parti: { kisa: 'MKP', renk: '#2e7d32' } }), Object.assign(kisi('sk', 'Şafak Kılıç'), { oy: 81, oran: 14.3, kazandi: false, aday_parti: null })] },
+          { tur: 'cb2', tarih: s(-7), katilim: 532, adaylar: [Object.assign(kisi('mehmetemincelik', 'mehmetemincelik'), { oy: 318, oran: 59.8, kazandi: true, aday_parti: { kisa: 'CYP', renk: '#c62828' } }), Object.assign(kisi('ak', 'Adil KARAHANLI'), { oy: 214, oran: 40.2, kazandi: false, aday_parti: { kisa: 'MKP', renk: '#2e7d32' } })] }],
+        genel_secimler: [{ tarih: s(-9), katilim: 578, sandalye: 554, dagilim: [{ kisa: 'CYP', renk: '#c62828', n: 238 }, { kisa: 'MBP', renk: '#ef8f00', n: 132 }, { kisa: 'MKP', renk: '#2e7d32', n: 66 }, { kisa: 'YDP', renk: '#1565c0', n: 57 }, { kisa: 'TEP', renk: '#b8336a', n: 46 }, { kisa: 'Bağımsız', renk: '#8a94b0', n: 15 }] }],
+        kanunlar: { toplam: 57, ilk: [{ sira: 1, no: 8146, baslik: 'Katma Değer Vergisinin Düzenlenmesi', tarih: s(-5), kisi: kisi('nur', 'Nurullah Pusat ÇELEBİ') }, { sira: 2, no: 8150, baslik: 'Gelir Vergisi Kanununda Değişiklik Yapılmasına Dair Uzun Başlıklı Kanun', tarih: s(-4), kisi: kisi('x', 'Ali Veli') }] } };
       window.KK = { kad: 'mehmetemincelik', ad: 'Mehmet Emin Çelikoğlu Uzunsoyadlı', benim: true, parti: { ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828' }, il: 'Ankara', kayit: s(-17), kidem: 104,
         simdiki: ['cumhurbaşkanlığı'], gecmis: { cb: 1, tbmm: 0, bakan: 0, mv: 1, bel: 0, gb: 0 }, zafer: 2, kanun: 1, eser: 1, bagis: 2180000,
         rozetler: ['Cumhurbaşkanı', 'Hatip', 'Sandık Neferi', 'Kurucu Vatandaş', '🏥 Sağlık Hayırseveri', '🤲 Hayırsever', '🏅 Fahri Hemşehri · Manisa'], muze: true };
@@ -51,14 +60,15 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'siyaset_muzesi
       setInterval(() => { if (window.SO_KESINTISIZ) SO_KESINTISIZ.eylem = Date.now(); }, 50);
     });
     const tasma = async (ad) => {
-      const x = await page.evaluate(() => [...document.querySelectorAll('#smKap *, #modal *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(el).position !== 'fixed'; }).slice(0, 3).map(el => el.className + ':' + el.tagName));
+      const x = await page.evaluate(() => [...document.querySelectorAll('#smKap *, #modal *')].filter(el => !el.closest('.sm-zincir')).filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(el).position !== 'fixed'; }).slice(0, 3).map(el => el.className + ':' + el.tagName));
       const z = await page.evaluate(() => [...document.querySelectorAll('#smKap .btn, #modal .btn')].filter(b => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 44).length);
       if (x.length) hatalar.push(gen + ' ' + ad + ' taşma ' + x); if (z) hatalar.push(gen + ' ' + ad + ' küçük düğme ' + z);
-      await page.setViewportSize({ width: gen, height: 2400 }); await page.screenshot({ path: `${klasor}/${gen}_${ad}.png` }); await page.setViewportSize({ width: gen, height: 844 });
+      await page.setViewportSize({ width: gen, height: ad === 'muze' ? 7600 : 2400 }); await page.screenshot({ path: `${klasor}/${gen}_${ad}.png` }); await page.setViewportSize({ width: gen, height: 844 });
     };
     const gor = (m) => page.waitForFunction(m => document.body.textContent.includes(m), m, { timeout: 6000 }).catch(() => { throw new Error(gen + ' beklenen: ' + m); });
     await page.evaluate(() => siyasetMuzesiAc());
-    await gor('Cumhurbaşkanları'); await gor('GÖREVDE'); await gor('seçildiği oy %59,8'); await gor('(hesap kapalı)'); await gor('İLK YÜRÜRLÜĞE GİREN KANUN'); await gor('622 üye');
+    await gor('KAT PLANI'); await gor('GÖREVDE'); await gor('oy %59,8'); await gor('(hesap kapalı)'); await gor('İLK YÜRÜRLÜĞE GİREN KANUN'); await gor('622 üye'); await gor('İkinci Tur'); await gor('KANUNLAR ARŞİVİ'); await gor('001234'); await gor('Bu çerçeve, tarihin yazılmasını bekliyor');
+    assert.ok(await page.evaluate(() => document.querySelectorAll('.sm-meclis circle').length === 554), 'meclis 554 nokta');
     await tasma('muze');
     // kariyer kartı: önizleme görseli oluşuyor mu
     await page.evaluate(() => kariyerKartiAc());

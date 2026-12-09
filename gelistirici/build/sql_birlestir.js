@@ -394,7 +394,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: Parti değişince sözcülük ve açık seçim müşahitliği de düşer (eski partinin bildirimi gitmesin).
   'zz_20261209_parti_degisim_gorev.sql',
   // 09.12.2026: Siyaset Müzesi (10 dk önbellek) + kariyer kartı.
-  'zz_20261209_siyaset_muzesi.sql'];
+  'zz_20261209_siyaset_muzesi.sql',
+  // 09.12.2026: Müze salonları (genel başkanlar, seçim arşivi, kanunlar) + ziyaretçi sayacı. siyaset_muzesi'nden SONRA.
+  'zz_20261209_siyaset_muzesi_salonlar.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

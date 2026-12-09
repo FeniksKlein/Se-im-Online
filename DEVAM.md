@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-21 SİYASET MÜZESİ YENİDEN TASARIM: GERÇEK MÜZE (sunucu canlıda; ekran web'de, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** müze gerçekten müze gibi olsun; salonlar, Cumhurbaşkanları ve Meclis Başkanları listeleri; şık, kurumsal, şaşırtıcı.
+- **Sunucu** `gelistirici/sql/zz_20261209_siyaset_muzesi_salonlar.sql` (canlı aynı ad): `oyun.muze_salonlar()` — genel başkanlar (kurultay kazananları parti parti, oy oranı/katılım), CB seçim arşivi (tur, ilk 3 aday, oran, katılım, kazanan), genel seçimler (sandalye dağılımı), ilk 12 kanun + toplam, açılış tarihi. `siyaset_muzesi()` önbelleğe salonları ekler; `muze_ziyaret` (gün+oyuncu) ve `muze_sayac` ile canlı ziyaretçi sayısı/bilet numarası.
+- **Ekran** `www/siyaset_muzesi.js` baştan: neoklasik bina girişi (SVG, ışık süzmesi), kişiye özel giriş bileti (bilet no = toplam ziyaret), kat planı (I–VIII), salonlar her biri kendi duvar renginde: I Cumhurbaşkanları (yaldızlı çerçeve, pirinç künye, GÖREVDE kurdelesi, boş "bekleyen" çerçeve, zaman çizelgesi), II TBMM Başkanları (gümüş çerçeve, bordo duvar), III Genel Başkanlar (parti kanatları, madalyonlar), IV Seçim Arşivi (belge kâğıdı, oy çubukları, SEÇİLDİ mührü, 554 noktalı Meclis yarım dairesi), V Kanunlar (arşiv gazetesi), VI İlkler Vitrini (cam vitrin, kaide, envanter no), VII Rekorlar (defne çelengi), VIII Hatıra Köşesi (kariyer kartı). Serif başlıklar, emoji yok (SVG), hareket azaltma tercihine uyar.
+- **Test:** `siyaset_muzesi_arayuz.js` güncellendi (yeni salonlar, 554 nokta, bilet no) — 390/320 TAMAM.
+
 ## 09.12.2026 — 2026.12.09-20 SİYASET MÜZESİ + KARİYER KARTI (sunucu canlıda; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** önerilerden 3 (Siyaset Müzesi / Onur Galerisi) ve 4 (paylaşılabilir kariyer kartı) — "hazırla yayına sok".
 - **Sunucu** `gelistirici/sql/zz_20261209_siyaset_muzesi.sql` (canlı `zz_20261209_siyaset_muzesi` + `_donem`): `public.siyaset_muzesi()` — CB ve TBMM Başkanları galerisi (dönem, makam partisi, gün, CB oy oranı), ilkler (kanun, oyuncu partisi, şirket, gazete, dernek, anıt eser, belediye başkanı), rekorlar (CB oy oranı/görev süresi, kanun, vekillik dönemi ≥2, zafer, hayırsever, kalabalık parti); `oyun.muze_onbellek` 10 dk önbellek (hesap ~1,7 sn, eşzamanlı açılışta bayat önbellek verilir). `public.kariyer_karti(p_kad)`.
