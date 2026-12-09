@@ -498,7 +498,7 @@
   /* =====================================================================
      04.12.2026 · MESAJ SİLME + GELEN KUTUSUNU BOŞALTMA
      Sunucu: ozel_kutu_bosalt / ozel_sohbet_sil / ozel_mesaj_sil(p_mesaj, p_herkesten) / sohbet_mesaj_sil(p_mesaj).
-     Özel mesajda silme yalnız silenin kutusundan olur; "herkesten sil" kendi mesajın için 1 saat içinde.
+     Özel mesajda silme yalnız silenin kutusundan olur; "herkesten sil" kendi mesajın için süresiz (09.12.2026; şikâyet edilen hariç).
      ===================================================================== */
   /* 09.12.2026 · KONUŞMALARI LİSTEDEN SİL (tek tek ve toplu)
      Basılı tut (telefon) / sağ tık (bilgisayar) → "Konuşmayı sil" · başlıktaki "Sil" → çoklu seçim → "Sil (n)".
@@ -625,7 +625,7 @@
     var md = modal('<div class="sh-sayfa"><div class="sh-sayfa-onizle"><div class="shm-mini' + (m.benim ? ' benim' : '') + '">' + esc(String(m.metin).slice(0, 220)) + (String(m.metin).length > 220 ? '…' : '') + '</div>' +
       '<small>' + (ozel ? 'Mesaj nasıl silinsin?' : 'Mesaj kanaldan kaldırılacak; herkesin ekranından silinir.') + '</small></div>' +
       '<div class="sh-es-grup">' +
-      (ozel ? (herkes ? sat('herkes', 'Herkesten sil', 'İkinizin ekranından da kalkar') : '') + sat('ben', 'Benden sil', 'Yalnız senin ekranından kalkar' + (m.benim && !herkes ? ' · herkesten silme süresi (1 saat) doldu' : ''))
+      (ozel ? (herkes ? sat('herkes', 'Herkesten sil', 'İkinizin ekranından da kalkar') : '') + sat('ben', 'Benden sil', 'Yalnız senin ekranından kalkar' + (m.benim && !herkes ? ' · şikâyet edilen mesaj herkesten silinemez' : ''))
             : sat('kanal', 'Evet, mesajımı sil')) +
       '</div><button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');
     md.addEventListener('click', async function (ev) {
@@ -1048,7 +1048,7 @@
       (yon && !benim && typeof window.yonetimeYazEkrani === 'function' ? sat('yy', I.mesaj, 'Yönetime özel yaz') : '') + '</div>' +
       /* 26.11.2026: yönetim adına yazılan mesajı yazan moderatör (ve kurucu) silebilir; yetki sunucuda (mod_sohbet_sil) */
       (yon && n(m.id) > 0 && (m.silebilir || benim) ? '<div class="sh-es-grup">' + sat('ysil', I.kapat, benim ? 'Yönetim mesajımı sil' : 'Yönetim mesajını sil', 'kirmizi') + '</div>' : '') +
-      /* 04.12.2026: mesaj silme — özelde her mesaj "benden", kendi mesajın 1 saat içinde "herkesten"; kanalda kendi mesajın (Genel Kurul hariç) */
+      /* 04.12.2026: mesaj silme — özelde her mesaj "benden", kendi mesajın süresiz "herkesten" (09.12.2026); kanalda kendi mesajın (Genel Kurul hariç) */
       (silinir(S, m) ? '<div class="sh-es-grup">' + sat('msil', I_COP, ozel ? 'Mesajı sil' : 'Mesajımı sil', 'kirmizi') + '</div>' : '') +
       (!benim && !yon ? '<div class="sh-es-grup">' + sat('sikayet', I.bayrak, 'Mesajı şikâyet et', 'kirmizi') + '</div>' : '') +
       '<button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');

@@ -68,12 +68,12 @@ const shot = process.argv[2];
       await page.waitForFunction(() => !document.querySelector('.shm[data-id="13"]'));
       assert.deepEqual((await son('ozel_mesaj_sil')).args, { p_mesaj: 13, p_herkesten: true });
 
-      // 2) Eski kendi mesajın: yalnız "Benden sil" (1 saat doldu)
+      // 2) Eski kendi mesajın: yalnız "Benden sil" (sunucu herkesten=false gönderirse, ör. şikâyet edilmiş)
       await page.click('.shm[data-id="11"] .shm-b');
       await page.click('#modal [data-es="msil"]');
       await page.waitForSelector('#modal [data-es="ben"]');
       assert.equal(await page.locator('#modal [data-es="herkes"]').count(), 0);
-      assert.match(await modalMetin(), /1 saat/);
+      assert.match(await modalMetin(), /şikâyet edilen mesaj/);
       await page.click('#modal [data-es="ben"]');
       await page.waitForFunction(() => !document.querySelector('.shm[data-id="11"]'));
       assert.equal((await son('ozel_mesaj_sil')).args.p_herkesten, false);

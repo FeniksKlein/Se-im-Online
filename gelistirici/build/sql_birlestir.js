@@ -382,7 +382,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: özel sohbetleri listeden tek tek/toplu silme (ozel_sohbetler_sil). mesaj_silme'den SONRA.
   'zz_20261209_sohbet_toplu_sil.sql',
   // 09.12.2026: Belediye başkanı aday vitrini (bel_aday_vitrini) — salt okunur.
-  'zz_20261209_bel_aday_vitrini.sql'];
+  'zz_20261209_bel_aday_vitrini.sql',
+  // 09.12.2026: kendi özel mesajını süre sınırı olmadan herkesten silme. mesaj_silme ve mesaj_duzenleme'den SONRA.
+  'zz_20261209_mesaj_sil_suresiz.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
