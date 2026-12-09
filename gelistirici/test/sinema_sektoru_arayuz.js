@@ -56,16 +56,17 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     await p.route('**/*', r => r.request().url().startsWith('data:') ? r.continue() : r.abort());
     await p.setContent(html, { waitUntil: 'load' }); await p.waitForTimeout(3500); await p.evaluate(() => { modalKapat(); });
     await p.evaluate(async () => { API = window.API_TEST; D.durum = await API.rpc('durum'); window.__son = []; });
-    await p.addStyleTag({ content: '#modal:not(:has(.sn-form)):not(:has(.sn-satir)){display:none!important}' });
+    await p.addStyleTag({ content: '#modal:not(:has(.sdz-form)):not(:has(.sdz-satir)){display:none!important}' });
     const bekle = (m) => p.waitForFunction(m => (document.getElementById('snKap') || document.body).textContent.includes(m), m, { timeout: 6000 }).catch(() => { throw new Error(gen + ' beklenen: ' + m); });
     const ekran = async (ad) => {
       await p.waitForTimeout(300);
-      const x = await p.evaluate(() => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('#snKap *,#snGirisYer *,.modal *')].filter(e => !e.closest('.sn-serit') && e.getBoundingClientRect().right > w + 1).slice(0, 3).map(e => e.className + ':' + e.tagName); });
+      const x = await p.evaluate(() => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('#snKap *,#snGirisYer *,.modal *')].filter(e => !e.closest('.sdz-serit') && e.getBoundingClientRect().right > w + 1).slice(0, 3).map(e => e.className + ':' + e.tagName); });
       const y = await p.evaluate(() => [...document.querySelectorAll('.modal input,.modal select')].filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).length);
       await p.screenshot({ path: `${klasor}/${gen}_${ad}.png`, fullPage: true }); if (x.length) kotu.push(gen + ' ' + ad + ' taşma ' + x); if (y) kotu.push(gen + ' ' + ad + ' küçük giriş yazısı');
     };
-    await p.evaluate(() => iskelet('Gündem', '')); await p.waitForTimeout(500); assert.equal(await p.locator('.sn-giris:visible').count(), 1, 'Gündem kartı yok'); await ekran('0_kart');
-    await p.click('.sn-giris:visible'); await bekle('HAFTANIN GİŞESİ'); await bekle('SEKTÖRE GİR'); await bekle('Kabul'); await ekran('1_ana');
+    await p.evaluate(() => iskelet('Gündem', '')); await p.waitForTimeout(500); assert.equal(await p.locator('#snGirisYer').count(), 0, 'Gündemde sinema kartı olmamalı'); assert.equal(await p.locator('.so-sandik-giris .sn-giris:visible').count(), 1, 'Sandık düğmesi görünmeli');
+    await p.evaluate(() => sinemaSektoruAcik()); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => sinemaSektoruAcik()), true, 'menü bayrağı');
+    await p.evaluate(() => sinemaSektoruAc()); await bekle('HAFTANIN GİŞESİ'); await bekle('SEKTÖRE GİR'); await bekle('Kabul'); await ekran('1_ana');
     await p.evaluate(() => snKur('sinema')); await ekran('1b_kur'); await p.evaluate(() => modalKapat());
     for (const [id, ad, metin] of [[1, 'yapim', 'Yeni çekim ekibi kur'], [2, 'ajans', 'BAŞVURULAR'], [3, 'sinema', '3. salonu aç'], [4, 'platform', 'Sunucu kapasitesi']]) {
       await p.evaluate(id => snAc(id), id); await bekle(metin); await ekran('2_' + ad);
