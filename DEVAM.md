@@ -5,6 +5,20 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 09.12.2026 — 2026.12.09-5 MAĞAZA TEŞVİK PAKETİ (finans raporu önerileri 2–12; sunucu canlıda, ekranlar web'de bu commit'le, telefonlarda 1.0.18 ile)
+- **İstek (Ercan):** finans raporundaki 13 öneriden "1 ve 13 hariç kalanı uygula" (1 = Apple Small Business Program, 13 = Almanya pazarlaması).
+- **Başlangıç Paketi hiç satmamıştı çünkü görünmüyordu:** uygulama `baslangic_paketi` arıyordu, ürün `secimonline.starter_pack`. `magaza_durum` artık onu alınabilirken `tur:'para'`, `baslangic:true` ile verir → ESKİ sürümlerde "Oyun parası" listesinin başında, yeni sürümde altın vitrinde. Alınınca listeden düşer.
+- **Hoş geldin ikramı:** hesabın ilk 72 saatinde alınan Başlangıç Paketi +50.000 ₺ (`uygulama_ayar`: `baslangic_ikram`, `baslangic_ikram_saat`; `odeme_isle` tutarı kayda ikramla yazar, iade aynı tutarı düşer).
+- **Hatırlatma:** `oyun.magaza_tesvik_tick` (zamanlayıcı `magaza_tesvik`, 30 dk, yalnız 10.00–22.00): Siyaset Kartı bitimine 3 gün ve 1 gün kala; yeni oyuncuya 6.–60. saat arasında bir kez ikram hatırlatması. Tekrarı `akilli_bildirim` anahtarı önler.
+- **Abonelik hazırlığı:** `odeme_isle` RENEWAL olayını işler; uygulama abonelik ürünlerini de sorar.
+- **KAPALI bekleyen ürün satırları** (mağazalarda aynı kimlikle açılınca `aktif=true`): `secimonline.cash_2500000` (2,5 milyon ₺ · ₺1.299,99), `secimonline.cash_5000000` (5 milyon ₺ · ₺2.499,99), `secimonline.election_pack` (250.000 ₺ + 14 gün Kart · ₺149,99 · 26.12–02.01), `secimonline.politics_card_monthly` (abonelik · ₺89,99 · 30.000 ₺ + 31 gün).
+- **Ölçüm:** `kayit_kaynak_bildir` ("Bizi nereden duydun?", `oyun.kayit_kaynak`), `hesap_silme_nedeni` (kimliksiz: neden, hesap yaşı, alışveriş sayısı; `oyun.hesap_silme_neden`).
+- **Parti:** `parti_destek_ligi` (bu ay genel merkez katkısı + etkin büyük bağışçı sayısı); parti sayfasında "Partine destek ol" kartı (`magaza_tesvik.js`).
+- **Destek:** 5+ geçerli alışverişi olan oyuncunun talebi görevliye `oncelikli` gelir, kutuda öne alınır (tutar gösterilmez).
+- **Yapılmadı, Ercan'ın elinde:** fiyat indirimi (Kürsü Vitrini, Gündem Manşeti mağaza panellerinden), yeni ürünlerin mağazalarda açılması, AdMob gerçek kimlikleri (`mobil/magaza.json` hâlâ Google TEST kimlikleri; `reklam_acik` bu yüzden kapalı kaldı).
+
+
+
 ## 09.12.2026 — 2026.12.09-4 SİYASET YARIŞMASI: HAFTALIK, ELEME USULÜ, 15 SORU (sunucu canlıda 09.12 gece, KAPALI bekliyor; ekran web'de bu commit'le, telefonlarda 1.0.17 ile)
 - **İstek (Ercan):** "Haftalık eleme usulü 15 soruluk yarışma; herkes aynı anda başlar, bilemeyen elenir, hepsini bilen ödül alır. Cevap süresi 10-12-15 saniye: düşünmeye zaman kalsın, araştırmaya kalmasın. 15/15 yapan olmazsa para diğer haftaya devretsin."
 - **⚠️ SORULAR DEPOYA YAZILMAZ** (depo herkese açık). Yalnız canlı `oyun.sy_soru` tablosunda; migration'a da konmaz (`execute_sql` ya da yönetici ekranı). İlk 15 soru yüklü, kaynakları kontrol edildi.

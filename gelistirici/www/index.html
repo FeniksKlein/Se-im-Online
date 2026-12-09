@@ -2859,8 +2859,21 @@ function ilSecModal(){
   $("#tasinVazgec", m).onclick = modalKapat;
   kontrol();
 }
+function hesapSilNeden(){
+  const L = [["karisik","Oyun çok karışık geldi"],["zaman","Zamanım yok"],["sikildim","Sıkıldım, yapacak şey bulamadım"],["pahali","Mağaza pahalı ya da parası olan öne geçiyor"],["haksizlik","Haksızlığa uğradım (oyuncu, parti ya da yönetim)"],["teknik","Hata ve donma çok"],["diger","Başka bir neden"]];
+  return new Promise(res => {
+    const m = modal(`<h3 style="font-size:19px;font-weight:800">Neden ayrılıyorsun?</h3><p class="alt" style="margin-top:6px">Cevabın adınla kaydedilmez; oyunu düzeltmek için okunur. İstersen boş geç.</p>
+      <div class="alan"><select id="hsNeden" style="width:100%;min-height:44px;font-size:16px"><option value="">Seç</option>${L.map(x => `<option value="${x[0]}">${e(x[1])}</option>`).join("")}</select></div>
+      <div class="alan"><textarea id="hsMetin" rows="2" maxlength="300" placeholder="Eklemek istediğin bir şey var mı? (isteğe bağlı)" style="width:100%;box-sizing:border-box;font-size:16px"></textarea></div>
+      <button class="btn tehlike" id="hsSil">Hesabımı sil</button><button class="btn ikinci" id="hsVazgec">Vazgeç, hesabım kalsın</button>`);
+    $("#hsSil", m).onclick = () => { const n = $("#hsNeden", m).value, t = $("#hsMetin", m).value.trim(); modalKapat(); res(n ? { neden: n, metin: t } : null); };
+    $("#hsVazgec", m).onclick = () => { modalKapat(); res(false); };
+  });
+}
 async function hesapSil(){
   if (!await onayla("Hesabını sil", "Hesabın, kullanıcı adın ve tüm kişisel verilerin kalıcı olarak silinir. Görevdeki makamların düşer. Kullandığın oylar kimliksiz olarak sayımlarda kalır. Bu işlem geri alınamaz.", "Hesabımı kalıcı olarak sil", true)) return;
+  // 09.12.2026: ayrılma nedeni kimliksiz kaydedilir (yalnız neden, hesap yaşı ve alışveriş sayısı); cevap vermek zorunlu değildir.
+  try { const n = await hesapSilNeden(); if (n === false) return; if (n) await API.rpc("hesap_silme_nedeni", { p_neden: n.neden, p_metin: n.metin || null }); } catch (_) {}
   try { await PUSH.cikis(); await API.rpc("hesabimi_sil"); await API.cikis(); D.durum = null; toast("Hesabın silindi."); karsilama(); } catch (err) { toast(hataCevir(err.message), true); }
 }
 
@@ -3950,7 +3963,14 @@ const ODEME = {
     }
     return true;
   },
-  async urunler(ids){ const r = await this.eklenti().getProducts({ productIdentifiers: ids, type: "NON_SUBSCRIPTION" }); return r.products || []; },
+  async urunler(ids){
+    const r = await this.eklenti().getProducts({ productIdentifiers: ids, type: "NON_SUBSCRIPTION" });
+    let l = r.products || [];
+    // 09.12.2026: abonelik ürünleri (Siyaset Kartı aylık) ayrı sorulur; mağazada yoksa ya da hata verirse yok sayılır.
+    try { const a = await this.eklenti().getProducts({ productIdentifiers: ids, type: "SUBSCRIPTION" });
+      (a.products || []).forEach(x => { if (!l.some(y => y.identifier === x.identifier)) l.push(x); }); } catch (_) {}
+    return l;
+  },
   async al(urun){ return this.eklenti().purchaseStoreProduct({ product: urun }); }
 };
 async function magazaModal(){

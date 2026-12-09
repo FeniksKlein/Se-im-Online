@@ -268,8 +268,9 @@
     const gunluk = d && d.kart ? d.kart.gunluk : 7500;
     if (d && d.kart && d.kart.aktif && d.kart.odul_alinabilir)
       return `<div class="mg-serit" id="mgSerit" role="button" onclick="ekranAc(magazaEkrani)"><span class="mg-ikon">${SVG.kart}</span><span class="orta"><b>Kart ödülün hazır</b><span class="kucuk">Bugünkü ${tl(gunluk)} seni bekliyor</span></span><button class="btn altin mg-fiyat" onclick="event.stopPropagation();MGZ.kartOdulAl()">${tl(gunluk)} al</button></div>`;
-    const bas = d && (d.paketler || []).find(p => p.urun_id === "baslangic_paketi" && p.alinabilir);
-    const alt = bas ? `Başlangıç Paketi: ${tl(bas.miktar)} ve ${bas.gun} günlük Siyaset Kartı`
+    const bas = d && (d.paketler || []).find(p => (p.baslangic || p.tur === "paket" || p.urun_id === "baslangic_paketi") && p.alinabilir);
+    const alt = bas ? (Number(bas.ikram) > 0 ? `Hoş geldin ikramı: Başlangıç Paketi ${tl(Number(bas.miktar) + Number(bas.ikram))} ve ${bas.gun} günlük Siyaset Kartı`
+        : `Başlangıç Paketi: ${tl(bas.miktar)} ve ${bas.gun} günlük Siyaset Kartı`)
       : d && d.kart && d.kart.aktif ? `Siyaset Kartın aktif · ${kalanGun(d.kart.bitis)}`
       : `Siyaset Kartı: her gün ${tl(gunluk)} · ₺ paketleri · Destekçi Rozeti`;
     return `<div class="mg-serit" id="mgSerit" role="button" onclick="ekranAc(magazaEkrani)"><span class="mg-ikon">${SVG.canta}</span><span class="orta"><b>Mağaza</b><span class="kucuk">${e(alt)}</span></span><span class="ok">›</span></div>`;
@@ -347,6 +348,13 @@
   let URUN = [];          // mağazadan gelen ürünler (fiyatlı)
   let MAGAZA_HATA = null; // satın almaya hazır değilse açıklama
   const yerel = () => typeof ODEME === "object" && ODEME && ODEME.eklenti();
+  // 09.12.2026: hoş geldin ikramının bitimine kalan süre ("son 5 saat", "2 gün 3 saat kaldı")
+  const ikramKalan = (bitis) => {
+    const ms = new Date(bitis).getTime() - Date.now();
+    if (!(ms > 0)) return "süresi doldu";
+    const sa = Math.floor(ms / 3600000), g = Math.floor(sa / 24);
+    return g >= 1 ? `${g} gün ${sa % 24} saat kaldı` : sa >= 1 ? `son ${sa} saat` : `son ${Math.max(1, Math.floor(ms / 60000))} dakika`;
+  };
 
   window.magazaEkrani = async function magazaEkrani() {
     yukleniyor("Mağaza");
@@ -373,7 +381,9 @@
   function magazaCiz() {
     const d = M.durum, P = d.paketler || [];
     const bul = (id) => P.find(p => p.urun_id === id);
-    const bas = bul("baslangic_paketi"), kart = P.find(p => p.tur === "kart"), paralar = P.filter(p => p.tur === "para"), kalicilar = P.filter(p => p.tur === "kalici"), hizmetler = P.filter(p => p.tur === "jeton");
+    // 09.12.2026: Başlangıç Paketi sunucudan "baslangic" işaretiyle gelir (ürün kimliği secimonline.starter_pack); para listesinde ikinci kez gösterilmez.
+    const basMi = (p) => !!(p.baslangic || p.tur === "paket" || p.urun_id === "baslangic_paketi");
+    const bas = P.find(basMi), kart = P.find(p => p.tur === "kart"), paralar = P.filter(p => p.tur === "para" && !basMi(p)), kalicilar = P.filter(p => p.tur === "kalici"), hizmetler = P.filter(p => p.tur === "jeton");
     const adHak = Number(d.jetonlar && d.jetonlar.ad_degis) || 0;
     const ikon = (p) => p.hak === "reklamsiz" ? SVG.reklam : p.hak === "kurucu" ? SVG.hediye : p.hak === "imza" ? SVG.kalem : p.hak === "kampanya_tasarim" ? SVG.firca : p.hak === "parti_kimlik" ? SVG.bina : String(p.hak || "").startsWith("rozet_") ? SVG.isilti : SVG.yildiz;
     const ek = (p) => {
@@ -395,7 +405,8 @@
       ${d.kart.odul_alinabilir ? `<button class="btn altin mg-fiyat" id="mgKartAl">${tl(gunluk)} al</button>` : `<span class="mg-sahip">Bugün alındı</span>`}</div>` : "";
     const vitrinBas = bas && bas.alinabilir ? `<section class="mg-vitrin altin">
         <span class="mg-etiket">${e(bas.etiket || "Tek sefer")}</span><h2>${e(bas.ad)}</h2><p class="alt">Siyasete güçlü bir başlangıç. Hesap başına bir kez.</p>
-        <ul class="mg-liste">${madde(`Cüzdanına <b>${tl(bas.miktar)}</b>`)}${madde(`<b>${bas.gun} günlük</b> Siyaset Kartı: her gün ${tl(gunluk)}`)}${madde("Kart süresince reklamsız ödüller ve Kart rozeti")}</ul>
+        ${Number(bas.ikram) > 0 ? `<div class="kucuk" style="color:var(--gold2,#F2C94C);font-weight:800;margin:2px 0 8px">Hoş geldin ikramı: +${tl(bas.ikram)}${bas.ikram_bitis ? " · " + e(ikramKalan(bas.ikram_bitis)) : ""}</div>` : ""}
+        <ul class="mg-liste">${madde(Number(bas.ikram) > 0 ? `Cüzdanına <b>${tl(Number(bas.miktar) + Number(bas.ikram))}</b> (${tl(bas.miktar)} + ${tl(bas.ikram)} ikram)` : `Cüzdanına <b>${tl(bas.miktar)}</b>`)}${madde(`<b>${bas.gun} günlük</b> Siyaset Kartı: her gün ${tl(gunluk)}`)}${madde("Kart süresince reklamsız ödüller ve Kart rozeti")}</ul>
         <div style="display:flex;justify-content:flex-end">${fiyatDugme(bas)}</div></section>` : "";
     const vitrinKart = kart ? `<section class="mg-vitrin">
         <span class="mg-etiket">${e(kart.etiket || "En avantajlı")}</span><h2>Siyaset Kartı</h2><p class="alt">${kart.gun} gün boyunca her gün kazandırır. Kartın varken alırsan süre üstüne eklenir.</p>
