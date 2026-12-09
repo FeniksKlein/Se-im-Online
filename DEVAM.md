@@ -4,6 +4,16 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-16 HAYIR ESERLERİ (sunucu canlıda; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** oyunculara para harcayacakları kalıcı eserler; fiyatlar yüksek, il başlığında kalıcı görünsün, hesaba rozet; vergi indirimi + il ekonomisine etki + fahri hemşehrilik; sert azlık.
+- **Sunucu** `gelistirici/sql/zz_20261209_hayir_eserleri.sql` (canlı `zz_20261209_hayir_eserleri_a` + `_b`): tablolar `hayir_tur/eser/kampanya/katki/bagis/vergi_hak/vergi_iade/il/fahri`; RPC `hayir_il, hayir_yaptir, hayir_kampanya_ac, hayir_katki, hayir_eser_detay, hayir_vitrin, hayir_fahri_ver`; cron `hayir-bakim` (10 dk: süresi dolan kampanya iadesi, bekleyen vergi iadesi, ay başı "Ayın Hayırseveri" haberi).
+- **Kurallar:** taban fiyat çeşme 150 bin, kütüphane 600 bin, aşevi 1 mn, sağlık ocağı 2 mn, okul 5 mn, yurt 8 mn, cami 10 mn, anıt eser 30 mn × il çarpanı (0,70–1,60). Kontenjan nüfus bandına göre; cami/yurt ilde 1, okul en çok 2, anıt Türkiye'de 10. Ortak kampanya: açan %10 koyar, 7/14 gün, dolmazsa iade, eser en çok vereninin adını alır, %10+ verenlere katkı rozeti. Para oyundan çıkar; oy/kıdem etkisi yok.
+- **Vergi:** okul/sağlık/yurt/anıt tamamı, diğerleri kazancın %5'i sınırıyla (KVK 10/1-ç, 10/1-c). `eko_vergi_hareket` kurumlar satırına tetikleyici `hayir_vergi_iade` → `hayir_vergi_iade` kuyruğu → bakım şirket kasasına öder, Hazine'den düşer (mutlak kasa yazan fonksiyonlarla yarışmasın diye kuyruk).
+- **Yamalar:** `oyun.il_endeks` talep × (1 + `hayir_il.etki`, tavan %10); `oyun.rozetler` + `hayir_rozet_liste`; `magaza_rozetler` + `he:`/`ha` belirteçleri.
+- **Ekran** `www/hayir_eserleri.js`: il ekranında (ilDetay sarılır) kalıcı "Hayır eserleri" şeridi; Hayır Eserleri ekranı, Türkiye vitrini, eser detayı, fahri hemşehrilik; sohbette rozet çipi (M2_ROZET sarılır); Menü › Hayat ve para karosu + arama, Ekonomi › Piyasalar karosu.
+- **Test:** canlıda geri alınan işlemle uçtan uca (çeşme, sağlık ocağı, ortak cami, kontenjan, vergi iadesi, rozet) TAMAM; `gelistirici/test/hayir_eserleri_arayuz.js` (390/320) TAMAM. Not: `magaza_arayuz`, `magaza_paket2_arayuz`, `menu_sade_arayuz` bu değişiklikten önce de başarısız.
+- **Henüz yok:** burs fonu, kriz yardımı kampanyası, açılış töreni konuşması.
+
 ## 09.12.2026 — 2026.12.09-14 BELEDİYE BAŞKANI ADAY VİTRİNİ (sunucu canlıda; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** "Partilerin nerede adayları kimler, bunları görebilecekleri ekran hazırla, yayına al."
 - **Sunucu** `gelistirici/sql/zz_20261209_bel_aday_vitrini.sql` (= `migrations/20261209_bel_aday_vitrini.sql`, canlı `bel_aday_vitrini_20261209`; `sql_birlestir.js` EN SONDA; 159 listesinde): `public.bel_aday_vitrini(p_secim bigint default null)` salt okunur, tek çağrı: sıradaki (yoksa son) belediye seçimi, aşama (aday/oylama/sayim/sonuc), ek aday süresi, partiler (aday sayısı), 81 il × adaylar (ad, parti, yaşadığı il, bildirge). Oylar YALNIZ seçim sonuçlanınca döner. Canlı ölçüm 24 ms, ~68 KB.
