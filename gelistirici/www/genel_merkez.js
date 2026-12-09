@@ -359,13 +359,28 @@
     }).join('') + '</div></div>';
   }
 
+  // 09.12.2026 (Ercan): Parti Kasasına Bağış yapanların parti içi sıralaması (Büyük Bağışçılar).
+  function bagiscilar(pid) {
+    rpc('parti_bagiscilar', { p_parti: +pid }).then(function (r) {
+      var yer = document.getElementById('gmzBagis'); if (!yer || !S.v || +S.v.parti.id !== +pid) return;
+      var ls = (r && r.liste) || [];
+      var h = '<div class="kart"><h3 class="gmz-bas">Büyük Bağışçılar</h3><p class="alt" style="margin:0">Mağazadan Parti Kasasına Bağış yaparak partisini destekleyenler. Bağış kasaya geçer; oy, makam ya da seçim gücü vermez.</p>';
+      h += ls.length ? ls.map(function (x, i) {
+        return '<button type="button" class="gmz-satir" onclick="oyuncuKart(decodeURIComponent(\'' + encodeURIComponent(x.kad).replace(/'/g, '%27') + '\'))"><div class="orta"><b>' + (i === 0 ? '<span style="color:#f2c46d">♛</span> ' : '') + (i + 1) + '. ' + esc(x.ad) + '</b>'
+          + (x.unvan ? '<small style="display:block;color:#f2c46d">Büyük Bağışçı unvanı sürüyor</small>' : '') + '</div><div class="sag">' + tl(x.toplam) + '<small style="display:block;opacity:.75">' + n(x.adet) + ' bağış</small></div></button>';
+      }).join('') : '<div class="gmz-not">Bu partiye henüz büyük bağış yapılmadı. İlk bağışçının adı bu listenin başına yazılır.</div>';
+      if (S.v.uyeyim && g('magazaEkrani')) h += '<button type="button" class="btn ikinci" style="margin-top:10px;min-height:44px;width:100%" onclick="ekranAc(magazaEkrani)">Mağazada Parti Kasasına Bağış</button>';
+      yer.innerHTML = h + '</div>';
+    }, function () {});
+  }
   function ciz(v) {
     S.v = v; var x = ic(); if (!x) return;
     css();
     var p = n(v.prestij.seviye);
     x.innerHTML = '<div id="gmzKok" style="--gmz-trim:' + TRIM[p] + ';--gmz-renk:' + esc(karis(v.parti.renk, '#ffffff', .15)) + '">' +
-      sahne(v) + kademeKart(v) + fonKart(v) + yonetimKart(v) + sayiKart(v) + katKart(v) + panoKart(v) + donanimKart(v) + partilerKart(v) + '</div>';
+      sahne(v) + kademeKart(v) + fonKart(v) + yonetimKart(v) + sayiKart(v) + katKart(v) + panoKart(v) + donanimKart(v) + '<div id="gmzBagis"></div>' + partilerKart(v) + '</div>';
     bagla(x, v);
+    bagiscilar(v.parti.id);
     try { if (typeof portreleriTazele === 'function') portreleriTazele(x); } catch (_) {}
   }
   function sahneYenile(v) {

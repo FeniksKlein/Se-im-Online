@@ -153,6 +153,7 @@
       /* hatıra */
       + ".sm-hatira{margin:22px 0 4px;border-radius:22px;padding:18px 14px;text-align:center;background:linear-gradient(135deg,#3b2a12,#1a2140);border:1px solid #e3c78966}"
       + ".sm-hatira h2{margin:6px 0 4px;font-size:22px;color:#fbf3df}.sm-hatira p{margin:0 0 12px;font-size:13.5px;color:#d6ccb4;line-height:1.5}.sm-hatira .btn{margin:0;min-height:50px}"
+      + ".sm-onur{all:unset;cursor:pointer;display:block;margin:12px auto 0;min-height:40px;line-height:40px;font-size:14px;font-weight:700;color:#e3c789}"
       + ".sm-dip{text-align:center;font-size:11.5px;color:#8c8572;margin:14px 0 4px;line-height:1.6}"
       + ".sm-link{cursor:pointer}.sm-kapali{opacity:.75;font-weight:500}"
       + ".sm-bos{font-size:13.5px;color:#b9b09b;text-align:center;padding:14px 6px;line-height:1.5}"
@@ -385,7 +386,8 @@
       // IX. HATIRA
       h += '<section class="sm-hatira sm-gir" id="smS9"><span class="no serif" style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid #e3c789;color:#e3c789">IX</span>'
         + '<h2 class="serif">Hatıra Köşesi</h2><p>Müzeden çıkmadan kendi kariyer kartını al: makamların, zaferlerin ve rozetlerin tek bir zarif görselde. X ve Instagram\'da paylaş.</p>'
-        + '<button class="btn altin" onclick="kariyerKartiAc()">Kariyer kartımı oluştur</button></section>';
+        + '<button class="btn altin" onclick="kariyerKartiAc()">Kariyer kartımı oluştur</button>'
+        + (typeof window.destekciOnurAc === "function" ? '<button type="button" class="sm-onur" onclick="destekciOnurAc()">Destekçiler Onur Listesi ›</button>' : "") + "</section>";
       h += '<div class="sm-dip serif">Siyaset Müzesi Müdürlüğü · Koleksiyon 10 dakikada bir güncellenir.<br>Makam galerileri tarihtir; kapatılan hesaplar da kayıtta kalır. Rekor listelerinde yer almaz.</div>';
       h += "</div>";
       kap.innerHTML = h;

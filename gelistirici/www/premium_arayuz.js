@@ -460,6 +460,7 @@
     tesis: function () { var f = g('yatirimTesisleriAc'); f ? f() : hata(); },
     hayir: function () { var f = g('hayirEserleriAc'); f ? f() : hata(); },
     muze: function () { var f = g('siyasetMuzesiAc'); f ? f() : hata(); },
+    onur: function () { var f = g('destekciOnurAc'); f ? f() : hata(); },
     kariyer: function () { var f = g('kariyerKartiAc'); f ? f() : hata(); },
     adayVitrini: function () { var f = g('adayVitriniAc'); f ? f() : hata(); },
     belAdayVitrini: function () { var f = g('belAdayVitriniAc'); f ? f() : hata(); },
@@ -946,6 +947,7 @@
     if (g('sinemaSektoruAcik') && g('sinemaSektoruAcik')()) e('tv', '#ffc857', 'Sinema ve Dizi', 'Yapım şirketi, sinema, cast ajansı, yayın platformu, aktörlük', ['sinema'], 'sinema film dizi yapım yapımcı aktör aktris oyuncu cast ajans platform abone gişe vizyon bilet salon', 'Sinema');
     if (g('siyasetMuzesiAc')) e('devlet', '#d9b56a', 'Siyaset Müzesi', 'Cumhurbaşkanları, TBMM Başkanları, ilkler ve rekorlar', ['muze'], 'müze tarih onur galerisi cumhurbaşkanları tbmm başkanı ilk rekor kariyer kartı paylaş', 'Devlet');
     if (g('kariyerKartiAc')) e('ben', '#d9b56a', 'Kariyer kartım', 'Makamların, zaferlerin ve rozetlerin tek görselde; paylaş', ['kariyer'], 'kariyer kartı paylaş görsel instagram x twitter rozet zafer', 'Profilim');
+    if (g('destekciOnurAc')) e('ben', '#e3c789', 'Destekçiler Onur Listesi', 'Oyunu destekleyenler: bu ayın duvarı, kurucu destekçiler', ['onur'], 'destekçi duvar onur listesi kurucu destekçi teşekkür bağış altın gümüş bronz', 'Profilim');
     if (g('hayirEserleriAc')) e('ekonomi', '#e8c77a', 'Hayır Eserleri', 'Çeşme, kütüphane, okul, cami, anıt eser: adın il başlığında kalıcı, rozetin hesabında', ['hayir'], 'hayır eser bağış çeşme kütüphane aşevi sağlık ocağı okul yurt cami anıt fakülte hayırsever rozet fahri hemşehri vergi indirimi kampanya', 'Para');
     if (g('yatirimTesisleriAcik') && g('yatirimTesisleriAcik')()) e('ekonomi', '#72d2c4', 'Yatırım Tesisleri', 'Güneş, rüzgâr, jeotermal, HES, maden, depo, zeytinlik: bir kez kur, her gün gelir', ['tesis'], 'yatırım tesis güneş paneli ges rüzgar res türbin jeotermal hes baraj biyogaz maden ocak depo soğuk hava zeytinlik pasif gelir kira amorti tarife enerji', 'Para');
     if (g('muzikSektoruAcik') && g('muzikSektoruAcik')()) e('kursu', '#ff5fa2', 'Müzik', 'Şarkıcılık, menajerlik, müzik yapım şirketi, müzik platformu, konser', ['muzik'], 'müzik şarkı şarkıcı albüm single klip stüdyo plak menajer konser dinlenme platform türkü pop rock rap arabesk dj', 'Müzik');

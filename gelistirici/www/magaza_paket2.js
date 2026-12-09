@@ -85,6 +85,8 @@
       '.m2-duvar h3{font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:6px}.m2-duvar h3 svg{width:17px;height:17px;color:#F2C94C}',
       '.m2-duvar-s{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,rgba(164,184,255,.1));font-size:14px}.m2-duvar-s:last-child{border-bottom:0}.m2-duvar-s svg{width:17px;height:17px;flex:none}',
       '.m2-duvar-s span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.m2-duvar-bos{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:52px}.m2-duvar-bos>svg{flex:none;width:20px;height:20px;color:#F2C94C}.m2-duvar-bos span{flex:1;min-width:0}.m2-duvar-bos b{display:block;font-size:14.5px}.m2-duvar-bos small{display:block;font-size:12.5px;opacity:.75;line-height:1.35}.m2-duvar-bos em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:#F2C94C}',
+      '.m2-onur-git{all:unset;cursor:pointer;display:block;margin-top:8px;font-size:13px;font-weight:700;color:#F2C94C;min-height:32px;line-height:32px}',
       '.m2-modkart{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:14px;padding:11px 13px;margin:0 0 12px;background:var(--albg,rgba(240,69,75,.15));border:1px solid rgba(240,69,75,.45);color:inherit;font:inherit;cursor:pointer}',
       '.m2-alan{display:block;margin:10px 0}.m2-alan label{display:block;font-size:15px;font-weight:700;margin:0 0 6px}',
       '.m2-alan input,.m2-alan textarea,.m2-alan select{width:100%;min-width:0;box-sizing:border-box;font-size:16px;color-scheme:dark;background:var(--panel2,#1D2850);color:var(--txt,#EEF1F8);border:1px solid var(--line2,rgba(164,184,255,.19));border-radius:11px;padding:11px 12px}',
@@ -256,7 +258,11 @@
       h += '<div class="m2-duvar"><h3>' + I.taç + esc(g.ay_ad || '') + ' destekçileri</h3>' + dv.map(function (x) {
         return '<div class="m2-duvar-s m2-' + kademeAd(x.kademe) + '">' + (x.kademe === 3 ? I.taç : I.madalya) + '<span>' + esc(x.ad) + '</span><span class="m2-cip ' + kademeAd(x.kademe) + '" style="flex:none">' + kademeYazi(x.kademe) + '</span></div>';
       }).join('') + ((g.duvar || []).length > 6 ? '<div class="kucuk" style="margin-top:4px">ve ' + ((g.duvar || []).length - 6) + ' destekçi daha</div>' : '') +
-        '<div class="kucuk" style="margin-top:6px">Oyunu ayakta tutanlara teşekkürler.</div></div>';
+        '<div class="kucuk" style="margin-top:6px">Oyunu ayakta tutanlara teşekkürler.</div>' +
+        (window.destekciOnurAc ? '<button type="button" class="m2-onur-git" onclick="destekciOnurAc()">Tüm zamanların onur listesi ›</button>' : '') + '</div>';
+    } else if (window.destekciOnurAc) {
+      // 09.12.2026 (Ercan): duvar boşken de görünür; tek satır, onur listesine açılır.
+      h += '<button type="button" class="m2-duvar m2-duvar-bos" onclick="destekciOnurAc()">' + I.taç + '<span><b>' + esc(g.ay_ad || '') + ' Destekçiler Duvarı</b><small>Bu ay henüz boş. İlk destekçinin adı en üste yazılır.</small></span><em>Onur listesi ›</em></button>';
     }
     return h;
   }
