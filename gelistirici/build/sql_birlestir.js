@@ -400,7 +400,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: Müze ilkler/rekorlar genişletme + Merak Kabinesi + önbelleği zamanlanmış görev tazeler. salonlar'dan SONRA.
   'zz_20261209_siyaset_muzesi_merak.sql',
   // 09.12.2026: Destekçiler Onur Listesi + parti Büyük Bağışçılar listesi.
-  'zz_20261209_destekci_onur.sql'];
+  'zz_20261209_destekci_onur.sql',
+  'zz_20261210_medya_vitrin.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

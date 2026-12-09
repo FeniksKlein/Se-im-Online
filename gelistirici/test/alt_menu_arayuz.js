@@ -23,7 +23,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
     await page.waitForFunction(() => window.SO_ALT_MENU && typeof iskelet === 'function' && typeof EKRAN === 'object' && EKRAN.k_medya, null, { timeout: 30000 });
     await page.evaluate(() => {
       const s = (g) => new Date(Date.now() + g * 864e5).toISOString();
-      API = { rpc: async (ad) => { if (ad === 'kanunlar') return [{ id: 7, baslik: 'Deneme Kanun Teklifi', durum: 'oylamada', oy_bas: s(-1), oy_bit: s(1), oy_verdim: false }]; if (ad === 'fiyat_tarifesi') return { ben: { kidem: 12.5, statu: 1, statu_ad: 'Vatandaş', sonraki_ad: 'Saygın Vatandaş', sonraki_esik: 30, sirket: { hak: 1, kullanilan: 0 } }, statuler: [['Yeni Gelen', 0, [], 1, 0], ['Vatandaş', 10, ['Şirket ve dükkân kurmak', 'Gazete kurmak'], 1.12, 1], ['Saygın Vatandaş', 30, ['Parti kurma başvurusu'], 1.24, 2], ['Kanaat Önderi', 75, ['Banka kurmak'], 1.36, 3], ['Duayen', 150, [], 1.48, 5], ['Yaşayan Efsane', 300, [], 1.6, 8]].map((x, i) => ({ basamak: i, ad: x[0], esik: x[1], acilan: x[2], maas_carpan: x[3], sirket_hakki: x[4] })) }; if (ad === 'bakanlik_etkinlikleri') return { il_id: 6, liste: [{ id: 1, aktif: true, ad: 'Ulaşım çalıştayı', il: 'Ankara', il_id: 6, bakanlik: 'ulastirma', benim: true }] }; if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 3, ozel: 2, sohbet: 2 } }; if (/liste|lar$|ler$|larim$|lerim$|haklarim$/.test(ad)) return []; return {}; } };
+      API = { rpc: async (ad) => { if (ad === 'kanunlar') return [{ id: 7, baslik: 'Deneme Kanun Teklifi', durum: 'oylamada', oy_bas: s(-1), oy_bit: s(1), oy_verdim: false }]; if (ad === 'medya_vitrin') return { kursu_24s: 784, tv_kanal: 24, tv_canli: 1, tv_planli: 4, gazete: 11, kitap: 974, sn_isletme: 0, sn_vizyon: 0, sn_yapim: 0, mz_eser: 0, mz_sarkici: 0, mz_konser: 0 }; if (ad === 'fiyat_tarifesi') return { ben: { kidem: 12.5, statu: 1, statu_ad: 'Vatandaş', sonraki_ad: 'Saygın Vatandaş', sonraki_esik: 30, sirket: { hak: 1, kullanilan: 0 } }, statuler: [['Yeni Gelen', 0, [], 1, 0], ['Vatandaş', 10, ['Şirket ve dükkân kurmak', 'Gazete kurmak'], 1.12, 1], ['Saygın Vatandaş', 30, ['Parti kurma başvurusu'], 1.24, 2], ['Kanaat Önderi', 75, ['Banka kurmak'], 1.36, 3], ['Duayen', 150, [], 1.48, 5], ['Yaşayan Efsane', 300, [], 1.6, 8]].map((x, i) => ({ basamak: i, ad: x[0], esik: x[1], acilan: x[2], maas_carpan: x[3], sirket_hakki: x[4] })) }; if (ad === 'bakanlik_etkinlikleri') return { il_id: 6, liste: [{ id: 1, aktif: true, ad: 'Ulaşım çalıştayı', il: 'Ankara', il_id: 6, bakanlik: 'ulastirma', benim: true }] }; if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 3, ozel: 2, sohbet: 2 } }; if (/liste|lar$|ler$|larim$|lerim$|haklarim$/.test(ad)) return []; return {}; } };
       D.durum = { profil: { id: 'x', il_id: 6, kad: 'ben', parti: { id: 5, ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828' }, gb: true, makamlar: [{ tur: 'mv' }], cuzdan: { para: 1000, dolu: true }, olusturma: s(-10), yetkiler: { liste: [] }, yonetici: true }, takvim: [], simdi: s(0) };
       D.okunmamis = { bildirim: 3, ozel: 2, sohbet: 2 }; D.yigin = [];
       setInterval(() => { if (window.SO_KESINTISIZ) SO_KESINTISIZ.eylem = Date.now(); }, 50);
@@ -121,7 +121,20 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
       await page.setViewportSize({ width: 390, height: 1500 }); await page.screenshot({ path: `${klasor}/390_secim_ust.png` }); await page.setViewportSize({ width: 390, height: 844 });
     }
     // Menü düğmesi çekmeceyi açar
-    await page.evaluate(() => document.querySelector('nav.am-nav .am-menu').click());
+    // Medya vitrini: altı sektör eşit, canlı sayılar dolu
+    await page.evaluate(() => { window.sinemaSektoruAcik = () => true; window.muzikSektoruAcik = () => true; sekmeAc('k_medya'); }); await page.waitForTimeout(700);
+    const md = await page.evaluate(() => [...document.querySelectorAll('.am-vk')].map(b => b.querySelector('b').textContent + '=' + b.querySelector('.am-vk-t').textContent));
+    rapor.push(gen + ' medya ' + JSON.stringify(md));
+    if (md.length !== 6 || !/Sinema ve Dizi/.test(md.join()) || !/Müzik/.test(md.join()) || /Yükleniyor/.test(md.join())) hatalar.push(gen + ' medya vitrini: ' + JSON.stringify(md));
+    if (gen !== 820) { await page.setViewportSize({ width: gen, height: 1500 }); await page.screenshot({ path: `${klasor}/${gen}_medya_vitrin.png` }); await page.setViewportSize({ width: gen, height: 844 }); }
+    else await page.screenshot({ path: `${klasor}/${gen}_medya_vitrin.png`, fullPage: true });
+    // Mobilde alt çubuk Hesabım'da biter; Menü üst çubukta
+    const mn = await page.evaluate(() => { const r = (sel) => { const e = document.querySelector(sel); if (!e) return 0; const q = e.getBoundingClientRect(); return q.width; }; return { alt: r('nav.am-nav .am-menu'), ust: r('#app>header .am-ust-menu'), tasma: document.documentElement.scrollWidth - innerWidth }; });
+    rapor.push(gen + ' menü ' + JSON.stringify(mn));
+    if (gen < 760 && (mn.alt > 0 || !mn.ust)) hatalar.push(gen + ' mobil menü yeri: ' + JSON.stringify(mn));
+    if (gen >= 760 && (!mn.alt || mn.ust > 0)) hatalar.push(gen + ' geniş ekran menü yeri: ' + JSON.stringify(mn));
+    if (mn.tasma > 1) hatalar.push(gen + ' yatay taşma ' + mn.tasma);
+    await page.evaluate((m) => document.querySelector(m ? '#app>header .am-ust-menu' : 'nav.am-nav .am-menu').click(), gen < 760);
     await page.waitForSelector('.pa-cekmece', { timeout: 4000 }).catch(() => hatalar.push(gen + ' Menü açılmadı'));
     await page.close();
   }

@@ -123,9 +123,9 @@ const shot = process.argv[2];
     // 3) "Göster" (Meclis): Menü'ye dokun → Meclis karosuna dokun → Meclis açılır, ziyaret sayılır
     await page.evaluate(() => sekmeAc('k_ben')); await page.waitForSelector('#icerik #ogKart');
     await page.evaluate(() => SO_OGRETICI.goster('meclis'));
-    await balonBekle(/^Önce Menü$/);
+    await page.waitForFunction(() => /^Önce Menü$/.test((document.querySelector('#ogIsik .og-balon h4') || {}).textContent || ''), null, { timeout: 12000 }); await page.waitForTimeout(450);
     await cek('4-goster-menu');
-    const orta = await page.evaluate(() => { const e = document.querySelector('.pa-nav .pa-orta, nav.sekmeler .pa-orta').getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 }; });
+    const orta = await page.evaluate(() => { const e = [...document.querySelectorAll('.pa-nav .pa-orta, nav.sekmeler .pa-orta, #app>header .am-ust-menu')].map(x => x.getBoundingClientRect()).find(q => q.width > 4); return { x: e.x + e.width / 2, y: e.y + e.height / 2 }; });
     await page.mouse.click(orta.x, orta.y);   // gerçek dokunuş: delik açık
     await balonBekle(/^Meclis$/);
     await cek('5-goster-karo');

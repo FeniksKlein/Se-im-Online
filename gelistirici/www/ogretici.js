@@ -226,7 +226,7 @@
   var NAV = function (re) { return { sec: 'nav.sekmeler button, nav.pa-nav button', metin: re }; };
   var KARO = function (re) { return { sec: '.pa-cekmece .pa-karo', metin: re }; };
   var menuAcAdim = function (metin) {
-    return { hedef: '.pa-nav .pa-orta, nav.sekmeler .pa-orta', dokun: true, baslik: 'Önce Menü', metin: metin || (window.SO_ALT_MENU ? 'Alt menünün sağındaki Menü; oyunun bütün bölümleri ve arama burada. Dokun.' : 'Alt menünün ortasındaki Menü; oyunun bütün bölümleri burada. Dokun.'),
+    return { hedef: '.pa-nav .pa-orta, nav.sekmeler .pa-orta, #app>header .am-ust-menu', dokun: true, baslik: 'Önce Menü', metin: metin || (window.SO_ALT_MENU ? (innerWidth < 760 ? 'Üst çubuğun en sağındaki dört kareli düğme Menü; oyunun bütün bölümleri ve arama burada. Dokun.' : 'Alt menünün sağındaki Menü; oyunun bütün bölümleri ve arama burada. Dokun.') : 'Alt menünün ortasındaki Menü; oyunun bütün bölümleri burada. Dokun.'),
       once: async function () { if (menuAcik()) { var k = fn('soPaMenuKapat'); if (k) k(); await bekle(300); } } };
   };
   var menuKaroAdim = function (re, baslik, metin) {
@@ -248,10 +248,10 @@
         { hedef: '#icerik #rhIlk:not(.rh-gizli-not), #icerik #ogKart', baslik: 'Görevlerin', metin: 'Sırayla yap; her görev oyunun bir köşesini tanıtır ve ödül getirir. "Git" ya da "Göster" seni oraya götürür.' },
         { hedef: '#app > header .para-cip', baslik: 'Cüzdanın', metin: 'Paran burada görünür. Dokununca Hayat ekranı açılır: maaş, kıdem, ek işler.' },
         { hedef: '#app > header button[aria-label="Bildirimler"]', baslik: 'Bildirimler', metin: 'Sana gelen davetler, oylamalar ve süreli işler. Kırmızı sayı görürsen bak; süresi geçen iş kaçar.' },
-        { hedef: '#app > header .sh-ust-dm', baslik: 'Özel mesajlar', metin: 'Oyunculardan gelen özel mesajlar. Pazarlık ve ittifaklar burada konuşulur.' },
+        { hedef: '#app > header .sh-ust-dm, #sohbetSekme', baslik: 'Özel mesajlar', metin: 'Oyunculardan gelen özel mesajlar. Pazarlık ve ittifaklar burada konuşulur.' },
         { hedef: '#app > header .rh-soru', baslik: '? — Nasıl yapılır?', metin: 'Bir şeyi bulamazsan her ekrandaki ? düğmesine bas, sorunu yaz: nasıl yapıldığını anlatır ve seni oraya götürür.' },
         { hedef: NAV(/^Devlet/), baslik: 'Devlet', metin: 'Cumhurbaşkanı, kabine, bakanlıklar, kanunlar. Bir makamın olunca işlemlerin de burada.' },
-        { hedef: '.pa-nav .pa-orta, nav.sekmeler .pa-orta', baslik: 'Menü — her şey burada', metin: window.SO_ALT_MENU ? 'Alt menüyü sağa sola kaydır: Meclis, Parti, Seçim, Medya, Toplum ve Hesabım sekmeleri her konudaki bölümleri toplar. Bulamazsan bu Menü\'de ara.' : 'Partiler, Meclis, Adliye, Kürsü, Türkiye haritası, Dernekler, Hayat, Mağaza… Aradığın bölüm yoksa Menü\'ye bak.' },
+        { hedef: '.pa-nav .pa-orta, nav.sekmeler .pa-orta, #app>header .am-ust-menu', baslik: 'Menü — her şey burada', metin: window.SO_ALT_MENU ? 'Alt menüyü sağa sola kaydır: Meclis, Parti, Seçim, Medya, Toplum ve Hesabım sekmeleri her konudaki bölümleri toplar. Bulamazsan ' + (innerWidth < 760 ? 'üstteki dört kareli ' : 'bu ') + 'Menü\'de ara.' : 'Partiler, Meclis, Adliye, Kürsü, Türkiye haritası, Dernekler, Hayat, Mağaza… Aradığın bölüm yoksa Menü\'ye bak.' },
         { hedef: NAV(/^Ekonomi/), baslik: 'Ekonomi', metin: 'Şirketlerin, diğer şirketler, ticaret, bankalar ve borsa. Önce maaş ve ek işle para biriktir.' },
         { hedef: '#sohbetSekme', baslik: 'Sohbet', metin: 'Türkiye sohbeti, il kahvesi, parti kanalı ve özel mesajlar. Kendini tanıt; oyuncular seni karşılar.' }
       ];

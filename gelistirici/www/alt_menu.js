@@ -21,6 +21,16 @@
   function Dx() { try { return typeof D !== 'undefined' ? D : null; } catch (_) { return null; } }
   function g(ad) { return typeof window[ad] === 'function' ? window[ad] : null; }
   function var_(ad) { return !!g(ad); }
+  function sayiTr(n) { return Number(n || 0).toLocaleString('tr-TR'); }
+  // Medya vitrini sektör çizimleri (120×90; renk kartın kendi tonundan)
+  var RESIM = {
+    kursu: '<rect x="14" y="14" width="64" height="38" rx="12" fill="rgba(255,255,255,.16)"/><path d="M28 52l-6 12 16-12" fill="rgba(255,255,255,.16)"/><rect x="24" y="24" width="40" height="4" rx="2" fill="#fff" opacity=".85"/><rect x="24" y="33" width="28" height="4" rx="2" fill="#fff" opacity=".5"/><rect x="48" y="40" width="58" height="34" rx="11" fill="rgba(255,255,255,.28)"/><path d="M94 74l6 10-15-10" fill="rgba(255,255,255,.28)"/><text x="58" y="64" font-size="20" font-weight="900" fill="#fff" font-family="system-ui">#</text><rect x="72" y="50" width="26" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="72" y="59" width="18" height="4" rx="2" fill="#fff" opacity=".5"/><circle cx="100" cy="18" r="7" fill="#fff" opacity=".9"/><path d="M97 18l2 2 4-4" stroke="currentColor" stroke-width="2" fill="none"/>',
+    tv: '<path d="M46 10l14 14 14-14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><rect x="14" y="24" width="92" height="56" rx="10" fill="rgba(255,255,255,.2)"/><rect x="21" y="31" width="64" height="42" rx="6" fill="rgba(0,0,0,.35)"/><path d="M24 62c8-14 14 6 22-8s12 10 20-4 10 6 16 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".85"/><circle cx="96" cy="38" r="4" fill="#fff" opacity=".75"/><circle cx="96" cy="52" r="4" fill="#fff" opacity=".45"/><rect x="25" y="35" width="22" height="9" rx="4.5" fill="#ff3b4e"/><text x="29" y="42" font-size="6.5" font-weight="900" fill="#fff" font-family="system-ui">CANLI</text>',
+    gazete: '<path d="M22 16h70v62a6 6 0 0 1-6 6H28a6 6 0 0 1-6-6z" fill="rgba(255,255,255,.88)"/><path d="M92 30h10v48a6 6 0 0 1-6 6h-10" fill="rgba(255,255,255,.4)"/><rect x="30" y="23" width="54" height="8" rx="2" fill="currentColor" opacity=".85"/><rect x="30" y="37" width="24" height="20" rx="2" fill="currentColor" opacity=".35"/><rect x="58" y="37" width="26" height="3.5" rx="1.7" fill="currentColor" opacity=".55"/><rect x="58" y="44" width="26" height="3.5" rx="1.7" fill="currentColor" opacity=".4"/><rect x="58" y="51" width="18" height="3.5" rx="1.7" fill="currentColor" opacity=".4"/><rect x="30" y="62" width="54" height="3.5" rx="1.7" fill="currentColor" opacity=".35"/><rect x="30" y="69" width="40" height="3.5" rx="1.7" fill="currentColor" opacity=".35"/>',
+    kitap: '<rect x="16" y="22" width="16" height="58" rx="3" fill="rgba(255,255,255,.75)"/><rect x="34" y="14" width="14" height="66" rx="3" fill="rgba(255,255,255,.4)"/><rect x="50" y="28" width="12" height="52" rx="3" fill="rgba(255,255,255,.6)"/><rect x="20" y="32" width="8" height="3" rx="1.5" fill="currentColor" opacity=".7"/><rect x="38" y="26" width="6" height="3" rx="1.5" fill="#fff"/><path d="M66 80l10-40 13 3-10 40z" fill="rgba(255,255,255,.3)"/><path d="M86 52c6-4 14-4 20 0v26c-6-4-14-4-20 0z" fill="rgba(255,255,255,.85)"/><path d="M86 52c-6-4-14-4-20 0v26c6-4 14-4 20 0z" fill="rgba(255,255,255,.65)"/><path d="M8 82h108" stroke="#fff" stroke-width="2.5" opacity=".5" stroke-linecap="round"/>',
+    sinema: '<g transform="rotate(-12 40 30)"><rect x="12" y="20" width="62" height="12" rx="2" fill="#fff" opacity=".9"/><path d="M20 20l8 12M34 20l8 12M48 20l8 12M62 20l8 12" stroke="currentColor" stroke-width="4" opacity=".8"/></g><rect x="12" y="36" width="62" height="40" rx="4" fill="rgba(255,255,255,.25)"/><rect x="18" y="44" width="36" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="18" y="53" width="26" height="4" rx="2" fill="#fff" opacity=".5"/><rect x="18" y="62" width="30" height="4" rx="2" fill="#fff" opacity=".5"/><circle cx="92" cy="52" r="22" fill="rgba(255,255,255,.22)"/><circle cx="92" cy="52" r="6" fill="#fff" opacity=".9"/><circle cx="92" cy="38" r="5" fill="#fff" opacity=".55"/><circle cx="92" cy="66" r="5" fill="#fff" opacity=".55"/><circle cx="78" cy="52" r="5" fill="#fff" opacity=".55"/><circle cx="106" cy="52" r="5" fill="#fff" opacity=".55"/>',
+    muzik: '<circle cx="46" cy="50" r="34" fill="rgba(0,0,0,.35)"/><circle cx="46" cy="50" r="34" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><circle cx="46" cy="50" r="25" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="1"/><circle cx="46" cy="50" r="18" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="1"/><circle cx="46" cy="50" r="10" fill="#fff" opacity=".85"/><circle cx="46" cy="50" r="2.5" fill="currentColor"/><path d="M88 18v40" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M88 18l18 6v8l-18-6" fill="#fff"/><ellipse cx="81" cy="60" rx="9" ry="7" fill="#fff"/><path d="M104 46v22" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/><ellipse cx="99" cy="70" rx="6.5" ry="5" fill="#fff" opacity=".6"/>'
+  };
   function profil() { var d = Dx(); return d && d.durum && d.durum.profil || {}; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function normal(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[âà]/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u'); }
@@ -216,25 +226,26 @@
         ]]
       ] },
 
-      medya: { baslik: 'Medya', alt: 'Sosyal ağ, televizyon, basın, yayın ve kültür sektörü.', bolumler: [
-        ['Öne çıkan', [
-          { ad: 'Kürsü', alt: 'Oyunun sosyal ağı: takip et, paylaş, gündemi belirle', ik: 'kursu', git: pa('kursu'), gor: function () { return var_('kursuEkrani'); }, one: true },
-          { ad: 'TV Kanalları', alt: 'Canlı yayınlar, siyasi düellolar, kendi kanalın', ik: 'tv', git: pa('tv'), gor: function () { return var_('tvKanallariEkrani'); }, one: true }
-        ]],
-        ['Basın ve yayın', [
-          { ad: 'Gazeteler', alt: 'Haber, köşe yazısı, röportaj', ik: 'gazete', git: cagir('soYayinGit', 'basin'), gor: function () { return var_('soYayinGit'); } },
+      // 10.12.2026 (Ercan): Medya ayrı tasarım — altı sektör (Kürsü, TV, Gazete, Kitap/Yayınevi, Sinema-Dizi, Müzik) eşit büyüklükte vitrinde;
+      // her birinin içinde ne olduğu ve canlı sayıları (medya_vitrin RPC) görünür. Diğer bölümler altta.
+      medya: { baslik: 'Medya ve Kültür', alt: 'Haber yap, yayın aç, kitap yaz, film çek, şarkı söyle: oyunun bütün medya ve kültür sektörleri.', tasarim: 'medya', vitrin: [
+        { ad: 'Kürsü', etiket: 'SOSYAL AĞ', alt: 'Görüşünü yaz, takip et, gündemi sen belirle', ik: 'kursu', res: 'kursu', r: ['#e0539a', '#4a1236'], cip: ['Paylaş', 'Takip et', 'Etiketler', 'Gündem'], canli: function (v) { return v.kursu_24s ? ['Son 24 saatte ' + sayiTr(v.kursu_24s) + ' paylaşım', true] : ['İlk sözü sen söyle', false]; }, git: pa('kursu'), gor: function () { return var_('kursuEkrani'); } },
+        { ad: 'TV Kanalları', etiket: 'TELEVİZYON', alt: 'Canlı yayın, siyasi düello, kendi kanalını kur', ik: 'tv', res: 'tv', r: ['#ef4b4b', '#4d1010'], cip: ['Canlı yayın', 'Düello', 'Kanal kur', 'Reklam'], canli: function (v) { return v.tv_canli ? ['Şu an ' + v.tv_canli + ' canlı yayın', true, 'canli'] : v.tv_kanal ? [sayiTr(v.tv_kanal) + ' kanal' + (v.tv_planli ? ' · ' + v.tv_planli + ' yayın yakında' : ''), true] : ['İlk kanalı sen kur', false]; }, git: pa('tv'), gor: function () { return var_('tvKanallariEkrani'); } },
+        { ad: 'Gazeteler', etiket: 'BASIN', alt: 'Haber, köşe yazısı, röportaj; kendi gazeteni çıkar', ik: 'gazete', res: 'gazete', r: ['#d9a441', '#4a3410'], cip: ['Haber', 'Köşe yazısı', 'Abonelik', 'Türkiye Gündem'], canli: function (v) { return v.gazete ? [sayiTr(v.gazete) + ' gazete yayında', true] : ['İlk gazeteyi sen kur', false]; }, git: cagir('soYayinGit', 'basin'), gor: function () { return var_('soYayinGit'); } },
+        { ad: 'Kitaplar ve Yayınevleri', etiket: 'YAYINCILIK', alt: 'Kitap yaz, yayınevi kur, çok satanlara gir', ik: 'kitap', res: 'kitap', r: ['#3fae7a', '#0f3a28'], cip: ['Kitap yaz', 'Yayınevi', 'Çok satanlar', 'İmza günü'], canli: function (v) { return v.kitap ? [sayiTr(v.kitap) + ' kitap rafta', true] : ['İlk kitabı sen yaz', false]; }, git: cagir('soYayinGit', 'kitap'), gor: function () { return var_('soYayinGit'); } },
+        { ad: 'Sinema ve Dizi', etiket: 'YAPIM', alt: 'Film ve dizi çek, sinema aç, oyuncu ol, platform kur', ik: 'sinema', res: 'sinema', r: ['#6f7bff', '#1a1f5c'], cip: ['Yapım şirketi', 'Cast ajansı', 'Sinema salonu', 'Dijital platform', 'Oyuncu ol'], canli: function (v) { return v.sn_vizyon ? [v.sn_vizyon + ' film vizyonda' + (v.sn_yapim ? ' · ' + v.sn_yapim + ' yapımda' : ''), true] : v.sn_isletme ? [v.sn_isletme + ' şirket · ' + (v.sn_yapim || 0) + ' yapım sürüyor', true] : ['İlk stüdyoyu sen kur', false, 'yeni']; }, git: pa('sinema'), gor: function () { return var_('sinemaSektoruAc') && (!g('sinemaSektoruAcik') || sinemaSektoruAcik()); } },
+        { ad: 'Müzik', etiket: 'MÜZİK', alt: 'Şarkı söyle, albüm çıkar, menajer ol, konser ver', ik: 'muzik', res: 'muzik', r: ['#b05cf0', '#34124d'], cip: ['Şarkıcı ol', 'Albüm', 'Menajerlik', 'Konser', 'Listeler'], canli: function (v) { return v.mz_eser ? [sayiTr(v.mz_eser) + ' şarkı yayında' + (v.mz_konser ? ' · ' + v.mz_konser + ' konser yakında' : ''), true] : v.mz_sarkici ? [v.mz_sarkici + ' şarkıcı sahnede', true] : ['İlk hiti sen yap', false, 'yeni']; }, git: pa('muzik'), gor: function () { return var_('muzikSektoruAc') && (!g('muzikSektoruAcik') || muzikSektoruAcik()); } }
+      ], bolumler: [
+        ['Yayın ve tartışma', [
           { ad: 'Türkiye Gündem', alt: 'Ücretsiz, otomatik ulusal gazete', ik: 'akis', git: cagir('soYayinGit', 'turkiye'), gor: function () { return var_('soYayinGit') && var_('otomatikGazeteEkrani'); } },
           { ad: 'Karikatür dergileri', alt: 'Dergi rafı, sayılar, mizah', ik: 'dergi', git: ekran('dergiRafEkrani'), gor: function () { return var_('dergiRafEkrani'); } },
-          { ad: 'Kitaplar ve yayınevleri', alt: 'Kitap oku, yaz, yayımla; çok satanlar', ik: 'kitap', git: cagir('soYayinGit', 'kitap'), gor: function () { return var_('soYayinGit'); } },
           { ad: 'Röportajlar', alt: 'Gazeteci röportajları ve cevap hakkı', ik: 'kursu', git: ekran('sosEkran', 'roportaj'), gor: function () { return var_('sosEkran'); } },
           { ad: 'Siyasi düellolar', alt: 'Genel başkanların karşılıklı tartışmaları', ik: 'el', git: ekran('sosEkran', 'duello'), gor: function () { return var_('sosEkran'); } },
           { ad: 'Gündemdeki etiketler', alt: 'Kürsü\'de en çok konuşulan konular ve kişiler', ik: 'akis', git: pa('kursu', 'kesfet'), gor: function () { return var_('kursuEkrani'); } }
         ]],
-        ['Reklam ve kültür', [
+        ['Reklam', [
           { ad: 'Reklam panoları', alt: 'Afiş stüdyosu, il ve ülke panoları', ik: 'pano', git: pa('pano'), gor: function () { return var_('reklamPanolariEkrani'); } },
-          { ad: 'Reklam ve anket ajansları', alt: 'Kampanya, reklam ve kamuoyu araştırması', ik: 'ajans', git: ekran('ajansMerkezEkrani'), gor: function () { return var_('ajansMerkezEkrani'); } },
-          { ad: 'Sinema ve Dizi', alt: 'Yapım şirketi, sinema, cast, platform', ik: 'sinema', git: pa('sinema'), gor: function () { return var_('sinemaSektoruAc') && (!g('sinemaSektoruAcik') || sinemaSektoruAcik()); } },
-          { ad: 'Müzik', alt: 'Şarkı, albüm, menajerlik, konser', ik: 'muzik', git: pa('muzik'), gor: function () { return var_('muzikSektoruAc') && (!g('muzikSektoruAcik') || muzikSektoruAcik()); } }
+          { ad: 'Reklam ve anket ajansları', alt: 'Kampanya, reklam ve kamuoyu araştırması', ik: 'ajans', git: ekran('ajansMerkezEkrani'), gor: function () { return var_('ajansMerkezEkrani'); } }
         ]]
       ] },
 
@@ -312,7 +323,14 @@
       N + '>button.pa-orta.am-menu .pa-ni svg{width:20px!important;height:20px!important}',
       N + '>button.pa-orta.am-menu:active .pa-ni{transform:scale(.9)}',
       N + '>button.pa-orta.am-menu .pa-nl{color:inherit!important;margin:0!important}',
-      '@media (min-width:760px){' + N + ' .am-kay{justify-content:center}' + N + ' button.am-t{max-width:110px}}',
+      '@media (min-width:760px){' + N + ' .am-kay{justify-content:center}' + N + ' button.am-t{max-width:110px}#app>header.ust>.am-ust-menu{display:none!important}}',
+      // 10.12.2026: mobilde alt çubuk Hesabım'da biter (Menü üst çubukta); kaydırırken sayfa kaymaz
+      '@media (max-width:759px){' + N + '>button.pa-orta.am-menu{display:none!important}' + N + ' .am-kay{padding-right:6px}}',
+      N + '{touch-action:pan-x!important;overscroll-behavior:contain}',
+      N + ' .am-kay{scroll-snap-type:none!important;overscroll-behavior:contain}',
+      'html,body{overscroll-behavior-x:none}#app{overflow-x:clip}',
+      '@media (max-width:360px){#app>header.ust>.sh-ust-dm,#app>header.ust>button[onclick*="oyuncuAramaAc"]{display:none!important}#app>header.ust>h1{min-width:70px!important;font-size:17px!important}}',
+      '#app>header.ust>.am-ust-menu{order:9;flex:none}#app>header.ust>.am-ust-menu svg{width:22px;height:22px}',
       '@media (max-width:350px){' + N + ' button.am-t{flex-basis:58px;font-size:10.5px!important}' + N + '>button.pa-orta.am-menu{flex-basis:56px}}',
       '@media (prefers-reduced-motion:reduce){' + N + ' button.am-t .am-i{transition:none}}',
       /* üst çubuk: başlık · Mağaza · ? · diğerleri */
@@ -327,6 +345,27 @@
       '@media (max-width:360px){.g-anket-kart .g-anket-ok{display:none}}',
       '.am-canli{margin:0 0 4px}.am-canli:empty{display:none}.am-canli .olay{margin-bottom:10px}.am-canli .sahne{margin:0 0 12px}',
       '.am-hesap-ust{margin:0 0 6px}.am-hesap-ust .pa-hero{margin-bottom:12px}',
+      // Medya ve Kültür merkezi (10.12.2026): yayın stüdyosu görünümü, altı eşit sektör kartı
+      '.am-m-medya .am-hero{background:radial-gradient(120% 90% at 85% 0%,rgba(255,59,78,.28),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(111,123,255,.3),transparent 60%),linear-gradient(160deg,#2a1f5c,#120c2a)!important;border-color:rgba(255,255,255,.12)!important}',
+      '.am-yayin{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:999px;background:#ff3b4e;color:#fff;font-size:10px;letter-spacing:.06em;animation:amNabiz 2.2s ease-in-out infinite}',
+      '@keyframes amNabiz{0%,100%{opacity:1}50%{opacity:.55}}',
+      '.am-vt{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+      '@media (max-width:359px){.am-vt{grid-template-columns:1fr}}@media (min-width:760px){.am-vt{grid-template-columns:repeat(3,1fr);gap:14px}}',
+      '.am-vk{all:unset;box-sizing:border-box;text-align:left;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:5px;min-height:212px;padding:12px 12px 10px;border-radius:20px;cursor:pointer;color:#fff;background:linear-gradient(165deg,var(--v1) -30%,var(--v2) 70%);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 26px -14px var(--v1);-webkit-tap-highlight-color:transparent;transition:transform .15s}',
+      '.am-vk:active{transform:scale(.97)}.am-vk:focus-visible{outline:2px solid #fff;outline-offset:2px}.am-vk.gizli{display:none}',
+      '.am-vk-res{position:absolute;right:-4px;top:38px;width:92px;height:69px;opacity:.95;pointer-events:none}',
+      '.am-vk-et{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.09em;color:rgba(255,255,255,.82);position:relative}',
+      '.am-vk-ik{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.18)}.am-vk-ik svg{width:17px;height:17px}',
+      '.am-vk>b{margin-top:62px;font-size:17px;line-height:1.15;position:relative;text-shadow:0 1px 8px rgba(0,0,0,.3)}',
+      '.am-vk-alt{font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.82);position:relative}',
+      '.am-vk-cip{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.am-vk-cip i{font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.25);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.12)}',
+      '.am-vk-canli{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-top:1px solid rgba(255,255,255,.14)}',
+      '.am-vk-canli .am-vk-t{flex:1;min-width:0;color:rgba(255,255,255,.9)}.am-vk-canli .am-vk-ok{flex:none;display:grid;place-items:center;width:26px;height:26px;font-size:17px;font-weight:900;line-height:1;border-radius:50%;background:rgba(255,255,255,.92);color:var(--v2)}',
+      '.am-vk-canli .am-vk-n{flex:none;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}.am-vk-canli.am-dolu .am-vk-n{background:#41e0a0;box-shadow:0 0 0 3px rgba(65,224,160,.22)}',
+      '.am-vk-canli.am-vk-canli-x .am-vk-n{background:#ff3b4e;box-shadow:0 0 0 3px rgba(255,59,78,.3);animation:amNabiz 1.4s infinite}.am-vk-canli.am-vk-yeni-x .am-vk-n{background:#ffd978;box-shadow:0 0 0 3px rgba(255,217,120,.25)}',
+      '.am-vk.am-vk-yeni::after{content:"YENİ";position:absolute;top:12px;right:10px;font-size:10px;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:#ffd978;color:#2a1d07}',
+      '.am-vk-canli .am-vk-t{line-height:1.3}',
+      '@media (prefers-reduced-motion:reduce){.am-yayin,.am-vk-canli .am-vk-n{animation:none!important}}',
       // Hesabım › Statü kartı (10.12.2026)
       '.am-st{margin:0 0 12px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#1d2650,#121833);border:1px solid rgba(255,255,255,.08)}',
       '.am-st-ust{display:flex;align-items:center;gap:12px}.am-st-rozet{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:linear-gradient(150deg,#f5c84c,#b8862b);color:#1b1404;box-shadow:0 6px 18px rgba(245,200,76,.25)}',
@@ -426,13 +465,22 @@
   }
   // Üst çubukta, ? düğmesinin solunda görünür Mağaza (yalnız ana ekranlarda; alt ekranlarda başlık sıkışmasın)
   function magazaDugmesi() {
-    var hd = document.querySelector('#app > header.ust'); if (!hd || !g('magazaEkrani')) return;
-    if (hd.querySelector('.geri') || hd.querySelector('.am-magaza')) return;
+    var hd = document.querySelector('#app > header.ust'); if (!hd || hd.querySelector('.geri')) return;
+    if (g('magazaEkrani') && !hd.querySelector('.am-magaza')) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'am-magaza'; b.setAttribute('aria-label', 'Mağaza');
     b.innerHTML = svg('magaza') + '<span>Mağaza</span>';
     b.onclick = function (ev) { ev.stopPropagation(); var f = g('soPa'); if (f) f('magaza'); else { var e = g('ekranAc'); if (e) e(g('magazaEkrani')); } };
     var h1 = hd.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', b); else hd.appendChild(b);
+    }
+    // 10.12.2026 (Ercan): mobilde alt çubuk Hesabım'da biter; "Tüm bölümler ve arama" üst çubuğun en sağında
+    if (!hd.querySelector('.am-ust-menu')) {
+      var mb = document.createElement('button');
+      mb.type = 'button'; mb.className = 'ikon am-ust-menu'; mb.setAttribute('aria-label', 'Menü: tüm bölümler ve arama'); mb.setAttribute('aria-haspopup', 'dialog');
+      mb.innerHTML = svg('menu');
+      mb.onclick = function (ev) { ev.stopPropagation(); var f = g('soPaMenu'); if (f) f(); };
+      hd.appendChild(mb);
+    }
   }
   function golgeler(nav, kay) {
     var max = kay.scrollWidth - kay.clientWidth;
@@ -468,10 +516,22 @@
     stil();
     var s = sekmeBul(k), m = M()[k]; if (!s || !m) return;
     SON_M = { k: k, kartlar: [] };
-    var h = '<div class="am-m" data-am-merkez="' + k + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '">' +
-      '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
+    var h = '<div class="am-m' + (m.tasarim ? ' am-m-' + m.tasarim : '') + '" data-am-merkez="' + k + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '">' +
+      '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : k === 'medya' ? '<span class="am-yayin">● YAYINDA</span> MEDYA VE KÜLTÜR MERKEZİ' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
       '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
       '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
+    if (m.vitrin) {
+      var vk = m.vitrin.filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
+      if (vk.length) h += '<section class="am-bolum am-vt-bolum"><h3>Sektörler</h3><div class="am-vt">' + vk.map(function (x) {
+        var i = SON_M.kartlar.push(x) - 1;
+        return '<button type="button" class="am-vk" data-am-kart="' + i + '" data-am-ara="' + esc(normal(x.ad + ' ' + x.alt + ' ' + x.etiket + ' ' + x.cip.join(' '))) + '" style="--v1:' + x.r[0] + ';--v2:' + x.r[1] + '">' +
+          '<svg class="am-vk-res" viewBox="0 0 120 90" aria-hidden="true" style="color:' + x.r[1] + '">' + (RESIM[x.res] || '') + '</svg>' +
+          '<span class="am-vk-et"><span class="am-vk-ik">' + svg(x.ik) + '</span>' + esc(x.etiket) + '</span>' +
+          '<b>' + esc(x.ad) + '</b><span class="am-vk-alt">' + esc(x.alt) + '</span>' +
+          '<span class="am-vk-cip">' + x.cip.map(function (c) { return '<i>' + esc(c) + '</i>'; }).join('') + '</span>' +
+          '<span class="am-vk-canli" data-am-vk="' + i + '"><span class="am-vk-n"></span><span class="am-vk-t">Yükleniyor…</span><span class="am-vk-ok" aria-hidden="true">›</span></span></button>';
+      }).join('') + '</div></section>';
+    }
     m.bolumler.forEach(function (bl) {
       var kartlar = bl[1].filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
       if (!kartlar.length) return;
@@ -508,13 +568,14 @@
       var q = normal(ara.value.trim()), bulundu = 0;
       kok.querySelectorAll('.am-bolum').forEach(function (bl) {
         var gor = 0;
-        bl.querySelectorAll('.am-k, .am-kurum').forEach(function (kt) { var var1 = !q || kt.getAttribute('data-am-ara').indexOf(q) >= 0; kt.classList.toggle('gizli', !var1); if (var1) gor++; });
+        bl.querySelectorAll('.am-k, .am-kurum, .am-vk').forEach(function (kt) { var var1 = !q || kt.getAttribute('data-am-ara').indexOf(q) >= 0; kt.classList.toggle('gizli', !var1); if (var1) gor++; });
         bl.classList.toggle('gizli', !gor); bulundu += gor;
       });
       var yok = document.getElementById('amYok'); if (yok) yok.classList.toggle('acik', !bulundu);
     });
     canliDoldur(k);
     if (k === 'ben') statuDoldur();
+    if (m.vitrin) vitrinDoldur(m);
     var tum = document.getElementById('amTumAra');
     if (tum) tum.onclick = function () {
       var q = ara ? ara.value : '', mf = g('soPaMenu'); if (!mf) return; mf();
@@ -556,6 +617,24 @@
       '<div class="am-st-mer">' + mer + '</div>' +
       '<p class="am-st-not" style="margin-top:10px">Statü seçimde fazladan oy vermez; her seçmenin tek oyu vardır.</p>' +
       (var_('fiyatTarifesiEkrani') ? '<div class="am-st-alt"><button type="button" onclick="ekranAc(fiyatTarifesiEkrani)">Fiyat Tarifesi ve bütün şartlar ›</button></div>' : '') + '</section>';
+  }
+  var VT_ON = null;
+  function vitrinYaz(v) {
+    document.querySelectorAll('[data-am-vk]').forEach(function (el) {
+      var x = SON_M && SON_M.kartlar[+el.getAttribute('data-am-vk')]; if (!x || !x.canli) return;
+      var r = null; try { r = v ? x.canli(v) : ['İçeri gir, keşfet', true]; } catch (_) {}
+      if (!r) return;
+      el.className = 'am-vk-canli' + (r[1] ? ' am-dolu' : ' am-bos') + (r[2] ? ' am-vk-' + r[2] + '-x' : '');
+      var kart = el.closest('.am-vk'); if (kart) kart.classList.toggle('am-vk-yeni', r[2] === 'yeni');
+      el.querySelector('.am-vk-t').textContent = r[0];
+      el.querySelector('.am-vk-ok').textContent = '›';
+    });
+  }
+  function vitrinDoldur() {
+    if (VT_ON && Date.now() - VT_ON.t < 60000) { vitrinYaz(VT_ON.v); return; }
+    var api = typeof API !== 'undefined' ? API : null;
+    if (!api) { vitrinYaz(null); return; }
+    api.rpc('medya_vitrin').then(function (v) { VT_ON = { v: v || {}, t: Date.now() }; vitrinYaz(VT_ON.v); }, function () { vitrinYaz(null); });
   }
   function statuDoldur() {
     var yer = document.getElementById('amStatuYer'); if (!yer) return;

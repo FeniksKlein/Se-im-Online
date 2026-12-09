@@ -4,6 +4,13 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-10 MEDYA VE KÜLTÜR VİTRİNİ + MOBİLDE MENÜ ÜST ÇUBUKTA
+- Medya merkezi ayrı tasarım (alt_menu.js `vitrin` + `tasarim:'medya'`): Kürsü, TV, Gazeteler, Kitaplar ve Yayınevleri, Sinema ve Dizi, Müzik altı eşit büyük kart; her birinde çizim (RESIM), "içinde ne var" çipleri ve canlı satır. Diğerleri altta "Yayın ve tartışma" ve "Reklam".
+- Canlı sayılar: `public.medya_vitrin()` (sql/zz_20261210_medya_vitrin.sql, CANLIDA) — tek satır önbellek `oyun.medya_vitrin_onbellek`, 2 dk'da bir advisory kilitle yeniden sayılır. Sektör boşsa "İlk … sen kur" + YENİ etiketi.
+- Mobil (<760 px): alt çubuk Hesabım'da biter; Menü üst çubuğun en sağında (.am-ust-menu, dört kare). ≤360 px'de üst çubukta oyuncu arama ve mesaj simgesi gizli (mesaj sayısı Sohbet sekmesinde). Geniş ekranda alt Menü durur.
+- Kaydırma: alt çubuk touch-action pan-x + overscroll contain, kaydırma yakalaması kapalı; html/body overscroll-behavior-x none, #app overflow-x clip — çubuğu kaydırırken sayfa kaymaz.
+- Öğretici "Önce Menü" adımı mobilde üst çubuktaki düğmeyi gösterir; "Özel mesajlar" adımı simge gizliyse Sohbet sekmesini gösterir. Yardım metinleri yeni menüye göre güncellendi.
+
 ## 10.12.2026 — 2026.12.10-09 TÖREN TASARIMLARI: MAZBATA, SEÇİM GECESİ, KONGRE AFİŞİ, DESTEKÇİLER DUVARI (yalnız istemci)
 - **İstek (Ercan):** Mazbata gerçek mazbata gibi süslü olsun (örnek: altın desenli çerçeve, el yazısı isim, imzalar); seçim gecesi kutlaması, kongre paketi ve destekçiler duvarı da aynı kalitede.
 - **magaza_paket2.js:** Mazbata artık tek SVG kaynağından (ekranda ve paylaşılan PNG'de aynı): desenli altın çerçeve, köşe rozetleri, oyuna özgü Seçim Kurulu amblemi (defne çelengi + sandık; gerçek kurum amblemi YOK), filigran, "Sayın" + el yazısı isim, parti adı parti renginde, oy oranı/tarih, iki kurgusal imza (Kurul Başkanı/Üyesi), mum mühür, belge no (SSO-000123), "Oyun içi belgedir, resmî niteliği yoktur". Paylaşım 1080×1350 lacivert sahne; SVG çizilemezse eski düz kanvas görseli (mazbataPaylasSade) yedek.

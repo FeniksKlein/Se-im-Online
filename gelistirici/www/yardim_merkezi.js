@@ -91,8 +91,8 @@
     "Siyasete girmek zorunda değilsin: şirket kurup iş insanı, avukat, gazeteci ya da dernek başkanı da olabilirsin."
   ], "", "kurallar", "amaç nedir ne oyunu nasıl oynanır mantığı hedef kazanmak", ["gundem"]);
   S("nerede", "bas", "Hangi bölüm nerede? Aradığımı nasıl bulurum?", [
-    "Alt menüde 5 düğme var: Gündem (ana sayfa), Devlet, Menü, Ekonomi, Sohbet.",
-    "Ortadaki Menü bütün bölümleri açar: Partiler, Meclis, Hayat, Adliye, Profil ve diğerleri.",
+    "Alt menüyü sağa sola kaydır: Gündem, Sohbet, Ekonomi, Devlet, Meclis, Parti, Seçim, Medya, Toplum ve Hesabım. Her sekme kendi konusundaki bölümleri toplar.",
+    "Menü (telefonda üst çubuğun en sağındaki dört kareli düğme, geniş ekranda alt menünün sağı) oyunun bütün bölümlerini açar.",
     "Menü'nün üstündeki arama kutusuna “kredi”, “şirket kur”, “partiye katıl” gibi yaz; sonuca dokununca doğrudan oraya gidersin.",
     "Her ekranda başlığın yanındaki ? düğmesi bu rehberi açar."
   ], "Alt menü › Menü › arama kutusu", "menu", "nerede bulamıyorum menü bölüm arama kayboldum hangi ekran harita yol", ["gundem", "ben"]);
@@ -135,7 +135,7 @@
   ], "Gündem › Ek İşler › İş Hayatı", "istihdam", "işe gir çalışan personel iş ilanı mesai maaşlı iş başvuru", ["hayat", "ekonomi"]);
 
   S("partikatil", "parti", "Bir partiye nasıl katılırım (kaydolurum)?", [
-    "Alt menüde ortadaki Menü'ye, sonra Partiler'e dokun.",
+    "Alt menüde Parti sekmesine, sonra Partiler'e dokun.",
     "Listeden bir partiye dokun; ideolojisini, genel başkanını ve üye sayısını gör.",
     "Parti sayfasındaki “Partiye katıl” düğmesine bas ve onayla. Ücretsizdir; istediğin zaman değiştirebilirsin.",
     "Partiye katılmak zorunlu değildir; bağımsız kalıp oy verebilir, bağımsız aday olabilirsin."
