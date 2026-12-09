@@ -33,6 +33,13 @@ const KOK = path.join(__dirname, '../dist'), klasor = process.argv[2] || '/tmp/h
           tur('cami', 'Cami', '🕌', 10900000, 1, 1, 'yuzde5', 0.015, 'Cami Yaptıran', null, null), tur('anit', 'Anıt eser', '🏛️', 32700000, 1, 0, 'tam', 0.03, 'Anıt Eser Sahibi', 10, 3)],
         fahri: [{ kad: 'abdurrahman', ad: 'Abdurrahman Uzunsoyadlıoğlu', zaman: s(-5) }],
         ben: { para: 2500000, toplam: 214000, vergi_tam: 0, vergi_yuzde5: 164000, vergi_iade: 0 } };
+      window.TOREN = { id: 5, durum: 'canli', bas: s(-0.2), bit: s(0.55), kurdele_at: null, simdi: s(0), katilimci: 12,
+        eser: { id: 1, ad: 'Ayşe Demir Çeşmesi', simge: '⛲', tur_ad: 'Çeşme', il: 45, il_ad: 'Manisa', kad: 'ayse', bagisci: 'Ayşe Demir', tutar: 164000, ulke_sira: 1, ulke_sinir: null },
+        protokol: [{ kad: 'ayse', ad: 'Ayşe Demir', rol: 'Bağışçı' }, { kad: 'cb', ad: 'Mehmet Uzunsoyadlıoğlu', rol: 'Cumhurbaşkanı' }, { kad: 'mv1', ad: 'Ali Veli', rol: 'Milletvekili' }],
+        davetliler: [{ kad: 'dav', ad: 'Zeynep Kaya' }],
+        sozler: [{ id: 11, kad: 'ayse', ad: 'Ayşe Demir', rol: 'Bağışçı', metin: 'Değerli hemşehrilerim, bu çeşme hepimizin olsun. Hayırlı olsun! Uzun bir cümle de ekleyelim ki satır kırılsın ve taşma olmasın.', zaman: s(-0.1), alkis: 7, tebrik: 2, gonul: 1, benim: 'alkis' },
+          { id: 12, kad: 'cb', ad: 'Mehmet Uzunsoyadlıoğlu', rol: 'Cumhurbaşkanı', metin: 'Hayırseverimizi kutluyorum.', zaman: s(-0.05), alkis: 3, tebrik: 0, gonul: 0, benim: null }],
+        ben: { katildi: false, protokolde: false, hak: 'Milletvekili', bagisci: false, konusabilir: false, kalan_soz: 3, kurdele: false, zaman_degistir: false, davet_hakki: 0, mod: true } };
       window.HV = { anitlar: [{ id: 7, ad: 'Kemal Ak Fakültesi', il: 34, il_ad: 'İstanbul', kad: 'kak', ulke_sira: 1, zaman: s(-10) }], anit_sinir: 10,
         enler: [{ kad: 'kak', ad: 'Kemal Ak', toplam: 49000000, eser: 3 }], bu_ay: [{ kad: 'kak', ad: 'Kemal Ak', toplam: 3000000 }], ayin: { kad: 'kak', ad: 'Kemal Ak' },
         turler: [{ kod: 'cesme', ad: 'Çeşme', simge: '⛲', taban: 150000, adet: 1 }], toplam: 52000000, eser_say: 4 };
@@ -43,6 +50,8 @@ const KOK = path.join(__dirname, '../dist'), klasor = process.argv[2] || '/tmp/h
         if (ad === 'hayir_vitrin') return JSON.parse(JSON.stringify(HV));
         if (ad === 'hayir_eser_detay') return { id: 1, ad: 'Ayşe Demir Çeşmesi', tur: 'cesme', simge: '⛲', tur_ad: 'Çeşme', rozet: 'Çeşme Bağışçısı', il: 45, il_ad: 'Manisa', kad: 'ayse', zaman: s(-50), tutar: 164000, il_sira: 1, ulke_sira: 1, ulke_sinir: null, katkilar: [{ kad: 'ayse', ad: 'Ayşe Demir', tutar: 120000 }, { kad: 'ali', ad: 'Ali Veli', tutar: 44000 }] };
         if (ad === 'il_detay') return { id: 45, ad: 'Manisa', mv: 10, oyuncu: 120, benim_ilim: true, durum: null, bel: null, bel_vaatler: [], kent_vergisi: 1, hemsehri: 0, il_carpan: 1, hizmetler: [], vekiller: [], adaylar: [], partiler: [] };
+        if (ad === 'hayir_torenler') return [{ id: 5, bas: s(-0.2), bit: s(0.5), durum: 'canli', eser: 'Ayşe Demir Çeşmesi', simge: '⛲', il: 45, il_ad: 'Manisa', katilimci: 12 }];
+        if (/^hayir_toren/.test(ad)) { const d = JSON.parse(JSON.stringify(TOREN)); if (ad === 'hayir_toren_katil') { d.ben.protokolde = !!a.p_protokol; d.ben.katildi = true; d.ben.konusabilir = !!a.p_protokol; } return d; }
         if (ad === 'magaza_rozetler') return { kak: 'he:🏛️ Anıt Eser Sahibi #1,ha' };
         if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 0, ozel: 0 } };
         if (/liste|lar$|ler$|listesi|durumlari|davetlerim/.test(ad)) return [];
@@ -96,6 +105,25 @@ const KOK = path.join(__dirname, '../dist'), klasor = process.argv[2] || '/tmp/h
     // sohbet rozeti
     const rz = await page.evaluate(() => typeof M2_ROZET === 'function' ? M2_ROZET(['he:🏛️ Anıt Eser Sahibi #1', 'ha'], 'kak') : '');
     assert.ok(rz.includes('Anıt Eser Sahibi #1') && rz.includes('Ayın Hayırseveri'), rz);
+    // açılış töreni
+    await page.evaluate(() => hayirTorenAc(5)); await gor('AÇILIŞ TÖRENİ'); await gor('Protokolde yerini al (Milletvekili)'); await gor('Hayırseverimizi kutluyorum'); await gor('dakika kaldı');
+    await tasma('toren');
+    await page.evaluate(() => hayirTorenKatil(true)); await page.waitForFunction(() => calls.some(c => c.ad === 'hayir_toren_katil' && c.a.p_protokol === true));
+    await page.waitForFunction(() => document.getElementById('hyTrForm') && document.getElementById('hyTrForm').style.display !== 'none');
+    await page.fill('#hyTrMetin', 'Bu güzel eser için bağışçımıza teşekkür ederim.'); await page.click('#hyTrGonder');
+    await page.waitForFunction(() => calls.some(c => c.ad === 'hayir_toren_konus'));
+    c = await page.evaluate(() => calls.filter(c => c.ad === 'hayir_toren_konus').pop()); assert.equal(c.a.p_metin, 'Bu güzel eser için bağışçımıza teşekkür ederim.');
+    await page.evaluate(() => document.querySelector('.hy-tp button[aria-label="Tebrik"]').click()); await page.waitForFunction(() => calls.some(c => c.ad === 'hayir_toren_tepki' && c.a.p_tur === 'tebrik' && c.a.p_soz === 11));
+    await tasma('toren_konus');
+    // bağışçı görünümü
+    await page.evaluate(() => { TOREN.ben = { katildi: true, protokolde: true, hak: 'Bağışçı', bagisci: true, konusabilir: true, kalan_soz: 4, kurdele: true, zaman_degistir: false, davet_hakki: 4, mod: false }; hayirTorenAc(5); });
+    await gor('Kurdeleyi kes'); await gor('Protokole davet et (4 hak)'); await tasma('toren_bagisci');
+    await page.evaluate(() => hayirTorenDavet()); await page.fill('#hyTrKad', 'dostum'); await page.click('#hyTrDavetOk');
+    await page.waitForFunction(() => calls.some(c => c.ad === 'hayir_toren_davet' && c.a.p_kad === 'dostum'));
+    // planlı tören: saat değiştir
+    await page.evaluate(() => { TOREN.durum = 'plan'; TOREN.bas = new Date(Date.now() + 5 * 3600e3).toISOString(); TOREN.ben.kurdele = false; TOREN.ben.zaman_degistir = true; TOREN.ben.konusabilir = false; hayirTorenAc(5); });
+    await gor('Tören saatini değiştir'); await page.evaluate(() => hayirTorenZaman()); await tasma('toren_saat'); await page.click('#hyTrSaatOk');
+    await page.waitForFunction(() => calls.some(c => c.ad === 'hayir_toren_zaman'));
     await page.close();
   }
   await browser.close();

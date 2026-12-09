@@ -21,6 +21,11 @@
     var g = Math.floor(ms / 864e5), s = Math.floor(ms % 864e5 / 36e5);
     return g > 0 ? g + " gün " + s + " saat kaldı" : s + " saat kaldı";
   }
+  function saatYaz(z) { try { return new Date(z).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch (_) { return ""; } }
+  function torenSatir(t) {
+    var canli = t.durum === "canli";
+    return '<div class="hy-eser" onclick="hayirTorenAc(' + t.id + ')"><span class="hy-ik">🎀</span><div><b>' + k(t.eser) + "</b><small>" + (canli ? '<span class="hy-canli">CANLI</span> ' : "") + k(t.il_ad || "") + (t.il_ad ? " · " : "") + (canli ? "şimdi sürüyor" : k(saatYaz(t.bas))) + (t.katilimci ? " · " + t.katilimci + " katılımcı" : "") + "</small></div></div>";
+  }
   function benimIl() { try { return D.durum.profil.il_id; } catch (_) { return 34; } }
   function iller() { try { return VERI.iller.slice().sort(function (a, b) { return a.ad.localeCompare(b.ad, "tr"); }); } catch (_) { return []; } }
   function oyuncuLink(kad, ad) { return kad ? '<b class="hy-link" onclick="oyuncuKart(decodeURIComponent(\'' + encodeURIComponent(kad).replace(/'/g, "%27") + '\'))">' + k(ad || kad) + "</b>" : "<b>" + k(ad || "") + "</b>"; }
@@ -52,6 +57,14 @@
       /* sohbet rozeti */
       + ".hy-rz{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:750;line-height:1.5;vertical-align:1px;background:#e8c77a26;color:#f2d79b;border:1px solid #e8c77a55;white-space:nowrap}"
       + ".hy-rz.ay{background:#b48cff26;color:#e2cfff;border-color:#b48cff66}"
+      + ".hy-canli{display:inline-block;padding:1px 7px;border-radius:8px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px}"
+      + ".hy-prot{display:flex;flex-direction:column;gap:6px}.hy-prot div{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:8px 10px;border-radius:10px;background:#ffffff0a}.hy-prot small{color:#f2d79b;font-weight:700;text-align:right;flex:none;max-width:48%}"
+      + ".hy-soz{padding:12px;border-radius:14px;background:#ffffff0a;margin-bottom:8px}.hy-soz.bagisci{background:linear-gradient(120deg,#3b2a1266,#2b254666);border:1px solid #e8c77a44}"
+      + ".hy-soz .ust{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#a9b8d3;margin-bottom:6px}.hy-soz .ust b{color:#EEF4FF}.hy-soz p{margin:0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}"
+      + ".hy-tp{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.hy-tp button{min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit;font-size:14px;cursor:pointer}.hy-tp button.on{background:#e8c77a33;border-color:#e8c77a88}"
+      + ".hy-form textarea{width:100%;min-width:0;box-sizing:border-box;display:block;font-size:16px!important;min-height:120px;line-height:1.5;color-scheme:dark}"
+      + ".hy-kurdele{font-size:17px!important}"
+      + ".hy-tr-ey{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}.hy-tr-ey .btn{width:100%;margin:0;min-height:48px;flex:none}.hy-tr-ey .hy-not{margin:0}"
       + "@media(max-width:350px){.hy-izgara{grid-template-columns:minmax(0,1fr)}.hy-uc b{font-size:14px}}";
     document.head.appendChild(s);
   }
@@ -63,8 +76,10 @@
       ? l.slice(0, 8).map(function (x) { return "<span>" + k(x.simge) + " " + k(x.ad) + (x.ulke_sinir ? " #" + x.ulke_sira : "") + "</span>"; }).join("")
         + (l.length > 8 ? "<span>+" + (l.length - 8) + " eser</span>" : "")
       : '<div class="hy-serit-bos">Bu ilde henüz hayır eseri yok. İlk eseri yaptıranın adı burada kalıcı olarak görünür.</div>';
+    var tr = (d.torenler || [])[0];
+    var toren = tr ? '<div class="hy-serit-bos" style="margin-top:6px">🎀 ' + (tr.durum === "canli" ? "<b>Açılış töreni şu an canlı</b>" : "Açılış töreni: " + k(saatYaz(tr.bas))) + " · " + k(tr.eser) + "</div>" : "";
     var fahri = (d.fahri || []).length ? '<div class="hy-serit-bos" style="margin-top:6px">🏅 Fahri hemşehriler: ' + d.fahri.map(function (f) { return k(f.ad); }).join(", ") + "</div>" : "";
-    return '<div class="hy-serit" id="hySerit" role="button" tabindex="0" onclick="hayirEserleriAc(' + d.il + ')"><small>HAYIR ESERLERİ' + (l.length ? " · " + l.length : "") + "</small><div class=\"hy-serit-ic\">" + ic + "</div>" + fahri + "</div>";
+    return '<div class="hy-serit" id="hySerit" role="button" tabindex="0" onclick="hayirEserleriAc(' + d.il + ')"><small>HAYIR ESERLERİ' + (l.length ? " · " + l.length : "") + "</small><div class=\"hy-serit-ic\">" + ic + "</div>" + toren + fahri + "</div>";
   }
   function ilDetaySar() {
     if (typeof window.ilDetay !== "function" || window.ilDetay._hy) return;
@@ -134,6 +149,7 @@
       var h = '<div class="hy-bas"><small>HAYIR ESERLERİ</small><h2>' + k(d.ad) + "</h2><p>Yaptırdığın eser ilin başlığında adınla kalıcı olarak görünür, hesabına rozet işlenir. Para kimseye geçmez; eser ilin ekonomisini canlandırır.</p>"
         + '<div class="hy-uc"><div><b>' + (d.eserler || []).length + "</b><small>ilde eser</small></div><div><b>+%" + (Number(d.etki) * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + "</b><small>il satışlarına etki</small></div><div><b>×" + Number(d.carpan).toLocaleString("tr-TR") + "</b><small>il fiyat çarpanı</small></div></div></div>";
       h += '<div class="hy-form" style="margin-bottom:6px"><label for="hyIl">Hangi il?</label><select id="hyIl">' + iller().map(function (i) { return '<option value="' + i.id + '"' + (i.id === d.il ? " selected" : "") + ">" + k(i.ad) + "</option>"; }).join("") + "</select></div>";
+      h += '<div id="hyTorenler"></div>';
       // eserler
       h += '<div class="hy-baslik"><b>İlin eserleri</b><span>' + (d.eserler || []).length + " eser</span></div>";
       h += '<div class="hy-kart">' + ((d.eserler || []).length ? d.eserler.map(eserSatir).join("") : "<p>Bu ilde henüz hayır eseri yok. İlk eseri yaptıran sen ol; adın il başlığında kalıcı olarak yer alsın.</p>") + "</div>";
@@ -158,6 +174,10 @@
         + "• Eser oya etki etmez ve kıdem kazandırmaz; adın, rozetin ve ilin ekonomisine katkın kalır.</p></div>";
       kap.innerHTML = h;
       var s = el("hyIl"); if (s) s.onchange = function () { S.il = Number(s.value); ciz(); };
+      API.rpc("hayir_torenler").then(function (l) {
+        var b = el("hyTorenler"); if (!b || !l || !l.length) return;
+        b.innerHTML = '<div class="hy-baslik"><b>🎀 Açılış törenleri</b><span>Türkiye geneli</span></div><div class="hy-kart">' + l.slice(0, 8).map(torenSatir).join("") + "</div>";
+      }, function () {});
     }, function (err) { kap.innerHTML = '<div class="hy-kart"><h3>Açılamadı</h3><p>' + k(typeof hataCevir === "function" ? hataCevir(err.message) : err.message) + "</p></div>"; });
   }
 
@@ -221,6 +241,7 @@
       m.querySelector(".modal").innerHTML = '<div class="tutamak"></div><div class="hy"><div class="hy-bas" style="margin-bottom:10px"><small>' + k(x.tur_ad).toLocaleUpperCase("tr-TR") + "</small><h2>" + k(x.simge) + " " + k(x.ad) + "</h2><p>" + k(sira) + " · " + tarihYaz(x.zaman) + "</p></div>"
         + '<div class="hy-kart"><div class="hy-kv"><span>Rozet sahibi</span><b>' + oyuncuLink(x.kad, null) + "</b></div><div class=\"hy-kv\"><span>Bedel</span><b>" + tl(x.tutar) + "</b></div></div>"
         + ((x.katkilar || []).length > 1 ? '<div class="hy-kart"><h3>Katkı verenler</h3>' + x.katkilar.map(function (c) { return '<div class="hy-kv"><span>' + oyuncuLink(c.kad, c.ad) + "</span><b>" + tl(c.tutar) + "</b></div>"; }).join("") + "</div>" : "")
+        + (x.toren ? '<button class="btn altin" onclick="modalKapat();hayirTorenAc(' + x.toren.id + ')">🎀 Açılış töreni' + (x.toren.durum === "canli" ? " · canlı" : x.toren.durum === "plan" ? " · " + k(saatYaz(x.toren.bas)) : "") + "</button>" : "")
         + '<button class="btn ikinci" onclick="modalKapat()">Kapat</button></div>';
     }, function (err) { modalKapat(); hata(err); });
   };
@@ -230,6 +251,7 @@
     var kap = el("hyKap"); if (!kap) return;
     API.rpc("hayir_vitrin").then(function (v) {
       var h = '<div class="hy-bas"><small>TÜRKİYE HAYIR VİTRİNİ</small><h2>' + (v.eser_say || 0).toLocaleString("tr-TR") + " eser</h2><p>Hayır eserlerine bugüne kadar toplam " + kisa(v.toplam) + " harcandı.</p></div>";
+      h += '<div id="hyTorenler"></div>';
       if (v.ayin) h += '<div class="hy-kart"><h3>👑 Ayın Hayırseveri</h3><p>' + oyuncuLink(v.ayin.kad, v.ayin.ad) + " geçen ayın en çok bağış yapan hayırseveri.</p></div>";
       h += '<div class="hy-baslik"><b>🏛️ Anıt eserler</b><span>' + (v.anitlar || []).length + " / " + (v.anit_sinir || 10) + "</span></div>";
       h += '<div class="hy-kart">' + ((v.anitlar || []).length ? v.anitlar.map(function (a) { return '<div class="hy-eser" onclick="hayirEserDetay(' + a.id + ')"><span class="hy-ik">🏛️</span><div><b>#' + a.ulke_sira + " · " + k(a.ad) + "</b><small>" + k(a.il_ad) + " · " + tarihYaz(a.zaman) + "</small></div></div>"; }).join("") : "<p>Henüz anıt eser yok. Türkiye'nin ilk anıt eserini yaptıran, rozetinde #1 numarasını taşır.</p>") + "</div>";
@@ -238,8 +260,120 @@
       if ((v.bu_ay || []).length) h += '<div class="hy-baslik"><b>Bu ayın yarışı</b><span>Ayın Hayırseveri adayları</span></div><div class="hy-kart">' + v.bu_ay.map(function (x, i) { return '<div class="hy-kv"><span>' + (i + 1) + ". " + oyuncuLink(x.kad, x.ad) + "</span><b>" + kisa(x.toplam) + "</b></div>"; }).join("") + "</div>";
       h += '<div class="hy-baslik"><b>Eser türleri</b><span>taban fiyat</span></div><div class="hy-kart">' + (v.turler || []).map(function (t) { return '<div class="hy-kv"><span>' + k(t.simge) + " " + k(t.ad) + " · " + t.adet + " yapıldı</span><b>" + kisa(t.taban) + "</b></div>"; }).join("") + "<p>Fiyat ilin gelişmişliğine göre ×0,70 ile ×1,60 arasında değişir.</p></div>";
       kap.innerHTML = h;
+      API.rpc("hayir_torenler").then(function (l) {
+        var b = el("hyTorenler"); if (!b || !l || !l.length) return;
+        b.innerHTML = '<div class="hy-baslik"><b>🎀 Açılış törenleri</b><span>yaklaşan ve canlı</span></div><div class="hy-kart">' + l.map(torenSatir).join("") + "</div>";
+      }, function () {});
     }, function (err) { kap.innerHTML = '<div class="hy-kart"><h3>Açılamadı</h3><p>' + k(err.message) + "</p></div>"; });
   }
+
+  /* ---------- açılış töreni ---------- */
+  var TR = { id: null, d: null, zam: null, son: "" };
+  var TEPKI = [["alkis", "👏", "Alkış"], ["tebrik", "🎉", "Tebrik"], ["gonul", "❤️", "Gönül"]];
+  function trDurumYaz(d) {
+    if (d.durum === "canli") return '<span class="hy-canli">CANLI</span> Tören sürüyor · ' + Math.max(0, Math.ceil((new Date(d.bit) - new Date(d.simdi)) / 60000)) + " dakika kaldı";
+    if (d.durum === "plan") return "Başlangıç: " + k(saatYaz(d.bas)) + " · " + kalanYaz(d.bas);
+    return d.kurdele_at ? "Kurdele kesildi, eser açıldı" : "Tören sona erdi";
+  }
+  function trCiz(d) {
+    TR.d = d;
+    var ben = d.ben || {}, e = d.eser || {};
+    var ust = el("hyTrUst"), prot = el("hyTrProt"), soz = el("hyTrSoz"), ey = el("hyTrEylem"), form = el("hyTrForm");
+    if (!ust) return;
+    ust.innerHTML = trDurumYaz(d) + " · " + d.katilimci + " katılımcı";
+    prot.innerHTML = (d.protokol || []).length ? '<div class="hy-prot">' + d.protokol.map(function (x) { return "<div><span>" + oyuncuLink(x.kad, x.ad) + "</span><small>" + k(x.rol) + "</small></div>"; }).join("") + "</div>"
+      : "<p>Protokolde henüz kimse yerini almadı. Cumhurbaşkanı, TBMM Başkanı, Cumhurbaşkanı Yardımcıları, bakanlar, il valisi, belediye başkanı, ilin milletvekilleri, katkı veren hayırseverler ve bağışçının davetlileri yer alabilir.</p>";
+    if ((d.davetliler || []).length) prot.innerHTML += '<p style="margin-top:8px">Davetliler: ' + d.davetliler.map(function (x) { return oyuncuLink(x.kad, x.ad); }).join(", ") + "</p>";
+    var imza = JSON.stringify((d.sozler || []).map(function (x) { return [x.id, x.alkis, x.tebrik, x.gonul, x.benim]; }));
+    if (imza !== TR.son) {
+      TR.son = imza;
+      soz.innerHTML = (d.sozler || []).length ? d.sozler.map(function (x) {
+        var canli = d.durum === "canli";
+        return '<div class="hy-soz' + (x.rol === "Bağışçı" ? " bagisci" : "") + '"><div class="ust"><span>' + oyuncuLink(x.kad, x.ad) + " · " + k(x.rol) + "</span><span>" + new Date(x.zaman).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "</span></div><p>" + k(x.metin) + "</p>"
+          + '<div class="hy-tp">' + TEPKI.map(function (t) { return '<button type="button"' + (x.benim === t[0] ? ' class="on"' : '') + (canli ? ' onclick="hayirTorenTepki(' + x.id + ',\'' + t[0] + '\')"' : ' disabled') + ' aria-label="' + t[2] + '">' + t[1] + ' ' + (x[t[0]] || 0) + '</button>'; }).join("")
+          + (ben.mod ? '<button type="button" onclick="hayirTorenGizle(' + x.id + ')">Gizle</button>' : "") + "</div></div>";
+      }).join("") : '<div class="hy-kart"><p>' + (d.durum === "plan" ? "Konuşmalar tören başlayınca burada akacak." : "Bu törende konuşma yapılmadı.") + "</p></div>";
+    }
+    var b = [];
+    if (d.durum !== "bitti") {
+      if (ben.hak && !ben.protokolde && !ben.bagisci) b.push('<button class="btn altin" onclick="hayirTorenKatil(true)">Protokolde yerini al (' + k(ben.hak) + ")</button>");
+      if (!ben.katildi && !ben.bagisci) b.push('<button class="btn' + (ben.hak ? " ikinci" : " altin") + '" onclick="hayirTorenKatil(false)">' + (d.durum === "plan" ? "Katılacağım" : "Törene katıl") + "</button>");
+      else if (ben.katildi && !ben.protokolde && !ben.bagisci) b.push('<div class="hy-not">Törene izleyici olarak katıldın. Konuşmalara tepki verebilirsin.</div>');
+      if (ben.kurdele) b.push('<button class="btn altin hy-kurdele" onclick="hayirTorenKurdele()">✂️ Kurdeleyi kes</button>');
+      else if (ben.bagisci && d.durum === "canli") b.push('<div class="hy-not">Kurdeleyi tören başladıktan 5 dakika sonra kesebilirsin; kesmezsen süre bitince tören kendiliğinden kapanır.</div>');
+      if (ben.zaman_degistir) b.push('<button class="btn ikinci" onclick="hayirTorenZaman()">Tören saatini değiştir (bir kez)</button>');
+      if (ben.davet_hakki > 0) b.push('<button class="btn ikinci" onclick="hayirTorenDavet()">Protokole davet et (' + ben.davet_hakki + " hak)</button>");
+    }
+    ey.innerHTML = b.join("");
+    if (form) {
+      form.style.display = ben.konusabilir ? "" : "none";
+      var bil = el("hyTrKalan"); if (bil) bil.textContent = "Kalan konuşma hakkın: " + ben.kalan_soz;
+    }
+  }
+  function trYukle() {
+    if (!TR.id || !el("hyTrKap")) return trDur();
+    return API.rpc("hayir_toren", { p_toren: TR.id }).then(trCiz, function (err) { trDur(); var kp = el("hyTrKap"); if (kp) kp.innerHTML = '<div class="hy-kart"><h3>Açılamadı</h3><p>' + k(err.message) + "</p></div>"; });
+  }
+  function trDur() { if (TR.zam) { clearInterval(TR.zam); TR.zam = null; } }
+  function trBaslat() {
+    trDur();
+    TR.zam = setInterval(function () {
+      if (!el("hyTrKap")) return trDur();
+      if (document.hidden) return;
+      if (TR.d && TR.d.durum === "bitti") return;
+      if (TR.d && TR.d.durum === "plan" && Date.now() % 30000 > 5000) return; // planlı törende 30 sn'de bir
+      trYukle();
+    }, 5000);
+  }
+  function trIslem(ad, veri, mesaj) {
+    return API.rpc(ad, veri).then(function (d) { if (typeof modalKapat === "function") modalKapat(); if (mesaj) toast(mesaj); TR.son = ""; trCiz(d); return d; }, function (err) { hata(err); throw err; });
+  }
+  window.hayirTorenEkrani = function () {
+    stil();
+    iskelet("Açılış Töreni", '<div class="hy" id="hyTrKap"><div class="yukleniyor">Yükleniyor…</div></div>', { geri: true });
+    API.rpc("hayir_toren", { p_toren: TR.id }).then(function (d) {
+      var kap = el("hyTrKap"); if (!kap) return;
+      var e = d.eser || {};
+      kap.innerHTML = '<div class="hy-bas"><small>🎀 AÇILIŞ TÖRENİ · ' + k(String(e.il_ad || "").toLocaleUpperCase("tr-TR")) + "</small><h2>" + k(e.simge) + " " + k(e.ad) + "</h2><p>Bağışçı: " + oyuncuLink(e.kad, e.bagisci) + (e.ulke_sinir ? " · Türkiye'nin " + e.ulke_sira + ". anıt eseri" : "") + '</p><p id="hyTrUst" style="margin-top:8px;font-weight:700"></p></div>'
+        + '<div id="hyTrEylem" class="hy-tr-ey"></div>'
+        + '<div class="hy-baslik"><b>Protokol</b><span>devlet protokol sırası</span></div><div class="hy-kart" id="hyTrProt"></div>'
+        + '<div class="hy-baslik"><b>Konuşmalar</b><span>tepki: 👏 🎉 ❤️</span></div><div id="hyTrSoz"></div>'
+        + '<div class="hy-kart hy-form" id="hyTrForm" style="display:none"><label for="hyTrMetin">Konuşman</label><textarea id="hyTrMetin" maxlength="1000" placeholder="Değerli misafirler…"></textarea><small id="hyTrKalan" style="display:block;margin-top:6px;color:#a9b8d3;font-size:13.5px"></small><button class="btn altin" id="hyTrGonder">Kürsüye çık, konuş</button></div>'
+        + '<div class="hy-kart"><h3>Tören kuralları</h3><p>• Tören 45 dakika sürer. Konuşmayı bağışçı (en çok 5) ve protokolde yerini alanlar (en çok 3) yapar; herkes izleyip tepki verebilir.<br>• Protokol sırası: Bağışçı, Cumhurbaşkanı, TBMM Başkanı, Cumhurbaşkanı Yardımcısı, bakanlar, il valisi, belediye başkanı, ilin milletvekilleri, katkı veren hayırseverler, davetliler.<br>• Bağışçı kurdeleyi tören başladıktan 5 dakika sonra keser. Tören bitince Gündem\'e haber düşer.<br>• Sohbet kuralları burada da geçerli: küfür, bölücü içerik ve bağlantı yasak.</p></div>';
+      TR.son = "";
+      trCiz(d);
+      el("hyTrGonder").onclick = function () {
+        var m = String(el("hyTrMetin").value || "").trim(); if (m.length < 10) return toast("Konuşma en az 10 karakter olmalı.", true);
+        var b = el("hyTrGonder"); b.disabled = true;
+        trIslem("hayir_toren_konus", { p_toren: TR.id, p_metin: m }, "Konuşman kürsüden yayımlandı.").then(function () { var t = el("hyTrMetin"); if (t) t.value = ""; b.disabled = false; }, function () { b.disabled = false; });
+      };
+      trBaslat();
+    }, function (err) { var kp = el("hyTrKap"); if (kp) kp.innerHTML = '<div class="hy-kart"><h3>Açılamadı</h3><p>' + k(err.message) + "</p></div>"; });
+  };
+  window.hayirTorenAc = function (id) { TR.id = Number(id); TR.d = null; if (typeof modalKapat === "function") modalKapat(); ekranAc(window.hayirTorenEkrani); };
+  window.hayirTorenKatil = function (prot) { trIslem("hayir_toren_katil", { p_toren: TR.id, p_protokol: !!prot }, prot ? "Protokolde yerini aldın." : "Törene katıldın."); };
+  window.hayirTorenTepki = function (soz, tur) { trIslem("hayir_toren_tepki", { p_soz: soz, p_tur: tur }); };
+  window.hayirTorenGizle = function (soz) { onayla("Konuşmayı gizle", "Konuşma törenden kaldırılır.", "Gizle", true).then(function (e) { if (e) trIslem("hayir_toren_gizle", { p_soz: soz }, "Konuşma gizlendi."); }); };
+  window.hayirTorenKurdele = function () {
+    onayla("✂️ Kurdeleyi kes", "Kurdele kesilince tören biter, eser resmen açılır ve Gündem'e haber düşer. Konuşmalar kapanır.", "Kurdeleyi kes").then(function (e) { if (e) trIslem("hayir_toren_kurdele", { p_toren: TR.id }, "Kurdele kesildi. Hayırlı olsun!"); });
+  };
+  window.hayirTorenDavet = function () {
+    modal('<div class="hy-form"><h3 style="font-size:19px;font-weight:800">Protokole davet et</h3><p class="alt">Davet ettiğin oyuncu protokolde "Davetli" olarak yer alır ve konuşma yapabilir. En çok 5 kişi.</p>'
+      + '<label for="hyTrKad">Oyuncunun kullanıcı adı</label><input id="hyTrKad" type="text" autocomplete="off" autocapitalize="off" maxlength="40">'
+      + '<button class="btn altin" id="hyTrDavetOk">Davet et</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button></div>');
+    el("hyTrDavetOk").onclick = function () { var v = String(el("hyTrKad").value || "").trim(); if (!v) return toast("Kullanıcı adını yaz.", true); trIslem("hayir_toren_davet", { p_toren: TR.id, p_kad: v }, "Davet gönderildi."); };
+  };
+  window.hayirTorenZaman = function () {
+    var d = new Date(Date.now() + 3 * 3600e3); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+    var yerel = function (x) { var p = function (n) { return String(n).padStart(2, "0"); }; return x.getFullYear() + "-" + p(x.getMonth() + 1) + "-" + p(x.getDate()) + "T" + p(x.getHours()) + ":" + p(x.getMinutes()); };
+    modal('<div class="hy-form"><h3 style="font-size:19px;font-weight:800">Tören saatini değiştir</h3><p class="alt">En erken 1 saat, en geç 7 gün sonrası; 15 dakikalık dilimler. Saati yalnız bir kez değiştirebilirsin; katılımcılara bildirim gider.</p>'
+      + '<label for="hyTrSaat">Yeni tarih ve saat</label><input id="hyTrSaat" type="datetime-local" step="900" value="' + yerel(d) + '">'
+      + '<button class="btn altin" id="hyTrSaatOk">Saati kaydet</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button></div>');
+    el("hyTrSaatOk").onclick = function () {
+      var v = el("hyTrSaat").value; if (!v) return toast("Tarih ve saat seç.", true);
+      trIslem("hayir_toren_zaman", { p_toren: TR.id, p_bas: new Date(v).toISOString() }, "Tören saati güncellendi.");
+    };
+  };
 
   window.hayirEserleriEkrani = function () { stil(); iskelet("Hayır Eserleri", '<div class="hy" id="hyKap"><div class="yukleniyor">Yükleniyor…</div></div>', { geri: true }); ciz(); };
   window.hayirVitrinEkrani = function () { stil(); iskelet("Hayır Vitrini", '<div class="hy" id="hyKap"><div class="yukleniyor">Yükleniyor…</div></div>', { geri: true }); vitrinCiz(); };

@@ -386,7 +386,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: kendi özel mesajını süre sınırı olmadan herkesten silme. mesaj_silme ve mesaj_duzenleme'den SONRA.
   'zz_20261209_mesaj_sil_suresiz.sql',
   // 09.12.2026: Hayır eserleri (hayir_*): eser, ortak kampanya, rozet, vergi indirimi, il talep etkisi, fahri hemşehrilik.
-  'zz_20261209_hayir_eserleri.sql'];
+  'zz_20261209_hayir_eserleri.sql',
+  // 09.12.2026: Hayır eseri açılış töreni (hayir_toren*): protokol, konuşma, tepki, kurdele. hayir_eserleri'nden SONRA.
+  'zz_20261209_hayir_toren.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

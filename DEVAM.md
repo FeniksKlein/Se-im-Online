@@ -4,6 +4,13 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-17 HAYIR ESERİ AÇILIŞ TÖRENİ (sunucu canlıda; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** açılış töreni; oyuncular ve protokol katılabilsin, bağışçı konuşma yapsın.
+- **Sunucu** `gelistirici/sql/zz_20261209_hayir_toren.sql` (canlı `zz_20261209_hayir_toren`): tablolar `hayir_toren, _katilim, _davet, _soz, _tepki`; RPC `hayir_toren, hayir_torenler, hayir_toren_katil, _konus, _tepki, _kurdele, _zaman, _davet, _gizle`; cron `hayir-toren` (dakikada bir: başlayınca bildirim, bitince kapanış haberi). `hayir_eser_ac` eser açılınca töreni planlar; `hayir_il` + `torenler`, `hayir_eser_detay` + `toren`.
+- **Kurallar:** tören en az 3 saat sonraki ilk 21.00, 45 dk; bağışçı saati bir kez değiştirir (1 saat–7 gün, 15 dk dilim). Protokol sırası: Bağışçı, CB, TBMM Bşk., CB Yrd., Bakan, il Valisi (icisleri_atama), Belediye Bşk., ilin MV'leri, %10+ katkı veren, davetli (en çok 5). Konuşma: bağışçı 5, protokol 3; 10–1000 karakter; küfür/bölücü/bağlantı süzgeci + susturma (yazabilir_mi). Tepki 👏🎉❤️ (izleyici katılımı otomatik). Kurdele başladıktan 5 dk sonra; kesilmezse süre sonunda kapanır. Kapanış haberi protokol, katılımcı, tepki sayısı ve bağışçı konuşmasından alıntıyla. Moderatör (sohbet_tum) konuşma gizler.
+- **Ekran** `www/hayir_eserleri.js`: `hayirTorenAc(id)` canlı tören ekranı (5 sn'de bir, planlıda 30 sn'de bir yenilenir); Hayır Eserleri ve vitrinde "Açılış törenleri" listesi, il şeridinde tören çipi, eser detayında tören düğmesi.
+- **Test:** canlıda geri alınan işlemle (oyun saati törene kaydırılarak) planlama, saat değişimi, davet, konuşma yetkisi, tepki, CB protokolü, kurdele ve kapanış haberi TAMAM; `hayir_eserleri_arayuz.js` tören adımlarıyla TAMAM.
+
 ## 09.12.2026 — 2026.12.09-16 HAYIR ESERLERİ (sunucu canlıda; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** oyunculara para harcayacakları kalıcı eserler; fiyatlar yüksek, il başlığında kalıcı görünsün, hesaba rozet; vergi indirimi + il ekonomisine etki + fahri hemşehrilik; sert azlık.
 - **Sunucu** `gelistirici/sql/zz_20261209_hayir_eserleri.sql` (canlı `zz_20261209_hayir_eserleri_a` + `_b`): tablolar `hayir_tur/eser/kampanya/katki/bagis/vergi_hak/vergi_iade/il/fahri`; RPC `hayir_il, hayir_yaptir, hayir_kampanya_ac, hayir_katki, hayir_eser_detay, hayir_vitrin, hayir_fahri_ver`; cron `hayir-bakim` (10 dk: süresi dolan kampanya iadesi, bekleyen vergi iadesi, ay başı "Ayın Hayırseveri" haberi).
