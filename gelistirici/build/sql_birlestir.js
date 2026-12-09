@@ -373,7 +373,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 09.12.2026: sinema maliyetleri sabit; haftalık servet ölçümü kaldırıldı.
   'zz_20261209_sinema_sabit_maliyet.sql',
   // 09.12.2026: Müzik sektörü (mzk_*, muzik_*). Sinema altyapısını kullanır; sinema dosyalarından SONRA.
-  'zz_20261209_muzik_sektoru.sql'];
+  'zz_20261209_muzik_sektoru.sql',
+  'zz_20261209_muzik_mekan_il.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
