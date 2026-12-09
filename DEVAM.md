@@ -4,6 +4,11 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-04 GENEL KURUL: TUTANAK KENDİLİĞİNDEN KAYMIYOR (Destek #1759; yalnız istemci)
+- **Şikâyet (iOS, Meclis Başkanvekili):** Başkanlık paneli açıkken Genel Kurul tutanağı hiçbir şey yapmadan yukarı/aşağı kayıyordu.
+- **Sebep:** iPhone Safari'de kaydırma çapası (`overflow-anchor`) yok. Salon 5 sn'de bir tazelenirken tutanağın ÜSTÜNDEKİ Başkanlık kürsüsü (söz sırası, kürsüde, gündem dışı istemler), pano ve kürsü kartları yeniden çiziliyor; boyları değişince altındaki tutanak itiliyordu (ölçüm: 4 yeni söz isteminde 413 px). Android Chrome çapa kullandığı için orada görünmüyordu.
+- **Düzeltme** `gelistirici/www/tbmm_salon.js`: `yerlestir` artık `capali()` ile çizer — görünür alanın üstünde kalan bölüm büyür/küçülürse sayfa kaydırması aynı farkla, eski konumdan (mutlak) düzeltilir; oyuncu panelin başındaysa dokunulmaz. `tepkileriTazele` tutanak içindeki satır değişimlerinde de aynısını yapar; en alttaysa en altta kalır.
+- **Test:** yeni `gelistirici/test/tbmm_kayma_arayuz.js` (çapa kapalı = iPhone; panel büyür, küçülür, en üstte kalır) eski kodda KIRMIZI, yenide TAMAM; `tbmm_arayuz.js`, `meclis_soz_arayuz.js` TAMAM. Web'de hemen, telefonlarda sonraki mağaza sürümüyle.
 ## 10.12.2026 — 2026.12.10-03 EKONOMİ'DE MOBİL ŞUBE KARTI · DEVLET MERKEZİNDE KURUM KARTLARI (yalnız istemci)
 - Ekonomi › Özet'teki "Ekonomi Merkezi · Ekonominin nabzı" afişi yerine banka kartı görünümünde **Mobil Şube** kartı (menu_merkezleri.js ekonomiHero, yalnız Özet; diğer alt sekmelerin afişi aynı): Aç + Kartlarım · Krediler · Birikim · Para gönder. "Hemen işlem yap"taki Mobil Şube kutusu kaldırıldı (üste taşındı).
 - Devlet merkezi yeniden: "Makamların" (Makamım, Belediyem, Bakanlık masam) + "Devletin kurumları": üç büyük renkli kurum kartı — YÜRÜTME Cumhurbaşkanlığı ve Hükümet (çipler: Resmî Gazete, Mevzuat, bütçe, kriz, seslenişler, etkinlikler, tarih), YARGI Adliye ve Yargı (Gözaltı ve Avukat, UYAP, Baro, Hukuk büroları), İL İDARESİ Valilik (CİMER, Halk Hareketleri). alt_menu.js'de `kurum` kart türü (am-kurum/am-kb/am-cip), arama süzgeci kapsar.

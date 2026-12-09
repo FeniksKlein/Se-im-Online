@@ -389,11 +389,20 @@
     var ak = $1('#gkAkis'); if (!ak) return;
     var G = S.G || {}, B = S.B || {}, imza = JSON.stringify([G.tepki, B.tepkilerim, G.gizlenen, G.b && G.b.durum]);
     if (S.imza.tepki === imza) return; S.imza.tepki = imza;
+    var altta = ak.scrollTop + ak.clientHeight >= ak.scrollHeight - 80, ust = ak.getBoundingClientRect().top, fark = 0, eskiTop = ak.scrollTop;
     $$('[data-tid]', ak).forEach(function (el) {
       var id = +el.getAttribute('data-tid'), x = S.satir[id]; if (!x) return;
       if ((G.gizlenen || []).indexOf(id) >= 0 && !x.gz) { x.gz = true; x.m = '(Bu bölüm Oyun Yönetimince tutanaktan çıkarıldı.)'; }
-      if (x.gz || x.tur === 'konusma' || x.tur === 'laf') { var yeni = satirHtml(x, true); if (el.outerHTML !== yeni) el.outerHTML = yeni; }
+      if (x.gz || x.tur === 'konusma' || x.tur === 'laf') {
+        var yeni = satirHtml(x, true); if (el.outerHTML === yeni) return;
+        /* 10.12.2026 (#1759): okunan yerin üstündeki satırın boyu değişince tutanak kaymasın */
+        var r = el.getBoundingClientRect(), sonraki = el.nextElementSibling;
+        el.outerHTML = yeni;
+        var yeniEl = sonraki ? sonraki.previousElementSibling : ak.lastElementChild;
+        if (!altta && r.top < ust && yeniEl) fark += yeniEl.getBoundingClientRect().height - r.height;
+      }
     });
+    if (altta) ak.scrollTop = ak.scrollHeight; else if (Math.abs(fark) >= 1) ak.scrollTop = Math.max(0, eskiTop + fark);
   }
 
   /* ---------------------------------------------------------- Başkanlık paneli */
@@ -492,12 +501,32 @@
   }
 
   /* ---------------------------------------------------------- çizim */
+  /* 10.12.2026 (#1759): iPhone Safari'de kaydırma çapası (overflow-anchor) yok. Başkanlık paneli ya da kürsü/pano
+     kartı yeniden çizilip boyu değişince altındaki tutanak kendiliğinden kayıyordu. Görünür alanın üstünde kalan bir
+     bölüm büyür/küçülürse kaydırma konumu aynı farkla düzeltilir; oyuncunun baktığı yer yerinden oynamaz. */
+  function kaydirici(el) {
+    for (var x = el; x && x !== document.body && x !== document.documentElement; x = x.parentElement) {
+      var o = getComputedStyle(x).overflowY;
+      if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight + 1) return x;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+  function ustKenar(sc) { return sc === document.scrollingElement || sc === document.documentElement ? 0 : sc.getBoundingClientRect().top; }
+  function capali(el, sc, fn) {
+    var r = null;
+    try { if (sc && el.getClientRects().length) r = el.getBoundingClientRect(); } catch (_) {}
+    var yukarida = r && r.top < ustKenar(sc) - 1, eski = sc ? sc.scrollTop : 0;
+    fn();
+    if (!yukarida) return;
+    /* += değil: içerik kısalınca tarayıcı konumu zaten kırpmış olabilir, eski konumdan hesapla */
+    try { var fark = el.getBoundingClientRect().height - r.height; if (Math.abs(fark) >= 1) sc.scrollTop = Math.max(0, eski + fark); } catch (_) {}
+  }
   function yerlestir(id, html, korunur) {
     var el = $1('#' + id); if (!el) return;
     if (S.imza[id] === html) return; S.imza[id] = html;
     var deger = null, odak = false, lafDeger = null;
     if (korunur) { var ta = $1('#gkMetin'); if (ta) { deger = ta.value; odak = document.activeElement === ta; } var lf = $1('#gkLaf'); if (lf) lafDeger = lf.value; }
-    el.innerHTML = html;
+    capali(el, kaydirici(el.parentElement), function () { el.innerHTML = html; });
     if (korunur) {
       var ta2 = $1('#gkMetin');
       if (ta2) { ta2.value = deger != null ? deger : taslakAl(); if (odak) ta2.focus(); ta2.oninput = function () { taslakKaydet(ta2.value); sayac(); }; sayac(); }
