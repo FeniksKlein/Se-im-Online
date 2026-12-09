@@ -4,6 +4,9 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-24 GÜNDEM: DESTEKÇİLER DUVARI SIRALAMAYA ALINDI
+- Ercan duvarı göremedi: `gundem_yayin_makam.js` Gündem sıralamasında `#m2Gundem` yoktu, bu yüzden en alta düşüyordu. Artık Sandık › Manşet › **Destekçiler Duvarı** › Siyaset Yarışması sırasında.
+
 ## 09.12.2026 — 2026.12.09-23 DESTEKÇİLER ONUR LİSTESİ + PARTİ BÜYÜK BAĞIŞÇILARI (sunucu canlıda; ekran web'de, telefonlarda sonraki mağaza sürümüyle)
 - **İstek (Ercan):** oyuna ve partilere (satın almayla) en çok destek verenlerin listeleri görünür olsun — "hepsini yap".
 - **Sunucu** `gelistirici/sql/zz_20261209_destekci_onur.sql` (canlı aynı ad + `v_ay` yaması; dosya son hâl): `public.destekci_onur()` (bu ayın duvarı, tüm zamanların duvarı — en yüksek kademe/ay sayısı/ilk ay, Kurucu Destekçiler katılım sırasıyla, Destekçi Rozeti sahipleri; yasaklılar yok; gerçek para tutarı yok). `public.parti_bagiscilar(p_parti)` (m2_bagisci'den ilk 20: oyun parası toplamı, bağış sayısı, unvan sürüyor mu).

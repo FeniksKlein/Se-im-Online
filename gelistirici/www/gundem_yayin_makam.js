@@ -133,6 +133,7 @@
    var kayan=bul(".serit");
    var sandik=bul(".so-sandik-giris");
    var manset=bul("#m2Manset");
+   var duvar=bul("#m2Gundem"); // 09.12.2026: Destekçiler Duvarı (boşken tek satır) manşetin hemen altında; sıralamada yoktu, en alta düşüyordu
    var yarisma=bul("#syGirisYer"); // 09.12.2026: Siyaset Yarışması kartı, manşetin altında
    var sinema=bul("#snGirisYer"); // 09.12.2026: Sinema ve Dizi sektörü kartı, yarışmanın altında
    var secim=bul(".secim-ust,.so-canli-oylama");
@@ -157,7 +158,7 @@
    var akis=bul(".so-canli-akis");
    var hafta=bul(".sm-gundem");
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,yarisma,sinema,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
+   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,duvar,yarisma,sinema,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{
