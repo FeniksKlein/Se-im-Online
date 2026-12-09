@@ -257,6 +257,7 @@
   function ekonomiKartKoy(d) {
     if (!window.SO_ONE_CIKAN || !ekonomide()) return;
     window.SO_ONE_CIKAN.koy(ekonomiKartVeri(d), ic => {
+      const g = document.getElementById("soEkoOzetGrid"); if (g) return { el: g, yer: "afterbegin" };   // 10.12.2026: Özet'te küçük ızgara
       const k = ic.querySelector(":scope > .so-ekonomi"); if (k) return { el: k, yer: "beforebegin" };
       return { el: ic, yer: "afterbegin" };
     });

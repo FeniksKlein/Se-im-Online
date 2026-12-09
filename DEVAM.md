@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-06 EKONOMİ ÖZET DÜZENİ + ALT ÇUBUK ROZETLERİ (yalnız istemci)
+- Özet'te Mobil Şube tek: ikinci "Bankacılık · Tek merkez" kartı (mobilSubeOneCikar) Özet'ten çıkarıldı (Bankalar sekmesinde duruyor).
+- Özet sırası: Mobil Şube → **Hemen işlem yap** → "Göstergeler ve haklar" küçük ızgarası (Ticaret Odası, Piyasa panosu, Ekonomik Denge, Fiyat Tarifesi kartları başka modüllerden gelir; menu_merkezleri.js `ekoOzetYerlestir` gözcüsü onları #soEkoOzetGrid'e taşır ve küçültür, dokununca kendi ekranı açılır; diğer alt sekmelerde gizli) → banka sahibi işlemleri → kişisel durum → Türkiye ekonomisi göstergeleri. ticaret_odasi.js kartı ızgara varsa oraya koyar.
+- Alt çubuk: sayı rozetleri kırpılıyordu (.am-i ve #dmSayi'ye başka bir stilden overflow:hidden geliyordu; çubuğun üst boşluğu da dardı) → overflow görünür, üst boşluk 11 px, rozet 20 px kırmızı, okunaklı.
+- "Yeni misin?" bandı 2026.12.10-05'ten beri yalnız Hesabım'da.
+
 ## 10.12.2026 — 2026.12.10-05 GÜNDEM'DEN KONU SEKMELERİNE TAŞIMALAR (2) (yalnız istemci)
 - Cüzdan çipindeki altın + (mağaza) kaldırıldı (magaza.js; kart ödülü kırmızı noktası artık üst çubuktaki Mağaza düğmesinde).
 - Hesabım merkezinin başına: selamlama kartı (premium `soPaKarsilama`, data-pa-hesap) + Ek İşler şeridi + "Oyunu öğren" kartı (#amOgYer çapası; ogretici.js kartYerlestir SO_ALT_MENU'de k_ben'e yerleşir). Hesabım ızgarasındaki Ek işler kutusu (şerit varken) gizli. Gündem'de yalnız maaş kumbarası kaldı (premium HERO.gundem görünmez çapa + kumbara).
