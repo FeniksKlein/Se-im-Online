@@ -72,6 +72,13 @@
       vit.querySelector('button').onclick = function () { ekranAc(function () { return window.adayVitriniAc(); }); };
       pAday.appendChild(vit);
     }
+    if (typeof window.belAdayVitriniAc === 'function') {
+      var bvit = document.createElement('div'); bvit.className = 'kart';
+      bvit.innerHTML = '<h3>İl il belediye başkanı adayları</h3><p class="alt">Bütün partilerin hangi ilde kimi belediye başkanı adayı gösterdiğini haritada gör.</p>' +
+        '<button class="btn ikinci" type="button">Belediye aday haritasını aç</button>';
+      bvit.querySelector('button').onclick = function () { ekranAc(function () { return window.belAdayVitriniAc(); }); };
+      pAday.appendChild(bvit);
+    }
 
     // Üyeler paneli
     var pUye = document.createElement('div'); pUye.id = 'psUye';

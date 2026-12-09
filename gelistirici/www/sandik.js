@@ -357,6 +357,7 @@
     h += '<div class="bolum-bas"><h2>Bilmen gerekenler</h2></div>' + bilgiBolumu(p);
     h += '<div class="kart">' +
       (fn('adayVitriniAc') ? '<button type="button" class="sn-satir" onclick="adayVitriniAc()"><span class="o"><b>Aday Vitrini</b><span>Hangi ilde kim aday, kaçıncı sırada; aday lansmanları</span></span><span class="d">Aç ›</span></button>' : '') +
+      (fn('belAdayVitriniAc') ? '<button type="button" class="sn-satir" onclick="belAdayVitriniAc()"><span class="o"><b>Belediye başkanı adayları</b><span>81 ilde hangi parti kimi aday gösterdi; bildirgeler</span></span><span class="d">Aç ›</span></button>' : '') +
       (fn('soGundemTakvimAc') ? '<button type="button" class="sn-satir" onclick="soGundemTakvimAc()"><span class="o"><b>Eski sonuçlar ve seçim arşivi</b><span>Sonuçlanan seçimlerin tamamı</span></span><span class="d">Aç ›</span></button>' : '') +
       (typeof anketEkrani === 'function' ? '<button type="button" class="sn-satir" onclick="ekranAc(anketEkrani)"><span class="o"><b>Haftalık siyasi anket</b><span>Şu an seçim olsa tablo nasıl olurdu?</span></span><span class="d">Aç ›</span></button>' : '') +
       '</div></div>';

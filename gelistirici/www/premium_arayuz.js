@@ -459,6 +459,7 @@
     muzik: function () { var f = g('muzikSektoruAc'); f ? f() : hata(); },
     tesis: function () { var f = g('yatirimTesisleriAc'); f ? f() : hata(); },
     adayVitrini: function () { var f = g('adayVitriniAc'); f ? f() : hata(); },
+    belAdayVitrini: function () { var f = g('belAdayVitriniAc'); f ? f() : hata(); },
     ilMasasi: function () { var f = g('ilBaskanligiGiris'); f ? f() : hata(); },
     oda: function () { var f = g('ticaretOdasiEkrani'); f ? ac(function () { return f(); }) : hata(); },
     genelMerkez: function () { var f = g('genelMerkezAc'); f ? f() : hata(); },
@@ -881,6 +882,7 @@
         g('valilikEkrani') ? karo('@valilik', 'Valilik', 'Sınav, havuz, atama', on('valilik'), yeniRz()) : '',
         g('genelMerkezAc') && p.parti ? karo('@gmerkez', 'Genel Merkez', 'Partinin binası, inşaat fonu', on('genelMerkez'), yeniRz()) : '',
         g('adayVitriniAc') ? karo('@aday', 'Aday Vitrini', 'İl il MV adayları, lansman', on('adayVitrini'), yeniRz()) : '',
+        g('belAdayVitriniAc') ? karo('@aday', 'Belediye Adayları', 'İl il, parti parti', on('belAdayVitrini'), yeniRz()) : '',
         g('ilBaskanligiGiris') && p.parti ? karo('@ilmasa', 'İl Başkanlığı', 'İl örgütü masası, kongre', on('ilMasasi'), yeniRz()) : '',
         karo('meclis', 'Meclis', m && m.dolu != null ? m.dolu + '/' + (m.toplam || 600) + ' sandalye' : 'Kanun ve oylama', on('sekme', 'meclis')),
         karo('parti', 'Partiler', p.parti ? p.parti.kisa + ' ve ittifaklar' : 'Katıl ya da kur', on('sekme', 'parti')),
@@ -985,6 +987,7 @@
     e('kisiler', '#2e86de', 'Çevrimiçi oyuncular', 'Şu an oyunda olanlar', ['cevrimici'], 'çevrimiçi online', 'Kişiler');
     if (g('soYayinGit')) { e('gazete', '#d8425e', 'Gazeteler ve Dergiler', 'Gazeteler ve karikatür dergileri', ['kod', 'soYayinGit("basin")'], 'gazete köşe yazısı dergi karikatür mizah basın yayın', 'Basın'); e('kitap', '#d8425e', 'Kitaplar ve yayınevleri', 'Kitap oku, satın al, yayımla', ['kod', 'soYayinGit("kitap")'], 'kitap yayınevi yazar', 'Basın'); }
     if (g('ilBaskanligiGiris')) e('sehir', '#2f9e8f', 'İl Başkanlığı Masası', 'İl örgütü: kurul, karar, miting, stant, açıklama, kasa; il kongresi', ['kod', 'ilBaskanligiGiris()'], 'il başkanı il başkanlığı il örgütü teşkilat masa yönetim kurulu karar miting stant açıklama duyuru kasa ödenek kongre il kongresi genel merkez atama', 'Siyaset');
+    if (g('belAdayVitriniAc')) e('sandik', '#d4a537', 'Belediye başkanı adayları', 'Hangi ilde hangi parti kimi aday gösterdi; harita', ['kod', 'belAdayVitriniAc()'], 'belediye başkanı adayı aday yerel seçim il il parti harita bildirge', 'Siyaset');
     if (g('adayVitriniAc')) { e('sandik', '#d4a537', 'Aday Vitrini', 'Hangi ilde kim milletvekili adayı, kaçıncı sırada; harita', ['kod', 'adayVitriniAc()'], 'aday vitrin milletvekili adayı liste sıra il il harita ön seçim aday adayı lansman tanıtım', 'Siyaset'); e('megafon', '#d4a537', 'Aday lansmanları', 'Partilerin aday tanıtım lansmanları: katıl, alkışla', ['kod', 'adayVitriniAc()'], 'lansman aday tanıtım sahne alkış canlı parti', 'Siyaset'); }
     if (g('sandikAc')) e('sandik', '#e0565b', 'Sandık', 'Oy kullan, seçim takvimi, başvurular, sayım ve sonuçlar', ['kod', 'sandikAc()'], 'sandık oy ver oy kullan pusula seçim takvim aday başvuru sonuç sayım kongre kurultay ön seçim belediye genel seçim cumhurbaşkanı oda baro dernek halk oylaması referandum seçmen kartı', 'Siyaset');
     if (g('soGundemTakvimAc')) e('sandik', '#16a0a6', 'Seçim takvimi', 'Yaklaşan seçimler ve eski sonuçlar', ['kod', 'soGundemTakvimAc()'], 'seçim takvim aday başvuru sandık sonuç', 'Siyaset');

@@ -208,6 +208,7 @@
       '<div class="av-ust"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="av-cip altin">Genel Seçim' + (v.takvim && v.takvim.secim_bas ? ' · ' + esc(zaman(v.takvim.secim_bas)) : '') + '</span>' +
       (v.kesin ? '<span class="av-cip yesil">Listeler kesin</span>' : '<span class="av-cip">Listeler kesinleşmedi</span>') + (canli ? '<span class="av-cip canli">' + canli + ' lansman</span>' : '') + '</div>' +
       '<h2>' + esc(toplam) + ' parti adayı · ' + esc(v.toplam_kontenjan || 600) + ' sandalye</h2><p>' + esc(v.asama_yazi || '') + '</p>' + asamaAdimlari(v) + '</div>' +
+      belGirisHtml('Yerel seçim: 81 ilde hangi parti kimi belediye başkanı adayı gösterdi') +
       ((v.ben && v.ben.lansman_yetkili) ? '<button type="button" class="av-giris" onclick="adayLansmanDuzenleAc()"><span class="av-ik">' + IKON_SAHNE + '</span><span class="orta"><b>Aday lansmanı düzenle</b><small>Adaylarını sahneye çıkar: il ya da Türkiye geneli, canlı salon, alkış ve haber.</small></span><span class="ok">›</span></button>' : '') +
       (lansmanlar.length ? '<div class="kart"><h2 style="font-size:17px;font-weight:800;margin:0 0 8px">Aday lansmanları</h2><div class="av-l-serit">' + lansmanlar.slice(0, 12).map(lansmanKart).join('') + '</div></div>' : '') +
       '<div class="kart"><label for="avAra" class="kucuk" style="display:block;margin-bottom:6px;font-size:15px;font-weight:700">Aday ara</label><input id="avAra" class="av-ara" type="search" enterkeyhint="search" autocomplete="off" placeholder="Ad soyad ya da kullanıcı adı"><div id="avAraSonuc"></div></div>' +
@@ -549,6 +550,177 @@
     };
   }
 
+  /* =====================================================================
+     BELEDİYE BAŞKANI ADAY VİTRİNİ (09.12.2026, 2026.12.09-14)
+     İstek (Ercan): "Partilerin nerede adayları kimler, bunları görebilecekleri ekran hazırla."
+     Sunucu: public.bel_aday_vitrini(p_secim) — tek çağrı, 81 il + partiler. Oylar yalnız sonuçtan sonra gelir.
+     Ekranlar: belAdayVitriniAc() (harita + parti süzgeci + arama + 81 il), belAdayVitriniIl(id) (ildeki adaylar, bildirgeler).
+     ===================================================================== */
+  var B = { v: null, at: 0, parti: null, ara: '' };
+  var ASAMA_BEL = { aday: 'Adaylar belli', oylama: 'Sandık açık', sayim: 'Sayım sürüyor', sonuc: 'Sonuçlandı' };
+
+  function belCss() {
+    css();
+    if (document.getElementById('bav-css')) return;
+    var s = document.createElement('style'); s.id = 'bav-css';
+    s.textContent = [
+      '.bav-cipler{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}',
+      '.bav-cip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.bav-aday{display:flex;gap:10px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line2,#2a3045)}.bav-aday:last-child{border-bottom:0}',
+      '.bav-aday .orta{flex:1;min-width:0}.bav-aday b{font-size:16px;overflow-wrap:anywhere}.bav-aday small{display:block;font-size:13px;opacity:.8;line-height:1.4;margin-top:2px}',
+      '.bav-aday .isim{display:block;min-height:36px;background:none;border:0;color:inherit;font:inherit;padding:4px 0;text-align:left;font-weight:800;font-size:16px;overflow-wrap:anywhere}',
+      '.bav-bildirge{font-size:14px;line-height:1.5;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.92;max-height:7.5em;overflow:hidden;position:relative}',
+      '.bav-bildirge.acik{max-height:none}',
+      '.bav-dev{background:none;border:0;color:#f2c46d;font:inherit;font-size:13.5px;font-weight:700;padding:6px 0;min-height:40px}',
+      '.bav-kazandi{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#2c6e4a;color:#d6ffe6;font-size:12px;font-weight:800;vertical-align:middle}',
+      '.bav-pkart{border-left:4px solid var(--pr,#888)}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  function belGetir(zorla) {
+    if (!zorla && B.v && Date.now() - B.at < 60000) return Promise.resolve(B.v);
+    return API.rpc('bel_aday_vitrini', {}).then(function (v) { B.v = v; B.at = Date.now(); return v; });
+  }
+  function belPartiler(v) { var m = {}; (v.partiler || []).forEach(function (p) { m[p.id] = p; }); return m; }
+  var BAGIMSIZ = { kisa: 'Bağımsız', ad: 'Bağımsız aday', renk: '#8a93ad' };
+  function normal(s) { return String(s || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, function (c) { return { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' }[c]; }); }
+
+  function belEkran() {
+    belCss(); durdur();
+    if (typeof iskelet === 'function') iskelet('Belediye Başkanı Adayları', '<div class="yukleniyor">Yükleniyor…</div>', { geri: true });
+    belGetir(true).then(belCiz).catch(function (err) { var x = ic(); if (x) x.innerHTML = '<div class="kart"><div class="bos">' + esc(hata(err)) + '</div></div>'; });
+  }
+
+  function belHarita(v, pr) {
+    var H = (window.VERI || (typeof VERI !== 'undefined' ? VERI : {})).harita;
+    if (!H || !H.il) return '';
+    var il = {}; (v.iller || []).forEach(function (x) { il[x.id] = x; });
+    var enCok = Math.max(1, (v.iller || []).reduce(function (m, x) { return Math.max(m, (x.adaylar || []).length); }, 0));
+    var renk = function (id) {
+      var x = il[id], ls = (x && x.adaylar) || [];
+      if (B.parti) { var var_ = ls.some(function (a) { return String(a.parti_id) === B.parti; }); return var_ ? { f: (pr[B.parti] || {}).renk || '#f2c46d', o: .95 } : { f: '#2a2f45', o: 1 }; }
+      if (!ls.length) return { f: '#2a2f45', o: 1 };
+      return { f: '#f2c46d', o: .2 + .8 * (ls.length / enCok) };
+    };
+    return '<svg viewBox="0 0 ' + H.w + ' ' + H.h + '" role="img" aria-label="Belediye başkanı adayları haritası"><g stroke="#0b0f1f" stroke-width="1.3">' +
+      Object.keys(H.il).map(function (id) {
+        var r = renk(+id), x = il[+id] || {};
+        return '<path d="' + H.il[id].d + '" fill="' + esc(r.f) + '" fill-opacity="' + r.o.toFixed(2) + '" onclick="belAdayVitriniIl(' + (+id) + ')"><title>' + esc(x.ad || '') + ' · ' + ((x.adaylar || []).length) + ' aday</title></path>';
+      }).join('') + '</g></svg>';
+  }
+
+  function belCiz(v) {
+    var x = ic(); if (!x) return;
+    if (!v || !v.secim) { x.innerHTML = '<div class="kart"><div class="bos">Takvimde belediye seçimi yok.</div></div>'; return; }
+    var pr = belPartiler(v), s = v.secim;
+    var toplam = (v.iller || []).reduce(function (t, i) { return t + (i.adaylar || []).length; }, 0);
+    var bag = (v.iller || []).reduce(function (t, i) { return t + (i.adaylar || []).filter(function (a) { return !a.parti_id; }).length; }, 0);
+    var benim = (v.iller || []).filter(function (i) { return i.id === v.benim_il; })[0];
+    var cipAsama = s.asama === 'oylama' ? '<span class="av-cip canli">' + ASAMA_BEL.oylama + '</span>' : s.asama === 'sonuc' ? '<span class="av-cip yesil">' + ASAMA_BEL.sonuc + '</span>' : '<span class="av-cip">' + esc(ASAMA_BEL[s.asama] || '') + '</span>';
+    var ust = '<div class="av-ust"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="av-cip altin">Yerel Seçim · ' + esc(zaman(s.oy_bas)) + '</span>' + cipAsama + '</div>' +
+      '<h2>' + toplam + ' belediye başkanı adayı · 81 il</h2>' +
+      '<p>' + (v.partiler || []).length + ' parti' + (bag ? ' ve ' + bag + ' bağımsız aday' : '') + ' yarışıyor. Bir ile dokun; adayları ve seçim bildirgelerini gör.</p>' +
+      (s.ek_son && s.asama === 'aday' ? '<p class="kucuk" style="opacity:.9">Partilerin ek aday belirleme süresi ' + esc(zaman(s.ek_son)) + "'e kadar açık; liste değişebilir.</p>" : '') +
+      (s.asama === 'aday' ? '<p class="kucuk" style="opacity:.9">Sandık ' + esc(zaman(s.oy_bas)) + "'de açılır, " + esc(saat(s.oy_bit)) + "'de kapanır.</p>" : '') + '</div>';
+    var benimHtml = benim ? '<div class="kart"><h2 style="font-size:17px;font-weight:800;margin:0 0 4px">Senin ilin: ' + esc(benim.ad) + '</h2>' +
+      ((benim.adaylar || []).length ? (benim.adaylar || []).map(function (a) { var p = a.parti_id ? (pr[a.parti_id] || {}) : BAGIMSIZ; return '<button type="button" class="av-satir" onclick="belAdayVitriniIl(' + benim.id + ')"><span class="av-nok" style="background:' + esc(p.renk || '#777') + '"></span><div class="orta"><b>' + esc(a.ad) + '</b><small>' + esc(p.ad || p.kisa || '') + '</small></div><span aria-hidden="true">›</span></button>'; }).join('')
+        : '<div class="kucuk">Bu ilde henüz aday yok.</div>') + '</div>' : '';
+    var seg = '<div class="av-seg" role="tablist"><button type="button" class="' + (!B.parti ? 'aktif' : '') + '" data-bp="">Tüm partiler</button>' +
+      (v.partiler || []).map(function (p) { return '<button type="button" class="' + (B.parti === String(p.id) ? 'aktif' : '') + '" data-bp="' + p.id + '"><span class="av-nok" style="background:' + esc(p.renk) + '"></span>' + esc(p.kisa) + ' · ' + p.aday + '</button>'; }).join('') + '</div>';
+    var lejant = B.parti ? '<span><span class="av-nok" style="background:' + esc((pr[B.parti] || {}).renk) + '"></span>' + esc((pr[B.parti] || {}).kisa) + ' adayı olan iller</span><span><span class="av-nok" style="background:#2a2f45"></span>Adayı yok</span>'
+      : '<span><span class="av-nok" style="background:#f2c46d"></span>Koyu = çok aday</span>';
+    var partilerHtml = '<div class="kart"><h2 style="font-size:17px;font-weight:800;margin:0 0 6px">Partiler</h2>' + (v.partiler || []).map(function (p) {
+      return '<button type="button" class="av-satir" data-bp="' + p.id + '">' + amb(p, 36) + '<div class="orta"><b>' + esc(p.ad) + '</b><small>' + p.aday + ' ilde aday · ' + (81 - p.aday) + ' ilde adayı yok</small></div><span aria-hidden="true">›</span></button>';
+    }).join('') + '</div>';
+    x.innerHTML = ust + benimHtml +
+      '<div class="kart"><label for="bavAra" style="display:block;margin-bottom:6px;font-size:15px;font-weight:700">Aday ya da il ara</label><input id="bavAra" class="av-ara" type="search" enterkeyhint="search" autocomplete="off" placeholder="Ad soyad, kullanıcı adı ya da il" value="' + esc(B.ara) + '"><div id="bavAraSonuc"></div></div>' +
+      '<div class="kart" style="padding:12px">' + seg + '<div class="av-harita">' + belHarita(v, pr) + '</div><div class="av-lejant">' + lejant + '</div></div>' +
+      '<div class="kart" id="bavIller"></div>' + partilerHtml;
+    belIllerCiz(v, pr);
+    x.querySelectorAll('[data-bp]').forEach(function (b) { b.onclick = function () {
+      var k = b.dataset.bp || null, satir = b.classList.contains('av-satir');
+      B.parti = !k ? null : (satir ? k : (B.parti === k ? null : k));
+      belCiz(B.v || v);
+      var h = document.getElementById('bavIller'); if (h && b.classList.contains('av-satir') && h.scrollIntoView) h.scrollIntoView({ block: 'start' });
+    }; });
+    var ara = document.getElementById('bavAra');
+    if (ara) { ara.oninput = function () { B.ara = ara.value; belAraCiz(v, pr); }; if (B.ara) belAraCiz(v, pr); }
+  }
+
+  function belIllerCiz(v, pr) {
+    var y = document.getElementById('bavIller'); if (!y) return;
+    if (B.parti) {
+      var p = pr[B.parti] || {}, var_ = [], yok = [];
+      (v.iller || []).forEach(function (i) { var a = (i.adaylar || []).filter(function (a) { return String(a.parti_id) === B.parti; })[0]; if (a) var_.push([i, a]); else yok.push(i); });
+      y.className = 'kart bav-pkart'; y.style.setProperty('--pr', p.renk || '#888');
+      y.innerHTML = '<div class="av-liste-bas">' + amb(p, 40) + '<div class="orta"><h3>' + esc(p.ad) + '</h3><div class="kucuk">' + var_.length + ' ilde belediye başkanı adayı</div></div></div>' +
+        var_.map(function (r) { return '<button type="button" class="av-satir" onclick="belAdayVitriniIl(' + r[0].id + ')"><span class="av-por">' + por(r[1].kad, p.renk) + '</span><div class="orta"><b>' + esc(r[0].ad) + '</b><small>' + esc(r[1].ad) + (r[1].yasadigi_il ? ' · yaşadığı il: ' + esc(r[1].yasadigi_il) : '') + '</small></div><span aria-hidden="true">›</span></button>'; }).join('') +
+        (yok.length ? '<p class="kucuk" style="margin-top:8px">Adayı olmayan iller (' + yok.length + '): ' + yok.map(function (i) { return esc(i.ad); }).join(', ') + '.</p>' : '');
+      return;
+    }
+    y.className = 'kart'; y.style.removeProperty('--pr');
+    y.innerHTML = '<h2 style="font-size:17px;font-weight:800;margin:0 0 6px">81 il</h2>' + (v.iller || []).map(function (i) {
+      var ls = i.adaylar || [];
+      return '<button type="button" class="av-satir" onclick="belAdayVitriniIl(' + i.id + ')"><div class="orta"><b>' + esc(i.ad) + '</b><small>' + (ls.length ? ls.length + ' aday' : 'Henüz aday yok') + '</small>' +
+        (ls.length ? '<div class="bav-cipler">' + ls.map(function (a) { var p = a.parti_id ? (pr[a.parti_id] || {}) : BAGIMSIZ; return '<span class="bav-cip"><span class="av-nok" style="background:' + esc(p.renk || '#777') + '"></span>' + esc(p.kisa || '') + ' · ' + esc(a.ad) + '</span>'; }).join('') + '</div>' : '') +
+        '</div><span aria-hidden="true">›</span></button>';
+    }).join('');
+  }
+
+  function belAraCiz(v, pr) {
+    var out = document.getElementById('bavAraSonuc'); if (!out) return;
+    var q = normal(B.ara).trim();
+    if (q.length < 2) { out.innerHTML = ''; return; }
+    var sonuc = [];
+    (v.iller || []).forEach(function (i) {
+      var ilUyar = normal(i.ad).indexOf(q) >= 0;
+      (i.adaylar || []).forEach(function (a) { if (ilUyar || normal(a.ad).indexOf(q) >= 0 || normal(a.kad).indexOf(q) >= 0) sonuc.push([i, a]); });
+    });
+    out.innerHTML = sonuc.length ? sonuc.slice(0, 30).map(function (r) {
+      var p = r[1].parti_id ? (pr[r[1].parti_id] || {}) : BAGIMSIZ;
+      return '<button type="button" class="av-satir" onclick="belAdayVitriniIl(' + r[0].id + ')"><span class="av-nok" style="background:' + esc(p.renk || '#777') + '"></span><div class="orta"><b>' + esc(r[1].ad) + '</b><small>' + esc(r[0].ad) + ' · ' + esc(p.kisa || '') + '</small></div><span aria-hidden="true">›</span></button>';
+    }).join('') : '<div class="kucuk" style="padding:8px 0">Eşleşen aday bulunamadı.</div>';
+  }
+
+  function belIlEkran(id) {
+    belCss(); durdur();
+    var ad = ''; try { var b = (window.VERI || VERI).iller.find(function (x) { return x.id === id; }); ad = b ? b.ad : ''; } catch (_) {}
+    if (typeof iskelet === 'function') iskelet(ad ? ad + ' belediye başkanı adayları' : 'Belediye başkanı adayları', '<div class="yukleniyor">Yükleniyor…</div>', { geri: true });
+    belGetir(false).then(function (v) { belIlCiz(v, id); }).catch(function (err) { var x = ic(); if (x) x.innerHTML = '<div class="kart"><div class="bos">' + esc(hata(err)) + '</div></div>'; });
+  }
+
+  function belIlCiz(v, id) {
+    var x = ic(); if (!x) return;
+    var pr = belPartiler(v), s = v.secim || {};
+    var il = (v.iller || []).filter(function (i) { return i.id === id; })[0];
+    if (!il) { x.innerHTML = '<div class="kart"><div class="bos">İl bulunamadı.</div></div>'; return; }
+    var ls = il.adaylar || [], sonuc = s.asama === 'sonuc';
+    var enCok = sonuc && ls.length ? Math.max.apply(null, ls.map(function (a) { return a.oy || 0; })) : null;
+    var adayHtml = ls.map(function (a, k) {
+      var p = a.parti_id ? (pr[a.parti_id] || {}) : BAGIMSIZ;
+      var bildirge = a.vaat ? '<div class="bav-bildirge" id="bavB' + k + '">' + esc(a.vaat) + '</div>' + (a.vaat.length > 260 ? '<button type="button" class="bav-dev" data-ac="bavB' + k + '">Bildirgenin tamamı</button>' : '') : '';
+      return '<div class="bav-aday"><span class="av-por">' + por(a.kad, p.renk) + '</span><div class="orta">' +
+        '<button type="button" class="isim" data-kad="' + esc(a.kad) + '">' + esc(a.ad) + '</button>' + (sonuc && enCok > 0 && a.oy === enCok ? '<span class="bav-kazandi">Kazandı</span>' : '') +
+        '<small><span class="av-nok" style="background:' + esc(p.renk || '#777') + ';margin-right:5px;vertical-align:middle"></span>' + esc(p.ad || p.kisa || '') +
+        (a.yasadigi_il ? ' · yaşadığı il: ' + esc(a.yasadigi_il) : '') + (sonuc ? ' · ' + (a.oy || 0) + ' oy' : '') + '</small>' + bildirge + '</div></div>';
+    }).join('');
+    var olmayan = (v.partiler || []).filter(function (p) { return !ls.some(function (a) { return a.parti_id === p.id; }); });
+    x.innerHTML =
+      '<div class="av-ust"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="av-cip altin">Belediye başkanlığı</span>' + (v.benim_il === il.id ? '<span class="av-cip yesil">Senin ilin</span>' : '') + '<span class="av-cip">' + esc(ASAMA_BEL[s.asama] || '') + '</span></div>' +
+      '<h2>' + esc(il.ad) + '</h2><p>' + ls.length + ' aday · en çok oyu alan aday belediye başkanı olur.</p>' +
+      (s.oy_bas && s.asama !== 'sonuc' ? '<p class="kucuk" style="opacity:.9">Sandık: ' + esc(zaman(s.oy_bas)) + '–' + esc(saat(s.oy_bit)) + '</p>' : '') + '</div>' +
+      '<div class="kart">' + (adayHtml || '<div class="bos">Bu ilde henüz aday yok.</div>') + '</div>' +
+      (olmayan.length ? '<p class="kucuk">Bu ilde adayı olmayan partiler: ' + olmayan.map(function (p) { return esc(p.kisa); }).join(', ') + '.</p>' : '') +
+      '<button type="button" class="btn ikinci" onclick="belAdayVitriniAc()">Bütün iller</button>';
+    x.querySelectorAll('[data-kad]').forEach(function (b) { b.onclick = function () { kartAc(b.dataset.kad); }; });
+    x.querySelectorAll('[data-ac]').forEach(function (b) { b.onclick = function () { var d = document.getElementById(b.dataset.ac); if (d) { d.classList.toggle('acik'); b.textContent = d.classList.contains('acik') ? 'Kısalt' : 'Bildirgenin tamamı'; } }; });
+  }
+
+  function belGirisHtml(alt) {
+    return '<button type="button" class="av-giris" onclick="belAdayVitriniAc()"><span class="av-ik">' + IKON + '</span><span class="orta"><b>Belediye başkanı adayları</b><small>' + esc(alt) + '</small></span><span class="ok" aria-hidden="true">›</span></button>';
+  }
+
   /* ------------------------------------------------ girişler */
   function girisHtml(alt) {
     return '<button type="button" class="av-giris" onclick="adayVitriniAc()"><span class="av-ik">' + IKON + '</span><span class="orta"><b>Aday Vitrini</b><small>' + esc(alt) + '</small></span><span class="ok" aria-hidden="true">›</span></button>';
@@ -562,12 +734,16 @@
     var x = ic(); if (!x) return;
     if (baslik === 'Partiler') {
       css();
+      belCss(); ekle('bavParti', belGirisHtml('Yerel seçim: hangi parti hangi ilde kimi aday gösterdi'), x);
       ekle('avParti', girisHtml('81 ilde hangi parti kimi, kaçıncı sıradan aday gösterdi · aday lansmanları') + '<div id="avPartiLansman"></div>', x);
       var dl = function (v) { var y = document.getElementById('avPartiLansman'); if (y && v && v.ben && v.ben.lansman_yetkili && !y.innerHTML) y.innerHTML = '<button type="button" class="btn ikinci" style="margin:-2px 0 10px" onclick="adayLansmanDuzenleAc()">Aday lansmanı düzenle</button>'; };
       if (C.v) dl(C.v); else vitrinGetir(false).then(dl).catch(function () { var y = document.getElementById('avParti'); if (y) y.remove(); });
     } else if (baslik === 'Türkiye') {
       css(); ekle('avHarita', girisHtml('Milletvekili adayları haritası: il il listeler ve sıralar'), x);
+      belCss(); ekle('bavHarita', belGirisHtml('Belediye başkanı adayları: il il, parti parti'), x);
     } else {
+      var sahneB = x.querySelector('section.sahne');
+      if (sahneB && /Belediye|Yerel/.test(sahneB.textContent || '')) { belCss(); ekle('bavGundem', belGirisHtml('81 ilde partilerin belediye başkanı adayları ve bildirgeleri'), sahneB, 'sonra'); }
       var sahne = x.querySelector('section.sahne');
       if (sahne && /Genel Seçim|Milletvekili/.test(sahne.textContent || '')) {
         css();
@@ -591,4 +767,7 @@
   window.adayVitriniIl = function (id) { ac(function () { ilEkrani(+id); }); };
   window.adayLansmanAc = function (id) { ac(function () { lansmanEkrani(+id); }); };
   window.adayLansmanDuzenleAc = function () { ac(duzenleEkrani); };
+  window.belAdayVitriniEkrani = belEkran;
+  window.belAdayVitriniAc = function () { ac(belEkran); };
+  window.belAdayVitriniIl = function (id) { ac(function () { belIlEkran(+id); }); };
 })();
