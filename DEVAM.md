@@ -4,6 +4,10 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — MAĞAZA 1.0.20 (27) GÖNDERİLDİ
+- Oyun 2026.12.10-10. App Store: 1.0.20 (27) incelemeye gönderildi, "Automatically release" seçili. Google Play: Üretim 27 (1.0.20) incelemede, tam kullanıma sunma; **yönetilen yayınlama Ercan'ın isteğiyle KAPATILDI** (onaydan sonra kendiliğinden yayına çıkar).
+- AAB, `SecimOnline-yukleme-anahtari.p12` (alias secimonline, SHA-256 BF:5C…6A:5C) ile imzalandı; anahtar oturumda silindi, depoya konmadı.
+
 ## 10.12.2026 — 2026.12.10-10 MEDYA VE KÜLTÜR VİTRİNİ + MOBİLDE MENÜ ÜST ÇUBUKTA
 - Medya merkezi ayrı tasarım (alt_menu.js `vitrin` + `tasarim:'medya'`): Kürsü, TV, Gazeteler, Kitaplar ve Yayınevleri, Sinema ve Dizi, Müzik altı eşit büyük kart; her birinde çizim (RESIM), "içinde ne var" çipleri ve canlı satır. Diğerleri altta "Yayın ve tartışma" ve "Reklam".
 - Canlı sayılar: `public.medya_vitrin()` (sql/zz_20261210_medya_vitrin.sql, CANLIDA) — tek satır önbellek `oyun.medya_vitrin_onbellek`, 2 dk'da bir advisory kilitle yeniden sayılır. Sektör boşsa "İlk … sen kur" + YENİ etiketi.
