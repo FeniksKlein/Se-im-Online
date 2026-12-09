@@ -112,7 +112,7 @@
       h += '<div class="sn-bas"><b>HAFTANIN GİŞESİ</b><span>son 7 gün</span></div>';
       h += viz.length ? '<div class="sn-serit">' + viz.slice(0, 10).map(function (f, i) {
         return '<div class="sn-film">' + afis(f.tur, f.ad, 112) + '<span class="no">' + (i + 1) + "</span><b>" + k(f.ad) + "</b><small>★ " + puan(f.puan) + " · " + kisa(f.hafta_gise) + "</small><small>" + k(f.yapim) + "</small></div>";
-      }).join("") + "</div>" : '<div class="sn-kart"><p>Henüz vizyonda film yok. İlk filmi çeken yapımcı gişeyi tek başına toplar.</p></div>';
+      }).join("") + "</div>" : '<div class="sn-kart"><p>Henüz vizyonda film yok.</p></div>';
       if ((d.isletmelerim || []).length) {
         h += '<div class="sn-bas"><b>İŞLETMELERİM</b><span></span></div><div class="sn-kart">' + d.isletmelerim.map(function (x) {
           return '<div class="sn-satir"><div><b>' + k(x.ad) + "</b><small>" + ISL[x.tur] + (x.tur === "sinema" ? " · " + k(il(x.il)) : "") + " · kasa " + kisa(x.kasa) + " · payın %" + Number(x.pay).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + '</small></div><button class="btn" onclick="snAc(' + x.id + ')">Aç</button></div>';
@@ -131,6 +131,7 @@
       var l = d.liste || {};
       if ((l.aktor || []).length) h += '<div class="sn-bas"><b>HAFTANIN OYUNCULARI</b><span></span></div><div class="sn-kart">' + l.aktor.slice(0, 5).map(function (x, i) { return '<div class="sn-satir"><div><b>' + (i + 1) + ". " + k(x.ad) + "</b><small>" + x.yapim + " yapım</small></div>" + yildizlar(x.yildiz) + "</div>"; }).join("") + "</div>";
       if ((l.platform || []).length) h += '<div class="sn-bas"><b>PLATFORMLAR</b><span>abone</span></div><div class="sn-kart">' + l.platform.slice(0, 5).map(function (x, i) { return '<div class="sn-satir"><div><b>' + (i + 1) + ". " + k(x.ad) + "</b></div><b>" + sayi(x.abone) + "</b></div>"; }).join("") + "</div>";
+      h += '<div class="sn-not">Bu sektörde kimse tek başına kazanamaz: yapımcının filmi ancak oyuncuların sinemalarında ve yayın platformlarında gelir getirir; sinema ve platform da ancak yapımcıların filmleriyle seyirci ve abone bulur; filmler aktörsüz çekilemez, aktörler ajanssız çalışamaz.</div>';
       h += '<div class="sn-not">Kuruluş bedeli oyundan silinir; işletme sermayesi kasada kalır. Bedeller oyundaki servet düzeyine bağlıdır ve her pazartesi yeniden hesaplanır. İlk ' + d.oran.kar_kilit_gun + " gün kâr dağıtılamaz; sonra haftada birikmiş kârın en çok %" + Math.round(d.oran.kar_hafta_oran * 100) + "'i dağıtılır.</div>";
       kap.innerHTML = h;
     }, function (err) { var kap = el("snKap"); if (kap) kap.innerHTML = '<div class="sn-kart"><h3>Açılamadı</h3><p>' + k(typeof hataCevir === "function" ? hataCevir(err.message) : err.message) + "</p></div>"; });
@@ -177,9 +178,13 @@
     tutarSor("Kâr payı dağıt", "Ortaklara payları oranında cüzdanlarına geçer. Bu hafta en çok " + tl(v.kar_izin) + " dağıtabilirsin.", v.kar_izin, "Dağıt", function (x) { yap("kar_dagit", { isletme: S.acik, tutar: x }, "Kâr payı dağıtıldı."); });
   };
 
+  window.snYatirim = function (islem, baslik, metin, mesaj) { onayla(baslik, metin + " Tutar işletme kasasından ödenir ve geri alınmaz.", baslik).then(function (e) { if (e) yap(islem, { isletme: S.acik }, mesaj); }); };
+
   /* ---------- yapım ---------- */
   function yapimHtml(v) {
-    var h = '<button class="btn" onclick="snFilmForm()">Yeni film hazırla</button>' + (v.plato ? '<div class="sn-not iyi">Kendi platon var: plato çekimlerinde mekân ücreti ödemezsin.</div>' : v.yonetici ? '<button class="btn ikinci" onclick="snPlato()">Plato kur (' + kisa(v.plato_bedel) + ", kasadan)</button>" : "");
+    var h = '<div class="sn-not">Çekim ekibi: <b>' + v.yapim_hat + "</b>. Aynı anda " + v.yapim_hat + " yapım hazırlayabilirsin.</div>"
+      + (v.yonetici && v.yapim_hat < v.ekip_azami ? '<button class="btn ikinci" onclick="snYatirim(\'ekip_kur\',\'Yeni çekim ekibi kur\',\'Bedeli ' + kisa(v.ekip_bedel) + "; günlük gider " + kisa(v.ekip_gider) + ' artar. Aynı anda bir yapım daha çekebilirsin.\',\'Çekim ekibi kuruldu.\')">Yeni çekim ekibi kur (' + kisa(v.ekip_bedel) + ")</button>" : "")
+      + '<button class="btn" onclick="snFilmForm()">Yeni film hazırla</button>' + (v.plato ? '<div class="sn-not iyi">Kendi platon var: plato çekimlerinde mekân ücreti ödemezsin.</div>' : v.yonetici ? '<button class="btn ikinci" onclick="snPlato()">Plato kur (' + kisa(v.plato_bedel) + ", kasadan)</button>" : "");
     (v.filmler || []).forEach(function (f) {
       h += '<div class="sn-kart"><div class="sn-klaket" aria-hidden="true"></div><div style="display:flex;gap:12px">' + afis(f.tur, f.ad, 72) + '<div style="flex:1;min-width:0"><span class="sn-cip">' + DURUM[f.durum] + '</span><h3 style="margin-top:6px;overflow-wrap:anywhere">' + k(f.ad) + "</h3><p>" + (TUR[f.tur] || f.tur) + " · " + f.sure + " gün · bütçe " + kisa(f.butce) + (f.puan != null ? " · ★ " + puan(f.puan) : "") + "</p></div></div>";
       if (f.durum === "kadro") {
@@ -255,6 +260,11 @@
       if (v.yonetici) h += '<button class="btn" onclick="snSalonFilm(' + s.no + ')">' + (dolu ? "Film değiştir" : "Film seç") + "</button>" + (dolu ? '<button class="btn ikinci" onclick="snSalonFiyat(' + s.no + ')">Bilet fiyatını değiştir</button><button class="btn ikinci" onclick="snSalon(\'salon_bosalt\',' + s.no + ')">Salonu boşalt</button>' : "");
       h += "</div>";
     });
+    if (v.yonetici) {
+      var ns = (v.salonlar || []).length;
+      if (ns < v.salon_azami) h += '<button class="btn ikinci" onclick="snYatirim(\'salon_ac\',\'Yeni salon aç\',\'Bedeli ' + kisa(v.salon_bedel) + '. Aynı anda bir film daha gösterebilirsin; günlük gider de artar.\',\'Yeni salon açıldı.\')">' + (ns + 1) + ". salonu aç (" + kisa(v.salon_bedel) + ")</button>";
+      if (v.koltuk < v.koltuk_azami) h += '<button class="btn ikinci" onclick="snYatirim(\'koltuk_artir\',\'Koltuk kapasitesini artır\',\'Bedeli ' + kisa(v.koltuk_bedel) + ". Her salonun günlük kapasitesi " + sayi(v.koltuk_adim) + ' seyirci artar; günlük gider de artar.\',\'Koltuk kapasitesi arttı.\')">Koltuk kapasitesini artır (' + kisa(v.koltuk_bedel) + ")</button>";
+    }
     var o = S.d.oran;
     h += '<div class="sn-bilet"><b>100 ₺</b><div>Sinema ' + Math.round(o.sinema * 100) + " ₺ · Yapımcı " + Math.round(o.yapim * 100) + " ₺ · Belediye " + Math.round(o.bel * 100) + " ₺</div></div>";
     h += '<div class="sn-not">Bilet fiyatını sen belirlersin. Kaliteli filmde seyirci daha yüksek fiyatı kabul eder; pahalı bilet salonu boşaltır, ucuz bilet salonu doldurur ama gişeyi düşürür. Aynı ildeki rakip salonlar seyirciyi paylaşır.</div>';
@@ -263,7 +273,8 @@
   window.snSalon = function (i, no) { yap(i, { isletme: S.acik, no: no }, "Tamam."); };
   window.snSalonFilm = function (no) {
     var l = (S.d.vizyon || []).map(function (f) { return '<div class="sn-satir">' + afis(f.tur, f.ad, 44) + "<div><b>" + k(f.ad) + "</b><small>★ " + puan(f.puan) + " · " + f.hafta + ". hafta · önerilen bilet " + tl(f.ref_bilet) + '</small></div><button class="btn" onclick="snSalonFiyat(' + no + "," + f.id + ",false," + f.ref_bilet + ')">Seç</button></div>'; }).join("");
-    modal("<h3>Salon " + no + " için film</h3>" + l + '<div class="sn-satir">' + afis("ithal", "İthal film", 44) + "<div><b>İthal film</b><small>★ " + puan(S.v.ithal_puan) + " · her zaman bulunur · önerilen bilet " + tl(S.v.ithal_ref) + '</small></div><button class="btn ikinci" onclick="snSalonFiyat(' + no + ",null,true," + S.v.ithal_ref + ')">Seç</button></div><button class="btn ikinci" onclick="modalKapat()">Kapat</button>');
+    var ith = S.v.ithal_acik ? '<div class="sn-satir">' + afis("ithal", "İthal film", 44) + "<div><b>İthal film</b><small>★ " + puan(S.v.ithal_puan) + " · önerilen bilet " + tl(S.v.ithal_ref) + '</small></div><button class="btn ikinci" onclick="snSalonFiyat(' + no + ",null,true," + S.v.ithal_ref + ')">Seç</button></div>' : "";
+    modal("<h3>Salon " + no + " için film</h3>" + (l || ith ? l + ith : '<p class="alt">Şu an vizyonda film yok. Salonlarda yalnız yapım şirketlerinin çektiği filmler gösterilir.</p>') + '<button class="btn ikinci" onclick="modalKapat()">Kapat</button>');
   };
   // Fiyat penceresi: önce tahmin gösterilir, sonra kaydedilir. film verilmezse salondaki filmin fiyatı değişir.
   window.snSalonFiyat = function (no, film, ithal, oneri) {
@@ -286,6 +297,8 @@
     if (kat.length) h += '<div class="sn-hero">' + afis(kat[0].tur, kat[0].ad, 300) + "<div><b>" + k(kat[0].ad) + "</b><small>★ " + puan(kat[0].puan) + " · " + (TUR[kat[0].tur] || "") + " · katalogdaki en yeni yapım</small></div></div>";
     h += '<div class="sn-uc"><div><b>' + sayi(v.abone) + "</b><small>abone</small></div><div><b>" + tl(v.abone_ucret) + "</b><small>aylık abonelik</small></div><div><b>" + kisa(v.abone * v.abone_ucret / 30) + "</b><small>günlük gelir</small></div></div>";
     h += '<div class="sn-kart"><h3>Abone hedefi</h3><div class="sn-cubuk"><i style="width:' + Math.min(100, v.hedef > 0 ? Math.round(v.abone * 100 / v.hedef) : 0) + '%"></i></div><p>Bugünkü kataloğun ve fiyatın yaklaşık ' + sayi(v.hedef) + " aboneyi taşır; abone sayısı bu hedefe her gün biraz yaklaşır. " + v.yeni_gun + " gün yeni yayın eklemezsen hedef her gün %2 düşer. Son yeni yayın: " + (v.son_yayin ? tarih(v.son_yayin) : "henüz yok") + ".</p>" + (v.yonetici ? '<button class="btn ikinci" onclick="snUcret()">Abonelik ücretini değiştir</button>' : "") + "</div>";
+    h += '<div class="sn-kart"><h3>Sunucu kapasitesi</h3><div class="sn-cubuk"><i style="width:' + Math.min(100, v.sunucu > 0 ? Math.round(v.abone * 100 / v.sunucu) : 0) + '%"></i></div><p>' + sayi(v.abone) + " / " + sayi(v.sunucu) + " abone. Abone sayısı sunucu kapasitesini geçemez. Her " + sayi(v.sunucu_blok) + " abonelik kapasitenin günlük gideri " + kisa(v.sunucu_gider) + ".</p>"
+      + (v.yonetici ? '<button class="btn ikinci" onclick="snYatirim(\'sunucu_al\',\'Sunucu kapasitesi al\',\'Bedeli ' + kisa(v.sunucu_bedel) + "; kapasite " + sayi(v.sunucu_blok) + " abone, günlük gider " + kisa(v.sunucu_gider) + ' artar.\',\'Sunucu kapasitesi arttı.\')">+' + sayi(v.sunucu_blok) + " abone kapasitesi al (" + kisa(v.sunucu_bedel) + ")</button>" : "") + "</div>";
     h += '<div class="sn-bas"><b>KATALOG</b><span>' + kat.length + " yapım</span></div>" + (kat.length ? '<div class="sn-serit">' + kat.map(function (f) { return '<div class="sn-film" style="width:84px">' + afis(f.tur, f.ad, 84) + "<b>" + k(f.ad) + "</b><small>★ " + puan(f.puan) + "</small></div>"; }).join("") + "</div>" : '<div class="sn-kart"><p>Kataloğun boş. Aşağıdaki pazardan lisans satın al.</p></div>');
     if (bek.length) h += '<div class="sn-kart">' + bek.map(function (f) { return '<div class="sn-satir"><div><b>' + k(f.ad) + "</b><small>Teklifin " + tl(f.bedel) + " · yapımcının yanıtı bekleniyor</small></div></div>"; }).join("") + "</div>";
     h += '<div class="sn-bas"><b>LİSANS PAZARI</b><span>vizyonun 2. haftasından itibaren</span></div><div class="sn-kart">' + ((v.pazar || []).map(function (f) {
