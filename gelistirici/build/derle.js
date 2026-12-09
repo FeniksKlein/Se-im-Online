@@ -185,6 +185,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','magaza_tesvik.js'),'utf8')+'</script></body>');
 // 09.12.2026: Sinema ve Dizi sektörü (sinema_*) — Gündem kartı + sektör ve işletme ekranları. siyaset_yarismasi.js'ten SONRA (sandikGundemHtml'i sarar).
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sinema_sektoru.js'),'utf8')+'</script></body>');
+// 09.12.2026: Müzik sektörü (muzik_*) — menü karosu + sektör ve işletme ekranları.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','muzik_sektoru.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});
