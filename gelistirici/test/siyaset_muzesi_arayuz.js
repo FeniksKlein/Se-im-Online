@@ -1,0 +1,84 @@
+// 09.12.2026 · Siyaset Müzesi + kariyer kartı arayüz testi (sahte RPC; 390 ve 320 px).
+// NODE_PATH=/opt/npm-tools/node_modules node gelistirici/test/siyaset_muzesi_arayuz.js [ekran-klasörü]   (önce node build/derle.js)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), assert = require('assert/strict');
+const KOK = path.join(__dirname, '../dist'), klasor = process.argv[2] || '/tmp/muze_ekran'; fs.mkdirSync(klasor, { recursive: true });
+// Kural: kartta ve müzede oyunun web adresi olmaz
+const kaynak = fs.readFileSync(path.join(__dirname, '../www/siyaset_muzesi.js'), 'utf8');
+assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'siyaset_muzesi.js içinde web adresi var');
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME || undefined });
+  const hatalar = [];
+  for (const gen of [390, 320]) {
+    const page = await browser.newPage({ viewport: { width: gen, height: 844 }, isMobile: true, hasTouch: true, locale: 'tr-TR' });
+    page.on('pageerror', e => hatalar.push(gen + ': ' + e.message.slice(0, 300)));
+    await page.route('**/*', r => {
+      const u = new URL(r.request().url());
+      if (u.hostname !== 'oyun.test') return r.abort();
+      const f = path.join(KOK, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname));
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: f.endsWith('.html') ? 'text/html' : 'application/octet-stream' });
+    });
+    await page.goto('http://oyun.test/index.html');
+    await page.waitForFunction(() => typeof window.siyasetMuzesiEkrani === 'function' && typeof iskelet === 'function', null, { timeout: 30000 });
+    await page.evaluate(() => {
+      const s = (g) => new Date(Date.now() + g * 864e5).toISOString();
+      window.calls = [];
+      const kisi = (kad, ad, renk, kapali) => ({ kad, ad, kapali: !!kapali, parti: renk ? { kisa: 'CYP', renk } : null });
+      window.MZ = { zaman: s(0),
+        cb: [Object.assign(kisi('mehmetemincelik', 'Mehmet Emin Çelikoğlu Uzunsoyadlı', null), { sira: 1, bas: s(-7), bit: null, gun: 6, makam_parti: { kisa: 'CYP', renk: '#c62828', ad: 'Cumhuriyet Yolu Partisi' }, oy_orani: 59.8, gorevde: true })],
+        tbmm: [Object.assign(kisi('tbmmb', 'Ahmet Kaya', '#1565c0'), { sira: 1, bas: s(-5), bit: null, gun: 5, makam_parti: { kisa: 'JÖN', renk: '#1565c0', ad: 'Jön Parti' }, gorevde: true }),
+               Object.assign(kisi('eski', 'Eski Başkan', null, true), { sira: 0, bas: s(-20), bit: s(-6), gun: 14, makam_parti: null, gorevde: false })],
+        ilkler: [{ sira: '1', baslik: 'İlk yürürlüğe giren kanun', ne: 'Katma Değer Vergisinin Düzenlenmesi Hakkında Çok Uzun Bir Kanun Başlığı', zaman: s(-15), kisi: kisi('nur', 'Nurullah Pusat ÇELEBİ', '#c62828') },
+                 { sira: '2', baslik: 'Oyuncuların kurduğu ilk parti', ne: 'Jön Parti (JÖN)', zaman: s(-14), kisi: kisi('bat', 'Batuhan aksoy', '#1565c0') }],
+        rekorlar: [{ sira: '1', baslik: 'En yüksek oyla seçilen Cumhurbaşkanı', deger: '%59,8', kisi: kisi('mehmetemincelik', 'mehmetemincelik') },
+                   { sira: '6', baslik: 'En büyük hayırsever', deger: '32.700.000 ₺', kisi: kisi('kak', 'Kemal Ak') },
+                   { sira: '7', baslik: 'En kalabalık parti', deger: '622 üye', ne: 'Cumhuriyet Yolu Partisi', renk: '#c62828' }],
+        sayilar: { oyuncu: 3504, kanun: 57, secim: 14, parti: 9, eser: 0 } };
+      window.KK = { kad: 'mehmetemincelik', ad: 'Mehmet Emin Çelikoğlu Uzunsoyadlı', benim: true, parti: { ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828' }, il: 'Ankara', kayit: s(-17), kidem: 104,
+        simdiki: ['cumhurbaşkanlığı'], gecmis: { cb: 1, tbmm: 0, bakan: 0, mv: 1, bel: 0, gb: 0 }, zafer: 2, kanun: 1, eser: 1, bagis: 2180000,
+        rozetler: ['Cumhurbaşkanı', 'Hatip', 'Sandık Neferi', 'Kurucu Vatandaş', '🏥 Sağlık Hayırseveri', '🤲 Hayırsever', '🏅 Fahri Hemşehri · Manisa'], muze: true };
+      API = { rpc: async (ad, a) => {
+        calls.push({ ad, a });
+        if (ad === 'siyaset_muzesi') return JSON.parse(JSON.stringify(MZ));
+        if (ad === 'kariyer_karti') { const d = JSON.parse(JSON.stringify(KK)); if (a && a.p_kad) { d.kad = a.p_kad; d.ad = 'Başka Oyuncu'; d.benim = false; d.parti = null; d.simdiki = []; d.muze = false; } return d; }
+        if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 0, ozel: 0 } };
+        if (/liste|lar$|ler$|listesi/.test(ad)) return [];
+        return {};
+      } };
+      D.durum = { profil: { id: 'x', il_id: 6, kad: 'mehmetemincelik', makamlar: [], cuzdan: { para: 1, dolu: false }, yetkiler: { liste: [] } }, takvim: [], simdi: s(0), okunmamis: { bildirim: 0, ozel: 0 } };
+      D.yigin = [];
+      setInterval(() => { if (window.SO_KESINTISIZ) SO_KESINTISIZ.eylem = Date.now(); }, 50);
+    });
+    const tasma = async (ad) => {
+      const x = await page.evaluate(() => [...document.querySelectorAll('#smKap *, #modal *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(el).position !== 'fixed'; }).slice(0, 3).map(el => el.className + ':' + el.tagName));
+      const z = await page.evaluate(() => [...document.querySelectorAll('#smKap .btn, #modal .btn')].filter(b => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 44).length);
+      if (x.length) hatalar.push(gen + ' ' + ad + ' taşma ' + x); if (z) hatalar.push(gen + ' ' + ad + ' küçük düğme ' + z);
+      await page.setViewportSize({ width: gen, height: 2400 }); await page.screenshot({ path: `${klasor}/${gen}_${ad}.png` }); await page.setViewportSize({ width: gen, height: 844 });
+    };
+    const gor = (m) => page.waitForFunction(m => document.body.textContent.includes(m), m, { timeout: 6000 }).catch(() => { throw new Error(gen + ' beklenen: ' + m); });
+    await page.evaluate(() => siyasetMuzesiAc());
+    await gor('Cumhurbaşkanları'); await gor('GÖREVDE'); await gor('seçildiği oy %59,8'); await gor('(hesap kapalı)'); await gor('İLK YÜRÜRLÜĞE GİREN KANUN'); await gor('622 üye');
+    await tasma('muze');
+    // kariyer kartı: önizleme görseli oluşuyor mu
+    await page.evaluate(() => kariyerKartiAc());
+    await page.waitForSelector('#modal img.sm-onizle', { timeout: 6000 });
+    const boyut = await page.evaluate(() => new Promise(r => { const i = document.querySelector('#modal img.sm-onizle'); if (i.complete) r([i.naturalWidth, i.naturalHeight]); else i.onload = () => r([i.naturalWidth, i.naturalHeight]); }));
+    assert.deepEqual(boyut, [1080, 1350]);
+    await tasma('kart');
+    // kart görselini dosyaya da kaydet (göz kontrolü)
+    const veri = await page.evaluate(() => document.querySelector('#modal img.sm-onizle').src);
+    fs.writeFileSync(`${klasor}/${gen}_kart_gorsel.png`, Buffer.from(veri.split(',')[1], 'base64'));
+    // paylaş: navigator.share yoksa indirme penceresi açılır
+    await page.evaluate(() => { try { delete navigator.share; } catch (_) {} navigator.canShare = undefined; });
+    await page.click('#smPaylas'); await gor('Görseli indir');
+    await page.evaluate(() => modalKapat());
+    // başka oyuncunun kartı
+    await page.waitForTimeout(600); const n0 = await page.evaluate(() => calls.length); await page.evaluate(() => kariyerKartiAc()); await page.waitForFunction(n => calls.length > n && document.querySelector('#smBaska'), n0); await page.waitForFunction(() => document.getElementById('smKad') && document.getElementById('smBaska')); await page.evaluate(() => { document.getElementById('smKad').value = 'baskasi'; document.getElementById('smBaska').click(); });
+    await page.waitForFunction(() => calls.some(c => c.ad === 'kariyer_karti' && c.a && c.a.p_kad === 'baskasi')); await gor('Kariyer kartı · Başka Oyuncu');
+    await page.close();
+  }
+  await browser.close();
+  if (hatalar.length) { console.error('SORUN:\n' + hatalar.join('\n')); process.exit(1); }
+  console.log('siyaset_muzesi_arayuz TAMAM', klasor);
+})().catch(e => { console.error(e); process.exit(1); });

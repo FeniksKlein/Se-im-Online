@@ -4,6 +4,13 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 09.12.2026 — 2026.12.09-20 SİYASET MÜZESİ + KARİYER KARTI (sunucu canlıda; ekran web'de bu commit'le, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** önerilerden 3 (Siyaset Müzesi / Onur Galerisi) ve 4 (paylaşılabilir kariyer kartı) — "hazırla yayına sok".
+- **Sunucu** `gelistirici/sql/zz_20261209_siyaset_muzesi.sql` (canlı `zz_20261209_siyaset_muzesi` + `_donem`): `public.siyaset_muzesi()` — CB ve TBMM Başkanları galerisi (dönem, makam partisi, gün, CB oy oranı), ilkler (kanun, oyuncu partisi, şirket, gazete, dernek, anıt eser, belediye başkanı), rekorlar (CB oy oranı/görev süresi, kanun, vekillik dönemi ≥2, zafer, hayırsever, kalabalık parti); `oyun.muze_onbellek` 10 dk önbellek (hesap ~1,7 sn, eşzamanlı açılışta bayat önbellek verilir). `public.kariyer_karti(p_kad)`.
+- **Kural:** galeri tarihtir, yasaklı makam sahibi "hesap kapalı" notuyla kalır; rekorlarda yasaklı yok. Kartta oyunun web adresi yok (testte kaynak kod denetlenir).
+- **Ekran** `www/siyaset_muzesi.js`: `siyasetMuzesiAc()`, `kariyerKartiAc(kad)`; 1080×1350 kart görseli, navigator.share yoksa indirme penceresi. Menü › Siyaset karosu (@muze) + arama (Siyaset Müzesi, Kariyer kartım).
+- **Test:** `gelistirici/test/siyaset_muzesi_arayuz.js` (390/320) TAMAM; canlı veriyle RPC denemesi TAMAM.
+
 ## 09.12.2026 — 2026.12.09-19 KENDİ PARTİSİ DIŞINDA PARTİ BİLDİRİMİ YOK (yalnız sunucu, canlıda)
 - **İstek (Ercan):** herkes için: kimseye kendi partisi dışında parti bildirimi gitmesin.
 - **Tarama:** parti adına bildirim alan görevlerin hepsi (GBY, GBY yetkisi, il başkanlığı/yönetimi, kollar, teşkilat, PDK, grup başkanlığı, gölge kabine, GB) parti değişince zaten düşüyordu; görevdeki vekiller -18 ile düzeldi. İki istisna: `parti_sozcu` (1 kayıt) ve açık seçimdeki `musahit` (1 kayıt).

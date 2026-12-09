@@ -193,6 +193,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yatirim_tesisleri.js'),'utf8')+'</script></body>');
 // 09.12.2026: Hayır eserleri (hayir_*) — il başlığı şeridi (ilDetay sarılır), Menü › Hayat ve para karosu, sohbet rozeti (M2_ROZET sarılır). magaza_paket2.js'ten SONRA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hayir_eserleri.js'),'utf8')+'</script></body>');
+// 09.12.2026: Siyaset Müzesi (siyaset_muzesi) + kariyer kartı (kariyer_karti) — Menü › Siyaset, arama.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','siyaset_muzesi.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});
