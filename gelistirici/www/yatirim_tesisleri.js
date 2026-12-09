@@ -53,7 +53,7 @@
 
   /* ---------- kartlar ---------- */
   function tesisKart(x, d) {
-    var p = d.p || {}, omur = Number(p.omur || 180), odenen = Number(x.bedel) + Number(x.prim), amorti = odenen > 0 ? x.toplam / odenen : 0;
+    var p = d.p || {}, omur = Number(x.omur || p.omur || 180), odenen = Number(x.bedel) + Number(x.prim), amorti = odenen > 0 ? x.toplam / odenen : 0;
     var hava = x.son_hava == null ? "" : " · dünkü verim " + yuzde(x.son_hava);
     var h = '<div class="ytt-kart"><div class="ytt-tesis"><span class="ytt-ik">' + (IKON[x.tip] || "🏗️") + "</span><div><h3>" + k(x.ad) + '</h3><p style="margin-top:2px">' + k(x.il) + " · " + KAYNAK[x.kaynak] + "</p>"
       + '<div class="ytt-kv"><span>Günlük ortalama</span><b>~' + tl(x.gunluk) + "</b></div>"
@@ -75,7 +75,7 @@
     else if (rutbe) cip = '<span class="ytt-cip s">' + k(t.statu_ad) + " rütbesi</span>";
     else cip = '<span class="ytt-cip">' + (gun ? "~" + gun + " günde kendini öder" : "") + "</span>";
     return '<button type="button" class="ytt-kutu' + (kapali || dolu ? " kapali" : "") + '" onclick="yttKur(\'' + t.kod + "')\">" + cip + "<b>" + (IKON[t.kod] || "") + " " + k(t.ad) + "</b><em>" + kisa(odenecek) + "</em>"
-      + (kapali ? "" : "<small>Günde ~" + tl(t.tahmin) + " · ilde " + t.dolu + " / " + t.kap + " dolu" + (t.prim > 0 ? " · kapasite primi " + kisa(t.prim) : "") + "</small>") + "</button>";
+      + (kapali ? "" : "<small>Günde ~" + tl(t.tahmin) + " · ömür " + t.omur + " gün · ilde " + t.dolu + " / " + t.kap + " dolu" + (t.prim > 0 ? " · kapasite primi " + kisa(t.prim) : "") + "</small>") + "</button>";
   }
 
   function ciz() {
@@ -112,7 +112,7 @@
         + "• Gösterilen gelirler %" + Math.round(d.p.stopaj * 100) + " stopaj düşülmüş nettir. Güneş, rüzgâr ve HES havaya ve mevsime göre oynar; jeotermal ve depo istikrarlıdır.<br>"
         + "• Ne kadar çok tesise para bağlarsan ek tesisin verimi o kadar düşer: ilk " + kisa(d.p.d1) + " tam, " + kisa(d.p.d2) + "'a kadar %" + Math.round(d.p.k2 * 100) + ", " + kisa(d.p.d3) + "'a kadar %" + Math.round(d.p.k3 * 100) + ", üstü %" + Math.round(d.p.k4 * 100) + ". Aktif şirket her zaman daha çok kazandırır.<br>"
         + "• Her ilde her türden sınırlı tesis kurulabilir. İl doldukça kapasite primi eklenir; prim gelir getirmez.<br>"
-        + "• Tesisin ömrü " + d.p.omur + " üretim günü; sonra verimi yarıya iner. Yenileme kurulum bedelinin %" + Math.round(d.p.yenile * 100) + "'u. İstersen söküp devlete satabilirsin.</p></div>";
+        + "• Her tesisin bir ömrü var (küçüklerde 180, büyüklerde 365–480 üretim günü); sonra verimi yarıya iner. Büyük tesis kendini daha geç öder ama daha uzun kazandırır. Yenileme kurulum bedelinin %" + Math.round(d.p.yenile * 100) + "'u. İstersen söküp devlete satabilirsin.</p></div>";
       kap.innerHTML = h;
       var s = el("yttIl"); if (s) s.onchange = function () { S.il = Number(s.value); S.at = 0; ciz(); };
     }, function (err) { var kp = el("yttKap"); if (kp) kp.innerHTML = '<div class="ytt-kart"><h3>Açılamadı</h3><p>' + k(typeof hataCevir === "function" ? hataCevir(err.message) : err.message) + "</p></div>"; });
@@ -138,6 +138,8 @@
       + '<div class="ytt-kv"><span>Toplam ödeyeceğin</span><b>' + tl(odenecek) + "</b></div>"
       + '<div class="ytt-kv"><span>Bugünkü koşullarla günlük net</span><b>~' + tl(t.tahmin) + "</b></div>"
       + '<div class="ytt-kv"><span>Kendini ödeme süresi</span><b>' + (gun ? "~" + gun + " gün" : "–") + "</b></div>"
+      + '<div class="ytt-kv"><span>Ömür</span><b>' + t.omur + " gün</b></div>"
+      + '<div class="ytt-kv"><span>Ömür boyunca toplam (tahmini)</span><b>~' + kisa(t.tahmin * t.omur) + "</b></div>"
       + '<div class="ytt-kv"><span>Gelir kaynağı</span><b>' + KAYNAK[t.kaynak] + "</b></div>"
       + '<div class="ytt-not">Tahmin kesin değildir: ' + (t.degisken >= 0.1 ? "hava ve mevsim geliri her gün oynatır" : "gelir istikrarlıdır") + (t.kaynak === "hazine" ? "; devletin alım tarifesi değişirse gelir de değişir" : "") + (t.kod === "maden" ? "; ocak denetimde ya da ilde halk eylemi %100'e ulaşınca durur" : "") + ". Kurulum bedeli geri alınmaz.</div>"
       + '<button class="btn" id="yttTamam">' + tl(odenecek) + " öde, kur</button><button class=\"btn ikinci\" onclick=\"modalKapat()\">Vazgeç</button></div>");
