@@ -478,6 +478,7 @@
       eTile("➕","Şirket kur","Yeni şirket kuruluşu","soMenuGit('sirketKurulumFormuAc')",true),
       (typeof window.ticaretOdasiEkrani==="function"?eTile("🏛️","Ticaret Odası","Oda seçimi, aidat, sendikalar","soMenuGit('ticaretOdasiEkrani')"):""),
       (typeof window.isciSendikaEkrani==="function"?eTile("✊","İşçi sendikaları","Zam, grev, miting, uzlaşma","soMenuGit('isciSendikaEkrani')"):""),
+      (typeof window.mobilSubeEkrani==="function"?eTile("🏦","Mobil Şube","Hesap, kart, kredi, birikim, FAST","soMenuGit('mobilSubeEkrani')"):""),
       eTile("🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket ve hisse","soMenuGit('ilanMeydaniEkrani')"),
       eTile("🔨","Müzayede Evi","Koleksiyon eserlerine pey ver","soMenuGit('muzayedeEkrani')"),
       eTile("💸","Para gönder","Oyuncuya banka transferi","soMenuGit('paraGonderModal')"),

@@ -199,7 +199,8 @@
 
       secim: { baslik: 'Seçim', alt: 'Sandık, adaylar, sonuçlar ve Türkiye haritası.', bolumler: [
         ['Öne çıkan', [
-          { ad: 'Sandık', alt: 'Oy kullan, seçim takvimi, başvurular, sayım ve sonuçlar', ik: 'secim', git: cagir('sandikAc'), gor: function () { return var_('sandikAc'); }, one: true }
+          { ad: 'Sandık', alt: 'Oy kullan, seçim takvimi, başvurular, sayım ve sonuçlar', ik: 'secim', git: cagir('sandikAc'), gor: function () { return var_('sandikAc'); }, one: true },
+          { ad: 'Haftalık siyasi anket', alt: 'Şu an seçim olsa? Oyunu ver, sonuçları gör', ik: 'grafik', git: ekran('anketEkrani'), gor: function () { return var_('anketEkrani'); }, one: true }
         ]],
         ['Adaylar', [
           { ad: 'Aday Vitrini', alt: 'İl il milletvekili adayları, lansmanlar', ik: 'aday', git: pa('adayVitrini'), gor: function () { return var_('adayVitriniAc'); } },
@@ -311,6 +312,17 @@
       '@media (min-width:760px){' + N + ' .am-kay{justify-content:center}' + N + ' button.am-t{max-width:110px}}',
       '@media (max-width:350px){' + N + ' button.am-t{flex-basis:58px;font-size:10.5px!important}' + N + '>button.pa-orta.am-menu{flex-basis:56px}}',
       '@media (prefers-reduced-motion:reduce){' + N + ' button.am-t .am-i{transition:none}}',
+      /* üst çubuk: başlık · Mağaza · ? · diğerleri */
+      '#app>header.ust>*{order:5}#app>header.ust>.geri{order:0}#app>header.ust>h1{order:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app>header.ust>.am-magaza{order:2}#app>header.ust>.rh-soru{order:3}',
+      '#app>header.ust>.am-magaza{all:unset;order:2;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:800;color:#2a1d07;background:linear-gradient(180deg,#ffd978,#f0b43c);box-shadow:0 4px 14px -4px rgba(240,180,60,.7),inset 0 1px 0 rgba(255,255,255,.6);-webkit-tap-highlight-color:transparent}',
+      '#app>header.ust>.am-magaza svg{width:18px;height:18px}#app>header.ust>.am-magaza:active{transform:scale(.95)}',
+      '@media (max-width:430px){#app>header.ust>.am-magaza{width:36px;padding:0;justify-content:center}#app>header.ust>.am-magaza span{display:none}}',
+      '.g-anket-kart{all:unset;box-sizing:border-box;display:flex!important;align-items:center;gap:12px;width:100%;cursor:pointer;padding:14px!important;border-radius:var(--r,18px);margin-bottom:12px;background:linear-gradient(120deg,rgba(229,138,58,.22),rgba(155,108,255,.14))!important;border:1px solid rgba(229,138,58,.42)}',
+      '.g-anket-kart .g-anket-ik{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#fff;background:linear-gradient(145deg,#e58a3a,#9b4a1a)}.g-anket-kart .g-anket-ik svg{width:24px;height:24px}',
+      '.g-anket-kart .g-anket-o{flex:1;min-width:0}.g-anket-kart b{display:block;font-size:16px;color:#fff}.g-anket-kart small{display:block;font-size:13px;line-height:1.4;color:rgba(235,240,255,.78);margin-top:2px}',
+      '.g-anket-kart .g-anket-ok{flex:none;font-size:13px;font-weight:800;color:#2a1d07;background:#ffd978;border-radius:999px;padding:7px 11px}',
+      '@media (max-width:360px){.g-anket-kart .g-anket-ok{display:none}}',
+      '.am-canli{margin:0 0 4px}.am-canli:empty{display:none}.am-canli .olay{margin-bottom:10px}',
       /* merkez sayfaları */
       '.am-m{--am-r1:#7b61ff;--am-r2:#2a2156}',
       '.am-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 16px;margin:0 0 14px;background:radial-gradient(120% 140% at 100% 0%,var(--am-r1) 0%,transparent 55%),linear-gradient(150deg,var(--am-r2),#0c1230);border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 36px -18px var(--am-r1)}',
@@ -358,11 +370,14 @@
       var acik = ak === s.k, ek = '', id = '', aria = s.ad;
       if (s.k === 'sohbet') { id = ' id="sohbetSekme"'; ek = '<span id="dmSayi">' + rozetSayi(dm) + '</span>'; aria = 'Sohbet, ' + dm + ' okunmamış mesaj'; }
       if (s.k === 'ben' && (cz.dolu || cz.gunun_ilki)) ek = '<span class="am-nokta" title="Maaşın hazır"></span>';
+      var bi = (Dx() || {})._bekleyenIs || {};
+      if (bi[s.k] > 0) { ek = rozetSayi(bi[s.k]); aria += ', ' + bi[s.k] + ' bekleyen iş'; }
       return '<button type="button" role="tab"' + id + ' class="am-t' + (acik ? ' aktif' : '') + (s.k === 'sohbet' && dm > 0 ? ' mesaj-var' : '') + '" data-am-sekme="' + s.k + '" aria-selected="' + acik + '" aria-label="' + esc(aria) + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '"><span class="am-i">' + svg(s.ik) + ek + '</span><span class="am-a">' + s.ad + '</span></button>';
     }).join('') + '</div>' +
       '<button type="button" class="pa-orta am-menu" aria-label="Tüm bölümler ve arama" aria-haspopup="dialog" onclick="soPaMenu()"><span class="pa-ni">' + svg('menu') + '</span><span class="pa-nl">Menü</span></button>';
     nav.innerHTML = h;
     nav.classList.add('pa-nav', 'am-nav');
+    magazaDugmesi();
     nav.setAttribute('aria-label', 'Ana menü');
     var kay = nav.querySelector('.am-kay');
     kay.scrollLeft = KAYDIRMA;
@@ -380,6 +395,16 @@
       sekmeyeGit(b.getAttribute('data-am-sekme'));
     }, true);
     return true;
+  }
+  // Üst çubukta, ? düğmesinin solunda görünür Mağaza (yalnız ana ekranlarda; alt ekranlarda başlık sıkışmasın)
+  function magazaDugmesi() {
+    var hd = document.querySelector('#app > header.ust'); if (!hd || !g('magazaEkrani')) return;
+    if (hd.querySelector('.geri') || hd.querySelector('.am-magaza')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'am-magaza'; b.setAttribute('aria-label', 'Mağaza');
+    b.innerHTML = svg('magaza') + '<span>Mağaza</span>';
+    b.onclick = function (ev) { ev.stopPropagation(); var f = g('soPa'); if (f) f('magaza'); else { var e = g('ekranAc'); if (e) e(g('magazaEkrani')); } };
+    var h1 = hd.querySelector('h1'); if (h1) h1.insertAdjacentElement('afterend', b); else hd.appendChild(b);
   }
   function golgeler(nav, kay) {
     var max = kay.scrollWidth - kay.clientWidth;
@@ -417,7 +442,8 @@
     SON_M = { k: k, kartlar: [] };
     var h = '<div class="am-m" data-am-merkez="' + k + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '">' +
       '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
-      '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>';
+      '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
+      '<div class="am-canli" id="amCanli"></div>';
     m.bolumler.forEach(function (bl) {
       var kartlar = bl[1].filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
       if (!kartlar.length) return;
@@ -451,11 +477,43 @@
       });
       var yok = document.getElementById('amYok'); if (yok) yok.classList.toggle('acik', !bulundu);
     });
+    canliDoldur(k);
     var tum = document.getElementById('amTumAra');
     if (tum) tum.onclick = function () {
       var q = ara ? ara.value : '', mf = g('soPaMenu'); if (!mf) return; mf();
       setTimeout(function () { var k2 = document.getElementById('paAraKutu'); if (k2) { k2.value = q; try { k2.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {} var af = g('soPaAra'); if (af) af(q); } }, 260);
     };
+  }
+
+  /* ---------------------------------------------------------------- merkezlerin başındaki bekleyen işler */
+  // 10.12.2026 (Ercan): Gündem'deki Meclis oylamaları (vekil teklifleri, Meclis seçimleri), CB onayı bekleyen kanunlar ve
+  // CB adayı kararı ilgili merkeze taşındı. Hesap index.html'deki ortak işlevlerle (oylanacakSec vb.) yapılır.
+  var CANLI = {
+    meclis: async function () {
+      if (!makamVar('mv') || !var_('oylanacakSec')) return '';
+      var r = await Promise.all([API.rpc('kanunlar', { p_limit: 40 }).catch(function () { return []; }), API.rpc('meclis_baskanlik').catch(function () { return null; })]);
+      var oy = oylanacakSec(r[0], true), ms = meclisBekleyenSec(r[1]);
+      bekleyenYaz('meclis', oy.length + ms.length);
+      return oylanacakHtml(oy) + (var_('meclisSecimKart') ? ms.map(meclisSecimKart).join('') : '');
+    },
+    devlet: async function () {
+      var p = profil(); if (!p.cb_mi || !var_('onaylanacakSec')) return '';
+      var on = onaylanacakSec(await API.rpc('kanunlar', { p_limit: 40 }).catch(function () { return []; }), true);
+      bekleyenYaz('devlet', on.length);
+      return onaylanacakHtml(on);
+    },
+    parti: async function () { return var_('cbKararKarti') ? cbKararKarti() : ''; }
+  };
+  function bekleyenYaz(k, n) { var d = Dx(); if (!d) return; d._bekleyenIs = d._bekleyenIs || {}; if (d._bekleyenIs[k] === n) return; d._bekleyenIs[k] = n; var nav = document.querySelector('nav.am-nav'); if (nav) { nav.classList.remove('am-nav'); navKur(nav); } }
+  function canliDoldur(k) {
+    if (!CANLI[k]) return;
+    var anahtar = (Dx() || {})._ekranNo;
+    Promise.resolve().then(CANLI[k]).then(function (h) {
+      var yer = document.getElementById('amCanli');
+      if (!yer || !h || (Dx() || {})._ekranNo !== anahtar) return;
+      yer.innerHTML = '<section class="am-bolum"><h3>Seni bekleyenler</h3></section>' + h;
+      try { if (typeof portreleriTazele === 'function') portreleriTazele(yer); } catch (_) {}
+    }, function () {});
   }
 
   /* ---------------------------------------------------------------- kurulum */

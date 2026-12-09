@@ -133,6 +133,7 @@
    var kayan=bul(".serit");
    var sandik=bul(".so-sandik-giris");
    var manset=bul("#m2Manset");
+   var anket=bul("#gAnketKart"); // 10.12.2026: haftalık siyasi anket görünür yerde (duvarın altında)
    var duvar=bul("#m2Gundem"); // 09.12.2026: Destekçiler Duvarı (boşken tek satır) manşetin hemen altında; sıralamada yoktu, en alta düşüyordu
    var yarisma=bul("#syGirisYer"); // 09.12.2026: Siyaset Yarışması kartı, manşetin altında
    var sinema=bul("#snGirisYer"); // 09.12.2026: Sinema ve Dizi sektörü kartı, yarışmanın altında
@@ -158,7 +159,7 @@
    var akis=bul(".so-canli-akis");
    var hafta=bul(".sm-gundem");
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,duvar,yarisma,sinema,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
+   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,duvar,anket,yarisma,sinema,secim,yayin,sponsor,akis,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{
@@ -185,14 +186,9 @@
    var kok=document.createElement("div");kok.innerHTML=html;
    var eskigaz=kok.querySelector(".vit-gazete");if(eskigaz)eskigaz.remove();
    var hizli=document.createElement("section");hizli.className="so-gundem-kisa";hizli.setAttribute("aria-label","Basın ve yayın kısayolları");
-   hizli.innerHTML='<div class="so-kisa-bas"><b>🗞️ Basın, yayın ve topluluk</b><span class="kucuk">Gündemin merkezi</span></div>'+
-     '<div class="so-kisa-grid">'+
-       '<button type="button" class="so-kisa-kart" onclick="soYayinGit(\'basin\')"><span class="so-kisa-simge">📰</span><span class="so-kisa-metin"><b>Gazeteler ve Dergiler</b><small>Gazete rafı ve karikatür dergileri</small></span><span class="so-kisa-ok">›</span></button>'+
-       '<button type="button" class="so-kisa-kart" onclick="soYayinGit(\'turkiye\')"><span class="so-kisa-simge">🇹🇷</span><span class="so-kisa-metin"><b>Türkiye Gündemi</b><small>Otomatik haberler ve manşetler</small></span><span class="so-kisa-ok">›</span></button>'+
-       '<button type="button" class="so-kisa-kart" onclick="soYayinGit(\'kitap\')"><span class="so-kisa-simge">📚</span><span class="so-kisa-metin"><b>Kitaplar ve yayınevleri</b><small>Yayınları oku, satın al veya eser yayımla</small></span><span class="so-kisa-ok">›</span></button>'+
-       (typeof window.tvKanallariEkrani==="function"?'<button type="button" class="so-kisa-kart" onclick="ekranAc(tvKanallariEkrani)"><span class="so-kisa-simge">📺</span><span class="so-kisa-metin"><b>TV Kanalları</b><small>Canlı yayınlar ve siyasi düellolar</small></span><span class="so-kisa-ok">›</span></button>':'')+
-       '<button type="button" class="so-kisa-kart" onclick="soGundemTakvimAc()"><span class="so-kisa-simge">🗳️</span><span class="so-kisa-metin"><b>Seçim takvimi</b><small>Yaklaşan tarihler ve eski sonuçlar</small></span><span class="so-kisa-ok">›</span></button>'+
-     '</div>';
+   // 10.12.2026 (Ercan): Gazeteler, Türkiye Gündemi, Kitaplar, TV ve Seçim takvimi kısayolları kaldırıldı — hepsi alt menüde
+   // (Medya ve Seçim sekmeleri). Bölüm boş kap olarak kalır: selamlama kartı ve maaş kumbarası bunun içine yerleşir.
+   hizli.innerHTML='';
    // Basın ve yayın kısayolları Akıştan önce gelir; diğer Gündem kartları kendi sırasında kalır.
    kok.insertBefore(hizli,kok.firstChild);
    // Mevcut çalışan Akış kartını alt bölgeden al ve Basın-Yayın'ın üzerine taşı.

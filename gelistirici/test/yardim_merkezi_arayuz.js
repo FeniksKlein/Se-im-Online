@@ -113,7 +113,7 @@ const shot = process.argv[2];
     assert.equal(await gorunur('#tvGundemKart'), true, et('tamamı: TV kartı göründü'));
     assert.match(await page.textContent('#ymTam'), /Sade görünüme dön/, et('düğme metni döndü'));
     await gundem();
-    assert.equal(await gorunur('.so-kisa-grid'), true, et('tamamı tercihi yeniden çizimde korunur'));
+    assert.equal(await gorunur('#gAnketKart'), true, et('tamamı tercihi yeniden çizimde korunur'));
     await page.click('#ymTam'); await page.waitForTimeout(250);
     assert.equal(await gorunur('#tvGundemKart'), false, et('yeniden sade'));
 

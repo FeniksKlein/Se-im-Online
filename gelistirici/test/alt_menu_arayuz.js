@@ -23,7 +23,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
     await page.waitForFunction(() => window.SO_ALT_MENU && typeof iskelet === 'function' && typeof EKRAN === 'object' && EKRAN.k_medya, null, { timeout: 30000 });
     await page.evaluate(() => {
       const s = (g) => new Date(Date.now() + g * 864e5).toISOString();
-      API = { rpc: async (ad) => { if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 3, ozel: 2, sohbet: 2 } }; if (/liste|lar$|ler$/.test(ad)) return []; return {}; } };
+      API = { rpc: async (ad) => { if (ad === 'kanunlar') return [{ id: 7, baslik: 'Deneme Kanun Teklifi', durum: 'oylamada', oy_bas: s(-1), oy_bit: s(1), oy_verdim: false }]; if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: s(0), ulke: {}, okunmamis: { bildirim: 3, ozel: 2, sohbet: 2 } }; if (/liste|lar$|ler$|larim$|lerim$|haklarim$/.test(ad)) return []; return {}; } };
       D.durum = { profil: { id: 'x', il_id: 6, kad: 'ben', parti: { id: 5, ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828' }, gb: true, makamlar: [{ tur: 'mv' }], cuzdan: { para: 1000, dolu: true }, olusturma: s(-10), yetkiler: { liste: [] }, yonetici: true }, takvim: [], simdi: s(0) };
       D.okunmamis = { bildirim: 3, ozel: 2, sohbet: 2 }; D.yigin = [];
       setInterval(() => { if (window.SO_KESINTISIZ) SO_KESINTISIZ.eylem = Date.now(); }, 50);
@@ -85,6 +85,19 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
       if (ak !== (k === 'gundem' ? 'Gündem' : k === 'sohbet' ? 'Sohbet' : 'Ekonomi')) hatalar.push(gen + ' aktif sekme yanlış ' + k + ' ' + ak);
     }
     await page.screenshot({ path: `${klasor}/${gen}_gundem_nav.png` });
+    if (gen === 390) {
+      await page.evaluate(() => sekmeAc('gundem')); await page.waitForTimeout(1500);
+      const gd = await page.evaluate(() => ({ grid: !!document.querySelector('#icerik .so-kisa-grid'), hizli: !!document.querySelector('#icerik [data-pa-hizli]'), anket: !!document.getElementById('gAnketKart'), ideoloji: /Partilerin ideolojilerini/.test(document.getElementById('icerik').textContent), meclisOy: /teklif oyunu bekliyor|oyunu bekleyen/.test(document.getElementById('icerik').textContent), magaza: !!document.querySelector('#app>header .am-magaza'), sira: [...document.querySelector('#app>header').children].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(x => x.className || x.tagName).join(' | '), rozet: (document.querySelector('[data-am-sekme="meclis"] .sayi') || {}).textContent }));
+      rapor.push('gündem ' + JSON.stringify(gd));
+      if (gd.grid || gd.hizli || !gd.anket || gd.ideoloji || gd.meclisOy || !gd.magaza) hatalar.push('gündem düzeni: ' + JSON.stringify(gd));
+      if (!/h1.*am-magaza.*rh-soru/i.test(gd.sira.replace(/H1/, 'h1'))) hatalar.push('Mağaza ? solunda değil: ' + gd.sira);
+      await page.setViewportSize({ width: 390, height: 2400 }); await page.screenshot({ path: `${klasor}/390_gundem_tam.png` }); await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => sekmeAc('k_meclis')); await page.waitForTimeout(800);
+      const mc = await page.evaluate(() => ({ canli: (document.getElementById('amCanli') || {}).textContent || '', rozet: (document.querySelector('[data-am-sekme="meclis"] .sayi') || {}).textContent }));
+      rapor.push('meclis canlı ' + JSON.stringify(mc));
+      if (!/Deneme Kanun Teklifi/.test(mc.canli)) hatalar.push('Meclis merkezinde bekleyen teklif yok');
+      await page.screenshot({ path: `${klasor}/390_meclis_canli.png` });
+    }
     // Menü düğmesi çekmeceyi açar
     await page.evaluate(() => document.querySelector('nav.am-nav .am-menu').click());
     await page.waitForSelector('.pa-cekmece', { timeout: 4000 }).catch(() => hatalar.push(gen + ' Menü açılmadı'));

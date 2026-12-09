@@ -634,12 +634,12 @@
         ust: tarih, baslik: selam() + ', ' + p.kad, alt: rolYaz(p) + ' · ' + parti,
         cip: cipler([siradakiSecim(d)]),
         veri: veri([['Cüzdan', kisaTl(cz.para), cz.para, 'kisa'], ['Okunmamış', tr(sayi(ok.sohbet) + sayi(ok.ozel)), sayi(ok.sohbet) + sayi(ok.ozel)]])
-      }) + kumbaraSerit(p) + ekIsSerit() + hizli('gundem', [
+      }) + kumbaraSerit(p) + ekIsSerit() + (window.SO_ALT_MENU ? '' : hizli('gundem', [
         ['hayat', 'Hayat', on('sekme', 'hayat')],
         g('kursuEkrani') ? ['kursu', 'Kürsü', on('kursu')] : ['meclis', 'Meclis', on('sekme', 'meclis')],
         ['banka', 'Mobil Şube', on('mobilSube')],
         ['magaza', 'Mağaza', on('magaza')]
-      ]);
+      ]));
     },
     devlet: function (ic, d, p) {
       kartIle(ic, 'button[onclick*="cbUlusaSeslenislerEkrani"]');
