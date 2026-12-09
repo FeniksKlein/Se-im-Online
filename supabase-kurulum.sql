@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.09-8', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.09-9', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -116269,6 +116269,11 @@ begin
     if r.s = 'public' then execute format('grant execute on function %s to authenticated, service_role', r.fn); end if;
   end loop;
 end $yetki$;
+-- 09.12.2026 · Sinema ve Dizi: maliyetler SABİT (Ercan: "50 oyuncu ortalamasını kaldır, neyse o").
+-- Endeks 4.190.000'de kalır; pazartesi yeniden ölçüm yok. Değiştirmek gerekirse elle: update oyun.sn_ayar set endeks = ...;
+select oyun.fn_yama('oyun.sn_hafta_kapat(date)'::regprocedure, '/*SABIT1*/', array[
+  $a$select avg(x.toplam) into e from (select toplam from oyun.net_servet_tablo() order by toplam desc limit 50) x;$a$, $b$/*SABIT1*/$b$,
+  $a$endeks = greatest(endeks, least(coalesce(round(e, -4), endeks), endeks * 1.5)), endeks_at = t,$a$, $b$$b$]);
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
