@@ -845,6 +845,8 @@
   function sohbetSayi() { var f = g('sohbetOkunmamisSayi'); try { return f ? f(okunmamis()) : 0; } catch (e) { return 0; } }
   function rozet(n) { var f = g('sayiRozet'); return f ? f(n) : (n > 0 ? '<span class="sayi">' + (n > 99 ? '99+' : n) + '</span>' : ''); }
   function navKur(nav) {
+    // 10.12.2026: Alt Menü 2.0 (alt_menu.js) yüklüyse konu sekmeli kaydırmalı çubuğu o kurar; Menü çekmecesi aynen durur.
+    try { if (window.SO_ALT_MENU && window.SO_ALT_MENU.navKur(nav)) return; } catch (e) { if (window.console) console.warn('Alt menü:', e); }
     var ak = aktifSekme(), p = profil(), cz = p && p.cuzdan, ikincil = ANA.indexOf(ak) < 0;
     var ob = ikincil ? bolum(ak) : null, dm = sohbetSayi();
     var html = ANA.map(function (k) {
@@ -923,7 +925,7 @@
       '<label class="pa-ara" for="paAraKutu"><span class="pa-ara-simge">' + IK.ara + '</span><input id="paAraKutu" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ara: partiye katıl, seçim sonucu, şirket kur…" aria-label="Menülerde ara" oninput="soPaAra(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();soPaAraAc(0)}"></label>' +
       '<div id="paAramaSonuc" class="pa-ara-sonuc" hidden aria-live="polite"></div>' +
       '<div id="paGruplar">' + gruplar.map(function (gr) { var ic = gr[1].filter(Boolean).join(''); return ic ? '<section class="pa-grup"><h3>' + gr[0] + '</h3><div class="pa-izgara">' + ic + '</div></section>' : ''; }).join('') +
-      '<div class="pa-alt">Gündem, Devlet, Ekonomi ve Sohbet her zaman alt menüde.</div></div></div>';
+      '<div class="pa-alt">' + (window.SO_ALT_MENU ? 'Alt menüde bütün bölümler konularına göre sekmelerde: Devlet, Meclis, Parti, Seçim, Medya, Toplum, Hesabım.' : 'Gündem, Devlet, Ekonomi ve Sohbet her zaman alt menüde.') + '</div></div></div>';
   }
   /* ---------- Menü çekmecesi: genel arama ---------- */
   function normal(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/[ıİ]/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u'); }

@@ -31,8 +31,9 @@ const shot = process.argv[2];
     // Alt menü: Yönetim artık Devlet › Makamım; Devlet Gündem'in hemen yanında (2026-10-13)
     await page.evaluate(() => sekmeAc('yonetim'));
     await page.waitForSelector('.ynt-bolum');
-    const menu = await page.locator('nav.sekmeler button .pa-nl').allTextContents(); // 5'li alt menü (premium arayüz)
-    assert.equal(menu[0], 'Gündem'); assert.equal(menu[1], 'Devlet');
+    const menu = await page.locator('nav.sekmeler .am-t .am-a').allTextContents(); // 10.12.2026: konu sekmeli alt menü (alt_menu.js)
+    assert.equal(menu[0], 'Gündem'); assert.ok(menu.includes('Devlet'), menu.join(','));
+    assert.equal(await page.locator('nav.sekmeler .am-t.aktif .am-a').textContent(), 'Devlet');
     assert.ok(!menu.includes('Yönetim') && !menu.includes('Belediyem') && !menu.includes('Bakanlığım'), menu.join(','));
     assert.equal(await page.locator('#icerik .segment button.aktif').textContent(), 'Makamım');
     // Belediye bölümü en üstte (ilk makam bölümü), Meclis ve parti bölümleri altta

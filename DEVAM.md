@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-01 ALT MENÜ 2.0: KONU SEKMELİ KAYDIRMALI ÇUBUK + KONU MERKEZLERİ (yalnız istemci; web'de, telefonlarda sonraki mağaza sürümüyle)
+- **İstek (Ercan):** Parti Kur'daki gibi sağa sola kayan alt menü; menüler konularına göre sekmelerde toplansın; mevcut ekranlar bozulmasın, yalnız girişleri taşınsın. Eski düzen belleğe kaydedildi (/areas/secim-simulasyonu-online-menu.md).
+- **Yeni dosya** `www/alt_menu.js` (SO_ALT_MENU): alt çubuk 10 sekme — Gündem · Sohbet · Ekonomi · Devlet · Meclis · Parti · Seçim · Medya · Toplum · Hesabım — + sağda sabit **Menü** (eski çekmece ve arama aynen; öğretici `.pa-orta` hedefi korunur). Telefonda yana kaydırılır (kaydırma konumu ekranlar arası korunur, açık sekme görünmüyorsa ortalanır, kenarlarda soluk geçiş, fareyle sürükleme + tekerlek), tablette (≥ ~700 px) hepsi kaydırmasız sığar. Gündem/Sohbet/Ekonomi doğrudan kendi ekranı; diğerleri yeni "konu merkezi" (EKRAN.k_devlet/k_meclis/k_parti/k_secim/k_medya/k_toplum/k_ben): üstte "bu bölümde ara", başlıklar altında kartlar, her kart var olan ekranı açar (fonksiyon yoksa kart görünmez). Merkez başlığının sonunda görünmez U+2060 var: başlığa göre içerik ekleyen eski iskelet sarmalayıcıları ("Devlet", "Meclis") merkeze karışmasın.
+- **Dokunulanlar:** premium_arayuz.js navKur başına SO_ALT_MENU kancası + çekmece alt notu; ogretici.js iki metin ("sağdaki Menü"); derle.js; testler basin_arayuz/yonetim_arayuz alt menü beklentisi güncellendi (basin_arayuz daha sonraki adımda önceden de kırık).
+- **Test:** yeni `test/alt_menu_arayuz.js` (390/320/820; her merkezdeki her kart tıklanıp açılan ekran raporlanır; arama süzgeci; Gündem/Sohbet/Ekonomi doğrudan; Menü çekmecesi) TAMAM; ogretici, yardim_merkezi, yonetim, genel_merkez, destekci_onur, siyaset_muzesi TAMAM.
+
 ## 09.12.2026 — 2026.12.09-24 GÜNDEM: DESTEKÇİLER DUVARI SIRALAMAYA ALINDI
 - Ercan duvarı göremedi: `gundem_yayin_makam.js` Gündem sıralamasında `#m2Gundem` yoktu, bu yüzden en alta düşüyordu. Artık Sandık › Manşet › **Destekçiler Duvarı** › Siyaset Yarışması sırasında.
 
