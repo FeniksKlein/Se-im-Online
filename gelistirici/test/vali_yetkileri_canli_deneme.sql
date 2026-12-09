@@ -11,13 +11,13 @@ begin
   -- 2) yasak
   r := oyun.vyt_islem(vu, 'yasak_koy', jsonb_build_object('saat', 48, 'gerekce', repeat('gerekçe ', 8))); yid := (r ->> 'id')::bigint;
   begin
-    insert into oyun.mitingler select (jsonb_populate_record(null::oyun.mitingler, to_jsonb(m) || jsonb_build_object('id', mid, 'il_id', vil, 'bas', oyun.simdi() + interval '2 hours', 'bit', oyun.simdi() + interval '3 hours'))).* from oyun.mitingler m order by id desc limit 1;
+    insert into oyun.mitingler overriding system value select (jsonb_populate_record(null::oyun.mitingler, to_jsonb(m) || jsonb_build_object('id', mid, 'il_id', vil, 'bas', oyun.simdi() + interval '2 hours', 'bit', oyun.simdi() + interval '3 hours'))).* from oyun.mitingler m order by id desc limit 1;
     e := 'ENGEL YOK'; exception when others then e := sqlerrm; end;
   s := s || jsonb_build_object('2_yasakta_miting', e);
   begin perform oyun.vyt_islem(vu, 'yasak_koy', jsonb_build_object('saat', 24, 'gerekce', repeat('gerekçe ', 8))); e := 'CIFT YASAK'; exception when others then e := sqlerrm; end;
   s := s || jsonb_build_object('2b_cift', e);
   -- 3) yasak sonrası miting → bildirim → kaydırma
-  insert into oyun.mitingler select (jsonb_populate_record(null::oyun.mitingler, to_jsonb(m) || jsonb_build_object('id', mid, 'il_id', vil, 'bas', oyun.simdi() + interval '60 hours', 'bit', oyun.simdi() + interval '61 hours'))).* from oyun.mitingler m order by id desc limit 1;
+  insert into oyun.mitingler overriding system value select (jsonb_populate_record(null::oyun.mitingler, to_jsonb(m) || jsonb_build_object('id', mid, 'il_id', vil, 'bas', oyun.simdi() + interval '60 hours', 'bit', oyun.simdi() + interval '61 hours'))).* from oyun.mitingler m order by id desc limit 1;
   select id into bid from oyun.vyt_bildirim where tur = 'miting' and kaynak_id = mid;
   r := oyun.vyt_islem(vu, 'etkinlik_kaydir', jsonb_build_object('bildirim', bid, 'dakika', 90, 'neden', 'Aynı saatte meydanda resmî tören var.'));
   select bas into z from oyun.mitingler where id = mid;
