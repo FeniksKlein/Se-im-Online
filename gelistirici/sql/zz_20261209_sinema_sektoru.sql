@@ -403,28 +403,28 @@ begin
   return least(oyun.sn_p('salon_kap'), oyun.sn_il_seyirci(i.il_id) * w / greatest(s + w, oyun.sn_p('w0')));
 end $f$;
 create or replace function oyun.sn_sinema_islem(u uuid, p_islem text, p_veri jsonb) returns jsonb language plpgsql set search_path='' as $f$
-declare t timestamptz := oyun.simdi(); i oyun.sn_isletme; no smallint := (p_veri ->> 'no')::smallint; fid bigint := nullif(p_veri ->> 'film', '')::bigint;
+declare t timestamptz := oyun.simdi(); i oyun.sn_isletme; v_no smallint := (p_veri ->> 'no')::smallint; fid bigint := nullif(p_veri ->> 'film', '')::bigint;
   ith boolean := coalesce((p_veri ->> 'ithal')::boolean, false); b numeric := round((p_veri ->> 'bilet')::numeric); s numeric; puan numeric;
 begin
   i := oyun.sn_isletmem((p_veri ->> 'isletme')::bigint, u, 'sinema');
-  if not exists (select 1 from oyun.sn_salon where isletme_id = i.id and sn_salon.no = sn_sinema_islem.no) then raise exception 'Salon bulunamadı.'; end if;
+  if not exists (select 1 from oyun.sn_salon where isletme_id = i.id and sn_salon.no = v_no) then raise exception 'Salon bulunamadı.'; end if;
   if p_islem = 'bosalt' then
-    update oyun.sn_salon set film_id = null, ithal = false, bas = null where isletme_id = i.id and sn_salon.no = sn_sinema_islem.no;
+    update oyun.sn_salon set film_id = null, ithal = false, bas = null where isletme_id = i.id and sn_salon.no = v_no;
     return jsonb_build_object('tamam', true);
   end if;
   if b is null or b not between 40 and 400 then raise exception 'Bilet fiyatı 40 ile 400 ₺ arasında olmalı.'; end if;
   if p_islem = 'fiyat' then
-    select x.film_id, x.ithal into fid, ith from oyun.sn_salon x where x.isletme_id = i.id and x.no = sn_sinema_islem.no;
+    select x.film_id, x.ithal into fid, ith from oyun.sn_salon x where x.isletme_id = i.id and x.no = v_no;
   elsif p_islem in ('vizyon','tahmin') then
     if not ith and not exists (select 1 from oyun.sn_film where id = fid and durum = 'vizyon') then raise exception 'Bu film vizyonda değil.'; end if;
-    if p_islem = 'vizyon' and not ith and exists (select 1 from oyun.sn_salon x where x.isletme_id = i.id and x.film_id = fid and x.no <> sn_sinema_islem.no) then raise exception 'Bu film başka bir salonunda zaten gösteriliyor.'; end if;
+    if p_islem = 'vizyon' and not ith and exists (select 1 from oyun.sn_salon x where x.isletme_id = i.id and x.film_id = fid and x.no <> v_no) then raise exception 'Bu film başka bir salonunda zaten gösteriliyor.'; end if;
   else raise exception 'Geçersiz işlem.';
   end if;
   if fid is null and not ith then raise exception 'Salonda film yok.'; end if;
-  s := oyun.sn_salon_tahmin(i.id, no, fid, ith, b, t);
+  s := oyun.sn_salon_tahmin(i.id, v_no, fid, ith, b, t);
   puan := case when ith then oyun.sn_p('ithal_puan') else (select f.puan from oyun.sn_film f where f.id = fid) end;
-  if p_islem = 'vizyon' then update oyun.sn_salon set film_id = case when ith then null else fid end, ithal = ith, bilet = b, bas = t where isletme_id = i.id and sn_salon.no = sn_sinema_islem.no;
-  elsif p_islem = 'fiyat' then update oyun.sn_salon set bilet = b where isletme_id = i.id and sn_salon.no = sn_sinema_islem.no; end if;
+  if p_islem = 'vizyon' then update oyun.sn_salon set film_id = case when ith then null else fid end, ithal = ith, bilet = b, bas = t where isletme_id = i.id and sn_salon.no = v_no;
+  elsif p_islem = 'fiyat' then update oyun.sn_salon set bilet = b where isletme_id = i.id and sn_salon.no = v_no; end if;
   -- Tahmin: günlük seyirci ±%15 oynar; rakip salonların fiyatı ve yeni filmler sonucu değiştirir. Kesin değildir.
   return jsonb_build_object('tamam', true, 'tahmin', jsonb_build_object('seyirci_alt', floor(s * 0.85), 'seyirci_ust', ceil(s * 1.15),
     'kazanc_alt', floor(s * 0.85 * b * oyun.sn_p('pay_sinema')), 'kazanc_ust', ceil(s * 1.15 * b * oyun.sn_p('pay_sinema')),
