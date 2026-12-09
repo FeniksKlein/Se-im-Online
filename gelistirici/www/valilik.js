@@ -448,14 +448,19 @@
     window._vlMasa = masa;
     const butce = await rpc("valilik_butce").catch(() => null);
     window._vlButce = butce;
+    /* 09.12.2026: vali yetkileri (vali_yetkileri.js) — Yetkiler / Yasaklar / İlim sekmeleri */
+    const yt = window.SO_VYT ? await rpc("vali_yetki_durum").catch(() => null) : null;
     const bk = butce && butce.bakanlik, bv = butce && butce.vali;
     const karneIl = {}; ((karneler || {}).valiler || []).forEach(v => { karneIl[v.il_id] = v; });
     const valiler = d.valiler || [], adaylar = d.adaylar || [];
     if (window._vlSecIl == null && d.gorevim) window._vlSecIl = Number(d.gorevim.il_id);
     const SEK = [].concat(d.gorevim ? [["gorev", "Görevler", masa && (masa.acik || []).length ? String(masa.acik.length) : ""], ["makam", "Makamım"]] : [])
+      .concat(yt && yt.vali ? [["yetki", "Yetkiler", (yt.etkinlikler || []).length ? String(yt.etkinlikler.length) : ""]] : [])
+      .concat(yt && yt.bakan ? [["yasaklar", "Yasaklar", (yt.yasaklar || []).length ? String(yt.yasaklar.length) : ""]] : [])
       .concat(bv ? [["butce", "Bütçe", bv.acik ? "1" : ""]] : [])
       .concat(bk ? [["odenek", "Ödenekler", (bk.bekleyen || []).length ? String(bk.bekleyen.length) : ""]] : [])
       .concat(d.cb ? [["atama", "Atama", adaylar.filter(a => !a.engel && !a.il).length ? String(adaylar.filter(a => !a.engel && !a.il).length) : ""]] : [])
+      .concat(yt ? [["il", "İlim", yt.yasak ? "!" : ""]] : [])
       .concat([["kariyer", "Kariyerim"], ["valiler", "Valiler", String(valiler.length)], ["havuz", "Vali havuzu", String(adaylar.length)], ["kararlar", "Kararlar"]]);
     const varsay = SEK[0][0];
     const akt = KX() ? KX().secili("vl", SEK, varsay) : varsay;
@@ -471,6 +476,9 @@
       ${KX() ? KX().sekmeler("vl", SEK, akt, "#4C7BD9") : ""}
       ${d.gorevim ? pano("gorev", gorevHtml(masa)) : ""}
       ${d.gorevim ? pano("makam", makamHtml(d)) : ""}
+      ${yt && yt.vali ? pano("yetki", window.SO_VYT.yetkiHtml(yt)) : ""}
+      ${yt && yt.bakan ? pano("yasaklar", window.SO_VYT.yasaklarHtml(yt)) : ""}
+      ${yt ? pano("il", window.SO_VYT.ilHtml(yt)) : ""}
       ${bv ? pano("butce", butceHtml(butce)) : ""}
       ${bk ? pano("odenek", odenekHtml(butce)) : ""}
       ${d.cb ? pano("atama", cbHtml(d)) : ""}
