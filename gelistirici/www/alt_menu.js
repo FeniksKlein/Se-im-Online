@@ -128,30 +128,32 @@
     var devletSek = function (s) { return sekme('devlet', function () { var d = Dx(); if (d) d.devletSekme = s; }); };
     var meclisSek = function (s) { return function () { var f = g('meclisSekmeAc'); if (!f) return hata(); f(s); }; };
     return {
-      devlet: { baslik: 'Devlet', alt: 'Hükümet, makamlar, yargı ve kamu kurumları tek yerde.', bolumler: [
-        ['Öne çıkan', [
-          { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var d = Dx(); var s = g('sekmeAc'); if (s) s('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && !!(typeof EKRAN === 'object' && EKRAN && EKRAN.yonetim); } catch (_) { return false; } }, one: true },
+      devlet: { baslik: 'Devlet', alt: 'Hükümet, yargı ve il idaresi: devletin kurumları tek yerde.', bolumler: [
+        ['Makamların', [
+          { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var s2 = g('sekmeAc'); if (s2) s2('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (_) { return false; } }, one: true },
           { ad: 'Belediyem', alt: 'Şehir yönetimi, bütçe, binalar ve ihaleler', ik: 'bina', git: cagir('soMakamGit', 'bel'), gor: function () { return makamVar('bel') && var_('soMakamGit'); }, one: true },
-          { ad: 'Devlet ve Hükümet', alt: 'Cumhurbaşkanı, kabine, bakanlıklar ve hükümetin durumu', ik: 'hukumet', git: devletSek('hukumet'), one: true }
+          { ad: 'Bakanlık masam', alt: 'İcraat, etkinlik, bütçe ve karne', ik: 'canta', git: cagir('bakanlikMasamAc'), gor: function () { return makamVar('bakan') && var_('bakanlikMasamAc'); }, one: true }
         ]],
-        ['Yürütme', [
-          { ad: 'Resmî Gazete', alt: 'Kararnameler, atamalar ve ilanlar', ik: 'gazete', git: devletSek('gazete') },
-          { ad: 'Mevzuat', alt: 'Yürürlükteki kanunlar ve anayasa', ik: 'dosya', git: devletSek('mevzuat') },
-          { ad: 'Devlet bütçesi', alt: 'Hazine, bakanlık kasaları, ödenekler', ik: 'para', git: ekran('devletButcesiEkrani'), gor: function () { return var_('devletButcesiEkrani'); } },
-          { ad: 'Kriz merkezi', alt: 'Ülke krizleri ve hükümet kararları', ik: 'kriz', git: pa('kriz'), gor: function () { return var_('krizMerkeziEkrani'); } },
-          { ad: 'Ulusa seslenişler', alt: 'Cumhurbaşkanının konuşmaları', ik: 'ajans', git: pa('seslenis'), gor: function () { return var_('cbUlusaSeslenislerEkrani'); } },
-          { ad: 'Bakanlık masam', alt: 'İcraat, etkinlik, bütçe ve karne', ik: 'canta', git: cagir('bakanlikMasamAc'), gor: function () { return makamVar('bakan') && var_('bakanlikMasamAc'); } },
-          { ad: 'Bakanlık etkinlikleri', alt: 'Fuar, şenlik, tören: katıl, kıdem kazan', ik: 'takvim', git: ekran('bakanlikEtkinlikleriEkrani'), gor: function () { return var_('bakanlikEtkinlikleriEkrani'); } },
-          { ad: 'Valilik', alt: 'Vali sınavı, vali havuzu ve atamalar', ik: 'vali', git: pa('valilik'), gor: function () { return var_('valilikEkrani'); } },
-          { ad: 'CİMER', alt: 'Makamlara başvuru yap, yanıtları izle', ik: 'zarf', git: ekran('cimerEkrani'), gor: function () { return var_('cimerEkrani'); } },
-          { ad: 'Devlet tarihi', alt: 'Geçmiş dönemler ve hükümetler', ik: 'takvim', git: devletSek('tarih') }
-        ]],
-        ['Yargı ve hukuk', [
-          { ad: 'Adliye', alt: 'Mahkeme, davalar, avukatlar, icra ve baro', ik: 'terazi', git: sekme('adliye'), gor: function () { return !!(typeof EKRAN === 'object' && EKRAN && EKRAN.adliye); } },
-          { ad: 'Gözaltı ve Avukat', alt: 'Avukat çağır, müdafi, müvekkiller', ik: 'gozalti', git: pa('gozalti'), gor: function () { return var_('gozaltiMerkeziEkrani'); } },
-          { ad: 'UYAP Avukat Portalı', alt: 'Dosyalar, süreler, tebligat ve dilekçe', ik: 'dosya', git: cagir('uyapAc'), gor: function () { return var_('uyapAc'); } },
-          { ad: 'Türkiye Barosu', alt: 'Levha, baro binası ve duyurular', ik: 'kalkan', git: cagir('baroAc'), gor: function () { return var_('baroAc'); } },
-          { ad: 'Hukuk büroları', alt: 'Büro sıralaması ve danışmanlık', ik: 'canta', git: cagir('hukukSiralamaAc'), gor: function () { return var_('hukukSiralamaAc'); } }
+        ['Devletin kurumları', [
+          { kurum: { etiket: 'YÜRÜTME', r: ['#5b7cf0', '#16205a'] }, ad: 'Cumhurbaşkanlığı ve Hükümet', alt: 'Cumhurbaşkanı, kabine, bakanlıklar ve hükümetin icraatı', ik: 'hukumet', git: devletSek('hukumet'), alt_kartlar: [
+            { ad: 'Resmî Gazete', ik: 'gazete', git: devletSek('gazete') },
+            { ad: 'Mevzuat', ik: 'dosya', git: devletSek('mevzuat') },
+            { ad: 'Devlet bütçesi', ik: 'para', git: ekran('devletButcesiEkrani'), gor: function () { return var_('devletButcesiEkrani'); } },
+            { ad: 'Kriz merkezi', ik: 'kriz', git: pa('kriz'), gor: function () { return var_('krizMerkeziEkrani'); } },
+            { ad: 'Ulusa seslenişler', ik: 'ajans', git: pa('seslenis'), gor: function () { return var_('cbUlusaSeslenislerEkrani'); } },
+            { ad: 'Bakanlık etkinlikleri', ik: 'takvim', git: ekran('bakanlikEtkinlikleriEkrani'), gor: function () { return var_('bakanlikEtkinlikleriEkrani'); } },
+            { ad: 'Devlet tarihi', ik: 'takvim', git: devletSek('tarih') }
+          ] },
+          { kurum: { etiket: 'YARGI', r: ['#d29a45', '#45270f'] }, ad: 'Adliye ve Yargı', alt: 'Mahkemeler, davalar, savcılık, icra; avukatlar ve baro', ik: 'terazi', git: sekme('adliye'), gor: function () { return typeof EKRAN === 'object' && EKRAN && !!EKRAN.adliye; }, alt_kartlar: [
+            { ad: 'Gözaltı ve Avukat', ik: 'gozalti', git: pa('gozalti'), gor: function () { return var_('gozaltiMerkeziEkrani'); } },
+            { ad: 'UYAP Avukat Portalı', ik: 'dosya', git: cagir('uyapAc'), gor: function () { return var_('uyapAc'); } },
+            { ad: 'Türkiye Barosu', ik: 'kalkan', git: cagir('baroAc'), gor: function () { return var_('baroAc'); } },
+            { ad: 'Hukuk büroları', ik: 'canta', git: cagir('hukukSiralamaAc'), gor: function () { return var_('hukukSiralamaAc'); } }
+          ] },
+          { kurum: { etiket: 'İL İDARESİ', r: ['#2fb37a', '#0f3a2a'] }, ad: 'Valilik', alt: 'Vali sınavı, vali havuzu, atamalar ve il emirleri', ik: 'vali', git: pa('valilik'), gor: function () { return var_('valilikEkrani'); }, alt_kartlar: [
+            { ad: 'CİMER başvurusu', ik: 'zarf', git: ekran('cimerEkrani'), gor: function () { return var_('cimerEkrani'); } },
+            { ad: 'Halk Hareketleri', ik: 'miting', git: ekran('sokakHareketleriEkrani'), gor: function () { return var_('sokakHareketleriEkrani'); } }
+          ] }
         ]]
       ] },
 
@@ -351,6 +353,17 @@
       '.am-k.one .am-rz{position:static;flex:none}',
       '.am-k .am-rz.kirmizi{background:#ff4d5e;color:#fff}',
       '.am-k.gizli,.am-bolum.gizli{display:none}',
+      '.am-kurum{grid-column:1/-1;border-radius:20px;padding:4px;background:radial-gradient(120% 160% at 100% 0%,var(--k1) 0%,transparent 60%),linear-gradient(150deg,var(--k2),#0b1026);border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 34px -20px var(--k1)}',
+      '.am-kurum.gizli{display:none}',
+      '.am-kb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 12px 12px;cursor:pointer;border-radius:16px;-webkit-tap-highlight-color:transparent}',
+      '.am-kb:active{transform:scale(.98)}.am-kb:focus-visible,.am-cip:focus-visible{outline:2px solid #fff;outline-offset:2px}',
+      '.am-kbi{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:16px;color:#fff;background:linear-gradient(145deg,var(--k1),rgba(0,0,0,.35));box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}.am-kbi svg{width:28px;height:28px}',
+      '.am-kbo{flex:1;min-width:0}.am-kbo small{display:block;font-size:11px;letter-spacing:2.2px;font-weight:800;color:rgba(255,255,255,.75)}.am-kbo b{display:block;font-size:19px;line-height:1.2;color:#fff;margin:2px 0 3px;overflow-wrap:break-word;hyphens:auto}.am-kbo span{display:block;font-size:13px;line-height:1.4;color:rgba(235,240,255,.82)}',
+      '.am-kbok{flex:none;font-size:26px;line-height:1;color:rgba(255,255,255,.7)}',
+      '.am-cipler{display:flex;flex-wrap:wrap;gap:7px;padding:2px 10px 12px}',
+      '.am-cip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:42px;height:42px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:13.5px;font-weight:700;color:#fff;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.18);-webkit-tap-highlight-color:transparent}',
+      '.am-cip svg{flex:none;width:16px;height:16px;opacity:.9}.am-cip:active{transform:scale(.96)}',
+      '@media (max-width:360px){.am-kb{gap:11px;padding:12px 8px 10px}.am-kbi{width:46px;height:46px;border-radius:14px}.am-kbi svg{width:24px;height:24px}.am-kbo b{font-size:17px}.am-cip{font-size:13px;padding:0 10px}}',
       '.am-yok{display:none;text-align:center;padding:18px 10px;font-size:14px;color:var(--faint,#9aa5c4)}.am-yok.acik{display:block}',
       '.am-yok button{margin-top:10px;min-height:44px}',
       '.am-dip{text-align:center;font-size:12.5px;color:var(--faint,#8d98b8);margin:18px 0 4px;line-height:1.6}',
@@ -448,6 +461,14 @@
       var kartlar = bl[1].filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
       if (!kartlar.length) return;
       h += '<section class="am-bolum"><h3>' + esc(bl[0]) + '</h3><div class="am-izgara">' + kartlar.map(function (x) {
+        if (x.kurum) {
+          // Kurum kartı: tam genişlik, kendi renginde; altında o kurumun bölümleri çip olarak
+          var i0 = SON_M.kartlar.push(x) - 1, altlar = (x.alt_kartlar || []).filter(function (y) { try { return !y.gor || y.gor(); } catch (_) { return false; } });
+          var ara = x.ad + ' ' + x.alt + ' ' + x.kurum.etiket + ' ' + altlar.map(function (y) { return y.ad; }).join(' ');
+          return '<div class="am-kurum" data-am-ara="' + esc(normal(ara + ' ' + bl[0])) + '" style="--k1:' + x.kurum.r[0] + ';--k2:' + x.kurum.r[1] + '">' +
+            '<button type="button" class="am-kb" data-am-kart="' + i0 + '"><span class="am-kbi">' + svg(x.ik) + '</span><span class="am-kbo"><small>' + esc(x.kurum.etiket) + '</small><b>' + esc(x.ad) + '</b><span>' + esc(x.alt) + '</span></span><span class="am-kbok">›</span></button>' +
+            (altlar.length ? '<div class="am-cipler">' + altlar.map(function (y) { var j0 = SON_M.kartlar.push(y) - 1; return '<button type="button" class="am-cip" data-am-kart="' + j0 + '">' + svg(y.ik) + '<span>' + esc(y.ad) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
+        }
         var i = SON_M.kartlar.push(x) - 1, rz = '';
         try { rz = x.rz ? x.rz() : ''; } catch (_) {}
         var ic = '<span class="am-ki">' + svg(x.ik) + '</span>';
@@ -472,7 +493,7 @@
       var q = normal(ara.value.trim()), bulundu = 0;
       kok.querySelectorAll('.am-bolum').forEach(function (bl) {
         var gor = 0;
-        bl.querySelectorAll('.am-k').forEach(function (kt) { var var1 = !q || kt.getAttribute('data-am-ara').indexOf(q) >= 0; kt.classList.toggle('gizli', !var1); if (var1) gor++; });
+        bl.querySelectorAll('.am-k, .am-kurum').forEach(function (kt) { var var1 = !q || kt.getAttribute('data-am-ara').indexOf(q) >= 0; kt.classList.toggle('gizli', !var1); if (var1) gor++; });
         bl.classList.toggle('gizli', !gor); bulundu += gor;
       });
       var yok = document.getElementById('amYok'); if (yok) yok.classList.toggle('acik', !bulundu);

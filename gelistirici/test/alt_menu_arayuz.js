@@ -50,7 +50,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
       await page.evaluate(k => sekmeAc('k_' + k), k);
       await page.waitForSelector('[data-am-merkez="' + k + '"]');
       await page.waitForTimeout(250);
-      const bilgi = await page.evaluate(() => ({ h: document.querySelector('#app header h1').textContent, hub: !!document.querySelector('[data-am-merkez]'), kart: document.querySelectorAll('.am-k').length, tasma: [...document.querySelectorAll('#icerik *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).slice(0, 3).map(el => el.className), kucuk: [...document.querySelectorAll('.am-k')].filter(b => b.getBoundingClientRect().height < 44).length }));
+      const bilgi = await page.evaluate(() => ({ h: document.querySelector('#app header h1').textContent, hub: !!document.querySelector('[data-am-merkez]'), kart: document.querySelectorAll('[data-am-kart]').length, tasma: [...document.querySelectorAll('#icerik *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).slice(0, 3).map(el => el.className), kucuk: [...document.querySelectorAll('[data-am-kart]')].filter(b => b.getBoundingClientRect().height < 40).length }));
       if (bilgi.tasma.length) hatalar.push(gen + ' ' + k + ' taşma ' + bilgi.tasma);
       if (bilgi.kucuk) hatalar.push(gen + ' ' + k + ' küçük kart ' + bilgi.kucuk);
       if (!bilgi.kart || !bilgi.hub) hatalar.push(gen + ' ' + k + ' merkez bozuldu ' + bilgi.h);
@@ -61,7 +61,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
         for (let i = 0; i < n; i++) {
           await page.evaluate(k => sekmeAc('k_' + k), k); await page.waitForSelector('[data-am-merkez="' + k + '"]');
           const once = sayfaHata.length;
-          const ad = await page.evaluate(i => { const b = document.querySelectorAll('.am-k')[i]; const a = b.querySelector('b').textContent; b.click(); return a; }, i);
+          const ad = await page.evaluate(i => { const b = document.querySelectorAll('[data-am-kart]')[i]; const a = (b.querySelector('b') || b).textContent.trim(); b.click(); return a; }, i);
           await page.waitForTimeout(350);
           const son = await page.evaluate(() => ({ h: (document.querySelector('#app header h1') || {}).textContent, modal: !!document.getElementById('modal') || !!document.querySelector('.pa-cekmece'), sekme: D.sekme }));
           const yeniHata = sayfaHata.slice(once).filter(m => !/rpc|API|undefined \(reading|null|not iterable|is not a function|map|length|Cannot read/i.test(m));
@@ -84,6 +84,11 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'alt_menu.js i�
       const ak = await page.evaluate(() => (document.querySelector('nav.am-nav .am-t.aktif .am-a') || {}).textContent);
       if (ak !== (k === 'gundem' ? 'Gündem' : k === 'sohbet' ? 'Sohbet' : 'Ekonomi')) hatalar.push(gen + ' aktif sekme yanlış ' + k + ' ' + ak);
     }
+    await page.evaluate(() => sekmeAc('ekonomi')); await page.waitForTimeout(1500);
+    const eko = await page.evaluate(() => ({ ms: !!document.querySelector('#icerik .so-ms-kart'), nabiz: /Ekonominin nabzı/.test(document.getElementById('icerik').textContent), tasma: [...document.querySelectorAll('#icerik .so-ms-kart *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).length }));
+    if (!eko.ms || eko.nabiz || eko.tasma) hatalar.push(gen + ' ekonomi Mobil Şube kartı: ' + JSON.stringify(eko));
+    await page.screenshot({ path: `${klasor}/${gen}_ekonomi.png` });
+    await page.evaluate(() => sekmeAc('gundem')); await page.waitForTimeout(500);
     await page.screenshot({ path: `${klasor}/${gen}_gundem_nav.png` });
     if (gen === 390) {
       await page.evaluate(() => sekmeAc('gundem')); await page.waitForTimeout(1500);

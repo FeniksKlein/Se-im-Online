@@ -4,6 +4,11 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-03 EKONOMİ'DE MOBİL ŞUBE KARTI · DEVLET MERKEZİNDE KURUM KARTLARI (yalnız istemci)
+- Ekonomi › Özet'teki "Ekonomi Merkezi · Ekonominin nabzı" afişi yerine banka kartı görünümünde **Mobil Şube** kartı (menu_merkezleri.js ekonomiHero, yalnız Özet; diğer alt sekmelerin afişi aynı): Aç + Kartlarım · Krediler · Birikim · Para gönder. "Hemen işlem yap"taki Mobil Şube kutusu kaldırıldı (üste taşındı).
+- Devlet merkezi yeniden: "Makamların" (Makamım, Belediyem, Bakanlık masam) + "Devletin kurumları": üç büyük renkli kurum kartı — YÜRÜTME Cumhurbaşkanlığı ve Hükümet (çipler: Resmî Gazete, Mevzuat, bütçe, kriz, seslenişler, etkinlikler, tarih), YARGI Adliye ve Yargı (Gözaltı ve Avukat, UYAP, Baro, Hukuk büroları), İL İDARESİ Valilik (CİMER, Halk Hareketleri). alt_menu.js'de `kurum` kart türü (am-kurum/am-kb/am-cip), arama süzgeci kapsar.
+- Test: alt_menu_arayuz artık `[data-am-kart]` (çipler dahil) tıklar; Ekonomi Mobil Şube kartı denetlenir. TAMAM.
+
 ## 10.12.2026 — 2026.12.10-02 GÜNDEM SADELEŞTİRME (Ercan'ın ekran görüntüleriyle; yalnız istemci)
 - Gündem'den kaldırılan mükerrerler: "Basın, yayın ve topluluk" kısayolları (Gazeteler, Türkiye Gündemi, Kitaplar, TV, Seçim takvimi → Medya/Seçim sekmeleri; bölüm boş kap olarak kalır, selamlama kartı ve kumbara içine yerleşir), premium Gündem hızlı satırı (Hayat/Kürsü/Mobil Şube/Mağaza), Türkiye kartındaki TV ve anket satırları, Bugün'deki "Partilerin ideolojilerini incele".
 - Taşınanlar: vekil kanun oylamaları + Meclis seçimleri → Meclis merkezi "Seni bekleyenler"; CB onayı bekleyen kanunlar → Devlet merkezi; CB adayı kararı → Parti merkezi (index.html ortak işlevleri: meclisBekleyenSec/oylanacakSec/onaylanacakSec/oylanacakHtml/onaylanacakHtml). Gündem `D._bekleyenIs` yazar; alt çubukta Meclis/Devlet/Parti sekmesinde kırmızı sayı. Seçim kartları, referandum, CB imza ve ihaleler Gündem'de kalır.
