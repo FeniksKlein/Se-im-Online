@@ -401,7 +401,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261209_siyaset_muzesi_merak.sql',
   // 09.12.2026: Destekçiler Onur Listesi + parti Büyük Bağışçılar listesi.
   'zz_20261209_destekci_onur.sql',
-  'zz_20261210_medya_vitrin.sql'];
+  'zz_20261210_medya_vitrin.sql',
+  'zz_20261210_destek_oncelik_kaldir.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

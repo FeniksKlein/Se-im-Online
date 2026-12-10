@@ -12,7 +12,7 @@
 --  • Yeni ürün satırları KAPALI eklenir; mağazalarda ürün açılınca aktif edilir.
 --  • "Bizi nereden duydun?" (kayit_kaynak_bildir), hesap silme nedeni
 --    (hesap_silme_nedeni, kimliksiz), partiler arası destek ligi (parti_destek_ligi).
---  • Destek kutusunda çok alışveriş yapan oyuncunun talebi "öncelikli" işaretlenir.
+--  • (Kaldırıldı 10.12.2026) Destek kutusunda "öncelikli" işaret yok.
 --  Oyuncu verisini silmez, tekrar çalıştırmak güvenlidir.
 -- =====================================================================
 
@@ -170,21 +170,8 @@ begin
     execute d;
   end if;
 
-  -- Destek kutusu: çok alışveriş yapan oyuncunun talebi öncelikli
-  d := pg_get_functiondef('oyun.destek_talep_json(oyun.destek_talep,boolean)'::regprocedure);
-  if position('oncelikli' in d) = 0 then
-    if position($a$'bana_atandi', x.atanan is not null and x.atanan = auth.uid())$a$ in d) = 0 then raise exception 'destek_talep_json: beklenen satır yok'; end if;
-    d := replace(d, $a$'bana_atandi', x.atanan is not null and x.atanan = auth.uid())$a$,
-                    $a$'bana_atandi', x.atanan is not null and x.atanan = auth.uid(),
-                 'oncelikli', (select count(*) from oyun.satin_almalar sa where sa.user_id = x.user_id and not coalesce(sa.iade, false)) >= 5)$a$);
-    execute d;
-  end if;
-  d := pg_get_functiondef('public.mod_kutu(text)'::regprocedure);
-  if position('oncelikli' in d) = 0 then
-    if position($a$order by q.ben desc, q.yeni desc, q.s)$a$ in d) = 0 then raise exception 'mod_kutu: beklenen satır yok'; end if;
-    d := replace(d, $a$order by q.ben desc, q.yeni desc, q.s)$a$, $a$order by q.ben desc, q.yeni desc, coalesce((q.j ->> 'oncelikli')::boolean, false) desc, q.s)$a$);
-    execute d;
-  end if;
+  -- (10.12.2026, Ercan: destek kutusundaki "öncelikli" işareti kaldırıldı; talepler alışverişe göre sıralanmaz.
+  --  Canlıdan geri alan yama: sql/zz_20261210_destek_oncelik_kaldir.sql)
 end $yama$;
 
 revoke all on function public.kayit_kaynak_bildir(text), public.hesap_silme_nedeni(text, text), public.parti_destek_ligi() from public, anon;

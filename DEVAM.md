@@ -4,6 +4,9 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-11 DESTEKTE "ÖNCELİKLİ" KALDIRILDI
+- Ercan: destek kutusunda 5+ alışveriş yapanın talebinin "★ Öncelikli" işaretlenip üste çıkması kaldırıldı. Canlıda `oyun.destek_talep_json` ve `public.mod_kutu` geri alındı (`sql/zz_20261210_destek_oncelik_kaldir.sql`); `zz_20261209_magaza_tesvik.sql` artık bu yamayı eklemiyor; mod_merkezi.js yıldızı göstermiyor.
+
 ## 10.12.2026 — MAĞAZA 1.0.20 (27) GÖNDERİLDİ
 - Oyun 2026.12.10-10. App Store: 1.0.20 (27) incelemeye gönderildi, "Automatically release" seçili. Google Play: Üretim 27 (1.0.20) incelemede, tam kullanıma sunma; **yönetilen yayınlama Ercan'ın isteğiyle KAPATILDI** (onaydan sonra kendiliğinden yayına çıkar).
 - AAB, `SecimOnline-yukleme-anahtari.p12` (alias secimonline, SHA-256 BF:5C…6A:5C) ile imzalandı; anahtar oturumda silindi, depoya konmadı.
