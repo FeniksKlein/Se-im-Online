@@ -1,0 +1,309 @@
+/* =====================================================================
+   10.12.2026 · SEÇİM SONUÇLARI VİTRİNİ (Seçim sekmesi, "Bu bölümde ara" kutusunun hemen altı)
+   İstek (Ercan): "Seçim sonuçlarını bulmak her zaman çok zor oluyor. Canlı açıklanırken 22–22.30 arası ve
+   sonrasında da sonuçları görmek isteyen oyuncular için, ne seçimi olursa olsun 24 saat boyunca seçim
+   sonuçları Seçim menüsünde arama banner'ının altında gözüksün. Yerel seçimlerde de canlı açıklama kademe
+   kademe, yüzdesel ve Türkiye geneli, hem açıklanırken hem açıklandıktan sonra görünsün: partilerin oyları,
+   oy oranları, vekil sayıları, belediye sayıları, CB adaylarının aldığı oylar."
+
+   · Sunucu: public.secim_sonuc_vitrini() (sql/zz_20261210_secim_sonuc_vitrini.sql). Sandığı kapanmış ve
+     resmî sonucu son 24 saatte açıklanmış bütün seçimler: genel seçim (partilerin oyu, oranı, sandalyesi),
+     Cumhurbaşkanlığı 1. ve 2. tur (adayların oyu ve oranı), belediye (Türkiye geneli oy, oran, önde olunan /
+     kazanılan belediye), belediye tekrar seçimleri (il il), MV ara seçimi, kurultay, ön seçimler.
+   · Sayım sürerken rakamlar yalnız açılmış sandıklardan gelir (seçim gecesi yayınıyla aynı veri) ve ekran
+     açıkken 15 sn'de bir kendiliğinden yenilenir. Sunucu yanıtı herkes için ortak önbellekte tutar.
+   · Karta dokununca seçimin kendi ekranı açılır (sayım sürerken ve sonuçtan sonraki 3 saat canlı yayın,
+     sonra ayrıntılı sonuç + "Seçim gecesini baştan izle").
+   · Oyuncuya giden hiçbir metinde oyunun web adresi yok.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.SO_SECIM_SONUC_VITRINI_V1) return;
+  window.SO_SECIM_SONUC_VITRINI_V1 = true;
+
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sayi(n) { return Number(n || 0).toLocaleString('tr-TR'); }
+  function yz(n, b) { return Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: b == null ? 1 : b, maximumFractionDigits: b == null ? 1 : b }); }
+  function ms(x) { var n = x ? new Date(x).getTime() : NaN; return isFinite(n) ? n : null; }
+  function simdiMs() { try { return typeof simdi === 'function' ? simdi() : Date.now(); } catch (_) { return Date.now(); } }
+  function saat(t) { try { return typeof saatYaz === 'function' ? saatYaz(t) : new Date(t).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
+  function gun(t) { try { return typeof tarih === 'function' ? tarih(t) : new Date(t).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long' }); } catch (_) { return ''; } }
+  function renk(r) { return /^#[0-9a-f]{3,8}$/i.test(String(r || '')) ? r : '#8E97B5'; }
+  function pay(a, b) { return b > 0 ? Math.max(0, Math.min(100, 100 * a / b)) : 0; }
+
+  /* ---------------------------------------------------------------- stil (önek: ssv-) */
+  function stil() {
+    if (document.getElementById('ssv-stil')) return;
+    var s = document.createElement('style'); s.id = 'ssv-stil';
+    s.textContent = [
+      '.ssv{margin:0 0 14px;font-variant-numeric:tabular-nums}.ssv:empty{display:none}',
+      '.ssv-bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}',
+      '.ssv-bas h3{font-family:var(--disp);font-size:20px;font-weight:700;line-height:1.1;margin:0;white-space:nowrap}',
+      '.ssv-bas span{font-size:12.5px;color:var(--mut);text-align:right}',
+      '.ssv-kart{position:relative;background:radial-gradient(130% 120% at 100% 0%,rgba(229,138,58,.13),transparent 55%),var(--panel);border:1px solid var(--line2);border-radius:18px;padding:14px 14px 12px;margin:0 0 10px;overflow:hidden}',
+      '.ssv-kart.canli{border-color:rgba(240,69,75,.55);box-shadow:0 0 0 1px rgba(240,69,75,.18),0 14px 30px -18px rgba(240,69,75,.7)}',
+      '.ssv-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}',
+      '.ssv-rozet{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 3px;border-radius:6px;font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.7px;line-height:1.1;background:var(--panel3);color:var(--txt)}',
+      '.ssv-rozet.canli{background:var(--al);color:#fff}.ssv-rozet.canli::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:ssvNabiz 1.4s ease-in-out infinite}',
+      '.ssv-rozet.kesin{background:rgba(52,201,138,.16);color:var(--good)}.ssv-rozet.kesin::before{content:"✓"}',
+      '.ssv-rozet.bekle{background:rgba(242,179,61,.16);color:var(--warn)}',
+      '@keyframes ssvNabiz{0%,100%{opacity:1}50%{opacity:.3}}',
+      '@media (prefers-reduced-motion:reduce){.ssv-rozet.canli::before{animation:none}}',
+      '.ssv-zaman{font-size:12.5px;color:var(--mut)}',
+      '.ssv-kart h4{font-family:var(--disp);font-size:21px;font-weight:700;line-height:1.15;margin:2px 0 0;color:var(--txt)}',
+      '.ssv-alt{font-size:13.5px;color:var(--txt2);margin:3px 0 0;line-height:1.4}',
+      '.ssv-sayim{margin:10px 0 2px;padding:10px 11px;border-radius:12px;background:rgba(10,16,38,.55);border:1px solid var(--line)}',
+      '.ssv-sayim-ust{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--txt2)}',
+      '.ssv-sayim-ust b{font-family:var(--disp);font-size:19px;color:var(--txt)}',
+      '.ssv-ilerle{height:7px;border-radius:4px;background:rgba(164,184,255,.12);overflow:hidden;margin-top:7px}',
+      '.ssv-ilerle i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--al),var(--al2));transition:width .8s cubic-bezier(.2,.8,.2,1)}',
+      '.ssv-kart.kesinK .ssv-ilerle i{background:var(--good)}',
+      '.ssv-liste{margin-top:8px}',
+      '.ssv-satir{display:grid;grid-template-columns:10px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:9px 0 10px;border-bottom:1px solid var(--line)}',
+      '.ssv-satir:last-child{border-bottom:0}',
+      '.ssv-nok{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.08)}',
+      '.ssv-ad{min-width:0;display:flex;align-items:center;gap:6px}',
+      '.ssv-ad b{font-size:15.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.ssv-cip{flex:none;font-size:11.5px;font-weight:800;letter-spacing:.3px;padding:2px 7px;border-radius:999px;background:var(--panel3);color:var(--txt2);white-space:nowrap}',
+      '.ssv-cip.kaz{background:rgba(52,201,138,.18);color:var(--good)}.ssv-cip.onde{background:rgba(240,69,75,.18);color:var(--al2)}.ssv-cip.tur{background:rgba(242,179,61,.18);color:var(--warn)}.ssv-cip.alt{background:transparent;color:var(--faint);border:1px solid var(--line2)}',
+      '.ssv-pay{font-family:var(--disp);font-size:21px;font-weight:700;text-align:right;line-height:1}',
+      '.ssv-meta{grid-column:2/4;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);min-width:0}',
+      '.ssv-meta span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ssv-meta em{font-style:normal;color:var(--txt2);font-weight:700;white-space:nowrap}',
+      '.ssv-cubuk{grid-column:2/4;height:6px;border-radius:3px;background:rgba(164,184,255,.1);overflow:hidden}',
+      '.ssv-cubuk i{display:block;height:100%;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}',
+      '.ssv-satir.kazandi .ssv-ad b{color:var(--good)}',
+      '.ssv-diger summary{list-style:none;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink2);padding:8px 0 2px;min-height:44px;display:flex;align-items:center}',
+      '.ssv-diger summary::-webkit-details-marker{display:none}.ssv-diger[open] summary{display:none}',
+      '.ssv-not{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.45}',
+      '.ssv-git{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:10px;border-radius:12px;background:var(--inkbg);color:var(--txt);font-weight:800;font-size:15px;border:1px solid rgba(168,149,255,.35);cursor:pointer;padding:8px 12px;text-align:center;line-height:1.25;box-sizing:border-box}',
+      '.ssv-kart.canli .ssv-git{background:var(--al);border-color:transparent;color:#fff}',
+      '.ssv-il{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}',
+      '.ssv-il:last-child{border-bottom:0}',
+      '.ssv-il>b{font-size:15.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.ssv-il>span{font-size:12.5px;color:var(--mut);text-align:right;white-space:nowrap}',
+      '.ssv-il>small{grid-column:1/3;font-size:13px;color:var(--txt2);line-height:1.4;min-width:0}',
+      '.ssv-il>small .ssv-nok{display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:middle}',
+      '.ssv-ozet{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
+      '.ssv-ozet span{font-size:13px;color:var(--txt2);background:rgba(10,16,38,.5);border:1px solid var(--line);border-radius:10px;padding:6px 9px}',
+      '.ssv-ozet b{font-family:var(--disp);font-size:17px;color:var(--txt)}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  /* ---------------------------------------------------------------- adlar ve aşamalar */
+  var ONSEC = { mv_on: 'Milletvekili Ön Seçimi', cb_on: 'Cumhurbaşkanı Aday Ön Seçimi', bel_on: 'Belediye Başkanı Ön Seçimi' };
+  function baslik(y) {
+    var erken = y.ara && y.ara_neden === 'erken_secim';
+    switch (y.tur) {
+      case 'cb': return (erken ? 'Erken ' : '') + 'Cumhurbaşkanlığı Seçimi';
+      case 'cb2': return 'Cumhurbaşkanlığı Seçimi · 2. Tur';
+      case 'mv': return (erken ? 'Erken Genel Seçim' : 'Genel Seçim') + ' · Milletvekili';
+      case 'mv_ara': return 'Milletvekili Ara Seçimi';
+      case 'bel': return y.il ? y.il + ' Belediye Başkanlığı · Tekrar Seçimi' : 'Belediye Başkanlığı Seçimi';
+      case 'kurultay': return (y.parti ? y.parti.kisa + ' ' : '') + 'Kurultayı · Genel Başkan Seçimi';
+      default: return ONSEC[y.tur] || 'Seçim';
+    }
+  }
+  function altYazi(y) {
+    switch (y.tur) {
+      case 'cb': case 'cb2': return 'Türkiye geneli · adayların aldığı oylar';
+      case 'mv': return 'Türkiye geneli · partilerin oyları ve Meclis\'teki sandalyeleri';
+      case 'mv_ara': return 'Boş sandalyesi olan illerde · partilerin oyları ve kazandığı sandalyeler';
+      case 'bel': return y.il ? 'Eşitlik çıkan ilde yeniden yapılan seçim' : 'Türkiye geneli · partilerin oyları ve belediye sayıları';
+      case 'kurultay': return y.parti ? esc(y.parti.ad) + ' üyelerinin oyu' : 'Parti üyelerinin oyu';
+      default: return 'Partilerin aday sıralaması ve listeleri';
+    }
+  }
+  function rozet(y) {
+    if (y.durum === 'sayim') return '<span class="ssv-rozet canli">CANLI SAYIM</span>';
+    if (y.durum === 'kesin') return '<span class="ssv-rozet kesin">RESMÎ SONUÇ</span>';
+    if (y.durum === 'sayim_bitti') return '<span class="ssv-rozet bekle">SAYIM TAMAMLANDI</span>';
+    if (y.durum === 'hesaplaniyor') return '<span class="ssv-rozet bekle">SONUÇ YAZILIYOR</span>';
+    return '<span class="ssv-rozet bekle">SANDIK KAPANDI</span>';
+  }
+  function zamanYazi(y) {
+    var so = ms(y.sonuc_at), t = simdiMs();
+    if (y.durum === 'kesin' && so) {
+      var kalanSa = Math.max(0, Math.ceil((so + 864e5 - t) / 36e5));
+      return saat(y.sonuc_at) + '\'te açıklandı · ' + (kalanSa > 1 ? kalanSa + ' saat daha burada' : 'son saat');
+    }
+    return so ? 'Resmî sonuç ' + (gun(y.sonuc_at) === gun(new Date(t).toISOString()) ? '' : gun(y.sonuc_at) + ' ') + saat(y.sonuc_at) : '';
+  }
+  function canliMi(y) { return y.durum === 'sayim' || y.durum === 'sayim_bitti'; }
+
+  /* ---------------------------------------------------------------- satırlar */
+  function satirHtml(y, x, i, liste) {
+    var bel = y.tur === 'bel' && !y.il, mv = y.tur === 'mv' || y.tur === 'mv_ara', kesin = y.durum === 'kesin';
+    var cip = '', meta = [], sag = '';
+    if (bel) {
+      if (x.il > 0) cip = '<span class="ssv-cip' + (kesin ? ' kaz' : ' onde') + '">' + x.il + (kesin ? ' belediye' : ' ilde önde') + '</span>';
+      meta.push(sayi(x.oy) + ' oy');
+      meta.push(x.bagimsiz ? x.aday + ' bağımsız aday' : x.aday + ' ilde aday');
+    } else if (mv) {
+      if (kesin && x.sandalye > 0) cip = '<span class="ssv-cip kaz">' + sayi(x.sandalye) + ' sandalye</span>';
+      else if (kesin && x.gecti === false) cip = '<span class="ssv-cip alt">baraj altı</span>';
+      meta.push(sayi(x.oy) + ' oy');
+      if (x.tam && x.tam !== x.ad) meta.push(x.tam);
+    } else {
+      if (kesin && x.kazandi) cip = '<span class="ssv-cip kaz">' + (y.tur === 'kurultay' ? 'GENEL BAŞKAN' : 'KAZANDI') + '</span>';
+      else if (kesin && y.ikinci_tur && i < 2) cip = '<span class="ssv-cip tur">2. TUR</span>';
+      else if (!kesin && i === 0 && x.oy > 0 && !(liste[1] && liste[1].oy === x.oy)) cip = '<span class="ssv-cip onde">ÖNDE</span>';
+      meta.push(sayi(x.oy) + ' oy');
+      if (y.tur !== 'kurultay') meta.push(x.kisa || 'Bağımsız');
+    }
+    // Rozet (belediye/sandalye sayısı, KAZANDI, 2. TUR) alt satırın sağında: dar ekranda ad kısalmasın
+    sag = cip;
+    var r = renk(x.renk);
+    return '<div class="ssv-satir' + (kesin && x.kazandi ? ' kazandi' : '') + '">' +
+      '<i class="ssv-nok" style="background:' + r + '"></i>' +
+      '<div class="ssv-ad"><b>' + esc(x.ad) + '</b></div>' +
+      '<div class="ssv-pay">%' + yz(x.yuzde) + '</div>' +
+      '<div class="ssv-meta"><span>' + esc(meta.join(' · ')) + '</span>' + sag + '</div>' +
+      '<div class="ssv-cubuk"><i style="width:' + pay(x.yuzde, 100).toFixed(1) + '%;background:' + r + '"></i></div></div>';
+  }
+  function siraliSatirlar(y) {
+    var l = (y.satirlar || []).slice();
+    // MV: Türkiye geneli oy sırası (sandalye rozetle görünür); belediye: kazanılan/önde olunan belediye sırası
+    if (y.tur === 'mv' || y.tur === 'mv_ara') l.sort(function (a, b) { return (a.bagimsiz ? 1 : 0) - (b.bagimsiz ? 1 : 0) || b.oy - a.oy; });
+    return l;
+  }
+  function listeHtml(y, acik) {
+    var l = siraliSatirlar(y); if (!l.length) return '';
+    var ilk = l.slice(0, 5), kalan = l.slice(5);
+    var h = '<div class="ssv-liste">' + ilk.map(function (x, i) { return satirHtml(y, x, i, l); }).join('');
+    if (kalan.length) h += '<details class="ssv-diger" data-ssv-ac="' + y.secim_id + '"' + (acik[y.secim_id] ? ' open' : '') + '><summary>Tümünü göster (' + kalan.length + ' daha) ›</summary>' +
+      kalan.map(function (x, i) { return satirHtml(y, x, i + 5, l); }).join('') + '</details>';
+    return h + '</div>';
+  }
+  function sayimHtml(y) {
+    if (!canliMi(y)) return '';
+    var sp = pay(y.acilan_sandik, y.toplam_sandik);
+    var ust = '<div class="ssv-sayim-ust"><span>Açılan sandık <b>%' + yz(sp) + '</b></span><span>' + sayi(y.acilan_sandik) + '/' + sayi(y.toplam_sandik) + ' sandık · ' + sayi(y.sayilan_oy) + (y.toplam_oy ? '/' + sayi(y.toplam_oy) : '') + ' oy</span></div>';
+    var ek = '';
+    if (y.tur === 'bel' && !y.il) ek = '<div class="ssv-not" style="margin-top:6px">' + sayi(y.acilan_il || 0) + '/' + sayi(y.il_aday || 81) + ' ilde sandık açıldı' + (y.esit_il ? ' · ' + y.esit_il + ' ilde şu an eşitlik var' : '') + '</div>';
+    return '<div class="ssv-sayim">' + ust + '<div class="ssv-ilerle"><i style="width:' + sp.toFixed(1) + '%"></i></div>' + ek + '</div>';
+  }
+  function notHtml(y) {
+    var n = [];
+    if (y.durum === 'kapandi') n.push(['cb', 'cb2', 'mv', 'bel'].indexOf(y.tur) >= 0
+      ? 'Sandıklar kapandı. Sayım birazdan başlıyor; sonuçlar burada sandık sandık, yüzdesiyle açıklanacak.'
+      : 'Sandık kapandı. Sonuçlar saat ' + saat(y.sonuc_at) + '\'te burada açıklanacak.');
+    else if (y.durum === 'sayim') n.push('Kesin olmayan sonuçlar. Rakamlar yalnız açılan sandıklardan; sayfa kendiliğinden yenilenir.');
+    else if (y.durum === 'sayim_bitti') n.push('Bütün sandıklar açıldı. Resmî sonuç saat ' + saat(y.sonuc_at) + '\'te.');
+    else if (y.durum === 'hesaplaniyor') n.push('Resmî sonuç birkaç saniye içinde burada.');
+    if (y.durum === 'kesin') {
+      if (y.tur === 'mv' || y.tur === 'mv_ara') {
+        if (y.dolu != null) n.push(sayi(y.dolu) + ' sandalye doldu' + (y.bos ? ' · ' + sayi(y.bos) + ' boş' : '') + (y.baraj != null ? ' · baraj %' + yz(y.baraj, 0) : ''));
+      } else if (y.tur === 'bel' && !y.il) {
+        n.push(sayi(y.kazanan_il) + ' ilde başkan seçildi' + (y.esit_il ? ' · ' + y.esit_il + ' ilde eşitlik çıktı, tekrar seçim yapılacak' : '') + (y.katilim ? ' · ' + sayi(y.katilim) + ' kişi oy kullandı' : ''));
+      } else if (y.tur === 'cb' && y.ikinci_tur) {
+        n.push('Hiçbir aday %50\'yi geçemedi; ilk iki aday ikinci tura kaldı.');
+      } else if (y.katilim) n.push(sayi(y.katilim) + ' kişi oy kullandı');
+    } else if ((y.tur === 'mv') && canliMi(y) && y.baraj != null) n.push('Baraj %' + yz(y.baraj, 0) + ' · sandalye dağılımı il il D\'Hondt ile resmî sonuçta belirlenir.');
+    return n.length ? '<div class="ssv-not">' + n.map(esc).join('<br>') + '</div>' : '';
+  }
+  function dugme(y) {
+    var yazi = canliMi(y) ? 'Canlı yayını izle ›' : y.durum === 'kesin' ? (['cb', 'cb2', 'mv', 'bel'].indexOf(y.tur) >= 0 ? 'İl il sonuçlar ve harita ›' : 'Ayrıntılı sonuçlar ›') : 'Seçimi aç ›';
+    return '<button type="button" class="ssv-git" data-ssv-git="' + (+y.secim_id) + '">' + yazi + '</button>';
+  }
+  function kartHtml(y, acik) {
+    var sinif = 'ssv-kart' + (canliMi(y) ? ' canli' : '') + (y.durum === 'kesin' ? ' kesinK' : '');
+    var govde;
+    if (ONSEC[y.tur]) {
+      var o = y.ozet || {}, p = [];
+      if (o.aday != null) p.push('<span><b>' + sayi(o.aday) + '</b> aday</span>');
+      if (o.liste != null) p.push('<span><b>' + sayi(o.liste) + '</b> il listesi</span>');
+      if (o.kazanan != null && y.tur !== 'mv_on') p.push('<span><b>' + sayi(o.kazanan) + '</b> aday belirlendi</span>');
+      if (o.katilim != null) p.push('<span><b>' + sayi(o.katilim) + '</b> oy kullanıldı</span>');
+      govde = (y.durum === 'kesin' && p.length ? '<div class="ssv-ozet">' + p.join('') + '</div><div class="ssv-not">Partilerin aday listeleri ve sıralamaları seçimin ekranında.</div>' : notHtml(y));
+    } else {
+      govde = sayimHtml(y) + listeHtml(y, acik) + notHtml(y);
+    }
+    return '<section class="' + sinif + '"><div class="ssv-ust">' + rozet(y) + '<span class="ssv-zaman">' + esc(zamanYazi(y)) + '</span></div>' +
+      '<h4>' + esc(baslik(y)) + '</h4><p class="ssv-alt">' + altYazi(y) + '</p>' + govde + dugme(y) + '</section>';
+  }
+  // Belediye tekrar seçimleri (aynı saatte birden çok il) tek kartta, il il
+  function tekrarKartHtml(grup) {
+    var y0 = grup[0], hepsiKesin = grup.every(function (y) { return y.durum === 'kesin'; }), canli = grup.some(canliMi);
+    var dz = canli ? 'sayim' : hepsiKesin ? 'kesin' : grup.some(function (y) { return y.durum === 'hesaplaniyor'; }) ? 'hesaplaniyor' : grup.some(function (y) { return y.durum === 'sayim_bitti'; }) ? 'sayim_bitti' : 'kapandi';
+    var v = { durum: dz, sonuc_at: y0.sonuc_at };
+    var iller = grup.slice().sort(function (a, b) { return String(a.il || '').localeCompare(String(b.il || ''), 'tr'); }).map(function (y) {
+      var l = (y.satirlar || []).slice().sort(function (a, b) { return b.oy - a.oy; }), a = l[0], b = l[1], kesin = y.durum === 'kesin';
+      var kaz = kesin ? l.filter(function (x) { return x.kazandi; })[0] : null;
+      var durum = kesin ? (kaz ? 'Seçildi' : 'Sonuçlandı') : canliMi(y) ? 'Sandık ' + sayi(y.acilan_sandik) + '/' + sayi(y.toplam_sandik) : 'Bekleniyor';
+      var aday = function (x) { return x ? '<span class="ssv-nok" style="background:' + renk(x.renk) + '"></span>' + esc(x.ad) + ' (' + esc(x.kisa || 'Bağımsız') + ') %' + yz(x.yuzde) + ' · ' + sayi(x.oy) + ' oy' : ''; };
+      var satir = kaz ? '<b style="color:var(--good)">✓</b> ' + aday(kaz) : a && a.oy > 0 ? aday(a) + (b ? '<br>' + aday(b) : '') : (y.satirlar || []).length + ' aday · sonuç bekleniyor';
+      return '<div class="ssv-il" role="button" tabindex="0" data-ssv-git="' + (+y.secim_id) + '"><b>' + esc(y.il || 'İl') + '</b><span>' + esc(durum) + ' ›</span><small>' + satir + '</small></div>';
+    }).join('');
+    return '<section class="ssv-kart' + (canli ? ' canli' : '') + (dz === 'kesin' ? ' kesinK' : '') + '"><div class="ssv-ust">' + rozet(v) + '<span class="ssv-zaman">' + esc(zamanYazi(v)) + '</span></div>' +
+      '<h4>Belediye Başkanlığı · Tekrar Seçimleri</h4><p class="ssv-alt">Eşitlik çıkan ' + grup.length + ' ilde yeniden yapılan seçim. İle dokun, sayımı ve sonucu aç.</p>' +
+      '<div class="ssv-liste">' + iller + '</div>' + (dz === 'kapandi' ? notHtml({ tur: 'bel', durum: 'kapandi', sonuc_at: y0.sonuc_at }) : '') + '</section>';
+  }
+
+  /* ---------------------------------------------------------------- çizim ve yenileme */
+  var S = { veri: null, t: 0, bekleyen: null, acik: {} };
+  function ciz(el, v) {
+    var yl = (v && v.yarislar) || [];
+    if (!yl.length) { el.innerHTML = ''; return; }
+    var kartlar = [], tekrar = {};
+    yl.forEach(function (y) {
+      if (y.tur === 'bel' && y.il) {
+        var k = String(y.sonuc_at);
+        if (!tekrar[k]) { tekrar[k] = []; kartlar.push({ tekrar: tekrar[k] }); }
+        tekrar[k].push(y);
+      } else kartlar.push({ y: y });
+    });
+    var canli = yl.some(function (y) { return y.durum !== 'kesin'; });
+    el.innerHTML = '<div class="ssv-bas"><h3>Seçim sonuçları</h3><span>' + (canli ? 'Canlı · kendiliğinden yenilenir' : 'Son 24 saat') + '</span></div>' +
+      kartlar.map(function (k) { return k.tekrar ? (k.tekrar.length > 1 ? tekrarKartHtml(k.tekrar) : kartHtml(k.tekrar[0], S.acik)) : kartHtml(k.y, S.acik); }).join('');
+  }
+  function ac(id) {
+    if (!id) return;
+    var f = typeof window.secimEkrani === 'function' ? window.secimEkrani : null;
+    if (!f) { if (typeof toast === 'function') toast('Seçim ekranı şu an açılamadı. Sayfayı yenileyip yeniden dene.', true); return; }
+    if (typeof ekranAc === 'function') ekranAc(function () { return f(id); }); else f(id);
+  }
+  function bagla(el) {
+    if (el._ssvBagli) return; el._ssvBagli = true;
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-ssv-git]'); if (!b) return;
+      ev.preventDefault(); ac(+b.getAttribute('data-ssv-git'));
+    });
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var b = ev.target.closest && ev.target.closest('.ssv-il[data-ssv-git]'); if (!b) return;
+      ev.preventDefault(); ac(+b.getAttribute('data-ssv-git'));
+    });
+    el.addEventListener('toggle', function (ev) {
+      var d = ev.target; if (!d || !d.getAttribute) return;
+      var id = d.getAttribute('data-ssv-ac'); if (id) S.acik[id] = d.open;
+    }, true);
+  }
+  function getir() {
+    var api = typeof API !== 'undefined' ? API : null;
+    if (!api || typeof api.rpc !== 'function') return Promise.resolve(null);
+    var sure = S.veri ? Math.max(15, +S.veri.yenile_sn || 60) * 1000 : 0;
+    if (S.veri && Date.now() - S.t < sure) return Promise.resolve(S.veri);
+    if (S.bekleyen) return S.bekleyen;
+    S.bekleyen = Promise.resolve(api.rpc('secim_sonuc_vitrini')).then(function (v) {
+      S.bekleyen = null; if (v && typeof v === 'object') { S.veri = v; S.t = Date.now(); } return S.veri;
+    }, function () { S.bekleyen = null; return S.veri; });
+    return S.bekleyen;
+  }
+  function dongu(el) {
+    clearTimeout(el._ssvZaman);
+    getir().then(function (v) {
+      if (!document.body.contains(el)) return;
+      try { ciz(el, v); } catch (_) { el.innerHTML = ''; }
+      var sn = v ? Math.max(15, Math.min(60, +v.yenile_sn || 60)) : 60;
+      el._ssvZaman = setTimeout(function () { if (document.body.contains(el)) dongu(el); }, sn * 1000 + 300);
+    });
+  }
+  // alt_menu.js Seçim merkezini çizince çağırır: el = arama kutusunun altındaki boş kap
+  window.secimSonucVitrini = function (el) {
+    if (!el) return;
+    stil(); el.classList.add('ssv'); bagla(el);
+    if (S.veri) try { ciz(el, S.veri); } catch (_) {}
+    dongu(el);
+  };
+})();

@@ -199,6 +199,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','destekci_onur.js'),'utf8')+'</script></body>');
 // 10.12.2026: Alt Menü 2.0 (alt_menu) — konu sekmeli kaydırmalı alt çubuk ve konu merkezleri.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','alt_menu.js'),'utf8')+'</script></body>');
+// 10.12.2026: Seçim sonuçları vitrini (ssv-) — Seçim sekmesinde arama kutusunun altında 24 saat canlı sayım ve resmî sonuçlar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','secim_sonuc_vitrini.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});

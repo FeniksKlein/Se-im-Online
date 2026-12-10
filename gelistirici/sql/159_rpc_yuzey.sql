@@ -325,7 +325,7 @@ declare
     'pos_basvuru_karar', 'pos_satis_talep', 'ppk_faiz_karari', 'profil_olustur', 'referandum_detay', 'referandum_oy',
     'referandumlar', 'rekabet_ac', 'rekabet_ekrani', 'rekabet_paneli', 'reklam_al', 'reklam_hazirla', 'reklam_odul',
     'resmi_gun_mesaj_yaz', 'resmi_gunler', 'resmi_program_katil', 'resmi_program_panel', 'resmi_program_yap', 'resmi_programlar',
-    'rozet_tak', 'rozetler', 'secim_ayrintili_sonuclar', 'secim_detay', 'secim_gecesi', 'secim_gecesi_aktif', 'secim_gecesi_aktif_bel',
+    'rozet_tak', 'rozetler', 'secim_ayrintili_sonuclar', 'secim_detay', 'secim_gecesi', 'secim_gecesi_aktif', 'secim_gecesi_aktif_bel', 'secim_sonuc_vitrini',
     'sektor_politika_ayarla', 'serbest_bagis', 'sigorta_afet_panel', 'sigorta_isletme_panel', 'sigorta_isletme_police_al', 'sigorta_mulk_onar',
     'sigorta_mulk_police_al', 'sikayet_et', 'siralamalar', 'sirket_as_donustur', 'sirket_finans_ozeti', 'sirket_hisse_ilan_al',
     'sirket_hisse_pazar', 'sirket_insaat_portfoyu', 'sirket_insaat_ruhsat_teklif', 'sirket_insaat_ruhsatli_baslat', 'sirket_insaat_teklif', 'sirket_kar_birikim_ayarla',

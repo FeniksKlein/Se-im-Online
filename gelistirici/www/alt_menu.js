@@ -520,6 +520,8 @@
     var h = '<div class="am-m' + (m.tasarim ? ' am-m-' + m.tasarim : '') + '" data-am-merkez="' + k + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '">' +
       '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : k === 'medya' ? '<span class="am-yayin">● YAYINDA</span> MEDYA VE KÜLTÜR MERKEZİ' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
       '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
+      // 10.12.2026 (Ercan): Seçim sonuçları, arama kutusunun hemen altında 24 saat (secim_sonuc_vitrini.js)
+      (k === 'secim' && var_('secimSonucVitrini') ? '<div id="amSonuc"></div>' : '') +
       '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
     if (m.vitrin) {
       var vk = m.vitrin.filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
@@ -575,6 +577,7 @@
       var yok = document.getElementById('amYok'); if (yok) yok.classList.toggle('acik', !bulundu);
     });
     canliDoldur(k);
+    if (k === 'secim') try { var sv = g('secimSonucVitrini'), sy = document.getElementById('amSonuc'); if (sv && sy) sv(sy); } catch (_) {}
     if (k === 'ben') statuDoldur();
     if (m.vitrin) vitrinDoldur(m);
     var tum = document.getElementById('amTumAra');
