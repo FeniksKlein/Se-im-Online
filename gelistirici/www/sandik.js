@@ -289,7 +289,7 @@
     say.forEach(function (r) {
       h += '<div class="sn-kart"><div class="sn-k-bas"><b>' + r.adHtml + '</b><span class="rozet">Sayım sürüyor</span></div>' +
         '<div class="sn-k-alt">Sandıklar kapandı.' + (r.sonuc ? ' Resmî sonuç ' + saat(r.sonuc) + '\'de (<span data-an="' + r.sonuc + '">' + kal(r.sonuc - t) + '</span>).' : '') + (r.katilim != null ? ' ' + Number(r.katilim).toLocaleString('tr-TR') + ' oy kullanıldı.' : '') + '</div>' +
-        '<button type="button" class="sn-btn ikinci" onclick="sandikGit(\'' + r.k + '\')">' + (/^(mv|cb|cb2)$/.test(r.tur) ? 'Sayımı canlı izle' : 'Seçim ekranını aç') + '</button></div>';
+        '<button type="button" class="sn-btn ikinci" onclick="sandikGit(\'' + r.k + '\')">' + (/^(mv|cb|cb2|bel)$/.test(r.tur) ? 'Sayımı canlı izle' : 'Seçim ekranını aç') + '</button></div>';
     });
     if (bit.length) h += '<div class="kart">' + bit.map(function (r) {
       return '<button type="button" class="sn-satir" onclick="sandikGit(\'' + r.k + '\')"><span class="o"><b>' + r.adHtml + '</b><span>Sonuçlandı' + (r.sonuc ? ' · ' + zaman(r.sonuc) : '') + (r.katilim != null ? ' · ' + Number(r.katilim).toLocaleString('tr-TR') + ' oy' : '') + '</span></span><span class="d">Sonuçlar ›</span></button>';
@@ -311,7 +311,7 @@
       '<li><b>Parti içi seçimlerde</b> (ön seçim, kurultay, il kongresi, Disiplin Kurulu) yalnız parti üyeleri oy kullanır ve üyelik için son tarih vardır; son anda katılan o seçimde oy kullanamaz.</li>' +
       '<li><b>Milletvekili ön seçiminde</b> birden çok adaya oy verilir; kaç adaya oy verebileceğin oy pusulasında yazar.</li>' +
       '<li><b>İl değiştirdiysen</b> genel ve yerel seçimde yeni ilinde belirli bir süre kayıtlı olman gerekir (seçmen kütüğü).</li>' +
-      '<li><b>Sandık kapanınca</b> sayım başlar; genel seçim ve Cumhurbaşkanlığı sayımı canlı izlenir, resmî sonuç ilan saatinde açıklanır.</li>' +
+      '<li><b>Sandık kapanınca</b> sayım başlar; genel seçim, Cumhurbaşkanlığı ve belediye sayımı sandık sandık canlı izlenir, resmî sonuç ilan saatinde açıklanır.</li>' +
       '<li><b>Kurum seçimleri</b> (ticaret odası, baro, dernek genel kurulu, Meclis içi seçimler) kendi üyelerine açıktır; sana açık olanlar bu ekranda kendiliğinden görünür.</li>' +
       '</ul></div>';
   }

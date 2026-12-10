@@ -5,6 +5,9 @@
    yorumu, son dakika bandı, sonuç kesinleşince kazanan anı. Sayım bitince
    gece hızlandırılmış olarak yeniden izlenebilir.
    Sunucuda secim_yayini yoksa eski seçim ekranı aynen çalışır.
+   10.12.2026: belediye seçimi de canlı yayında (tur "bel"). Belediye 81 ayrı
+   yarıştır: liste partileri "önde olduğu il" sayısıyla gösterir, il kartı o
+   ilin adaylarını, "En çekişmeli iller" kartı farkın en az olduğu illeri verir.
    ===================================================================== */
 (function () {
   "use strict";
@@ -174,6 +177,15 @@
 .yy-gbanner .ust b{font-family:var(--disp);font-size:19px;flex:1}
 .yy-gbanner .git{display:block;margin-top:8px;font-weight:800;color:var(--al2);font-size:14px}
 .yy-bos{padding:10px 0;color:var(--mut);font-size:14px}
+.yy-ilsec{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;margin:0 0 12px;padding:8px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--txt);font-size:16px;color-scheme:dark}
+.yy-ilsec option{background:var(--bg);color:var(--txt)}
+.yy-il .yy-mini b small{font-weight:400;color:var(--mut);font-size:12px}
+.yy-il .yy-mini.yy-aday b{white-space:normal;overflow:visible;overflow-wrap:anywhere;min-width:0}
+.yy-cekisme .yy-ilsatir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.yy-cekisme .yy-ilsatir:last-child{border-bottom:0}
+.yy-cekisme .yy-ilsatir b{font-size:14.5px}
+.yy-cekisme .yy-ilsatir span{font-size:12.5px;color:var(--txt2);text-align:right;white-space:nowrap}
+.yy-cekisme .yy-ilsatir small{grid-column:1/-1;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
 @media(max-width:360px){.yy-halka{width:94px;height:94px}.yy-halka-ic b{font-size:22px}.yy-pay b{font-size:24px}.yy-olcu dd b{font-size:18px}.yy-saat{font-size:18px}.yy-bant-ad b{font-size:16px}}
 @media(min-width:760px){.yy{max-width:720px;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){.yy *{animation:none!important;transition:none!important}}
@@ -201,10 +213,12 @@
   const ekDen = (ad) => ek(ad, "an", "en");
   const ekDe = (ad) => ek(ad, "a", "e");
   function yarisAd(y, uzun) {
-    const a = { cb: uzun ? "Cumhurbaşkanlığı Seçimi" : "Cumhurbaşkanlığı", mv: uzun ? "Milletvekili Genel Seçimi" : "Milletvekili", cb2: uzun ? "Cumhurbaşkanlığı 2. Tur" : "2. tur" }[y.tur] || "Seçim";
+    const a = { cb: uzun ? "Cumhurbaşkanlığı Seçimi" : "Cumhurbaşkanlığı", mv: uzun ? "Milletvekili Genel Seçimi" : "Milletvekili", cb2: uzun ? "Cumhurbaşkanlığı 2. Tur" : "2. tur", bel: uzun ? "Belediye Başkanlığı Seçimleri" : "Belediye" }[y.tur] || "Seçim";
     return (y.ara && uzun ? "Olağanüstü " : "") + a;
   }
   const benimIl = () => +(typeof D !== "undefined" && D.durum && D.durum.profil && D.durum.profil.il_id) || 0;
+  const YAYIN_TUR = ["mv", "cb", "cb2", "bel"];
+  const belMi = (y) => !!y && y.tur === "bel";
   const IK = {
     sesAcik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
     sesKapali: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>',
@@ -226,12 +240,15 @@
   const YEDEK_RENK = ["#F2B33D", "#3E7BFA", "#34C98A", "#B06CF0", "#FF7A45", "#2BC0D8", "#E85D9E", "#9CCC65", "#FFD54F", "#4DB6AC"];
   const renkOnbellek = {};
   function renkler(y) {
-    const anahtar = y.secim_id + ":" + (y.secenekler || []).map((x) => x.k + x.renk).join(",");
+    const bel = belMi(y);
+    // belediye: aynı partinin bütün adayları partinin rengini taşır; ayırt etme partiler arasında yapılır
+    const kaynak = bel ? (y.partiler || []).map((q) => ({ k: "p" + q.parti_id, renk: q.renk })) : (y.secenekler || []);
+    const anahtar = y.secim_id + ":" + kaynak.map((x) => x.k + x.renk).join(",") + (bel ? ":" + (y.secenekler || []).length : "");
     if (renkOnbellek[anahtar]) return renkOnbellek[anahtar];
     const m = {}, kullanilan = new Set(); let yi = 0;
     const benzer = (a, b) => { const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return a === b; const p = h(a), q = h(b); return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 70; };
     // sıra oya bağlı değil: sayım boyunca renkler yer değiştirmez
-    [...(y.secenekler || [])].sort((a, b) => (+String(a.k).slice(1) || 0) - (+String(b.k).slice(1) || 0)).forEach((x) => {
+    [...kaynak].sort((a, b) => (+String(a.k).slice(1) || 0) - (+String(b.k).slice(1) || 0)).forEach((x) => {
       let r = renkOk(x.renk);
       if ([...kullanilan].some((u) => benzer(u, r))) {
         while (yi < YEDEK_RENK.length && [...kullanilan].some((u) => benzer(u, YEDEK_RENK[yi]))) yi++;
@@ -239,10 +256,45 @@
       }
       kullanilan.add(r); m[x.k] = r;
     });
+    if (bel) (y.secenekler || []).forEach((x) => { m[x.k] = x.parti_id ? (m["p" + x.parti_id] || renkOk(x.renk)) : "#8E97B5"; });
     renkOnbellek[anahtar] = m;
     return m;
   }
+  // Belediye: resmî sonuçta ilin kazananı, sayımda ilin lideri
+  function belKazananlar(y) {
+    const m = {}; ((y.kesin_sonuc && y.kesin_sonuc.kazananlar) || []).forEach((q) => { m[q.il_id] = q.k; });
+    return m;
+  }
+  function ilOnde(y, il, ad) {
+    if (belMi(y) && y.kesin_sonuc) {
+      const k = belKazananlar(y)[il.il_id];
+      if (k && ad[k]) { const l = dagSirali(il.dagilim, ad); const ben = l.find((x) => x.k === k) || { k, n: 0, ad: ad[k].ad, renk: ad[k].renk }; return { ...ben, esit: false, ikinci: l.find((x) => x.k !== k) || null }; }
+    }
+    return ilLider(il, ad);
+  }
+  // Belediye: partiler, önde oldukları (resmî sonuçta kazandıkları) il sayısıyla
+  function belPartiler(y) {
+    const rk = renkler(y), ad = adlar(y), pb = {}, grup = {};
+    (y.partiler || []).forEach((q) => { pb[q.parti_id] = q; });
+    const al = (x) => {
+      const pk = x.parti_id ? "p" + x.parti_id : "bag";
+      if (!grup[pk]) {
+        const q = pb[x.parti_id] || {};
+        grup[pk] = x.parti_id
+          ? { k: pk, ad: q.kisa || x.kisa || "Parti", sad: q.kisa || x.kisa || "Parti", kisa: q.kisa || x.kisa, tam: q.ad || q.kisa || x.kisa, alt: q.ad && q.ad !== q.kisa ? q.ad : "", renk: rk[pk] || renkOk(q.renk || x.renk), amblem: q.amblem, parti_id: x.parti_id, oy: 0, il: 0, aday: 0, bel: true }
+          : { k: "bag", ad: "Bağımsızlar", sad: "Bağımsızlar", alt: "", renk: "#8E97B5", oy: 0, il: 0, aday: 0, bagimsiz: true, bel: true };
+      }
+      return grup[pk];
+    };
+    (y.secenekler || []).forEach((x) => { const g = al(x); g.oy += +x.oy || 0; g.aday++; });
+    (y.iller || []).forEach((i) => { const l = ilOnde(y, i, ad); if (l && !l.esit && ad[l.k] && grup[ad[l.k].grup]) grup[ad[l.k].grup].il++; });
+    const liste = Object.values(grup), top = +y.sayilan_oy || 0, ilTop = liste.reduce((t, g) => t + g.il, 0);
+    liste.forEach((g) => { g.yuzde = pay(g.oy, top); g.ilPay = pay(g.il, ilTop); if (g.bagimsiz) g.alt = `${g.aday} bağımsız aday`; else if (!g.alt) g.alt = `${g.aday} ilde aday`; });
+    liste.sort((a, b) => b.il - a.il || b.oy - a.oy || (a.bagimsiz ? 1 : 0) - (b.bagimsiz ? 1 : 0) || String(a.ad).localeCompare(String(b.ad), "tr"));
+    return liste;
+  }
   function secenekler(y) {
+    if (belMi(y)) return belPartiler(y);
     const rk = renkler(y);
     const liste = (y.secenekler || []).map((x) => ({
       k: x.k, ad: y.tur === "mv" ? (x.kisa || x.ad) : x.kad, kisa: x.kisa, tam: x.ad || x.kisa, alt: y.tur === "mv" ? (x.ad && x.ad !== x.kisa ? x.ad : "") : (x.kisa ? (x.ad || x.kisa) : "Bağımsız"),
@@ -261,6 +313,10 @@
   // il dağılımı anahtarlarını adlandır (MV bağımsızları tek tek)
   function adlar(y) {
     const m = {}, rk = renkler(y);
+    if (belMi(y)) {
+      (y.secenekler || []).forEach((x) => { m[x.k] = { ad: x.kad, renk: rk[x.k] || renkOk(x.renk), kisa: x.kisa || "Bağımsız", grup: x.parti_id ? "p" + x.parti_id : "bag", il_id: x.il_id }; });
+      return m;
+    }
     (y.secenekler || []).forEach((x) => { m[x.k] = { ad: y.tur === "mv" ? (x.kisa || x.ad) : x.kad, renk: rk[x.k] || renkOk(x.renk), kisa: x.kisa }; });
     (y.bagimsizlar || []).forEach((x) => { m[x.k] = { ad: `${x.kad} (Bağımsız)`, renk: "#8E97B5", grup: "bag" }; });
     return m;
@@ -309,10 +365,13 @@
     const ad = adlar(y), sl = secenekler(y), L = sl[0], S = sl[1];
     const acPct = pay(y.acilan_sandik, y.toplam_sandik), pAc = p ? pay(p.acilan_sandik, p.toplam_sandik) : -1;
     const ilad = (id) => ((y.iller || []).find((i) => i.il_id === id) || {}).ad || "";
-    const baslik = yarisAd(y);
+    const baslik = yarisAd(y), bel = belMi(y);
     if (y.durum === "kesin" && (!p || p.durum !== "kesin")) {
       const k = y.kesin_sonuc || {};
-      if (y.tur === "mv") {
+      if (bel) {
+        const kz = k.kazananlar || [], benim = kz.find((q) => q.il_id === benimIl());
+        out.push({ m: `Resmî sonuç açıklandı: ${kz.length} ilde belediye başkanı seçildi.${L && L.il ? ` En çok belediyeyi ${L.sad} kazandı: ${L.il} il.` : ""}${benim ? ` ${ekDe(ilad(benim.il_id) || "İlin")} başkan ${benim.kad}.` : ""}`, o: 10 });
+      } else if (y.tur === "mv") {
         const u = [...(k.ulusal || [])].sort((a, b) => (b.sandalye || 0) - (a.sandalye || 0));
         if (u[0]) out.push({ m: `Resmî sonuç açıklandı: ${u[0].ad || u[0].kisa} ${u[0].sandalye} sandalyeyle birinci parti. Meclis'te ${k.dolu || 0} sandalye doldu.`, o: 10 });
       } else if (k.kazanan) out.push({ m: `Resmî sonuç açıklandı: Türkiye'nin yeni Cumhurbaşkanı ${k.kazanan.kad}.`, o: 10 });
@@ -328,24 +387,40 @@
     const pl = secenekler(p), pL = pl[0];
     const yeni = (y.son || []).filter((s) => !(p.son || []).some((q) => q.il_id === s.il_id && q.no === s.no));
     if (y.durum === "tamam" && p.durum !== "tamam") {
-      if (y.tur === "mv") out.push({ m: `Sandıkların tamamı açıldı. Kesin olmayan sonuçlara göre ${L.sad} %${yz(L.yuzde)} ile birinci parti.`, o: 9 });
+      if (bel) out.push({ m: `Sandıkların tamamı açıldı. Kesin olmayan sonuçlara göre ${L.il ? `${L.sad} ${L.il} ilde önde` : "illerde eşitlik var"}.`, o: 9 });
+      else if (y.tur === "mv") out.push({ m: `Sandıkların tamamı açıldı. Kesin olmayan sonuçlara göre ${L.sad} %${yz(L.yuzde)} ile birinci parti.`, o: 9 });
       else if (L.yuzde > 50) out.push({ m: `Sandıkların tamamı açıldı. Kesin olmayan sonuçlara göre ${L.sad} %${yz(L.yuzde)} ile ilk turda seçilmiş görünüyor.`, o: 9 });
       else if (S) out.push({ m: `Sandıkların tamamı açıldı. Kesin olmayan sonuçlara göre ${L.sad} ile ${S.sad} ikinci tura kalıyor.`, o: 9 });
       return out;
     }
     if (p.acilan_sandik === 0 && y.acilan_sandik > 0) {
       const ilk = yeni[yeni.length - 1];
-      out.push({ m: `İlk sandık ${ekDen(ilk ? ilk.il : ilad((y.son[0] || {}).il_id))} geldi. İlk sonuçlarda ${L.sad} önde.`, o: 8 });
+      const ilkDl = bel && ilk ? dagSirali(ilk.dagilim, ad)[0] : null;
+      out.push({ m: bel ? `İlk sandık ${ekDen(ilk ? ilk.il : ilad((y.son[0] || {}).il_id))} geldi${ilkDl ? `: ${ilkDl.ad} ${ilkDl.n} oy` : ""}. 81 ilin yarışı il il açılıyor.`
+        : `İlk sandık ${ekDen(ilk ? ilk.il : ilad((y.son[0] || {}).il_id))} geldi. İlk sonuçlarda ${L.sad} önde.`, o: 8 });
       return out;
     }
-    if (pL && pL.k !== L.k && p.sayilan_oy > 0 && L.oy > (S ? S.oy : 0)) {
+    if (bel) {
+      if (pL && pL.k !== L.k && pL.il > 0 && L.il > (S ? S.il : 0)) out.push({ m: `İl sayısında liderlik değişti: ${L.sad} ${L.il} ille öne geçti; ${pL.sad} geriledi.`, o: 9 });
+    } else if (pL && pL.k !== L.k && p.sayilan_oy > 0 && L.oy > (S ? S.oy : 0)) {
       out.push({ m: `Sıralama değişti! ${L.sad} öne geçti; ${pL.sad} ikinci sıraya geriledi.`, o: 9 });
     }
     // eşikler
     [[25, "dörtte biri"], [50, "yarısı"], [75, "dörtte üçü"]].forEach(([e2, ad2]) => {
-      if (pAc < e2 && acPct >= e2 && acPct < 100) out.push({ m: `Sandıkların ${ad2} açıldı. ${L.sad} %${yz(L.yuzde)}${S ? `, ${S.sad} %${yz(S.yuzde)}` : ""}.`, o: 7 });
+      if (pAc < e2 && acPct >= e2 && acPct < 100) out.push({ m: bel ? `Sandıkların ${ad2} açıldı. ${L.il ? `${L.sad} ${L.il} ilde${S && S.il ? `, ${S.sad} ${S.il} ilde` : ""} önde` : "Henüz hiçbir ilde lider yok"}.`
+        : `Sandıkların ${ad2} açıldı. ${L.sad} %${yz(L.yuzde)}${S ? `, ${S.sad} %${yz(S.yuzde)}` : ""}.`, o: 7 });
     });
-    if (y.tur !== "mv" && S) {
+    if (bel) {
+      // bir ilde liderlik el değiştirdi (önce kendi ilin, sonra büyük iller)
+      const pad = adlar(p);
+      const degisen = (y.iller || []).map((i) => {
+        const q = (p.iller || []).find((z) => z.il_id === i.il_id); if (!q) return null;
+        const l = ilLider(i, ad), o = ilLider(q, pad);
+        return l && o && !l.esit && !o.esit && l.k !== o.k ? { i, l } : null;
+      }).filter(Boolean).sort((a, b) => (b.i.il_id === benimIl()) - (a.i.il_id === benimIl()) || b.i.oy - a.i.oy)[0];
+      if (degisen) out.push({ m: `${ekDe(degisen.i.ad)} liderlik değişti${degisen.i.il_id === benimIl() ? " (senin ilin)" : ""}: ${degisen.l.ad} (${(ad[degisen.l.k] || {}).kisa || "Bağımsız"}) öne geçti.`, o: degisen.i.il_id === benimIl() ? 8 : 6 });
+    }
+    if (!bel && y.tur !== "mv" && S) {
       if (L.yuzde > 50 && !(pL && pL.k === L.k && pL.yuzde > 50) && y.sayilan_oy >= 3) out.push({ m: `${L.sad} şu an %50 sınırının üzerinde. Bu tablo korunursa seçim ilk turda bitiyor.`, o: 6 });
       if (pL && pL.k === L.k && pL.yuzde > 50 && L.yuzde <= 50) out.push({ m: `${L.sad} %50'nin altına indi; ikinci tur ihtimali yeniden masada.`, o: 6 });
     }
@@ -354,9 +429,9 @@
       .sort((a, b) => (b.il_id === benimIl()) - (a.il_id === benimIl()) || b.oy - a.oy);
     if (biten[0]) {
       const i = biten[0], l = ilLider(i, ad);
-      out.push({ m: `${ekDe(i.ad)} sayım tamamlandı${i.il_id === benimIl() ? " (senin ilin)" : ""}: ${l ? (l.esit ? `${l.ad} ile ${l.ikinci.ad} eşit` : `${l.ad} %${yz(pay(l.n, i.sayilan))} ile önde`) : "oy yok"}.`, o: i.il_id === benimIl() ? 8 : 4 });
+      out.push({ m: `${ekDe(i.ad)} sayım tamamlandı${i.il_id === benimIl() ? " (senin ilin)" : ""}: ${l ? (l.esit ? `${l.ad} ile ${l.ikinci.ad} eşit` : `${l.ad}${bel ? ` (${(ad[l.k] || {}).kisa || "Bağımsız"})` : ""} %${yz(pay(l.n, i.sayilan))} ile önde`) : "oy yok"}.`, o: i.il_id === benimIl() ? 8 : 4 });
     }
-    if (S && y.sayilan_oy >= 3 && L.oy - S.oy <= 1 && !Y.yorumlar.slice(0, 3).some((x) => x.m.startsWith("Başa baş"))) {
+    if (!bel && S && y.sayilan_oy >= 3 && L.oy - S.oy <= 1 && !Y.yorumlar.slice(0, 3).some((x) => x.m.startsWith("Başa baş"))) {
       out.push({ m: L.oy === S.oy ? `Başa baş yarış: ${L.sad} ile ${S.sad} eşit oyda.` : `Başa baş yarış: ${L.sad} ile ${S.sad} arasında yalnızca 1 oy var.`, o: 5 });
     }
     if (y.tur === "mv" && y.baraj) {
@@ -372,7 +447,7 @@
         out.push({ m: `Gözler ${ekDe(bek.ad)}: açılmayı bekleyen ${bek.sandik - bek.acilan} sandıkta ${bek.oy - bek.sayilan} oy var.`, o: 3 });
       } else if (yeni[0]) {
         const s = yeni[0], dl = dagSirali(s.dagilim, ad)[0];
-        out.push({ m: `${s.il} ${s.no} No'lu sandık açıldı${dl ? `: ${dl.ad} ${dl.n} oy` : ""}. ${L.sad} %${yz(L.yuzde)} ile önde.`, o: 2 });
+        out.push({ m: `${s.il} ${s.no} No'lu sandık açıldı${dl ? `: ${dl.ad} ${dl.n} oy` : ""}.${bel ? (L.il ? ` ${L.sad} ${L.il} ilde önde.` : "") : ` ${L.sad} %${yz(L.yuzde)} ile önde.`}`, o: 2 });
       }
     }
     return out.sort((a, b) => b.o - a.o).slice(0, 2);
@@ -429,7 +504,7 @@
     k.hidden = false; k.style.setProperty("--n", v.yarislar.length);
     k.innerHTML = v.yarislar.map((y) => {
       const l = secenekler(y)[0];
-      const alt = y.durum === "kesin" ? "Resmî sonuç" : y.toplam_sandik ? `%${yz(pay(y.acilan_sandik, y.toplam_sandik))} sandık${l && l.oy ? " · " + esc(l.kisa || l.ad) : ""}` : "Sayım bekleniyor";
+      const alt = y.durum === "kesin" ? "Resmî sonuç" : y.toplam_sandik ? `%${yz(pay(y.acilan_sandik, y.toplam_sandik))} sandık${l && (belMi(y) ? l.il : l.oy) ? " · " + esc(l.kisa || l.ad) : ""}` : "Sayım bekleniyor";
       return `<button class="${y.secim_id === (yaris() || {}).secim_id ? "aktif" : ""}" data-sid="${y.secim_id}"><b>${esc(yarisAd(y))}</b><span>${alt}</span></button>`;
     }).join("");
     k.querySelectorAll("button").forEach((b) => b.onclick = () => { Y.sekme = +b.dataset.sid; Y.yeniSekme = true; ciz(); });
@@ -472,9 +547,10 @@
     if (Y.yeniSekme) kutu.innerHTML = "";
     const sl = secenekler(y), pl = p ? secenekler(p) : null;
     const kesin = y.kesin_sonuc || null;
-    document.getElementById("yyListeBas").textContent = y.tur === "mv" ? "Partiler" : "Adaylar";
+    const bel = belMi(y);
+    document.getElementById("yyListeBas").textContent = y.tur === "mv" || bel ? "Partiler" : "Adaylar";
     const baraj = y.tur === "mv" && kesin && kesin.baraj != null ? +kesin.baraj : y.baraj;
-    document.getElementById("yyListeNot").textContent = y.tur === "mv" ? (baraj ? `Baraj %${yz(baraj, 0)}` : "Baraj yok") : (y.tur === "cb" ? "İlk turda kazanmak için %50'den fazla" : "Çok oy alan kazanır");
+    document.getElementById("yyListeNot").textContent = y.tur === "mv" ? (baraj ? `Baraj %${yz(baraj, 0)}` : "Baraj yok") : (bel ? (kesin ? "Kazanılan belediye sayısı" : "Önde olduğu il sayısı") : y.tur === "cb" ? "İlk turda kazanmak için %50'den fazla" : "Çok oy alan kazanır");
     if (!sl.length) { kutu.innerHTML = `<div class="yy-bos">Bu seçimde aday yok.</div>`; return; }
     // FLIP: eski konumlar
     const eski = {};
@@ -495,15 +571,23 @@
       kutu.appendChild(el);   // sıraya göre yerleştir
       const o = pl && pl.find((q) => q.k === x.k);
       const fark = o ? x.oy - o.oy : 0;
-      sayiAnim(el.querySelector(".yy-pay b"), x.yuzde, (n) => "%" + yz(n));
-      el.querySelector(".oy").textContent = `${sayi(x.oy)} oy`;
+      if (bel) {
+        sayiAnim(el.querySelector(".yy-pay b"), x.il, (n) => Math.round(n) + " il");
+        el.querySelector(".oy").textContent = `%${yz(x.yuzde)} · ${sayi(x.oy)} oy`;
+      } else {
+        sayiAnim(el.querySelector(".yy-pay b"), x.yuzde, (n) => "%" + yz(n));
+        el.querySelector(".oy").textContent = `${sayi(x.oy)} oy`;
+      }
       const ar = el.querySelector(".yy-artis");
       if (fark > 0 && !Y.ilk) { ar.textContent = `+${sayi(fark)}`; ar.classList.remove("goster"); void ar.offsetWidth; ar.classList.add("goster"); }
-      el.querySelector(".yy-cubuk i").style.width = Math.min(100, x.yuzde) + "%";
-      const lider = i === 0 && x.oy > 0 && !(sl[1] && sl[1].oy === x.oy);
+      el.querySelector(".yy-cubuk i").style.width = Math.min(100, bel ? x.ilPay : x.yuzde) + "%";
+      const lider = bel ? i === 0 && x.il > 0 && !(sl[1] && sl[1].il === x.il) : i === 0 && x.oy > 0 && !(sl[1] && sl[1].oy === x.oy);
       el.classList.toggle("lider", lider);
       let cip = "";
-      if (kesin && y.tur !== "mv") {
+      if (bel) {
+        if (kesin) cip = "";   // büyük rakam zaten kazanılan belediye sayısı; dar ekranda parti adı sıkışmasın
+        else if (lider) cip = `<span class="yy-cip onde">ÖNDE</span>`;
+      } else if (kesin && y.tur !== "mv") {
         if (kesin.kazanan && kesin.kazanan.k === x.k) cip = `<span class="yy-cip kaz">KAZANDI</span>`;
         else if (kesin.ikinci_tur && i < 2) cip = `<span class="yy-cip tur">2. TUR</span>`;
       } else if (lider) cip = `<span class="yy-cip onde">ÖNDE</span>`;
@@ -528,7 +612,11 @@
     const f = document.getElementById("yyFark"), L = sl[0], S = sl[1];
     if (!L || !y.sayilan_oy) { f.hidden = true; return; }
     f.hidden = false;
-    if (y.tur === "mv") {
+    if (bel) {
+      const bekleyen = (y.iller || []).filter((q) => !q.acilan).length, esitIl = (y.iller || []).filter((q) => q.acilan && (ilOnde(y, q, adlar(y)) || {}).esit).length;
+      f.innerHTML = kesin ? `${sayi((kesin.kazananlar || []).length)} ilde başkan seçildi${L.il ? ` · en çok belediye <b>${esc(L.ad)}</b> (${L.il})` : ""}`
+        : `${L.il ? `<b>${esc(L.ad)}</b> ${L.il} ilde önde${S && S.il ? ` · <b>${esc(S.ad)}</b> ${S.il} ilde` : ""}` : "Henüz hiçbir ilde lider yok"}${esitIl ? ` · ${esitIl} ilde eşitlik` : ""}${bekleyen ? ` · ${bekleyen} ilde sandık bekleniyor` : ""}`;
+    } else if (y.tur === "mv") {
       f.innerHTML = `Birinci parti <b>${esc(L.ad)}</b> %${yz(L.yuzde)}${S ? ` · ikinci <b>${esc(S.ad)}</b> %${yz(S.yuzde)} · fark ${sayi(L.oy - S.oy)} oy` : ""}`;
     } else if (S) {
       const d = L.oy - S.oy;
@@ -539,6 +627,7 @@
   }
   function meclisCiz(y) {
     const k = document.getElementById("yyMeclis");
+    if (belMi(y)) { k.innerHTML = cekismeHtml(y); return; }
     if (y.tur !== "mv") { k.innerHTML = ""; return; }
     const ks = y.kesin_sonuc;
     if (!ks) {
@@ -556,6 +645,19 @@
       ${b ? `<div class="yy-fark" style="margin-top:8px"><b>${esc(b.ad || b.kisa)}</b> ${b.sandalye} sandalye · ${b.sandalye >= cog ? "tek başına çoğunluk" : `çoğunluk için ${cog} gerekli`}</div>` : ""}
       ${u.map((p) => `<div class="yy-mini"><b><span class="yy-nok" style="background:${esc(renkOk(p.renk))}"></span>${esc(p.ad || p.kisa)}</b><span>${p.sandalye} sandalye</span></div>`).join("")}
       ${ks.bagimsiz_sandalye ? `<div class="yy-mini"><b><span class="yy-nok" style="background:#8E97B5"></span>Bağımsızlar</b><span>${ks.bagimsiz_sandalye} sandalye</span></div>` : ""}</section>`;
+  }
+  // Belediye: farkın en az olduğu iller (en az iki adayın oy aldığı, sandığı açılmış iller)
+  function cekismeHtml(y) {
+    const ad = adlar(y), kesin = !!y.kesin_sonuc;
+    const l = (y.iller || []).filter((i) => i.acilan > 0 && i.sayilan > 0).map((i) => {
+      const dl = dagSirali(i.dagilim, ad); if (dl.length < 2) return null;
+      return { i, a: dl[0], b: dl[1], fark: dl[0].n - dl[1].n, puan: pay(dl[0].n - dl[1].n, i.sayilan) };
+    }).filter(Boolean).sort((p, q) => p.puan - q.puan || q.i.oy - p.i.oy || p.i.ad.localeCompare(q.i.ad, "tr")).slice(0, 5);
+    if (!l.length) return "";
+    const kisa = (x) => (ad[x.k] || {}).kisa || "Bağımsız";
+    return `<section class="yy-kart yy-cekisme"><div class="yy-kb"><h3>En çekişmeli iller</h3><span>${kesin ? "Resmî sonuç" : "Fark en az olanlar"}</span></div>
+      ${l.map((x) => `<div class="yy-ilsatir" onclick="yayinIlSec(${+x.i.il_id}, true)"><b>${esc(x.i.ad)}${x.i.il_id === benimIl() ? " · senin ilin" : ""}</b><span>${x.fark === 0 ? "Eşit" : `Fark ${sayi(x.fark)} oy`}</span>
+        <small><span class="yy-nok" style="background:${esc(x.a.renk)}"></span>${esc(x.a.ad)} (${esc(kisa(x.a))}) ${sayi(x.a.n)} — <span class="yy-nok" style="background:${esc(x.b.renk)}"></span>${esc(x.b.ad)} (${esc(kisa(x.b))}) ${sayi(x.b.n)}${x.i.acilan < x.i.sandik ? ` · sandık ${x.i.acilan}/${x.i.sandik}` : ""}</small></div>`).join("")}</section>`;
   }
   function ittifakCiz(y) {
     const k = document.getElementById("yyIttifak");
@@ -578,11 +680,12 @@
       const l = secenekler(y), L = l[0];
       if (y.durum === "kesin" && y.kesin_sonuc) {
         const ks = y.kesin_sonuc;
-        if (y.tur === "mv") { const b = [...(ks.ulusal || [])].sort((a, b2) => b2.sandalye - a.sandalye)[0]; if (b) parca.push(`MECLİS: ${b.kisa || b.ad} ${b.sandalye} sandalye`); }
+        if (belMi(y)) { parca.push(`BELEDİYELER: ${(ks.kazananlar || []).length} İLDE BAŞKAN SEÇİLDİ${L && L.il ? ` · ${L.sad} ${L.il} il` : ""}`); }
+        else if (y.tur === "mv") { const b = [...(ks.ulusal || [])].sort((a, b2) => b2.sandalye - a.sandalye)[0]; if (b) parca.push(`MECLİS: ${b.kisa || b.ad} ${b.sandalye} sandalye`); }
         else if (ks.kazanan) parca.push(`CUMHURBAŞKANI SEÇİLDİ: ${ks.kazanan.kad}`);
         else if (ks.ikinci_tur && l[1]) parca.push(`İKİNCİ TUR: ${L.sad} — ${l[1].sad}`);
       } else if (y.toplam_sandik) {
-        parca.push(`${yarisAd(y).toLocaleUpperCase("tr-TR")}: açılan sandık %${yz(pay(y.acilan_sandik, y.toplam_sandik))}${L && L.oy ? ` · ${L.sad} %${yz(L.yuzde)}` : ""}`);
+        parca.push(`${yarisAd(y).toLocaleUpperCase("tr-TR")}: açılan sandık %${yz(pay(y.acilan_sandik, y.toplam_sandik))}${belMi(y) ? (L && L.il ? ` · ${L.sad} ${L.il} ilde önde` : "") : L && L.oy ? ` · ${L.sad} %${yz(L.yuzde)}` : ""}`);
       }
     });
     Y.yorumlar.slice(0, 3).forEach((x) => parca.push(x.m));
@@ -607,9 +710,9 @@
       const id = +p.dataset.il, i = iller[id];
       let f = "#1A2347", o = 1;
       if (i) {
-        const l = ilLider(i, ad);
+        const l = ilOnde(y, i, ad);
         if (!i.acilan) { f = "#34416F"; }
-        else if (l) { f = l.esit ? "#B9C2DC" : l.renk; o = i.acilan >= i.sandik ? 1 : 0.42 + 0.4 * (i.acilan / i.sandik); if (!l.esit) lej[l.ad] = l.renk; }
+        else if (l) { f = l.esit ? "#B9C2DC" : l.renk; o = i.acilan >= i.sandik ? 1 : 0.42 + 0.4 * (i.acilan / i.sandik); if (!l.esit) lej[belMi(y) ? ((ad[l.k] || {}).kisa || "Bağımsız") : l.ad] = l.renk; }
         else f = "#34416F";
         simdiki[id] = i.acilan;
         if (onceki[id] != null && onceki[id] !== i.acilan && Y.haritaSecim === y.secim_id) { p.classList.remove("flas"); void p.getBoundingClientRect(); p.classList.add("flas"); }
@@ -619,7 +722,7 @@
     });
     Y.haritaOnceki = simdiki; Y.haritaSecim = y.secim_id;
     const varSayim = (y.iller || []).some((i) => i.acilan > 0 && i.acilan < i.sandik), bekleyen = (y.iller || []).some((i) => !i.acilan);
-    document.getElementById("yyLejant").innerHTML = Object.entries(lej).map(([a, r]) => `<span><i style="background:${esc(r)}"></i>${esc(a)} önde</span>`).join("")
+    document.getElementById("yyLejant").innerHTML = Object.entries(lej).map(([a, r]) => `<span><i style="background:${esc(r)}"></i>${esc(a)} ${belMi(y) && y.kesin_sonuc ? "kazandı" : "önde"}</span>`).join("")
       + (varSayim ? `<span><i style="background:#8E97B5;opacity:.55"></i>Açık renk: sayım sürüyor</span>` : "")
       + (bekleyen ? `<span><i style="background:#34416F"></i>Sandık bekleniyor</span>` : "") + `<span><i style="background:#1A2347;outline:1px solid var(--line2)"></i>Oy yok</span>`;
   }
@@ -631,6 +734,7 @@
   window.yayinIlSec = ilSec;
   function ilCiz(y) {
     const k = document.getElementById("yyIl"); const iller = y.iller || [];
+    if (belMi(y)) return belIlCiz(y, k, iller);
     if (!Y.secilenIl || !iller.some((i) => i.il_id === Y.secilenIl) && !(VERI.harita && VERI.harita.il[Y.secilenIl])) {
       const b = iller.find((i) => i.il_id === benimIl()) || [...iller].sort((a, c) => c.oy - a.oy)[0];
       Y.secilenIl = b ? b.il_id : null;
@@ -667,6 +771,39 @@
         <div class="yy-ilerle"><i style="width:${pay(x.n, i.sayilan)}%;background:${esc(x.renk)}"></i></div></div>`).join("") : `<div class="yy-bos">Bu ilde henüz sandık açılmadı.</div>`}
       ${(i.musahit || []).length ? `<div class="yy-mus">Sandık başındaki müşahitler: ${i.musahit.map((m) => `<em style="color:${esc(renkOk(m.renk))}">${esc(m.kisa)}</em>`).join("")}</div>` : ""}`;
   }
+  // Belediye il kartı: il seçici + o ilin adayları (oy almayanlar dahil), resmî sonuçta seçilen başkan
+  function belIlCiz(y, k, iller) {
+    const ad = adlar(y), adayIl = {};
+    (y.secenekler || []).forEach((x) => { (adayIl[x.il_id] = adayIl[x.il_id] || []).push(x); });
+    const ilAdi = (id) => ((iller.find((q) => q.il_id === id) || {}).ad) || (typeof ilAd === "function" ? ilAd(id) : "İl " + id);
+    const hepsi = [...new Set([...iller.map((q) => q.il_id), ...Object.keys(adayIl).map(Number)])].filter(Boolean)
+      .map((id) => ({ id, ad: ilAdi(id) })).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+    if (!Y.secilenIl || !hepsi.some((q) => q.id === Y.secilenIl) && !(window.VERI && VERI.harita && VERI.harita.il[Y.secilenIl])) {
+      const b = hepsi.find((q) => q.id === benimIl()) ? { il_id: benimIl() } : [...iller].sort((a, c) => c.oy - a.oy)[0];
+      Y.secilenIl = b ? b.il_id : (hepsi[0] || {}).id || null;
+    }
+    if (!Y.secilenIl) { k.hidden = true; return; }
+    k.hidden = false;
+    const id = Y.secilenIl, i = iller.find((x) => x.il_id === id), adi = ilAdi(id);
+    const ben = id === benimIl() ? ` <span class="yy-cip onde" style="background:var(--ink)">SENİN İLİN</span>` : "";
+    const secici = `<label class="kucuk" for="yyIlSec" style="display:block;margin-bottom:4px">İl seç</label><select class="yy-ilsec" id="yyIlSec" onchange="yayinIlSec(+this.value,false)">${hepsi.map((q) => `<option value="${q.id}"${q.id === id ? " selected" : ""}>${esc(q.ad)}${q.id === benimIl() ? " (senin ilin)" : ""}</option>`).join("")}</select>`;
+    const adaylar = (adayIl[id] || []).map((x) => ({ k: x.k, ad: x.kad, kisa: x.kisa || "Bağımsız", renk: (ad[x.k] || {}).renk || "#8E97B5", n: i ? +(i.dagilim || {})[x.k] || 0 : 0 }))
+      .sort((a, b) => b.n - a.n || a.ad.localeCompare(b.ad, "tr"));
+    if (!i) {
+      k.innerHTML = `${secici}<div class="yy-il-bas"><b>${esc(adi)}${ben}</b><span>${adaylar.length} aday</span></div><p class="kucuk" style="margin-top:6px">${iller.length ? "Bu ilde belediye seçiminde oy kullanılmadı." : "Sandıklar sayım başlayınca burada açılır."}</p>
+        ${adaylar.map((x) => `<div class="yy-mini yy-aday"><b><span class="yy-nok" style="background:${esc(x.renk)}"></span>${esc(x.ad)} <small>${esc(x.kisa)}</small></b><span>${iller.length ? "0 oy" : ""}</span></div>`).join("")}`;
+      return;
+    }
+    const ac = pay(i.acilan, i.sandik), kaz = belKazananlar(y)[id], l = ilOnde(y, i, ad);
+    const cip = (x) => kaz ? (x.k === kaz ? ` <span class="yy-cip kaz">BAŞKAN SEÇİLDİ</span>` : "") : (l && !l.esit && l.k === x.k && x.n > 0 ? ` <span class="yy-cip onde">ÖNDE</span>` : "");
+    k.innerHTML = `${secici}<div class="yy-il-bas"><b>${esc(adi)}${ben}</b><span>${adaylar.length} aday · ${i.sandik} sandık</span></div>
+      <div class="yy-ilerle ${ac >= 100 ? "bitti" : ""}"><i style="width:${ac}%"></i></div>
+      <div class="kucuk">${ac >= 100 ? "Sayım tamamlandı" : `Açılan sandık ${i.acilan}/${i.sandik} (%${yz(ac)})`} · ${sayi(i.sayilan)}/${sayi(i.oy)} oy sayıldı${i.secmen ? ` · katılım %${yz(Math.min(100, pay(i.oy, i.secmen)))}` : ""}</div>
+      ${adaylar.length ? adaylar.map((x) => `<div class="yy-mini yy-aday"><b><span class="yy-nok" style="background:${esc(x.renk)}"></span>${esc(x.ad)} <small>${esc(x.kisa)}</small>${cip(x)}</b><span>%${yz(pay(x.n, i.sayilan))} · ${sayi(x.n)} oy</span>
+        <div class="yy-ilerle"><i style="width:${pay(x.n, i.sayilan)}%;background:${esc(x.renk)}"></i></div></div>`).join("") : `<div class="yy-bos">Bu ilde aday yok.</div>`}
+      ${!i.acilan ? `<div class="yy-bos">Bu ilde henüz sandık açılmadı.</div>` : ""}
+      ${(i.musahit || []).length ? `<div class="yy-mus">Sandık başındaki müşahitler: ${i.musahit.map((m) => `<em style="color:${esc(renkOk(m.renk))}">${esc(m.kisa)}</em>`).join("")}</div>` : ""}`;
+  }
   function akisCiz(y, p) {
     const k = document.getElementById("yyAkis"); const ad = adlar(y);
     const son = y.son || [];
@@ -685,10 +822,10 @@
     if (!iller.length) { k.innerHTML = `<div class="yy-bos">İl bilgisi sayım başlayınca gelir.</div>`; return; }
     iller.sort((a, b) => b.oy - a.oy || a.ad.localeCompare(b.ad, "tr"));
     k.innerHTML = iller.map((i) => {
-      const l = ilLider(i, ad), ac = pay(i.acilan, i.sandik);
+      const l = ilOnde(y, i, ad), ac = pay(i.acilan, i.sandik);
       return `<div class="yy-ilsatir" onclick="yayinIlSec(${+i.il_id}, true)"><b>${esc(i.ad)}${i.il_id === benimIl() ? " · senin ilin" : ""}</b>
         <span>${l ? (l.esit ? "Eşit" : `<span class="yy-nok" style="background:${esc(l.renk)}"></span>${esc(l.ad)} %${yz(pay(l.n, i.sayilan))}`) : "—"}</span>
-        <small>${ac >= 100 ? "Sayım tamamlandı" : `Açılan sandık ${i.acilan}/${i.sandik}`} · ${sayi(i.sayilan)}/${sayi(i.oy)} oy</small></div>`;
+        <small>${belMi(y) && l && !l.esit ? esc((ad[l.k] || {}).kisa || "Bağımsız") + " · " : ""}${ac >= 100 ? "Sayım tamamlandı" : `Açılan sandık ${i.acilan}/${i.sandik}`} · ${sayi(i.sayilan)}/${sayi(i.oy)} oy</small></div>`;
     }).join("");
   }
   function evreCiz(y) {
@@ -718,7 +855,7 @@
     if (y.durum === "tamam") {
       const h = zaman(y.sonuc_at);
       k.innerHTML = `<div class="yy-evre"><span class="yy-etiket">Kesin olmayan sonuçlar</span><h2>Sandıkların tamamı açıldı</h2>
-        <p>${L ? (y.tur === "mv" ? `${esc(L.ad)} %${yz(L.yuzde)} ile birinci parti.` : L.yuzde > 50 || y.tur === "cb2" ? `${esc(L.ad)} %${yz(L.yuzde)} ile önde.` : S ? `${esc(L.ad)} ile ${esc(S.ad)} ikinci tura kalıyor görünüyor.` : "") : ""} Yüksek Seçim Kurulu resmî sonucu saat ${dakikali(h)}'te ilan edecek.</p>
+        <p>${L ? (belMi(y) ? (L.il ? `${esc(L.ad)} ${L.il} ilde önde.` : "") : y.tur === "mv" ? `${esc(L.ad)} %${yz(L.yuzde)} ile birinci parti.` : L.yuzde > 50 || y.tur === "cb2" ? `${esc(L.ad)} %${yz(L.yuzde)} ile önde.` : S ? `${esc(L.ad)} ile ${esc(S.ad)} ikinci tura kalıyor görünüyor.` : "") : ""} Yüksek Seçim Kurulu resmî sonucu saat ${dakikali(h)}'te ilan edecek.</p>
         <div class="yy-buyuk-sayac" data-yy-an="${h}">${kalanYaz(h - suan())}</div></div>`;
       return;
     }
@@ -733,6 +870,15 @@
     const ks = y.kesin_sonuc; if (!ks) return "";
     const ilkGorus = !Y.kesinGoruldu[y.secim_id];
     const konfeti = (renk) => ilkGorus && !Y.ilk ? `<div class="yy-konfeti">${Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${i % 3 ? esc(renk) : (i % 2 ? "#fff" : "#F2B33D")};animation-duration:${(2.2 + (i % 7) * 0.35).toFixed(2)}s;animation-delay:${((i % 9) * 0.12).toFixed(2)}s"></i>`).join("")}</div>` : "";
+    if (belMi(y)) {
+      const kz = ks.kazananlar || [], L = sl[0], S = sl[1], benim = kz.find((q) => q.il_id === benimIl());
+      const ilad = ((y.iller || []).find((q) => q.il_id === benimIl()) || {}).ad || (typeof ilAd === "function" && benimIl() ? ilAd(benimIl()) : "");
+      return `<div class="yy-evre yy-kazanan">${L && L.il ? konfeti(L.renk) : ""}<div class="yy-unvan">BELEDİYE BAŞKANLIĞI SEÇİMLERİ · RESMÎ SONUÇ</div>
+        <h2>${sayi(kz.length)} ilde başkan seçildi</h2>
+        <p>${L && L.il ? `${esc(L.ad)} ${L.il} belediye kazandı${S && S.il ? ` · ${esc(S.ad)} ${S.il}` : ""}` : "Hiçbir ilde oy kullanılmadı."}</p>
+        ${benim ? `<p style="margin-top:8px"><b>${esc(ilad)}</b> belediye başkanı: <b>${esc(benim.kad)}</b> (${esc(benim.kisa || "Bağımsız")}) · ${sayi(benim.oy)} oy</p>` : ""}
+        ${y.goreve_bas ? `<p class="kucuk" style="margin-top:6px">Göreve başlama: ${typeof tarihSaat === "function" ? tarihSaat(y.goreve_bas) : ""}</p>` : ""}</div>`;
+    }
     if (y.tur === "mv") {
       const u = [...(ks.ulusal || [])].sort((a, b) => (b.sandalye || 0) - (a.sandalye || 0)), b = u[0];
       if (!b) return "";
@@ -806,7 +952,7 @@
       const y = yaris();
       if (y && y.durum === "sayim") {
         const L = secenekler(y)[0];
-        Y.yorumlar.unshift({ m: `Canlı yayındayız. ${yarisAd(y)}: açılan sandık %${yz(pay(y.acilan_sandik, y.toplam_sandik))}${L && L.oy ? `; ${L.sad} %${yz(L.yuzde)} ile önde` : ""}.`, t: zaman(v.simdi), yeni: true });
+        Y.yorumlar.unshift({ m: `Canlı yayındayız. ${yarisAd(y)}: açılan sandık %${yz(pay(y.acilan_sandik, y.toplam_sandik))}${belMi(y) ? (L && L.il ? `; ${L.sad} ${L.il} ilde önde` : "") : L && L.oy ? `; ${L.sad} %${yz(L.yuzde)} ile önde` : ""}.`, t: zaman(v.simdi), yeni: true });
       }
     }
     Y.yorumlar = Y.yorumlar.slice(0, 12);
@@ -871,6 +1017,8 @@
     let v;
     try { v = await API.rpc("secim_yayini", { p_secim: sid }); }
     catch (err) { Y.id = null; return eskiSecimEkrani(sid); }     // sunucu eskiyse eski ekran
+    // belediye: sandık kaydı olmayan (canlı sayımdan önceki) seçimde yayın boş kalır; eski sonuç ekranı açılır
+    if ((v.yarislar || []).length && v.yarislar.every((q) => q.tur === "bel" && q.durum === "kesin" && !q.toplam_sandik)) { Y.id = null; return eskiSecimEkrani(sid); }
     iskelet("Seçim gecesi", iskeletHtml(), { geri: true });
     Y.ekranNo = D._ekranNo;
     document.getElementById("yySes").onclick = () => { if (typeof SES === "undefined") return; SES.ayarla(!SES.kapali()); if (!SES.kapali()) SES.tik(); bantCiz(Y.veri, yaris()); };
@@ -935,7 +1083,7 @@
   const eskiSecimEkrani = window.secimEkrani;
   function yayinUygun(sid) {
     const t = ((typeof D !== "undefined" && D.durum && D.durum.takvim) || []).find((x) => x.id === sid);
-    if (!t || !["mv", "cb", "cb2"].includes(t.tur)) return false;
+    if (!t || !YAYIN_TUR.includes(t.tur)) return false;
     if (t.asama === "sayim") return true;
     if (t.asama === "bitti") return suan() - zaman(t.sonuc_at) < 3 * 3600e3;
     return false;
@@ -952,9 +1100,10 @@
   // Kesin sonuç ekranına "Seçim gecesini yeniden izle"
   function yeniIzleDugmesi(sid) {
     const ic = document.getElementById("icerik");
-    if (!ic || ic.querySelector("#yyTekrarKart") || !ic.querySelector(".sonuc-sahne")) return;
     const t = ((D.durum && D.durum.takvim) || []).find((x) => x.id === sid);
-    if (t && !["mv", "cb", "cb2"].includes(t.tur)) return;
+    if (!ic || ic.querySelector("#yyTekrarKart") || !ic.querySelector(t && t.tur === "bel" ? ".sonuc-sahne, .kart" : ".sonuc-sahne")) return;
+    if (t && !YAYIN_TUR.includes(t.tur)) return;
+    if (t && t.tur === "bel" && t.asama !== "bitti") return;
     const k = document.createElement("div");
     k.id = "yyTekrarKart"; k.className = "kart";
     k.innerHTML = `<div class="yy-kb" style="margin:0"><h3>Seçim gecesi</h3><span>Sandık sandık, hızlandırılmış</span></div>
@@ -966,13 +1115,13 @@
   const eskiOlayKarti = window.olayKarti;
   if (typeof eskiOlayKarti === "function") {
     window.olayKarti = function (s) {
-      if (s && ["mv", "cb", "cb2"].includes(s.tur) && s.asama === "sayim") {
+      if (s && YAYIN_TUR.includes(s.tur) && s.asama === "sayim") {
         const a = (Y.aktif || []).find((x) => x.secim_id === s.id);
         const ad = typeof secimTakvimAdi === "function" ? secimTakvimAdi(s) : esc(s.tur);
         const pct = a ? +a.yuzde || 0 : 0;
         const hedef = zaman(s.sonuc_at);
         return `<div class="olay yy-gundem" style="cursor:pointer" onclick="ekranAc(()=>secimEkrani(${+s.id}))"><div class="baslik"><b>${ad}</b><span class="rozet kirmizi">Canlı sayım</span></div>
-          ${a ? `<div class="yy-mini"><span style="color:var(--txt)">Açılan sandık <b>%${yz(pct)}</b>${a.toplam_sandik ? ` · ${sayi(a.acilan_sandik)}/${sayi(a.toplam_sandik)}` : ""}</span><span>${a.onde ? (a.onde === "başa baş" ? "Başa baş" : "Önde: " + esc(a.onde)) : ""}</span>
+          ${a ? `<div class="yy-mini"><span style="color:var(--txt)">Açılan sandık <b>%${yz(pct)}</b>${a.toplam_sandik ? ` · ${sayi(a.acilan_sandik)}/${sayi(a.toplam_sandik)}` : ""}</span><span>${a.onde ? (a.onde === "başa baş" ? "Başa baş" : (s.tur === "bel" ? "" : "Önde: ") + esc(a.onde)) : ""}</span>
             <div class="yy-ilerle"><i style="width:${Math.min(100, pct)}%"></i></div></div>`
             : `<div class="alt" style="margin-top:6px">Sandıklar kapandı. Sayım sandık sandık canlı yayında.</div>`}
           <div class="kucuk" style="margin-top:4px">Resmî sonuç ${typeof saatYaz === "function" ? saatYaz(s.sonuc_at) : ""} · <span class="sayac" style="font-size:13px;display:inline" data-an="${hedef}">${kalanYaz(hedef - suan())}</span></div>
@@ -983,7 +1132,13 @@
   }
   const eskiEkVeri = window.gundemEkVeri;
   if (typeof eskiEkVeri === "function") {
-    window.gundemEkVeri = async function (iste) { const r = await eskiEkVeri(iste); Y.aktif = (r && r.canli) || []; return r; };
+    window.gundemEkVeri = async function (iste) {
+      // belediye sayımı ayrı uçtan gelir (mağazadaki eski uygulama belediyeyi tanımaz); yalnız belediye sayımı sürerken istenir
+      const belSayim = ((typeof D !== "undefined" && D.durum && D.durum.takvim) || []).some((x) => x.tur === "bel" && x.asama === "sayim");
+      const [r, bel] = await Promise.all([eskiEkVeri(iste), belSayim ? iste("secim_gecesi_aktif_bel", undefined, []) : null]);
+      if (r && Array.isArray(bel) && bel.length) r.canli = (r.canli || []).concat(bel);
+      Y.aktif = (r && r.canli) || []; return r;
+    };
   }
   const eskiEkUst = window.gundemEkUst;
   if (typeof eskiEkUst === "function") {
@@ -992,7 +1147,7 @@
       if (!canli.length) return eskiEkUst(ek);
       const ilk = canli[0];
       return `<div class="yy-gbanner" role="button" tabindex="0" onclick="ekranAc(()=>secimEkrani(${+ilk.secim_id}))"><div class="ust"><span class="yy-canli">CANLI</span><b>Seçim gecesi</b><span class="kucuk">Sandıklar açılıyor</span></div>
-        ${canli.map((c) => `<div class="yy-mini"><b>${c.tur === "mv" ? "Milletvekili" : c.tur === "cb2" ? "Cumhurbaşkanlığı 2. tur" : "Cumhurbaşkanlığı"}</b><span>%${yz(+c.yuzde || 0)} sandık${c.onde ? " · " + (c.onde === "başa baş" ? "başa baş" : esc(c.onde)) : ""}</span>
+        ${canli.map((c) => `<div class="yy-mini"><b>${c.tur === "mv" ? "Milletvekili" : c.tur === "cb2" ? "Cumhurbaşkanlığı 2. tur" : c.tur === "bel" ? "Belediye" : "Cumhurbaşkanlığı"}</b><span>%${yz(+c.yuzde || 0)} sandık${c.onde ? " · " + (c.onde === "başa baş" ? "başa baş" : esc(c.onde)) : ""}</span>
           <div class="yy-ilerle"><i style="width:${Math.min(100, +c.yuzde || 0)}%"></i></div></div>`).join("")}
         <span class="git">Canlı yayını izle ›</span></div>`;
     };
