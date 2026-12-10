@@ -108,7 +108,7 @@
       if (d.hak === 0) h += '<div class="ytt-not u">Tesis kurmak için en az Vatandaş rütbesi (10 kıdem) gerekir.</div>';
       h += '<div class="ytt-izgara">' + (d.katalog || []).map(function (t) { return katalogKutu(t, d); }).join("") + "</div>";
       // nasıl
-      h += '<div class="ytt-kart" style="margin-top:12px"><h3>Nasıl çalışır?</h3><p>• Gelir her gece 00.30\'da tesisin kasasına girer. Kasa en çok ' + d.p.kasa_gun + " günlük geliri tutar; fazlası yanar, haftada bir tahsil etmen yeter.<br>"
+      h += '<div class="ytt-kart" style="margin-top:12px"><h3>Nasıl çalışır?</h3><p>• Gelir her akşam 21.00\'de tesisin kasasına girer. Kasa en çok ' + d.p.kasa_gun + " günlük geliri tutar; fazlası yanar, haftada bir tahsil etmen yeter.<br>"
         + "• Gösterilen gelirler %" + Math.round(d.p.stopaj * 100) + " stopaj düşülmüş nettir. Güneş, rüzgâr ve HES havaya ve mevsime göre oynar; jeotermal ve depo istikrarlıdır.<br>"
         + "• Ne kadar çok tesise para bağlarsan ek tesisin verimi o kadar düşer: ilk " + kisa(d.p.d1) + " tam, " + kisa(d.p.d2) + "'a kadar %" + Math.round(d.p.k2 * 100) + ", " + kisa(d.p.d3) + "'a kadar %" + Math.round(d.p.k3 * 100) + ", üstü %" + Math.round(d.p.k4 * 100) + ". Aktif şirket her zaman daha çok kazandırır.<br>"
         + "• Her ilde her türden sınırlı tesis kurulabilir. İl doldukça kapasite primi eklenir; prim gelir getirmez.<br>"
@@ -143,7 +143,7 @@
       + '<div class="ytt-kv"><span>Gelir kaynağı</span><b>' + KAYNAK[t.kaynak] + "</b></div>"
       + '<div class="ytt-not">Tahmin kesin değildir: ' + (t.degisken >= 0.1 ? "hava ve mevsim geliri her gün oynatır" : "gelir istikrarlıdır") + (t.kaynak === "hazine" ? "; devletin alım tarifesi değişirse gelir de değişir" : "") + (t.kod === "maden" ? "; ocak denetimde ya da ilde halk eylemi %100'e ulaşınca durur" : "") + ". Kurulum bedeli geri alınmaz.</div>"
       + '<button class="btn" id="yttTamam">' + tl(odenecek) + " öde, kur</button><button class=\"btn ikinci\" onclick=\"modalKapat()\">Vazgeç</button></div>");
-    el("yttTamam").onclick = function () { el("yttTamam").disabled = true; yap("kur", { tip: kod, il: d.il }, "Tesis kuruldu. İlk gelir gece 00.30'da kasaya girer.").then(null, function () { var b = el("yttTamam"); if (b) b.disabled = false; }); };
+    el("yttTamam").onclick = function () { el("yttTamam").disabled = true; yap("kur", { tip: kod, il: d.il }, "Tesis kuruldu. İlk gelir akşam 21.00'de kasaya girer.").then(null, function () { var b = el("yttTamam"); if (b) b.disabled = false; }); };
   };
   window.yttTarife = function () {
     var d = S.d, p = d.p;
