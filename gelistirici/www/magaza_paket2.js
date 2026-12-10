@@ -65,6 +65,11 @@
       '.m2-plaka.mk{border-color:#F2C94C}.m2-plaka.mk b{background:#11162C;color:#F2C94C}',
       '.m2-plaka.buyuk{font-size:17px;border-radius:6px;border-width:2px}.m2-plaka.buyuk i{font-size:10px;padding:0 4px}.m2-plaka.buyuk b{padding:2px 12px;letter-spacing:1.5px}',
       'h3 .m2-plaka{font-size:13px}',
+      '.m2-cbp{display:inline-block;width:76px;height:16px;vertical-align:-3px;line-height:0;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.45)}.m2-cbp svg{width:100%;height:100%;display:block}',
+      '.m2-cbp.buyuk{width:200px;height:42px;border-radius:6px;box-shadow:0 6px 18px rgba(126,13,18,.45),0 1px 0 rgba(255,255,255,.08) inset}',
+      'h3 .m2-cbp{width:72px;height:15px}',
+      '.m2-cbp-kutu{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}.m2-cbp-kutu>div{flex:1;min-width:160px}.m2-cbp-kutu .kucuk{display:block;margin-top:3px;line-height:1.4}',
+      '@media (max-width:360px){.m2-cbp.buyuk{width:170px;height:36px}}',
       '.m2-rz{display:inline-flex;align-items:center;gap:2px;vertical-align:-2px}.m2-rz svg{width:14px;height:14px}',
       '.m2-cip{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;line-height:1.5;white-space:nowrap}',
       '.m2-altin{color:#F2C94C}.m2-gumus{color:#D3D6E0}.m2-bronz{color:#D9A066}',
@@ -180,6 +185,30 @@
     if (!metin) return '';
     return '<span class="m2-plaka' + (makam ? ' mk' : '') + (buyuk ? ' buyuk' : '') + '" title="' + (makam ? 'Makam plakası' : 'Özel plaka') + '"><i>TR</i><b>' + esc(metin) + '</b></span>';
   }
+  // 10.12.2026 (Ercan): Cumhurbaşkanlığı makam plakası — yalnız görevdeki CB (sunucu rozeti `cbp`).
+  // Gerçekteki gibi numarasız: koyu kırmızı zemin, altın Cumhurbaşkanlığı forsu (16 ışınlı güneş, çevresinde 16 yıldız).
+  var CBP_SVG = (function () {
+    var cx = 52, cy = 11, i, a, h = '';
+    function yildiz(x, y, r) { var p = []; for (var k = 0; k < 10; k++) { var aa = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.42 : r; p.push((x + rr * Math.cos(aa)).toFixed(2) + ',' + (y + rr * Math.sin(aa)).toFixed(2)); } return '<polygon points="' + p.join(' ') + '"/>'; }
+    for (i = 0; i < 16; i++) { a = i * Math.PI / 8; h += yildiz(cx + 8.2 * Math.sin(a), cy - 8.2 * Math.cos(a), 1.05); }
+    var isin = '';
+    for (i = 0; i < 16; i++) { a = i * Math.PI / 8; var a1 = a - 0.11, a2 = a + 0.11;
+      isin += '<polygon points="' + (cx + 3.1 * Math.sin(a1)).toFixed(2) + ',' + (cy - 3.1 * Math.cos(a1)).toFixed(2) + ' ' + (cx + 5.6 * Math.sin(a)).toFixed(2) + ',' + (cy - 5.6 * Math.cos(a)).toFixed(2) + ' ' + (cx + 3.1 * Math.sin(a2)).toFixed(2) + ',' + (cy - 3.1 * Math.cos(a2)).toFixed(2) + '"/>'; }
+    return '<svg viewBox="0 0 104 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="cbpZ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3161C"/><stop offset=".55" stop-color="#7E0D12"/><stop offset="1" stop-color="#5E080C"/></linearGradient>' +
+      '<linearGradient id="cbpA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset=".5" stop-color="#E7B84A"/><stop offset="1" stop-color="#B9852A"/></linearGradient></defs>' +
+      '<rect x=".5" y=".5" width="103" height="21" rx="2.6" fill="url(#cbpZ)" stroke="#3E0507" stroke-width="1"/>' +
+      '<rect x="2.1" y="2.1" width="99.8" height="17.8" rx="1.6" fill="none" stroke="url(#cbpA)" stroke-width=".7" opacity=".9"/>' +
+      '<circle cx="6" cy="11" r=".9" fill="url(#cbpA)"/><circle cx="98" cy="11" r=".9" fill="url(#cbpA)"/>' +
+      '<g fill="url(#cbpA)">' + isin + '<circle cx="' + cx + '" cy="' + cy + '" r="3"/>' + h + '</g>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="1.7" fill="none" stroke="#7E0D12" stroke-width=".35" opacity=".55"/>' +
+      '<rect x="2.1" y="2.1" width="99.8" height="7" rx="1.6" fill="#fff" opacity=".06"/></svg>';
+  })();
+  var CBP_NO = 0;
+  function cbPlakaHtml(buyuk) {
+    var k = 'cbp' + (++CBP_NO); // her çizime ayrı gradyan kimliği: gizli bir kopya diğerlerinin rengini bozmasın
+    return '<span class="m2-cbp' + (buyuk ? ' buyuk' : '') + '" role="img" aria-label="Cumhurbaşkanlığı makam plakası" title="Cumhurbaşkanlığı makam plakası · yalnız görevdeki Cumhurbaşkanı">' + CBP_SVG.replace(/cbpZ/g, k + 'Z').replace(/cbpA/g, k + 'A') + '</span>';
+  }
   function kademeAd(k) { return k === 3 ? 'altin' : k === 2 ? 'gumus' : 'bronz'; }
   function kademeYazi(k) { return k === 3 ? 'Altın' : k === 2 ? 'Gümüş' : 'Bronz'; }
   function gmAd(s) { return s === 3 ? 'Büyük Genel Merkez' : s === 2 ? 'Genel Merkez' : s === 1 ? 'İl Binası' : 'Arsa'; }
@@ -187,7 +216,9 @@
   window.M2_ROZET = function (l) {
     if (!l || !l.length) return '';
     var h = '', pl = l.find(function (x) { return x.indexOf('p:') === 0; });
-    if (pl) h += plakaHtml(pl.slice(2), l.indexOf('pm') >= 0);
+    // Görevdeki Cumhurbaşkanı: özel plakanın yerine makam plakası (görev bitince özel plaka geri gelir)
+    if (l.indexOf('cbp') >= 0) h += cbPlakaHtml(false);
+    else if (pl) h += plakaHtml(pl.slice(2), l.indexOf('pm') >= 0);
     var dw = l.find(function (x) { return x.indexOf('dw:') === 0; });
     if (dw) { var k = n(dw.slice(3)); h += '<span class="m2-rz m2-' + kademeAd(k) + '" title="Ayın destekçisi · ' + kademeYazi(k) + '">' + (k === 3 ? I.taç : I.madalya) + '</span>'; }
     var gm = l.find(function (x) { return x.indexOf('gm:') === 0; });
@@ -942,9 +973,12 @@
     var k = ic(), p = profil(); if (!k || !p || document.getElementById('m2Profil')) return;
     var m = m2Durum(); var l = [];
     try { l = await rpc('mazbatalar', { p_kad: null }); } catch (e) { return; }
-    var pl = m && m.plaka, kg = m && m.kongre && m.kongre.slogan;
-    if (!l.length && !pl && !kg) return;
-    var h = '<div class="kart" id="m2Profil">' + (kg ? kongreAfis(kg) + '<div class="kucuk" style="margin:4px 0 10px">Kurultay bitene kadar sohbette adının yanında ve profilinde görünür; oy pusulasında ayrıcalık yoktur.</div>' : '') + (pl ? '<div style="display:flex;align-items:center;gap:10px;justify-content:space-between"><b>Plakam</b>' + plakaHtml(pl.metin, pl.makam, true) + '</div>' : '') +
+    var pl = m && m.plaka, kg = m && m.kongre && m.kongre.slogan, cb = rozetListe(p.kad).indexOf('cbp') >= 0;
+    if (!l.length && !pl && !kg && !cb) return;
+    var plH = cb ? '<div class="m2-cbp-kutu"><div><b>Makam plakam</b><span class="kucuk">Cumhurbaşkanlığı makam aracı. Görev süresince sohbette ve profilinde adının yanında görünür; görev bitince yeni Cumhurbaşkanına geçer' + (pl ? ', özel plakan geri gelir' : '') + '.</span></div>' + cbPlakaHtml(true) + '</div>'
+      : pl ? '<div style="display:flex;align-items:center;gap:10px;justify-content:space-between"><b>Plakam</b>' + plakaHtml(pl.metin, pl.makam, true) + '</div>' : '';
+    pl = pl || cb;
+    var h = '<div class="kart" id="m2Profil">' + (kg ? kongreAfis(kg) + '<div class="kucuk" style="margin:4px 0 10px">Kurultay bitene kadar sohbette adının yanında ve profilinde görünür; oy pusulasında ayrıcalık yoktur.</div>' : '') + plH +
       (l.length ? '<div style="margin-top:' + (pl ? '10px' : '0') + '"><b>Mazbatalarım</b>' + mazbataHtml(l[0]) + '<button type="button" class="btn ikinci" id="m2MazTum" style="min-height:44px">' + (l.length > 1 ? 'Bütün mazbatalarım (' + l.length + ')' : 'Paylaş') + '</button></div>' : '') + '</div>';
     var ilk = k.querySelector('.kart'); if (ilk) ilk.insertAdjacentHTML('afterend', h); else k.insertAdjacentHTML('afterbegin', h);
     var b = document.getElementById('m2MazTum'); if (b) b.onclick = function () { if (l.length > 1) mazbataListeModal(null); else mazbataPaylas(l[0]); };

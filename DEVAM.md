@@ -4,6 +4,11 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-12 CUMHURBAŞKANLIĞI MAKAM PLAKASI
+- Ercan: görevdeki Cumhurbaşkanına gerçekçi makam plakası; yalnız görevdeki CB, yenisi seçilince ona geçer. Gerçekteki gibi numarasız (Trafik Yönetmeliği: CB araçlarında yalnız Cumhurbaşkanlığı forsu): koyu kırmızı zemin, altın çerçeve, 16 ışınlı güneş + 16 yıldız.
+- Sunucu: `public.magaza_rozetler` görevdeki CB'ye (`oyun.cb_kim()`, makamlar tur='cb' bit null) `cbp` rozeti verir (`sql/zz_20261210_cb_plaka.sql`, /*CBP*/, canlıda). Satın alınmaz; özel plakası varsa görev boyunca onun yerine geçer, görev bitince özel plaka döner.
+- İstemci `magaza_paket2.js`: `cbPlakaHtml` (her çizimde ayrı gradyan kimliği), `M2_ROZET` cbp öncelikli; Profilim'de "Makam plakam" kutusu (büyük plaka). Sohbet, oyuncu kartı ve rozet geçen her yerde görünür.
+
 ## 10.12.2026 — 2026.12.10-11 DESTEKTE "ÖNCELİKLİ" KALDIRILDI
 - Ercan: destek kutusunda 5+ alışveriş yapanın talebinin "★ Öncelikli" işaretlenip üste çıkması kaldırıldı. Canlıda `oyun.destek_talep_json` ve `public.mod_kutu` geri alındı (`sql/zz_20261210_destek_oncelik_kaldir.sql`); `zz_20261209_magaza_tesvik.sql` artık bu yamayı eklemiyor; mod_merkezi.js yıldızı göstermiyor.
 
