@@ -117160,7 +117160,7 @@ end $yetki$;
 --  1) Katalog (yts_tip): 10 tesis; oranlar EN İYİ İLDEKİ günlük NET getiri. İl potansiyeli (yts_potansiyel) 0–1; 0 = bu ilde kurulamaz.
 --  2) Kişi kademesi: oyuncunun bütün tesislerinin kurulum bedeli toplamına göre ilk 500 bin ×1 · 2 milyona kadar ×0,6 ·
 --     5 milyona kadar ×0,35 · üstü ×0,2 (şirketlerdeki Kademeli Getiri'nin altında kalsın diye).
---  3) Gelir her gün 00.30'da tesis kasasında birikir; kasa en çok 7 günlük üretimi tutar, fazlası yanar. Oyuncu "Tahsil et" der.
+--  3) Gelir her gün 21.00'de (10.12.2026 Ercan: 00.30 yerine 21.00) tesis kasasında birikir; kasa en çok 7 günlük üretimi tutar, fazlası yanar. Oyuncu "Tahsil et" der.
 --  4) Kaynak: enerji tesisleri (güneş, rüzgâr, jeotermal, HES, biyogaz) devlet alım garantisiyle HAZİNE'den ödenir — para yaratılmaz.
 --     Tarife (%60–%130) Enerji Bakanı (yoksa Sanayi Bakanı) ya da Cumhurbaşkanı belirler; 7 günde bir, en çok 20 puan.
 --     Günlük alım bütçesi tavanı var; aşılırsa bütün ödemeler aynı oranda küçülür. Hazine tabanın altına inerse alım garantisi
@@ -117317,7 +117317,7 @@ create or replace function oyun.yts_nominal(x oyun.yts_tesis, p_kademe numeric, 
   from oyun.yts_tip ty where ty.kod = x.tip $f$;
 create or replace function oyun.yts_bugun() returns date language sql stable set search_path='' as $f$ select (oyun.simdi() at time zone 'Europe/Istanbul')::date $f$;
 
--- ---------------------------------------------------------------- günlük üretim (00.30, günde bir kez)
+-- ---------------------------------------------------------------- günlük üretim (21.00, günde bir kez)
 create or replace function oyun.yts_tick() returns jsonb language plpgsql set search_path='' as $f$
 declare t timestamptz := oyun.simdi(); a oyun.yts_ayar; bugun date := (t at time zone 'Europe/Istanbul')::date; oran numeric;
   birim numeric := oyun.bakanlik_tl_birim(); grt boolean := oyun.yts_garanti(); hz numeric; pz numeric; yanan numeric; olcek numeric := 1; n int;
@@ -117336,7 +117336,7 @@ begin
       perform oyun.bildir(id, 'Yatırım Tesisleri açıldı (oyuncuların çoğu yeni sürüme geçti).', t) from oyun.profiller where yonetici;
     end if;
   end if;
-  if a.son_gun is not distinct from bugun or (t at time zone 'Europe/Istanbul')::time < time '00:30' then return jsonb_build_object('bekle', true); end if;
+  if a.son_gun is not distinct from bugun or (t at time zone 'Europe/Istanbul')::time < time '21:00' then return jsonb_build_object('bekle', true); end if;
 
   create temp table if not exists yts_tmp (id bigint primary key, kaynak text, ekle numeric, hava numeric, notu text) on commit drop;
   truncate yts_tmp;
