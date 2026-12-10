@@ -87,7 +87,7 @@
   function kurallar(d) {
     var s = d.sure || [12, 12, 15];
     return '<section class="kart"><h3>Nasıl oynanır?</h3><ol class="sy-kural"><li>Herkes aynı anda başlar. 15 soru, yaklaşık 5 dakika.</li><li>İlk 10 soruda ' + Number(s[0]) + ", son 5 soruda " + Number(s[2]) + " saniyen var. Verdiğin cevap değişmez.</li>"
-      + "<li>Yanlış yapan ya da süresinde cevap vermeyen elenir, izlemeye devam eder.</li><li>15 soruyu da bilenler ödül havuzunu eşit paylaşır. Kişi başı en çok havuzun beşte biri ödenir.</li><li>Hepsini bilen çıkmazsa havuz sonraki haftaya devreder (en çok " + tl(d.havuz_ust) + ").</li>"
+      + "<li>Yanlış yapan ya da süresinde cevap vermeyen elenir, izlemeye devam eder.</li><li>Her hafta büyük ödül " + tl(d.havuz_taban || 1000000) + ". 15 soruyu da bilenler havuzu eşit paylaşır; tek kişi bilirse hepsi onun.</li><li>Hepsini bilen çıkmazsa havuz sonraki haftanın ödülünün üstüne devreder (en çok " + tl(d.havuz_ust) + ").</li>"
       + "<li>Katılım ücretsizdir. Hesabın en az " + Number(d.min_gun) + " günlük olmalı; her cihazdan bir kişi yarışır.</li><li>Bağlantın koparsa süre durmaz. Başlamadan önce internetini kontrol et.</li></ol></section>";
   }
   function sonYarisma(r, baslik) {
