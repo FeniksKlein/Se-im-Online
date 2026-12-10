@@ -4,6 +4,20 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-16 BÜRO KASASINA PARA KOYMA + KURULUŞTAN PAY ÇEKME (sunucu CANLIDA; düğmeler istemcide)
+- **İstek (Ercan):** oyuncu hukuk bürosuna kendi cebinden para koyabilsin; ortak arayan kuruluşlardan para çekebilsin.
+- **Büro:** `public.hukuk_buro_kasa_yatir(p_tutar)` yalnız büro sahibi. Yeni sütun `hukuk_burolari.sermaye` (sahibin koyduğu); `buro_kasa_islem` her çıkışta `sermaye = least(sermaye, kasa)`. Otomatik kasa aktarımı (`hukuk_itibar_hesapla`) yalnız `kasa - sermaye` kadarını aktarır. Prim ödemesi artık `masak_aktarim` ile izlenir (yatırılan paranın prim yoluyla taşınmaması için). Hareket türü `sahip_yatirim`. Panel `sermaye` döner.
+- **Kuruluş:** `sinema_islem('kurulus_cek', {kurulus, tutar?})` → `oyun.sn_kurulus_cek`. Yalnız durum=acik; kısmi çekimde kalan pay ≥100.000 ₺ ya da 0; kurucu tamamını çekerse kuruluş iptal ve herkese iade. Kurucuya bildirim. Müzik ekranı da aynı RPC'yi kullanır (`muzik_durum` artık `benim` döner).
+- **İstemci:** hukuk_burolari.js “Cebimden kasaya para koy”, sinema_sektoru.js / muzik_sektoru.js “Payımı geri çek”. Telefonlara mağaza sürümüyle gider.
+- Kaynak: `sql/zz_20261210_buro_yatir_kurulus_cek.sql` (tekrar çalıştırılabilir).
+
+## 10.12.2026 — ERKEN SEÇİMDE CB ADAY ADAYLIĞI (sunucu CANLIDA; mağaza güncellemesi gerekmez)
+- **Hata:** erken seçimde `durum_takvim` cb_on kartını göstermiyordu; CB aday adaylığı / bağımsız imza düğmesi görünmüyordu.
+- **Ercan kararları:** GB kararı (kendisi/başkası/ön seçim) 12.12 22.00'ye kadar; ön seçim başvurusu MV başvurusuyla 12.12 08.00'de biter, oylama ve sonuç MV ön seçimiyle birlikte; bağımsız CB imza hedefi = son 72 saatte aktif oyuncuların %3'ü (asgari 10), başvuru boyunca sabit (bu seçimde 45 / 1.478); imza kampanyası 12.12 22.00'ye kadar.
+- **Yapılan:** `oyun.cb_imza_hedef` tablosu + `cb_imza_hedefi/sabitle/tick` (cron `cb-imza-hedef` 5 dk). `bagimsiz_aday_ol` sabit hedef + erken seçimde kampanya bitişi = CB seçimi `basvuru_bit`. `durum_takvim` erken seçimde cb_on'u gösterir, kart başlığında “Bağımsız adaylık için N imza gerekir”. `erken_genel_secim_olustur` CB `basvuru_bit` = ön seçim günü 22.00. Bu seçimde CB `basvuru_bit` 12.12 22.00'ye çekildi.
+- **Bilinen:** istemcideki bağımsız adaylık onay metni eski (“72 saat… %3”) — mağaza sürümüyle düzeltilmeli. İstifa haberi şablonu (`public.istifa`, cb dalı) erken seçim varken hâlâ “yalnız CB seçimi” diyor; düzeltilmedi.
+- Kaynak: `sql/zz_20261210_erken_secim_cb_adaylik.sql`.
+
 ## 10.12.2026 — 2026.12.10-15 SİNEMA VE MÜZİK KARTLARI HER ZAMAN GÖRÜNÜR + MAĞAZA 1.0.21 (28) PAKETİ (yalnız istemci; web CANLIDA)
 - **Şikâyet (Ercan):** Android oyuncuları Medya'da Sinema ve Müzik'i hiç görmüyor, aramada da çıkmıyor. "Kesin çöz, Medya'ya girince direkt görünsünler; uygulamada da yayına al."
 - **Asıl sebep (platform farkı DEĞİL):** sektör sunucuda KAPALI (`oyun.sn_ayar.aktif=false`, `oto_ac=true`, `oto_oran` 0,6, `min_surum` 2026.12.09-10). Kapalıyken `sinema_durum`/`muzik_durum` yalnız yöneticiye `aktif:true` döner; kartlar, menü karoları ve arama girişleri bu bayrağa bağlıydı. Ercan yönetici olduğu için görüyordu (2026.12.10-14'teki yarış durumu yalnız onun gördüğü belirtiydi). 10.12 15.05'te son 3 günde girenlerin %8,5'i yeni sürümde: Android 122/642 (1.0.20 yayında), iOS 1/891 (1.0.20 sabah incelemeye gönderilmişti; telefonlara henüz yayılmamış), gerisi 2026.12.02-10.

@@ -130,7 +130,7 @@
       }).join("") + "</div>";
       if ((d.kuruluslar || []).length) {
         h += '<div class="sdz-bas"><b>ORTAK ARAYAN KURULUŞLAR</b><span></span></div>' + d.kuruluslar.map(function (x) {
-          return '<div class="sdz-kart"><h3>' + k(x.ad) + "</h3><p>" + ISL[x.tur] + " · " + k(il(x.il)) + " · kurucu " + k(x.kurucu) + " · son gün " + tarih(x.bitis) + '</p><div class="sdz-cubuk"><i style="width:' + Math.min(100, Math.round(x.toplanan * 100 / x.hedef)) + '%"></i></div><p>' + kisa(x.toplanan) + " / " + kisa(x.hedef) + (x.benim > 0 ? " · senin payın " + kisa(x.benim) : "") + '</p><button class="btn" onclick="snKatil(' + x.id + "," + (x.hedef - x.toplanan) + ')">Sermaye koy, ortak ol</button></div>';
+          return '<div class="sdz-kart"><h3>' + k(x.ad) + "</h3><p>" + ISL[x.tur] + " · " + k(il(x.il)) + " · kurucu " + k(x.kurucu) + " · son gün " + tarih(x.bitis) + '</p><div class="sdz-cubuk"><i style="width:' + Math.min(100, Math.round(x.toplanan * 100 / x.hedef)) + '%"></i></div><p>' + kisa(x.toplanan) + " / " + kisa(x.hedef) + (x.benim > 0 ? " · senin payın " + kisa(x.benim) : "") + '</p><button class="btn" onclick="snKatil(' + x.id + "," + (x.hedef - x.toplanan) + ')">Sermaye koy, ortak ol</button>' + (x.benim > 0 ? '<button class="btn ikinci" onclick="snPayCek(' + x.id + "," + x.benim + ')">Payımı geri çek</button>' : "") + "</div>";
         }).join("");
       }
       var l = d.liste || {};
@@ -147,6 +147,9 @@
   window.snRol = function (f, no, kabul) { yap("rol_cevap", { film: f, no: no, kabul: kabul }, kabul ? "Rolü kabul ettin." : "Teklifi geri çevirdin."); };
   window.snKatil = function (id, kalan) {
     tutarSor("Kuruluşa ortak ol", "Koyduğun tutar kadar pay alırsın; en büyük pay kurucuda kalır. Hedef 7 günde dolmazsa paran iade edilir. Kalan: " + tl(kalan) + ".", "", "Sermaye koy", function (x) { yap("kurulus_katil", { kurulus: id, tutar: x }, "Sermayen kondu."); });
+  };
+  window.snPayCek = function (id, pay) {
+    tutarSor("Payımı geri çek", "Kuruluş tamamlanmadan koyduğun sermayeyi geri alabilirsin. Payın " + tl(pay) + ". Kısmen çekersen en az 100.000 ₺ payın kalmalı. Kurucu payının tamamını çekerse kuruluş iptal olur ve herkesin parası iade edilir.", String(pay), "Geri çek", function (x) { yap("kurulus_cek", { kurulus: id, tutar: x }, "Sermayen cüzdanına iade edildi."); });
   };
   window.snKur = function (t) {
     var d = S.d, top = t === "sinema" ? null : d.bedel[t] + d.sermaye[t];

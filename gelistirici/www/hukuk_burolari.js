@@ -65,7 +65,10 @@ function kasaHtml(d){
  const k=Number(d.kasa||0),oto=(d.kural||{}).kasa_otomatik_aktar;
  return '<div class="kart"><h3>💰 Büro kasası</h3>'+kv('Kasadaki para','<b>'+para(k)+'</b>')+kv('Son 30 gün gelir',para(d.gelir_30g))+kv('Son 30 gün çıkış',para(d.gider_30g))+kv('Toplam gelir',para(d.toplam_gelir))
   +(oto?'<p class="kucuk">Kasadaki para şu an yarım saatte bir kendiliğinden cüzdanına aktarılıyor. Çalışanına prim ödemek istersen aktarımdan önce kasada para varken öde.</p>':'')
+  +(Number(d.sermaye||0)>0?kv('Senin koyduğun sermaye',para(d.sermaye)):'')
   +'<button class="btn altin" '+(k>0?'':'disabled ')+'onclick="hukukKasaCek()">Kasadan cüzdanıma aktar</button>'
+  +'<button class="btn ikinci" onclick="hukukKasaYatir()">Cebimden kasaya para koy</button>'
+  +'<p class="kucuk">Kendi cebinden koyduğun para büronun sermayesi sayılır; kasadan otomatik aktarımla cüzdanına geri dönmez. İstediğin zaman “Kasadan cüzdanıma aktar” ile geri alabilirsin.</p>'
   +'<p class="kucuk">Büro sahibi çalışan avukatın kişisel cüzdanına dokunamaz; yalnız büro kasasını yönetir.</p></div>';
 }
 function uyelerHtml(d){
@@ -162,6 +165,14 @@ window.hukukKasaCek=()=>{
  adlFormBaslik(m,'Büro kasasından çek');
  m.querySelector('#hbGonder').onclick=async()=>{const t=Math.floor(Number(m.querySelector('#hbTutar').value));if(!(t>=1))return toast('Geçerli bir tutar yaz.',true);
   try{await RPC('hukuk_buro_kasa_cek',{p_tutar:t});modalKapat();toast(para(t)+' cüzdanına aktarıldı.');await tazele();}catch(err){hata(err);}};
+};
+window.hukukKasaYatir=()=>{
+ const m=modal('<p class="alt">Koyduğun tutar cüzdanından düşer ve büro kasasına geçer. Büronun sermayesi sayılır; otomatik aktarımla geri dönmez.</p>'
+  +alan('Koyulacak tutar (₺)','<input id="hbTutar" type="number" inputmode="numeric" min="1" step="1" '+IN+'>')
+  +'<button class="btn altin" id="hbGonder">Kasaya koy</button>');
+ adlFormBaslik(m,'Büro kasasına para koy');
+ m.querySelector('#hbGonder').onclick=async()=>{const t=Math.floor(Number(m.querySelector('#hbTutar').value));if(!(t>=1))return toast('Geçerli bir tutar yaz.',true);
+  try{await RPC('hukuk_buro_kasa_yatir',{p_tutar:t});modalKapat();toast(para(t)+' büro kasasına kondu.');await tazele();}catch(err){hata(err);}};
 };
 window.hukukPrimOde=kad=>{
  const k=Number((SON||{}).kasa||0);
