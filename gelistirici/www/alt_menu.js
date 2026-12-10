@@ -233,8 +233,8 @@
         { ad: 'TV Kanalları', etiket: 'TELEVİZYON', alt: 'Canlı yayın, siyasi düello, kendi kanalını kur', ik: 'tv', res: 'tv', r: ['#ef4b4b', '#4d1010'], cip: ['Canlı yayın', 'Düello', 'Kanal kur', 'Reklam'], canli: function (v) { return v.tv_canli ? ['Şu an ' + v.tv_canli + ' canlı yayın', true, 'canli'] : v.tv_kanal ? [sayiTr(v.tv_kanal) + ' kanal' + (v.tv_planli ? ' · ' + v.tv_planli + ' yayın yakında' : ''), true] : ['İlk kanalı sen kur', false]; }, git: pa('tv'), gor: function () { return var_('tvKanallariEkrani'); } },
         { ad: 'Gazeteler', etiket: 'BASIN', alt: 'Haber, köşe yazısı, röportaj; kendi gazeteni çıkar', ik: 'gazete', res: 'gazete', r: ['#d9a441', '#4a3410'], cip: ['Haber', 'Köşe yazısı', 'Abonelik', 'Türkiye Gündem'], canli: function (v) { return v.gazete ? [sayiTr(v.gazete) + ' gazete yayında', true] : ['İlk gazeteyi sen kur', false]; }, git: cagir('soYayinGit', 'basin'), gor: function () { return var_('soYayinGit'); } },
         { ad: 'Kitaplar ve Yayınevleri', etiket: 'YAYINCILIK', alt: 'Kitap yaz, yayınevi kur, çok satanlara gir', ik: 'kitap', res: 'kitap', r: ['#3fae7a', '#0f3a28'], cip: ['Kitap yaz', 'Yayınevi', 'Çok satanlar', 'İmza günü'], canli: function (v) { return v.kitap ? [sayiTr(v.kitap) + ' kitap rafta', true] : ['İlk kitabı sen yaz', false]; }, git: cagir('soYayinGit', 'kitap'), gor: function () { return var_('soYayinGit'); } },
-        { ad: 'Sinema ve Dizi', etiket: 'YAPIM', alt: 'Film ve dizi çek, sinema aç, oyuncu ol, platform kur', ik: 'sinema', res: 'sinema', r: ['#6f7bff', '#1a1f5c'], cip: ['Yapım şirketi', 'Cast ajansı', 'Sinema salonu', 'Dijital platform', 'Oyuncu ol'], canli: function (v) { return v.sn_vizyon ? [v.sn_vizyon + ' film vizyonda' + (v.sn_yapim ? ' · ' + v.sn_yapim + ' yapımda' : ''), true] : v.sn_isletme ? [v.sn_isletme + ' şirket · ' + (v.sn_yapim || 0) + ' yapım sürüyor', true] : ['İlk stüdyoyu sen kur', false, 'yeni']; }, git: pa('sinema'), gor: function () { return var_('sinemaSektoruAc') && (!g('sinemaSektoruAcik') || sinemaSektoruAcik()); } },
-        { ad: 'Müzik', etiket: 'MÜZİK', alt: 'Şarkı söyle, albüm çıkar, menajer ol, konser ver', ik: 'muzik', res: 'muzik', r: ['#b05cf0', '#34124d'], cip: ['Şarkıcı ol', 'Albüm', 'Menajerlik', 'Konser', 'Listeler'], canli: function (v) { return v.mz_eser ? [sayiTr(v.mz_eser) + ' şarkı yayında' + (v.mz_konser ? ' · ' + v.mz_konser + ' konser yakında' : ''), true] : v.mz_sarkici ? [v.mz_sarkici + ' şarkıcı sahnede', true] : ['İlk hiti sen yap', false, 'yeni']; }, git: pa('muzik'), gor: function () { return var_('muzikSektoruAc') && (!g('muzikSektoruAcik') || muzikSektoruAcik()); } }
+        { ad: 'Sinema ve Dizi', etiket: 'YAPIM', alt: 'Film ve dizi çek, sinema aç, oyuncu ol, platform kur', ik: 'sinema', res: 'sinema', r: ['#6f7bff', '#1a1f5c'], cip: ['Yapım şirketi', 'Cast ajansı', 'Sinema salonu', 'Dijital platform', 'Oyuncu ol'], canli: function (v) { return v.sn_vizyon ? [v.sn_vizyon + ' film vizyonda' + (v.sn_yapim ? ' · ' + v.sn_yapim + ' yapımda' : ''), true] : v.sn_isletme ? [v.sn_isletme + ' şirket · ' + (v.sn_yapim || 0) + ' yapım sürüyor', true] : ['İlk stüdyoyu sen kur', false, 'yeni']; }, git: pa('sinema'), gor: function () { return var_('sinemaSektoruAc'); }, kapali: function () { if (var_('sinemaSektoruAcik')) sinemaSektoruAcik(); return var_('sinemaSektoruKapali') && sinemaSektoruKapali(); } },
+        { ad: 'Müzik', etiket: 'MÜZİK', alt: 'Şarkı söyle, albüm çıkar, menajer ol, konser ver', ik: 'muzik', res: 'muzik', r: ['#b05cf0', '#34124d'], cip: ['Şarkıcı ol', 'Albüm', 'Menajerlik', 'Konser', 'Listeler'], canli: function (v) { return v.mz_eser ? [sayiTr(v.mz_eser) + ' şarkı yayında' + (v.mz_konser ? ' · ' + v.mz_konser + ' konser yakında' : ''), true] : v.mz_sarkici ? [v.mz_sarkici + ' şarkıcı sahnede', true] : ['İlk hiti sen yap', false, 'yeni']; }, git: pa('muzik'), gor: function () { return var_('muzikSektoruAc'); }, kapali: function () { if (var_('muzikSektoruAcik')) muzikSektoruAcik(); return var_('muzikSektoruKapali') && muzikSektoruKapali(); } }
       ], bolumler: [
         ['Yayın ve tartışma', [
           { ad: 'Türkiye Gündem', alt: 'Ücretsiz, otomatik ulusal gazete', ik: 'akis', git: cagir('soYayinGit', 'turkiye'), gor: function () { return var_('soYayinGit') && var_('otomatikGazeteEkrani'); } },
@@ -364,6 +364,7 @@
       '.am-vk-canli .am-vk-n{flex:none;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}.am-vk-canli.am-dolu .am-vk-n{background:#41e0a0;box-shadow:0 0 0 3px rgba(65,224,160,.22)}',
       '.am-vk-canli.am-vk-canli-x .am-vk-n{background:#ff3b4e;box-shadow:0 0 0 3px rgba(255,59,78,.3);animation:amNabiz 1.4s infinite}.am-vk-canli.am-vk-yeni-x .am-vk-n{background:#ffd978;box-shadow:0 0 0 3px rgba(255,217,120,.25)}',
       '.am-vk.am-vk-yeni::after{content:"YENİ";position:absolute;top:12px;right:10px;font-size:10px;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:#ffd978;color:#2a1d07}',
+      '.am-vk.am-vk-yakinda::after{content:"YAKINDA";position:absolute;top:12px;right:10px;font-size:10px;font-weight:900;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#1a1630}.am-vk-canli.am-vk-yakinda-x .am-vk-n{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2)}',
       '.am-vk-canli .am-vk-t{line-height:1.3}',
       '@media (prefers-reduced-motion:reduce){.am-yayin,.am-vk-canli .am-vk-n{animation:none!important}}',
       // Hesabım › Statü kartı (10.12.2026)
@@ -618,24 +619,19 @@
       '<p class="am-st-not" style="margin-top:10px">Statü seçimde fazladan oy vermez; her seçmenin tek oyu vardır.</p>' +
       (var_('fiyatTarifesiEkrani') ? '<div class="am-st-alt"><button type="button" onclick="ekranAc(fiyatTarifesiEkrani)">Fiyat Tarifesi ve bütün şartlar ›</button></div>' : '') + '</section>';
   }
-  // 10.12.2026: Sinema/Müzik durumu sonradan gelir; sunucu sektörü kapalı derse açık Medya vitrinindeki kartı kaldır
-  // (ekranı baştan çizmez; oyuncu o an kaydırıyor ya da yazıyor olabilir).
+  // 10.12.2026 (Ercan): Sinema ve Müzik kartları Medya'da HER ZAMAN görünür (sektör kapalıyken de, yöneticiye özel değil).
+  // Durum sonradan gelir; sunucu "henüz açılmadı" derse kart kalır, alt satırı "Çok yakında açılıyor" olur (ekran baştan çizilmez).
   window.addEventListener('so-sektor-durum', function () {
-    try {
-      document.querySelectorAll('[data-am-merkez="medya"] .am-vk').forEach(function (b) {
-        var x = SON_M && SON_M.kartlar[+b.getAttribute('data-am-kart')];
-        if (x && x.gor && !x.gor()) b.remove();
-      });
-    } catch (_) {}
+    try { if (document.querySelector('[data-am-merkez="medya"]')) vitrinDoldur(); } catch (_) {}
   });
   var VT_ON = null;
   function vitrinYaz(v) {
     document.querySelectorAll('[data-am-vk]').forEach(function (el) {
       var x = SON_M && SON_M.kartlar[+el.getAttribute('data-am-vk')]; if (!x || !x.canli) return;
-      var r = null; try { r = v ? x.canli(v) : ['İçeri gir, keşfet', true]; } catch (_) {}
+      var r = null; try { r = x.kapali && x.kapali() ? ['Çok yakında açılıyor', false, 'yakinda'] : v ? x.canli(v) : ['İçeri gir, keşfet', true]; } catch (_) {}
       if (!r) return;
       el.className = 'am-vk-canli' + (r[1] ? ' am-dolu' : ' am-bos') + (r[2] ? ' am-vk-' + r[2] + '-x' : '');
-      var kart = el.closest('.am-vk'); if (kart) kart.classList.toggle('am-vk-yeni', r[2] === 'yeni');
+      var kart = el.closest('.am-vk'); if (kart) { kart.classList.toggle('am-vk-yeni', r[2] === 'yeni'); kart.classList.toggle('am-vk-yakinda', r[2] === 'yakinda'); }
       el.querySelector('.am-vk-t').textContent = r[0];
       el.querySelector('.am-vk-ok').textContent = '›';
     });

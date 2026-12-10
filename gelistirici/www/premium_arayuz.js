@@ -249,6 +249,7 @@
     '#paMenu .pa-karo small{display:block;margin-top:2px;font-size:11.5px;color:#8f9bc0;line-height:1.3}',
     '#paMenu .pa-karo .sayi,#paMenu .pa-karo .pa-rz{position:absolute;top:9px;right:9px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#f0454b;color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center}',
     '#paMenu .pa-karo .pa-rz.yesil{background:#21a874}',
+    '#paMenu .pa-karo .pa-rz.gri{background:#565d7a}',
     '#paMenu .pa-alt{margin-top:18px;text-align:center;font-size:12px;color:#6e7a9c}',
     '@keyframes paYuksel{from{transform:translateY(100%)}to{transform:none}}',
     '@keyframes paIn{to{transform:translateY(100%)}}',
@@ -882,6 +883,9 @@
     var ik = { '@muze': 'devlet', '@hayir': 'sehir', '@tesis': 'ekonomi', '@muzik': 'kursu', '@sinema': 'tv', '@gmerkez': 'banka', '@banka': 'banka', '@ilan': 'ilan', '@muzayede': 'cekic', '@kursu': 'kursu', '@magaza': 'magaza', '@bildirim': 'zil', '@yonetici': 'ayar', '@pano': 'pano', '@tv': 'tv', '@oda': 'sehir', '@valilik': 'bayrak', '@aday': 'sandik', '@ilmasa': 'sehir', '@gozalti': 'terazi' }[k] || (B[k] && B[k].ik) || k;
     return '<button type="button" class="pa-karo' + (ak ? ' aktif' : '') + (k === '@kursu' ? ' pa-karo-genis' : '') + '" style="--k1:' + a1 + ';--k2:' + a2 + '" onclick="' + eylem + '"><span class="pa-ki">' + ikon(ik) + '</span><span><b>' + esc(ad) + '</b><small>' + esc(alt) + '</small></span>' + (rz || '') + '</button>';
   }
+  // 10.12.2026 (Ercan): Sinema ve Müzik menüde ve aramada her zaman görünür; sektör kapalıysa "Yakında" rozetiyle.
+  function kapaliMi(ad) { try { g('sinemaSektoruAcik') && g('sinemaSektoruAcik')(); g('muzikSektoruAcik') && g('muzikSektoruAcik')(); return !!(g(ad) && g(ad)()); } catch (e) { return false; } }
+  function yakindaRz() { return '<span class="pa-rz gri">Yakında</span>'; }
   function yeniRz() { try { return window.SO_ONE_CIKAN && window.SO_ONE_CIKAN.yeniMi() ? '<span class="pa-rz yesil">Yeni</span>' : ''; } catch (e) { return ''; } }
   function menuHtml() {
     var p = profil() || {}, cz = p.cuzdan || {}, ok = okunmamis(), d = Dx();
@@ -895,8 +899,8 @@
         g('kursuEkrani') ? karo('@kursu', 'Kürsü', 'Takip et, paylaş, gündem', on('kursu')) : '',
         g('reklamPanolariEkrani') ? karo('@pano', 'Reklam Panoları', 'Afiş tasarla, il il yayınla', on('pano')) : '',
         g('tvKanallariEkrani') ? karo('@tv', 'TV Kanalları', 'Canlı yayın, siyasi düello', on('tv'), yeniRz()) : '',
-        g('sinemaSektoruAcik') && g('sinemaSektoruAcik')() ? karo('@sinema', 'Sinema ve Dizi', 'Film çek, sinema kur, aktör ol', on('sinema'), yeniRz()) : '',
-        g('muzikSektoruAcik') && g('muzikSektoruAcik')() ? karo('@muzik', 'Müzik', 'Şarkı yaz, albüm çıkar, konser ver', on('muzik'), yeniRz()) : '',
+        g('sinemaSektoruAc') ? (kapaliMi('sinemaSektoruKapali') ? karo('@sinema', 'Sinema ve Dizi', 'Çok yakında açılıyor', on('sinema'), yakindaRz()) : karo('@sinema', 'Sinema ve Dizi', 'Film çek, sinema kur, aktör ol', on('sinema'), yeniRz())) : '',
+        g('muzikSektoruAc') ? (kapaliMi('muzikSektoruKapali') ? karo('@muzik', 'Müzik', 'Çok yakında açılıyor', on('muzik'), yakindaRz()) : karo('@muzik', 'Müzik', 'Şarkı yaz, albüm çıkar, konser ver', on('muzik'), yeniRz())) : '',
         g('valilikEkrani') ? karo('@valilik', 'Valilik', 'Sınav, havuz, atama', on('valilik'), yeniRz()) : '',
         g('genelMerkezAc') && p.parti ? karo('@gmerkez', 'Genel Merkez', 'Partinin binası, inşaat fonu', on('genelMerkez'), yeniRz()) : '',
         g('adayVitriniAc') ? karo('@aday', 'Aday Vitrini', 'İl il MV adayları, lansman', on('adayVitrini'), yeniRz()) : '',
@@ -958,13 +962,13 @@
       e('tv', '#e5484d', 'TV Kanalları', 'Canlı yayınlar, siyasi düellolar, yayın akışı', ['tv'], 'tv televizyon kanal canlı yayın izle düello tartışma program söyleşi haber sunucu konuk stüdyo izleyici', 'Bölüm');
       e('tv', '#e5484d', 'TV kanalı kur', 'Kendi kanalını kur, program yap, reklam al', ['tv'], 'tv kanal kur yayın lisansı sunucu al maaşlı sunucu reklam geliri reklam ver sponsor', 'TV');
     }
-    if (g('sinemaSektoruAcik') && g('sinemaSektoruAcik')()) e('tv', '#ffc857', 'Sinema ve Dizi', 'Yapım şirketi, sinema, cast ajansı, yayın platformu, aktörlük', ['sinema'], 'sinema film dizi yapım yapımcı aktör aktris oyuncu cast ajans platform abone gişe vizyon bilet salon', 'Sinema');
+    if (g('sinemaSektoruAc')) e('tv', '#ffc857', 'Sinema ve Dizi', 'Yapım şirketi, sinema, cast ajansı, yayın platformu, aktörlük', ['sinema'], 'sinema film dizi yapım yapımcı aktör aktris oyuncu cast ajans platform abone gişe vizyon bilet salon', 'Sinema');
     if (g('siyasetMuzesiAc')) e('devlet', '#d9b56a', 'Siyaset Müzesi', 'Cumhurbaşkanları, TBMM Başkanları, ilkler ve rekorlar', ['muze'], 'müze tarih onur galerisi cumhurbaşkanları tbmm başkanı ilk rekor kariyer kartı paylaş', 'Devlet');
     if (g('kariyerKartiAc')) e('ben', '#d9b56a', 'Kariyer kartım', 'Makamların, zaferlerin ve rozetlerin tek görselde; paylaş', ['kariyer'], 'kariyer kartı paylaş görsel instagram x twitter rozet zafer', 'Profilim');
     if (g('destekciOnurAc')) e('ben', '#e3c789', 'Destekçiler Onur Listesi', 'Oyunu destekleyenler: bu ayın duvarı, kurucu destekçiler', ['onur'], 'destekçi duvar onur listesi kurucu destekçi teşekkür bağış altın gümüş bronz', 'Profilim');
     if (g('hayirEserleriAc')) e('ekonomi', '#e8c77a', 'Hayır Eserleri', 'Çeşme, kütüphane, okul, cami, anıt eser: adın il başlığında kalıcı, rozetin hesabında', ['hayir'], 'hayır eser bağış çeşme kütüphane aşevi sağlık ocağı okul yurt cami anıt fakülte hayırsever rozet fahri hemşehri vergi indirimi kampanya', 'Para');
     if (g('yatirimTesisleriAcik') && g('yatirimTesisleriAcik')()) e('ekonomi', '#72d2c4', 'Yatırım Tesisleri', 'Güneş, rüzgâr, jeotermal, HES, maden, depo, zeytinlik: bir kez kur, her gün gelir', ['tesis'], 'yatırım tesis güneş paneli ges rüzgar res türbin jeotermal hes baraj biyogaz maden ocak depo soğuk hava zeytinlik pasif gelir kira amorti tarife enerji', 'Para');
-    if (g('muzikSektoruAcik') && g('muzikSektoruAcik')()) e('kursu', '#ff5fa2', 'Müzik', 'Şarkıcılık, menajerlik, müzik yapım şirketi, müzik platformu, konser', ['muzik'], 'müzik şarkı şarkıcı albüm single klip stüdyo plak menajer konser dinlenme platform türkü pop rock rap arabesk dj', 'Müzik');
+    if (g('muzikSektoruAc')) e('kursu', '#ff5fa2', 'Müzik', 'Şarkıcılık, menajerlik, müzik yapım şirketi, müzik platformu, konser', ['muzik'], 'müzik şarkı şarkıcı albüm single klip stüdyo plak menajer konser dinlenme platform türkü pop rock rap arabesk dj', 'Müzik');
     if (g('ticaretOdasiEkrani')) {
       e('sehir', '#2f9e8f', 'Ticaret Odası', 'İl odaları ve Türkiye Odalar Birliği: aidat, seçim, icraat', ['oda'], 'ticaret odası oda odalar birliği tobb aidat oda başkanı seçim şirket oyu fuar destek fonu üye', 'Para');
       e('sehir', '#2f9e8f', 'İşveren sendikaları', 'Sendika kur, şirketini üye yap, muhalefet et', ['oda'], 'sendika işveren sendikası sendikalaş muhalefet bildiri kampanya erken seçim imza', 'Para');

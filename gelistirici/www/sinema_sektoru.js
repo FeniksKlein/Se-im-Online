@@ -110,7 +110,7 @@
     S.acik = null; stil();
     durumAl(false).then(function (d) {
       var kap = el("snKap"); if (!kap) return;
-      if (!d.aktif) { kap.innerHTML = '<div class="sdz-kart"><h3>Yakında</h3><p>Sinema ve Dizi sektörü hazırlanıyor.</p></div>'; return; }
+      if (!d.aktif) { kap.innerHTML = '<div class="sdz-kart"><h3>Çok yakında açılıyor</h3><p>Sinema ve Dizi sektörü açılmak üzere. Açılınca yapım şirketi, sinema, cast ajansı ve yayın platformu kurabilecek, oyuncu olabileceksin. Açılış oyun içinde haber olarak duyurulacak.</p></div>'; return; }
       var h = '<div class="sdz-tabela">' + ampuller() + "<small>BU HAFTA VİZYONDA</small><h2>SİNEMA VE DİZİ</h2>" + ampuller() + "</div>";
       h += '<div class="sdz-not">Bu hafta seyirci <b>' + k(TUR[d.trend] || d.trend) + "</b> türünü arıyor: bu türde çekilen filmin puanı 0,4 artar.</div>";
       var viz = (d.vizyon || []).slice().sort(function (a, b) { return b.hafta_gise - a.hafta_gise; });
@@ -323,5 +323,7 @@
     // sunucu sektörü kapalı derse "so-sektor-durum" olayıyla ekran yeniden çizilir.
     return S.d ? !!S.d.aktif : true;
   };
+  // Sunucu "sektör henüz açılmadı" dediyse true (durum bilinmiyorken false). Kart yine görünür, üstünde "Yakında" yazar.
+  window.sinemaSektoruKapali = function () { return !!(S.d && !S.d.aktif); };
   setTimeout(function tazele() { try { window.sinemaSektoruAcik(); } catch (_) {} if (!S.d) setTimeout(tazele, 15000); }, 6000);
 })();

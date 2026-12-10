@@ -100,7 +100,7 @@
     S.acik = null; stil();
     durumAl(false).then(function (d) {
       var kap = el("mzkKap"); if (!kap) return;
-      if (!d.aktif) { kap.innerHTML = '<div class="mzk-kart"><h3>Yakında</h3><p>Müzik sektörü hazırlanıyor.</p></div>'; return; }
+      if (!d.aktif) { kap.innerHTML = '<div class="mzk-kart"><h3>Çok yakında açılıyor</h3><p>Müzik sektörü, Sinema ve Dizi ile birlikte açılmak üzere. Açılınca şarkıcı olabilecek, menajerlik şirketi, müzik yapım şirketi ve müzik platformu kurabilecek, konser verebileceksin. Açılış oyun içinde haber olarak duyurulacak.</p></div>'; return; }
       var h = '<div class="mzk-sahne"><small>SAHNE SENİN</small><h2>MÜZİK</h2>' + eq() + "</div>";
       h += '<div class="mzk-not">Bu hafta dinleyici <b>' + k(TUR[d.trend] || d.trend) + "</b> arıyor: bu türde kaydedilen eserin kalitesi 0,4 artar.</div>";
       var y = (d.yayinda || []).slice().sort(function (a, b) { return b.hafta_adet - a.hafta_adet; });
@@ -239,5 +239,6 @@
     // sunucu sektörü kapalı derse "so-sektor-durum" olayıyla ekran yeniden çizilir.
     return S.d ? !!S.d.aktif : true;
   };
+  window.muzikSektoruKapali = function () { return !!(S.d && !S.d.aktif); };
   setTimeout(function tazele() { try { window.muzikSektoruAcik(); } catch (_) {} if (!S.d) setTimeout(tazele, 15000); }, 7000);
 })();
