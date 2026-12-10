@@ -265,7 +265,7 @@
           ${sc.durum === "oy" && sc.hakkim && !sc.oyum ? `<button type="button" class="btn altin" data-oy-aday="${esc(a.id)}">Oy ver</button>` : ""}</div>`).join("") || '<p class="alt">Henüz aday yok.</p>'}
         ${sc.oyum ? `<p class="isn-not">Oyunu ${esc(sc.oyum)} için kullandın.</p>` : ""}
         ${d.uyeyim && sc.durum === "aday" ? `<div class="isn-dugmeler">${sc.adayim ? `<button type="button" class="btn ikinci" id="isnCekil">Adaylıktan çekil</button>` : `<button type="button" class="btn altin" id="isnAday">Aday ol</button>`}</div>` : ""}
-        ${d.uyeyim && !sc.hakkim ? `<p class="isn-not">Aday olmak ve oy vermek için en az 3 günlük üye olmalısın.</p>` : ""}</section>`;
+        ${d.uyeyim && !sc.hakkim ? `<p class="isn-not">Aday olmak ve oy vermek için en az 24 saatlik üye olmalısın.</p>` : ""}</section>`;
     } else {
       h += `<section class="kart"><h2>🗳️ Başkanlık seçimi</h2><div class="kv"><span>Sonraki seçim</span><b>${zaman(d.sonraki_secim)}</b></div>
         ${sc && sc.durum === "bitti" ? `<div class="kv"><span>Son seçim</span><b>${esc(sc.kazanan || "aday çıkmadı")}</b></div>${(sc.sonuc || []).map(r => `<div class="kv"><span>${esc(r.ad)}</span><b>${r.oy} oy</b></div>`).join("")}` : ""}</section>`;
