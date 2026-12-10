@@ -121,9 +121,10 @@
     const b = document.getElementById("vlIlBilgi"); if (b && window._vlDurum) b.innerHTML = ilBilgiHtml(window._vlDurum, id);
   };
   window.vlBuIleAta = id => {
-    const s = document.getElementById("vlIl"); if (s) s.value = String(id);
+    window._vlSecIl = Number(id);
     if (KX()) KX().gec("vl", "atama");
-    const a = document.getElementById("vlAday"); if (a) setTimeout(() => a.focus(), 60);
+    setTimeout(() => { const s = document.getElementById("vlIl"); if (s) s.value = String(id); atamaDisSecim(null, Number(id));
+      const a = document.getElementById("vlAdayAra"); if (a) a.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60);
   };
 
   function kariyerHtml(d) {
@@ -385,19 +386,113 @@
     return calis(() => rpc("vali_kararname", { p_gerekce: g }), "Valiler Kararnamesi yayımlandı.");
   };
 
+  /* 10.12.2026: Vali atama ekranı sadeleştirildi — aranabilir aday ve il listeleri, Türkçe alfabetik sıra, filtre düğmeleri.
+     Uzun yerel <select> listeleri kaldırıldı; #vlAday / #vlIl gizli alanları korunur (vlAdayAta, vlBuIleAta, vlAta onları kullanır). */
+  const TRK = new Intl.Collator("tr-TR", { sensitivity: "base", numeric: true });
+  const ara = x => String(x || "").toLocaleLowerCase("tr-TR").replace(/[çğıöşüâîû]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" })[c]).replace(/̇/g, "");
+  if (!window._vlAtaF) window._vlAtaF = { aday: "bekleyen", il: "bos", adayAra: "", ilAra: "" };
+  function atamaStil() {
+    if (document.getElementById("vlAtaStil")) return;
+    const s = document.createElement("style"); s.id = "vlAtaStil";
+    s.textContent = `
+      .vla-adim{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:15px;font-weight:800}
+      .vla-adim i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#4C7BD9;color:#fff}
+      .vla-ara{width:100%;min-width:0;box-sizing:border-box;font-size:16px;min-height:46px;padding:10px 12px;border-radius:12px;border:0;background:var(--panel2);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line2);color-scheme:dark}
+      .vla-ara::placeholder{color:var(--mut)}
+      .vla-ara:focus{outline:none;box-shadow:inset 0 0 0 2px #4C7BD9}
+      .vla-fil{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+      .vla-fil button{flex:1 1 auto;min-height:40px;padding:6px 10px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--txt2);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}
+      .vla-fil button[aria-pressed=true]{color:#fff;background:rgba(76,123,217,.30);box-shadow:inset 0 0 0 1.5px #4C7BD9}
+      .vla-liste{max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px var(--line2)}
+      .vla-oge{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;min-height:52px;text-align:left;background:transparent;color:var(--txt);border-bottom:1px solid var(--line2)}
+      .vla-oge:last-child{border-bottom:0}
+      .vla-oge .vla-g{flex:1;min-width:0;overflow-wrap:anywhere}
+      .vla-oge b{display:block;font-size:15px;line-height:1.3}
+      .vla-oge small{display:block;font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:1px}
+      .vla-oge .vla-tik{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+      .vla-oge[aria-selected=true]{background:rgba(76,123,217,.18)}
+      .vla-oge[aria-selected=true] .vla-tik{box-shadow:inset 0 0 0 7px #4C7BD9}
+      .vla-oge .vlx-plaka{min-width:38px;height:26px;font-size:14px}
+      .vla-etk{flex:none;white-space:nowrap;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(76,123,217,.18);color:#B5CBFF}
+      .vla-etk.bos{background:rgba(242,179,61,.16);color:#FFD98C}
+      .vla-say{font-size:12.5px;color:var(--mut);margin:6px 2px 0}
+      .vla-ozet{margin:14px 0 10px;padding:12px;border-radius:12px;background:var(--panel2);font-size:14.5px;line-height:1.45;box-shadow:inset 0 0 0 1px var(--line2)}
+      .vla-ozet.hazir{box-shadow:inset 0 0 0 1.5px #F2B33D;background:linear-gradient(160deg,rgba(242,179,61,.12),transparent 70%),var(--panel2)}`;
+    document.head.appendChild(s);
+  }
+  function atamaVeri() {
+    const d = window._vlDurum || {}, vali = {};
+    (d.valiler || []).forEach(v => { vali[v.il_id] = v; });
+    const adaylar = (d.adaylar || []).filter(a => !a.engel && !/^Silinmis_/i.test(a.kad || "")).slice().sort((x, y) => TRK.compare(x.kad || "", y.kad || ""));
+    const iller = (d.iller || []).slice().sort((x, y) => TRK.compare(x.ad || "", y.ad || ""));
+    return { adaylar, iller, vali };
+  }
+  function adayListeHtml() {
+    const { adaylar } = atamaVeri(), f = window._vlAtaF, q = ara(f.adayAra), sec = (document.getElementById("vlAday") || {}).value || "";
+    const l = adaylar.filter(a => (f.aday === "hepsi" || (f.aday === "bekleyen" ? !a.il : !!a.il)) && (!q || ara(a.kad).includes(q) || ara(a.il).includes(q) || ara(a.ev_il).includes(q)));
+    return (l.length ? l.map(a => `<button type="button" class="vla-oge" role="option" aria-selected="${a.kad === sec}" data-kad="${e(a.kad)}" onclick="vlAdaySec(this.dataset.kad)">
+        <span class="vla-tik" aria-hidden="true"></span><span class="vla-g"><b>${e(a.kad)}</b><small>${a.il ? e(a.il) + " Valisi" : "Atama bekliyor"}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</small></span>
+        ${a.il ? `<span class="vla-etk">görevde</span>` : `<span class="vla-etk bos">bekliyor</span>`}</button>`).join("")
+      : `<div class="bos" style="padding:14px 12px">${q ? "Aramana uyan aday yok." : "Bu filtrede aday yok."}</div>`) ;
+  }
+  function ilListeHtml() {
+    const { iller, vali } = atamaVeri(), f = window._vlAtaF, q = ara(f.ilAra), sec = Number((document.getElementById("vlIl") || {}).value) || 0;
+    const l = iller.filter(i => (f.il === "hepsi" || (f.il === "bos" ? !vali[i.id] : !!vali[i.id])) && (!q || ara(i.ad).includes(q) || plaka(i.id) === q.padStart(2, "0") || (vali[i.id] && ara(vali[i.id].vali).includes(q))));
+    return l.length ? l.map(i => `<button type="button" class="vla-oge" role="option" aria-selected="${Number(i.id) === sec}" onclick="vlIlSec(${Number(i.id)})">
+        <span class="vlx-plaka" aria-hidden="true">${plaka(i.id)}</span><span class="vla-g"><b>${e(i.ad)}</b><small>${vali[i.id] ? "Vali: " + e(vali[i.id].vali) : "Valisi yok"}</small></span>
+        <span class="vla-tik" aria-hidden="true"></span></button>`).join("")
+      : `<div class="bos" style="padding:14px 12px">${q ? "Aramana uyan il yok." : "Bu filtrede il yok."}</div>`;
+  }
+  function atamaOzetHtml() {
+    const { adaylar, iller, vali } = atamaVeri(), k = (document.getElementById("vlAday") || {}).value || "", id = Number((document.getElementById("vlIl") || {}).value) || 0;
+    const a = adaylar.find(x => x.kad === k), il = iller.find(x => Number(x.id) === id), v = il && vali[il.id];
+    if (!a && !il) return `<div class="vla-ozet">Önce bir aday, sonra bir il seç.</div>`;
+    return `<div class="vla-ozet${a && il ? " hazir" : ""}"><b>${a ? e(a.kad) : "Aday seçilmedi"}</b> → <b>${il ? e(il.ad) + " Valiliği" : "il seçilmedi"}</b>
+      ${a && a.il ? `<br><span class="kucuk">${e(a.il)} Valiliğinden ayrılıp yeni iline geçer.</span>` : ""}${v ? `<br><span class="kucuk">${e(il.ad)} Valisi ${e(v.vali)} görevden alınmış olur.</span>` : ""}</div>`;
+  }
+  function atamaYenile(ne) {
+    const L = id => document.getElementById(id);
+    if ((!ne || ne === "aday") && L("vlAdayListe")) L("vlAdayListe").innerHTML = adayListeHtml();
+    if ((!ne || ne === "il") && L("vlIlListe")) L("vlIlListe").innerHTML = ilListeHtml();
+    if (L("vlAtaOzet")) L("vlAtaOzet").innerHTML = atamaOzetHtml();
+    document.querySelectorAll("[data-vla-f]").forEach(b => { const [t, v] = b.dataset.vlaF.split(":"); b.setAttribute("aria-pressed", String(window._vlAtaF[t] === v)); });
+  }
+  window.vlAtaFiltre = (t, v) => { window._vlAtaF[t] = v; atamaYenile(t); };
+  window.vlAtaAra = (t, v) => { window._vlAtaF[t === "aday" ? "adayAra" : "ilAra"] = v; atamaYenile(t); };
+  window.vlAdaySec = kad => { const h = document.getElementById("vlAday"); if (h) h.value = kad; atamaYenile("aday");
+    const il = document.getElementById("vlIlAra"); if (il && !(document.getElementById("vlIl") || {}).value) setTimeout(() => il.scrollIntoView({ block: "center", behavior: "smooth" }), 60); };
+  window.vlIlSec = id => { const h = document.getElementById("vlIl"); if (h) h.value = String(id); window._vlSecIl = id; atamaYenile("il"); };
+  /* Dışarıdan (harita / havuz) gelen seçim: filtre seçileni gizliyorsa "Hepsi"ye geç */
+  function atamaDisSecim(kad, il) {
+    const { adaylar, vali } = atamaVeri(), f = window._vlAtaF;
+    if (kad != null) { const a = adaylar.find(x => x.kad === kad); if (a && ((f.aday === "bekleyen" && a.il) || (f.aday === "gorevde" && !a.il))) f.aday = "hepsi"; f.adayAra = ""; const s = document.getElementById("vlAdayAra"); if (s) s.value = ""; }
+    if (il != null) { if ((f.il === "bos" && vali[il]) || (f.il === "dolu" && !vali[il])) f.il = "hepsi"; f.ilAra = ""; const s = document.getElementById("vlIlAra"); if (s) s.value = ""; }
+    atamaYenile();
+  }
+
   function cbHtml(d) {
     if (!d.cb) return "";
-    const adaylar = (d.adaylar || []).filter(a => !a.engel), vali = {};
-    (d.valiler || []).forEach(v => { vali[v.il_id] = v; });
-    const bosIl = (d.iller || []).filter(i => !vali[i.id]), doluIl = (d.iller || []).filter(i => vali[i.id]);
+    atamaStil();
+    const { adaylar, iller, vali } = atamaVeri(), f = window._vlAtaF;
+    const bosIl = iller.filter(i => !vali[i.id]).length, doluIl = iller.length - bosIl;
+    const bekleyen = adaylar.filter(a => !a.il).length, gorevde = adaylar.length - bekleyen;
+    if (f.aday === "bekleyen" && !bekleyen && gorevde) f.aday = "hepsi";
+    if (f.il === "bos" && !bosIl) f.il = "hepsi";
     const sec = Number(window._vlSecIl) || 0;
-    const opt = i => `<option value="${i.id}"${Number(i.id) === sec ? " selected" : ""}>${e(i.ad)}${vali[i.id] ? " · vali: " + e(vali[i.id].vali) : " · boş"}</option>`;
-    return kararnameHtml(window._vlKararname) + `<section class="vlx-kart" style="box-shadow:inset 0 0 0 1.5px rgba(76,123,217,.55)"><h2>Cumhurbaşkanlığı · vali atamaları</h2>
-      <p class="alt">Havuzdaki adayı dilediğin ile atarsın; atama hemen yürürlüğe girer. İlin mevcut valisi varsa görevden alınmış olur; görevdeki bir valiyi seçersen başka ile atanır.</p>
-      <div class="vlx-ozet"><b>${n(bosIl.length)}</b><span>ilde vali yok<br>${n(adaylar.filter(a => !a.il).length)} aday atama bekliyor</span></div>
-      ${adaylar.length ? `<div class="alan"><label for="vlAday">Aday</label><select id="vlAday">${adaylar.map(a => `<option value="${e(a.kad)}">${e(a.kad)}${a.il ? " · şu an " + e(a.il) + " Valisi" : " · bekliyor"}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</option>`).join("")}</select></div>
-        <div class="alan"><label for="vlIl">İl</label><select id="vlIl">${bosIl.length ? `<optgroup label="Valisi olmayan iller (${bosIl.length})">${bosIl.map(opt).join("")}</optgroup>` : ""}${doluIl.length ? `<optgroup label="Valisi olan iller (${doluIl.length})">${doluIl.map(opt).join("")}</optgroup>` : ""}</select></div>
-        <p class="kucuk">İpucu: haritada bir ile dokunup “Bu ile vali ata” dersen il burada seçili gelir.</p>
+    const fb = (t, v, ad, say) => `<button type="button" data-vla-f="${t}:${v}" aria-pressed="${f[t] === v}" onclick="vlAtaFiltre('${t}','${v}')">${ad} (${n(say)})</button>`;
+    return kararnameHtml(window._vlKararname) + `<section class="vlx-kart" style="box-shadow:inset 0 0 0 1.5px rgba(76,123,217,.55)"><h2>Vali ataması</h2>
+      <p class="alt">Havuzdaki bir adayı seç, sonra atanacağı ili seç. Atama hemen yürürlüğe girer.</p>
+      <div class="vlx-ozet"><b>${n(bosIl)}</b><span>ilde vali yok<br>${n(bekleyen)} aday atama bekliyor</span></div>
+      ${adaylar.length ? `<input type="hidden" id="vlAday" value=""><input type="hidden" id="vlIl" value="${sec || ""}">
+        <div class="vla-adim"><i>1</i>Aday seç</div>
+        <input id="vlAdayAra" class="vla-ara" type="search" inputmode="search" autocomplete="off" placeholder="İsim, il ya da ikamet ara…" value="${e(f.adayAra)}" oninput="vlAtaAra('aday',this.value)" aria-label="Aday ara">
+        <div class="vla-fil">${fb("aday", "bekleyen", "Bekleyen", bekleyen)}${fb("aday", "gorevde", "Görevde", gorevde)}${fb("aday", "hepsi", "Hepsi", adaylar.length)}</div>
+        <div id="vlAdayListe" class="vla-liste" role="listbox" aria-label="Adaylar"></div>
+        <div class="vla-adim"><i>2</i>İl seç</div>
+        <input id="vlIlAra" class="vla-ara" type="search" inputmode="search" autocomplete="off" placeholder="İl adı, plaka ya da vali ara…" value="${e(f.ilAra)}" oninput="vlAtaAra('il',this.value)" aria-label="İl ara">
+        <div class="vla-fil">${fb("il", "bos", "Valisi yok", bosIl)}${fb("il", "dolu", "Valisi var", doluIl)}${fb("il", "hepsi", "81 il", iller.length)}</div>
+        <div id="vlIlListe" class="vla-liste" role="listbox" aria-label="İller"></div>
+        <div id="vlAtaOzet"></div>
         <button class="btn altin" onclick="vlAta()">Vali olarak ata</button>` : bos("Havuzda atanabilecek aday yok. Oyuncular valilik sınavını geçince burada görünür.")}</section>`;
   }
 
@@ -486,23 +581,29 @@
       ${pano("valiler", `<section class="vlx-kart"><h2>Görevdeki valiler <span class="kucuk">${valiler.length} / 81 il</span></h2>
         ${(karneler && (karneler.ayin_valisi || []).length) ? `<div class="vlx-bekle">Ayın Valisi (${e(String(karneler.ayin_valisi[0].ay).slice(0, 7))}): <b>${e(karneler.ayin_valisi[0].vali)}</b> · ${e(karneler.ayin_valisi[0].il || "")} · karne %${karneler.ayin_valisi[0].karne}</div>` : ""}
         <p class="kucuk" style="margin:0 0 6px">Karne: son 30 günde zamanında tamamlanan görevlerin oranı.</p>
-        ${valiler.map(v => { const kv2 = karneIl[v.il_id] || {}; gorevStil(); return kisiSatir(v.vali, `<b>${e(v.il)}</b> · ${e(v.vali)} ${karneRozet(kv2.karne)}<span class="kucuk">göreve başlama ${tarihSaat(v.bas)}${v.sureli ? " · bitiş " + tarihSaat(v.bitis) : ""}${kv2.karne ? ` · ${n(kv2.karne.tamam || 0)} tamam / ${n(kv2.karne.kacirildi || 0)} kaçırılan` : ""}</span>${kv2.son_rapor && kv2.son_rapor.metin ? `<span class="kucuk">Son asayiş raporu (${tarihSaat(kv2.son_rapor.zaman)}): ${e(String(kv2.son_rapor.metin).slice(0, 400))}</span>` : ""}`,
+        ${valiler.slice().sort((x, y) => TRK.compare(x.il || "", y.il || "")).map(v => { const kv2 = karneIl[v.il_id] || {}; gorevStil(); return kisiSatir(v.vali, `<b>${e(v.il)}</b> · ${e(v.vali)} ${karneRozet(kv2.karne)}<span class="kucuk">göreve başlama ${tarihSaat(v.bas)}${v.sureli ? " · bitiş " + tarihSaat(v.bitis) : ""}${kv2.karne ? ` · ${n(kv2.karne.tamam || 0)} tamam / ${n(kv2.karne.kacirildi || 0)} kaçırılan` : ""}</span>${kv2.son_rapor && kv2.son_rapor.metin ? `<span class="kucuk">Son asayiş raporu (${tarihSaat(kv2.son_rapor.zaman)}): ${e(String(kv2.son_rapor.metin).slice(0, 400))}</span>` : ""}`,
           d.cb ? `<button class="btn ikinci" onclick="vlGorevdenAl(${v.il_id},'${e(v.il)}','${e(v.vali)}')">Görevden al</button>` : ""); }).join("") || bos("Henüz atanmış vali yok.")}</section>`)}
       ${pano("havuz", `<section class="vlx-kart"><h2>Vali havuzu <span class="kucuk">${adaylar.length} aday</span></h2>
         <p class="alt">Valilik sınavını geçen oyuncular. Cumhurbaşkanı ya da İçişleri Bakanı bu listeden atama yapar.</p>
-        ${adaylar.map(a => kisiSatir(a.kad, `${kisi(a)}<span class="kucuk">${a.il ? e(a.il) + " Valisi" : "atama bekliyor"} · havuza giriş ${tarih(a.giris)}${a.atama_sayisi ? " · " + a.atama_sayisi + " atama" : ""}${a.engel ? " · siyasi görevde, atanamaz" : ""}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</span>`,
+        ${adaylar.slice().sort((x, y) => TRK.compare(x.kad || "", y.kad || "")).map(a => kisiSatir(a.kad, `${kisi(a)}<span class="kucuk">${a.il ? e(a.il) + " Valisi" : "atama bekliyor"} · havuza giriş ${tarih(a.giris)}${a.atama_sayisi ? " · " + a.atama_sayisi + " atama" : ""}${a.engel ? " · siyasi görevde, atanamaz" : ""}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</span>`,
           d.cb && !a.engel ? `<button class="btn ikinci" onclick="vlAdayAta('${e(a.kad)}')">Ata</button>` : "")).join("") || bos("Havuz boş.")}</section>`)}
       ${pano("kararlar", `<section class="vlx-kart"><h2>Son kararlar</h2>${(d.gecmis || []).map(g => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(g.kisi || "")}</b> · ${e(OLAY[g.olay] || g.olay)}${g.il ? " · " + e(g.il) : ""} <span class="kucuk">${tarihSaat(g.zaman)}</span>${g.aciklama ? `<span class="kucuk">${e(g.aciklama)}</span>` : ""}</div></div>`).join("") || bos("Henüz karar yok.")}</section>`)}
     </div>`, { geri: D.yigin.length > 0 });
+    if (d.cb) atamaYenile();
   };
-  window.vlAdayAta = kad => { const a = document.getElementById("vlAday"); if (a) a.value = kad; if (KX()) KX().gec("vl", "atama"); const il = document.getElementById("vlIl"); if (il) setTimeout(() => il.focus(), 60); };
+  window.vlAdayAta = kad => { if (KX()) KX().gec("vl", "atama");
+    setTimeout(() => { const a = document.getElementById("vlAday"); if (a) a.value = kad; atamaDisSecim(kad, null);
+      const il = document.getElementById("vlIlAra"); if (il) il.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60); };
 
   const calis = async (fn, basari) => { try { const r = await fn(); ozetOn.t = 0; if (basari) toast(basari); await window.valilikEkrani(); return r; } catch (err) { toast(hataCevir(err.message), true); } };
   window.vlBasvur = async () => { if (!await onayla("Mülki İdare Akademisi", `Kayıt harcı ${tl((window._vlDurum || {}).harc || 25000)} cüzdanından alınır. 24 saatlik eğitimden sonra valilik sınavına girebilirsin.`, "Kaydol")) return; return calis(() => rpc("vali_basvur"), "Akademiye kaydoldun."); };
   window.vlHavuzCik = async () => { if (!await onayla("Havuzdan çık", "Vali havuzundan çıkarsan Cumhurbaşkanı ya da İçişleri Bakanı seni atayamaz. Sınava yeniden girmeden dilediğinde geri dönebilirsin.", "Havuzdan çık", true)) return; return calis(() => rpc("vali_havuz_cik"), "Havuzdan çıktın."); };
   window.vlHavuzGir = () => calis(() => rpc("vali_havuz_gir"), "Vali havuzuna döndün.");
   window.vlIstifa = async () => { if (!await onayla("Valilikten istifa", "Görevin sona erer; vali havuzunda aday olarak kalırsın.", "İstifa et", true)) return; return calis(() => rpc("vali_istifa"), "Valilik görevinden ayrıldın."); };
-  window.vlAta = async () => { const k = $("#vlAday").value, il = Number($("#vlIl").value), ad = $("#vlIl").selectedOptions[0].textContent.split(" · ")[0];
+  window.vlAta = async () => { const k = ($("#vlAday") || {}).value || "", il = Number(($("#vlIl") || {}).value) || 0;
+    if (!k) return toast("Önce listeden bir aday seç.", true);
+    if (!il) return toast("Atanacağı ili seç.", true);
+    const ad = ((window._vlDurum || {}).iller || []).find(i => Number(i.id) === il)?.ad || "";
     if (!await onayla("Vali ataması", `${e(k)}, ${e(ad)} Valiliğine atanacak. Atama hemen yürürlüğe girer.`, "Ata")) return; return calis(() => rpc("vali_ata", { p_kad: k, p_il: il }), "Atama yapıldı."); };
   window.vlGorevdenAl = async (il, ad, vali) => { if (!await onayla("Görevden al", `${e(ad)} Valisi ${e(vali)} görevden alınacak ve vali havuzuna dönecek.`, "Görevden al", true)) return; return calis(() => rpc("vali_gorevden_al", { p_il: il, p_gerekce: null }), "Vali görevden alındı."); };
   window.vlEmirVer = async id => { const g = ($("#vlGerekce").value || "").trim(); if (g.length < 25) return toast("Gerekçe en az 25 karakter olmalı.", true);
