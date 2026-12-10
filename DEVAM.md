@@ -4,6 +4,14 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — 2026.12.10-14 MEDYA VİTRİNİ: SİNEMA VE MÜZİK İLK AÇILIŞTA GÖRÜNMÜYORDU (yalnız istemci; web CANLIDA)
+- **Şikâyet (Ercan):** Medya'ya girince Sinema ve Dizi ile Müzik kartları yok; arama yapıp çıkınca birden geliyor.
+- **Kök neden:** `sinemaSektoruAcik()` / `muzikSektoruAcik()` sektör durumu (sinema_durum / muzik_durum) sunucudan gelene kadar `false` dönüyordu; durum da uygulama açıldıktan 6–7 sn sonra (giriş gecikirse 15 sn'lik denemelerle) isteniyordu. Medya o arada açılırsa kartlar çizilmiyor, durum gelince de ekran yenilenmiyordu; başka bir ekrana gidip dönünce çıkıyordu.
+- **Düzeltme:** durum henüz gelmediyse kart gösterilir (`S.d ? !!S.d.aktif : true`). Durum gelince açık/kapalı bilgisi değiştiyse `so-sektor-durum` olayı atılır; alt_menu.js sunucunun kapalı dediği sektörün kartını açık Medya vitrininden kaldırır (ekran baştan çizilmez, kesintisiz_ekran.js korumasına takılmaz). Menü çekmecesi ve arama (premium_arayuz.js) aynı işlevi kullandığı için orada da ilk açılışta görünür.
+- **Dokunulanlar:** `sinema_sektoru.js`, `muzik_sektoru.js`, `alt_menu.js`; `docs/index.html` ve `www/index.html` gömülü bloklar birebir; SURUM 2026.12.10-14. Sunucu değişmedi.
+- **Test:** eski sürümde hata yeniden üretildi (durum 1,5 sn geç gelince 4 kart), yeni sürümde ilk açılışta 6 kart; sektör kapalıysa durum gelince 4 kart. `alt_menu_arayuz`, `sinema_sektoru_arayuz`, `muzik_sektoru_arayuz` TAMAM.
+- **Telefonlar:** uygulamadaki paket (1.0.20) eski kodu taşır; düzeltme telefonlara bir sonraki mağaza sürümüyle gider (magaza_paketi.js canlı dosyaları aldığı için kendiliğinden girer).
+
 ## 10.12.2026 — 2026.12.10-13 AKTİFLİK PAKETİ (sunucu CANLIDA; istemci yalnız gösterim)
 - **Analiz (Ercan isteği):** 3.976 hesap (456 engelli); son 7 günde aktif 1.877. 580 vekilin 233'ü 3+ gün, 187'si 7+ gün yok; 154'ü göreve başladığından beri hiç girmedi (neredeyse hepsi 30 Kasım seçimi). Meclis yoklaması günde ~180–230. İl başkanlarının %44'ü 3+ gün yok. 7–8 Aralık kayıtlarının %55'i ilk 30 dakikada bıraktı. Üst kademe (CB, bakanlar, GB, GBY) tamamen aktif.
 - **Ercan kararları:** hesap yaşı şartı her yerde 24 saat; "hepsini uygula"; herkese gidecek duyuru metni gönderilmeden önce kendisine sorulacak.

@@ -56,7 +56,12 @@
   /* ---------- veri ---------- */
   function durumAl(zorla, sure) {
     if (!zorla && S.d && Date.now() - S.at < (sure || 60000)) return Promise.resolve(S.d);
-    return API.rpc("muzik_durum").then(function (v) { S.d = v; S.at = Date.now(); return v; });
+    return API.rpc("muzik_durum").then(function (v) {
+      // 10.12.2026: durum ilk kez gelince ya da açık/kapalı değişince Medya vitrini ve menü yeniden çizilir
+      var once = S.d ? !!S.d.aktif : true; S.d = v; S.at = Date.now();
+      if (once !== !!(v && v.aktif)) { try { window.dispatchEvent(new CustomEvent("so-sektor-durum", { detail: "muzik" })); } catch (_) {} }
+      return v;
+    });
   }
   function yap(islem, veri, mesaj, ortak) {
     return API.rpc(ortak ? "sinema_islem" : "muzik_islem", { p_islem: islem, p_veri: veri || {} }).then(function (r) {
@@ -230,7 +235,9 @@
   /* ---------- Menü girişi (premium_arayuz.js: Sinema ve Dizi'den sonra) ---------- */
   window.muzikSektoruAcik = function () {
     try { if (typeof API !== "undefined" && API && typeof D !== "undefined" && D && D.durum) durumAl(false, 300000).then(function () {}, function () {}); } catch (_) {}
-    return !!(S.d && S.d.aktif);
+    // 10.12.2026 (Ercan): durum henüz gelmediyse kart gizlenmez (önceden Medya ilk açılışta Sinema/Müzik görünmüyordu);
+    // sunucu sektörü kapalı derse "so-sektor-durum" olayıyla ekran yeniden çizilir.
+    return S.d ? !!S.d.aktif : true;
   };
   setTimeout(function tazele() { try { window.muzikSektoruAcik(); } catch (_) {} if (!S.d) setTimeout(tazele, 15000); }, 7000);
 })();

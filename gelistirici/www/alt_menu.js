@@ -618,6 +618,16 @@
       '<p class="am-st-not" style="margin-top:10px">Statü seçimde fazladan oy vermez; her seçmenin tek oyu vardır.</p>' +
       (var_('fiyatTarifesiEkrani') ? '<div class="am-st-alt"><button type="button" onclick="ekranAc(fiyatTarifesiEkrani)">Fiyat Tarifesi ve bütün şartlar ›</button></div>' : '') + '</section>';
   }
+  // 10.12.2026: Sinema/Müzik durumu sonradan gelir; sunucu sektörü kapalı derse açık Medya vitrinindeki kartı kaldır
+  // (ekranı baştan çizmez; oyuncu o an kaydırıyor ya da yazıyor olabilir).
+  window.addEventListener('so-sektor-durum', function () {
+    try {
+      document.querySelectorAll('[data-am-merkez="medya"] .am-vk').forEach(function (b) {
+        var x = SON_M && SON_M.kartlar[+b.getAttribute('data-am-kart')];
+        if (x && x.gor && !x.gor()) b.remove();
+      });
+    } catch (_) {}
+  });
   var VT_ON = null;
   function vitrinYaz(v) {
     document.querySelectorAll('[data-am-vk]').forEach(function (el) {
