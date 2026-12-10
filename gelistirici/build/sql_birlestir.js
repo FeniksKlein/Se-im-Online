@@ -5,6 +5,8 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // Canlıda Supabase migration'larıyla kurulmuş tablolara (halk hareketleri, gözaltı, kabine süresi, görev denetimi) dayanan
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
+  // 10.12.2026: Aktiflik paketi; Genel Kurul, zamanlayıcı, sendika/istihdam/yarışma ayarları, il teşkilatı ve push tablolarına dayanır.
+  'zz_20261210_pasif_oyuncu.sql': ['oyun.gk_birlesim', 'oyun.gk_oylama', 'oyun.gk_gundem', 'oyun.gk_salonda', 'oyun.gk_oy', 'oyun.meclis_yoklama', 'oyun.zamanlayici_adim', 'oyun.sy_ayar', 'oyun.isen_ayar', 'oyun.kg_ayar', 'oyun.parti_teskilat_gorev', 'oyun.parti_gby', 'oyun.cihazlar', 'oyun.push_kuyruk', 'oyun.gb_mv_cb_iptal_arsivi', 'oyun.cb_kararlar', 'oyun.parti_aday_tanitim'],
   // 30.11.2026: Hukuk büroları; canlı migration'larla gelen baro adli yardım, istinaf, zamanlayıcı, portal ayar kataloğu, GBY yetki ve oturum tablolarına dayanır.
   'zz_20261130_hukuk_burolari.sql': ['oyun.hukuk_burolari', 'oyun.hukuk_buro_uyeleri', 'oyun.avukat_vekaletleri', 'oyun.baro_adli_yardim', 'oyun.baro', 'oyun.adliye_istinaf', 'oyun.zamanlayici_adim', 'oyun.yp_ayar_katalog', 'oyun.sirket_kasa_kaynak', 'oyun.parti_gby_yetki', 'oyun.oturumlar', 'oyun.baro_disiplin'],
   // 27.11: İl Başkanlığı Masası; canlı migration'larla gelen il teşkilatı, GBY yetki, miting, stant, akış, kıdem ve zamanlayıcı tablolarına dayanır.
@@ -403,7 +405,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261209_destekci_onur.sql',
   'zz_20261210_medya_vitrin.sql',
   'zz_20261210_destek_oncelik_kaldir.sql',
-  'zz_20261210_cb_plaka.sql'];
+  'zz_20261210_cb_plaka.sql',
+  // 10.12.2026: Aktiflik paketi — 24 saat hesap yaşı, pasif oyuncu, aday ayıklama, vekil devamsızlığı (Anayasa m.84), pasif il başkanı, geri çağırma bildirimi.
+  'zz_20261210_pasif_oyuncu.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

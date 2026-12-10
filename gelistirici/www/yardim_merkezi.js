@@ -131,7 +131,7 @@
   S("isegir", "para", "Bir şirkette işe nasıl girerim?", [
     "Ek İşler ekranının üstündeki “İş Hayatı” kartına dokun; açık iş ilanlarını gör ve başvur.",
     "Patron kabul ederse günde bir kez mesai yapıp maaşını alırsın (bir ek iş hakkı kullanır).",
-    "Başvurmak için hesabının en az 3 günlük olması gerekir."
+    "Başvurmak için hesabının en az 24 saatlik olması gerekir."
   ], "Gündem › Ek İşler › İş Hayatı", "istihdam", "işe gir çalışan personel iş ilanı mesai maaşlı iş başvuru", ["hayat", "ekonomi"]);
 
   S("partikatil", "parti", "Bir partiye nasıl katılırım (kaydolurum)?", [
