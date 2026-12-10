@@ -463,6 +463,11 @@ window.sirketTekSirketEkrani=async function(id,tab){
         '<details><summary>Bağımsız bölümleri ve satış fiyatlarını göster</summary>'+
         (p.bolumler||[]).map(b=>item('<b>'+safe(b.tur)+' #'+b.sira+'</b>'+
           kv('Durum',b.satildi?'Satıldı':'Satılık')+kv('Fiyat',money(b.fiyat))+
+          (!b.satildi&&b.npc_tavan!=null&&Number(b.npc_tavan)>0?
+           kv('NPC alıcı en fazla',money(b.npc_tavan))+
+           (b.npc_asiyor
+             ?'<p class="sm-note" style="color:#ff8a8a">Bu fiyat NPC alıcı sınırının üstünde; NPC alıcı gelmez, yalnız oyuncular satın alabilir. Hızlı satış için '+money(b.npc_ideal)+' civarı uygundur.</p>'
+             :'<p class="sm-note">Fiyat düştükçe NPC alıcı daha çabuk gelir. Hızlı satış için '+money(b.npc_ideal)+' civarı uygundur.</p>'):'')+
           (!b.satildi&&manager?'<div class="alan"><label>Yeni satış fiyatı (₺)</label><input type="number" id="sm_bolum_'+b.id+'" min="100" step="1" value="'+Number(b.fiyat)+'"></div>'+
            action('Fiyatı güncelle','sirketMerkezBolumFiyat('+id+','+b.id+')'):'')
         )).join('')+'</details>')).join(''):'<p class="alt">Bu şirkete ait başlayan inşaat bulunmuyor.</p>'));
