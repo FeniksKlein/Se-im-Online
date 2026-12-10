@@ -411,7 +411,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 10.12.2026: Erken seçimde CB aday adaylığı kartı, GB kararı ön seçim günü 22.00, sabit bağımsız CB imza hedefi.
   'zz_20261210_erken_secim_cb_adaylik.sql',
   // 10.12.2026: Büro sahibi kasaya para koyar (sermaye) + ortak arayan kuruluştan pay geri çekme.
-  'zz_20261210_buro_yatir_kurulus_cek.sql'];
+  'zz_20261210_buro_yatir_kurulus_cek.sql',
+  // 10.12.2026: Şube önizlemesi açılış verimiyle (ilk hafta) gösterilir.
+  'zz_20261210_sube_onizleme_verim.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

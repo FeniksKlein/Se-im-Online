@@ -4,6 +4,12 @@ Sahibi: Ercan (FeniksKlein). Not: "Gülveren Games" unvanı kullanılmaz (Ercan,
 Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (tek dosya HTML/JS + Capacitor, Supabase arka uç).
 
 
+## 10.12.2026 — ŞUBE ÖNİZLEMESİ AÇILIŞ VERİMİYLE (sunucu CANLIDA)
+- **Şikâyet (Finans Masası, şirket #449 Anadolu Turizm):** önizleme "haftalık net +17k" diyor, açınca toplam +9k artıyor; bir şubede toplam 210k'dan 208k'ya düştü.
+- **Teşhis:** hesap hatası yok. `sube_bolge_analiz` önizlemede tam verimdeki (14. gün) neti veriyordu; yeni şube `sd_ayar.olgun_bas` (%60) ile açılıp 14 günde tam verime çıkıyor. Ölçüm: Mersin 17.108 → ilk hafta 10.265 (gerçek artış 10.160), Zonguldak 10.726 → 6.436, Manisa 13.876 → 8.326. Toplamdaki 2k düşüş şubeden değil, merkez ilinin (İstanbul) pazarındaki değişimden (rakip #780, bakanlık kasası); bugünkü verilerle yeniden hesapta üç şube de toplamı artırıyor.
+- **Düzeltme:** `sirket_sube_teklif` `haftalik_net`/`haftalik_ciro` artık açılış anındaki değer; `tam_verim_net`, `tam_verim_ciro`, `acilis_verim` ek alanlar. İstemci (sirket_tek_merkez.js) iki satır + açıklama gösterir (mağaza sürümüyle).
+- Kaynak: `sql/zz_20261210_sube_onizleme_verim.sql`.
+
 ## 10.12.2026 — 2026.12.10-16 BÜRO KASASINA PARA KOYMA + KURULUŞTAN PAY ÇEKME (sunucu CANLIDA; düğmeler istemcide)
 - **İstek (Ercan):** oyuncu hukuk bürosuna kendi cebinden para koyabilsin; ortak arayan kuruluşlardan para çekebilsin.
 - **Büro:** `public.hukuk_buro_kasa_yatir(p_tutar)` yalnız büro sahibi. Yeni sütun `hukuk_burolari.sermaye` (sahibin koyduğu); `buro_kasa_islem` her çıkışta `sermaye = least(sermaye, kasa)`. Otomatik kasa aktarımı (`hukuk_itibar_hesapla`) yalnız `kasa - sermaye` kadarını aktarır. Prim ödemesi artık `masak_aktarim` ile izlenir (yatırılan paranın prim yoluyla taşınmaması için). Hareket türü `sahip_yatirim`. Panel `sermaye` döner.
