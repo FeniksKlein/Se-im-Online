@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.10-16', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.10-17', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -120272,6 +120272,189 @@ begin
     execute y;
   end if;
 end $$;
+-- 10.12.2026 — Borsada küsuratlı pay satışı/alımı (canlıda uygulandı)
+-- Şikâyet: %1,976823 payı olan oyuncu payının tamamını satamıyordu. Ekran değeri iki ondalığa
+-- yuvarlıyor (%1,98), bu da eldeki payı aştığı için "Satabileceğin pay %1.976823s ..." hatası dönüyordu
+-- (mesajdaki "s" de '%%%s' biçim hatasıydı). Alıcı tarafında da küsuratlı kalan tamamen alınamıyordu.
+-- Düzeltme: istenen pay boştaki payı (ya da emir kalanını) 0,01'den az aşıyorsa tamamı satılır/alınır;
+-- tam kalan için iki ondalık şartı aranmaz. Diğer kurallar aynı. Tekrar çalıştırılabilir.
+
+create or replace function oyun.pay_yaz6(p numeric) returns text language sql immutable set search_path to '' as $$
+  select '%' || replace(trim_scale(round(coalesce(p,0), 6))::text, '.', ',')
+$$;
+
+CREATE OR REPLACE FUNCTION public.borsa_sat(p_sirket bigint, p_pay numeric, p_birim numeric)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
+AS $function$
+declare p oyun.profiller := oyun.profilim(); s oyun.sirketler; v_pay numeric; acik numeric; bos numeric; v_id bigint;
+begin
+  select * into s from oyun.sirketler where id = p_sirket;
+  if s.id is null or not s.aktif or not s.halka_acik then raise exception 'Borsada yalnız halka açık şirketlerin payları satılır.'; end if;
+  if p_birim is null or p_birim < 100 or p_birim <> round(p_birim) then raise exception '%%1 pay fiyatı en az 100 ₺ ve tam sayı olmalı.'; end if;
+  if p_pay is null or p_pay <= 0 or p_pay > 100 then raise exception 'Pay %%0,1 ile %%100 arasında olmalı (en fazla iki ondalık).'; end if;
+  perform pg_advisory_xact_lock(98763, hashtext(s.id::text));
+  select pay into v_pay from oyun.sirket_ortaklari where sirket_id = s.id and user_id = p.id;
+  select coalesce(sum(kalan), 0) into acik from oyun.borsa_emir where sirket_id = s.id and satici = p.id and durum = 'acik';
+  bos := greatest(0, coalesce(v_pay, 0) - acik);
+  if bos > 0 and p_pay > bos and p_pay - bos < 0.01 then p_pay := bos; end if;
+  if p_pay <> bos and (p_pay < 0.1 or round(p_pay, 2) <> p_pay) then
+    raise exception 'Pay %%0,1 ile %%100 arasında olmalı (en fazla iki ondalık). Payının tamamını satmak için %s yazabilirsin.', oyun.pay_yaz6(bos);
+  end if;
+  if bos < p_pay then
+    raise exception 'Satabileceğin pay % (sahip olduğun %, satışta bekleyen %).', oyun.pay_yaz6(bos), oyun.pay_yaz6(v_pay), oyun.pay_yaz6(acik);
+  end if;
+  if (select count(*) from oyun.borsa_emir where satici = p.id and durum = 'acik') >= 10 then raise exception 'Aynı anda en fazla 10 satış emrin olabilir.'; end if;
+  insert into oyun.borsa_emir(sirket_id, satici, pay, kalan, birim, zaman) values (s.id, p.id, p_pay, p_pay, p_birim, oyun.simdi()) returning id into v_id;
+  return public.borsa_sirket(s.id);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.borsa_al(p_emir bigint, p_pay numeric)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
+AS $function$
+declare p oyun.profiller := oyun.profilim(); e oyun.borsa_emir; s oyun.sirketler; v_pay numeric; tutar numeric; kom numeric; t timestamptz := oyun.simdi();
+begin
+  select * into e from oyun.borsa_emir where id = p_emir for update;
+  if e.id is null or e.durum <> 'acik' then raise exception 'Bu satış emri artık geçerli değil.'; end if;
+  if e.satici = p.id then raise exception 'Kendi emrini alamazsın; iptal edebilirsin.'; end if;
+  if p_pay is not null and p_pay > e.kalan and p_pay - e.kalan < 0.01 then p_pay := e.kalan; end if;
+  if p_pay is null or p_pay <= 0 or p_pay > e.kalan or (p_pay <> e.kalan and round(p_pay, 2) <> p_pay) then
+    raise exception 'Alınacak pay %%0,01 ile % arasında olmalı.', oyun.pay_yaz6(e.kalan); end if;
+  select * into s from oyun.sirketler where id = e.sirket_id;
+  if not s.aktif or not s.halka_acik then raise exception 'Şirket işlem görmüyor.'; end if;
+  perform pg_advisory_xact_lock(98763, hashtext(s.id::text));
+  perform oyun.sirket_hesapla(s.id);
+  select pay into v_pay from oyun.sirket_ortaklari where sirket_id = s.id and user_id = e.satici for update;
+  if coalesce(v_pay, 0) < p_pay then
+    update oyun.borsa_emir set durum = 'iptal' where id = e.id;
+    perform oyun.bildir(e.satici, format('Borsa: %s şirketindeki %s paylık satış emrin, elindeki pay yetmediği için iptal edildi.', s.ad, oyun.pay_yaz6(e.kalan)), t);
+    perform oyun.bildir(p.id, format('Borsa: %s için seçtiğin satış emri geçersizdi (satıcının payı yetmiyor). Emir tahtadan kaldırıldı; alım yapılmadı, paran çekilmedi.', s.ad), t);
+    return public.borsa_sirket(s.id);
+  end if;
+  tutar := round(p_pay * e.birim);
+  kom := round(tutar * (select komisyon from oyun.pazar_ayar where id = 1) / 100);
+  perform oyun.para_islem(p.id, -(tutar + kom), 'sirket', format('Borsa: %s %s pay alımı (komisyon %s ₺)', s.ad, oyun.pay_yaz6(p_pay), oyun.tl(kom)), t);
+  perform oyun.para_islem(e.satici, tutar, 'sirket', format('Borsa: %s %s pay satışı', s.ad, oyun.pay_yaz6(p_pay)), t);
+  if kom > 0 then update oyun.ulke set hazine = hazine + kom / oyun.pazar_tl_milyar() where id = 1; end if;
+  if v_pay - p_pay < 0.000001 then delete from oyun.sirket_ortaklari where sirket_id = s.id and user_id = e.satici;
+  else update oyun.sirket_ortaklari set pay = pay - p_pay where sirket_id = s.id and user_id = e.satici; end if;
+  insert into oyun.sirket_ortaklari(sirket_id, user_id, pay) values (s.id, p.id, p_pay)
+    on conflict (sirket_id, user_id) do update set pay = oyun.sirket_ortaklari.pay + excluded.pay;
+  update oyun.borsa_emir set kalan = kalan - p_pay, durum = case when kalan - p_pay <= 0 then 'bitti' else 'acik' end where id = e.id;
+  insert into oyun.borsa_islem(sirket_id, emir_id, satici, alici, pay, birim, tutar, komisyon, zaman)
+    values (s.id, e.id, e.satici, p.id, p_pay, e.birim, tutar, kom, t);
+  update oyun.sirketler set satilik = null where id = s.id;
+  perform oyun.bildir(e.satici, format('Borsa: %s, %s şirketinden %s payını %s ₺ karşılığında aldı.', p.kad, s.ad, oyun.pay_yaz6(p_pay), oyun.tl(tutar)), t);
+  if p_pay >= 5 then
+    perform oyun.olay('ekonomi', format('Borsa: %s, %s şirketinin %s payını aldı (%%1 = %s ₺).', p.kad, s.ad, oyun.pay_yaz6(p_pay), oyun.tl(e.birim)), null, null, t);
+  end if;
+  return public.borsa_sirket(s.id);
+end $function$;
+-- 10.12.2026 — Konut/dükkân NPC alıcı fiyat sınırının oyuncuya gösterilmesi
+-- Şikâyet: Balkes İnşaat (Çevre Yolu Konutları) daireleri 220.000 ₺'ye satılmıyor.
+-- Sebep: oyun.eko_konut_npc_tick, birim maliyet × konut_marj × 1,25 üstündeki bölümlere NPC alıcı göndermez
+-- (bu binada ~212.000 ₺). Oyuncu bu sınırı göremiyordu. Satış mantığı DEĞİŞMEDİ; yalnız bilgi verilir.
+-- Tekrar çalıştırılabilir.
+
+-- Tick ile birebir aynı formül: ref = birim_maliyet × konut_marj; NPC tavanı = ref × 1,25.
+create or replace function oyun.konut_npc_tavan(p_bolum bigint)
+returns jsonb language plpgsql stable security definer set search_path to '' as $$
+declare n oyun.npc_kanal_ayar := oyun.nk_a(); r record; ref numeric;
+begin
+  if n.id is null or not (n.aktif or 'insaat' = any(n.kanal_acik)) then return null; end if;
+  select b.tur, b.satis_fiyati,
+         round((y.maliyet + coalesce(a.fiyat, 0)) / greatest(1, y.daire_sayisi + y.dukkan_sayisi), 2) as birim_maliyet
+    into r
+    from oyun.eko_bolumler b
+    join oyun.eko_yapilar y on y.id = b.yapi_id
+    left join oyun.eko_arsalar a on a.id = y.arsa_id
+   where b.id = p_bolum;
+  if not found then return null; end if;
+  ref := round(greatest(r.birim_maliyet, 1) * greatest(1, n.konut_marj));
+  return jsonb_build_object(
+    'tavan', floor(ref * 1.25),
+    'ideal', ref,
+    'maliyet', r.birim_maliyet,
+    'asiyor', r.satis_fiyati > ref * 1.25);
+end $$;
+
+-- Portföy: her bölüm için NPC sınırı (npc_tavan, npc_ideal, npc_asiyor) eklendi; diğer alanlar aynı.
+CREATE OR REPLACE FUNCTION public.sirket_insaat_portfoyu(p_sirket bigint)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$/*npc_konut*//*npc_tavan*/
+declare v_u uuid := auth.uid();
+begin
+ if v_u is null then raise exception 'Oturum açmalısın.'; end if;
+ if not exists (
+  select 1 from oyun.sirket_ortaklari o
+  join oyun.sirketler s on s.id=o.sirket_id
+  where o.user_id=v_u and o.pay>0 and o.sirket_id=p_sirket and s.aktif
+ ) then raise exception 'Bu şirketin bilgilerini görme yetkin yok.'; end if;
+ if not exists (
+  select 1 from oyun.eko_isletmeler ei where ei.sirket_id=p_sirket and ei.tur='insaat'
+ ) then raise exception 'Bu şirket müteahhitlik şirketi değil.'; end if;
+ return jsonb_build_object(
+  'sirket_id',p_sirket,
+  'arsalar',coalesce((
+   select jsonb_agg(jsonb_build_object(
+    'id',a.id,'il_id',a.il_id,'il',i.ad,'m2',a.alan_m2,
+    'kapasite',a.kademe,'alis_bedeli',a.fiyat,'alis_zamani',a.alis_zamani
+   ) order by a.alis_zamani desc nulls last,a.id desc)
+   from oyun.eko_arsalar a
+   join oyun.iller i on i.id=a.il_id
+   where a.sahibi_sirket=p_sirket
+   and not exists (select 1 from oyun.eko_yapilar y where y.arsa_id=a.id)
+  ),'[]'::jsonb),
+  'projeler',coalesce((
+   select jsonb_agg(jsonb_build_object(
+    'id',y.id,'ad',y.ad,'il_id',y.il_id,'il',i.ad,'arsa_id',y.arsa_id,
+    'daire',y.daire_sayisi,'dukkan',y.dukkan_sayisi,
+    'maliyet',y.maliyet,'baslangic',y.baslangic,'bitis',y.bitis,
+    'tamamlandi',y.bitis<=oyun.simdi(),
+    'satilan', (select count(*) from oyun.eko_bolumler bb where bb.yapi_id=y.id and (bb.sahibi is not null or bb.satildi is not null)),
+    'bolumler',coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id',b.id,'tur',b.tur,'sira',b.sira,'m2',b.alan_m2,
+        'fiyat',b.satis_fiyati,'satildi',(b.sahibi is not null or b.satildi is not null),
+        'npc_tavan',(oyun.konut_npc_tavan(b.id)->>'tavan')::numeric,
+        'npc_ideal',(oyun.konut_npc_tavan(b.id)->>'ideal')::numeric,
+        'npc_asiyor',coalesce((oyun.konut_npc_tavan(b.id)->>'asiyor')::boolean,false)
+      ) order by b.sira) from oyun.eko_bolumler b where b.yapi_id=y.id
+    ),'[]'::jsonb)
+   ) order by y.baslangic desc,y.id desc)
+   from oyun.eko_yapilar y
+   join oyun.iller i on i.id=y.il_id
+   where y.sirket_id=p_sirket
+  ),'[]'::jsonb)
+ );
+end;
+$function$;
+
+-- Fiyat güncellenince sınır aşılıyorsa güncelleyene uygulama içi bildirim
+-- (telefonlardaki eski uygulamada da görünür; mağaza güncellemesi gerekmez).
+create or replace function oyun.tg_bolum_fiyat_npc_uyari()
+returns trigger language plpgsql security definer set search_path to '' as $$
+declare v_u uuid := auth.uid(); j jsonb; v_ad text;
+begin
+  if v_u is null or new.sahibi is not null or new.satildi is not null
+     or new.satis_fiyati is not distinct from old.satis_fiyati then return new; end if;
+  j := oyun.konut_npc_tavan(new.id);
+  if j is null or not coalesce((j->>'asiyor')::boolean, false) then return new; end if;
+  select y.ad into v_ad from oyun.eko_yapilar y where y.id = new.yapi_id;
+  perform oyun.bildir(v_u, format(
+    '%s · %s #%s: %s ₺ fiyat, NPC alıcı sınırının üstünde. NPC alıcılar bu bölüm için en fazla %s ₺ öder; bu fiyattan yalnız oyuncular satın alabilir. Hızlı satış için %s ₺ civarı uygundur.',
+    coalesce(v_ad, 'Proje'), case new.tur when 'daire' then 'Daire' else 'Dükkân' end, new.sira,
+    oyun.tl(new.satis_fiyati), oyun.tl((j->>'tavan')::numeric), oyun.tl((j->>'ideal')::numeric)), oyun.simdi());
+  return new;
+exception when others then
+  return new;  -- bildirim hiçbir zaman fiyat güncellemesini durdurmaz
+end $$;
+
+drop trigger if exists bolum_fiyat_npc_uyari on oyun.eko_bolumler;
+create trigger bolum_fiyat_npc_uyari after update of satis_fiyati on oyun.eko_bolumler
+  for each row execute function oyun.tg_bolum_fiyat_npc_uyari();
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
