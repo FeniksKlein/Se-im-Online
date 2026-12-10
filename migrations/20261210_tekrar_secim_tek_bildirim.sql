@@ -1,9 +1,9 @@
--- 10.12.2026 · ONAY BEKLİYOR (canlıya UYGULANMADI) · Belediye tekrar seçimlerinde tek bildirim
+-- 10.12.2026 · Belediye tekrar seçimlerinde tek bildirim (Ercan onayladı: "Uygula"; canlıda 10.12.2026 23.40)
 -- Sorun: eşitlik çıkan illerde tekrar seçimi aynı saatte (11.12.2026 22.00, 11 il) yapılır. Her il ayrı bir
 -- 'bel' seçimi olduğu için oyun.secim_gecesi_tick her il için ayrı bildirim gönderir: 11 il × 3 aşama = 33 bildirim.
 -- Düzeltme: o saatteki tekrar seçimleri için yalnız ilk seçim bildirim/Gündem satırı yazar; metin il sayısını söyler
 -- ("Belediye tekrar seçimi: sayım başladı · 11 ilde sandıklar açılıyor"). Diğer seçimlerde davranış aynı.
--- Uygulamak için: Ercan onay verince bu dosyanın tamamı Supabase'de çalıştırılır ve sql_birlestir.js listesine eklenir.
+-- Tekrar çalıştırmak güvenlidir; oyuncu verisine dokunmaz.
 
 create or replace function oyun.secim_gecesi_tick() returns int
 language plpgsql security definer set search_path = '' as $$

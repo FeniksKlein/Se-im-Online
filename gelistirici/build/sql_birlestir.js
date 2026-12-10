@@ -421,7 +421,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 10.12.2026: Belediye seçiminde canlı sayım (seçim gecesi yayını 'bel' türünü de kapsar).
   'zz_20261210_belediye_canli_sayim.sql',
   // 10.12.2026: Seçim sonuçları vitrini — Seçim sekmesinde 24 saat canlı sayım ve resmî sonuçlar (secim_sonuc_vitrini).
-  'zz_20261210_secim_sonuc_vitrini.sql'];
+  'zz_20261210_secim_sonuc_vitrini.sql',
+  // 10.12.2026: Aynı saatteki belediye tekrar seçimleri için tek seçim gecesi bildirimi (secim_gecesi_tick).
+  'zz_20261210_tekrar_secim_tek_bildirim.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
