@@ -7,7 +7,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 ## 11.12.2026 — 2026.12.11-3 YÜKSEK MAHKEME BAŞKANI UNVANI + MÜZE SALONU (sunucu: `sql/zz_20261211_ym_baskan_unvan_muze.sql`)
 - **İstek:** Yüksek Mahkeme Başkanı'nın adının yanında "Vatandaş" yazıyordu; görevdeki başkana makam unvanı gelsin. Siyaset Müzesi'nde Yüksek Mahkeme başkanları listesi olsun.
-- **Unvan:** `mahkeme_uye.sira = 1` (Cumhurbaşkanının atadığı mahkeme başkanı) → `unvan_hesap_asil` içinde TBMM Başkanı'ndan hemen sonra "Yüksek Mahkeme Başkanı". `unvan_yenile` aday listesine ve `unvan_parmak_izi`'ne eklendi (başkan değişince unvan yenilenir, görevi biten kişiden düşer). Üyelere (sira 2-3) unvan verilmedi; istenirse aynı yere "Yüksek Mahkeme Üyesi" eklenir.
+- **Unvan:** `mahkeme_uye.sira = 1` (Cumhurbaşkanının atadığı mahkeme başkanı) → `unvan_hesap_asil` içinde TBMM Başkanı'ndan hemen sonra "Yüksek Mahkeme Başkanı". `unvan_yenile` aday listesine ve `unvan_parmak_izi`'ne eklendi (başkan değişince unvan yenilenir, görevi biten kişiden düşer). Üyelere (sira 2-3) "Yüksek Mahkeme Üyesi" unvanı (Ercan onayı, 19.53).
 - **Kayıt:** `adliye_atama_kayit.sira` sütunu; `mahkeme_oturt` / `mahkeme_indir` doldurur, eski satırlar gerekçeden geriye doğru dolduruldu.
 - **Müze:** `oyun.muze_ym()` → `siyaset_muzesi()` çıktısında `yuksek_mahkeme` (sıra, başlangıç, bitiş, gün, görevde, atayan). Ekranda III. salon "Yüksek Mahkeme Başkanları" (gümüş çerçeve, zaman çizelgesi); sonraki salonlar bir numara kaydı (Hatıra X). Web'de hemen, telefonlarda sonraki mağaza sürümüyle. `siyaset_muzesi_arayuz.js` testine salon denetimi eklendi — TAMAM.
 - Uygulamadan sonra: `select oyun.unvan_yenile(); select oyun.muze_onbellek_yenile();`
