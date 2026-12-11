@@ -261,7 +261,13 @@
     const nokta = !!(M.durum && M.durum.kart && M.durum.kart.odul_alinabilir);
     const hedef = (window.SO_ALT_MENU && document.querySelector(".ust .am-magaza")) || c;
     const n = hedef.querySelector(".mg-nokta");
-    if (nokta && !n) hedef.insertAdjacentHTML("beforeend", `<span class="mg-nokta"></span>`); else if (!nokta && n) n.remove();
+    // 11.12.2026 (Destek #1915): nokta cüzdan çipindeyken çipe dokunmak cüzdan hareketlerini açıyordu; oyuncu ödülü bulamıyordu.
+    // Nokta varken çipe dokunmak mağazayı (Kart ödülü) açar; nokta yokken eski davranış (cüzdan hareketleri) sürer.
+    if (nokta && !n) hedef.insertAdjacentHTML("beforeend", `<span class="mg-nokta" role="button" aria-label="Günlük Kart ödülün hazır: almak için dokun" title="Günlük Kart ödülün hazır"></span>`); else if (!nokta && n) n.remove();
+    if (hedef === c) {
+      if (nokta && !c.dataset.mgOdul) { c.dataset.mgOdul = "1"; c.dataset.mgEskiTik = c.getAttribute("onclick") || ""; c.setAttribute("onclick", "ekranAc(magazaEkrani)"); c.setAttribute("title", "Günlük Kart ödülün hazır: almak için dokun"); }
+      else if (!nokta && c.dataset.mgOdul) { c.setAttribute("onclick", c.dataset.mgEskiTik); delete c.dataset.mgOdul; delete c.dataset.mgEskiTik; c.removeAttribute("title"); }
+    }
   }
   // Gündem'in en üstünde mağaza şeridi
   function gundemSeridi() {

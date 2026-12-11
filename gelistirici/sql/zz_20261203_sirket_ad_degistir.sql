@@ -85,7 +85,7 @@ begin
   elsif p_odeme = 'para' then
     tutar := oyun.sirket_ad_harc();
     perform oyun.para_islem(p.id, -tutar, 'sirket', format('%s · şirket adı değişikliği ticaret sicil harcı', s.ad), t);
-    perform oyun.hazine_kaydet('diger_gelir', tutar, 'Ticaret sicil harcı (şirket adı değişikliği)');
+    perform oyun.hazine_kaydet('diger_gelir', round(tutar / greatest(oyun.pazar_tl_milyar(), 1), 6) /*harc_birim_20261211*/, 'Ticaret sicil harcı (şirket adı değişikliği)');
     odeme := 'para';
   else
     raise exception 'Ücretsiz değişiklik süresi geçti. Ödeme yolunu seç: ad değiştirme hakkı ya da % ₺ harç.', oyun.tl(oyun.sirket_ad_harc());
