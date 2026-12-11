@@ -327,7 +327,11 @@
     window.yonetimEkrani = async function () {
       var r = await asilYonetim.apply(this, arguments);
       try {
+        // 11.12.2026: panel yanıtı beklenirken oyuncu başka sekmeye geçtiyse (ör. Seçim) ajanda o ekranın üstüne yazılmaz
+        var eNo = typeof D !== 'undefined' && D ? D._ekranNo : 0, eSek = typeof D !== 'undefined' && D ? D.sekme : null;
         var v = await panelAl(true);
+        var ic2 = document.getElementById('icerik');
+        if (!ic2 || (typeof D !== 'undefined' && D && (D._ekranNo !== eNo || D.sekme !== eSek)) || ic2.querySelector('[data-am-merkez]')) return r;
         if (v && (v.makamlar || []).length && document.getElementById('icerik')) {
           icerikBasina('<div class="dk-resmi dk-yonetim">' + kunye({ ad: 'Makam Ajandası', alt: v.makamlar.map(function (m) { return esc(m.unvan); }).join(' · '),
             kpi: [['Makam', String(v.makamlar.length)], ['Açık tören', String((v.acik || []).length)], ['Nişanların', String((v.nisanlarim || []).length)]],

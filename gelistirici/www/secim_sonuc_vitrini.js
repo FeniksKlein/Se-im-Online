@@ -85,7 +85,30 @@
       '.ssv-il>small .ssv-nok{display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:middle}',
       '.ssv-ozet{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
       '.ssv-ozet span{font-size:13px;color:var(--txt2);background:rgba(10,16,38,.5);border:1px solid var(--line);border-radius:10px;padding:6px 9px}',
-      '.ssv-ozet b{font-family:var(--disp);font-size:17px;color:var(--txt)}'
+      '.ssv-ozet b{font-family:var(--disp);font-size:17px;color:var(--txt)}',
+      /* 11.12.2026: Seçim sekmesinin en üstündeki dev giriş (önek: ssv-dev) */
+      '.ssv-dev{margin:0 0 14px}.ssv-dev:empty{display:none}',
+      '.ssv-dev-k{border-radius:20px;padding:14px 12px 12px;border:2px solid rgba(240,69,75,.85);background:radial-gradient(140% 120% at 0% 0%,rgba(240,69,75,.38),transparent 60%),linear-gradient(180deg,#2a0f1c,#140a18);box-shadow:0 0 0 0 rgba(240,69,75,.6);animation:ssvDev 1.8s ease-out infinite}',
+      '.ssv-dev-k.kesin{border-color:rgba(52,201,138,.8);background:radial-gradient(140% 120% at 0% 0%,rgba(52,201,138,.3),transparent 60%),linear-gradient(180deg,#0d2620,#0a1418);animation:none;box-shadow:0 14px 30px -18px rgba(52,201,138,.7)}',
+      '.ssv-dev-k.bekle{border-color:rgba(242,179,61,.8);background:radial-gradient(140% 120% at 0% 0%,rgba(242,179,61,.28),transparent 60%),linear-gradient(180deg,#2a200c,#15110a);animation:none}',
+      '@keyframes ssvDev{0%{box-shadow:0 0 0 0 rgba(240,69,75,.6)}100%{box-shadow:0 0 0 14px rgba(240,69,75,0)}}',
+      '@media (prefers-reduced-motion:reduce){.ssv-dev-k{animation:none}}',
+      '.ssv-dev-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+      '.ssv-dev-ust .ssv-rozet{font-size:14px;padding:5px 10px 4px}',
+      '.ssv-dev-ust span.z{font-size:13px;color:#ffd9db;margin-left:auto;text-align:right}',
+      '.ssv-dev-k.kesin .ssv-dev-ust span.z{color:#bff0dc}.ssv-dev-k.bekle .ssv-dev-ust span.z{color:#ffe6b0}',
+      '.ssv-dev-k h3{font-family:var(--disp);font-size:27px;line-height:1.08;font-weight:800;color:#fff;margin:9px 2px 3px;text-wrap:balance}',
+      '.ssv-dev-k p{font-size:14.5px;line-height:1.4;color:#f3dfe2;margin:0 2px 10px}',
+      '.ssv-dev-k.kesin p{color:#d5efe5}.ssv-dev-k.bekle p{color:#f1e4c8}',
+      '.ssv-dev-b{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;box-sizing:border-box;min-height:64px;margin-top:8px;padding:11px 14px;border:0;border-radius:15px;background:#f0454b;color:#fff;text-align:left;cursor:pointer;box-shadow:0 10px 22px -12px rgba(240,69,75,.9)}',
+      '.ssv-dev-k.kesin .ssv-dev-b{background:#1f9d6b;box-shadow:0 10px 22px -12px rgba(31,157,107,.9)}',
+      '.ssv-dev-k.bekle .ssv-dev-b{background:#b47a12;box-shadow:none}',
+      '.ssv-dev-b b{font-size:17.5px;font-weight:800;line-height:1.2;min-width:0}',
+      '.ssv-dev-b small{grid-column:1;font-size:13.5px;line-height:1.3;color:rgba(255,255,255,.92);min-width:0}',
+      '.ssv-dev-b i{grid-column:2;grid-row:1/3;font-style:normal;font-weight:900;font-size:14px;letter-spacing:.4px;white-space:nowrap;background:rgba(255,255,255,.2);border-radius:999px;padding:8px 11px}',
+      '.ssv-dev-ilerle{grid-column:1/3;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:5px}',
+      '.ssv-dev-ilerle u{display:block;height:100%;background:#fff;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}',
+      '.ssv-dev-alt{font-size:12.5px;color:rgba(255,255,255,.75);margin:9px 2px 0;text-align:center}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -283,7 +306,9 @@
     var api = typeof API !== 'undefined' ? API : null;
     if (!api || typeof api.rpc !== 'function') return Promise.resolve(null);
     var sure = S.veri ? Math.max(15, +S.veri.yenile_sn || 60) * 1000 : 0;
-    if (S.veri && Date.now() - S.t < sure) return Promise.resolve(S.veri);
+    // 11.12.2026: sunucunun bildirdiği sıradaki sandık kapanışı geçtiyse eldeki yanıt eskidir (yeni sayım başlamış olabilir)
+    var kap = S.veri ? ms(S.veri.sonraki_at) : null, eski = kap && kap + 3000 < simdiMs() && S.t < kap + 3000;
+    if (S.veri && !eski && Date.now() - S.t < sure) return Promise.resolve(S.veri);
     if (S.bekleyen) return S.bekleyen;
     S.bekleyen = Promise.resolve(api.rpc('secim_sonuc_vitrini')).then(function (v) {
       S.bekleyen = null; if (v && typeof v === 'object') { S.veri = v; S.t = Date.now(); } return S.veri;
@@ -299,6 +324,150 @@
       el._ssvZaman = setTimeout(function () { if (document.body.contains(el)) dongu(el); }, sn * 1000 + 300);
     });
   }
+  /* ---------------------------------------------------------------- 11.12.2026: dev giriş, sekme rozeti, izleme
+     İstek (Ercan): "Seçim ekranını oyuncular bulamıyor. Sonuçlar açıklanırken açıklandığı ekrana, Seçim'e girince
+     en üstte, kimsenin kaçıramayacağı bir yerden tek dokunuşla girilsin; oyuncular hemen bulsun, canlı izlesin."
+     · Seçim sekmesinin EN ÜSTÜNDE (başlığın da üstünde) kocaman düğme: sayım sürerken kırmızı ve nabızlı
+       "SONUÇLAR AÇIKLANIYOR · CANLI İZLE", sandık kapanıp sayım beklenirken sarı, resmî sonuçtan sonra 24 saat
+       yeşil "SONUÇLAR AÇIKLANDI · SONUÇLARI GÖR". Her seçim için ayrı satır; dokununca seçimin ekranı açılır.
+     · Alt menüdeki Seçim sekmesinde kırmızı "CANLI" / yeşil "SONUÇ" rozeti (alt_menu.js amSecimRozet) ve sayım
+       başladığında bir kez bilgi notu. Böylece oyuncu hangi ekranda olursa olsun nereye dokunacağını görür.
+     · Ek yük: oyun açıkken 5 dakikada bir tek ortak önbellekli istek (sandık kapanış saatinde bir kez daha). */
+  var ANA = ['cb', 'cb2', 'mv', 'mv_ara', 'bel'];
+  function gruplar(v) {
+    var out = [], tekrar = {};
+    ((v && v.yarislar) || []).forEach(function (y) {
+      if (y.tur === 'bel' && y.il) {
+        var k = String(y.sonuc_at);
+        if (!tekrar[k]) { tekrar[k] = { l: [] }; out.push(tekrar[k]); }
+        tekrar[k].l.push(y);
+      } else out.push({ l: [y] });
+    });
+    out.forEach(function (gr) {
+      var l = gr.l;
+      gr.ana = ANA.indexOf(l[0].tur) >= 0;
+      gr.kesin = l.every(function (y) { return y.durum === 'kesin'; });
+      gr.sayim = l.some(canliMi);
+      gr.sonuc_at = l[0].sonuc_at;
+      gr.id = l.length === 1 ? +l[0].secim_id : 0;
+      gr.ad = l.length === 1 ? baslik(l[0]) : 'Belediye Başkanlığı · Tekrar Seçimleri (' + l.length + ' il)';
+      var as = 0, ts = 0; l.forEach(function (y) { as += +y.acilan_sandik || 0; ts += +y.toplam_sandik || 0; });
+      gr.yuzde = gr.sayim ? pay(as, ts) : null;
+    });
+    return out;
+  }
+  function devSatir(gr) {
+    var alt, git, cubuk = '';
+    if (gr.kesin) { alt = 'Resmî sonuç ' + saat(gr.sonuc_at) + '\'te açıklandı'; git = 'SONUÇLARI GÖR ›'; }
+    else if (gr.sayim) {
+      alt = 'Sandıkların %' + yz(gr.yuzde) + '\'i açıldı · resmî sonuç ' + saat(gr.sonuc_at);
+      git = ANA.indexOf(gr.l[0].tur) >= 0 ? 'CANLI İZLE ›' : 'AÇ ›';
+      cubuk = '<span class="ssv-dev-ilerle"><u style="width:' + gr.yuzde.toFixed(1) + '%"></u></span>';
+    } else { alt = 'Sandıklar kapandı · sonuç ' + saat(gr.sonuc_at) + '\'te burada'; git = 'AÇ ›'; }
+    return '<button type="button" class="ssv-dev-b" ' + (gr.id ? 'data-ssv-git="' + gr.id + '"' : 'data-ssv-kaydir="1"') + '><b>' + esc(gr.ad) + '</b><small>' + esc(alt) + '</small><i>' + git + '</i>' + cubuk + '</button>';
+  }
+  function devCiz(el, v) {
+    var gl = gruplar(v);
+    if (!gl.length) { el.innerHTML = ''; return; }
+    var acik = gl.filter(function (x) { return !x.kesin; }), canli = acik.filter(function (x) { return x.sayim; });
+    var liste, sinif, roz, bas, yazi;
+    if (canli.length) {
+      liste = acik; sinif = ''; roz = '<span class="ssv-rozet canli">CANLI</span>';
+      bas = 'Seçim sonuçları şu an açıklanıyor';
+      yazi = 'Sandıklar tek tek açılıyor. Sonuçları canlı izlemek için aşağıdaki kırmızı düğmeye dokun.';
+    } else if (acik.length) {
+      liste = acik; sinif = ' bekle'; roz = '<span class="ssv-rozet bekle">SANDIKLAR KAPANDI</span>';
+      bas = 'Sonuçlar birazdan açıklanacak';
+      yazi = 'Oy verme bitti. Sayım başlayınca sonuçlar burada görünür; bu ekran kendiliğinden yenilenir.';
+    } else {
+      liste = gl; sinif = ' kesin'; roz = '<span class="ssv-rozet kesin">SONUÇLAR AÇIKLANDI</span>';
+      bas = 'Seçim sonuçları açıklandı';
+      yazi = 'Kim kazandı, kim kaç oy aldı? Görmek için aşağıdaki yeşil düğmeye dokun.';
+    }
+    // ana seçimler (CB, genel seçim, belediye) önce
+    liste = liste.slice().sort(function (a, b) { return (b.ana ? 1 : 0) - (a.ana ? 1 : 0); });
+    var ilk = liste.slice(0, 4), kalan = liste.length - ilk.length;
+    el.innerHTML = '<section class="ssv-dev-k' + sinif + '" aria-label="' + esc(bas) + '"><div class="ssv-dev-ust">' + roz +
+      '<span class="z">' + (canli.length ? 'Kendiliğinden yenilenir' : sinif === ' kesin' ? 'Son 24 saat' : '') + '</span></div>' +
+      '<h3>' + esc(bas) + '</h3><p>' + esc(yazi) + '</p>' + ilk.map(devSatir).join('') +
+      (kalan > 0 ? '<div class="ssv-dev-alt">' + kalan + ' seçim daha aşağıda, "Seçim sonuçları" başlığında</div>' : '') + '</section>';
+  }
+  function devBagla(el) {
+    if (el._ssvBagli) return; el._ssvBagli = true;
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('.ssv-dev-b'); if (!b) return;
+      ev.preventDefault();
+      if (b.getAttribute('data-ssv-git')) return ac(+b.getAttribute('data-ssv-git'));
+      var hedef = document.getElementById('amSonuc');
+      if (hedef) try { hedef.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { hedef.scrollIntoView(); }
+    });
+  }
+  function devDongu(el) {
+    clearTimeout(el._ssvZaman);
+    getir().then(function (v) {
+      if (!document.body.contains(el)) return;
+      try { devCiz(el, v); } catch (_) { el.innerHTML = ''; }
+      rozetYaz(v, true);
+      var sn = v ? Math.max(15, Math.min(60, +v.yenile_sn || 60)) : 60;
+      el._ssvZaman = setTimeout(function () { if (document.body.contains(el)) devDongu(el); }, sn * 1000 + 600);
+    });
+  }
+  // alt_menu.js Seçim merkezini çizince çağırır: el = sayfanın en üstündeki boş kap
+  window.secimSonucDev = function (el) {
+    if (!el) return;
+    stil(); el.classList.add('ssv-dev'); devBagla(el);
+    if (S.veri) try { devCiz(el, S.veri); } catch (_) {}
+    devDongu(el);
+  };
+
+  /* Sekme rozeti ve arka plan izlemesi */
+  var IZ = { zaman: null, gorulen: {}, haber: {}, kuruldu: false };
+  try { IZ.gorulen = JSON.parse(localStorage.getItem('so_ssv_gorulen') || '{}') || {}; } catch (_) {}
+  function rozetYaz(v, secimde) {
+    var gl = gruplar(v).filter(function (x) { return x.ana; }), t = simdiMs();
+    var canli = gl.filter(function (x) { return !x.kesin; });
+    var yeni = gl.filter(function (x) { return x.kesin; });
+    // Seçim sekmesi açıkken görülen resmî sonuçlar için yeşil rozet bir daha çıkmaz
+    if (secimde && yeni.length) {
+      var deg = false;
+      yeni.forEach(function (x) { x.l.forEach(function (y) { if (!IZ.gorulen[y.secim_id]) { IZ.gorulen[y.secim_id] = t; deg = true; } }); });
+      if (deg) try { Object.keys(IZ.gorulen).forEach(function (k) { if (t - IZ.gorulen[k] > 3 * 864e5) delete IZ.gorulen[k]; }); localStorage.setItem('so_ssv_gorulen', JSON.stringify(IZ.gorulen)); } catch (_) {}
+    }
+    var gorulmemis = yeni.some(function (x) { return x.l.some(function (y) { return !IZ.gorulen[y.secim_id]; }); });
+    var durum = canli.length ? 'canli' : gorulmemis ? 'sonuc' : null;
+    try { if (typeof window.amSecimRozet === 'function') window.amSecimRozet(durum, true); } catch (_) {}
+    // sayım başladığında bir kez bilgi notu (Seçim sekmesinde değilse)
+    if (!secimde) canli.forEach(function (x) {
+      if (!x.sayim) return;
+      var k = x.l[0].secim_id; if (IZ.haber[k]) return; IZ.haber[k] = 1;
+      try { if (typeof toast === 'function') toast('Seçim sonuçları açıklanıyor. Canlı izlemek için alttaki Seçim sekmesine dokun.'); } catch (_) {}
+    });
+  }
+  function hazir() { try { return typeof API !== 'undefined' && API && typeof D !== 'undefined' && D && D.durum && D.durum.profil; } catch (_) { return false; } }
+  function izle() {
+    clearTimeout(IZ.zaman);
+    var sonra = function (ms2) { IZ.zaman = setTimeout(izle, ms2); };
+    if (!hazir() || document.hidden) return sonra(20000);
+    try { if (window.YUK && typeof YUK.otomatik === 'function' && !YUK.otomatik()) return sonra(60000); } catch (_) {}
+    getir().then(function (v) {
+      if (!v) return sonra(120000);
+      var secimde = !!document.getElementById('amSonucUst');
+      try { rozetYaz(v, secimde); } catch (_) {}
+      var acik = ((v.yarislar) || []).some(function (y) { return y.durum !== 'kesin'; });
+      var bekle = acik ? 60000 : 300000 + Math.floor(Math.random() * 30000);
+      // sıradaki sandık kapanışı yakınsa tam o anda (birkaç saniye dağıtarak) bir kez daha bak
+      var sn = ms(v.sonraki_at);
+      if (sn) { var kalan = sn - simdiMs() + 4000 + Math.floor(Math.random() * 16000); if (kalan > 0 && kalan < bekle) bekle = kalan; }
+      sonra(bekle);
+    });
+  }
+  function izleKur() {
+    if (IZ.kuruldu) return; IZ.kuruldu = true;
+    IZ.zaman = setTimeout(izle, 9000 + Math.floor(Math.random() * 6000));
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { clearTimeout(IZ.zaman); IZ.zaman = setTimeout(izle, 2500); } });
+  }
+  izleKur();
+
   // alt_menu.js Seçim merkezini çizince çağırır: el = arama kutusunun altındaki boş kap
   window.secimSonucVitrini = function (el) {
     if (!el) return;

@@ -194,7 +194,7 @@ revoke all on function oyun.ssv_yaris(bigint, timestamptz) from public, anon, au
 
 create or replace function oyun.ssv_hesapla() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare t timestamptz := oyun.simdi(); s oyun.secimler; x jsonb; liste jsonb := '[]'::jsonb; canli boolean := false;
+declare t timestamptz := oyun.simdi(); s oyun.secimler; x jsonb; liste jsonb := '[]'::jsonb; canli boolean := false; sonraki timestamptz;
 begin
   for s in select * from oyun.secimler
            where oy_bit is not null and oy_bit <= t and sonuc_at > t - interval '24 hours'
@@ -210,7 +210,10 @@ begin
       if x->>'durum' <> 'kesin' then canli := true; end if;
     end if;
   end loop;
-  return jsonb_build_object('simdi', t, 'yenile_sn', case when canli then 15 else 60 end, 'yarislar', liste);
+  -- 11.12.2026: sıradaki sandık kapanışı; uygulama Seçim sekmesindeki "CANLI" rozetini o anda yoklar
+  select min(c.oy_bit) into sonraki from oyun.secimler c
+   where c.oy_bit > t and c.oy_bit < t + interval '36 hours' and not coalesce(c.sonuc ? 'iptal', false);
+  return jsonb_build_object('simdi', t, 'yenile_sn', case when canli then 15 else 60 end, 'yarislar', liste, 'sonraki_at', sonraki);
 end $$;
 revoke all on function oyun.ssv_hesapla() from public, anon, authenticated;
 
@@ -224,7 +227,10 @@ begin
   -- aynı anda yüzlerce istek gelse de yalnız biri hesaplar; diğerleri o sırada eski yanıtı alır
   if pg_try_advisory_xact_lock(hashtext('secim_sonuc_vitrini')) or v is null then
     v := oyun.ssv_hesapla();
-    perform oyun.onbellek_yaz('secim_sonuc_vitrini', v, make_interval(secs => coalesce((v->>'yenile_sn')::int, 30)));
+    -- önbellek sıradaki sandık kapanışını aşmaz (11.12.2026): kapanıştan sonraki ilk istek yeni seçimi görür
+    perform oyun.onbellek_yaz('secim_sonuc_vitrini', v, greatest(interval '2 seconds', least(
+      make_interval(secs => coalesce((v->>'yenile_sn')::int, 30)),
+      coalesce((v->>'sonraki_at')::timestamptz - clock_timestamp() + interval '1 second', interval '1 hour'))));
   end if;
   return v;
 end $$;

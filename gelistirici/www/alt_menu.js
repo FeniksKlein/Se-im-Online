@@ -317,6 +317,11 @@
       N + ' button.am-t:focus-visible .am-i{outline:2px solid #a895ff;outline-offset:2px}',
       N + ' button.am-t .sayi{position:absolute!important;top:-8px!important;right:-8px!important;left:auto!important;min-width:20px;height:20px;padding:0 5px!important;font-size:11px!important;font-weight:800!important;line-height:16px!important;text-align:center;border-radius:999px!important;background:#ff3b4e!important;color:#fff!important;border:2px solid #0b1026!important;box-sizing:border-box;z-index:2;display:inline-block!important}',
       N + ' button.am-t .am-nokta{position:absolute;top:-1px;right:2px;width:9px;height:9px;border-radius:50%;background:#34c98a;border:2px solid #0b1026}',
+      // 11.12.2026: Seçim sekmesinde canlı sayım / sonuç rozeti (secim_sonuc_vitrini.js amSecimRozet ile yazar)
+      N + ' button.am-t .am-srz{position:absolute;top:-2px;left:50%;transform:translateX(-50%);padding:2px 6px 1px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.5px;line-height:1.2;white-space:nowrap;color:#fff;background:#f0454b;border:2px solid #0b1026;animation:amSrz 1.3s ease-in-out infinite}',
+      N + ' button.am-t .am-srz.sonuc{background:#1f9d6b;animation:none}',
+      '@keyframes amSrz{0%,100%{box-shadow:0 0 0 0 rgba(240,69,75,.75)}60%{box-shadow:0 0 0 7px rgba(240,69,75,0)}}',
+      '@media (prefers-reduced-motion:reduce){' + N + ' button.am-t .am-srz{animation:none}}',
       N + ' button.am-t.mesaj-var{color:#ff8a8f}',
       N + '>button.pa-orta.am-menu{all:unset;box-sizing:border-box;flex:0 0 64px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;margin:11px 4px 5px 0;padding:3px 2px;border-left:1px solid rgba(255,255,255,.1);cursor:pointer;color:rgba(214,222,245,.75);font-size:11px!important;font-weight:650;-webkit-tap-highlight-color:transparent}',
       N + '>button.pa-orta.am-menu .pa-ni{width:42px!important;height:28px!important;margin:0!important;border-radius:999px!important;display:grid;place-items:center;background:rgba(255,255,255,.08)!important;box-shadow:none!important;color:#fff}',
@@ -440,6 +445,8 @@
       if (s.k === 'ben' && (cz.dolu || cz.gunun_ilki)) ek = '<span class="am-nokta" title="Maaşın hazır"></span>';
       var bi = (Dx() || {})._bekleyenIs || {};
       if (bi[s.k] > 0) { ek = rozetSayi(bi[s.k]); aria += ', ' + bi[s.k] + ' bekleyen iş'; }
+      var srz = s.k === 'secim' ? (Dx() || {})._secimRozet : null;
+      if (srz) { ek += '<span class="am-srz' + (srz === 'sonuc' ? ' sonuc' : '') + '">' + (srz === 'sonuc' ? 'SONUÇ' : 'CANLI') + '</span>'; aria += srz === 'sonuc' ? ', seçim sonuçları açıklandı' : ', seçim sonuçları canlı açıklanıyor'; }
       return '<button type="button" role="tab"' + id + ' class="am-t' + (acik ? ' aktif' : '') + (s.k === 'sohbet' && dm > 0 ? ' mesaj-var' : '') + '" data-am-sekme="' + s.k + '" aria-selected="' + acik + '" aria-label="' + esc(aria) + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '"><span class="am-i">' + svg(s.ik) + ek + '</span><span class="am-a">' + s.ad + '</span></button>';
     }).join('') + '</div>' +
       '<button type="button" class="pa-orta am-menu" aria-label="Tüm bölümler ve arama" aria-haspopup="dialog" onclick="soPaMenu()"><span class="pa-ni">' + svg('menu') + '</span><span class="pa-nl">Menü</span></button>';
@@ -518,6 +525,8 @@
     var s = sekmeBul(k), m = M()[k]; if (!s || !m) return;
     SON_M = { k: k, kartlar: [] };
     var h = '<div class="am-m' + (m.tasarim ? ' am-m-' + m.tasarim : '') + '" data-am-merkez="' + k + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '">' +
+      // 11.12.2026 (Ercan): sayım sürerken ve sonuçtan sonra 24 saat, Seçim sekmesinin EN ÜSTÜNDE kocaman giriş düğmesi
+      (k === 'secim' && var_('secimSonucDev') ? '<div id="amSonucUst"></div>' : '') +
       '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : k === 'medya' ? '<span class="am-yayin">● YAYINDA</span> MEDYA VE KÜLTÜR MERKEZİ' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
       '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
       // 10.12.2026 (Ercan): Seçim sonuçları, arama kutusunun hemen altında 24 saat (secim_sonuc_vitrini.js)
@@ -578,6 +587,7 @@
     });
     canliDoldur(k);
     if (k === 'secim') try { var sv = g('secimSonucVitrini'), sy = document.getElementById('amSonuc'); if (sv && sy) sv(sy); } catch (_) {}
+    if (k === 'secim') try { var sd = g('secimSonucDev'), su = document.getElementById('amSonucUst'); if (sd && su) sd(su); } catch (_) {}
     if (k === 'ben') statuDoldur();
     if (m.vitrin) vitrinDoldur(m);
     var tum = document.getElementById('amTumAra');
@@ -676,6 +686,19 @@
     },
     parti: async function () { return var_('cbKararKarti') ? cbKararKarti() : ''; },
     secim: async function () { var d = Dx(); return var_('sahneHtml') && d && d.durum ? sahneHtml(d.durum.takvim || []) : ''; }
+  };
+  // 11.12.2026 (Ercan): sayım sürerken alt menüdeki Seçim sekmesi kırmızı "CANLI", sonuç açıklanınca yeşil "SONUÇ" rozeti taşır.
+  // goster: sekme ekranın dışındaysa görünür yere kaydır (yalnız rozet ilk çıktığında).
+  window.amSecimRozet = function (durum, goster) {
+    var d = Dx(); if (!d) return; durum = durum || null;
+    if ((d._secimRozet || null) === durum) return;
+    d._secimRozet = durum;
+    var nav = document.querySelector('nav.am-nav'); if (!nav) return;
+    nav.classList.remove('am-nav'); navKur(nav);
+    if (goster && durum) try {
+      var kay = nav.querySelector('.am-kay'), b = nav.querySelector('[data-am-sekme="secim"]');
+      if (kay && b && (b.offsetLeft < kay.scrollLeft + 8 || b.offsetLeft + b.offsetWidth > kay.scrollLeft + kay.clientWidth - 8)) { kay.scrollLeft = Math.max(0, b.offsetLeft - (kay.clientWidth - b.offsetWidth) / 2); KAYDIRMA = kay.scrollLeft; golgeler(nav, kay); }
+    } catch (_) {}
   };
   function bekleyenYaz(k, n) { var d = Dx(); if (!d) return; d._bekleyenIs = d._bekleyenIs || {}; if (d._bekleyenIs[k] === n) return; d._bekleyenIs[k] = n; var nav = document.querySelector('nav.am-nav'); if (nav) { nav.classList.remove('am-nav'); navKur(nav); } }
   function canliDoldur(k) {

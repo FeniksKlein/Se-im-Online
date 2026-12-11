@@ -94,6 +94,33 @@ function senaryo(ad) {
       const ac = await page.evaluate(() => { const d = document.querySelector('#amSonuc details.ssv-diger'); if (!d) return null; d.querySelector('summary').click(); return d.open; });
       if (ac !== true) hatalar.push(`${gen} kesin: tümünü göster açılmadı`);
     }
+    // 11.12.2026: Seçim sekmesinin en üstündeki dev giriş + alt menüdeki rozet
+    const dv = await page.evaluate(() => {
+      const kok = document.querySelector('[data-am-merkez="secim"]'), ust = document.getElementById('amSonucUst');
+      const dug = [...ust.querySelectorAll('.ssv-dev-b')], rz = document.querySelector('nav [data-am-sekme="secim"] .am-srz');
+      const r0 = ust.getBoundingClientRect();
+      return { ilk: kok && kok.firstElementChild === ust, ustte: r0.top < 260, metin: ust.innerText, dugme: dug.length, kucuk: dug.filter(d => d.getBoundingClientRect().height < 56).length,
+        sinif: (ust.querySelector('.ssv-dev-k') || {}).className || '', rozet: rz ? rz.textContent : null, ilkId: dug[0] ? dug[0].getAttribute('data-ssv-git') : null,
+        kaydir: ust.querySelectorAll('[data-ssv-kaydir]').length };
+    });
+    if (!dv.ilk || !dv.ustte) hatalar.push(`${gen} ${ad}: dev giriş sayfanın en üstünde değil`);
+    if (dv.kucuk) hatalar.push(`${gen} ${ad}: dev düğme 56 px altı`);
+    if (ad === 'canli') {
+      for (const m of ['CANLI', 'Seçim sonuçları şu an açıklanıyor', 'CANLI İZLE', 'Cumhurbaşkanlığı Seçimi', 'Belediye Başkanlığı Seçimi', 'Tekrar Seçimleri (3 il)', '1 seçim daha aşağıda']) if (!dv.metin.includes(m)) hatalar.push(`${gen} canlı dev: "${m}" yok`);
+      if (dv.dugme !== 4 || dv.ilkId !== '7' || dv.kaydir !== 1) hatalar.push(`${gen} canlı dev düğmeleri ${dv.dugme} ${dv.ilkId} ${dv.kaydir}`);
+      if (dv.rozet !== 'CANLI') hatalar.push(`${gen} canlı: Seçim sekmesinde CANLI rozeti yok (${dv.rozet})`);
+    } else {
+      for (const m of ['SONUÇLAR AÇIKLANDI', 'Seçim sonuçları açıklandı', 'SONUÇLARI GÖR']) if (!dv.metin.includes(m)) hatalar.push(`${gen} kesin dev: "${m}" yok`);
+      if (!/kesin/.test(dv.sinif)) hatalar.push(`${gen} kesin dev sınıfı ${dv.sinif}`);
+      if (dv.rozet) hatalar.push(`${gen} kesin: Seçim sekmesi açıkken rozet kalmamalı (${dv.rozet})`);
+    }
+    await page.evaluate(() => document.querySelector('#amSonucUst .ssv-dev-b[data-ssv-git]').click());
+    await page.waitForTimeout(120);
+    if (!(await page.evaluate(() => window.__acilan.length))) hatalar.push(`${gen} ${ad}: dev düğmeye dokununca seçim ekranı açılmadı`);
+    await page.evaluate(() => { window.__acilan = []; return sekmeAc('k_secim'); });
+    await page.waitForSelector('#amSonuc .ssv-kart');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${klasor}/${gen}_${ad}_ust.png` });
     // karta dokun → seçimin kendi ekranı
     await page.evaluate(() => document.querySelector('#amSonuc [data-ssv-git]').click());
     await page.waitForTimeout(150);
