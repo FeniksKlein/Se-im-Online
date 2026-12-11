@@ -258,7 +258,7 @@ function akisMenu(a, yenile){
     $("#amSil", m).onclick = async () => { try { await islem(() => API.rpc("akis_sil", { p_id: a.id }), "Paylaşım silindi."); modalKapat(); if (yenile) yenile(); } catch (_) {} };
     return;
   }
-  const m = modal(`<h3 style="font-size:19px;font-weight:800">${e(a.kad)}</h3><p class="alt">Uygunsuz bir paylaşımı şikâyet edebilir ya da bu kullanıcıyı engelleyebilirsin. 3 ayrı şikâyette paylaşım otomatik gizlenir.</p>
+  const m = modal(`<h3 style="font-size:19px;font-weight:800">${e(a.kad)}</h3><p class="alt">Uygunsuz bir paylaşımı şikâyet edebilir ya da bu kullanıcıyı engelleyebilirsin. Şikâyetleri oyun yönetimi inceler.</p>
     <div class="alan"><select id="skNeden"><option value="hakaret">Hakaret</option><option value="nefret">Nefret söylemi</option><option value="spam">Spam</option><option value="taciz">Taciz</option><option value="uygunsuz">Uygunsuz içerik</option><option value="diger">Diğer</option></select></div>
     <button class="btn tehlike" id="skGonder">Şikâyet et</button><button class="btn ikinci" id="skEngel">Bu kullanıcıyı engelle</button>`);
   $("#skGonder", m).onclick = async () => { try { await islem(() => API.rpc("akis_sikayet_et", { p_id: a.id, p_neden: $("#skNeden", m).value }), "Şikâyetin alındı."); modalKapat(); } catch (_) {} };

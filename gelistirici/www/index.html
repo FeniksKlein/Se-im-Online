@@ -2967,7 +2967,7 @@ async function sohbetListe(){
       <button class="btn ikinci" onclick="yeniOzelModal()">Yeni mesaj</button>
       <button class="btn altin" onclick="oyuncuAramaAc()">Oyuncu ara · Profil ve mesaj</button></div>
     ${GRUP.map(([ad, liste]) => `<div class="kart"><h2>${ad}</h2>${liste.map(kn => oz.kanallar.find(k => k.kanal === kn)).filter(Boolean).map(satir).join("")}</div>`).join("")}
-    <div class="kart"><div class="kucuk">Hakaret, küfür, nefret söylemi ve spam yasaktır. Uygunsuz bir mesaja dokunup şikâyet edebilir, oyuncuyu engelleyebilirsin. 3 kişinin şikâyet ettiği mesaj otomatik gizlenir. Kilitli kanallar ilgili göreve gelince açılır.</div></div>`);
+    <div class="kart"><div class="kucuk">Hakaret, küfür, nefret söylemi ve spam yasaktır. Uygunsuz bir mesaja dokunup şikâyet edebilir, oyuncuyu engelleyebilirsin. Şikâyetleri oyun yönetimi inceler. Kilitli kanallar ilgili göreve gelince açılır.</div></div>`);
 }
 function yeniOzelModal(){
   const m = modal(`<h3 style="font-size:19px;font-weight:800">Yeni özel mesaj</h3>
@@ -3080,7 +3080,7 @@ function sikayetModal(tur, id, kad, el){
   const m = modal(`<h3 style="font-size:19px;font-weight:800">Şikâyet et</h3><p class="alt">${tur === "oyuncu" ? `${e(kad)} adlı oyuncuyu` : "Bu içeriği"} neden şikâyet ediyorsun?</p>
     ${NEDENLER.map(([k, a]) => `<button class="btn ikinci" data-n="${k}">${a}</button>`).join("")}
     ${typeof yonetimeYazAc === "function" ? `<button class="btn ikinci" onclick="yonetimeYazAc(${kad ? `'${String(kad).replace(/[^\wçğıöşüÇĞİÖŞÜ.-]/g, "")}'` : "''"})">Olayı kendi cümlelerimle anlatacağım</button>` : ""}
-    <p class="kucuk" style="margin-top:10px">Şikâyetler incelenir. ${tur === "ozel" ? "Şikâyet ettiğin özel mesaj hemen gizlenir." : "3 kişinin şikâyet ettiği içerik otomatik gizlenir."}</p>`);
+    <p class="kucuk" style="margin-top:10px">Şikâyetler oyun yönetimi tarafından incelenir; içerik hakkındaki kararı yönetim verir.</p>`);
   m.querySelectorAll("[data-n]").forEach(b => b.onclick = async () => {
     try {
       await API.rpc("sikayet_et", { p_tur: tur, p_id: id || null, p_kad: kad || null, p_neden: b.dataset.n });
@@ -3305,7 +3305,7 @@ const METIN = {
     <h4>Gerçek kişiler ve saygı</h4>
     <p>Oyundaki herkes kurgusal bir siyasetçiyi oynar. Gerçek siyasetçilere, gerçek kişilere ya da oyunculara hakaret, tehdit, nefret söylemi ve kişisel bilgi paylaşımı yasaktır; bu tür içerik şikâyet edildiğinde kaldırılır, hesap susturulabilir ya da kapatılabilir. Rahatsız olduğun bir oyuncuyu profilinden engelleyebilir ve şikâyet edebilirsin.</p>
     <h4>Kurallar</h4>
-    <p>• Oy kullanmak, aday olmak, imza vermek ve kurultayda oy kullanmak için hesabının en az 24 saatlik olması yeterlidir.<br>• Parti içi seçimlerde (ön seçim, kurultay) adaylık için başvuru süresi içinde parti üyesi olman yeterlidir. Ön seçimde oy kullanmak için oylama başlamadan en az 24 saat önce (başvurular daha kısa sürüyorsa başvurular açılmadan önce) partiye üye olmalısın; yeni kurulan partilerde oylama başlamadan önce üye olmak yeterlidir. Kurultayda başvurular açılmadan önce üye olmalısın.<br>• Bir kişi aynı anda tek seçilmiş görev tutabilir (vekil, belediye başkanı veya cumhurbaşkanı). Yeni görevine başlayınca eskisi düşer; boşalan vekilliğe listedeki sıradaki aday gelir.<br>• İlini 30 günde bir değiştirebilirsin (taşınma masraflıdır); seçim dönemlerinde (6–11 ve 26–2 arası) il değiştirilemez.<br>• Görev süreleri 1 aydır.<br>• Birden fazla hesap açmak, hesap satmak, hakaret, küfür, taciz, nefret söylemi ve spam yasaktır. 3 kişinin şikâyet ettiği mesaj otomatik gizlenir; 24 saatte çok sayıda şikâyet alan hesap 24 saat susturulur; ağır ihlallerde hesap kapatılır.</p></div>`,
+    <p>• Oy kullanmak, aday olmak, imza vermek ve kurultayda oy kullanmak için hesabının en az 24 saatlik olması yeterlidir.<br>• Parti içi seçimlerde (ön seçim, kurultay) adaylık için başvuru süresi içinde parti üyesi olman yeterlidir. Ön seçimde oy kullanmak için oylama başlamadan en az 24 saat önce (başvurular daha kısa sürüyorsa başvurular açılmadan önce) partiye üye olmalısın; yeni kurulan partilerde oylama başlamadan önce üye olmak yeterlidir. Kurultayda başvurular açılmadan önce üye olmalısın.<br>• Bir kişi aynı anda tek seçilmiş görev tutabilir (vekil, belediye başkanı veya cumhurbaşkanı). Yeni görevine başlayınca eskisi düşer; boşalan vekilliğe listedeki sıradaki aday gelir.<br>• İlini 30 günde bir değiştirebilirsin (taşınma masraflıdır); seçim dönemlerinde (6–11 ve 26–2 arası) il değiştirilemez.<br>• Görev süreleri 1 aydır.<br>• Birden fazla hesap açmak, hesap satmak, hakaret, küfür, taciz, nefret söylemi ve spam yasaktır. Şikâyetleri oyun yönetimi inceler; kural ihlalinde susturma, uzaklaştırma ya da hesap kapatma kararını yönetim verir.</p></div>`,
   gizlilik: () => `<h3 style="font-size:20px;font-weight:900">Gizlilik ve KVKK Aydınlatma Metni</h3><div class="metin">
     <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında Seçim Simülasyonu Online oyununda işlenen kişisel verileri açıklar. Veri sorumlusu: Ercan Öztürk (FeniksKlein). İletişim: ${e(AYAR.ILETISIM)}</p>
     <h4>Hangi verileri işliyoruz?</h4>
