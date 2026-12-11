@@ -292,9 +292,9 @@
 
   function ciz(kap) {
     API.rpc("siyaset_muzesi").then(function (m) {
-      var sy = m.sayilar || {}, zv = m.ziyaret || {}, cb = m.cb || [], tb = m.tbmm || [], gb = m.genel_baskanlar || [], cs = m.cb_secimleri || [], gs = m.genel_secimler || [], kn = m.kanunlar || {}, il = m.ilkler || [], rk = m.rekorlar || [], mk = m.merak || [];
+      var sy = m.sayilar || {}, zv = m.ziyaret || {}, cb = m.cb || [], tb = m.tbmm || [], gb = m.genel_baskanlar || [], cs = m.cb_secimleri || [], gs = m.genel_secimler || [], kn = m.kanunlar || {}, il = m.ilkler || [], rk = m.rekorlar || [], mk = m.merak || [], ym = m.yuksek_mahkeme || [];
       var salonlar = [
-        ["smS1", "Cumhur\u00adbaşkanları", cb.length + " portre"], ["smS2", "Meclis Başkan\u00adları", tb.length + " portre"], ["smS3", "Genel Başkanlar", gb.length + " parti"],
+        ["smS1", "Cumhur\u00adbaşkanları", cb.length + " portre"], ["smS2", "Meclis Başkan\u00adları", tb.length + " portre"], ["smSym", "Yüksek Mahkeme Başkanları", ym.length + " portre"], ["smS3", "Genel Başkanlar", gb.length + " parti"],
         ["smS4", "Seçim Arşivi", (cs.length + gs.length) + " belge"], ["smS5", "Kanunlar", sayi(kn.toplam) + " kanun"], ["smS6", "İlkler Vitrini", il.length + " eser"], ["smS7", "Rekorlar", rk.length + " rekor"], ["smS8", "Merak Kabinesi", mk.length + " çekmece"], ["smS9", "Hatıra Köşesi", "kariyer kartı"]
       ];
       var h = '<div class="smm">';
@@ -321,7 +321,12 @@
       if (tbTers.length) { tbIc += cerceve(tbTers[0], { buyuk: true, gumus: true, unvan: "TBMM BAŞKANI" }); tbTers.slice(1).forEach(function (x) { tbIc += cerceve(x, { gumus: true, unvan: "TBMM BAŞKANI" }); }); }
       tbIc += bosCerceve(tb.length + 1, "TBMM BAŞKANI", true) + "</div>" + zamanSeridi(tb, m.acilis);
       h += salon("smS2", 2, "sm-duvar-bordo", "İKİNCİ SALON", "Türkiye Büyük Millet Meclisi Başkanları", "Genel Kurul'u yöneten, Meclis'i temsil eden ve devlet protokolünde ikinci sırada yer alan başkanlar.", tbIc);
-      // III. GENEL BAŞKANLAR
+      // III. YÜKSEK MAHKEME BAŞKANLARI (11.12.2026)
+      var ymIc = '<div class="sm-duvar">', ymTers = sirala(ym);
+      if (ymTers.length) { ymIc += cerceve(ymTers[0], { buyuk: true, gumus: true, unvan: "YÜKSEK MAHKEME BAŞKANI" }); ymTers.slice(1).forEach(function (x) { ymIc += cerceve(x, { gumus: true, unvan: "YÜKSEK MAHKEME BAŞKANI" }); }); }
+      ymIc += bosCerceve(ym.length + 1, "YÜKSEK MAHKEME BAŞKANI", true) + "</div>" + zamanSeridi(ym, m.acilis);
+      h += salon("smSym", 3, "sm-duvar-gece", "ÜÇÜNCÜ SALON", "Yüksek Mahkeme Başkanları", "Cumhurbaşkanınca atanan, yüksek yargının başında adaleti temsil eden başkanlar. Her başkan göreve geldiği sırayla bu duvarda yer alır.", ymIc);
+      // IV. GENEL BAŞKANLAR
       var gbIc = gb.length ? gb.map(function (g) {
         var pa = g.parti || {};
         return '<div class="sm-kanat" style="--r:' + k(pa.renk || "#6e7fb8") + '"><div class="bayrak"><b class="serif">' + k(pa.ad) + "</b><em>" + k(pa.kisa) + (pa.kapali ? " · kapandı" : "") + '</em></div><div class="sm-zincir">'
@@ -329,7 +334,7 @@
             return '<div class="sm-madalyon" ' + (x.kad && !x.kapali ? 'onclick="oyuncuKart(decodeURIComponent(\'' + encodeURIComponent(x.kad).replace(/'/g, "%27") + '\'))"' : "") + '><div class="yuz"><div>' + portreHtml({ kad: x.kad, parti: pa }, 70) + "</div></div><b>" + k(x.ad) + "</b><small>" + (i + 1) + ". Genel Başkan<br>" + tarihKisa(x.tarih) + "<br>kurultay oyu " + yuzde(x.oy_orani) + "</small>" + (x.gorevde ? '<span class="gor">GÖREVDE</span>' : "") + "</div>";
           }).join("") + "</div></div>";
       }).join("") : '<div class="sm-bos">Kurultaylar sonuçlandıkça genel başkanlar bu salona girer.</div>';
-      h += salon("smS3", 3, "sm-duvar-yesil", "ÜÇÜNCÜ SALON", "Genel Başkanlar", "Partilerini kurultayda kazanarak yöneten liderler. Her parti kendi kanadında, seçildikleri sırayla.", gbIc);
+      h += salon("smS3", 4, "sm-duvar-yesil", "DÖRDÜNCÜ SALON", "Genel Başkanlar", "Partilerini kurultayda kazanarak yöneten liderler. Her parti kendi kanadında, seçildikleri sırayla.", gbIc);
       // IV. SEÇİM ARŞİVİ
       var sIc = "";
       cs.forEach(function (s2) {
@@ -346,13 +351,13 @@
         sIc += '<div class="sm-belge serif sm-meclis"><div class="bas"><b>Milletvekili Genel Seçimi</b><small>' + tarihKisa(s2.tarih) + "<br>" + sayi(s2.katilim) + " oy</small></div>" + meclisSvg(s2.dagilim, s2.sandalye)
           + '<div class="sm-lejant">' + (s2.dagilim || []).map(function (d) { return '<span><i style="background:' + k(d.renk) + '"></i>' + k(d.kisa) + " <b>" + sayi(d.n) + "</b></span>"; }).join("") + '</div><div class="dip">Seçimle dolan sandalye: ' + sayi(s2.sandalye) + " / 600</div></div>";
       });
-      h += salon("smS4", 4, "sm-duvar-kum", "DÖRDÜNCÜ SALON", "Seçim Arşivi", "Sandıktan çıkan millî iradenin belgeleri: oy oranları, ikinci turlar ve Meclis'in sandalye dağılımı.", sIc || '<div class="sm-bos">İlk seçim sonuçlandığında belgesi buraya konacak.</div>');
+      h += salon("smS4", 5, "sm-duvar-kum", "BEŞİNCİ SALON", "Seçim Arşivi", "Sandıktan çıkan millî iradenin belgeleri: oy oranları, ikinci turlar ve Meclis'in sandalye dağılımı.", sIc || '<div class="sm-bos">İlk seçim sonuçlandığında belgesi buraya konacak.</div>');
       // V. KANUNLAR
       var kIc = '<div class="sm-gazete serif"><div class="baslik"><b>KANUNLAR ARŞİVİ</b><small>Yürürlükteki kanun sayısı: ' + sayi(kn.toplam) + " · ilk " + (kn.ilk || []).length + " kanun</small></div>"
         + ((kn.ilk || []).length ? kn.ilk.map(function (x) {
           return '<div class="sm-kanun"><span class="n">' + x.sira + ". KANUN" + (x.no ? "<br>No " + k(x.no) : "") + "</span><div><b>" + k(x.baslik) + "</b><small>Teklif: " + k(x.kisi ? x.kisi.ad : "—") + " · " + tarihKisa(x.tarih) + "</small></div></div>";
         }).join("") : '<div class="sm-kanun"><div><b>Henüz yürürlüğe giren kanun yok.</b></div></div>') + "</div>";
-      h += salon("smS5", 5, "sm-duvar-gri", "BEŞİNCİ SALON", "Kanunlar Salonu", "Meclis'te kabul edilip yürürlüğe giren ilk kanunlar ve onları teklif eden milletvekilleri.", kIc);
+      h += salon("smS5", 6, "sm-duvar-gri", "ALTINCI SALON", "Kanunlar Salonu", "Meclis'te kabul edilip yürürlüğe giren ilk kanunlar ve onları teklif eden milletvekilleri.", kIc);
       // VI. İLKLER
       var ilS = il.map(function (x, i) { return { x: x, env: i + 1 }; }).sort(function (a, b) { return new Date(a.x.zaman || 0) - new Date(b.x.zaman || 0); });
       var iIc = ilS.length ? '<div class="sm-tunel">' + ilS.map(function (o, n) {
@@ -361,7 +366,7 @@
           + '<small class="bas">' + k(String(x.baslik).toLocaleUpperCase("tr-TR")) + '</small><b class="ne serif">' + k(x.ne || "") + "</b>" + kisiCip(x.kisi)
           + (x.not ? '<p class="not serif"><em>KÜRATÖR NOTU</em>' + k(x.not) + "</p>" : "") + "</div></article>";
       }).join("") + "</div>" : '<div class="sm-bos">İlkler yazıldıkça bu vitrinlere konacak.</div>';
-      h += salon("smS6", 6, "sm-duvar-gece", "ALTINCI SALON", "İlkler Vitrini", "Bu ülkenin tarihi, ilk kez yaşanan anların zincirinden oluşur. Zaman tünelinde, gerçekleştiği sırayla.", iIc);
+      h += salon("smS6", 7, "sm-duvar-gece", "YEDİNCİ SALON", "İlkler Vitrini", "Bu ülkenin tarihi, ilk kez yaşanan anların zincirinden oluşur. Zaman tünelinde, gerçekleştiği sırayla.", iIc);
       // VII. REKORLAR
       var rIc = "";
       if (rk.length) {
@@ -376,15 +381,15 @@
             + (x.alt ? '<span class="acik">' + k(x.alt) + "</span>" : "") + "</div></div>" + eser + '<div class="sma">' + (kim || "<span></span>") + '<span class="deger serif">' + k(x.deger) + "</span></div></div>";
         }).join("");
       } else rIc = '<div class="sm-bos">Rekorlar kırıldıkça bu salona girer.</div>';
-      h += salon("smS7", 7, "sm-duvar-kum", "YEDİNCİ SALON", "Rekorlar Salonu", "Kırılmayı bekleyen rekorlar. Her rekorun sahibi, defne çelengiyle onurlandırılır. Bir gün senin adın da burada olabilir.", rIc);
+      h += salon("smS7", 8, "sm-duvar-kum", "SEKİZİNCİ SALON", "Rekorlar Salonu", "Kırılmayı bekleyen rekorlar. Her rekorun sahibi, defne çelengiyle onurlandırılır. Bir gün senin adın da burada olabilir.", rIc);
       // VIII. MERAK KABİNESİ
       var mIc = mk.length ? '<div class="sm-merak">' + mk.map(function (x, n) {
         return '<div class="sm-mk' + (n === 0 ? " genis" : "") + '"><span class="mki">' + (IKON[x.ikon] || IKON.saat) + '</span><span class="mks serif">' + k(x.sayi) + "</span><b>" + k(x.baslik) + "</b><p>" + k(x.metin) + "</p></div>";
       }).join("") + '</div><button type="button" class="btn sm-zar" onclick="smMerakCek()">' + IKON.zar.replace("<svg ", '<svg width="20" height="20" ') + "Rastgele bir çekmece aç</button>"
         : '<div class="sm-bos">Ülkenin hafızası doldukça çekmeceler açılacak.</div>';
-      h += salon("smS8", 8, "sm-duvar-ahsap", "SEKİZİNCİ SALON", "Merak Kabinesi", "Bunları biliyor muydunuz? Ülkenin hafızasından, kimsenin fark etmediği şaşırtıcı sayılar. Her çekmecede bir sır.", mIc);
+      h += salon("smS8", 9, "sm-duvar-ahsap", "DOKUZUNCU SALON", "Merak Kabinesi", "Bunları biliyor muydunuz? Ülkenin hafızasından, kimsenin fark etmediği şaşırtıcı sayılar. Her çekmecede bir sır.", mIc);
       // IX. HATIRA
-      h += '<section class="sm-hatira sm-gir" id="smS9"><span class="no serif" style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid #e3c789;color:#e3c789">IX</span>'
+      h += '<section class="sm-hatira sm-gir" id="smS9"><span class="no serif" style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid #e3c789;color:#e3c789">X</span>'
         + '<h2 class="serif">Hatıra Köşesi</h2><p>Müzeden çıkmadan kendi kariyer kartını al: makamların, zaferlerin ve rozetlerin tek bir zarif görselde. X ve Instagram\'da paylaş.</p>'
         + '<button class="btn altin" onclick="kariyerKartiAc()">Kariyer kartımı oluştur</button>'
         + (typeof window.destekciOnurAc === "function" ? '<button type="button" class="sm-onur" onclick="destekciOnurAc()">Destekçiler Onur Listesi ›</button>' : "") + "</section>";

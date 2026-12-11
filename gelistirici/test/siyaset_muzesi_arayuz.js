@@ -29,6 +29,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'siyaset_muzesi
         cb: [Object.assign(kisi('mehmetemincelik', 'Mehmet Emin Çelikoğlu Uzunsoyadlı', null), { sira: 1, bas: s(-7), bit: null, gun: 6, makam_parti: { kisa: 'CYP', renk: '#c62828', ad: 'Cumhuriyet Yolu Partisi' }, oy_orani: 59.8, gorevde: true })],
         tbmm: [Object.assign(kisi('tbmmb', 'Ahmet Kaya', '#1565c0'), { sira: 1, bas: s(-5), bit: null, gun: 5, makam_parti: { kisa: 'JÖN', renk: '#1565c0', ad: 'Jön Parti' }, gorevde: true }),
                Object.assign(kisi('eski', 'Eski Başkan', null, true), { sira: 0, bas: s(-20), bit: s(-6), gun: 14, makam_parti: null, gorevde: false })],
+        yuksek_mahkeme: [Object.assign(kisi('halilmutlu', 'Halil Mutlu', null), { sira: 1, bas: s(-9), bit: null, gun: 9, gorevde: true, atayan: 'Mehmet Emin' })],
         ilkler: [{ sira: '1', baslik: 'İlk yürürlüğe giren kanun', ne: 'Katma Değer Vergisinin Düzenlenmesi Hakkında Çok Uzun Bir Kanun Başlığı', zaman: s(-15), kisi: kisi('nur', 'Nurullah Pusat ÇELEBİ', '#c62828') },
                  { sira: '2', baslik: 'Oyuncuların kurduğu ilk parti', ne: 'Jön Parti (JÖN)', zaman: s(-14), kisi: kisi('bat', 'Batuhan aksoy', '#1565c0') },
                  { sira: 8, ikon: 'kimlik', baslik: 'Ülkenin 1 numaralı vatandaşı', ne: 'Vatandaşlık No 000001', zaman: s(-17), kisi: kisi('ag', 'AbdullahGencer'), not: 'Ülke kapılarını açtığında ilk adımı atan kişi. Saat 15:53; bugün 3.506 vatandaş onun izinden yürüdü.' },
@@ -86,6 +87,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'siyaset_muzesi
     assert.ok(await page.evaluate(() => document.querySelectorAll('#smS7 .sm-rk.gizli').length === 0), 'tümü');
     assert.ok(await page.evaluate(() => { const t = [...document.querySelectorAll('#smS6 .sm-ilk .tarih')].map(x => x.textContent); return t.length === 5; }), 'ilk sayısı');
     assert.ok(await page.evaluate(() => document.querySelectorAll('.sm-meclis circle').length === 554), 'meclis 554 nokta');
+    assert.ok(await page.evaluate(() => { const x = document.querySelector('#smSym'); return !!x && /YÜKSEK MAHKEME BAŞKANI/.test(x.textContent) && /Halil Mutlu/.test(x.textContent) && /GÖREVDE/.test(x.textContent); }), 'Yüksek Mahkeme salonu');
     await tasma('muze');
     // kariyer kartı: önizleme görseli oluşuyor mu
     await page.evaluate(() => kariyerKartiAc());

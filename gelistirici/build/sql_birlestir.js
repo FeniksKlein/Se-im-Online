@@ -430,6 +430,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261211_belediye_sayim_eski_telefon.sql',
   // 11.12.2026: Adaylıktan sandık kapanana kadar (oylama sürerken de) çekilme, oy iadesi, CB 2. tur ikamesi; tek Adaylıklarım listesi; görevdeki vali havuzdan tek adımda çıkar.
   'zz_20261211_adaylik_her_an_cekilme.sql',
+  // 11.12.2026: Yüksek Mahkeme Başkanı unvanı (görevdekine) + Siyaset Müzesi Yüksek Mahkeme Başkanları salonu; adliye_atama_kayit.sira.
+  'zz_20261211_ym_baskan_unvan_muze.sql',
   // 11.12.2026: YÜK KALKANI 2 — sık yoklanan ~60 okuma işlevi için sunucu tarafı yanıt önbelleği, ön-istek kancası, seçim anında
   // kademeli geçiş ve kritik anda önceden 2. kademe. İşlevleri SARAR (asıl gövde oyun.<ad>_asil olur); bu yüzden o işlevleri
   // yeniden yazan bütün dosyalardan SONRA, LİSTENİN SONUNDA kalmalı. Sonradan yeniden yazılan işlevi kalkan2_bakim 5 dk içinde yeniden sarar.
