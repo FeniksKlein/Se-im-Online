@@ -12,7 +12,7 @@
 --      EXECUTE alınır.
 --    • authenticated yalnızca istemcinin çağırdığı adlara (aşağıdaki dizi)
 --      yeniden açılır. Ad canlıda yoksa atlanır.
---    • anon yalnızca giriş ekranından önce okunan surum ve uygulama_ayar.
+--    • anon yalnızca giriş ekranından önce okunan surum ve uygulama_ayar (+ ön-istek kancası kalkan2_kapi).
 --    • service_role (edge function, ödeme, push, kur kaydı) public ve oyun'daki
 --      fonksiyonları çalıştırabilir. Bu anahtar uygulamada yoktur.
 --    • Paralel PR #38: oyun.canli_sinyal_gorur(text) RLS koşuludur, authenticated
@@ -408,10 +408,13 @@ declare
     -- 03.12.2026 Şirket adı değiştirme (sql/zz_20261203_sirket_ad_degistir.sql)
     'sirket_ad_bilgi', 'sirket_ad_degistir',
     -- 03.12.2026 Valilik görev masası ve İl Koordinasyon Kurulu (sql/zz_20261203_vali_gorevleri.sql)
-    'vali_masa', 'vali_gorev_tamamla', 'vali_kurul_ac', 'vali_kurul_davetlerim', 'vali_kurul_katil', 'vali_karneler'
+    'vali_masa', 'vali_gorev_tamamla', 'vali_kurul_ac', 'vali_kurul_davetlerim', 'vali_kurul_katil', 'vali_karneler',
+    -- 11.12.2026 Yük kalkanı 2 (sql/zz_20261211_kalkan2_altyapi.sql): PostgREST ön-istek kancası. HER istekte, isteğin
+    -- rolüyle çağrılır; listeden çıkarsa ya da izni alınırsa BÜTÜN istekler "permission denied" ile düşer. Silmeyin.
+    'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@
-  anon_izin text[] := array['surum', 'uygulama_ayar'];
+  anon_izin text[] := array['surum', 'uygulama_ayar', 'kalkan2_kapi'];  -- kalkan2_kapi: giriş öncesi isteklerde de çalışır
   r record;
 begin
   for r in

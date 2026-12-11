@@ -5,6 +5,8 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // Canlıda Supabase migration'larıyla kurulmuş tablolara (halk hareketleri, gözaltı, kabine süresi, görev denetimi) dayanan
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
+  // 11.12.2026: Yük kalkanı 2; canlıda migration'la kurulmuş yük nabzına (yuk_durum/yuk_gecmis) ve ilk kalkana (kalkan_yanit) dayanır.
+  'zz_20261211_kalkan2_altyapi.sql': ['oyun.yuk_durum', 'oyun.yuk_gecmis', 'oyun.kalkan_yanit', 'oyun.secimler'],
   // 10.12.2026: Aktiflik paketi; Genel Kurul, zamanlayıcı, sendika/istihdam/yarışma ayarları, il teşkilatı ve push tablolarına dayanır.
   'zz_20261210_pasif_oyuncu.sql': ['oyun.gk_birlesim', 'oyun.gk_oylama', 'oyun.gk_gundem', 'oyun.gk_salonda', 'oyun.gk_oy', 'oyun.meclis_yoklama', 'oyun.zamanlayici_adim', 'oyun.sy_ayar', 'oyun.isen_ayar', 'oyun.kg_ayar', 'oyun.parti_teskilat_gorev', 'oyun.parti_gby', 'oyun.cihazlar', 'oyun.push_kuyruk', 'oyun.gb_mv_cb_iptal_arsivi', 'oyun.cb_kararlar', 'oyun.parti_aday_tanitim'],
   // 30.11.2026: Hukuk büroları; canlı migration'larla gelen baro adli yardım, istinaf, zamanlayıcı, portal ayar kataloğu, GBY yetki ve oturum tablolarına dayanır.
@@ -423,7 +425,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 10.12.2026: Seçim sonuçları vitrini — Seçim sekmesinde 24 saat canlı sayım ve resmî sonuçlar (secim_sonuc_vitrini).
   'zz_20261210_secim_sonuc_vitrini.sql',
   // 10.12.2026: Aynı saatteki belediye tekrar seçimleri için tek seçim gecesi bildirimi (secim_gecesi_tick).
-  'zz_20261210_tekrar_secim_tek_bildirim.sql'];
+  'zz_20261210_tekrar_secim_tek_bildirim.sql',
+  // 11.12.2026: YÜK KALKANI 2 — sık yoklanan ~60 okuma işlevi için sunucu tarafı yanıt önbelleği, ön-istek kancası, seçim anında
+  // kademeli geçiş ve kritik anda önceden 2. kademe. İşlevleri SARAR (asıl gövde oyun.<ad>_asil olur); bu yüzden o işlevleri
+  // yeniden yazan bütün dosyalardan SONRA, LİSTENİN SONUNDA kalmalı. Sonradan yeniden yazılan işlevi kalkan2_bakim 5 dk içinde yeniden sarar.
+  'zz_20261211_kalkan2_altyapi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
