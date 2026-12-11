@@ -121991,7 +121991,8 @@ end $function$;
 --  İstek (Yüksek Mahkeme Başkanı, Ercan iletti): adının yanında "Vatandaş" yazıyor; görevdeki
 --  Yüksek Mahkeme Başkanı'nın adının yanında makam unvanı yazsın. Siyaset Müzesi'nde Yüksek Mahkeme
 --  başkanlarının listesi de olsun.
---   • Unvan: mahkeme_uye sira = 1 (Cumhurbaşkanının atadığı mahkeme başkanı) → "Yüksek Mahkeme Başkanı".
+--   • Unvan: mahkeme_uye sira = 1 (Cumhurbaşkanının atadığı mahkeme başkanı) → "Yüksek Mahkeme Başkanı";
+--     sira 2-3 (Baro / TBMM üyeleri) → "Yüksek Mahkeme Üyesi" (Ercan, 11.12.2026 19.53).
 --     Kim görevdeyse ona gelir; görev bitince düşer (unvan parmak izine eklendi → değişince yenilenir).
 --   • Kayıt: adliye_atama_kayit'a sira sütunu (hangi üyelik). mahkeme_oturt / mahkeme_indir doldurur;
 --     eski satırlar gerekçeden ve önceki atamadan geriye doğru dolduruldu.
@@ -122051,7 +122052,7 @@ returns text language sql stable set search_path to '' as $function$
     (select 'Başbakan' from oyun.hukumetler h where h.basbakan=u and h.durum='gorevde' and h.bit is null limit 1),
     (select 'Cumhurbaşkanı' from oyun.makamlar where user_id=u and tur='cb' and bit is null limit 1),
     (select 'TBMM Başkanı' from oyun.makamlar m where m.user_id=u and m.tur='tbmm' and m.bit is null limit 1), /*TBMM_UNVAN*/
-    (select 'Yüksek Mahkeme Başkanı' from oyun.mahkeme_uye y where y.sira = 1 and y.user_id = u limit 1), /*YM_BASKAN_UNVAN*/
+    (select case when y.sira = 1 then 'Yüksek Mahkeme Başkanı' else 'Yüksek Mahkeme Üyesi' end from oyun.mahkeme_uye y where y.user_id = u order by y.sira limit 1), /*YM_BASKAN_UNVAN*/
     (select 'Cumhurbaşkanı Yardımcısı' from oyun.makamlar m where m.user_id=u and m.tur='cb_yardimcisi' and m.bit is null limit 1),
     (select replace(b.ad,'Bakanlığı','Bakanı') from oyun.makamlar m join oyun.bakanliklar b on b.kod=m.bakanlik
        where m.user_id=u and m.tur='bakan' and m.bit is null limit 1),
@@ -122095,7 +122096,7 @@ begin
     union select s.user_id from oyun.parti_sozcu s
     union select b.user_id from oyun.il_baskanlik b where b.aktif and b.bitis is null
     union select y.user_id from oyun.makam_yardimci y where y.bitis is null
-    union select ym.user_id from oyun.mahkeme_uye ym where ym.sira = 1 and ym.user_id is not null /*YM_BASKAN_UNVAN*/
+    union select ym.user_id from oyun.mahkeme_uye ym where ym.user_id is not null /*YM_BASKAN_UNVAN*/
   ), yeni as materialized (
     select a.id, oyun.unvan_hesap(a.id) unvan from aday a where a.id is not null
   ), sil as (
@@ -122128,7 +122129,7 @@ returns text language sql stable set search_path to '' as $function$
                       union select b.user_id from oyun.il_baskanlik b where b.aktif and b.bitis is null)),
     coalesce(oyun.ana_muhalefet()::text, '-'),
     oyun.hukumet_sistemi()::text,
-    coalesce((select ym.user_id::text from oyun.mahkeme_uye ym where ym.sira = 1), '-') /*YM_BASKAN_UNVAN*/
+    (select coalesce(string_agg((ym.sira, ym.user_id)::text, ';' order by ym.sira), '-') from oyun.mahkeme_uye ym) /*YM_BASKAN_UNVAN*/
   ))
 $function$;
 
