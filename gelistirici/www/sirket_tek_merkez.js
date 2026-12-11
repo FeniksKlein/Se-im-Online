@@ -230,8 +230,8 @@ window.sirketTekSirketEkrani=async function(id,tab){
          kv('Maliyet',money(p.maliyet)));
      }).join(''):'<p class="alt">Bekleyen üretim emri yok.</p>')+
      '<h3>Gerçekleşen satışlar</h3>'+
-     (sales.length?sales.map(x=>item(safe(urunAd(x.urun))+' · '+x.adet+' adet'+kv('Ciro',money(x.ciro))+
-       kv('Net kâr',money(x.kar))+'<p class="alt">'+shortDate(x.zaman)+'</p>')).join(''):'<p class="alt">Henüz kayıtlı satış yok.</p>')+
+     (sales.length?sales.map(x=>item(safe(urunAd(x.urun))+' · '+x.adet+' adet'+(window.soSatisFisi?window.soSatisFisi(x):kv('Ciro',money(x.ciro))+
+       kv('Net kâr',money(x.kar)))+'<p class="alt">'+shortDate(x.zaman)+'</p>')).join(''):'<p class="alt">Henüz kayıtlı satış yok.</p>')+
      ((npc?.urunler||[]).length?
         '<h3>🛍️ İşletme ürünleri ve mağaza stoğu</h3><p class="sm-note">Şirket kasasıyla ürün al, satış fiyatını belirle. Oyun müşterileri stoktan otomatik satın alır.</p>'+
         (npc.urunler||[]).map((u,j)=>item('<b>'+safe(u.ad)+'</b>'+kv('Stok',u.stok+' adet')+

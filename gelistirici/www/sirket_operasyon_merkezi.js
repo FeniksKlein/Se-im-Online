@@ -1,3 +1,29 @@
+/* 11.12.2026 · Destek #1926: satış fişi — adet, birim fiyat, KDV, kurumlar vergisi, maliyet, net kâr.
+   Sunucu: eko_ticaret_panel.satislar (kdv, kdv_oran, kurumlar alanları zz_20261211_satis_fisi.sql ile). */
+window.soSatisFisi = window.soSatisFisi || function (x) {
+  if (!x) return "";
+  var n = function (v) { return Math.round(Number(v || 0)).toLocaleString("tr-TR") + " ₺"; };
+  var adet = Number(x.adet || 0), ciro = Number(x.ciro || 0);
+  var birim = adet > 0 ? ciro / adet : 0;
+  var kdvVar = x.kdv != null, kdv = Number(x.kdv || 0), kur = Number(x.kurumlar || 0);
+  var oran = x.kdv_oran != null ? "%" + Number(x.kdv_oran).toLocaleString("tr-TR") : "";
+  var r = function (a, b, guclu) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.5;padding:2px 0' + (guclu ? ';font-weight:800;border-top:1px dashed #ffffff33;margin-top:4px;padding-top:6px' : '') + '"><span style="opacity:.8">' + a + '</span><b style="text-align:right">' + b + '</b></div>'; };
+  var h = '<div class="so-fis" style="background:#ffffff0d;border:1px solid #ffffff1f;border-radius:12px;padding:10px 12px;margin-top:8px">'
+    + '<div style="font-size:12px;letter-spacing:1px;font-weight:800;opacity:.7;margin-bottom:4px">SATIŞ FİŞİ</div>'
+    + r("Satılan adet", adet.toLocaleString("tr-TR") + " adet")
+    + r("Birim satış fiyatı (KDV dahil)", n(birim))
+    + r("Toplam satış (ciro)", n(ciro))
+    + (kdvVar ? r("İçindeki KDV" + (oran ? " (" + oran + ")" : ""), "−" + n(kdv)) + r("Kurumlar vergisi", "−" + n(kur))
+              : r("Vergiler (KDV + kurumlar)", "−" + n(x.vergi)))
+    + r("Ürünün alış maliyeti", "−" + n(x.maliyet))
+    + r("Personel ve işletme gideri", "−" + n(x.gider))
+    + (Number(x.royalty || 0) ? r("Marka ciro payı", "−" + n(x.royalty)) : "")
+    + (Number(x.kar_payi || 0) ? r("Marka kâr payı", "−" + n(x.kar_payi)) : "")
+    + r("Net kâr / zarar", n(x.kar), true)
+    + (kdvVar ? '<div style="font-size:12.5px;opacity:.7;margin-top:4px">KDV satış fiyatının içindedir: fiyatı belirlerken KDV\'yi de hesaba kat.</div>' : "")
+    + "</div>";
+  return h;
+};
 /* Sirketlerim: portfoy, uretim takibi, fabrika->magaza toptan satis. 2026-10-13 */
 (function(){
  "use strict";
@@ -169,7 +195,7 @@
    if(!sales.length)h+=box("Henüz satış yok","<p class='alt'>Sanal müşteriler ancak hazır stok oluştuktan sonra satın alabilir.</p>");
    for(const x of sales.slice(0,12))h+=box((urun(x.urun)?.ad||x.urun)+" · "+num(x.adet)+" adet",
     satir("Alıcılar",x.musteri||"Yerel müşteriler")+
-    satir("Zaman",tarih(x.zaman))+satir("Ciro",para(x.ciro))+satir("Net kâr",para(x.kar)));
+    satir("Zaman",tarih(x.zaman))+(window.soSatisFisi?window.soSatisFisi(x):satir("Ciro",para(x.ciro))+satir("Net kâr",para(x.kar))));
   } else if(f?.tur==="fabrika"||f?.tur==="magaza") {
     h+=box("Ortaklık görünümü","<p class='alt'>İşlemleri şirketi yönetme yetkisi olan ortak yapabilir.</p>");
   } else {

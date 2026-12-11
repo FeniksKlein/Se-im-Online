@@ -702,8 +702,8 @@ function panel(){
   for(const x of recent.slice(0,20)){
    const firm=shops.find(s=>Number(s.id)===Number(x.sirket));
    html+=card((item(x.urun)?.ad||x.urun)+" · "+(firm?.ad||"İşletme"),
-    "Alıcı: "+tm(x.musteri||"Yerel müşteriler")+" · "+x.adet+" adet · "+date(x.zaman)+
-    " · Ciro "+money(x.ciro)+" · Net kâr "+money(x.kar));
+    "Alıcı: "+tm(x.musteri||"Yerel müşteriler")+" · "+date(x.zaman)+
+    (window.soSatisFisi?window.soSatisFisi(x):" · "+x.adet+" adet · Ciro "+money(x.ciro)+" · Net kâr "+money(x.kar)));
   }
   html+=title("Oyuncu fabrikalarındaki stoklar","Toptan satış teklifleri");
   if(!(d.tedarikciler||[]).length)html+=card("Hazır üretici stoğu yok","Fabrika üretimi tamamlandığında burada satış teklifi görünür.");
@@ -733,12 +733,13 @@ function panel(){
    '<div class="kv"><span>Satılan ürün maliyeti</span><b>'+money(sum("maliyet"))+'</b></div>'+
    '<div class="kv"><span>Personel ve işletme gideri</span><b>'+money(sum("gider"))+'</b></div>'+
    '<div class="kv"><span>Vergi</span><b>'+money(sum("vergi"))+'</b></div>'+
+   (rows.some(x=>x.kdv!=null)?'<div class="kv"><span>· bunun KDV kısmı</span><b>'+money(sum("kdv"))+'</b></div><div class="kv"><span>· kurumlar vergisi</span><b>'+money(sum("kurumlar"))+'</b></div>':'')+
    '<div class="kv"><span>Marka ciro payı</span><b>'+money(sum("royalty"))+'</b></div>'+
    '<div class="kv"><span>Marka net kâr payı</span><b>'+money(sum("kar_payi"))+'</b></div>'+
    '<div class="kv"><span>Hesaplanan net kâr / zarar</span><b>'+money(sum("kar"))+'</b></div>');
   if(!rows.length)html+=card("Satış raporu yok","Mağazalar stok tedarik edip sanal müşterilere satış yaptıkça gelir tablosu oluşur.");
   for(const x of rows.slice(0,40))html+=card((item(x.urun)?.ad||x.urun)+" · "+x.adet+" adet",
-   "Tarih "+date(x.zaman)+" · Ciro "+money(x.ciro)+" · Net "+money(x.kar));
+   "Tarih "+date(x.zaman)+(window.soSatisFisi?window.soSatisFisi(x):" · Ciro "+money(x.ciro)+" · Net "+money(x.kar)));
  }
  return html;
 }

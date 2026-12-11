@@ -299,7 +299,7 @@ window.isDunyasiEkrani=isDunyasiEkrani;
 (function(){
  if(document.getElementById("ticaretGercekciModul"))return;
  const script=document.createElement("script");
- script.id="ticaretGercekciModul";script.src="ticaret_gercekci.js?v=20261203-toptanci";script.async=false;
+ script.id="ticaretGercekciModul";script.src="ticaret_gercekci.js?v=20261211-fis";script.async=false;
  document.body.appendChild(script);
 })();
 
