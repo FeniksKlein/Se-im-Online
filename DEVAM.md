@@ -2408,3 +2408,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 ## 2026-12-07 · Adı reddedilen oyuncu yeni ad yazmadan oynayamaz (canlıda)
 - **Bildirim (halilmutlu / Ercan):** ad soyadı reddedilen oyuncu isimsiz oynamaya devam ediyordu. 04.12 kararı sürer (hesap engellenmez, yeni ad ücretsiz); ad yazılana kadar oyun açılmaz.
 - **Sunucu:** `gelistirici/sql/zz_20261207_ad_yenileme_zorunlu.sql` (canlı migration `ad_yenileme_zorunlu_20261207`; mevcut hesapları işaretleyen son UPDATE ayrı çalıştırıldı). `kayit_basvurulari.ad_bekliyor`; kapı `oyun.ben()` ve `durum()` içinde. Mağazadaki uygulama var olan ret / yeni ad soyad ekranını açar. Yeni ad Kayıt masasına yeniden inceleme kartı olarak düşer. Adı hiç reddedilmemiş adsız eski hesaplara dokunmaz.
+
+## 2026-12-11 · Destek taramasında bulunan 3 hata (canlıda)
+- **Hazine birimi (Destek #1914):** `public.sirket_ad_degistir` 50.000 ₺ harcı `hazine_kaydet`'e milyar birimine çevirmeden yazıyordu; 11.12 03:22'de Hazine 838 → 50.838 milyar oldu. Düzeltme `/*harc_birim_20261211*/` (canlı migration `sirket_ad_harc_hazine_birim_20261211`); Hazine `diger_gelir` eksi kaydıyla gerçek tutara (~814 milyar) döndürüldü.
+- **Parti üye listesi (Destek #1935):** `parti_detay` yalnız en eski 300 üyeyi veriyordu (CYP 640, MBP 444); yeni üyeler GBY seçicisinde yoktu. `sql/zz_20261211_parti_uye_listesi.sql` (canlı `parti_uye_listesi_aktif_20261211`): GB, GBY'ler, sonra aktif üyeler son görülmeye göre; tavan 500.
+- **Kart ödülü noktası (Destek #1915):** nokta cüzdan çipindeyken çipe dokunmak cüzdan hareketlerini açıyordu; artık mağazayı açar (`www/magaza.js`). Telefonda bir sonraki mağaza sürümüyle.
