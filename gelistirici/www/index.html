@@ -2592,7 +2592,7 @@ async function partiDetay(id){
       ${gbyim ? `<button class="btn ikinci" onclick="gbyModal(${p.id})">Yardımcıları ata</button><button class="btn ikinci" onclick="gbyGorevModal(${p.id})">Yardımcılara görev ver</button><button class="btn ikinci" onclick="partiAdModal(${p.id})">Parti adını değiştir</button><button class="btn altin" onclick="ucretModal(${p.id})">Adaylık ücretlerini değiştir</button><button class="btn tehlike" onclick="makamIstifa('gb')">Genel başkanlıktan istifa et</button>` : ""}
       ${p.uyesiyim && ben.gby ? `<button class="btn tehlike" onclick="gbyIstifa()">Yardımcılıktan istifa et</button>` : ""}<button class="btn ikinci" onclick="ekranAc(()=>partiTuzukEkrani(${p.id}))">Parti tüzüğü ve üye oylamaları</button></div>
     ${p.uyesiyim ? `<button class="btn tehlike" style="margin:0 0 12px" onclick="partidenAyril()">Partiden ayrıl</button>` : `<button class="btn" style="margin:0 0 12px" onclick="partiyeKatil(${p.id})">Partiye katıl</button>`}
-    <div class="kart"><h2>Parti içi yaşam</h2><button class="btn ikinci" onclick="ekranAc(()=>grupToplantiEkrani(${p.id}))">Grup toplantıları / Konuşmalar</button><button class="btn ikinci" onclick="ekranAc(()=>partiDisiplinEkrani(${p.id}))">MYK ve Disiplin Kurulu</button></div>${p.uyesiyim ? `<div id="partiMitingKart"></div>` : ""}<div id="teskilatKart"></div>
+    <div class="kart"><h2>Parti içi yaşam</h2><button class="btn ikinci" onclick="ekranAc(()=>grupToplantiEkrani(${p.id}))">Grup toplantıları / Konuşmalar</button><button class="btn ikinci" onclick="ekranAc(()=>partiDisiplinEkrani(${p.id}))">MYK ve Disiplin Kurulu</button>${p.uyesiyim ? `<button class="btn ikinci" onclick="ekranAc(partiSirkulerEkrani)">📨 Sirkülerler</button>` : ""}</div>${p.uyesiyim ? `<div id="partiMitingKart"></div>` : ""}<div id="teskilatKart"></div>
     <div id="kasaKart"></div>
     <div id="ittifakKart"></div>
     <div id="partiIlUyeleriKart"></div>
@@ -4901,5 +4901,114 @@ async function bhIptal(id){
 <script src="hesap_duzeltmeleri_20261025.js"></script>
 <script src="meslek_dukkan.js"></script>
 <script src="meslek_carsi.js"></script>
+<script>/* 11.12.2026 · Parti sirküler sistemi.
+   Genel başkan, yardımcıları ve sözcü; il başkanları, milletvekilleri, belediye başkanları,
+   milletvekili aday adayları ve parti yönetimine (istenirse tek il) toplu ve hedefli mesaj gönderir.
+   Yetki ve günlük sınır sunucuda (parti_sirkuler_gonder) denetlenir. */
+(function () {
+  var GRUPLAR = [
+    ['il_baskani', 'İl başkanları'],
+    ['mv', 'Milletvekilleri'],
+    ['bel', 'Belediye başkanları'],
+    ['mv_aday', 'Milletvekili aday adayları'],
+    ['yonetim', 'Parti yönetimi (GB, yardımcılar, sözcü)']
+  ];
+  function z(t) {
+    try { return new Date(t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+    catch (_) { return ''; }
+  }
+  function satirMetin(x) { return e(x.metin).replace(/\n/g, '<br>'); }
+  function hedefYazi(x) { return e(x.gruplar || '') + (x.il ? ' · ' + e(x.il) : ''); }
+
+  window.partiSirkulerEkrani = async function () {
+    yukleniyor('Sirkülerler');
+    var r;
+    try { r = await API.rpc('parti_sirkulerim', { p_limit: 30 }); }
+    catch (err) { return iskelet('Sirkülerler', '<div class="bos">' + e(hataCevir(err.message)) + '</div>', { geri: true }); }
+    window.__sirkuler = r;
+    var h = '';
+    if (r.yetkili) {
+      h += '<div class="kart"><h2>Sirküler gönder</h2><p class="alt">İl başkanlarına, milletvekillerine, belediye başkanlarına, aday adaylarına ya da parti yönetimine tek seferde yaz. '
+        + 'Her alıcıya bildirim gider. Partin bugün ' + Number(r.kalan_hak || 0) + ' sirküler daha gönderebilir (24 saatte en çok 10).</p>'
+        + '<button class="btn altin" onclick="sirkulerYazModal()"' + (r.kalan_hak > 0 ? '' : ' disabled') + '>📨 Yeni sirküler</button></div>';
+    }
+    h += '<div class="kart"><h2>Gelen sirkülerler' + (r.okunmamis ? ' (' + r.okunmamis + ' yeni)' : '') + '</h2>';
+    if (!(r.gelen || []).length) h += '<p class="alt">Sana gönderilmiş sirküler yok.</p>';
+    (r.gelen || []).forEach(function (x) {
+      h += '<div class="kart" style="background:var(--panel2,rgba(255,255,255,.04));margin:10px 0 0;cursor:pointer" onclick="sirkulerAc(' + Number(x.id) + ',this)">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:16px">' + (x.okundu ? '' : '🔵 ') + e(x.baslik) + '</b>'
+        + '<span class="kucuk" style="white-space:nowrap">' + z(x.zaman) + '</span></div>'
+        + '<div class="kucuk" style="margin-top:4px">' + e(x.gonderen) + ' · ' + hedefYazi(x) + '</div>'
+        + '<div class="sirk-metin" style="display:none;margin-top:10px;font-size:15px;line-height:1.5;word-break:break-word">' + satirMetin(x) + '</div></div>';
+    });
+    h += '</div>';
+    if (r.yetkili && (r.giden || []).length) {
+      h += '<div class="kart"><h2>Partinin gönderdiği sirkülerler</h2>';
+      r.giden.forEach(function (x) {
+        h += '<div class="kart" style="background:var(--panel2,rgba(255,255,255,.04));margin:10px 0 0">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:16px">' + e(x.baslik) + '</b><span class="kucuk" style="white-space:nowrap">' + z(x.zaman) + '</span></div>'
+          + '<div class="kucuk" style="margin-top:4px">' + e(x.gonderen) + ' → ' + hedefYazi(x) + '</div>'
+          + '<div class="kucuk" style="margin-top:4px">👁️ ' + Number(x.okuyan) + ' / ' + Number(x.alici) + ' kişi okudu</div>'
+          + '<details style="margin-top:8px"><summary class="kucuk">Metni göster</summary><div style="margin-top:8px;font-size:15px;line-height:1.5;word-break:break-word">' + satirMetin(x) + '</div></details></div>';
+      });
+      h += '</div>';
+    }
+    iskelet('Sirkülerler', h, { geri: true });
+  };
+
+  window.sirkulerAc = async function (id, el) {
+    var m = el && el.querySelector('.sirk-metin');
+    if (m) m.style.display = m.style.display === 'none' ? 'block' : 'none';
+    var b = el && el.querySelector('b');
+    if (b && b.textContent.indexOf('🔵 ') === 0) {
+      b.textContent = b.textContent.slice(3);
+      try { await API.rpc('parti_sirkuler_okundu', { p_id: id }); } catch (_) {}
+    }
+  };
+
+  function secilenler() {
+    return Array.prototype.slice.call(document.querySelectorAll('#sirkGrup input:checked')).map(function (i) { return i.value; });
+  }
+  async function sayiGuncelle() {
+    var s = secilenler(), il = document.getElementById('sirkIl'), out = document.getElementById('sirkSayi');
+    if (!out) return;
+    if (!s.length) { out.textContent = 'En az bir alıcı grubu seç.'; return; }
+    out.textContent = 'Alıcılar sayılıyor…';
+    try {
+      var r = await API.rpc('parti_sirkuler_onizle', { p_hedefler: s, p_il: il && il.value ? Number(il.value) : null });
+      out.textContent = 'Bu sirküler ' + Number(r.alici) + ' kişiye gidecek.';
+    } catch (err) { out.textContent = hataCevir(err.message); }
+  }
+
+  window.sirkulerYazModal = function () {
+    var iller = ((typeof VERI !== 'undefined' && VERI && VERI.iller) ? VERI.iller.slice() : []).sort(function (a, b) { return String(a.ad).localeCompare(String(b.ad), 'tr'); });
+    var m = modal('<h3 style="font-size:19px;font-weight:800">Yeni sirküler</h3>'
+      + '<div class="alan" id="sirkGrup"><label>Kime gidecek?</label>'
+      + GRUPLAR.map(function (g) {
+          return '<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:500"><input type="checkbox" value="' + g[0] + '" style="width:22px;height:22px;flex:0 0 auto"> ' + g[1] + '</label>';
+        }).join('') + '</div>'
+      + '<div class="alan"><label for="sirkIl">İl (isteğe bağlı)</label><select id="sirkIl" style="width:100%;font-size:16px;color-scheme:dark"><option value="">Tüm Türkiye</option>'
+      + iller.map(function (i) { return '<option value="' + Number(i.id) + '">' + e(i.ad) + '</option>'; }).join('') + '</select></div>'
+      + '<div class="alan"><label for="sirkBaslik">Başlık</label><input id="sirkBaslik" maxlength="80" placeholder="Ör. Seçim haftası saha programı" style="width:100%;font-size:16px;box-sizing:border-box"></div>'
+      + '<div class="alan"><label for="sirkMetin">Sirküler metni (5–2000 karakter)</label><textarea id="sirkMetin" rows="6" maxlength="2000" style="width:100%;font-size:16px;box-sizing:border-box" placeholder="Talimat ve duyurunu yaz. Bağlantı (link) paylaşılamaz."></textarea></div>'
+      + '<p class="alt" id="sirkSayi">En az bir alıcı grubu seç.</p>'
+      + '<button class="btn altin" id="sirkGonder">Gönder</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+    m.querySelectorAll('#sirkGrup input').forEach(function (i) { i.addEventListener('change', sayiGuncelle); });
+    m.querySelector('#sirkIl').addEventListener('change', sayiGuncelle);
+    m.querySelector('#sirkGonder').onclick = async function () {
+      var s = secilenler(), il = m.querySelector('#sirkIl').value;
+      var baslik = m.querySelector('#sirkBaslik').value, metin = m.querySelector('#sirkMetin').value;
+      if (!s.length) return toast('En az bir alıcı grubu seç.', true);
+      var btn = this; btn.disabled = true;
+      try {
+        var r = await API.rpc('parti_sirkuler_gonder', { p_hedefler: s, p_il: il ? Number(il) : null, p_baslik: baslik, p_metin: metin });
+        modalKapat();
+        toast('Sirküler ' + Number(r.alici) + ' kişiye gönderildi.');
+        partiSirkulerEkrani();
+      } catch (err) { btn.disabled = false; toast(hataCevir(err.message), true); }
+    };
+  };
+})();
+</script>
 </body>
 </html>
