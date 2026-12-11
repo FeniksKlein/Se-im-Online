@@ -149,7 +149,8 @@
         <div class="vl-iki" style="margin-top:12px"><button class="btn altin" ${bekle ? "disabled" : ""} onclick="vlSinav()">Sınava gir</button><button class="btn ikinci" onclick="vlNotlar()">Ders notları</button></div>`;
     } else if (d.gorevim) {
       no = 4;
-      ic = `<p class="alt">Valilik sınavını geçtin ve şu an görevdesin. Görevdeki vali havuzdan çıkamaz; önce istifa etmen gerekir.</p>${kv("Sınav", a.son_puan + " / 20")}${kv("Toplam atama", (h || {}).atama_sayisi || 0)}`;
+      ic = `<p class="alt">Valilik sınavını geçtin ve şu an görevdesin. İstifa edersen havuzda kalırsın; dilersen görevini bırakıp havuzdan tamamen de çıkabilirsin.</p>${kv("Sınav", a.son_puan + " / 20")}${kv("Toplam atama", (h || {}).atama_sayisi || 0)}
+        <button class="btn ikinci" style="margin-top:10px" onclick="vlHavuzCik(true)">Görevi bırak ve havuzdan çık</button>`;
     } else if (h && h.durum === "aday") {
       no = 3;
       ic = `<p class="alt">Vali havuzundasın. Cumhurbaşkanı seni dilediği ile atayabilir; atama için onayın beklenmez. Atanmak istemiyorsan havuzdan çıkabilirsin.</p>
@@ -597,7 +598,7 @@
 
   const calis = async (fn, basari) => { try { const r = await fn(); ozetOn.t = 0; if (basari) toast(basari); await window.valilikEkrani(); return r; } catch (err) { toast(hataCevir(err.message), true); } };
   window.vlBasvur = async () => { if (!await onayla("Mülki İdare Akademisi", `Kayıt harcı ${tl((window._vlDurum || {}).harc || 25000)} cüzdanından alınır. 24 saatlik eğitimden sonra valilik sınavına girebilirsin.`, "Kaydol")) return; return calis(() => rpc("vali_basvur"), "Akademiye kaydoldun."); };
-  window.vlHavuzCik = async () => { if (!await onayla("Havuzdan çık", "Vali havuzundan çıkarsan Cumhurbaşkanı ya da İçişleri Bakanı seni atayamaz. Sınava yeniden girmeden dilediğinde geri dönebilirsin.", "Havuzdan çık", true)) return; return calis(() => rpc("vali_havuz_cik"), "Havuzdan çıktın."); };
+  window.vlHavuzCik = async gorevde => { if (!await onayla("Havuzdan çık", (gorevde === true ? "Valilik görevin hemen sona erer ve vali havuzundan çıkarsın. " : "") + "Vali havuzundan çıkarsan Cumhurbaşkanı ya da İçişleri Bakanı seni atayamaz. Sınava yeniden girmeden dilediğinde geri dönebilirsin.", gorevde === true ? "Görevi bırak ve çık" : "Havuzdan çık", true)) return; return calis(() => rpc("vali_havuz_cik"), "Havuzdan çıktın."); };
   window.vlHavuzGir = () => calis(() => rpc("vali_havuz_gir"), "Vali havuzuna döndün.");
   window.vlIstifa = async () => { if (!await onayla("Valilikten istifa", "Görevin sona erer; vali havuzunda aday olarak kalırsın.", "İstifa et", true)) return; return calis(() => rpc("vali_istifa"), "Valilik görevinden ayrıldın."); };
   window.vlAta = async () => { const k = ($("#vlAday") || {}).value || "", il = Number(($("#vlIl") || {}).value) || 0;

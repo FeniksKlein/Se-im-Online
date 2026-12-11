@@ -184,6 +184,7 @@ function secimHtml(d){
   z+=(s.adaylar||[]).map(a=>'<div class="liste-satir"><div class="orta"><b>Av. '+h(a.kad)+(a.benim?' (sen)':'')+'</b><p class="alt" style="white-space:pre-wrap">'+h(a.vaat)+'</p></div>'
     +(s.durum==='oy'&&s.oy_hakkim&&!s.oyum?'<button class="btn altin" style="width:auto" onclick="baroOyVer(\''+h(a.id)+'\',\''+h(temiz(a.kad))+'\')">Oy ver</button>':'')+'</div>').join('')
    +(!(s.adaylar||[]).length?'<p class="alt">Henüz aday yok.</p>':'');
+  if(s.durum==='oy'&&s.adayim)z+='<button class="btn tehlike" onclick="baroAdaylikCekil()">Adaylıktan çekil</button>';
   if(s.durum==='oy')z+=s.oyum?'<p class="alt" style="margin-top:8px">Oyunu Av. '+h(s.oyum)+' için kullandın.</p>':!s.oy_hakkim?'<p class="alt" style="margin-top:8px">Oylama başladıktan sonra kaydolduğun için bu seçimde oy hakkın yok.</p>':'';
   if(s.durum==='aday'&&d.uyeyim){
    z+=s.adayim?'<button class="btn tehlike" onclick="baroAdaylikCekil()">Adaylıktan çekil</button><button class="btn ikinci" onclick="baroAdayModal()">Vaadimi güncelle</button>'
@@ -198,7 +199,7 @@ window.baroAdayModal=()=>{
  m.querySelector('#baroAdayGonder').onclick=async()=>{try{await RPC('baro_aday_ol',{p_vaat:m.querySelector('#baroVaat').value});modalKapat();toast('Adaylığın açıklandı.');yenile();}catch(err){error(err);}};
 };
 window.baroAdaylikCekil=async()=>{
- if(!await onayla('Adaylıktan çekil','Adaylığın geri alınır; dönem bitmeden yeniden aday olabilirsin.','Çekil',true))return;
+ if(!await onayla('Adaylıktan çekil','Adaylığın geri alınır. Oylama sürüyorsa sana verilen oylar sahiplerine iade edilir.','Çekil',true))return;
  try{await RPC('baro_adaylik_cekil');toast('Adaylıktan çekildin.');yenile();}catch(err){error(err);}
 };
 window.baroOyVer=async(id,ad)=>{

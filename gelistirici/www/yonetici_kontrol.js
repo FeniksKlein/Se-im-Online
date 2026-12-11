@@ -937,7 +937,7 @@
   }
 
   /* =====================================================================
-     3) Adaylıklarım: her türlü adaylıktan sandık açılmadan çekilme
+     3) Adaylıklarım: her türlü adaylıktan sandık kapanana kadar (oylama sürerken de) çekilme
      ===================================================================== */
   if (typeof gundemEkAlt === "function") {
     const eskiEk = gundemEkAlt;
@@ -956,11 +956,11 @@
     if (!l || !l.length) { kutu.innerHTML = ""; return; }
     // Eski (yalnız MV/CB) kartı varsa kaldır: bu kart hepsini kapsar
     document.querySelectorAll("#icerik .bolum-bas").forEach(bb => { if (bb.textContent.trim() === "Adaylıklarım" && !kutu.contains(bb)) { const k = bb.nextElementSibling; if (k && k.classList.contains("kart")) k.remove(); bb.remove(); } });
-    kutu.innerHTML = `<div class="bolum-bas"><h2>Adaylıklarım</h2></div><div class="kart"><p class="alt" style="margin-bottom:8px">Sandık açılmadan önce adaylığından kendi isteğinle çekilebilirsin. Başvuru harcı iade edilmez.</p>
-      ${l.map((x, i) => `<div class="liste-satir" style="flex-wrap:wrap"><div class="orta"><b>${e(x.baslik)}</b><div class="kucuk">${e(x.aciklama || "")}${x.son_tarih ? " · son: " + ts(x.son_tarih) : ""}</div></div><button class="btn ikinci" style="width:auto;margin:0" data-km-cekil="${i}">Çekil</button></div>`).join("")}</div>`;
+    kutu.innerHTML = `<div class="bolum-bas"><h2>Adaylıklarım</h2></div><div class="kart"><p class="alt" style="margin-bottom:8px">Adaylığından sandık kapanana kadar, oylama sürerken de istediğin an çekilebilirsin. Oylama sırasında çekilirsen sana verilen oylar sahiplerine iade edilir. Başvuru harcı iade edilmez.</p>
+      ${l.map((x, i) => `<div class="liste-satir" style="flex-wrap:wrap"><div class="orta"><b>${e(x.baslik)}</b><div class="kucuk">${x.oylama ? `<span class="rozet kirmizi" style="margin-right:6px">Oylama sürüyor</span>` : ""}${e(x.aciklama || "")}${x.son_tarih ? " · sandık kapanışı: " + ts(x.son_tarih) : ""}</div></div><button class="btn ikinci" style="width:auto;margin:0" data-km-cekil="${i}">Çekil</button></div>`).join("")}</div>`;
     kutu.querySelectorAll("[data-km-cekil]").forEach(b => b.onclick = async () => {
       const x = l[+b.dataset.kmCekil];
-      if (!await onayla("Adaylıktan çekil", `${e(x.baslik)} adaylığından çekileceksin ve pusuladan çıkarılacaksın. Başvuru ücreti iade edilmez. Onaylıyor musun?`, "Adaylıktan çekil", true)) return;
+      if (!await onayla("Adaylıktan çekil", `${e(x.baslik)} adaylığından çekileceksin ve pusuladan çıkarılacaksın.${x.oylama ? " Oylama sürdüğü için sana verilen oylar sahiplerine iade edilecek; bu geri alınamaz." : ""} Başvuru ücreti iade edilmez. Onaylıyor musun?`, "Adaylıktan çekil", true)) return;
       try { await rpc("adaylik_vazgec", { p_kaynak: x.kaynak, p_secim: x.id, p_gorev: x.gorev }); toast("Adaylıktan çekildin."); try { await durumYenile(); } catch (_) {} if (D.sekme === "gundem" && typeof gundemEkrani === "function") gundemEkrani(); else adayliklarimDoldur(); }
       catch (err) { hata(err); }
     });
