@@ -23182,7 +23182,7 @@ if(typeof oncekiBelediye==="function"){
         return '<button type="button" class="' + (prof === p[0] ? "on" : "") + '" onclick="gmRisk(\'' + p[0] + '\')"' + dis + '><b>' + p[1] + '</b><small>' + p[2] + '</small></button>';
       }).join("") + '</div>');
     h += kutu("Otomatik onay", '<div class="bk-form" style="padding:8px 0">' +
-      '<div class="bk-secim">' + [["pos", "POS cihazı", ot.pos], ["kart", "Kredi kartı", ot.kart], ["kredi", "Kredi", ot.kredi]].map(function (x) {
+      '<div class="bk-secim">' + [["pos", "POS cihazı", ot.pos], ["kart", "Kredi kartı", ot.kart], ["kredi", "Kredi", ot.kredi], ["icra", "İcra (24 sa gecikmede)", ot.icra !== false]].map(function (x) {
         return '<button type="button" id="gmOt_' + x[0] + '" class="' + (x[2] ? "on" : "") + '" onclick="this.classList.toggle(\'on\')"' + dis + '><b>' + x[1] + '</b><small>' + (x[2] ? "Otomatik" : "Elle") + '</small></button>';
       }).join("") + '</div>' +
       '<div class="alan"><label for="gmMN">Otomatik onay için asgari kredi notu (650–1.900)</label><input id="gmMN" inputmode="numeric" value="' + Number(u.asgari_not || 850) + '"' + dis + '></div>' +
@@ -23215,7 +23215,7 @@ if(typeof oncekiBelediye==="function"){
     try {
       await calis(btn, function () {
         return API.rpc("banka_yonetim_ayar_kaydet", { p_banka: GM.id, p_pos: on("pos"), p_kart: on("kart"), p_kredi: on("kredi"),
-          p_min_not: Math.round(parse(val("gmMN"))), p_kart_max: Math.round(parse(val("gmKM"))), p_kredi_max: Math.round(parse(val("gmKrM"))) });
+          p_min_not: Math.round(parse(val("gmMN"))), p_kart_max: Math.round(parse(val("gmKM"))), p_kredi_max: Math.round(parse(val("gmKrM"))), p_icra: on("icra") });
       }, "Kurallar kaydedildi.");
       genelMudurluk();
     } catch (_) {}
@@ -23278,7 +23278,7 @@ if(typeof oncekiBelediye==="function"){
     if (gk.length) h += kutu("Geciken kart borçları", gk.map(function (k) {
       return satir({ bas: esc(k.kad) + " · •••• " + esc(k.son_dort), alt: "Gecikmiş asgari " + tl(k.gecikmis_asgari) + " · borç " + tl(k.borc), sag: '<span class="bk-rozet k">' + esc(k.durum) + '</span>' });
     }).join(""));
-    h += kutu("Müşteriler (" + (v.musteriler || []).length + ")", ms.length ? ms.map(function (m) {
+    h += kutu("Müşteriler (" + sayi(v.musteri_sayisi != null ? v.musteri_sayisi : (v.musteriler || []).length) + ")", ms.length ? ms.map(function (m) {
       var ek = [];
       if (Number(m.vadesiz)) ek.push("vadesiz " + tlKisa(m.vadesiz));
       if (Number(m.vadeli)) ek.push("vadeli " + tlKisa(m.vadeli));
