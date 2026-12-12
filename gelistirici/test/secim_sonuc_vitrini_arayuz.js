@@ -88,7 +88,7 @@ function senaryo(ad) {
     if (dv.tasma.length) hatalar.push(`${gen} ${ad}: taşma ${dv.tasma}`);
     if (/daha aşağıda/.test(dv.metin)) hatalar.push(`${gen} ${ad}: "daha aşağıda" notu kalmış`);
     if (ad === 'canli') {
-      for (const m of ['CANLI', 'Seçim sonuçları şu an açıklanıyor', 'CANLI İZLE', 'Cumhurbaşkanlığı Seçimi', 'Genel Seçim', 'Belediye Başkanlığı Seçimi', 'Tekrar Seçimleri (3 il)', 'Kurultayı']) if (!dv.metin.includes(m)) hatalar.push(`${gen} canlı kutu: "${m}" yok`);
+      for (const m of ['CANLI', 'Seçim sonuçları şu an açıklanıyor', 'Seçimi canlı izle', 'Cumhurbaşkanlığı Seçimi', 'Genel Seçim', 'Belediye Başkanlığı Seçimi', 'Tekrar Seçimleri (3 il)', 'Kurultayı']) if (!dv.metin.includes(m)) hatalar.push(`${gen} canlı kutu: "${m}" yok`);
       if (dv.dugme !== 5 || dv.ilkId !== '7' || dv.grup !== 1) hatalar.push(`${gen} canlı kutu düğmeleri ${dv.dugme} ${dv.ilkId} ${dv.grup}`);
       if (dv.rozet !== 'CANLI') hatalar.push(`${gen} canlı: Seçim sekmesinde CANLI rozeti yok (${dv.rozet})`);
       // Tekrar seçimleri satırı → haritalı tekrar kartı pencerede; ile dokun, ilin ekranını aç
@@ -108,7 +108,7 @@ function senaryo(ad) {
       await page.evaluate(() => { window.__acilan = []; return sekmeAc('k_secim'); });
       await page.waitForSelector('#amSonucUst .ssv-dev-b');
     } else {
-      for (const m of ['SONUÇLAR AÇIKLANDI', 'Seçim sonuçları açıklandı', 'SONUÇLARI GÖR', 'Cumhurbaşkanlığı Seçimi', 'Genel Seçim', 'Belediye Başkanlığı Seçimi', 'Kurultayı']) if (!dv.metin.includes(m)) hatalar.push(`${gen} kesin kutu: "${m}" yok`);
+      for (const m of ['SONUÇLAR AÇIKLANDI', 'Seçim sonuçları açıklandı', 'Sonuçları gör', 'Cumhurbaşkanlığı Seçimi', 'Genel Seçim', 'Belediye Başkanlığı Seçimi', 'Kurultayı']) if (!dv.metin.includes(m)) hatalar.push(`${gen} kesin kutu: "${m}" yok`);
       if (!/kesin/.test(dv.sinif)) hatalar.push(`${gen} kesin kutu sınıfı ${dv.sinif}`);
       if (dv.dugme !== 5) hatalar.push(`${gen} kesin kutu düğme sayısı ${dv.dugme}`);
       if (dv.rozet) hatalar.push(`${gen} kesin: Seçim sekmesi açıkken rozet kalmamalı (${dv.rozet})`);

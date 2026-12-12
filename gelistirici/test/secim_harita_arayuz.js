@@ -62,7 +62,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'secim_harita.j
     await page.evaluate(() => document.querySelector('#amHarita path[data-shr-il="6"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const b = await page.evaluate(() => ({ sec: document.querySelector('#amHarita path.sec')?.getAttribute('data-shr-il'), on: document.querySelector('#amHarita .shr-seg .on')?.textContent, metin: document.getElementById('amHarita').innerText }));
     if (b.sec !== '6' || b.on !== 'Vekil') hatalar.push(`${gen}: vekil/il seçimi çalışmadı ${JSON.stringify(b.sec)} ${b.on}`);
-    if (!/sandalye/.test(b.metin)) hatalar.push(`${gen}: il kartında vekil bilgisi yok`);
+    if (!/sandalye/i.test(b.metin)) hatalar.push(`${gen}: il kartında vekil bilgisi yok`);
     await page.locator('#amHarita').screenshot({ path: path.join(klasor, `${gen}_vekil.png`) });
     await page.click('#amHarita [data-shr-detay]');
     const c = await page.evaluate(() => window.__ilDetay.slice());

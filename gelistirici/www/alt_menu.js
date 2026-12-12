@@ -537,7 +537,7 @@
       // 12.12.2026 (Ercan): Türkiye haritası Seçim sekmesinin içinde, sonuçların altında (secim_harita.js)
       (k === 'secim' && var_('secimHaritasi') ? '<div id="amHarita"></div>' : '') +
       (k === 'secim' && var_('secimGecmisi') ? '<div id="amGecmis"></div>' : '') +
-      (k === 'secim' && var_('secimHaritasi') ? '<section class="am-bolum" style="margin-bottom:4px"><h3>Seçim takvimi</h3></section>' : '') +
+      (k === 'secim' && var_('secimHaritasi') ? '<h3 style="margin:4px 2px 10px;font-family:var(--disp);font-size:22px;font-weight:800;color:var(--txt)">Seçim takvimi</h3>' : '') +
       '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
     if (m.vitrin) {
       var vk = m.vitrin.filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
