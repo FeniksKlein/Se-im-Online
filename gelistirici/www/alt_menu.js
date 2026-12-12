@@ -221,7 +221,8 @@
         ]],
         ['Analiz', [
           { ad: 'Siyaset Merkezi', alt: 'Haftalık takvim, "şu an seçim olsa" Meclis tablosu', ik: 'grafik', git: ekran('smEkrani'), gor: function () { return var_('smEkrani'); } },
-          { ad: 'Türkiye haritası', alt: '81 il: kim önde, nerede kim yönetiyor', ik: 'harita', git: sekme('harita'), gor: function () { return !!(typeof EKRAN === 'object' && EKRAN && EKRAN.harita); } },
+          // 12.12.2026: Türkiye haritası artık sekmenin içinde (secim_harita.js); bu satır yalnız o bölüm yüklenemezse görünür
+          { ad: 'Türkiye haritası', alt: '81 il: kim önde, nerede kim yönetiyor', ik: 'harita', git: sekme('harita'), gor: function () { return !var_('secimHaritasi') && !!(typeof EKRAN === 'object' && EKRAN && EKRAN.harita); } },
           { ad: 'Ay raporu', alt: 'Ülkenin aylık siyasi özeti', ik: 'dosya', git: ekran('raporEkrani'), gor: function () { return var_('raporEkrani'); } }
         ]]
       ] },
@@ -531,6 +532,8 @@
       '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
       // 10.12.2026 (Ercan): Seçim sonuçları, arama kutusunun hemen altında 24 saat (secim_sonuc_vitrini.js)
       (k === 'secim' && var_('secimSonucVitrini') ? '<div id="amSonuc"></div>' : '') +
+      // 12.12.2026 (Ercan): Türkiye haritası Seçim sekmesinin içinde, sonuçların altında (secim_harita.js)
+      (k === 'secim' && var_('secimHaritasi') ? '<div id="amHarita"></div>' : '') +
       '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
     if (m.vitrin) {
       var vk = m.vitrin.filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
@@ -588,6 +591,7 @@
     canliDoldur(k);
     if (k === 'secim') try { var sv = g('secimSonucVitrini'), sy = document.getElementById('amSonuc'); if (sv && sy) sv(sy); } catch (_) {}
     if (k === 'secim') try { var sd = g('secimSonucDev'), su = document.getElementById('amSonucUst'); if (sd && su) sd(su); } catch (_) {}
+    if (k === 'secim') try { var sh = g('secimHaritasi'), hy = document.getElementById('amHarita'); if (sh && hy) sh(hy); } catch (_) {}
     if (k === 'ben') statuDoldur();
     if (m.vitrin) vitrinDoldur(m);
     var tum = document.getElementById('amTumAra');

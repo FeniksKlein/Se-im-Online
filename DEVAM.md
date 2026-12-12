@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 12.12.2026 — 2026.12.12-3 TÜRKİYE HARİTASI SEÇİM SEKMESİNİN İÇİNDE (yalnız ekran; sunucu DEĞİŞMEDİ; web'de canlı, telefonlara sonraki mağaza sürümüyle)
+- **İstek (Ercan):** "Türkiye menüsü geride kaldı; buradaki interaktifleri daha kalıcı bir yere alalım", "Belediye, vekil, gelişmişlik, oyuncu hepsini oraya al".
+- **Ekran** yeni `www/secim_harita.js` (`window.secimHaritasi`, `shr-`): Seçim sekmesinde sonuç vitrininin (`#amSonuc`) hemen altında `#amHarita`: Belediye · Vekil · Gelişmişlik · Oyuncu düğmeleri (D.haritaMod ortak; 370 px altında 2×2), dokunulabilir 81 il haritası, parti/il sayılı lejant, seçilen ilin kartı (baştan oyuncunun ili, "SENİN İLİN"; belediye başkanı, vekil dağılımı/sandalye, gelişmişlik, oyuncu, fırsat ili), "İlin tüm ayrıntıları" (`ilDetay`), "81 il listesi ve oyuncu arama" (eski Türkiye ekranı, `sekmeAc('harita')`). Veri `harita` RPC'si, D.harita ile ortak, 5 dk önbellek.
+- `alt_menu.js`: `#amHarita` + çağrı; Analiz'deki "Türkiye haritası" satırı yalnız bu bölüm yoksa görünür (mükerrer giriş yok). `derle.js`: secim_harita.js en sona.
+- Ayrıca: `secim_harita.js` ve tekrar seçimi kartı düğmelerinde geçersiz `font: … inherit` kısaltması ayrı özelliklere bölündü, dokunma alanı 46 px.
+- **Test:** yeni `secim_harita_arayuz.js` (390/320: 81 il, sıra sonuç>harita>bölümler, kendi ili seçili, Vekil + il dokunuşu, ayrıntı, 81 il listesi, taşma, 44 px) TAMAM; `secim_sonuc_vitrini_arayuz.js` TAMAM. `docs/index.html` ve `www/index.html` gömülü bloklar kaynakla birebir.
+
 ## 12.12.2026 — 2026.12.12-2 TEKRAR SEÇİMLERİ KARTI HARİTALI (yalnız ekran; sunucu DEĞİŞMEDİ; web'de canlı, telefonlara sonraki mağaza sürümüyle)
 - **İstek (Ercan):** Seçim sekmesindeki "Belediye Başkanlığı · Tekrar Seçimleri" kartı yalnız kazananı yazıyordu. İstenen: interaktif Türkiye haritası, diğer adayların sonuçları, toplam oylar ve herkesin yüzdesi.
 - **Ekran** `secim_sonuc_vitrini.js` `tekrarKartHtml`: özet (il sayısı, toplam oy), partilerin kazandığı / önde olduğu il sayısı, Türkiye haritası (tekrar seçimi olan iller birincinin parti renginde, diğerleri sönük; ile dokununca seçilir, seçili il beyaz kenarlı), il düğmeleri (`.ssv-tc`, 44 px), seçilen ilde BÜTÜN adaylar (`satirHtml`: yüzde, oy, parti, çubuk, KAZANDI) + o ilin seçim ekranını açan düğme. Canlı sayımda toplam sandık ilerlemesi. Seçim `S.tsec[sonuc_at] = il_id`, tıklama `bagla` içinde `[data-ssv-tsec]`, yeniden çizim `ciz(el, S.veri)`. Veri zaten `secim_sonuc_vitrini` yanıtında (il_id, satirlar, katilim) vardı.

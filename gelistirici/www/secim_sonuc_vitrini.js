@@ -90,7 +90,7 @@
       '.ssv-th svg{display:block;width:100%;height:auto}',
       '.ssv-th-il{cursor:pointer;transition:fill-opacity .2s}.ssv-th-il.sec{stroke:#fff;stroke-width:3.2}',
       '.ssv-tc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
-      '.ssv-tc button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,16,38,.5);color:var(--txt);font:600 14px/1.2 inherit;cursor:pointer}',
+      '.ssv-tc button{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,16,38,.5);color:var(--txt);font-family:inherit;font-weight:600;font-size:14px;line-height:1.2;cursor:pointer}',
       '.ssv-tc button.sec{background:var(--txt);color:#0b1130;border-color:var(--txt)}',
       '.ssv-td{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}',
       '.ssv-td-bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px}',
