@@ -83,6 +83,18 @@
       '.ssv-il>span{font-size:12.5px;color:var(--mut);text-align:right;white-space:nowrap}',
       '.ssv-il>small{grid-column:1/3;font-size:13px;color:var(--txt2);line-height:1.4;min-width:0}',
       '.ssv-il>small .ssv-nok{display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:middle}',
+      '.ssv-tp{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13.5px;color:var(--txt2)}',
+      '.ssv-tp span{display:inline-flex;align-items:center;gap:5px}.ssv-tp b{color:var(--txt);font-size:15px}',
+      '.ssv-tp .ssv-nok,.ssv-tc .ssv-nok{display:inline-block;width:9px;height:9px;flex:none}',
+      '.ssv-th{margin-top:10px;border-radius:12px;background:rgba(10,16,38,.45);border:1px solid var(--line);padding:6px}',
+      '.ssv-th svg{display:block;width:100%;height:auto}',
+      '.ssv-th-il{cursor:pointer;transition:fill-opacity .2s}.ssv-th-il.sec{stroke:#fff;stroke-width:3.2}',
+      '.ssv-tc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
+      '.ssv-tc button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,16,38,.5);color:var(--txt);font:600 14px/1.2 inherit;cursor:pointer}',
+      '.ssv-tc button.sec{background:var(--txt);color:#0b1130;border-color:var(--txt)}',
+      '.ssv-td{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}',
+      '.ssv-td-bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px}',
+      '.ssv-td-bas b{font-family:var(--disp);font-size:20px;color:var(--txt)}.ssv-td-bas span{font-size:13px;color:var(--mut)}',
       '.ssv-ozet{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
       '.ssv-ozet span{font-size:13px;color:var(--txt2);background:rgba(10,16,38,.5);border:1px solid var(--line);border-radius:10px;padding:6px 9px}',
       '.ssv-ozet b{font-family:var(--disp);font-size:17px;color:var(--txt)}',
@@ -245,22 +257,71 @@
     return '<section class="' + sinif + '"><div class="ssv-ust">' + rozet(y) + '<span class="ssv-zaman">' + esc(zamanYazi(y)) + '</span></div>' +
       '<h4>' + esc(baslik(y)) + '</h4><p class="ssv-alt">' + altYazi(y) + '</p>' + govde + dugme(y) + '</section>';
   }
-  // Belediye tekrar seçimleri (aynı saatte birden çok il) tek kartta, il il
+  // Belediye tekrar seçimleri (aynı saatte birden çok il) tek kartta.
+  // 12.12.2026 (Ercan): yalnız kazanan yazması istenmedi — Türkiye haritası (dokunulabilir), toplam oy,
+  // partilerin kazandığı il sayısı ve seçilen ilde BÜTÜN adayların oyu ve yüzdesi kartın içinde.
   function tekrarKartHtml(grup) {
-    var y0 = grup[0], hepsiKesin = grup.every(function (y) { return y.durum === 'kesin'; }), canli = grup.some(canliMi);
+    var y0 = grup[0], key = String(y0.sonuc_at), hepsiKesin = grup.every(function (y) { return y.durum === 'kesin'; }), canli = grup.some(canliMi);
     var dz = canli ? 'sayim' : hepsiKesin ? 'kesin' : grup.some(function (y) { return y.durum === 'hesaplaniyor'; }) ? 'hesaplaniyor' : grup.some(function (y) { return y.durum === 'sayim_bitti'; }) ? 'sayim_bitti' : 'kapandi';
     var v = { durum: dz, sonuc_at: y0.sonuc_at };
-    var iller = grup.slice().sort(function (a, b) { return String(a.il || '').localeCompare(String(b.il || ''), 'tr'); }).map(function (y) {
-      var l = (y.satirlar || []).slice().sort(function (a, b) { return b.oy - a.oy; }), a = l[0], b = l[1], kesin = y.durum === 'kesin';
-      var kaz = kesin ? l.filter(function (x) { return x.kazandi; })[0] : null;
-      var durum = kesin ? (kaz ? 'Seçildi' : 'Sonuçlandı') : canliMi(y) ? 'Sandık ' + sayi(y.acilan_sandik) + '/' + sayi(y.toplam_sandik) : 'Bekleniyor';
-      var aday = function (x) { return x ? '<span class="ssv-nok" style="background:' + renk(x.renk) + '"></span>' + esc(x.ad) + ' (' + esc(x.kisa || 'Bağımsız') + ') %' + yz(x.yuzde) + ' · ' + sayi(x.oy) + ' oy' : ''; };
-      var satir = kaz ? '<b style="color:var(--good)">✓</b> ' + aday(kaz) : a && a.oy > 0 ? aday(a) + (b ? '<br>' + aday(b) : '') : (y.satirlar || []).length + ' aday · sonuç bekleniyor';
-      return '<div class="ssv-il" role="button" tabindex="0" data-ssv-git="' + (+y.secim_id) + '"><b>' + esc(y.il || 'İl') + '</b><span>' + esc(durum) + ' ›</span><small>' + satir + '</small></div>';
-    }).join('');
+    var iller = grup.slice().sort(function (a, b) { return String(a.il || '').localeCompare(String(b.il || ''), 'tr'); });
+    var sirali = function (y) { return (y.satirlar || []).slice().sort(function (a, b) { return b.oy - a.oy; }); };
+    var toplamIl = function (y) { return (y.satirlar || []).reduce(function (t, x) { return t + (+x.oy || 0); }, 0); };
+    // İlin birincisi: resmî sonuçta kazanan; sayımda önde olan (eşitlikte yok)
+    var lider = function (y) {
+      var l = sirali(y);
+      if (y.durum === 'kesin') return l.filter(function (x) { return x.kazandi; })[0] || null;
+      return l[0] && l[0].oy > 0 && !(l[1] && l[1].oy === l[0].oy) ? l[0] : null;
+    };
+    if (!S.tsec) S.tsec = {};
+    var sec = iller.filter(function (y) { return +y.il_id === +S.tsec[key]; })[0] || iller[0];
+    S.tsec[key] = +sec.il_id;
+
+    // Özet: toplam oy, il sayısı, partilerin kazandığı (sayımda önde olduğu) il sayısı
+    var genelOy = iller.reduce(function (t, y) { return t + toplamIl(y); }, 0), parti = {};
+    iller.forEach(function (y) {
+      var L = lider(y); if (!L) return;
+      var pk = L.kisa || 'Bağımsız'; if (!parti[pk]) parti[pk] = { ad: pk, renk: renk(L.renk), n: 0 };
+      parti[pk].n++;
+    });
+    var pl = Object.keys(parti).map(function (k) { return parti[k]; }).sort(function (a, b) { return b.n - a.n || a.ad.localeCompare(b.ad, 'tr'); });
+    var ozet = '<div class="ssv-ozet"><span><b>' + sayi(iller.length) + '</b> il</span><span><b>' + sayi(genelOy) + '</b> oy ' + (dz === 'kesin' ? 'kullanıldı' : 'sayıldı') + '</span></div>' +
+      (pl.length ? '<div class="ssv-tp">' + pl.map(function (p) { return '<span><i class="ssv-nok" style="background:' + p.renk + '"></i>' + esc(p.ad) + ' <b>' + p.n + '</b> ' + (dz === 'kesin' ? 'il kazandı' : 'ilde önde') + '</span>'; }).join('') + '</div>' : '');
+
+    // Harita: tekrar seçimi olan iller birincinin renginde, diğerleri sönük; ile dokununca o il seçilir
+    var H = window.VERI && VERI.harita, harita = '';
+    if (H && H.il) {
+      var renkler = {}; iller.forEach(function (y) { var L = lider(y); renkler[+y.il_id] = L ? renk(L.renk) : (canliMi(y) || y.durum === 'kesin' ? '#B9C2DC' : '#34416F'); });
+      var yollar = '', ust = '';
+      Object.keys(H.il).forEach(function (id) {
+        var p = H.il[id], r = renkler[+id];
+        if (!r) { yollar += '<path d="' + p.d + '" fill="#1A2347" fill-opacity=".55"></path>'; return; }
+        var path = '<path class="ssv-th-il' + (+id === +sec.il_id ? ' sec' : '') + '" data-ssv-tsec="' + esc(key) + '|' + (+id) + '" d="' + p.d + '" fill="' + r + '"></path>';
+        if (+id === +sec.il_id) ust += path; else yollar += path;   // seçili il en üstte: kenarlığı kesilmesin
+      });
+      harita = '<div class="ssv-th"><svg viewBox="0 0 ' + H.w + ' ' + H.h + '" role="img" aria-label="Tekrar seçimi yapılan iller, birinci adayın partisi renginde"><g stroke="#0A1026" stroke-width="1.2">' + yollar + ust + '</g></svg></div>' +
+        '<div class="ssv-not" style="margin-top:4px">Her il, ' + (dz === 'kesin' ? 'kazanan' : 'önde olan') + ' adayın partisi renginde. Haritada ya da aşağıda bir ile dokun.</div>';
+    }
+
+    // İl düğmeleri
+    var cipler = '<div class="ssv-tc" role="tablist">' + iller.map(function (y) {
+      var L = lider(y);
+      return '<button type="button" role="tab" aria-selected="' + (y === sec) + '" class="' + (y === sec ? 'sec' : '') + '" data-ssv-tsec="' + esc(key) + '|' + (+y.il_id) + '"><i class="ssv-nok" style="background:' + (L ? renk(L.renk) : '#34416F') + '"></i>' + esc(y.il || 'İl') + '</button>';
+    }).join('') + '</div>';
+
+    // Seçilen ilde bütün adaylar
+    var l = sirali(sec), top = toplamIl(sec), kesin = sec.durum === 'kesin';
+    var durum = kesin ? (lider(sec) ? 'Resmî sonuç' : 'Sonuçlandı') : canliMi(sec) ? 'Sandık ' + sayi(sec.acilan_sandik) + '/' + sayi(sec.toplam_sandik) : 'Sonuç bekleniyor';
+    var detay = '<div class="ssv-td"><div class="ssv-td-bas"><b>' + esc(sec.il || 'İl') + '</b><span>' + esc(durum) + '</span></div>' +
+      '<div class="ssv-not" style="margin:2px 0 4px">' + sayi(l.length) + ' aday · ' + sayi(kesin && sec.katilim ? sec.katilim : top) + ' oy' + (kesin ? ' kullanıldı' : ' sayıldı') + '</div>' +
+      (l.length ? '<div class="ssv-liste">' + l.map(function (x, i) { return satirHtml(sec, x, i, l); }).join('') + '</div>' : '<div class="ssv-not">Bu ilde aday bilgisi yok.</div>') +
+      '<button type="button" class="ssv-git" data-ssv-git="' + (+sec.secim_id) + '">' + (canliMi(sec) ? esc(sec.il) + ' sayımını canlı izle ›' : esc(sec.il) + ' seçim ekranını aç ›') + '</button></div>';
+
     return '<section class="ssv-kart' + (canli ? ' canli' : '') + (dz === 'kesin' ? ' kesinK' : '') + '"><div class="ssv-ust">' + rozet(v) + '<span class="ssv-zaman">' + esc(zamanYazi(v)) + '</span></div>' +
-      '<h4>Belediye Başkanlığı · Tekrar Seçimleri</h4><p class="ssv-alt">Eşitlik çıkan ' + grup.length + ' ilde yeniden yapılan seçim. İle dokun, sayımı ve sonucu aç.</p>' +
-      '<div class="ssv-liste">' + iller + '</div>' + (dz === 'kapandi' ? notHtml({ tur: 'bel', durum: 'kapandi', sonuc_at: y0.sonuc_at }) : '') + '</section>';
+      '<h4>Belediye Başkanlığı · Tekrar Seçimleri</h4><p class="ssv-alt">Eşitlik çıkan ' + grup.length + ' ilde yeniden yapılan seçim</p>' +
+      (canliMi(v) ? sayimHtml({ durum: 'sayim', tur: 'bel', il: 'x', acilan_sandik: grup.reduce(function (t, y) { return t + (+y.acilan_sandik || 0); }, 0), toplam_sandik: grup.reduce(function (t, y) { return t + (+y.toplam_sandik || 0); }, 0), sayilan_oy: genelOy }) : '') +
+      ozet + harita + cipler + detay +
+      (dz === 'kapandi' ? notHtml({ tur: 'bel', durum: 'kapandi', sonuc_at: y0.sonuc_at }) : '') + '</section>';
   }
 
   /* ---------------------------------------------------------------- çizim ve yenileme */
@@ -289,6 +350,14 @@
   function bagla(el) {
     if (el._ssvBagli) return; el._ssvBagli = true;
     el.addEventListener('click', function (ev) {
+      var t = ev.target.closest && ev.target.closest('[data-ssv-tsec]');
+      if (t) {
+        var pr = String(t.getAttribute('data-ssv-tsec')).split('|');
+        if (!S.tsec) S.tsec = {};
+        S.tsec[pr[0]] = +pr[1]; ev.preventDefault();
+        if (S.veri) try { ciz(el, S.veri); } catch (_) {}
+        return;
+      }
       var b = ev.target.closest && ev.target.closest('[data-ssv-git]'); if (!b) return;
       ev.preventDefault(); ac(+b.getAttribute('data-ssv-git'));
     });

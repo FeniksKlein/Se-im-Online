@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 12.12.2026 — 2026.12.12-2 TEKRAR SEÇİMLERİ KARTI HARİTALI (yalnız ekran; sunucu DEĞİŞMEDİ; web'de canlı, telefonlara sonraki mağaza sürümüyle)
+- **İstek (Ercan):** Seçim sekmesindeki "Belediye Başkanlığı · Tekrar Seçimleri" kartı yalnız kazananı yazıyordu. İstenen: interaktif Türkiye haritası, diğer adayların sonuçları, toplam oylar ve herkesin yüzdesi.
+- **Ekran** `secim_sonuc_vitrini.js` `tekrarKartHtml`: özet (il sayısı, toplam oy), partilerin kazandığı / önde olduğu il sayısı, Türkiye haritası (tekrar seçimi olan iller birincinin parti renginde, diğerleri sönük; ile dokununca seçilir, seçili il beyaz kenarlı), il düğmeleri (`.ssv-tc`, 44 px), seçilen ilde BÜTÜN adaylar (`satirHtml`: yüzde, oy, parti, çubuk, KAZANDI) + o ilin seçim ekranını açan düğme. Canlı sayımda toplam sandık ilerlemesi. Seçim `S.tsec[sonuc_at] = il_id`, tıklama `bagla` içinde `[data-ssv-tsec]`, yeniden çizim `ciz(el, S.veri)`. Veri zaten `secim_sonuc_vitrini` yanıtında (il_id, satirlar, katilim) vardı.
+- **Test:** `secim_sonuc_vitrini_arayuz.js` il satırı yerine il düğmesi + haritada dokunulabilir il sayar; 390/320 TAMAM. `docs/index.html` ve `www/index.html` gömülü blok kaynakla birebir.
+
 ## 12.12.2026 — 2026.12.12-1 SEÇİM GECESİ EKRANI: 4 METİN/GÖRÜNÜM DÜZELTMESİ (yalnız ekran; sunucu DEĞİŞMEDİ; web'de canlı, telefonlara sonraki mağaza sürümüyle)
 - **İstek (Ercan, "Düzelt"):** 13 Aralık erken seçimi öncesi canlı yayın / sonuç ekranları gözden geçirildi, 4 sorun bulundu.
 - **1) İkinci tur tarihi:** ekranlar "ertesi gün" diyordu; sunucu (`oyun._sonuc_cb`) 2. turu ilk turdan **2 gün sonra** kurar. `secim_yayini.js` kazanan kartı artık takvimdeki 2. turun tarihini yazar ("İki aday 15 Aralık günü 08.00–22.00 arasında yeniden sandıkta"; takvimde yoksa "2 gün sonra"). `index.html` CB açıklaması ve klasik sonuç bandı "2 gün sonra".

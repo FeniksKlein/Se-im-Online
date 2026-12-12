@@ -75,9 +75,9 @@ function senaryo(ad) {
     const b = await page.evaluate(() => {
       const kap = document.getElementById('amSonuc'), hero = document.querySelector('.am-hero');
       const tasma = [...document.querySelectorAll('#icerik *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).slice(0, 4).map(el => el.className);
-      const kucuk = [...kap.querySelectorAll('.ssv-git,.ssv-il,.ssv-diger summary')].filter(el => el.getBoundingClientRect().height < 44 && el.getBoundingClientRect().height > 0).map(el => el.className);
+      const kucuk = [...kap.querySelectorAll('.ssv-git,.ssv-tc button,.ssv-diger summary')].filter(el => el.getBoundingClientRect().height < 44 && el.getBoundingClientRect().height > 0).map(el => el.className);
       return { hemenAlti: hero && hero.nextElementSibling === kap, kart: kap.querySelectorAll('.ssv-kart').length, canli: kap.querySelectorAll('.ssv-rozet.canli').length,
-        metin: kap.innerText, tasma, kucuk, ilSay: kap.querySelectorAll('.ssv-il').length };
+        metin: kap.innerText, tasma, kucuk, ilSay: kap.querySelectorAll('.ssv-tc button').length, harita: kap.querySelectorAll('.ssv-th path[data-ssv-tsec]').length };
     });
     if (!b.hemenAlti) hatalar.push(`${gen} ${ad}: vitrin arama kutusunun hemen altında değil`);
     if (b.tasma.length) hatalar.push(`${gen} ${ad}: taşma ${b.tasma}`);
@@ -85,7 +85,9 @@ function senaryo(ad) {
     if (ad === 'canli') {
       // cb, mv, bel, kurultay + 3 ilin tekrar seçimi tek kartta = 5 kart
       if (b.kart !== 5) hatalar.push(`${gen} canlı kart sayısı ${b.kart}`);
-      if (b.ilSay !== 3) hatalar.push(`${gen} tekrar seçimi il satırı ${b.ilSay}`);
+      // 12.12.2026: tekrar seçimi kartı haritalı; il düğmeleri + haritada dokunulabilir iller
+      if (b.ilSay !== 3) hatalar.push(`${gen} tekrar seçimi il düğmesi ${b.ilSay}`);
+      if (b.harita !== 3) hatalar.push(`${gen} tekrar seçimi haritada il ${b.harita}`);
       for (const m of ['CANLI SAYIM', 'Açılan sandık', '%45,9', '22 ilde önde', '%31,3', '80/81 ilde sandık açıldı', 'SANDIK KAPANDI', 'Tekrar Seçimleri', 'Kahramanmaraş']) if (!b.metin.includes(m)) hatalar.push(`${gen} canlı: "${m}" yok`);
     } else {
       if (b.kart !== 5) hatalar.push(`${gen} kesin kart sayısı ${b.kart}`);
