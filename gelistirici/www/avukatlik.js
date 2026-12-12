@@ -67,8 +67,8 @@ function ruhsatDurumHtml(s){
    +islemButon('Ruhsatımı yeniden etkinleştir','"avukatRuhsatYenile()"','altin');
  }
  if(ruh.durum==='askida'||ruh.durum==='iptal')return '<p class="alt">Ruhsat durumu: '+h(ruh.durum)+'</p>';
- if(!s.hesap_uygun)return '<p class="alt">Hukuk Akademisine başlamak için hesabın en az 7 günlük olmalı.</p>';
- if(!s.akademi)return islemButon('Hukuk Akademisine kaydol','"avukatEgitim()"','altin')+islemButon('Ders notlarına göz at','"avukatDersNotlari()"');
+ if(!s.akademi)return islemButon('Hukuk Akademisine kaydol','"avukatEgitim()"','altin')+islemButon('Ders notlarına göz at','"avukatDersNotlari()"'); // 12.12.2026 (Destek #2056): akademiye ilk günden kaydolunur; 7 gün şartı yalnız sınav için
+ if(!s.hesap_uygun&&!(s.akademi&&s.akademi.egitim_bitti))return '<p class="alt">Hukuk Akademisine kaydoldun. Sınav, hesabın 7 günü doldurduğunda açılır; bu sürede ders notlarını okuyabilirsin.</p>'+islemButon('Ders notlarını oku','"avukatDersNotlari()"');
  if(!a.sinav_gecildi&&new Date(a.egitim_bitti)>new Date())
   return '<p class="alt">Eğitim sürüyor; sınav hesabın 7 günü doldurduğunda açılır. Sınav açılışı: '+h(stamp(a.egitim_bitti))+'</p>'+islemButon('Ders notlarını oku','"avukatDersNotlari()"');
  if(!a.sinav_gecildi){

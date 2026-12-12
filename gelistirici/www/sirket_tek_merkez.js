@@ -137,6 +137,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
       (sf?kv('Toplam haftalık ciro',money(sf.haftalik_toplam_gelir))+
          kv('Toplam haftalık gider',money(sf.haftalik_toplam_gider))+
          kv('Tahmini net',money(sf.haftalik_net))+
+         (sf.subeler||[]).map(x=>item('<b>📍 '+safe(x.il)+' şubesi</b>'+kv('Günlük ortalama ciro',money((Number(x.gelir)||0)/7))+kv('Günlük ortalama katkı (vergi öncesi)',money((Number(x.tahmini_net)||0)/7))+kv('Haftalık katkı',money(x.tahmini_net)))).join('')+
          action('Ayrıntılı şube gelir/gider raporu','sirketSubeRapor('+id+')'):'')+
       (manager?'<h3>Yeni şube aç</h3><p class="sm-note">Önce şehrin açılış maliyetini, gerekli işletme rezervini ve beklenen kazancı sorgula. Şube masrafı şirket kasasından düşer.</p>'+
        '<div class="alan"><label>İl seç</label><select id="sm_sube_il">'+cities.map((c,i)=>'<option value="'+(i+1)+'">'+safe(c)+'</option>').join('')+'</select></div>'+
@@ -468,6 +469,27 @@ window.sirketMerkezNpcIslem=async function(id,eylem,urun,index){
  }
  try{await call('npc_isletme_islem',p);toast(eylem==='al'?'Ürün stoğa alındı.':'Satış fiyatı güncellendi.');await openCompany(id,'faaliyet');}
  catch(e){message(e);}
+};
+// 12.12.2026 (Destek #2007): "Ayrıntılı şube raporu" düğmesi hiçbir şey açmıyordu; rapor işlevi pakette yoktu.
+if(typeof window.sirketSubeRapor!=='function')window.sirketSubeRapor=async function(id){
+ try{
+  const d=await call('sirket_sube_finans',{p_sirket:Number(id)});
+  const satir=x=>item('<h3>📍 '+safe(x.il)+' şubesi</h3>'+
+    kv('Haftalık satış',money(x.gelir))+kv('Günlük ortalama satış',money((Number(x.gelir)||0)/7))+
+    kv('Satış / ürün maliyeti',money(x.satis_maliyeti))+kv('Personel',money(x.personel))+
+    kv('Kira ve sabit gider',money(x.kira_enerji))+kv('Toplam işletme gideri',money(x.gider))+
+    kv('Haftalık şube katkısı (vergi öncesi)',money(x.tahmini_net))+kv('Günlük ortalama katkı',money((Number(x.tahmini_net)||0)/7))+
+    kv('Tahmini şehir pazar payı','%'+(x.pazar_payi==null?'—':x.pazar_payi)));
+  let html=sectionHeader('🏬 '+(d.ad||'Şirket')+' – Şube ekonomisi',
+    '<p class="sm-note">Rakamlar tahminîdir: her ilde müşteri talebi, rakipler, çalışanlar, kira, enerji ve satış maliyeti hesaba katılır. Günlük rakam, haftalık tahminin 7\'ye bölünmüş ortalamasıdır.</p>'+
+    kv('Ek şube sayısı',String(d.sube_sayisi||0))+kv('Ek şubelerin haftalık cirosu',money(d.sube_gelir))+
+    kv('Ek şubelerin haftalık gideri',money(d.sube_gider))+kv('Ek şubelerin günlük ortalama katkısı',money(((Number(d.sube_gelir)||0)-(Number(d.sube_gider)||0))/7))+
+    kv('Şirket toplam haftalık ciro',money(d.haftalik_toplam_gelir))+kv('Şirket toplam haftalık gider',money(d.haftalik_toplam_gider))+
+    kv('Tahmini toplam net (vergiler sonrası)',money(d.haftalik_net)));
+  html+=(d.subeler||[]).map(satir).join('')||item('<p class="alt">Şirketin ek şubesi yok. Yeni şube açınca gelir ve giderleri burada görünür.</p>');
+  html+=item(action('← Şirket paneline dön','sirketTekSirketEkrani('+Number(id)+',\'sube\')'));
+  iskelet('Şube Gelir ve Giderleri',html,{geri:true});
+ }catch(e){iskelet('Şube Gelir ve Giderleri',sectionHeader('Rapor açılamadı','<p>'+safe(e.message||e)+'</p>'),{geri:true});}
 };
 window.sirketYonetimEkrani=function(){return window.sirketlerimMerkezi();};
 window.sirketKasasiAc=function(id){return id?openCompany(id,'para'):window.sirketlerimMerkezi();};

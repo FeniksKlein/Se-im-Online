@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 12.12.2026 — 2026.12.12-7 · YÖNETİME YAZ: 21 TALEP YANITLANDI + DÜZELTMELER (sunucu canlıda; ekran canlı paketle)
+- **Sunucu (canlıda, kaynak `sql/zz_20261212_destek_duzeltmeleri.sql`):** (1) `ara_secim_olustur` belediye: adaylık ertesi gün 12.00'de kapanır, ön seçim 12.00–20.00, seçim sonraki gün 08.00–22.00 (önce adaylık, sonra ön seçim kuralı; eski hâlde ön seçim adaylık kapanmadan açılıyordu) `ARA_BEL_ONCE_ADAYLIK`. (2) `admin_sikayet_karar` / `admin_akis_karar` "gizle + sustur" artık `mod_kisit` kaydı yazar ve bildirimde bitiş saati verir `SUSTUR_KAYIT_ESITLE` (görevliler eski bitişi görüyordu). (3) `vaat_degerlendir`: göreve başlamanın ilk 12 saati sayılmaz, 7 günden kısa görevde vaat cezası yok `VAAT_KISA_GOREV`/`VAAT_ILK_GUN_PAYI`.
+- **Veri düzeltmeleri:** Bingöl ara seçimi — DETP adayı Burak Durgun (oyuncu_81563) pusulaya eklendi (`sonuclandir(272723)`), eksik pusuladaki 7 oy `oyun.yedek_oy_iptal`'e yedeklenip silindi, seçmenlere bildirim (13.12 12.00'ye kadar yeniden oy). Karaman ara seçimi hiç aday çıkmadığı için uzatıldı (adaylık 13.12 14.00, ön seçim 14–20, seçim 14.12 08–22), GB'lere bildirim. serkanbilir ve genryusai44'ün 1 günlük susturması mod_kisit'e işlendi. azizzdmir (4) ve Safenat1919 (3) için kısa görev vaat cezası geri alındı (itibar + kıdem). beaumont Hukuk Akademisine kaydedildi.
+- **Ekran (canlı paket 2026.12.12-7):** `sirket_tek_merkez.js` eksik `sirketSubeRapor` eklendi + Şubeler sekmesinde şube başına günlük ortalama ciro/katkı (#2007). `avukatlik.js` akademiye ilk günden kayıt (7 gün yalnız sınav) (#2056). `magaza.js` tek seferlik paket ödeme işlenirken ikinci kez alınamaz (#2055). docs/www index.html gömülü bloklar kaynakla birebir.
+- **Bekleyen karar (Ercan):** 7 günden kısa görevde geçmişte vaat cezası yemiş ~27 oyuncunun cezası geri alınsın mı? Menajerin pasif şarkıcıyı çıkarması (#2004) yapılsın mı?
+
 ## 12.12.2026 — 2026.12.12-6 · MAĞAZA 1.0.25 (32): MAĞAZASIZ EKRAN GÜNCELLEMESİ (CANLI PAKET)
 - **İstek (Ercan):** Apple onayı yavaş; menü/ekran değişiklikleri mağaza beklemeden telefonlara gitsin.
 - **Telefon:** `@capgo/capacitor-updater` 8.54.3 (MPL-2.0, "No Cloud" elle mod; `capacitor.config.json` CapacitorUpdater: autoUpdate false, statsUrl "", appReadyTimeout 20000, autoDeleteFailed/Previous, resetWhenUpdate). iOS 2.5.2 reddi yaşatan eski sürümler değil (≥8.51.22).

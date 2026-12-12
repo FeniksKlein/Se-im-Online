@@ -491,13 +491,18 @@
 
   const iz = (d) => d ? JSON.stringify([d.para, d.kart && d.kart.bitis, d.haklar, d.jetonlar, (d.paketler || []).map(p => p.alinabilir),
     d.m2 ? [d.m2.jeton, d.m2.destek, d.m2.plaka, d.m2.yillik_bitis, d.m2.parti && d.m2.parti.gm_katki, d.m2.parti && d.m2.parti.sahne, d.m2.parti && d.m2.parti.bagisci_bitis, d.m2.mazbata_sayi, d.m2.kongre] : null]) : "";
+  // 12.12.2026 (Destek #2055): tek seferlik paket, ilk ödeme sunucuda işlenirken ikinci kez satın alınabiliyordu.
+  const TEK_SEFER_ODENDI = new Set();
   async function satinAl(id, b) {
     const u = URUN.find(x => x.identifier === id); if (!u) return;
     const p = (M.durum.paketler || []).find(x => x.urun_id === id);
+    const tekSefer = !!(p && (p.baslangic || p.tur === "paket"));
+    if (tekSefer && TEK_SEFER_ODENDI.has(id)) { toast("Bu paketin ödemesi alındı, hesabına işleniyor. Tek seferlik paket ikinci kez alınamaz."); return; }
     b.disabled = true;
     const once = iz(M.durum);
     try { await ODEME.al(u); }
     catch (err) { b.disabled = false; if (!/cancel/i.test(String(err && (err.code || err.message)))) hata(err); return; }
+    if (tekSefer) TEK_SEFER_ODENDI.add(id);
     toast("Ödeme alındı, hesabına işleniyor…");
     for (let i = 0; i < 20; i++) {
       await new Promise(r => setTimeout(r, 2000));
