@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 12.12.2026 — 2026.12.12-8 · KISA GÖREV VAAT CEZASI İADESİ + MENAJER KADRODAN ÇIKARMA (Ercan: "Sen uygula")
+- **İade:** 7 günden kısa görevde vaat cezası yemiş 16 oyuncuya (silinmiş/engelli hariç) itibar ve kıdem (vaat başına 3) iade edildi; kayıt `oyun.vaat_ceza_iade`, oyunculara bildirim.
+- **Menajer:** `muzik_islem('menajer_cikar', {sarkici})` — eğitime 3 gün içinde başlamayan ya da 3 gündür girmeyen şarkıcı kadrodan çıkarılır (süren kayıt/planlı konser varken olmaz); kaynak `sql/zz_20261212_destek_duzeltmeleri.sql` 4. blok. Ekran `muzik_sektoru.js` KADRO satırında "Kadrodan çıkar" (yalnız yönetici).
+
 ## 12.12.2026 — 2026.12.12-7 · YÖNETİME YAZ: 21 TALEP YANITLANDI + DÜZELTMELER (sunucu canlıda; ekran canlı paketle)
 - **Sunucu (canlıda, kaynak `sql/zz_20261212_destek_duzeltmeleri.sql`):** (1) `ara_secim_olustur` belediye: adaylık ertesi gün 12.00'de kapanır, ön seçim 12.00–20.00, seçim sonraki gün 08.00–22.00 (önce adaylık, sonra ön seçim kuralı; eski hâlde ön seçim adaylık kapanmadan açılıyordu) `ARA_BEL_ONCE_ADAYLIK`. (2) `admin_sikayet_karar` / `admin_akis_karar` "gizle + sustur" artık `mod_kisit` kaydı yazar ve bildirimde bitiş saati verir `SUSTUR_KAYIT_ESITLE` (görevliler eski bitişi görüyordu). (3) `vaat_degerlendir`: göreve başlamanın ilk 12 saati sayılmaz, 7 günden kısa görevde vaat cezası yok `VAAT_KISA_GOREV`/`VAAT_ILK_GUN_PAYI`.
 - **Veri düzeltmeleri:** Bingöl ara seçimi — DETP adayı Burak Durgun (oyuncu_81563) pusulaya eklendi (`sonuclandir(272723)`), eksik pusuladaki 7 oy `oyun.yedek_oy_iptal`'e yedeklenip silindi, seçmenlere bildirim (13.12 12.00'ye kadar yeniden oy). Karaman ara seçimi hiç aday çıkmadığı için uzatıldı (adaylık 13.12 14.00, ön seçim 14–20, seçim 14.12 08–22), GB'lere bildirim. serkanbilir ve genryusai44'ün 1 günlük susturması mod_kisit'e işlendi. azizzdmir (4) ve Safenat1919 (3) için kısa görev vaat cezası geri alındı (itibar + kıdem). beaumont Hukuk Akademisine kaydedildi.

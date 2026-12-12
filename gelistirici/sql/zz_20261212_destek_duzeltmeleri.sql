@@ -69,3 +69,35 @@ begin
     if position('VAAT_KISA_GOREV' in y) > 0 and position('VAAT_ILK_GUN_PAYI' in y) > 0 then execute y; else raise notice 'vaat_degerlendir: beklenen metin bulunamadı, atlandı'; end if;
   end if;
 end $$;
+
+-- 4) MENAJER_CIKAR (Destek #2004, Ercan "Sen uygula"): menajer, eğitime 3 gün içinde başlamayan ya da 3 gündür oyuna
+--    girmeyen şarkıcıyı kadrodan çıkarabilir (süren kayıt / planlı konser varken çıkaramaz). muzik_islem('menajer_cikar').
+do $$
+declare d text; y text;
+begin
+  d := pg_get_functiondef('public.muzik_islem'::regproc);
+  if position('menajer_cikar' in d) = 0 then
+    y := replace(d, $a$when p_islem in ('basvur','menajer_karar','egitim','ayril') then$a$, $a$when p_islem in ('basvur','menajer_karar','egitim','ayril','menajer_cikar') then$a$);
+    if y <> d then execute y; else raise notice 'muzik_islem: beklenen metin bulunamadı, atlandı'; end if;
+  end if;
+  d := pg_get_functiondef('oyun.mzk_sarkici_islem'::regproc);
+  if position('MENAJER_CIKAR' in d) = 0 then
+    y := replace(d, $a$  else raise exception 'Geçersiz işlem.';$a$, $a$  elsif p_islem = 'menajer_cikar' then /*MENAJER_CIKAR 12.12.2026 (Destek #2004)*/
+    -- Menajer, eğitime 3 gün içinde başlamayan ya da 3 gündür oyuna girmeyen şarkıcıyı kadrodan çıkarabilir.
+    h := (p_veri ->> 'sarkici')::uuid;
+    select * into a from oyun.mzk_sarkici where user_id = h and durum <> 'basvuru' for update;
+    if a.user_id is null then raise exception 'Bu şarkıcı kadronda değil.'; end if;
+    i := oyun.sn_isletmem(a.menajer_id, u, 'menajer');
+    if not ((a.durum = 'kabul' and a.kayit < t - interval '3 days')
+            or coalesce((select son_gorulme from oyun.profiller where id = h), a.kayit) < t - interval '3 days') then
+      raise exception 'Yalnız eğitime 3 gün içinde başlamayan ya da 3 gündür oyuna girmeyen şarkıcıyı kadrodan çıkarabilirsin.';
+    end if;
+    if exists (select 1 from oyun.mzk_eser where sarkici = h and durum in ('teklif','kayit')) or exists (select 1 from oyun.mzk_konser where sarkici = h and durum = 'planli') then
+      raise exception 'Şarkıcının süren kaydı ya da planlı konseri varken kadrodan çıkaramazsın.'; end if;
+    update oyun.mzk_sarkici set menajer_id = null, durum = 'basvuru' where user_id = h and eser > 0;
+    if not found then delete from oyun.mzk_sarkici where user_id = h; end if;
+    perform oyun.bildir(h, format('🎤 %s seni kadrosundan çıkardı (uzun süre etkin olmadığın için). İstersen başka bir menajerlik şirketine başvurabilirsin.', i.ad), t);
+  else raise exception 'Geçersiz işlem.';$a$);
+    if y <> d then execute y; else raise notice 'mzk_sarkici_islem: beklenen metin bulunamadı, atlandı'; end if;
+  end if;
+end $$;
