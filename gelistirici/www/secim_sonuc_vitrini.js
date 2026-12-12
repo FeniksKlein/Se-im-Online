@@ -120,7 +120,26 @@
       '.ssv-dev-b i{grid-column:2;grid-row:1/3;font-style:normal;font-weight:900;font-size:14px;letter-spacing:.4px;white-space:nowrap;background:rgba(255,255,255,.2);border-radius:999px;padding:8px 11px}',
       '.ssv-dev-ilerle{grid-column:1/3;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:5px}',
       '.ssv-dev-ilerle u{display:block;height:100%;background:#fff;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}',
-      '.ssv-dev-alt{font-size:12.5px;color:rgba(255,255,255,.75);margin:9px 2px 0;text-align:center}'
+      '.ssv-dev-alt{font-size:12.5px;color:rgba(255,255,255,.75);margin:9px 2px 0;text-align:center}',
+      '@media (max-width:420px){.ssv-dev-b{grid-template-columns:minmax(0,1fr)}.ssv-dev-b i{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}.ssv-dev-ilerle{grid-column:1}}',
+      /* 12.12.2026: Geçmiş seçimler (önek: sgc) */
+      '.sgc{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:14px 12px 8px;margin:0 0 14px}',
+      '.sgc-bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}',
+      '.sgc-bas h3{margin:0;font-family:var(--disp);font-size:21px;color:var(--txt)}.sgc-bas span{font-size:12.5px;color:var(--mut)}',
+      '.sgc-f{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 6px;padding:0 12px 4px}.sgc-f::-webkit-scrollbar{display:none}',
+      '.sgc-f button{flex:none;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,16,38,.5);color:var(--txt2);font-family:inherit;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer;white-space:nowrap}',
+      '.sgc-f button.on{background:var(--txt);color:#0b1130;border-color:var(--txt)}',
+      '.sgc-gun{font-size:11.5px;font-weight:800;letter-spacing:1.6px;color:var(--mut);margin:12px 2px 2px;text-transform:uppercase}',
+      '.sgc-s{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;box-sizing:border-box;min-height:64px;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font-family:inherit;cursor:pointer}',
+      '.sgc-s:last-of-type{border-bottom:0}',
+      '.sgc-ik{grid-row:1/3;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:15px;color:#fff;letter-spacing:.3px}',
+      '.sgc-ik.cb{background:linear-gradient(150deg,#c9483f,#6a1f1b)}.sgc-ik.mv{background:linear-gradient(150deg,#5b63e6,#232a6e)}.sgc-ik.bel{background:linear-gradient(150deg,#2f9d78,#12463a)}.sgc-ik.kur{background:linear-gradient(150deg,#c2932c,#5a4210)}',
+      '.sgc-s b{font-size:15.5px;line-height:1.25;color:var(--txt);min-width:0;overflow-wrap:anywhere}',
+      '.sgc-s small{grid-column:2;font-size:13px;line-height:1.35;color:var(--txt2);min-width:0;overflow-wrap:anywhere}',
+      '.sgc-s small i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}',
+      '.sgc-ok{grid-row:1/3;grid-column:3;color:var(--mut);font-size:20px}',
+      '.sgc-tum{width:100%;min-height:46px;margin:6px 0 4px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--txt);font-family:inherit;font-weight:700;font-size:14.5px;cursor:pointer}',
+      '.sgc-bos{font-size:13.5px;color:var(--mut);padding:10px 2px 12px}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -318,7 +337,7 @@
       '<button type="button" class="ssv-git" data-ssv-git="' + (+sec.secim_id) + '">' + (canliMi(sec) ? esc(sec.il) + ' sayımını canlı izle ›' : esc(sec.il) + ' seçim ekranını aç ›') + '</button></div>';
 
     return '<section class="ssv-kart' + (canli ? ' canli' : '') + (dz === 'kesin' ? ' kesinK' : '') + '"><div class="ssv-ust">' + rozet(v) + '<span class="ssv-zaman">' + esc(zamanYazi(v)) + '</span></div>' +
-      '<h4>Belediye Başkanlığı · Tekrar Seçimleri</h4><p class="ssv-alt">Eşitlik çıkan ' + grup.length + ' ilde yeniden yapılan seçim</p>' +
+      '<h4>Belediye Başkanlığı · ' + (grup.some(function (y) { return y.ara_neden === 'bel_esitlik'; }) || !grup.some(function (y) { return y.ara_neden; }) ? 'Tekrar Seçimleri' : 'Ara Seçimleri') + '</h4><p class="ssv-alt">' + (grup.some(function (y) { return y.ara_neden && y.ara_neden !== 'bel_esitlik'; }) ? grup.length + ' ilde yapılan seçim' : 'Eşitlik çıkan ' + grup.length + ' ilde yeniden yapılan seçim') + '</p>' +
       (canliMi(v) ? sayimHtml({ durum: 'sayim', tur: 'bel', il: 'x', acilan_sandik: grup.reduce(function (t, y) { return t + (+y.acilan_sandik || 0); }, 0), toplam_sandik: grup.reduce(function (t, y) { return t + (+y.toplam_sandik || 0); }, 0), sayilan_oy: genelOy }) : '') +
       ozet + harita + cipler + detay +
       (dz === 'kapandi' ? notHtml({ tur: 'bel', durum: 'kapandi', sonuc_at: y0.sonuc_at }) : '') + '</section>';
@@ -430,7 +449,7 @@
     if (gr.kesin) { alt = 'Resmî sonuç ' + saat(gr.sonuc_at) + '\'te açıklandı'; git = 'SONUÇLARI GÖR ›'; }
     else if (gr.sayim) {
       alt = 'Sandıkların %' + yz(gr.yuzde) + '\'i açıldı · resmî sonuç ' + saat(gr.sonuc_at);
-      git = ANA.indexOf(gr.l[0].tur) >= 0 ? 'CANLI İZLE ›' : 'AÇ ›';
+      git = 'SEÇİMİ CANLI İZLE ›';
       cubuk = '<span class="ssv-dev-ilerle"><u style="width:' + gr.yuzde.toFixed(1) + '%"></u></span>';
     } else { alt = 'Sandıklar kapandı · sonuç ' + saat(gr.sonuc_at) + '\'te burada'; git = 'AÇ ›'; }
     return '<button type="button" class="ssv-dev-b" ' + (gr.id ? 'data-ssv-git="' + gr.id + '"' : 'data-ssv-grup="' + esc(String(gr.sonuc_at)) + '"') + '><b>' + esc(gr.ad) + '</b><small>' + esc(alt) + '</small><i>' + git + '</i>' + cubuk + '</button>';
@@ -463,12 +482,13 @@
       (kalan > 0 ? '<div class="ssv-dev-alt">' + kalan + ' seçim daha aşağıda, "Seçim sonuçları" başlığında</div>' : '') + '</section>';
   }
   // Aynı saatte birden çok ilde tekrar/ara seçim: haritalı tekrar kartı pencerede (il seçimi, il ekranı)
-  function grupAc(key) {
-    var gl = gruplar(S.veri).filter(function (x) { return String(x.sonuc_at) === String(key) && x.l.length > 1; })[0];
+  function grupAc(key, kaynak) {
+    var bul = function () { return gruplar(kaynak || S.veri).filter(function (x) { return String(x.sonuc_at) === String(key) && x.l.length > 1; })[0]; };
+    var gl = bul();
     if (!gl || typeof modal !== 'function') return;
     var m = modal('<div id="ssvGrupKap"></div>'), kap = m && m.querySelector ? m.querySelector('#ssvGrupKap') : document.getElementById('ssvGrupKap');
     if (!kap) return;
-    var ciz2 = function () { try { var g2 = gruplar(S.veri).filter(function (x) { return String(x.sonuc_at) === String(key) && x.l.length > 1; })[0] || gl; kap.innerHTML = tekrarKartHtml(g2.l); } catch (_) {} };
+    var ciz2 = function () { try { var g2 = (kaynak ? null : bul()) || gl; kap.innerHTML = tekrarKartHtml(g2.l); } catch (_) {} };
     ciz2();
     kap.addEventListener('click', function (ev) {
       var t = ev.target.closest && ev.target.closest('[data-ssv-tsec]');
@@ -556,6 +576,84 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { clearTimeout(IZ.zaman); IZ.zaman = setTimeout(izle, 2500); } });
   }
   izleKur();
+
+  /* ---------------------------------------------------------------- 12.12.2026: Geçmiş seçimler (sgc-)
+     İstek (Ercan): "Geçmiş seçimler diye bir başlık olsun; bütün seçim sonuçları liste liste orada görünsün,
+     oyuncu tıklayıp o seçimin ayrıntılı sonuçlarına bakabilsin." Veri: secim_arsivi (herkese ortak, sunucuda 10 dk önbellek;
+     istemcide 10 dk). Tür süzgeci, gün başlıkları, her satırda tek cümlelik sonuç; dokununca seçimin ekranı
+     (aynı saatteki çok illi tekrar/ara seçimler tek satır → haritalı pencere). */
+  var G = { veri: null, t: 0, bekleyen: null, filtre: 'tum', acik: false };
+  var GF = [['tum', 'Tümü'], ['gen', 'Genel seçim'], ['cb', 'Cumhurbaşkanı'], ['bel', 'Belediye'], ['kur', 'Kurultay']];
+  function gTur(gr) { var t = gr.l[0].tur; return t === 'cb' || t === 'cb2' ? 'cb' : t === 'mv' || t === 'mv_ara' ? 'gen' : t === 'bel' ? 'bel' : 'kur'; }
+  function gIkon(gr) { var k = gTur(gr); return k === 'cb' ? ['cb', 'CB'] : k === 'gen' ? ['mv', 'MV'] : k === 'bel' ? ['bel', 'BLD'] : ['kur', 'GB']; }
+  function nok(r) { return '<i style="background:' + renk(r) + '"></i>'; }
+  function gOzet(gr) {
+    var y = gr.l[0], l = (y.satirlar || []).slice();
+    if (gr.l.length > 1) {
+      var p = {}; gr.l.forEach(function (z) { var k = (z.satirlar || []).filter(function (x) { return x.kazandi; })[0]; if (!k) return; var a = k.kisa || 'Bağımsız'; p[a] = p[a] || { n: 0, r: k.renk }; p[a].n++; });
+      var pl = Object.keys(p).sort(function (a, b) { return p[b].n - p[a].n; }).slice(0, 4);
+      return pl.length ? pl.map(function (a) { return nok(p[a].r) + esc(a) + ' ' + p[a].n; }).join(' · ') : gr.l.length + ' il';
+    }
+    if (y.tur === 'mv' || y.tur === 'mv_ara') {
+      l.sort(function (a, b) { return (b.sandalye || 0) - (a.sandalye || 0) || b.oy - a.oy; });
+      return l.filter(function (x) { return x.sandalye > 0; }).slice(0, 3).map(function (x) { return nok(x.renk) + esc(x.ad) + ' ' + sayi(x.sandalye); }).join(' · ') + ' sandalye';
+    }
+    if (y.tur === 'bel' && !y.il) {
+      l.sort(function (a, b) { return (b.il || 0) - (a.il || 0) || b.oy - a.oy; });
+      return l.filter(function (x) { return x.il > 0; }).slice(0, 3).map(function (x) { return nok(x.renk) + esc(x.ad) + ' ' + sayi(x.il); }).join(' · ') + ' belediye';
+    }
+    l.sort(function (a, b) { return b.oy - a.oy; });
+    var k = l.filter(function (x) { return x.kazandi; })[0];
+    if (k) return nok(k.renk) + (y.tur === 'kurultay' ? 'Genel başkan: ' : 'Kazanan: ') + esc(k.ad) + (y.tur !== 'kurultay' ? ' (' + esc(k.kisa || 'Bağımsız') + ')' : '') + ' · %' + yz(k.yuzde);
+    if (y.ikinci_tur && l[1]) return 'İkinci tura kaldı: ' + esc(l[0].ad) + ' ve ' + esc(l[1].ad);
+    return l[0] ? nok(l[0].renk) + esc(l[0].ad) + ' · %' + yz(l[0].yuzde) : 'Sonuçlandı';
+  }
+  function gAd(gr) {
+    if (gr.l.length > 1) return 'Belediye ' + (gr.l.some(function (y) { return y.ara_neden && y.ara_neden !== 'bel_esitlik'; }) ? 'Ara' : 'Tekrar') + ' Seçimleri · ' + gr.l.length + ' il';
+    var y = gr.l[0];
+    if (y.tur === 'bel' && y.il) return y.il + ' Belediye Başkanlığı · ' + (y.ara_neden === 'bel_esitlik' ? 'Tekrar Seçimi' : 'Ara Seçim');
+    return baslik(y);
+  }
+  function gGun(t) { try { return new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' }); } catch (_) { return gun(t); } }
+  function gCiz(el) {
+    var gl = G.veri ? gruplar({ yarislar: G.veri.secimler || [] }) : [];
+    var say = {}; gl.forEach(function (x) { var k = gTur(x); say[k] = (say[k] || 0) + 1; });
+    var liste = gl.filter(function (x) { return G.filtre === 'tum' || gTur(x) === G.filtre; });
+    var ilk = G.acik ? liste : liste.slice(0, 6), sonGun = '';
+    var satirlar = ilk.map(function (gr) {
+      var i = gl.indexOf(gr), ik = gIkon(gr), g1 = gGun(gr.sonuc_at), bas = g1 !== sonGun ? '<div class="sgc-gun">' + esc(g1) + '</div>' : ''; sonGun = g1;
+      return bas + '<button type="button" class="sgc-s" data-sgc="' + i + '"><span class="sgc-ik ' + ik[0] + '" aria-hidden="true">' + ik[1] + '</span><b>' + esc(gAd(gr)) + '</b><span class="sgc-ok" aria-hidden="true">›</span><small>' + gOzet(gr) + '</small></button>';
+    }).join('');
+    el.innerHTML = '<section class="sgc"><div class="sgc-bas"><h3>Geçmiş seçimler</h3><span>' + (gl.length ? gl.length + ' seçim · dokun, sonucu aç' : '') + '</span></div>' +
+      (gl.length ? '<div class="sgc-f" role="tablist">' + GF.filter(function (f) { return f[0] === 'tum' || say[f[0]]; }).map(function (f) {
+        return '<button type="button" role="tab" aria-selected="' + (G.filtre === f[0]) + '" class="' + (G.filtre === f[0] ? 'on' : '') + '" data-sgc-f="' + f[0] + '">' + f[1] + (f[0] !== 'tum' ? ' ' + say[f[0]] : '') + '</button>'; }).join('') + '</div>' : '') +
+      (satirlar || '<div class="sgc-bos">' + (G.veri ? 'Henüz sonuçlanan seçim yok. İlk seçimin sonucu burada görünecek.' : 'Yükleniyor…') + '</div>') +
+      (liste.length > 6 ? '<button type="button" class="sgc-tum" data-sgc-tum="1">' + (G.acik ? 'Daha az göster' : 'Tümünü göster (' + (liste.length - 6) + ' seçim daha)') + '</button>' : '') + '</section>';
+  }
+  function gGetir() {
+    if (G.veri && Date.now() - G.t < 600000) return Promise.resolve(G.veri);
+    if (G.bekleyen) return G.bekleyen;
+    var api = typeof API !== 'undefined' ? API : null;
+    if (!api || typeof api.rpc !== 'function') return Promise.resolve(null);
+    G.bekleyen = Promise.resolve(api.rpc('secim_arsivi')).then(function (v) { G.bekleyen = null; if (v && Array.isArray(v.secimler)) { G.veri = v; G.t = Date.now(); } return G.veri; }, function () { G.bekleyen = null; return G.veri; });
+    return G.bekleyen;
+  }
+  window.secimGecmisi = function (el) {
+    if (!el) return;
+    stil();
+    if (!el._sgcBagli) { el._sgcBagli = true;
+      el.addEventListener('click', function (ev) {
+        var f = ev.target.closest && ev.target.closest('[data-sgc-f]');
+        if (f) { G.filtre = f.getAttribute('data-sgc-f'); G.acik = false; gCiz(el); return; }
+        if (ev.target.closest && ev.target.closest('[data-sgc-tum]')) { G.acik = !G.acik; gCiz(el); return; }
+        var b = ev.target.closest && ev.target.closest('[data-sgc]'); if (!b || !G.veri) return;
+        var kay = { yarislar: G.veri.secimler || [] }, gr = gruplar(kay)[+b.getAttribute('data-sgc')]; if (!gr) return;
+        if (gr.l.length > 1) grupAc(gr.sonuc_at, kay); else ac(+gr.l[0].secim_id);
+      });
+    }
+    gCiz(el);
+    gGetir().then(function (v) { if (el.isConnected) { if (!v) el.innerHTML = ''; else gCiz(el); } });
+  };
 
   // alt_menu.js Seçim merkezini çizince çağırır: el = arama kutusunun altındaki boş kap
   window.secimSonucVitrini = function (el) {

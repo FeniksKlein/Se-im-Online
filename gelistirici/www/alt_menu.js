@@ -528,13 +528,16 @@
     var h = '<div class="am-m' + (m.tasarim ? ' am-m-' + m.tasarim : '') + '" data-am-merkez="' + k + '" style="--am-r1:' + s.r[0] + ';--am-r2:' + s.r[1] + '">' +
       // 11.12.2026 (Ercan): sayım sürerken ve sonuçtan sonra 24 saat, Seçim sekmesinin EN ÜSTÜNDE kocaman giriş düğmesi
       (k === 'secim' && var_('secimSonucDev') ? '<div id="amSonucUst"></div>' : '') +
-      '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : k === 'medya' ? '<span class="am-yayin">● YAYINDA</span> MEDYA VE KÜLTÜR MERKEZİ' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
-      '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
+      // 12.12.2026 (Ercan): Seçim sekmesinde başlık/arama kutusu yok; sayfa doğrudan sonuç kutusu ya da haritayla başlar
+      (k === 'secim' && var_('secimHaritasi') ? '' : '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : k === 'medya' ? '<span class="am-yayin">● YAYINDA</span> MEDYA VE KÜLTÜR MERKEZİ' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
+      '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>') +
       // 10.12.2026 (Ercan): Seçim sonuçları, arama kutusunun hemen altında 24 saat (secim_sonuc_vitrini.js)
       // 12.12.2026 (Ercan): üstteki büyük kutu varken alttaki sonuç kartları gösterilmez (aynı sonuçlar iki kez olmasın)
       (k === 'secim' && var_('secimSonucVitrini') && !var_('secimSonucDev') ? '<div id="amSonuc"></div>' : '') +
       // 12.12.2026 (Ercan): Türkiye haritası Seçim sekmesinin içinde, sonuçların altında (secim_harita.js)
       (k === 'secim' && var_('secimHaritasi') ? '<div id="amHarita"></div>' : '') +
+      (k === 'secim' && var_('secimGecmisi') ? '<div id="amGecmis"></div>' : '') +
+      (k === 'secim' && var_('secimHaritasi') ? '<section class="am-bolum" style="margin-bottom:4px"><h3>Seçim takvimi</h3></section>' : '') +
       '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
     if (m.vitrin) {
       var vk = m.vitrin.filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });
@@ -593,6 +596,7 @@
     if (k === 'secim') try { var sv = g('secimSonucVitrini'), sy = document.getElementById('amSonuc'); if (sv && sy) sv(sy); } catch (_) {}
     if (k === 'secim') try { var sd = g('secimSonucDev'), su = document.getElementById('amSonucUst'); if (sd && su) sd(su); } catch (_) {}
     if (k === 'secim') try { var sh = g('secimHaritasi'), hy = document.getElementById('amHarita'); if (sh && hy) sh(hy); } catch (_) {}
+    if (k === 'secim') try { var sg = g('secimGecmisi'), gy = document.getElementById('amGecmis'); if (sg && gy) sg(gy); } catch (_) {}
     if (k === 'ben') statuDoldur();
     if (m.vitrin) vitrinDoldur(m);
     var tum = document.getElementById('amTumAra');
