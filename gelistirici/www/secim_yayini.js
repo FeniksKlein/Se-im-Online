@@ -27,7 +27,7 @@
 .yy-canli.bitti{background:var(--panel3)}.yy-canli.bitti::before{animation:none;background:var(--good)}
 .yy-bant-ad{flex:1;min-width:0;line-height:1.1}
 .yy-bant-ad b{display:block;font-family:var(--disp);font-size:18px;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yy-bant-ad span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yy-bant-ad span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11.5px;line-height:1.25;color:var(--mut);white-space:normal;overflow:hidden}
 .yy-saat{font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:.5px;flex:none}
 .yy-ses{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);display:grid;place-items:center;flex:none;color:var(--txt2)}
 .yy-ses svg{width:18px;height:18px}
@@ -214,7 +214,7 @@
   const ekDe = (ad) => ek(ad, "a", "e");
   function yarisAd(y, uzun) {
     const a = { cb: uzun ? "Cumhurbaşkanlığı Seçimi" : "Cumhurbaşkanlığı", mv: uzun ? "Milletvekili Genel Seçimi" : "Milletvekili", cb2: uzun ? "Cumhurbaşkanlığı 2. Tur" : "2. tur", bel: uzun ? "Belediye Başkanlığı Seçimleri" : "Belediye" }[y.tur] || "Seçim";
-    return (y.ara && uzun ? "Olağanüstü " : "") + a;
+    return (y.ara && uzun ? (belMi(y) ? "Tekrar " : "Erken ") : "") + a;   // 12.12.2026: Seçim sekmesiyle aynı ad ("Erken")
   }
   const benimIl = () => +(typeof D !== "undefined" && D.durum && D.durum.profil && D.durum.profil.il_id) || 0;
   const YAYIN_TUR = ["mv", "cb", "cb2", "bel"];
@@ -492,7 +492,7 @@
     else if (y.durum === "kesin") { c.className = "yy-canli bitti"; c.textContent = "SONUÇ"; }
     else { c.className = "yy-canli"; c.textContent = "CANLI"; }
     document.getElementById("yyBantBas").textContent = "SEÇİM " + new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", year: "numeric" }).format(new Date(zaman(y.oy_bit)));
-    alt.textContent = `${gunAd(zaman(y.oy_bit))} · ${y.durum === "kesin" ? "Resmî sonuç" : Y.tekrar ? "Seçim gecesi yeniden" : "Kesin olmayan sonuçlar"}`;
+    alt.textContent = `${gunAd(zaman(y.oy_bit)).replace(/ \d{4}$/, "")} · ${y.durum === "kesin" ? "Resmî sonuç" : Y.tekrar ? "Seçim gecesi yeniden" : "Kesin olmayan sonuçlar"}`;
     const ses = document.getElementById("yySes");
     const kapali = typeof SES !== "undefined" && SES.kapali();
     ses.innerHTML = kapali ? IK.sesKapali : IK.sesAcik;
@@ -898,7 +898,7 @@
       const a = sl[0], b = sl[1];
       const kisi = (x) => `<div>${typeof portre === "function" ? portre(x.kad, x.renk, 66) : ""}<b>${esc(x.ad)}</b><span>%${yz(x.yuzde)} · ${esc(x.kisa || "Bağımsız")}</span></div>`;
       return `<div class="yy-evre yy-kazanan"><div class="yy-unvan">CUMHURBAŞKANLIĞI · RESMÎ SONUÇ</div><h2>Seçim ikinci tura kaldı</h2>
-        <div class="yy-ikili">${kisi(a)}<em>—</em>${kisi(b)}</div><p>Hiçbir aday %50'yi geçemedi. İki aday ertesi gün yeniden sandıkta.</p></div>`;
+        <div class="yy-ikili">${kisi(a)}<em>—</em>${kisi(b)}</div><p>Hiçbir aday %50'yi geçemedi. İki aday ${(() => { const t2 = ((typeof D !== "undefined" && D.durum && D.durum.takvim) || []).find((q) => q.id === ks.ikinci_tur_id); return t2 && t2.oy_bas ? gunAd(zaman(t2.oy_bas)).replace(/ \d{4}$/, "") + " günü 08.00–22.00 arasında" : "2 gün sonra"; })()} yeniden sandıkta.</p></div>`;
     }
     return `<div class="yy-evre"><h2>Sonuç açıklandı</h2></div>`;
   }

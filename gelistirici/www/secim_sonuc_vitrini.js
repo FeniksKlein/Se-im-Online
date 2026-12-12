@@ -437,7 +437,8 @@
     var durum = canli.length ? 'canli' : gorulmemis ? 'sonuc' : null;
     try { if (typeof window.amSecimRozet === 'function') window.amSecimRozet(durum, true); } catch (_) {}
     // sayım başladığında bir kez bilgi notu (Seçim sekmesinde değilse)
-    if (!secimde) canli.forEach(function (x) {
+    // 12.12.2026: oyuncu canlı yayını zaten izliyorsa "Seçim sekmesine dokun" notu çıkmaz
+    if (!secimde && !document.getElementById('yayinKok')) canli.forEach(function (x) {
       if (!x.sayim) return;
       var k = x.l[0].secim_id; if (IZ.haber[k]) return; IZ.haber[k] = 1;
       try { if (typeof toast === 'function') toast('Seçim sonuçları açıklanıyor. Canlı izlemek için alttaki Seçim sekmesine dokun.'); } catch (_) {}

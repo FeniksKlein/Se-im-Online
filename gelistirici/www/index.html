@@ -1336,7 +1336,7 @@ function pusulaHtml(s){
     mv_on: "Partinin ilindeki aday adaylarından birine oy ver. En çok oy alan listenin başına yazılır.",
     bel_on: "Partinin belediye başkanı adayını seç.", bel: "İlinin belediye başkanını seç. En çok oyu alan kazanır.",
     kurultay: "Partinin genel başkanını seç.", cb_on: "Partinin cumhurbaşkanı adayını seç.",
-    cb: "Cumhurbaşkanını seç. Oyların yarısından fazlasını alan kazanır; yoksa ilk iki aday ertesi gün ikinci tura kalır.",
+    cb: "Cumhurbaşkanını seç. Oyların yarısından fazlasını alan kazanır; yoksa ilk iki aday 2 gün sonra ikinci tura kalır.",
     cb2: "İkinci tur: iki adaydan birini seç."
   }[s.tur];
   return `<div class="kart duz"><p class="alt">${aciklama}</p>
@@ -1405,7 +1405,7 @@ function sonucHtml(s){
     setTimeout(() => portreleriTazele($("#icerik")), 0);
     return `<section class="sonuc-sahne"><div class="baslik-satir"><h2>${s.tur === "cb2" ? "İkinci tur" : "Cumhurbaşkanlığı"}</h2><span class="kucuk">${fmt(r.toplam)} oy</span></div>
       ${r.kazanan ? `<div class="kazanan-bant">${portre(r.kazanan.kad, (ad[0] || {}).renk, 52)}<div><div class="kucuk">Cumhurbaşkanı seçildi</div><b style="font-family:var(--disp);font-size:26px">${e(r.kazanan.kad)}</b></div></div>`
-        : r.ikinci_tur ? `<div class="kazanan-bant"><div><b style="font-family:var(--disp);font-size:21px">İkinci tura kaldı</b><div class="kucuk">Kimse %50'yi geçemedi; ilk iki aday ertesi gün yeniden yarışacak.</div></div></div>` : ""}
+        : r.ikinci_tur ? `<div class="kazanan-bant"><div><b style="font-family:var(--disp);font-size:21px">İkinci tura kaldı</b><div class="kucuk">Kimse %50'yi geçemedi; ilk iki aday 2 gün sonra yeniden yarışacak.</div></div></div>` : ""}
       ${sonucSatirlari(ad.map(a => ({ kad: a.kad, kisa: a.kisa, renk: a.renk, oy: a.oy })), r.toplam, { kazanan: !!r.kazanan, portre: true })}</section>`;
   }
   if (s.tur === "bel" || s.tur === "kurultay") {

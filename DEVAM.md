@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 12.12.2026 — 2026.12.12-1 SEÇİM GECESİ EKRANI: 4 METİN/GÖRÜNÜM DÜZELTMESİ (yalnız ekran; sunucu DEĞİŞMEDİ; web'de canlı, telefonlara sonraki mağaza sürümüyle)
+- **İstek (Ercan, "Düzelt"):** 13 Aralık erken seçimi öncesi canlı yayın / sonuç ekranları gözden geçirildi, 4 sorun bulundu.
+- **1) İkinci tur tarihi:** ekranlar "ertesi gün" diyordu; sunucu (`oyun._sonuc_cb`) 2. turu ilk turdan **2 gün sonra** kurar. `secim_yayini.js` kazanan kartı artık takvimdeki 2. turun tarihini yazar ("İki aday 15 Aralık günü 08.00–22.00 arasında yeniden sandıkta"; takvimde yoksa "2 gün sonra"). `index.html` CB açıklaması ve klasik sonuç bandı "2 gün sonra".
+- **2) Ad birliği:** yayın `yarisAd` ara seçimde "Olağanüstü …" yazıyordu, Seçim sekmesi "Erken …". Artık mv/cb/cb2'de "Erken …", belediyede "Tekrar …".
+- **3) Üst bant:** "13 Aralık 2026 · Kesin olm…" kesiliyordu. Yıl kalktı (bant başlığında "SEÇİM 2026" var), alt yazı 2 satıra kadar sarar.
+- **4) Bilgi notu:** oyuncu canlı yayını izlerken "Seçim sekmesine dokun" bilgi notu çıkıp listeyi kapatıyordu. `secim_sonuc_vitrini.js` `rozetYaz`: `#yayinKok` açıksa not çıkmaz.
+- **Test:** `secim_yayini_arayuz.js` ve `bel_yayini_arayuz.js` (390/320) TAMAM; `secim_sonuc_vitrini_arayuz.js` bu ortamda değişiklikten ÖNCE de satır 62'de zaman aşımına düşüyor. Ayrıca örnek verili ekran görüntüleriyle (sayım + resmî sonuç, 2. tur) göz kontrolü. `derle.js` çıktısı docs ile birebir (halk-org-davet etiketi hariç).
+
 ## 11.12.2026 — 2026.12.11-3 YÜKSEK MAHKEME BAŞKANI UNVANI + MÜZE SALONU (sunucu: `sql/zz_20261211_ym_baskan_unvan_muze.sql`)
 - **İstek:** Yüksek Mahkeme Başkanı'nın adının yanında "Vatandaş" yazıyordu; görevdeki başkana makam unvanı gelsin. Siyaset Müzesi'nde Yüksek Mahkeme başkanları listesi olsun.
 - **Unvan:** `mahkeme_uye.sira = 1` (Cumhurbaşkanının atadığı mahkeme başkanı) → `unvan_hesap_asil` içinde TBMM Başkanı'ndan hemen sonra "Yüksek Mahkeme Başkanı". `unvan_yenile` aday listesine ve `unvan_parmak_izi`'ne eklendi (başkan değişince unvan yenilenir, görevi biten kişiden düşer). Üyelere (sira 2-3) "Yüksek Mahkeme Üyesi" unvanı (Ercan onayı, 19.53).
