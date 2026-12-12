@@ -44,7 +44,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'secim_harita.j
     const a = await page.evaluate(() => {
       const k = document.getElementById('amHarita');
       return { yol: k.querySelectorAll('path[data-shr-il]').length, metin: k.innerText, sec: k.querySelector('path.sec')?.getAttribute('data-shr-il'),
-        sira: [...document.querySelectorAll('#amSonuc, #amHarita, .am-bolum')].map(e => e.id || 'bolum').slice(0, 3),
+        sira: [...document.querySelectorAll('#amSonuc, #amSonucUst, #amHarita, .am-bolum')].map(e => e.id || 'bolum').slice(0, 3),
         eskiSatir: [...document.querySelectorAll('.am-k b')].some(b => b.textContent === 'Türkiye haritası'),
         tasma: [...document.querySelectorAll('#amHarita *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).length,
         kucuk: [...k.querySelectorAll('button')].filter(b => b.getBoundingClientRect().height < 44).map(b => b.className + ':' + b.textContent + ':' + b.getBoundingClientRect().height.toFixed(1)).join(',') };
@@ -52,7 +52,7 @@ assert.ok(!/https?:\/\/|github\.io|feniksklein\./i.test(kaynak), 'secim_harita.j
     if (a.yol !== 81) hatalar.push(`${gen}: haritada ${a.yol} il`);
     if (a.sec !== '35') hatalar.push(`${gen}: başta oyuncunun ili seçili değil (${a.sec})`);
     if (!/SENİN İLİN/.test(a.metin)) hatalar.push(`${gen}: "Senin ilin" yok`);
-    if (a.sira.join(',') !== 'amSonuc,amHarita,bolum') hatalar.push(`${gen}: yer yanlış ${a.sira}`);
+    if (a.sira.join(',') !== 'amSonucUst,amHarita,bolum') hatalar.push(`${gen}: yer yanlış ${a.sira}`);
     if (a.eskiSatir) hatalar.push(`${gen}: Analiz'deki eski "Türkiye haritası" satırı hâlâ görünüyor`);
     if (a.tasma) hatalar.push(`${gen}: taşma ${a.tasma}`);
     if (a.kucuk) hatalar.push(`${gen}: 44 px altı düğme ${a.kucuk}`);

@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 12.12.2026 — 2026.12.12-4 · MAĞAZA 1.0.24 (31): SEÇİM SONUÇLARI YALNIZ ÜST KUTUDA + "ERKEN" ETİKETİ
+- **İstek (Ercan):** "En üstteki seçim sonuçları kutusu var, altta ayrıca aynı sonuçlar açılıyor; alttakileri kaldır. 22.00–22.30 canlı sonuçları oradan izlesinler, seçim bitince sonuçları oradan görsünler; altta bir daha olmasın."
+- `alt_menu.js`: `secimSonucDev` varken `#amSonuc` (alttaki kartlar) çizilmez. `secim_sonuc_vitrini.js` `devCiz`: üst kutu bütün seçimleri listeler (4 sınırı ve "daha aşağıda" notu kalktı); birden çok ilin tekrar/ara seçim satırı `data-ssv-grup` ile `grupAc` → `modal` içinde haritalı `tekrarKartHtml` (il seçimi, il ekranına geçişte pencere kapanır).
+- `index.html secimTakvimAdi` ve `arayuz.js sahneGrupBasligi`: `ara_neden = 'erken_secim'` ise rozet "Erken" (yayınla aynı); diğer ara seçimler "Olağanüstü".
+- Sunucu tarafı aynı gün: ara/tekrar seçimlerin resmî sonucu vitrinden düşer (`ssv_hesapla` ARA_KESIN_GIZLE).
+- **Test:** `secim_sonuc_vitrini_arayuz.js` üst kutuya göre yeniden yazıldı (alt kart yok, 5 seçim, tekrar penceresi, il seçimi, il ekranı) ve `secim_harita_arayuz.js` 390/320 TAMAM; docs/index.html tarayıcıda hatasız açılıyor.
+- **Mağaza:** `mobil/magaza.json` 1.0.24 (31), notlar `mobil/SURUM_1_0_24.md`.
+
 ## 12.12.2026 — 2026.12.12-3 TÜRKİYE HARİTASI SEÇİM SEKMESİNİN İÇİNDE (yalnız ekran; sunucu DEĞİŞMEDİ; web'de canlı, telefonlara sonraki mağaza sürümüyle)
 - **İstek (Ercan):** "Türkiye menüsü geride kaldı; buradaki interaktifleri daha kalıcı bir yere alalım", "Belediye, vekil, gelişmişlik, oyuncu hepsini oraya al".
 - **Ekran** yeni `www/secim_harita.js` (`window.secimHaritasi`, `shr-`): Seçim sekmesinde sonuç vitrininin (`#amSonuc`) hemen altında `#amHarita`: Belediye · Vekil · Gelişmişlik · Oyuncu düğmeleri (D.haritaMod ortak; 370 px altında 2×2), dokunulabilir 81 il haritası, parti/il sayılı lejant, seçilen ilin kartı (baştan oyuncunun ili, "SENİN İLİN"; belediye başkanı, vekil dağılımı/sandalye, gelişmişlik, oyuncu, fırsat ili), "İlin tüm ayrıntıları" (`ilDetay`), "81 il listesi ve oyuncu arama" (eski Türkiye ekranı, `sekmeAc('harita')`). Veri `harita` RPC'si, D.harita ile ortak, 5 dk önbellek.

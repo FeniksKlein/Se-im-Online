@@ -70,73 +70,59 @@ function senaryo(ad) {
       setInterval(() => { if (window.SO_KESINTISIZ) SO_KESINTISIZ.eylem = Date.now(); }, 50);
     }, senaryo(ad));
     await page.evaluate(() => sekmeAc('k_secim'));
-    await page.waitForSelector('#amSonuc .ssv-kart', { timeout: 8000 });
+    // 12.12.2026 (Ercan): alttaki sonuç kartları kalktı; bütün seçimler yalnız en üstteki büyük kutuda
+    await page.waitForSelector('#amSonucUst .ssv-dev-b', { timeout: 8000 });
     await page.waitForTimeout(300);
-    const b = await page.evaluate(() => {
-      const kap = document.getElementById('amSonuc'), hero = document.querySelector('.am-hero');
-      const tasma = [...document.querySelectorAll('#icerik *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).slice(0, 4).map(el => el.className);
-      const kucuk = [...kap.querySelectorAll('.ssv-git,.ssv-tc button,.ssv-diger summary')].filter(el => el.getBoundingClientRect().height < 44 && el.getBoundingClientRect().height > 0).map(el => el.className);
-      return { hemenAlti: hero && hero.nextElementSibling === kap, kart: kap.querySelectorAll('.ssv-kart').length, canli: kap.querySelectorAll('.ssv-rozet.canli').length,
-        metin: kap.innerText, tasma, kucuk, ilSay: kap.querySelectorAll('.ssv-tc button').length, harita: kap.querySelectorAll('.ssv-th path[data-ssv-tsec]').length };
-    });
-    if (!b.hemenAlti) hatalar.push(`${gen} ${ad}: vitrin arama kutusunun hemen altında değil`);
-    if (b.tasma.length) hatalar.push(`${gen} ${ad}: taşma ${b.tasma}`);
-    if (b.kucuk.length) hatalar.push(`${gen} ${ad}: 44 px altı dokunma alanı ${b.kucuk}`);
-    if (ad === 'canli') {
-      // cb, mv, bel, kurultay + 3 ilin tekrar seçimi tek kartta = 5 kart
-      if (b.kart !== 5) hatalar.push(`${gen} canlı kart sayısı ${b.kart}`);
-      // 12.12.2026: tekrar seçimi kartı haritalı; il düğmeleri + haritada dokunulabilir iller
-      if (b.ilSay !== 3) hatalar.push(`${gen} tekrar seçimi il düğmesi ${b.ilSay}`);
-      if (b.harita !== 3) hatalar.push(`${gen} tekrar seçimi haritada il ${b.harita}`);
-      for (const m of ['CANLI SAYIM', 'Açılan sandık', '%45,9', '22 ilde önde', '%31,3', '80/81 ilde sandık açıldı', 'SANDIK KAPANDI', 'Tekrar Seçimleri', 'Kahramanmaraş']) if (!b.metin.includes(m)) hatalar.push(`${gen} canlı: "${m}" yok`);
-    } else {
-      if (b.kart !== 5) hatalar.push(`${gen} kesin kart sayısı ${b.kart}`);
-      for (const m of ['RESMÎ SONUÇ', '21 belediye', '%29,6', '69 ilde başkan seçildi', '11 ilde eşitlik', 'GENEL BAŞKAN', '2. TUR', '238 sandalye', 'baraj altı', '554 sandalye doldu', '215', 'aday']) if (!b.metin.includes(m)) hatalar.push(`${gen} kesin: "${m}" yok`);
-      // Belediyede 8 parti: 5'i görünür, 3'ü "Tümünü göster" altında
-      const ac = await page.evaluate(() => { const d = document.querySelector('#amSonuc details.ssv-diger'); if (!d) return null; d.querySelector('summary').click(); return d.open; });
-      if (ac !== true) hatalar.push(`${gen} kesin: tümünü göster açılmadı`);
-    }
-    // 11.12.2026: Seçim sekmesinin en üstündeki dev giriş + alt menüdeki rozet
     const dv = await page.evaluate(() => {
       const kok = document.querySelector('[data-am-merkez="secim"]'), ust = document.getElementById('amSonucUst');
       const dug = [...ust.querySelectorAll('.ssv-dev-b')], rz = document.querySelector('nav [data-am-sekme="secim"] .am-srz');
       const r0 = ust.getBoundingClientRect();
+      const tasma = [...document.querySelectorAll('#icerik *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; }).slice(0, 4).map(el => el.className);
       return { ilk: kok && kok.firstElementChild === ust, ustte: r0.top < 260, metin: ust.innerText, dugme: dug.length, kucuk: dug.filter(d => d.getBoundingClientRect().height < 56).length,
         sinif: (ust.querySelector('.ssv-dev-k') || {}).className || '', rozet: rz ? rz.textContent : null, ilkId: dug[0] ? dug[0].getAttribute('data-ssv-git') : null,
-        kaydir: ust.querySelectorAll('[data-ssv-kaydir]').length };
+        grup: ust.querySelectorAll('[data-ssv-grup]').length, altKart: document.querySelectorAll('#amSonuc, #icerik .ssv-kart').length, tasma };
     });
-    if (!dv.ilk || !dv.ustte) hatalar.push(`${gen} ${ad}: dev giriş sayfanın en üstünde değil`);
-    if (dv.kucuk) hatalar.push(`${gen} ${ad}: dev düğme 56 px altı`);
+    if (!dv.ilk || !dv.ustte) hatalar.push(`${gen} ${ad}: büyük kutu sayfanın en üstünde değil`);
+    if (dv.kucuk) hatalar.push(`${gen} ${ad}: büyük kutu düğmesi 56 px altı`);
+    if (dv.altKart) hatalar.push(`${gen} ${ad}: alttaki sonuç kartları hâlâ görünüyor (${dv.altKart})`);
+    if (dv.tasma.length) hatalar.push(`${gen} ${ad}: taşma ${dv.tasma}`);
+    if (/daha aşağıda/.test(dv.metin)) hatalar.push(`${gen} ${ad}: "daha aşağıda" notu kalmış`);
     if (ad === 'canli') {
-      for (const m of ['CANLI', 'Seçim sonuçları şu an açıklanıyor', 'CANLI İZLE', 'Cumhurbaşkanlığı Seçimi', 'Belediye Başkanlığı Seçimi', 'Tekrar Seçimleri (3 il)', '1 seçim daha aşağıda']) if (!dv.metin.includes(m)) hatalar.push(`${gen} canlı dev: "${m}" yok`);
-      if (dv.dugme !== 4 || dv.ilkId !== '7' || dv.kaydir !== 1) hatalar.push(`${gen} canlı dev düğmeleri ${dv.dugme} ${dv.ilkId} ${dv.kaydir}`);
+      for (const m of ['CANLI', 'Seçim sonuçları şu an açıklanıyor', 'CANLI İZLE', 'Cumhurbaşkanlığı Seçimi', 'Genel Seçim', 'Belediye Başkanlığı Seçimi', 'Tekrar Seçimleri (3 il)', 'Kurultayı']) if (!dv.metin.includes(m)) hatalar.push(`${gen} canlı kutu: "${m}" yok`);
+      if (dv.dugme !== 5 || dv.ilkId !== '7' || dv.grup !== 1) hatalar.push(`${gen} canlı kutu düğmeleri ${dv.dugme} ${dv.ilkId} ${dv.grup}`);
       if (dv.rozet !== 'CANLI') hatalar.push(`${gen} canlı: Seçim sekmesinde CANLI rozeti yok (${dv.rozet})`);
+      // Tekrar seçimleri satırı → haritalı tekrar kartı pencerede; ile dokun, ilin ekranını aç
+      await page.evaluate(() => document.querySelector('#amSonucUst [data-ssv-grup]').click());
+      await page.waitForSelector('#modal #ssvGrupKap .ssv-th path[data-ssv-tsec]', { timeout: 4000 }).catch(() => {});
+      const g = await page.evaluate(() => { const k = document.getElementById('ssvGrupKap'); return k ? { il: k.querySelectorAll('.ssv-tc button').length, hr: k.querySelectorAll('.ssv-th path[data-ssv-tsec]').length, metin: k.innerText } : null; });
+      if (!g || g.il !== 3 || g.hr !== 3 || !/Kahramanmaraş/.test(g.metin)) hatalar.push(`${gen} tekrar seçimleri penceresi ${JSON.stringify(g && { il: g.il, hr: g.hr })}`);
+      await page.evaluate(() => document.querySelectorAll('#ssvGrupKap .ssv-tc button')[1].click());
+      const sec = await page.evaluate(() => (document.querySelector('#ssvGrupKap .ssv-tc button.sec') || {}).textContent || '');
+      if (!/Bitlis/.test(sec)) hatalar.push(`${gen} pencerede il seçimi çalışmadı (${sec})`);
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${klasor}/${gen}_tekrar_pencere.png` });
+      await page.evaluate(() => document.querySelector('#ssvGrupKap [data-ssv-git]').click());
+      await page.waitForTimeout(120);
+      const pg = await page.evaluate(() => ({ acilan: window.__acilan.slice(), modal: !!document.getElementById('modal') }));
+      if (!pg.acilan.length || pg.modal) hatalar.push(`${gen} pencereden il ekranı açılmadı ${JSON.stringify(pg)}`);
+      await page.evaluate(() => { window.__acilan = []; return sekmeAc('k_secim'); });
+      await page.waitForSelector('#amSonucUst .ssv-dev-b');
     } else {
-      for (const m of ['SONUÇLAR AÇIKLANDI', 'Seçim sonuçları açıklandı', 'SONUÇLARI GÖR']) if (!dv.metin.includes(m)) hatalar.push(`${gen} kesin dev: "${m}" yok`);
-      if (!/kesin/.test(dv.sinif)) hatalar.push(`${gen} kesin dev sınıfı ${dv.sinif}`);
+      for (const m of ['SONUÇLAR AÇIKLANDI', 'Seçim sonuçları açıklandı', 'SONUÇLARI GÖR', 'Cumhurbaşkanlığı Seçimi', 'Genel Seçim', 'Belediye Başkanlığı Seçimi', 'Kurultayı']) if (!dv.metin.includes(m)) hatalar.push(`${gen} kesin kutu: "${m}" yok`);
+      if (!/kesin/.test(dv.sinif)) hatalar.push(`${gen} kesin kutu sınıfı ${dv.sinif}`);
+      if (dv.dugme !== 5) hatalar.push(`${gen} kesin kutu düğme sayısı ${dv.dugme}`);
       if (dv.rozet) hatalar.push(`${gen} kesin: Seçim sekmesi açıkken rozet kalmamalı (${dv.rozet})`);
     }
     await page.evaluate(() => document.querySelector('#amSonucUst .ssv-dev-b[data-ssv-git]').click());
     await page.waitForTimeout(120);
-    if (!(await page.evaluate(() => window.__acilan.length))) hatalar.push(`${gen} ${ad}: dev düğmeye dokununca seçim ekranı açılmadı`);
-    await page.evaluate(() => { window.__acilan = []; return sekmeAc('k_secim'); });
-    await page.waitForSelector('#amSonuc .ssv-kart');
-    await page.waitForTimeout(900);
-    await page.screenshot({ path: `${klasor}/${gen}_${ad}_ust.png` });
-    // karta dokun → seçimin kendi ekranı
-    await page.evaluate(() => document.querySelector('#amSonuc [data-ssv-git]').click());
-    await page.waitForTimeout(150);
     const acilan = await page.evaluate(() => window.__acilan.slice());
-    if (!acilan.length) hatalar.push(`${gen} ${ad}: dokununca seçim ekranı açılmadı`);
+    if (!acilan.length) hatalar.push(`${gen} ${ad}: kutudaki düğmeye dokununca seçim ekranı açılmadı`);
     if (sayfaHata.length) hatalar.push(`${gen} ${ad}: sayfa hatası ${sayfaHata}`);
-    // yeniden ekrana gel: ikinci kez sunucuya gitmeden önbellekten çizer
     await page.evaluate(() => sekmeAc('k_secim'));
-    await page.waitForSelector('#amSonuc .ssv-kart');
-    const cagri = await page.evaluate(() => window.__ssvCagri);
-    if (cagri !== 1) hatalar.push(`${gen} ${ad}: istemci önbelleği çalışmadı (${cagri} çağrı)`);
-    await page.setViewportSize({ width: gen, height: 2600 });
-    await page.screenshot({ path: `${klasor}/${gen}_${ad}.png` });
-    console.log(gen, ad, b.kart, 'kart', acilan);
+    await page.waitForSelector('#amSonucUst .ssv-dev-b');
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${klasor}/${gen}_${ad}_ust.png` });
+    console.log(gen, ad, dv.dugme, 'düğme', acilan);
     await page.close();
   }
   await browser.close();

@@ -254,7 +254,7 @@ function sahneGrupBasligi(G) {
   const k = G.kayit, ana = G.grup === "gen" ? (k.mv || k.cb || k.cb2) : G.grup === "bel" ? k.bel : k.kurultay;
   const ad = G.grup === "gen" ? (k.mv ? "Genel Seçim" : "Cumhurbaşkanlığı Seçimi") : ana ? secimTakvimAdi(ana) : "Seçim";
   const kapsam = G.grup === "gen" ? (k.mv && k.cb ? "Milletvekili ve Cumhurbaşkanlığı" : k.mv ? "Milletvekilliği" : "Cumhurbaşkanlığı") : "";
-  const ara = ana && ana.ara && G.grup === "gen" ? '<span class="rozet kirmizi" style="margin-right:5px">Olağanüstü</span>' : "";
+  const ara = ana && ana.ara && G.grup === "gen" ? '<span class="rozet kirmizi" style="margin-right:5px">' + (ana.ara_neden === "erken_secim" ? "Erken" : "Olağanüstü") + '</span>' : "";
   const sandik = ana && ana.oy_bas ? `Sandık ${tarih(ana.oy_bas)} ${saatYaz(ana.oy_bas)}–${saatYaz(ana.oy_bit)}` : "";
   return { ad: ara + (G.grup === "gen" ? e(ad) : ad), alt: [kapsam, sandik].filter(Boolean).join(" · "), ana };
 }

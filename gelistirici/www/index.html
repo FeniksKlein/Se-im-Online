@@ -1036,7 +1036,7 @@ function secimTakvimAdi(s){
   const hedef = s.hedef_il_ad ? " · " + e(s.hedef_il_ad)
     : s.hedef_parti ? " · " + e(s.hedef_parti.kisa || s.hedef_parti.ad || "") : "";
   if (s.ara_neden === "mv_ara") return '<span class="rozet kirmizi" style="margin-right:5px">Ara seçim</span>Milletvekili Ara Seçimi' + hedef;   // 02.12.2026
-  return (s.ara ? '<span class="rozet kirmizi" style="margin-right:5px">Olağanüstü</span>' : "") + e(tur.ad) + hedef;
+  return (s.ara ? '<span class="rozet kirmizi" style="margin-right:5px">' + (s.ara_neden === "erken_secim" ? "Erken" : "Olağanüstü") + '</span>' : "") + e(tur.ad) + hedef;   // 12.12.2026: erken seçim "Erken" (canlı yayınla aynı)
 }
 function olayKarti(s){
   const p = D.durum.profil, tur = TUR[s.tur];

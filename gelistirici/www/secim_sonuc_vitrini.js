@@ -433,7 +433,7 @@
       git = ANA.indexOf(gr.l[0].tur) >= 0 ? 'CANLI İZLE ›' : 'AÇ ›';
       cubuk = '<span class="ssv-dev-ilerle"><u style="width:' + gr.yuzde.toFixed(1) + '%"></u></span>';
     } else { alt = 'Sandıklar kapandı · sonuç ' + saat(gr.sonuc_at) + '\'te burada'; git = 'AÇ ›'; }
-    return '<button type="button" class="ssv-dev-b" ' + (gr.id ? 'data-ssv-git="' + gr.id + '"' : 'data-ssv-kaydir="1"') + '><b>' + esc(gr.ad) + '</b><small>' + esc(alt) + '</small><i>' + git + '</i>' + cubuk + '</button>';
+    return '<button type="button" class="ssv-dev-b" ' + (gr.id ? 'data-ssv-git="' + gr.id + '"' : 'data-ssv-grup="' + esc(String(gr.sonuc_at)) + '"') + '><b>' + esc(gr.ad) + '</b><small>' + esc(alt) + '</small><i>' + git + '</i>' + cubuk + '</button>';
   }
   function devCiz(el, v) {
     var gl = gruplar(v);
@@ -455,11 +455,29 @@
     }
     // ana seçimler (CB, genel seçim, belediye) önce
     liste = liste.slice().sort(function (a, b) { return (b.ana ? 1 : 0) - (a.ana ? 1 : 0); });
-    var ilk = liste.slice(0, 4), kalan = liste.length - ilk.length;
+    // 12.12.2026 (Ercan): alttaki sonuç kartları kalktı; üst kutu bütün seçimleri listeler, "aşağıda" notu yok
+    var ilk = liste, kalan = 0;
     el.innerHTML = '<section class="ssv-dev-k' + sinif + '" aria-label="' + esc(bas) + '"><div class="ssv-dev-ust">' + roz +
       '<span class="z">' + (canli.length ? 'Kendiliğinden yenilenir' : sinif === ' kesin' ? 'Son 24 saat' : '') + '</span></div>' +
       '<h3>' + esc(bas) + '</h3><p>' + esc(yazi) + '</p>' + ilk.map(devSatir).join('') +
       (kalan > 0 ? '<div class="ssv-dev-alt">' + kalan + ' seçim daha aşağıda, "Seçim sonuçları" başlığında</div>' : '') + '</section>';
+  }
+  // Aynı saatte birden çok ilde tekrar/ara seçim: haritalı tekrar kartı pencerede (il seçimi, il ekranı)
+  function grupAc(key) {
+    var gl = gruplar(S.veri).filter(function (x) { return String(x.sonuc_at) === String(key) && x.l.length > 1; })[0];
+    if (!gl || typeof modal !== 'function') return;
+    var m = modal('<div id="ssvGrupKap"></div>'), kap = m && m.querySelector ? m.querySelector('#ssvGrupKap') : document.getElementById('ssvGrupKap');
+    if (!kap) return;
+    var ciz2 = function () { try { var g2 = gruplar(S.veri).filter(function (x) { return String(x.sonuc_at) === String(key) && x.l.length > 1; })[0] || gl; kap.innerHTML = tekrarKartHtml(g2.l); } catch (_) {} };
+    ciz2();
+    kap.addEventListener('click', function (ev) {
+      var t = ev.target.closest && ev.target.closest('[data-ssv-tsec]');
+      if (t) { var pr = String(t.getAttribute('data-ssv-tsec')).split('|'); if (!S.tsec) S.tsec = {}; S.tsec[pr[0]] = +pr[1]; ev.preventDefault(); ciz2(); return; }
+      var b = ev.target.closest && ev.target.closest('[data-ssv-git]'); if (!b) return;
+      ev.preventDefault();
+      try { if (typeof modalKapat === 'function') modalKapat(); } catch (_) {}
+      ac(+b.getAttribute('data-ssv-git'));
+    });
   }
   function devBagla(el) {
     if (el._ssvBagli) return; el._ssvBagli = true;
@@ -467,6 +485,7 @@
       var b = ev.target.closest && ev.target.closest('.ssv-dev-b'); if (!b) return;
       ev.preventDefault();
       if (b.getAttribute('data-ssv-git')) return ac(+b.getAttribute('data-ssv-git'));
+      if (b.getAttribute('data-ssv-grup')) return grupAc(b.getAttribute('data-ssv-grup'));
       var hedef = document.getElementById('amSonuc');
       if (hedef) try { hedef.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { hedef.scrollIntoView(); }
     });

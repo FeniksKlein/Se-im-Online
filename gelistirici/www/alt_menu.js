@@ -531,7 +531,8 @@
       '<section class="am-hero"><span class="am-hi">' + svg(s.ik) + '</span><small>' + (k === 'ben' ? 'KİŞİSEL' : k === 'medya' ? '<span class="am-yayin">● YAYINDA</span> MEDYA VE KÜLTÜR MERKEZİ' : 'KONU MERKEZİ') + '</small><h2>' + esc(m.baslik) + '</h2><p>' + esc(m.alt) + '</p>' +
       '<label class="am-ara">' + svg('ara') + '<input type="search" id="amAra" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Bu bölümde ara…" aria-label="' + esc(m.baslik) + ' bölümünde ara"></label></section>' +
       // 10.12.2026 (Ercan): Seçim sonuçları, arama kutusunun hemen altında 24 saat (secim_sonuc_vitrini.js)
-      (k === 'secim' && var_('secimSonucVitrini') ? '<div id="amSonuc"></div>' : '') +
+      // 12.12.2026 (Ercan): üstteki büyük kutu varken alttaki sonuç kartları gösterilmez (aynı sonuçlar iki kez olmasın)
+      (k === 'secim' && var_('secimSonucVitrini') && !var_('secimSonucDev') ? '<div id="amSonuc"></div>' : '') +
       // 12.12.2026 (Ercan): Türkiye haritası Seçim sekmesinin içinde, sonuçların altında (secim_harita.js)
       (k === 'secim' && var_('secimHaritasi') ? '<div id="amHarita"></div>' : '') +
       '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
