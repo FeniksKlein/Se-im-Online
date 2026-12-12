@@ -32,6 +32,14 @@
     },
     "FirebaseMessaging": {
       "presentationOptions": []
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "statsUrl": "",
+      "appReadyTimeout": 20000,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true,
+      "resetWhenUpdate": true
     }
   },
   "experimental": {

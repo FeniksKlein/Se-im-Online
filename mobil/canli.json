@@ -1,0 +1,5 @@
+{
+  "aciklama": "Mağazasız ekran güncellemesi (canlı paket) ayarları. min_native: canlı paketin çalışması için gereken en düşük mağaza sürümü. Yeni bir telefon özelliği (eklenti, izin) gerektiren bir değişiklik yapıldığında yükseltilir; daha eski uygulamalar o paketi indirmez, mağaza güncellemesini bekler.",
+  "adres": "https://feniksklein.github.io/Se-im-Online/canli",
+  "min_native": "1.0.25"
+}

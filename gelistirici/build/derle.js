@@ -203,6 +203,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','secim_sonuc_vitrini.js'),'utf8')+'</script></body>');
 // 12.12.2026: Türkiye haritası Seçim sekmesinin içinde (shr-) — Belediye/Vekil/Gelişmişlik/Oyuncu, il kartı.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','secim_harita.js'),'utf8')+'</script></body>');
+// 12.12.2026: Mağazasız ekran güncellemesi (canlı paket) — telefonda yeni ekran paketini indirir; webde hiçbir şey yapmaz. EN SONDA kalmalı.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});

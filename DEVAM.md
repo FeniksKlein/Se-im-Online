@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 12.12.2026 — 2026.12.12-6 · MAĞAZA 1.0.25 (32): MAĞAZASIZ EKRAN GÜNCELLEMESİ (CANLI PAKET)
+- **İstek (Ercan):** Apple onayı yavaş; menü/ekran değişiklikleri mağaza beklemeden telefonlara gitsin.
+- **Telefon:** `@capgo/capacitor-updater` 8.54.3 (MPL-2.0, "No Cloud" elle mod; `capacitor.config.json` CapacitorUpdater: autoUpdate false, statsUrl "", appReadyTimeout 20000, autoDeleteFailed/Previous, resetWhenUpdate). iOS 2.5.2 reddi yaşatan eski sürümler değil (≥8.51.22).
+- **Ekran** `gelistirici/www/canli_guncelleme.js` (derle.js'te EN SONDA; webde ve eklentisiz uygulamada hiçbir şey yapmaz): ana parçalar (sekmeAc, API, #app) hazırsa `notifyAppReady`; açılışta 8 sn sonra ve her `resume`da (10 dk sınırı) `docs/canli/surum.json` → sürüm `UYGULAMA_SURUM`'dan büyükse ve `min_native` ≤ uygulama sürümü ise `download` + `next` (oyuncu çıkınca devreye girer).
+- **Yayın:** `gelistirici/build/canli_paket.js` (magaza_paketi.js ile mobil/www → `docs/canli/paket.zip` + `surum.json`, sha256, boyut); `.github/workflows/canli-paket.yml` yalnız `gelistirici/SURUM` ya da `mobil/canli.json` değişince çalışır. **Telefonlara ekran değişikliği göndermek = SURUM'u yükseltip göndermek.** Yeni eklenti/izin gerektiren değişiklikte `mobil/canli.json` min_native yükseltilir ve mağaza sürümü çıkarılır.
+- **Dikkat:** paket ~2,2 MB; GitHub Pages aylık ~100 GB yumuşak sınırı var (1000 oyuncu × 2,2 MB ≈ 2,2 GB/yayın) → günde birkaç yayından fazlası gerekirse paketi Supabase Storage'a taşı.
+- **Test:** `gelistirici/test/canli_guncelleme_arayuz.js` (yeni paket indirilir+sıraya alınır, aynı sürüm indirilmez, min_native tutmazsa indirilmez, bozuk pakette notifyAppReady yok) TAMAM. Gerçek cihazda ilk deneme 1.0.25 yüklenince yapılacak.
+
 ## 12.12.2026 — 2026.12.12-4 · MAĞAZA 1.0.24 (31): SEÇİM SONUÇLARI YALNIZ ÜST KUTUDA + "ERKEN" ETİKETİ
 - **İstek (Ercan):** "En üstteki seçim sonuçları kutusu var, altta ayrıca aynı sonuçlar açılıyor; alttakileri kaldır. 22.00–22.30 canlı sonuçları oradan izlesinler, seçim bitince sonuçları oradan görsünler; altta bir daha olmasın."
 - `alt_menu.js`: `secimSonucDev` varken `#amSonuc` (alttaki kartlar) çizilmez. `secim_sonuc_vitrini.js` `devCiz`: üst kutu bütün seçimleri listeler (4 sınırı ve "daha aşağıda" notu kalktı); birden çok ilin tekrar/ara seçim satırı `data-ssv-grup` ile `grupAc` → `modal` içinde haritalı `tekrarKartHtml` (il seçimi, il ekranına geçişte pencere kapanır).

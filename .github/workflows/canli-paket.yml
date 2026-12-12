@@ -1,0 +1,59 @@
+# Mağazasız ekran güncellemesi — canlı paket
+# Oyunun sürümü (gelistirici/SURUM) yükseltilince telefon uygulamasının ekran paketini derler,
+# docs/canli/paket.zip + surum.json olarak yayınlar. 1.0.25 ve sonraki telefon uygulamaları bunu kendiliğinden
+# indirir; oyuncu uygulamadan çıkıp yeniden girince yeni ekranlar devreye girer.
+name: Canlı paket (mağazasız güncelleme)
+
+on:
+  push:
+    branches: [main]
+    # Yalnız sürüm numarası (gelistirici/SURUM) değişince yayınlar: her küçük kayıt telefonlara 2 MB indirme yaptırmasın.
+    paths:
+      - "gelistirici/SURUM"
+      - "mobil/canli.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: canli-paket
+  cancel-in-progress: true
+
+jobs:
+  paket:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Supabase istemcisi
+        working-directory: mobil
+        run: |
+          for deneme in 1 2 3; do
+            if npm install --no-audit --no-fund --ignore-scripts; then break; fi
+            sleep 8
+          done
+      - name: Paketi derle
+        run: node gelistirici/build/canli_paket.js
+      - name: Paket açılıyor mu? (temel modüller)
+        run: |
+          cd mobil/www
+          for isaret in "SO_ALT_MENU" "secimHaritasi" "secimSonucDev" "[canlı paket]" "function sekmeAc"; do
+            grep -q -- "$isaret" index.html || { echo "Pakette bulunamadı: $isaret"; exit 1; }
+          done
+      - name: Yayınla
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/canli/paket.zip docs/canli/surum.json
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -m "canlı paket $(cat gelistirici/SURUM) [skip ci]"
+          for deneme in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push origin HEAD:main && exit 0
+            sleep $((deneme * 5))
+          done
+          exit 1
