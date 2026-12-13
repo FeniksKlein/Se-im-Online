@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 13.12.2026 — 2026.12.13-1 · SİYASET YARIŞMASI: 21:15, BEKLEME ODASI, ŞIK YÜZDELERİ (Ercan: "yayına al" / "İşle")
+- **Sunucu (canlıda):** haftalık saat `sy_ayar.saat` 21:15, sorular arası `ara_ms` 8500 (süre bitimi → yeni soru 10 sn; 15 soru ≈ 6 dk). 13 Aralık yarışması (id 2) 21:15'e alındı, takvim yeniden dizildi, kayıtlılara bildirim gitti; 21:00 duyurusu tek seferlik cron `sy-duyuru-20261213`.
+- **Yüzdeler:** `yarisma_sonuc` artık `dagilim` (oyuncunun şık sırasıyla sayılar), `cevaplayan`, `aciklama_asil` döner; mağazadaki eski ekranlar için yüzdeler `aciklama` satırına yazıyla eklenir ("Oyuncuların cevapları: A %… · B %…"). Dizin `sy_cevap_soru`. Kaynak `sql/zz_20261213_siyaset_yarismasi_yuzde.sql`.
+- **Ekran (`siyaset_yarismasi.js`; canlı web + canlı paket 1.0.25+, mağazada sonraki sürümle):** başlamaya 5 dk kala "Bekleme odası açık", son 1 dk büyük geri sayım, soru süresi kutuları (takvimden ara süresi), sonuçta şık yüzde çubukları ve "Sonraki soru N saniye sonra". Eski sunucu yanıtıyla da çalışır (dagilim yoksa çubuk çizmez).
+- **Bekleyen:** yarışmadan 15 dk önceki duyuru her hafta kendiliğinden gitmiyor (bu hafta elle kuruldu); `sy_tick` yalnız push hatırlatması atıyor.
+
 ## 12.12.2026 — 2026.12.12-8 · KISA GÖREV VAAT CEZASI İADESİ + MENAJER KADRODAN ÇIKARMA (Ercan: "Sen uygula")
 - **İade:** 7 günden kısa görevde vaat cezası yemiş 16 oyuncuya (silinmiş/engelli hariç) itibar ve kıdem (vaat başına 3) iade edildi; kayıt `oyun.vaat_ceza_iade`, oyunculara bildirim.
 - **Menajer:** `muzik_islem('menajer_cikar', {sarkici})` — eğitime 3 gün içinde başlamayan ya da 3 gündür girmeyen şarkıcı kadrodan çıkarılır (süren kayıt/planlı konser varken olmaz); kaynak `sql/zz_20261212_destek_duzeltmeleri.sql` 4. blok. Ekran `muzik_sektoru.js` KADRO satırında "Kadrodan çıkar" (yalnız yönetici).
