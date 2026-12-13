@@ -464,6 +464,9 @@
         <div class="yy-kayan" aria-hidden="true"><b>SON DAKİKA</b><div class="yy-kayan-ic"><span id="yyKayan"></span></div></div>
       </div>
       <div class="yy-sekmeler" id="yySekmeler" hidden></div>
+      <!-- 13.12.2026 (Ercan): canlı harita CB/MV sekmelerinin hemen altında, sonuç kartının üstünde -->
+      <section class="yy-kart"><div class="yy-kb"><h3>Türkiye haritası</h3><span id="yyHaritaNot">İle dokun</span></div>
+        <div class="yy-harita" id="yyHarita"></div><div class="yy-lejant" id="yyLejant"></div><div class="yy-il" id="yyIl" hidden></div></section>
       <div id="yyEvre"></div>
       <section class="yy-skor" id="yySkor"></section>
       <section class="yy-kart"><div class="yy-kb"><h3 id="yyListeBas">Adaylar</h3><span id="yyListeNot"></span></div>
@@ -472,8 +475,6 @@
       <div id="yyIttifak"></div>
       <section class="yy-kart"><div class="yy-kb" style="justify-content:flex-start;gap:10px"><span class="yy-mik">${IK.mik}</span><h3 style="flex:1">Stüdyo</h3><span>Canlı yorum</span></div>
         <div id="yyYorum" aria-live="polite"></div></section>
-      <section class="yy-kart"><div class="yy-kb"><h3>Türkiye haritası</h3><span id="yyHaritaNot">İle dokun</span></div>
-        <div class="yy-harita" id="yyHarita"></div><div class="yy-lejant" id="yyLejant"></div><div class="yy-il" id="yyIl" hidden></div></section>
       <section class="yy-kart"><div class="yy-kb"><h3>Son açılan sandıklar</h3><span id="yyAkisNot"></span></div><ol class="yy-akis" id="yyAkis"></ol></section>
       <details class="yy-kart yy-iller" id="yyIllerKutu"><summary id="yyIllerBas">İl il sayım</summary><div id="yyIller" style="margin-top:8px"></div></details>
       <div class="yy-alt" id="yyAlt"></div>
