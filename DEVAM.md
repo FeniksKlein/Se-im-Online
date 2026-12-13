@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 13.12.2026 — 2026.12.13-3 · MİLLETVEKİLİ PARTİ GEÇİŞİ: GENEL BAŞKAN ONAYI (Ercan: "Bunu yayına al")
+- Gerçek usul (SPK m.6, m.12; Anayasa m.84): partiden ayrılmak serbest, vekillik düşmez; partiye girmek o partinin kabulüne bağlı.
+- **Sunucu (canlıda, `sql/zz_20261213_mv_parti_basvuru.sql`):** `partiye_katil` görevdeki milletvekili için (hedef partinin GB'si varsa) doğrudan katmaz, `oyun.mv_parti_basvuru` kaydı açar, GB'ye ve vekile bildirim gider; dönen `durum`a `parti_basvuru` eklenir. GB: `mv_parti_basvurulari()`, `mv_parti_basvuru_karar(id, kabul)`; vekil: `mv_parti_basvuru_geri_al()`. 48 saatte karar yoksa `mv_parti_basvuru_tick` (zamanlayıcı, 5 dk) kabul eder. Ret sonrası aynı partiye 24 saat başvuru yok. GB'siz partiye vekil doğrudan katılır. Sıradan üyelik değişmedi.
+- **Ekran (`mv_parti_basvuru.js`):** vekil "Katıl"da başvuru onayı ve doğru mesaj; GB kendi parti sayfasında "Milletvekili katılım başvuruları" kartı (Kabul / Reddet). Eski telefonlarda ekran yok: vekil "Partiye katıldın" yazısı görür ama bildirim gerçeği söyler; GB bildirimle haberdar olur, karar vermezse 48 saatte kabul.
+
 ## 13.12.2026 — 2026.12.13-2 · SİYASET YARIŞMASI: HESAP YAŞI ŞARTI KALDIRILDI (Ercan)
 - `sy_ayar.min_gun` = 0 (canlıda); yarışmaya yeni açılan hesap da katılır. "Nasıl oynanır?"da hesap yaşı cümlesi min_gun 0 iken yazılmaz (`siyaset_yarismasi.js`). Mağazadaki eski ekranlar cümleyi "en az 0 günlük" diye gösterir (metin telefonda). Her cihazdan bir kişi kuralı duruyor.
 
