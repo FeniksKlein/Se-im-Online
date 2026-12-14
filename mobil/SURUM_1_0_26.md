@@ -1,4 +1,4 @@
-# 1.0.26 (33)
+# 1.0.26 (Android sürüm kodu 34 — 33 Play'de daha önce kullanılmış; iOS derleme 33)
 Oyun sürümü 2026.12.14-1. 1.0.25'in her şeyini içerir (1.0.25 mağazada onay bekliyorsa onun yerine bu gönderilir). Yeni telefon izni ya da eklentisi yok; `mobil/canli.json` min_native 1.0.25 kalır (1.0.25 kullanan telefonlar bu ekranları mağaza beklemeden canlı paketle alır).
 
 - **Olağanüstü kurultay imzası (sunucu canlıda):** imza vermek için en az 3 gündür o partinin üyesi olmak gerekir (eskiden hesap yaşı 3 gündü); kampanyayı en az 7 gündür partide olan üye başlatır. %40 eşiğinin paydası da yalnız imza verebilecek, son 3 günde aktif üyeler. İmza paneli kuralı sunucudan gösterir; hakkı olmayana düğme yerine hakkının başlayacağı tarih yazar.
