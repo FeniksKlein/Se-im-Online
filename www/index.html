@@ -43715,7 +43715,8 @@ document.addEventListener('click',async ev=>{
     const ms = new Date(g.son).getTime() - simdi(), acil = ms < 6 * 36e5;
     const btn = g.elle ? `<button class="btn altin" onclick="vlGorevAc(${Number(g.id)})">Görevi yerine getir</button>`
       : g.kod === "kurul" ? `<button class="btn ikinci" onclick="vlKurulForm()">Kurulu topla</button>`
-      : g.kod === "cimer" ? `<button class="btn ikinci" onclick="typeof cimerEkrani==='function'?ekranAc(cimerEkrani):toast('CİMER ekranını aç',true)">CİMER'de yanıtla</button>` : "";
+      : g.kod === "cimer" ? `<button class="btn ikinci" onclick="typeof cimerEkrani==='function'?ekranAc(cimerEkrani):toast('CİMER ekranını aç',true)">CİMER'de yanıtla</button>`
+      : g.kod === "himaye" && g.kaynak === "etkinlik" && g.kaynak_id ? `<button class="btn altin" onclick="vlHimaye(${Number(g.kaynak_id)})">Himayene al</button>` /* VALI_HIMAYE_20261215 */ : "";
     return `<div class="vlx-gorev${acil ? " acil" : ""}"><span class="vlx-gi" aria-hidden="true">${GIKON[g.kod] || "•"}</span><div class="vlx-gg"><b>${e(g.baslik)}</b><p>${e(g.aciklama || "")}</p>
       <span class="vlx-gs">Son: ${tarihSaat(g.son)} · kalan ${kalanYazi(g.son)}</span>${btn}</div></div>`;
   }
@@ -43759,6 +43760,8 @@ document.addEventListener('click',async ev=>{
         : `<div class="alan"><label for="vlKG${Number(k.id)}">Görüşün (isteğe bağlı, en çok 600 karakter)</label><textarea id="vlKG${Number(k.id)}" rows="3" maxlength="600" placeholder="Kurula sunacağın görüş ya da öneri"></textarea></div>
            <button class="btn altin" onclick="vlKurulKatil(${Number(k.id)})">Kurula katıl</button>`}</section>`).join("");
   }
+  /* VALI_HIMAYE_20261215 · Destek #2211: dernek etkinliğini valilik himayesine al */
+  window.vlHimaye = async id => { if (!await onayla("Valilik himayesi", "Etkinlik valilik himayesine alınır: ile katkısı ve derneğin kazanacağı etki puanı 1,5 katına çıkar. Haftada en çok 2 etkinlik himaye edilebilir.", "Himayene al")) return; return calis(() => rpc("vali_himaye_ver", { p_etkinlik: Number(id) }), "Etkinlik valilik himayesine alındı."); };
   window.vlGorevAc = id => {
     const m = window._vlMasa || {}, g = (m.acik || []).find(x => Number(x.id) === Number(id)); if (!g) return toast("Görev bulunamadı.", true);
     const sec = g.secenekler || [];
