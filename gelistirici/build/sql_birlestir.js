@@ -440,6 +440,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261213_mv_parti_basvuru.sql',
   // 14.12.2026: Olağanüstü kurultay imzası 3 gün parti üyeliği; vekil geçişinde GB onayı GB'nin uygulama sürümüne göre; teknoloji fabrikası satış rehberi + Elektronik Mağazası yerli tedarik.
   'zz_20261214_imza_vekil_teknoloji.sql',
+  // 14.12.2026: Kuyumcu/döviz — borsa altın/döviz fiyatı çarşı kuruyla tek, borsa komisyonu altın %1,5 döviz %1, saatlik halk müşterisi (meslek_npc_tick).
+  'zz_20261214_kuyumcu_doviz_carsi.sql',
   // 11.12.2026: YÜK KALKANI 2 — sık yoklanan ~60 okuma işlevi için sunucu tarafı yanıt önbelleği, ön-istek kancası, seçim anında
   // kademeli geçiş ve kritik anda önceden 2. kademe. İşlevleri SARAR (asıl gövde oyun.<ad>_asil olur); bu yüzden o işlevleri
   // yeniden yazan bütün dosyalardan SONRA, LİSTENİN SONUNDA kalmalı. Sonradan yeniden yazılan işlevi kalkan2_bakim 5 dk içinde yeniden sarar.

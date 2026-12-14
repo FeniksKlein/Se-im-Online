@@ -1,7 +1,4 @@
--- 14.12.2026 · ONAY BEKLİYOR (Ercan) — canlıya UYGULANMADI.
--- Otomatik güvenlik denetimi, yüzlerce oyuncunun borsa varlık değerini değiştirdiği için bu adımı sahibin onayına bıraktı.
--- Onaylanırsa: Supabase SQL Editor'de bu dosyanın tamamını çalıştır, sonra dosyayı gelistirici/sql/ altına taşıyıp sql_birlestir.js listesine ekle.
--- Ekran tarafı (piyasa.js, meslek_carsi.js) bu alanlar gelmezse eski görünümle çalışır.
+-- 14.12.2026 · Ercan onayıyla CANLIDA (15:15). Önce yedek: yedek_20261214_141835_877616.
 
 -------------------------------------------------------------------------------
 -- 4) KUYUMCU VE DÖVİZ BÜROSU TİCARETİ
