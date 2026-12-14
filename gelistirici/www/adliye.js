@@ -5,7 +5,19 @@ async function adliyeEkrani(){
   catch(err){iskelet("Adliye",'<div class="bos">'+e(hataCevir(err.message))+'</div>');}
 }
 const ADL_TURLER={hakaret:"Hakaret",iftira:"İftira",rusvet:"Rüşvet",yolsuzluk:"Yolsuzluk",usulsuzluk:"Usulsüz işlem",dolandiricilik:"Dolandırıcılık",diger:"Diğer"};
-const ADL_CEZALAR={beraat:"Beraat",uyari:"Uyarı",sustur_1s:"1 saat sohbetten susturma",sustur_1g:"1 gün sohbetten susturma",sustur_1h:"1 hafta sohbetten susturma",para_10b:"10.000 ₺ para cezası",para_50b:"50.000 ₺ para cezası",para_tutar:"Tutarı belirlenen para cezası",aday_yasagi:"30 gün adaylık yasağı",vekillik_dusur:"Milletvekilliğinin düşürülmesi",parti_para:"Partiye 25.000 ₺ hazine yardımı kesintisi",musadere:"Yolsuzluk parası Hazine'ye devredilsin",dusme:"Dava düştü (süre doldu)"};
+const ADL_CEZALAR={beraat:"Beraat",uyari:"Uyarı",sustur_1s:"1 saat sohbetten susturma",sustur_1g:"1 gün sohbetten susturma",sustur_1h:"1 hafta sohbetten susturma",para_10b:"10.000 ₺ para cezası",para_50b:"50.000 ₺ para cezası",para_tutar:"Tutarı belirlenen para cezası",aday_yasagi:"30 gün adaylık yasağı",vekillik_dusur:"Milletvekilliğinin düşürülmesi",parti_para:"Partiye 25.000 ₺ hazine yardımı kesintisi",musadere:"Yolsuzluk parası Hazine'ye devredilsin",dusme:"Dava düştü (süre doldu)",tazminat:"Tazminata hükmedildi"};
+/* 15.12.2026: davanın sonucu açıkça — tazminatta talepten az verilse de davacı KAZANIR (kısmen kabul). */
+function adlSonucSatir(d){
+ if(!d||d.durum!=="karar"||d.karar==="dusme")return "";
+ const kazanan=d.karar==="beraat"?"Davalı kazandı":"Davacı kazandı";
+ let ek="";
+ if(d.karar==="tazminat"){
+  const talep=Number(d.tazminat_talep||0),hk=Number(d.tazminat_tutar||0);
+  if(talep>0&&hk>0&&hk<talep)ek=" · kısmen kabul: "+tlYaz(talep)+" talepten "+tlYaz(hk)+" (%"+Math.round(hk*100/talep)+")";
+  else if(hk>0)ek=" · talebin tamamı kabul: "+tlYaz(hk);
+ }else if(d.karar==="beraat")ek=" · dava reddedildi";
+ return '<p style="margin:6px 0 0"><span class="rozet '+(d.karar==="beraat"?"":"yesil")+'">'+e(kazanan)+'</span>'+(ek?' <span class="kucuk">'+e(ek)+'</span>':'')+'</p>';
+}
 const ADL_PARTI_CEZA=["beraat","uyari","parti_para"];
 
 const ADL_SUCLAR={
@@ -283,6 +295,7 @@ async function adliyeDosya(id){
    +(d.durum==="acik"&&yetki?'<button class="btn ikinci" onclick="adlTemsil('+id+','+(!d.temsil_iznim)+')">'+(d.temsil_iznim?"Parti sözcüsü temsil iznini kaldır":"Parti sözcünü savunmaya yetkilendir")+'</button>':'')
    +'</div>';
   const karar=d.durum==="karar"?'<div class="kart"><h3>Gerekçeli karar</h3><b>'+e(ADL_CEZALAR[d.karar]||"—")+((d.karar==="para_tutar"||d.karar==="tazminat")&&Number(d.tazminat_tutar)>0?" · "+tlYaz(d.tazminat_tutar):"")+'</b>'
+   +adlSonucSatir(d)
    +(ek&&ek.ilk_karar&&ek.ilk_karar!==d.karar?'<p class="kucuk">İlk derece kararı: '+e(ADL_CEZALAR[ek.ilk_karar]||ek.ilk_karar)+' (istinafta bozuldu)</p>':'')
    +(mus&&d.karar!=="beraat"?'<div class="kart"><b>Hazineye iade / müsadere: '+tlYaz(mus.tutar)+'</b><p class="alt">Sorumlu: '+e(mus.sorumlu)+(mus.sirket?' · Kaynak şirket: '+e(mus.sirket):'')+'</p><p class="alt">Hazineye aktarılan: '+tlYaz(mus.tahsil)+' · Kalan: '+tlYaz(mus.kalan)+' · '+(mus.kesin?'Kesinleşmiş karar':'İstinaf tamamlanınca uygulanacak')+'</p></div>':'')
    +'<p style="white-space:pre-wrap;margin-top:8px">'+e(d.gerekce||"")+'</p><p class="alt">Kararı yazan üye: '+e(d.hakim||"—")+' · '+adlTarih(d.karar_at)+'</p>'

@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 15.12.2026 — 2026.12.15-2 · YÜKSEK MAHKEME: BAŞKAN OYU 1,1 + TAZMİNATTA "KISMEN KABUL" (Ercan)
+- **Sorun (#364):** başkan (CB'nin atadığı, `mahkeme_uye.kaynak='cb'`) tazminat, Meclis üyesi beraat dedi, Baro üyesi oy vermedi; süre dolunca oy vermeyen üye beraat sayıldı → beraat çıktı.
+- **Kural:** başkanın oyu 1,1, üyelerinki 1. Başkan + 1 üye ya da 2 üye birlikte karar verir; başkan ile tek üye ayrışırsa başkanın görüşü çıkar; iki üye başkana karşıysa başkanın aleyhine karar çıkar. Oy vermeyen üye kimsenin lehine sayılmaz.
+- **Sunucu (`sql/zz_20261215_mahkeme_baskan_oyu.sql`):** yeni `oyun.mahkeme_oy_agirlik`; `oyun.adliye_oy_say` (ağırlıklı çoğunluk) ve `oyun.adliye_sure_doldu` (yalnız verilen oylar, ağırlıklı CMK 229/3) değişti. İstinaf heyeti etkilenmez. Tazminat bildirimi "davacı kazandı, X TL tazminat" der.
+- **Ekran (canlı paket 2026.12.15-2):** `adliye.js` `ADL_CEZALAR.tazminat` ("Tazminata hükmedildi", eskiden "—"); `adlSonucSatir`: kararda "Davacı kazandı · kısmen kabul: 100.000 ₺ talepten 20.000 ₺ (%20)".
+
 ## 15.12.2026 — 2026.12.15-1 · MECLİS PUSULASINDA AD SOYAD (Destek #2357, ziyagökalp; Ercan: "mantıklıysa yayına al")
 - **Sorun:** TBMM Başkanlığı ve grup (başkanvekili) seçimlerinde pusula, tur sonuçları ve Başkanlık Divanı kullanıcı adını gösteriyordu; 24.11 kuralı (her yerde Ad Soyad) burada uygulanmamıştı.
 - **Sunucu (CANLIDA, `sql/zz_20261215_meclis_pusula_ad.sql`):** `oyun.meclis_secim_json` adaylara `ad`, tur sonuçlarına `ad` ekler; `oyun.meclis_baskanlik_ortak` başkan/başkanvekillerine `ad`, gruplara `baskan_ad` / `bskv_ad`, `gecici_ad`. `kad` alanları AYNEN durur (oy `meclis_oy` kullanıcı adıyla eşleşir; eski uygulamalar bozulmaz). Ortak önbellek temizlendi.
