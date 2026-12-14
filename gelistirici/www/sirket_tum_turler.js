@@ -354,7 +354,8 @@ if(typeof originalDetail==="function"){
        out.className="kart stk-branch-locations";
        const head=places.merkez||{},branches=places.subeler||[];
        const rows=branches.length?branches.map(b=>
-         '<div class="kv"><span>🏢 Şube #'+Number(b.id)+'</span><b>'+safe(b.il||"İl #"+b.il_id)+'</b></div>'
+         '<div class="kv"><span>🏢 Şube #'+Number(b.id)+'</span><b>'+safe(b.il||"İl #"+b.il_id)+'</b></div>'+
+         (places.yonetici&&typeof window.sirketSubeKapat==="function"?'<button class="btn ikinci" style="margin:2px 0 8px" onclick="sirketSubeKapat('+Number(sid)+','+Number(b.id)+')">'+safe(b.il||"")+' şubesini kapat</button>':'') /* SUBE_KAPAT_20261215 */
        ).join(""):'<p class="alt">Henüz şube açılmamış.</p>';
        out.innerHTML='<h3>📍 Şirket merkezi ve şubeler</h3>'+
          '<div class="kv"><span>Şirket merkezi</span><b>'+safe(head.il||"İl #"+head.il_id)+'</b></div>'+

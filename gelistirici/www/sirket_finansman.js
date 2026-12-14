@@ -92,6 +92,7 @@
         + kv("Durum", (x.durum === "gecikmede" ? '<span style="color:var(--bad)">' : "") + k(DURUM[x.durum] || x.durum) + (x.durum === "gecikmede" ? "</span>" : ""))
         + kv("Kalan borç", "<b>" + tl(x.kalan) + "</b>") + (Number(x.gecikmis) > 0 ? kv("Gecikmiş taksit", tl(x.gecikmis)) : "")
         + kv("Günlük taksit", tl(x.taksit)) + kv("Vade", x.odenen_gun + " / " + x.vade + " gün") + kv("Yıllık faiz", yuzde(x.oran))
+        + (x.erken_kapama ? kv("Bugün tamamını kapatırsan", "<b>" + tl(x.erken_kapama.tutar) + "</b>" + (Number(x.erken_kapama.indirim) > 0 ? ' <span class="kucuk">(' + tl(x.erken_kapama.indirim) + " faiz indirimi)</span>" : "")) : "") /* YK_ERKEN_20261215 */
         + (v.yonetici ? '<button class="btn ikinci" onclick="yatirimKredisiOde(' + x.id + "," + Number(id) + ')">Erken / gecikmiş ödeme yap</button>' : "") + "</div>";
     }).join("");
     window._ikPanel = v;
@@ -118,11 +119,12 @@
     catch (e) { hata(e); }
   };
   window.yatirimKredisiOde = async function (kid, sid) {
-    var raw = prompt("Şirket kasasından ödenecek tutar (boş bırakılırsa kalan borcun tamamı):", "");
+    var kr = ((window._ikPanel || {}).krediler || []).find(function (x) { return Number(x.id) === Number(kid); }), ek = kr && kr.erken_kapama;
+    var raw = prompt("Şirket kasasından ödenecek tutar." + (ek ? "\n\nBoş bırakırsan kredi bugün tamamen kapanır: " + tl(ek.tutar) + " ödersin. Kalan günlerin işlememiş faizi düşülür, %1 erken ödeme ücreti dahildir." : "\n\nBoş bırakılırsa kalan borcun tamamı ödenir."), "");
     if (raw === null) return;
     raw = String(raw).replace(/\./g, "").trim();
     if (raw && !/^\d+$/.test(raw)) { toast("Geçerli bir tutar gir.", true); return; }
-    try { var r = await API.rpc("yatirim_kredisi_ode", { p_kredi: kid, p_tutar: raw ? Number(raw) : null }); toast(r.kapandi ? "Kredi kapandı." : "Ödeme yapıldı. Kalan: " + tl(r.kalan)); await window.sirketTekSirketEkrani(Number(sid), "para"); }
+    try { var r = await API.rpc("yatirim_kredisi_ode", { p_kredi: kid, p_tutar: raw ? Number(raw) : null }); toast(r.kapandi ? "Kredi kapandı." + (Number(r.indirim) > 0 ? " " + tl(r.indirim) + " faiz indirimi uygulandı." : "") : "Ödeme yapıldı. Kalan: " + tl(r.kalan)); await window.sirketTekSirketEkrani(Number(sid), "para"); }
     catch (e) { hata(e); }
   };
 

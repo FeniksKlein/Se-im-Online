@@ -118,7 +118,13 @@ window.sirketTekSirketEkrani=async function(id,tab){
     let f=null,error='';
     try{f=await call('sirket_finans_ozeti',{p_sirket:id});}catch(e){error=e.message||String(e);}
     html+=sectionHeader('Gelir, gider ve kasa raporu',
-      (f?(kv('Güncel kasa',money(f.kasa))+kv('Sermaye',money(f.sermaye))+
+      (f?((f.kar_bilgi?item(f.kar_bilgi.kar_kasada?
+        '<b>💼 Kâr payın şirket kasasında birikiyor</b><p class="alt">Bu şirket için "kâr kasada kalsın" tercihin açık. Payın her gece şirket kasasına eklenir.</p>':
+        '<b>✅ Kârın her gece cüzdanına geçiyor</b><p class="alt">Bu şirketin günlük net kârından payın her gece otomatik olarak şahsi cüzdanına yatırılır; bu yüzden şirket kasası büyümez. Hesap hareketlerinde "günlük net kâr payı" olarak görünür.</p>'+
+        (f.kar_bilgi.son?kv('Son ödeme',money(f.kar_bilgi.son.tutar)+' · '+shortDate(f.kar_bilgi.son.zaman)):'<p class="alt">Son 30 günde bu şirketten kâr payı ödemesi olmadı (şirket kâr etmediyse ödeme çıkmaz).</p>')+
+        kv('Son 7 günde cüzdanına geçen',money(f.kar_bilgi.son7))+
+        '<p class="sm-note">Aşağıdaki "Kâr payı dağıt" yalnızca kasada sermayeyi aşan para varsa ek dağıtım içindir; 0 görünmesi kâr etmediğin anlamına gelmez.</p>'):'')+ /* KAR_BILGI_20261215 */
+      kv('Güncel kasa',money(f.kasa))+kv('Sermaye',money(f.sermaye))+
       kv('Dağıtılabilir kâr',money(f.dagitilabilir_kar))+
       kv('Tahmini haftalık gelir',money(f.tahmini_gelir_min)+' – '+money(f.tahmini_gelir_max))+
       kv('Tahmini haftalık gider',money(f.tahmini_gider_min)+' – '+money(f.tahmini_gider_max))+
@@ -132,7 +138,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
     let sf=null;try{sf=await call('sirket_sube_finans',{p_sirket:id});}catch(_){}
     html+=sectionHeader('🏬 Şubeler ve işyerleri',
       kv('Merkez',locations?.merkez?.il||'—')+kv('Ek şube sayısı',(locations?.subeler||[]).length)+
-      (locations?.subeler||[]).map(x=>item('<b>'+safe(x.il)+' şubesi</b><p class="alt">Açılış: '+shortDate(x.acilis)+'</p>')).join('')+
+      (locations?.subeler||[]).map(x=>item('<b>'+safe(x.il)+' şubesi</b><p class="alt">Açılış: '+shortDate(x.acilis)+'</p>'+(manager?'<button class="btn ikinci" onclick="sirketSubeKapat('+id+','+Number(x.id)+')">Bu şubeyi kapat</button>':''))).join('')+ /* SUBE_KAPAT_20261215 */
       (!locations?.subeler?.length?'<p class="alt">Bu şirketin henüz ek şubesi bulunmuyor.</p>':'')+
       (sf?kv('Toplam haftalık ciro',money(sf.haftalik_toplam_gelir))+
          kv('Toplam haftalık gider',money(sf.haftalik_toplam_gider))+
@@ -320,6 +326,24 @@ window.sirketMerkezSubeAc=async function(id,il){
   if(!await ask('Şube aç',safe(d.il)+' için '+money(d.acilis_maliyeti)+' şirket kasasından ödenecek. Onaylıyor musun?'))return;
   await call('sirket_sube_ac_ilde',{p_sirket:id,p_il:il});
   toast('Yeni şube açıldı.');await openCompany(id,'sube');
+ }catch(e){message(e);}
+};
+/* SUBE_KAPAT_20261215 · Destek #2358: şube kapatma (önce hesap gösterilir, sonra onay) */
+window.sirketSubeKapat=async function(id,sube){
+ try{
+  const d=await call('sirket_sube_kapat',{p_sirket:Number(id),p_sube:Number(sube),p_onay:false});
+  const metin=safe(d.il)+' şubesi kapanacak.<br><br>'+
+   'Kira depozitosu iadesi: <b>'+money(d.depozito_iade)+'</b><br>'+
+   'Donanım ikinci el satışı (%50): <b>'+money(d.donanim_satis)+'</b><br>'+
+   'Personel tazminatı (1 haftalık maaş): <b>-'+money(d.personel_tazminati)+'</b><br>'+
+   'Şirket kasasına net: <b>'+money(d.net)+'</b>'+
+   (d.haftalik_katki!=null?'<br><br>Bu şubenin şu anki haftalık katkısı: '+money(d.haftalik_katki)+'. Kapanınca bu gelir de biter.':'')+
+   (Number(d.kredi_kalan)>0?'<br><br><b>Dikkat:</b> Bu şube için çekilen kredinin '+money(d.kredi_kalan)+' borcu kapanmaz; taksitler şirket kasasından ödenmeye devam eder.':'')+
+   '<br><br>Bu işlem geri alınamaz; aynı ilde yeniden şube açmak tam açılış maliyetini ister.';
+  if(!(typeof onayla==='function'?await onayla('Şubeyi kapat',metin,'Şubeyi kapat',true):confirm(metin.replace(/<[^>]+>/g,''))))return;
+  const r=await call('sirket_sube_kapat',{p_sirket:Number(id),p_sube:Number(sube),p_onay:true});
+  toast(safe(r.il)+' şubesi kapatıldı. Kasaya net '+money(r.net)+'.');
+  await openCompany(Number(id),'sube');
  }catch(e){message(e);}
 };
 window.sirketArsaPazari=async function(id,il){
