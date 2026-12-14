@@ -709,7 +709,7 @@ sokakHareketleriEkrani=async function(){
  }
  html+=pan('history',history)+pan('tools','<div class="hh-box"><h3>Gelişmiş eylem işlemleri</h3><p>Koalisyon çağrıları, ayrıntılı hükümet kararları, polis geri çekme, somut uzlaşma ve söz oylaması gibi önceki araçlar bu bölümden kullanılabilir. Açıldığında eski işlem kartları aşağıda görünür.</p><button type="button" class="hh-action hh-primary" id="hhOldToggle">Gelişmiş işlemleri göster / gizle</button></div>')+'</section>';
  anchor.insertAdjacentHTML('afterbegin',html);
- const root=document.getElementById('hhCommand');
+ const root=anchor.querySelector('#hhCommand')||document.getElementById('hhCommand'); if(!root||!root.isConnected)return; /* HH_KOK_20261215: ekran yüklenirken başka sayfaya geçilince çökmesin (istemci_hata #89-96) */
  // Eski coklu panelleri gizleyip tek komuta merkezinden yonet. Gereken eski islevler diger modullerde kalir.
  ['hhOrgUI','hhFinansUI','so-v2'].forEach(id=>{
   const old=document.getElementById(id);
