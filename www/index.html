@@ -2665,6 +2665,7 @@ async function vatandaslikModal(){
    ========================================================= */
 const MECLIS_GOREV = { baskan: "TBMM Başkanlığı", bskv: "TBMM Başkanvekilliği", grup_bskv: "Grup Başkanvekilliği" };
 function meclisSecimKart(s){
+  try { D._meclisAd = D._meclisAd || {}; (s.adaylar || []).forEach(a => { if (a.ad) D._meclisAd[a.kad] = a.ad; }); } catch (_) {} /* PUSULA_AD_20261215 */
   const ben = ((D.durum && D.durum.profil) || {}).kad;
   const adaylik = s.durum === "aday" && simdi() < new Date(s.aday_bit).getTime();
   const turBas = s.tur === "baskan" && s.durum === "oylama" ? new Date(s.tur_bas || s.aday_bit).getTime() : null;
@@ -2674,11 +2675,11 @@ function meclisSecimKart(s){
   const baslik = s.tur === "baskan" ? "TBMM Başkanlığı seçimi" : `${e(s.parti.kisa)} Meclis grubu seçimi`;
   const pusula = (g) => { const ad = s.adaylar.filter(a => a.gorev === g && !a.elendi), oyladim = s.oylarim.includes(g);
     return `<div style="margin-top:8px"><div class="kucuk" style="font-weight:800;color:var(--txt2)">${MECLIS_GOREV[g].toUpperCase()}${g === "grup_bskv" ? ` · ${s.grup_bskv_sayi} kişi` : ""}</div>
-      ${ad.map(a => `<div class="liste-satir"><div class="orta"><b>${e(a.kad)}</b> <span class="kucuk">${a.parti ? `<span style="color:${e(a.parti.renk)}">${e(a.parti.kisa)}</span>` : ""}${a.il ? " · " + e(a.il) : ""}</span></div>
+      ${ad.map(a => `<div class="liste-satir"><div class="orta"><b>${e(a.ad || a.kad)}</b>${a.ad && a.ad !== a.kad ? ` <span class="kucuk">@${e(a.kad)}</span>` : ""} <span class="kucuk">${a.parti ? `<span style="color:${e(a.parti.renk)}">${e(a.parti.kisa)}</span>` : ""}${a.il ? " · " + e(a.il) : ""}</span></div>
         ${oyAcik && s.katilabilir && !oyladim ? `<button class="rozet altin" onclick="meclisOy(${s.id},'${g}','${e(a.kad)}')">Oy ver</button>` : ""}</div>`).join("") || `<div class="kucuk">Aday yok.</div>`}
       ${s.durum === "oylama" && oyladim ? `<div class="kucuk iyi">Oyunu kullandın (gizli).</div>` : ""}
       ${adaylik && s.katilabilir ? (ad.some(a => a.kad === ben) ? `<button class="btn ikinci" onclick="meclisAday(${s.id},'${g}',false)">Adaylıktan çekil</button>` : `<button class="btn altin" onclick="meclisAday(${s.id},'${g}',true)">${MECLIS_GOREV[g]}na aday ol</button>`) : ""}</div>`; };
-  const turlar = (s.turlar || []).map(t => `<div class="kucuk">${t.tur}. tur (gereken ${t.gerek || "en çok oy"}, katılım ${t.katilim}): ${(t.sonuc || []).map(x => `${e(x.kad)} ${x.oy}`).join(" · ")}</div>`).join("");
+  const turlar = (s.turlar || []).map(t => `<div class="kucuk">${t.tur}. tur (gereken ${t.gerek || "en çok oy"}, katılım ${t.katilim}): ${(t.sonuc || []).map(x => `${e(x.ad || x.kad)} ${x.oy}`).join(" · ")}</div>`).join("");
   return `<div class="olay ${s.durum === "oylama" ? "oy" : "basvuru"}"><div class="baslik"><b>${baslik}</b><span class="rozet ${s.durum === "bitti" ? "" : "altin"}">${s.durum === "aday" ? "Adaylık" : s.durum === "oylama" ? (s.tur === "baskan" ? (turBekliyor ? s.tur_no + ". tur bekleniyor" : s.tur_no + ". tur") : "Oylama") : "Sonuçlandı"}</span></div>
     ${s.durum === "aday" ? `<div class="kucuk" style="margin-top:4px">Adaylık bitişi ${tarihSaat(s.aday_bit)}${s.tur === "baskan" && s.tur_bas ? " · İlk tur oylama " + tarihSaat(s.tur_bas) : ""}</div>` : ""}
     ${s.durum === "oylama" ? `<div class="kucuk" style="margin-top:4px">${s.tur === "baskan" ? `${turBekliyor ? "Oy verme " + tarihSaat(s.tur_bas) + " tarihinde açılacak · " : "Sandık açık · "}Bu turda seçilmek için ${s.gerek ? s.gerek + " oy" : "en çok oy"} gerekir · tur bitişi ${tarihSaat(s.tur_bit)}` : `Oylama bitişi ${tarihSaat(s.oy_bit)}`} · oylama gizli</div>` : ""}
@@ -2688,18 +2689,21 @@ function meclisSecimKart(s){
 async function meclisDivanHtml(){
   const b = await API.rpc("meclis_baskanlik"); D._divan = b;
   return `<div class="kart"><h2>TBMM Başkanlık Divanı</h2>
-      ${b.baskan ? `<div class="kv"><span class="k">TBMM Başkanı</span><span class="v"><a class="bag" href="#" onclick="oyuncuKart('${e(b.baskan.kad)}');return false">${e(b.baskan.kad)}</a> ${b.baskan.parti ? `<span class="kucuk" style="color:${e(b.baskan.parti.renk)}">${e(b.baskan.parti.kisa)}</span>` : ""}</span></div>`
-        : `<div class="kv"><span class="k">TBMM Başkanı</span><span class="v kucuk">Seçilmedi${b.gecici ? ` · Geçici Başkan: ${e(b.gecici)} (en kıdemli vekil)` : ""}</span></div>`}
-      ${b.baskanvekilleri.map(x => `<div class="kv"><span class="k">Başkanvekili</span><span class="v">${e(x.kad)} <span class="kucuk" style="color:${e(x.parti.renk)}">${e(x.parti.kisa)}</span></span></div>`).join("")}
+      ${b.baskan ? `<div class="kv"><span class="k">TBMM Başkanı</span><span class="v"><a class="bag" href="#" onclick="oyuncuKart('${e(b.baskan.kad)}');return false">${e(b.baskan.ad || b.baskan.kad)}</a> ${b.baskan.parti ? `<span class="kucuk" style="color:${e(b.baskan.parti.renk)}">${e(b.baskan.parti.kisa)}</span>` : ""}</span></div>`
+        : `<div class="kv"><span class="k">TBMM Başkanı</span><span class="v kucuk">Seçilmedi${b.gecici ? ` · Geçici Başkan: ${e(b.gecici_ad || b.gecici)} (en kıdemli vekil)` : ""}</span></div>`}
+      ${b.baskanvekilleri.map(x => `<div class="kv"><span class="k">Başkanvekili</span><span class="v">${e(x.ad || x.kad)} <span class="kucuk" style="color:${e(x.parti.renk)}">${e(x.parti.kisa)}</span></span></div>`).join("")}
       <div class="kucuk" style="margin-top:8px;font-weight:800;color:var(--txt2)">SİYASİ PARTİ GRUPLARI (en az ${b.grup_esigi} vekil)</div>
-      ${b.gruplar.map(g => `<div class="kv"><span class="k">${partiRozet(g.parti)} <span class="kucuk">${g.vekil} vekil</span></span><span class="v kucuk">${g.baskan ? "Grup Başkanı " + e(g.baskan) + " · " : ""}${g.bskv.length ? "Grup BşkV: " + g.bskv.map(e).join(", ") : "grup başkanvekili seçilmedi"}</span></div>`).join("") || `<div class="kucuk">Henüz grup kuracak sayıda vekili olan parti yok.</div>`}
+      ${b.gruplar.map(g => `<div class="kv"><span class="k">${partiRozet(g.parti)} <span class="kucuk">${g.vekil} vekil</span></span><span class="v kucuk">${g.baskan ? "Grup Başkanı " + e(g.baskan_ad || g.baskan) + " · " : ""}${g.bskv.length ? "Grup BşkV: " + ((g.bskv_ad && g.bskv_ad.length === g.bskv.length) ? g.bskv_ad : g.bskv).map(e).join(", ") : "grup başkanvekili seçilmedi"}</span></div>`).join("") || `<div class="kucuk">Henüz grup kuracak sayıda vekili olan parti yok.</div>`}
       <p class="kucuk" style="margin-top:6px">Meclis Başkanı gizli oyla seçilir: 1. ve 2. turda üçte iki, 3. turda salt çoğunluk, 4. turda ilk iki aday arasında en çok oy. Meclis Başkanı Genel Kurul'da oy kullanamaz, kanun teklifi veremez, parti faaliyetine katılamaz. En büyük üç grup birer başkanvekili, her grup kendi grup başkanvekillerini seçer.</p>
       ${b.yetkim.ihtar ? `<button class="btn ikinci" onclick="ihtarModal()">Genel Kurul'da ihtar ver</button>` : ""}</div>
     ${b.secimler.map(meclisSecimKart).join("")}`;
 }
 async function meclisAday(id, g, ol){ D._mr = null; try { await islem(() => API.rpc("meclis_aday_ol", { p_secim: id, p_gorev: g, p_aday: ol }), ol ? "Adaylığın alındı." : "Adaylıktan çekildin."); meclisYenile(); } catch (_) {} }
+/* PUSULA_AD_20261215: Destek #2357 — pusulada ad soyad + kullanıcı adı; oy kullanıcı adıyla eşleşir */
+function meclisAdayAd(id, kad){ try { if (D._meclisAd && D._meclisAd[kad]) return D._meclisAd[kad]; const s = ((D._divan && D._divan.secimler) || []).find(x => x.id === id); const a = s && (s.adaylar || []).find(x => x.kad === kad); return (a && a.ad) || kad; } catch (_) { return kad; } }
 async function meclisOy(id, g, kad){
-  if (!await onayla("Gizli oy", `${MECLIS_GOREV[g]} için oyunu <b>${e(kad)}</b> adına kullanacaksın. Oy gizlidir ve geri alınamaz.`, "Oyu kullan")) return;
+  const adx = meclisAdayAd(id, kad); /* PUSULA_AD_20261215 */
+  if (!await onayla("Gizli oy", `${MECLIS_GOREV[g]} için oyunu <b>${e(adx)}</b>${adx !== kad ? ` (@${e(kad)})` : ""} adına kullanacaksın. Oy gizlidir ve geri alınamaz.`, "Oyu kullan")) return;
   D._mr = null;
   try { await islem(() => API.rpc("meclis_oy", { p_secim: id, p_gorev: g, p_aday: kad }), "Oyun sandıkta."); meclisYenile(); } catch (_) {}
 }
