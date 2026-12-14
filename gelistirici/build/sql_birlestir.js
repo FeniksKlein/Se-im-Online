@@ -438,6 +438,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261213_siyaset_yarismasi_yuzde.sql',
   // 13.12.2026: Milletvekili parti geçişi gerçek usul — Genel Başkan onayı, 48 saatte kendiliğinden kabul (mv_parti_basvuru).
   'zz_20261213_mv_parti_basvuru.sql',
+  // 14.12.2026: Olağanüstü kurultay imzası 3 gün parti üyeliği; vekil geçişinde GB onayı GB'nin uygulama sürümüne göre; teknoloji fabrikası satış rehberi + Elektronik Mağazası yerli tedarik.
+  'zz_20261214_imza_vekil_teknoloji.sql',
   // 11.12.2026: YÜK KALKANI 2 — sık yoklanan ~60 okuma işlevi için sunucu tarafı yanıt önbelleği, ön-istek kancası, seçim anında
   // kademeli geçiş ve kritik anda önceden 2. kademe. İşlevleri SARAR (asıl gövde oyun.<ad>_asil olur); bu yüzden o işlevleri
   // yeniden yazan bütün dosyalardan SONRA, LİSTENİN SONUNDA kalmalı. Sonradan yeniden yazılan işlevi kalkan2_bakim 5 dk içinde yeniden sarar.

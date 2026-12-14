@@ -149,12 +149,22 @@ async function sosPartiPanel(id){
  yukleniyor("Olağanüstü kurultay imzaları");
  try{
  const d=await API.rpc("sos_parti_imza_durum",{p_parti:id}),k=d.kampanya;
- const h='<div class="kart"><h2>Parti içi demokrasi</h2><p class="alt">Parti üyelerinin en az üçte biri (en az iki üye) imza verirse mevcut seçim motorunda olağanüstü kurultay açılır. Genel başkanlık için üyeler aday olup oy verir.</p>'+
- '<p>Parti üyeleri: '+d.uye_sayisi+' · Gerekli imza: '+d.esik+'</p>'+
+ // 14.12.2026: kurallar sunucudan (d.kural); imza için 3 gün, kampanya açmak için 7 gün parti üyeliği.
+ const acik=k&&k.durum==="acik",bas=d.uyelik_bas?new Date(d.uyelik_bas).getTime():0;
+ const hakTarih=g=>bas?tarihSaat(new Date(bas+g*86400000).toISOString()):"";
+ const kural=d.kural||'Olağanüstü kurultay için partiye kayıtlı ve son 3 günde aktif olmuş üyelerin %40\'ının imzası gerekir. İmza kampanyasını en az 7 gündür partide olan üye başlatır; imza vermek için en az 3 gündür partide olmak gerekir.';
+ let hakNot='';
+ if(d.uyeyim&&d.kilit)hakNot='<p class="kucuk">⏳ '+e(d.kilit.neden||'Şu an imza alınmıyor.')+(d.kilit.bit?' ('+tarihSaat(d.kilit.bit)+' tarihine kadar)':'')+'</p>';
+ else if(d.uyeyim&&acik&&d.imza_hakkim===false&&bas)hakNot='<p class="kucuk">⏳ İmza vermek için en az '+(d.imza_gun||3)+' gündür partide olmalısın. Hakkın: '+e(hakTarih(d.imza_gun||3))+'</p>';
+ else if(d.uyeyim&&!acik&&d.acma_hakkim===false&&bas)hakNot='<p class="kucuk">⏳ Kampanyayı en az '+(d.acma_gun||7)+' gündür partide olan üye başlatır. Senin hakkın: '+e(hakTarih(d.acma_gun||7))+'</p>';
+ const h='<div class="kart"><h2>Parti içi demokrasi</h2><p class="alt">'+e(kural)+'</p>'+
+ '<div class="kv"><span>İmza verebilecek aktif üye</span><b>'+d.uye_sayisi+'</b></div><div class="kv"><span>Gerekli imza (%40)</span><b>'+d.esik+'</b></div>'+
+ (d.uyelik_bas?'<div class="kv"><span>Partideki üyeliğin</span><b>'+e(tarihSaat(d.uyelik_bas))+'</b></div>':'')+
  (k?'<div class="olay"><b>'+e(sosDurum(k.durum))+'</b><p>'+k.imza+' / '+d.esik+' imza</p><p class="kucuk">'+tarihSaat(k.bit)+' bitiş</p>'+(k.secim_id?'<p class="kucuk">Kurultay seçimi #'+k.secim_id+'</p>':'')+'</div>':'')+
- (d.uyeyim&&(!k||k.durum==="sure_doldu"||(k.durum==="acik"&&!k.imzaladim))?
- '<button class="btn altin" onclick="sosPartiImzala('+id+')">'+(k&&k.durum==="acik"?"İmza ver":"Olağanüstü kurultay için imza kampanyası başlat")+'</button>':"")+
- (k&&k.durum==="acik"&&k.imzaladim?'<span class="rozet yesil">İmzaladın</span>':"")+
+ hakNot+
+ (d.uyeyim&&!d.kilit&&(!k||k.durum==="sure_doldu"||(acik&&!k.imzaladim))&&(acik?d.imza_hakkim!==false:d.acma_hakkim!==false)?
+ '<button class="btn altin" onclick="sosPartiImzala('+id+')">'+(acik?"İmza ver":"Olağanüstü kurultay için imza kampanyası başlat")+'</button>':"")+
+ (acik&&k.imzaladim?'<span class="rozet yesil">İmzaladın</span>':"")+
  '</div>';
  iskelet("Olağanüstü kurultay",h,{geri:true});
  }catch(err){iskelet("Olağanüstü kurultay",'<div class="kart">'+e(hataCevir(err.message))+'</div>',{geri:true});}

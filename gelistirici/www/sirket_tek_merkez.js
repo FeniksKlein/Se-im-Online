@@ -203,6 +203,8 @@ window.sirketTekSirketEkrani=async function(id,tab){
        '<div class="alan"><label>Satış fiyatı (₺)</label><input id="sm_fiyat_'+k+'" type="number" step="1" min="1" value="'+Number(x.fiyat||0)+'"></div>'+
        (manager?action('Satış fiyatını kaydet','sirketMerkezStokFiyat('+id+','+k+','+JSON.stringify(String(x.urun)).replace(/"/g,'&quot;')+')'):''))).join(''):
        '<p class="alt">Bu şirket için listelenen stok bulunmuyor.</p>')+
+     // 14.12.2026: "Nereye satarım?" rehberi ve mağazalara duyuru (ticaret_duzeni.js doldurur).
+     (factory&&manager?'<div id="sm_satis_rehber" data-sirket="'+id+'" aria-live="polite"></div>':'')+
      (factory&&manager?'<h3>Fabrika üretimi</h3>'+
       '<div class="alan"><label>Ürün</label><select id="sm_urun">'+products.map(p=>'<option value="'+safe(p.kod)+'">'+safe(p.ad)+' · birim '+money(Number(p.maliyet)*(Number(company?.il_endeks?.aktif!==false&&company?.il_endeks?.uretim)||1))+' · '+Number(p.dakika)+' dk</option>').join('')+'</select></div>'+
       '<p class="sm-note">Süre dolunca ürünler stoğa geçer. Birim maliyete '+safe(company?.il_ad||'ilin')+' üretim çarpanı dahildir. Ayrıntılı üretim ekranı: Üretim ve Ticaret.</p>'+
@@ -258,12 +260,15 @@ window.sirketTekSirketEkrani=async function(id,tab){
      (company?.tur==='sigorta'?action('Sigorta poliçeleri ve hasarlar','ekranAc(sigortaIsletmeEkrani)','altin'):'')+
      (['akaryakit','yapi_market','elektronik_magaza','tekstil_magaza','mobilya_magaza','oto_galeri'].includes(s.sektor)?
       action('Stok al, NPC müşteriye sat','ekranAc(()=>npcIsletmeEkrani('+id+'))','altin'):'')+
+     (s.sektor==='elektronik_magaza'&&typeof window.elektronikYerliEkrani==='function'?
+      action('🇹🇷 Yerli üreticiden al (oyuncu teknoloji fabrikaları)','ekranAc(()=>elektronikYerliEkrani('+id+'))','altin'):'')+
      (s.sektor==='banka'?action('Mevduat ve kredi yönetimi','ekranAc(oyuncuBankaEkrani)'):'')+
      (s.sektor==='ajans'?action('Reklam ve anket yönetimi','ekranAc(()=>ajansYonetimEkrani('+id+'))'):'')+
      action('Fiyat / kalite / rekabet yönetimi','sirketMerkezPazarAc('+id+')')+
      action('İhaleler','ekranAc(ihaleEkrani)'));
   }
   iskelet(s.ad,html,{geri:true});
+  if(get('sm_satis_rehber')&&typeof window.fabrikaSatisRehberiYukle==='function')Promise.resolve().then(()=>window.fabrikaSatisRehberiYukle(id));
   if(tab==='insaat'&&s.sektor==='insaat'&&manager&&get('sm_yapi_teklif')){
    Promise.resolve().then(()=>window.sirketMerkezInsaatTeklif(id));
   }

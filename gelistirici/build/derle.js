@@ -204,6 +204,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 // 12.12.2026: Türkiye haritası Seçim sekmesinin içinde (shr-) — Belediye/Vekil/Gelişmişlik/Oyuncu, il kartı.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','secim_harita.js'),'utf8')+'</script></body>');
 // 12.12.2026: Mağazasız ekran güncellemesi (canlı paket) — telefonda yeni ekran paketini indirir; webde hiçbir şey yapmaz. EN SONDA kalmalı.
+// 14.12.2026: Teknoloji fabrikası satış rehberi + Elektronik Mağazası yerli tedarik (ticaret_duzeni.js).
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','ticaret_duzeni.js'),'utf8')+'</script></body>');
 // 13.12.2026: Milletvekili parti geçişi — başvuru + Genel Başkan onayı (mv_parti_basvuru*). partiyeKatil ve partiDetay'ı sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','mv_parti_basvuru.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');

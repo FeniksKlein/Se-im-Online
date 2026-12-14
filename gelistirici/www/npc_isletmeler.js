@@ -26,7 +26,11 @@ async function npcIsletmeEkrani(sirketId){
    satir("Son 7 gün NPC cirosu",tl(d.son_7_gun?.ciro))+
    satir("Son 7 gün stok alımı",tl(d.son_7_gun?.stok_alim))+
    satir("Son 7 gün satış vergisi",tl(d.son_7_gun?.vergi))+
-   buton("↻ Güncelle","npcIsletmeEkrani("+id+")",true));
+   buton("↻ Güncelle","npcIsletmeEkrani("+id+")",true)+
+   // 14.12.2026: Elektronik Mağazası oyuncu teknoloji fabrikalarından da stok alabilir.
+   (d.sektor==="elektronik_magaza"&&typeof window.elektronikYerliEkrani==="function"?
+    '<p class="alt" style="margin-top:8px">Stoğu sistem toptancısı yerine oyuncuların teknoloji fabrikalarından da alabilirsin; çoğu zaman daha ucuzdur.</p>'+
+    buton("🇹🇷 Yerli üreticiden al","ekranAc(()=>elektronikYerliEkrani("+id+"))"):""));
   for(const u of d.urunler||[]){
    const kod=String(u.kod||"").replace(/[^a-z_]/g,"");
    html+=kart(u.ad,

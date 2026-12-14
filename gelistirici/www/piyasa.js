@@ -48,21 +48,29 @@ function piyasaCiz(d){
     html+='<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+e(x.ad)+'</b><div class="kucuk">'+e(x.kod)+' · '+(x.sinif==='doviz'?'Döviz':x.sinif==='altin'?'Altın':'Sanal hisse grubu')+'</div></div>';
     html+='<div style="text-align:right"><b style="font-size:19px">'+tlYaz(x.fiyat)+'</b><div class="'+(deg>=0?'iyi':'kotu')+'">'+(deg>=0?'+':'')+'%'+fmt(deg,2)+' / saat</div></div></div>';
     html+='<div style="margin-top:8px">'+piyasaMiniGrafik(x.gecmis)+'</div>';
+    // 14.12.2026: altın/dövizde banka makası ve kuyumcuda en uygun fiyat (sunucu gönderirse).
+    if(x.komisyon_orani!=null&&(x.sinif==='altin'||x.sinif==='doviz')){
+      html+='<div class="kv"><span>Bankadan alış (komisyon %'+fmt(x.komisyon_orani,1)+' dahil)</span><b>'+tlYaz(x.banka_alis||Number(x.fiyat)*(1+Number(x.komisyon_orani)/100))+'</b></div>';
+      if(x.carsi&&x.carsi.fiyat)html+='<div class="kv"><span>Çarşıda en uygun · '+e(x.carsi.dukkan||'')+(x.carsi.il?' ('+e(x.carsi.il)+')':'')+'</span><b class="'+(Number(x.carsi.fiyat)<Number(x.banka_alis||0)?'iyi':'')+'">'+tlYaz(x.carsi.fiyat)+'</b></div>'+
+        '<button class="btn ikinci" style="min-height:44px" onclick="ekranAc(function(){meslekOfisEkrani(\'pazar\')})">🏪 Kuyumcu ve döviz çarşısına git</button>';
+    }
     html+='<div class="kv"><span>Miktarım</span><b>'+fmt(x.miktar,6)+'</b></div><div class="kv"><span>Portföy değeri</span><b>'+tlYaz(deger)+'</b></div>';
     html+='<div class="kv"><span>Kâr / zarar (gerçekleşmemiş)</span><b class="'+(kar>=0?'iyi':'kotu')+'">'+(kar>=0?'+':'')+tlYaz(kar)+'</b></div>';
     html+='<div class="satir"><button class="btn yarim altin" data-piyasa-kod="'+e(x.kod)+'" data-piyasa-yon="al">Al</button><button class="btn yarim ikinci" data-piyasa-kod="'+e(x.kod)+'" data-piyasa-yon="sat" '+(Number(x.miktar)<=0?'disabled':'')+'>Sat</button></div></div>';
   });
   html+='<div class="kart"><h2>Son işlemlerim</h2>';
   (d.islemler||[]).forEach(function(x){html+='<div class="kv"><span>'+ (x.yon==='al'?'▲ Alış':'▼ Satış')+' · '+e(x.kod)+'<div class="kucuk">'+tarihSaat(x.zaman)+' · '+fmt(x.miktar,6)+' adet · komisyon '+tlYaz(x.komisyon)+'</div></span><b>'+tlYaz(x.brut)+'</b></div>';});
-  html+='<p class="kucuk">Alış ve satışta %0,3 komisyon (en az 1 ₺) hazineye gider. Açığa satış ve kaldıraç yoktur.</p></div>';
+  var yeniMakas=liste.some(function(x){return x.komisyon_orani!=null;});
+  html+='<p class="kucuk">'+(yeniMakas?'Komisyon hazineye gider (en az 1 ₺): hisselerde %0,3, altında %'+fmt((liste.find(function(x){return x.sinif==="altin";})||{}).komisyon_orani||1.5,1)+', dövizde %'+fmt((liste.find(function(x){return x.sinif==="doviz";})||{}).komisyon_orani||1,1)+'. Altın ve döviz oyuncu kuyumcularında daha ucuz olabilir.':'Alış ve satışta %0,3 komisyon (en az 1 ₺) hazineye gider.')+' Açığa satış ve kaldıraç yoktur.</p></div>';
   iskelet("Yatırım Borsası",html,{geri:true});
   document.querySelectorAll('[data-piyasa-kod]').forEach(function(b){b.onclick=function(){piyasaEmir(b.dataset.piyasaKod,b.dataset.piyasaYon);};});
 }
 function piyasaEmir(kod,yon){
   var d=D._piyasa,v=(d.varliklar||[]).find(function(x){return x.kod===kod;});if(!v)return;
-  var max=yon==='al'?Math.max(0,Math.floor(Number(d.cuzdan)/1.003)):Math.floor(Number(v.deger));
+  var oran=v.komisyon_orani!=null?Number(v.komisyon_orani)/100:0.003,oranYazi='%'+fmt(oran*100,1);
+  var max=yon==='al'?Math.max(0,Math.floor(Number(d.cuzdan)/(1+oran))):Math.floor(Number(v.deger));
   var m=modal('<h3 style="font-size:19px;font-weight:800">'+e(v.ad)+' · '+(yon==='al'?'Alış':'Satış')+'</h3>'+
-     '<p class="alt">Görünen fiyat: '+tlYaz(v.fiyat)+' · %0,3 komisyon, en az 1 ₺. Emir güncel sunucu fiyatından işlenir.</p>'+
+     '<p class="alt">Görünen fiyat: '+tlYaz(v.fiyat)+' · '+oranYazi+' komisyon, en az 1 ₺. Emir güncel sunucu fiyatından işlenir.</p>'+
      '<div class="alan"><label>Tutar (₺, en az 100)</label><input type="number" id="pTutar" min="100" step="100" value="'+Math.min(max,1000)+'" inputmode="numeric"></div>'+
      '<p class="kucuk">Yaklaşık azami işlem: '+tlYaz(max)+'</p><button class="btn altin" id="pOk">İşlemi onayla</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
   $("#pOk",m).onclick=async function(){

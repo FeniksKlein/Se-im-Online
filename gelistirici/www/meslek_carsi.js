@@ -36,13 +36,14 @@ btn("Kurları güncelle","meslekKurYenile()","altin"));
 }
 function marketplace(){
 var ds=(data.dukkanlar||[]).filter(function(d){return !d.benim;});
-var out=priceTable();
-out+=card("Oyuncu dükkânları",'<p class="alt">Müşteri olarak kuyumcu ve döviz bürolarını karşılaştır. Satışları dükkânın gerçek stokuyla, alımları gerçek kasasıyla sınırlıdır.</p>'+
+var out=priceTable(),bk=data.banka_komisyon;
+out+=card("Oyuncu dükkânları",'<p class="alt">Müşteri olarak kuyumcu ve döviz bürolarını karşılaştır. Satışları dükkânın gerçek stokuyla, alımları gerçek kasasıyla sınırlıdır.'+
+ (bk?' Bankada (Yatırım Borsası) altın %'+h(n(bk.altin).toLocaleString("tr-TR"))+', döviz %'+h(n(bk.doviz).toLocaleString("tr-TR"))+' komisyonla alınır; makası düşük dükkân bankadan ucuzdur. Ucuzdan pahalıya sıralı.':'')+'</p>'+
 (ds.length?ds.map(function(d){
  var ks=(data.kurlar||[]).filter(function(k){return allowed(d,k.kod);});
  return '<div style="border-top:1px solid var(--line);padding:12px 0">'+
  '<b>'+h(d.tur==="kuyumcu"?"Kuyumcu · ":"Döviz bürosu · ")+h(d.ad)+'</b>'+
- '<div class="kucuk">Alış-satış makası ±%'+h(d.makas)+' · Komisyon %'+h(d.komisyon)+' · İl kodu '+h(d.il_id||"—")+'</div>'+
+ '<div class="kucuk">Alış-satış makası ±%'+h(d.makas)+' · Komisyon %'+h(d.komisyon)+' · '+(d.il?h(d.il):'İl kodu '+h(d.il_id||"—"))+'</div>'+
  ks.map(function(k){var avail=n((d.stok||{})[k.kod]);return '<div class="kv"><span>'+h(names[k.kod])+'<span class="kucuk" style="display:block">Stok: '+h(amt(avail))+'</span></span>'+
  '<span style="text-align:right"><b>'+money(quote(d,k,"sat"))+' alış</b><span class="kucuk" style="display:block">'+money(quote(d,k,"al"))+' satış</span></span></div>'+
  '<div class="satir">'+btn("Satın al","meslekTicaretModal("+d.id+",\'"+k.kod+"\',\'al\')","altin")+
@@ -56,6 +57,9 @@ var body='<p class="alt">İşletmeni kendi paranla aç; gerçek kurdan toptan st
 body+=list.map(function(d){
  var codes=d.tur==="kuyumcu"?["ALTIN"]:["USD","EUR","GBP","CHF"];
  var content=row("Kasa",money(d.kasa))+row("Alış-satış makası (tek yön)", "%"+n(d.makas).toLocaleString("tr-TR"))+row("İşlem komisyonu", "%"+n(d.komisyon).toLocaleString("tr-TR"));
+ // 14.12.2026: halk (NPC) müşterisi özeti — sunucu gönderirse.
+ if(d.npc_7g){content+=row("Halka satış · son 7 gün",money(d.npc_7g.satis))+row("Halktan alış · son 7 gün",money(d.npc_7g.alis))+
+  '<p class="kucuk">08.00–22.00 arası her saat halk dükkânından '+(d.tur==="kuyumcu"?"altın":"döviz")+' alır ve bozdurur. Makas + komisyon toplamı düşük olan dükkân daha çok müşteri çeker; çok düşük makas ise kârı azaltır (en verimli aralık toplamda %1,5–2,5 civarı). Stoğun bitmesin, kasanda nakit olsun.</p>';}
  content+='<div class="satir">'+btn("Kasaya para yatır","meslekKasaModal("+d.id+",\'yatir\')","altin")+
  btn("Kasadan para çek","meslekKasaModal("+d.id+",\'cek\')")+
  btn("Makas ayarla","meslekMakasModal("+d.id+")")+
@@ -75,7 +79,7 @@ function portfolio(){
  var pf=data.portfoy||{};
  return card("Altın ve döviz birikimlerim",'<p class="alt">Bunlar kuyumcu/döviz ofisinden alınan yeni varlıklardır. Önceki sanal borsa yatırımların olduğu gibi korunmuştur.</p>'+
  ["USD","EUR","GBP","CHF","ALTIN"].map(function(k){var q=getK(k);return row(names[k]+" · "+amt(pf[k])+" birim",q?money(n(q.fiyat)*n(pf[k])):"—");}).join(""))+
- card("Son işlemler",((data.islemler||[]).length?(data.islemler||[]).map(function(x){return '<div class="kv"><span>'+h(x.kod)+' · '+h(x.yon)+'<span class="kucuk" style="display:block">'+h(dt(x.tarih))+'</span></span><b>'+money(x.tutar)+'</b></div>';}).join(""):'<p class="alt">Henüz alış-satış işlemin yok.</p>'));
+ card("Son işlemler",((data.islemler||[]).length?(data.islemler||[]).map(function(x){return '<div class="kv"><span>'+h(x.kod)+' · '+h(({al:"alış",sat:"satış",tedarik:"toptan tedarik",npc_al:"halka satış",npc_sat:"halktan alış"})[x.yon]||x.yon)+'<span class="kucuk" style="display:block">'+h(dt(x.tarih))+'</span></span><b>'+money(x.tutar)+'</b></div>';}).join(""):'<p class="alt">Henüz alış-satış işlemin yok.</p>'));
 }
 async function render(tab){
  if(tab)page=["pazar","dukkan","portfoy"].includes(tab)?tab:"pazar";
