@@ -272,7 +272,10 @@
   }
   async function itirazHtml(){
     if(istCache.html && Date.now()-istCache.at<15000)return istCache.html;
-    var list=(adlVeri&&adlVeri.davalar||[]).filter(function(d){return d.durum==="karar";}).slice(0,100);
+    // 15.12.2026: istinafta bozulup mahkemeye iade edilen (yeniden açılan) dosyalar da burada kalsın; en üstte gösterilir.
+    var tum=(adlVeri&&adlVeri.davalar||[]);
+    var iadeler=tum.filter(function(d){return d.durum==="acik"&&d.bozma_iade;});
+    var list=iadeler.concat(tum.filter(function(d){return d.durum==="karar";}).slice(0,100));
     var hepsi=[],hatalar=0;
     for(var i=0;i<list.length;i+=8){
       var grup=list.slice(i,i+8);
@@ -284,7 +287,9 @@
       +(hatalar?' · '+hatalar+' dosya okunamadı':'')+'</p>'
       +(hepsi.map(function(x){
         return link("⚖️","Dosya #"+x.d.id+" · "+(ADL_TURLER[x.d.tur]||x.d.tur),
-        "İtiraz eden: "+(x.i.basvuran||"—")+" · Durum: "+(x.i.durum||"—"),
+        "İtiraz eden: "+(x.i.basvuran||"—")+" · Durum: "+(x.d.durum==="acik"&&x.d.bozma_iade
+          ?"Bozuldu · mahkemeye iade edildi, Yüksek Mahkeme "+(x.d.tur==="tazminat"?"tazminat tutarını":"yaptırımı")+" belirleyecek"
+          :(x.i.durum||"—")),
         "ekranAc(function(){adliyeDosya("+Number(x.d.id)+")})");
       }).join("")||'<p class="alt">Şu anda istinaf başvurusu görünen dava yok.</p>'));
     istCache={html:z,at:Date.now()};

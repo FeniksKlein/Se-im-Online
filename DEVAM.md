@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 15.12.2026 — 2026.12.15-5 · MAHKEMEDE TARAF ÜYE OY KULLANAMAZ + İSTİNAFTAN İADE DOSYALAR GÖRÜNÜR (Ercan: "yayına al")
+- **Sunucu (canlıda, migration `mahkeme_taraf_uye_oy_yasagi_20261215`):** normal davalarda zaten var olan `dava_heyeti` kuralı genişletildi (davacı bakanlığın yetkilisi de çıkar). Yeni `oyun.aym_heyeti` (başvuran, görüş veren, kanunu teklif eden, başvuran partinin üyeleri/GB'si çıkar) ve `oyun.pkd_heyeti` (açan, savunan, kapatılması istenen partinin üyeleri/GB'si çıkar); `aym_oy_ver`, `parti_kapatma_oy` taraf üyeyi reddeder; `aym_oy_say` ve `pkd_oy_say` başkan oyu 1,1 (kapatma yine tarafsız heyetin 2/3'ü). Heyet 2 kişiye düşerse (taraf üye çıkınca) ikisi de oy vermeden erken karar çıkmaz (`adliye_oy_say` HEYET2_BEKLE, `aym_oy_say`/`pkd_oy_say` aynı kural; süre dolunca verilen oyla karar). Açık AYM/kapatma dosyalarında taraf üyenin eski oyu silindi (o an hiç yoktu).
+- **Sunucu (canlıda, migration `adliye_durum_acik_dosyalar_hep_listede_20261215`):** `adliye_durum_asil` son 100 dosyaya ek olarak açık ya da kesinleşmemiş HER dosyayı listeler (eski dosya numaralı iade dosyalar listeden düşmesin). `kalkan2_yanit` adliye_durum önbelleği temizlendi.
+- **Ekran (canlı paket 2026.12.15-5):** `menu_merkezleri.js` `itirazHtml`: istinafta bozulup mahkemeye iade edilen (durum açık, bozma_iade) dosyalar İstinaf sekmesinde en üstte kalır, durum satırı "Bozuldu · mahkemeye iade edildi, Yüksek Mahkeme tazminat tutarını/yaptırımı belirleyecek". docs/www index.html gömülü blok kaynakla birebir.
+
 ## 15.12.2026 — 2026.12.15-2 · YÜKSEK MAHKEME: BAŞKAN OYU 1,1 + TAZMİNATTA "KISMEN KABUL" (Ercan)
 - **Sorun (#364):** başkan (CB'nin atadığı, `mahkeme_uye.kaynak='cb'`) tazminat, Meclis üyesi beraat dedi, Baro üyesi oy vermedi; süre dolunca oy vermeyen üye beraat sayıldı → beraat çıktı.
 - **Kural:** başkanın oyu 1,1, üyelerinki 1. Başkan + 1 üye ya da 2 üye birlikte karar verir; başkan ile tek üye ayrışırsa başkanın görüşü çıkar; iki üye başkana karşıysa başkanın aleyhine karar çıkar. Oy vermeyen üye kimsenin lehine sayılmaz.
