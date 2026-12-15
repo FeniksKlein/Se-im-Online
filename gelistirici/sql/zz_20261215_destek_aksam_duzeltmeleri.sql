@@ -1,5 +1,5 @@
 -- 15.12.2026 akşam · Yönetime Yaz taraması düzeltmeleri
--- (1)-(3) CANLIDA (Supabase migration olarak uygulandı). (4) CANLIYA ALINMADI: Ercan'ın onayını bekliyor.
+-- (1)-(3) CANLIDA (Supabase migration olarak uygulandı). (4) Ercan onayıyla canlıda.
 
 -- (1) VAAT_KATILIM_GUNLUK (Destek #2370): "Oylamalara katılım" vaadi her gün o günün (son 24 saat) oylamalarına göre değerlendirilir.
 -- Eskiden dönem başından birikimli oran kullanıldığı için ilk günlerdeki eksik, sonraki tam katılımlı günleri de "tutulmadı" yapıyordu.
@@ -52,7 +52,7 @@ begin
   end if;
 end $$;
 
--- (4) BAN_PAY_YUVARLAMA (Destek #2384) — CANLIYA ALINMADI, ONAY BEKLİYOR.
+-- (4) BAN_PAY_YUVARLAMA (Destek #2384) — CANLIDA (Ercan onayı).
 -- Sorun: banli-ortak-pay-devri (saatlik) 11.12.2026 18:23'ten beri her saat hata veriyor (96 kez): payı 4 haneye yuvarlarken bir ortağın payı
 -- 100'ü azıcık aşınca (şirket 1044, 100,000014) sirket_ortaklari_pay_check hatası bütün işi durduruyor; silinen/kalıcı engellenen ortakların
 -- payları kimseye devredilmiyor (ör. Kazan market, Silinmis_D850CE %37).
