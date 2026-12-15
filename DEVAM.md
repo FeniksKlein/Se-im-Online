@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 15.12.2026 akşam · YÖNETİME YAZ TARAMASI: 23 TALEP YANITLANDI + 3 SUNUCU DÜZELTMESİ (Ercan: "hata bulursan düzelt")
+- **Kaynak:** `gelistirici/sql/zz_20261215_destek_aksam_duzeltmeleri.sql`. Ekran değişikliği yok.
+- **CANLIDA:** (1) `vaat_kosul` katılım vaadi günlük pencere `VAAT_KATILIM_GUNLUK` (#2370) + 15 vekile geriye dönük düzeltme (itibar, kıdem +8, bildirim). (2) `bagli_hesap_mi` / `yakin_hesap_siniri`: yaygın "iz" (en çok 3 hesaptan fazlasında görülen) bağlantı sayılmaz, yeni `oyun.iz_ayirt_edici`, dizin `oturumlar_iz_idx` (#2362/#2369; bir iz 261 hesapta ortaktı, yardımcı ataması vb. yanlış engelleniyordu). (3) `bolucu_eslesen2`: "tikko" yalnız kelime içinde/tek harf dizisinde aranır (#2412, "otomatik koyunca" takılıyordu).
+- **ONAY BEKLİYOR (canlıda değil):** (4) `banli_sirket_devir` — `banli-ortak-pay-devri` 11.12 18:23'ten beri her saat hata veriyor (şirket 1044 pay 100,000014 > 100); silinen/engelli ortak payları hiç devredilmiyor (#2384 Kazan market). Düzeltme dosyada hazır.
+- **Yanıtlanmayan, Ercan'ın kararı:** #2387 Tunstay (eski hesabı Silinmis_357621 10.12'ye kadar paralel kullanılmış; `oyun.suphe` oy/adaylık kilidi, `hesap_onay` verilsin mi?), moderasyon şikâyetleri #2367, #2377, #2380, #2382, #2385, #2391, #2419.
+- **Ekran için öneri (yapılmadı):** uygulamada ~138 tarih/saat gösterimi `timeZone: 'Europe/Istanbul'` olmadan yazılıyor; yurt dışındaki oyuncu saatleri kaymış görüyor (#2383).
+
 ## 15.12.2026 — 2026.12.15-5 · MAHKEMEDE TARAF ÜYE OY KULLANAMAZ + İSTİNAFTAN İADE DOSYALAR GÖRÜNÜR (Ercan: "yayına al")
 - **Sunucu (canlıda, migration `mahkeme_taraf_uye_oy_yasagi_20261215`):** normal davalarda zaten var olan `dava_heyeti` kuralı genişletildi (davacı bakanlığın yetkilisi de çıkar). Yeni `oyun.aym_heyeti` (başvuran, görüş veren, kanunu teklif eden, başvuran partinin üyeleri/GB'si çıkar) ve `oyun.pkd_heyeti` (açan, savunan, kapatılması istenen partinin üyeleri/GB'si çıkar); `aym_oy_ver`, `parti_kapatma_oy` taraf üyeyi reddeder; `aym_oy_say` ve `pkd_oy_say` başkan oyu 1,1 (kapatma yine tarafsız heyetin 2/3'ü). Heyet 2 kişiye düşerse (taraf üye çıkınca) ikisi de oy vermeden erken karar çıkmaz (`adliye_oy_say` HEYET2_BEKLE, `aym_oy_say`/`pkd_oy_say` aynı kural; süre dolunca verilen oyla karar). Açık AYM/kapatma dosyalarında taraf üyenin eski oyu silindi (o an hiç yoktu).
 - **Sunucu (canlıda, migration `adliye_durum_acik_dosyalar_hep_listede_20261215`):** `adliye_durum_asil` son 100 dosyaya ek olarak açık ya da kesinleşmemiş HER dosyayı listeler (eski dosya numaralı iade dosyalar listeden düşmesin). `kalkan2_yanit` adliye_durum önbelleği temizlendi.
