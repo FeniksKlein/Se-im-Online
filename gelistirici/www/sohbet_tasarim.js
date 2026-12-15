@@ -131,6 +131,7 @@
     genel: ['#ff5a6e', sv('<path d="M3.5 10.5l13-6v15l-13-6z"/><path d="M16.5 8.5a3.5 3.5 0 0 1 0 7"/><path d="M6.5 14l1.2 5.5h3L9.8 15"/>')],
     il: ['#e7a93b', sv('<path d="M4.5 9.5h12v4.5a6 6 0 0 1-12 0z"/><path d="M16.5 10.5h1.2a2.3 2.3 0 0 1 0 4.6h-1.6"/><path d="M8 3.5c-.8 1 .8 2 0 3M12 3.5c-.8 1 .8 2 0 3"/><path d="M3.5 21h15"/>')],
     belediye: ['#26c281', sv('<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>')],
+    vilayet: ['#c9a24a', sv('<path d="M4.5 9.5h12v4.5a6 6 0 0 1-12 0z"/><path d="M16.5 10.5h1.2a2.3 2.3 0 0 1 0 4.6h-1.6"/><path d="M8 3.5c-.8 1 .8 2 0 3M12 3.5c-.8 1 .8 2 0 3"/><path d="M3.5 21h15"/>')],
     parti: ['#8b6cff', null],
     yonetim: ['#ff9f0a', sv('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>')],
     ittifak: ['#c26bf5', sv('<path d="M8 12h8M5 8l-3 4 3 4M19 8l3 4-3 4"/>')],
@@ -141,12 +142,12 @@
     duyuru: ['#f2b630', sv('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3.5 3.5 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>')],
     yardim: ['#34c98a', sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.8 2.3c-.8.5-1.3 1-1.3 2"/><path d="M12 16.9v.1"/>')]
   };
-  var KANAL_ALT = { genel: 'Tüm oyuncular', il: 'Senin ilindeki oyuncular', belediye: 'Herkes izler; belediye başkanı ve ilin vekilleri konuşur',
+  var KANAL_ALT = { genel: 'Tüm oyuncular', il: 'Senin ilindeki oyuncular', vilayet: 'Valisi olduğun ilin kahvesi · okuyup yazabilirsin', belediye: 'Herkes izler; belediye başkanı ve ilin vekilleri konuşur',
     parti: 'Yalnızca parti üyeleri görür', duyuru: 'Yalnızca parti üyeleri görür · Genel başkan, yardımcıları ve sözcü yazar', yonetim: 'Genel başkan ve yardımcıları', ittifak: 'İttifak partilerinin üyeleri',
     meclis: 'Açık oturum · Kürsü milletvekilleri, bakanlar ve Cumhurbaşkanına açık', kabine: 'Kapalı oturum · Cumhurbaşkanı ve bakanlar',
     grup: 'Grup toplantısı · Partinin milletvekilleri ve genel başkanı', divan: 'Kapalı oturum · TBMM Başkanı, başkanvekilleri ve grup başkanvekilleri',
     yardim: 'Soru sor · oyun yönetimi ve deneyimli oyuncular yanıtlar' };
-  var KANAL_GRUP = [['Herkese açık', ['il', 'belediye']], ['Siyasi örgüt', ['parti', 'duyuru', 'yonetim', 'ittifak']], ['Devlet', ['meclis', 'grup', 'divan', 'kabine']]];
+  var KANAL_GRUP = [['Herkese açık', ['il', 'belediye']], ['Siyasi örgüt', ['parti', 'duyuru', 'yonetim', 'ittifak']], ['Devlet', ['vilayet', 'meclis', 'grup', 'divan', 'kabine']]];
   /* Devlet kanalları: sohbet değil, resmî oturum. Tutanak düzeni, hitap kalıpları, oturum şeridi. */
   var RESMI = {
     meclis: { kurum: 'Türkiye Büyük Millet Meclisi', oturum: 'Genel Kurul', gun: 'Birleşim', gizlilik: 'Açık oturum', renk: '#d9b25b',
@@ -173,6 +174,7 @@
   var TEMA = {
     genel: { renk: '#ff5a6e', ust: 'Türkiye Meydanı', alt: 'Ülkenin dört bir yanından herkes burada', yer: 'Meydana seslen' },
     il: { renk: '#e7a93b', ust: 'İl Kahvesi', alt: 'Çaylar demlendi, hemşehriler masada', yer: 'Masaya bir laf at' },
+    vilayet: { renk: '#c9a24a', ust: 'Valisi olduğun ilin kahvesi', alt: 'Vali olarak ilin halkıyla buradan konuşursun', yer: 'Hemşehrilere seslen' },
     belediye: { renk: '#26c281', ust: 'Belediye Meclisi', alt: 'Şehrin gündemi burada konuşulur', yer: 'Meclise söz al' },
     parti: { renk: '#8b6cff', ust: 'Parti Salonu', alt: 'Yalnızca partililer içeride', yer: 'Arkadaşlarına yaz' },
     yonetim: { renk: '#ff9f0a', ust: 'Genel Merkez', alt: 'Yönetim kurulu · kapalı toplantı', yer: 'Yönetime yaz' },
@@ -190,6 +192,7 @@
       try { var sv0 = amblemSvg(p.parti.amblem, renk); if (sv0 && sv0.indexOf('<svg') === 0) desen = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(sv0.indexOf('xmlns') < 0 ? sv0.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"') : sv0).replace(/"/g, '%22') + '")'; } catch (e) {}
     }
     if (kanal === 'il' && p && (p.il_ad || (p.il && p.il.ad))) ust = (p.il_ad || p.il.ad) + ' Kahvesi';
+    if (kanal === 'vilayet' && oz && oz.baslik) ust = oz.baslik;
     kok.classList.add('shk-tema', 'shk-tema-' + kanal);
     kok.style.setProperty('--tema', renk);
     if (desen) kok.style.setProperty('--desen', desen);

@@ -445,7 +445,12 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 11.12.2026: YÜK KALKANI 2 — sık yoklanan ~60 okuma işlevi için sunucu tarafı yanıt önbelleği, ön-istek kancası, seçim anında
   // kademeli geçiş ve kritik anda önceden 2. kademe. İşlevleri SARAR (asıl gövde oyun.<ad>_asil olur); bu yüzden o işlevleri
   // yeniden yazan bütün dosyalardan SONRA, LİSTENİN SONUNDA kalmalı. Sonradan yeniden yazılan işlevi kalkan2_bakim 5 dk içinde yeniden sarar.
-  'zz_20261211_kalkan2_altyapi.sql'];
+  // 16.12.2026: Milletvekili yardımcı olamaz — Anayasa m.82 gerekçeli uyarı (makam_yrd_engel).
+  'zz_20261216_mv_bakan_yrd_mesaj.sql',
+  'zz_20261211_kalkan2_altyapi.sql',
+  // 16.12.2026 (Destek #2449): Vali atandığı ilin kahvesini taşınmadan görür/yazar ('vilayet' kanalı). Kalkanın
+  // asıl gövdesini (sohbet_ozet_asil) yamaladığı için kalkandan SONRA çalışır; yamalar tekrar çalıştırılınca atlanır.
+  'zz_20261216_vali_il_kahvesi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
