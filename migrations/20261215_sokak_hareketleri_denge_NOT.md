@@ -9,3 +9,4 @@ Bu değişiklikler Supabase'e doğrudan migration olarak uygulandı (canlı veri
 - Ayarlar: sokak_denge_ayar memnuniyet_esik=65, memnuniyetsizlik_esik=32, buyuk_nabiz=38; sokak_eylem_ayar max_sure_saat=96, sakinlestirme_carpani=4.
 
 Uyarı: `supabase-kurulum.sql` yeniden çalıştırılırsa bu fonksiyonların eski hâlleri geri gelebilir; önce canlıdaki tanımlar alınmalıdır.
+- `erken_secim_sokak_ustunlugu_sarti`: sokaktan erken seçim için eylemci sayısı, hükümetin yanında duranlardan (karşı taraf + sahadaki görevliler) fazla olmalı (sokak_hukumet_yani_sayi).
