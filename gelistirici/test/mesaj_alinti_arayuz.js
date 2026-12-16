@@ -34,7 +34,7 @@ const shot = process.argv[2];
       K.push({ id: 103, kad: 'Deniz', metin: 'Ben de aynı soruyu soracaktım.', zaman: z(26), parti: null, unvan: null, benim: true, gorevli: false, yanit: { id: 102, kad: 'Mert Demir', metin: 'Kaynağı ne olacak?' } });
       K.push({ id: 104, kad: 'Ayşe Yılmaz', metin: 'Buna katılmıyorum.', zaman: z(20), parti: P.ayse, unvan: 'İstanbul Milletvekili', benim: false, gorevli: false, yanit: { id: 90, kad: '', metin: 'Bu mesaj kaldırıldı.' } });
       K.push({ id: 105, kad: 'Mert Demir', metin: 'Pazartesi için hazırız.', zaman: z(10), parti: P.mert, unvan: 'Ankara Milletvekili', benim: false, gorevli: false, yanit: { id: 7, kad: 'Ayşe Yılmaz', metin: 'Bütçe görüşmeleri pazartesi başlıyor, hazırlıklı gelin.' } });
-      K.push({ id: 106, kad: 'Ayşe Yılmaz', metin: '👍', zaman: z(5), parti: P.ayse, unvan: 'İstanbul Milletvekili', benim: false, gorevli: false, yanit: null });
+      K.push({ id: 106, kad: 'Ayşe Yılmaz', metin: '👍', zaman: z(5), parti: P.ayse, unvan: 'Denizli Belediye Başkanı · HP Genel Başkan Yardımcısı · Parti Sözcüsü', benim: false, gorevli: false, yanit: null });
       window.OZ = [{ id: 501, metin: 'Yarınki grup toplantısına katılacak mısın?', zaman: z(40), benim: false, yanit: null },
         { id: 502, metin: 'Evet, 21.00\'de oradayım.', zaman: z(38), benim: true, yanit: { id: 501, kad: 'Ayşe Yılmaz', metin: 'Yarınki grup toplantısına katılacak mısın?' } }];
       window.no = 200;
@@ -125,8 +125,8 @@ const shot = process.argv[2];
     assert.equal(await say('sohbet_yanitla'), 0, et('vazgeçilen yanıt alıntısız gider')); assert.deepEqual((await son('sohbet_yaz')).a, { p_kanal: 'genel', p_metin: 'Alıntısız mesaj' });
 
     // ---- 4) Sağa kaydırarak yanıtla → gönder → sohbet_yanitla; yeni mesajda alıntı görünür
-    const kaydir = async (id, dx, dy) => {
-      await page.evaluate((id) => document.querySelector('#akis .shm[data-id="' + id + '"]').scrollIntoView({ block: 'center' }), id); await page.waitForTimeout(150);
+    const kaydir = async (id, dx, dy, bekle) => {
+      await page.evaluate((id) => document.querySelector('#akis .shm[data-id="' + id + '"]').scrollIntoView({ block: 'center' }), id); await page.waitForTimeout(bekle == null ? 500 : bekle);
       const kutu = await page.evaluate((id) => { const r = document.querySelector('#akis .shm[data-id="' + id + '"] .shm-b, #akis .shm[data-id="' + id + '"] .shr-metin').getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; }, id);
       const c = await page.context().newCDPSession(page);
       const nokta = (x, y) => [{ x: Math.round(x), y: Math.round(y), id: 1 }];
@@ -139,6 +139,17 @@ const shot = process.argv[2];
     assert.equal(await page.evaluate(() => !!document.getElementById('shYanitBar')), false, et('kısa kaydırma yanıt başlatmaz'));
     await kaydir(102, 6, 120);                      // dikey kaydırma: yanıt başlamaz
     assert.equal(await page.evaluate(() => !!document.getElementById('shYanitBar')), false, et('dikey kaydırma yanıt başlatmaz'));
+    // 16.12.2026: liste yana kaymaz (uzun unvanlı yalnız-emoji mesajı dahil); çapraz çekiş ve liste akarken gelen dokunuş yanıt başlatmaz
+    const yan = await page.evaluate(() => { const ak = document.getElementById('akis'); ak.scrollLeft = 80; const k = ak.querySelector('.shm[data-id="106"] .shm-kim'); return { sl: ak.scrollLeft, sw: ak.scrollWidth, cw: ak.clientWidth, ox: getComputedStyle(ak).overflowX, ta: getComputedStyle(ak).touchAction, kim: k ? Math.round(k.getBoundingClientRect().right) : 0, gen: Math.round(ak.getBoundingClientRect().right) }; });
+    assert.equal(yan.sl, 0, et('liste yana kaydırılamaz: ' + JSON.stringify(yan))); assert.equal(yan.ox, 'hidden', et('overflow-x')); assert.equal(yan.ta, 'pan-y', et('touch-action'));
+    assert.ok(yan.sw <= yan.cw, et('liste içeriği taşmaz: ' + JSON.stringify(yan))); assert.ok(yan.kim > 0 && yan.kim <= yan.gen, et('uzun unvanlı ad şeridi satıra sığar: ' + JSON.stringify(yan)));
+    await kaydir(102, 90, 50);                      // çapraz çekiş: yanıt başlamaz
+    assert.equal(await page.evaluate(() => !!document.getElementById('shYanitBar')), false, et('çapraz çekiş yanıt başlatmaz'));
+    await kaydir(102, 60, 0);                       // yarım çekiş (eski eşiği geçer, yenisini geçmez): yanıt başlamaz
+    assert.equal(await page.evaluate(() => !!document.getElementById('shYanitBar')), false, et('yarım çekiş yanıt başlatmaz'));
+    await page.evaluate(() => { const ak = document.getElementById('akis'); ak.scrollTop = Math.max(0, ak.scrollTop - 30); });
+    await kaydir(102, 110, 0, 60);                  // liste yeni kaymışken düz çekiş: yanıt başlamaz
+    assert.equal(await page.evaluate(() => !!document.getElementById('shYanitBar')), false, et('liste akarken gelen çekiş yanıt başlatmaz'));
     await page.evaluate(() => { const ak = document.getElementById('akis'); ak.scrollTop = ak.scrollHeight; }); await page.waitForTimeout(200);
     await kaydir(102, 90, 4);
     let b2 = await page.evaluate(() => ({ cubuk: (document.getElementById('shYanitBar') || {}).innerText || '', modal: !!document.querySelector('#modal'), kaymis: document.querySelector('#akis .shm[data-id="102"]').style.transform }));

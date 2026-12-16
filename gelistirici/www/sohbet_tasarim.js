@@ -928,29 +928,44 @@
     el.classList.remove('shm-vurgu'); void el.offsetWidth; el.classList.add('shm-vurgu');
     setTimeout(function () { el.classList.remove('shm-vurgu'); }, 1800);
   }
-  /* Mesajı sağa kaydırarak yanıtla (telefon). Dikey kaydırmayı ve dokunmayı bozmaz. */
+  /* Mesajı sağa kaydırarak yanıtla (telefon). Dikey kaydırmayı ve dokunmayı bozmaz.
+     16.12.2026 (Ercan: "ekran sağa kayıyor, elimiz mesaja çarpıyor"): yalnız bilinçli, düz bir sağa çekiş sayılır.
+     - liste hâlâ akarken (son 350 ms içinde kaydıysa) başlayan dokunuş hiç sayılmaz;
+     - yön 16 px sonra kilitlenir; yatay sayılması için yatay yol dikeyin en az 2,5 katı olmalı;
+     - liste dikeyde oynadıysa ya da parmak 28 px'ten fazla yukarı/aşağı saptıysa hareket iptal olur;
+     - ilk 16 px ölü bölge (mesaj yerinden oynamaz); yanıt için mesajın 64 px çekilmesi gerekir. */
   function kaydirYanitKur(S, akis) {
-    var sw = null;
+    var sw = null, sonKay = 0, OLU = 16, ESIK = 64, AZAMI = 92;
+    akis.addEventListener('scroll', function () { sonKay = Date.now(); }, { passive: true });
+    var geriAl = function (s) { s.el.style.transition = 'transform .18s ease'; s.el.style.transform = ''; s.el.classList.remove('shm-kaydi'); };
     akis.addEventListener('touchstart', function (ev) {
       sw = null;
       if (!ev.touches || ev.touches.length !== 1 || !$1('#yaz')) return;
+      if (Date.now() - sonKay < 350) return;
       var el = ev.target.closest && ev.target.closest('.shm'); if (!el || !(n(el.getAttribute('data-id')) > 0)) return;
-      sw = { el: el, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, yon: 0 };
+      sw = { el: el, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, yon: 0, st: akis.scrollTop };
     }, { passive: true });
     akis.addEventListener('touchmove', function (ev) {
-      if (!sw || !ev.touches || !ev.touches.length) return;
+      if (!sw || sw.yon === -1 || !ev.touches || !ev.touches.length) return;
+      if (ev.touches.length > 1) { if (sw.yon === 1) geriAl(sw); sw.yon = -1; sw.dx = 0; return; }
       var dx = ev.touches[0].clientX - sw.x, dy = ev.touches[0].clientY - sw.y;
-      if (!sw.yon) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; sw.yon = dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.5 ? 1 : -1; }
-      if (sw.yon !== 1) return;
-      sw.dx = Math.max(0, Math.min(84, dx));
+      if (!sw.yon) {
+        if (Math.abs(akis.scrollTop - sw.st) > 2) { sw.yon = -1; return; }
+        if (Math.abs(dx) < OLU && Math.abs(dy) < OLU) return;
+        sw.yon = dx >= OLU && Math.abs(dx) >= Math.abs(dy) * 2.5 ? 1 : -1;
+        if (sw.yon !== 1) return;
+      }
+      if (Math.abs(akis.scrollTop - sw.st) > 2 || Math.abs(dy) > 28) { geriAl(sw); sw.yon = -1; sw.dx = 0; return; }
+      sw.dx = Math.max(0, Math.min(AZAMI, dx - OLU));
       sw.el.style.transition = 'none'; sw.el.style.transform = 'translateX(' + sw.dx + 'px)';
-      sw.el.classList.toggle('shm-kaydi', sw.dx >= 56);
+      sw.el.classList.toggle('shm-kaydi', sw.dx >= ESIK);
     }, { passive: true });
     var bitir = function () {
       if (!sw) return; var s = sw; sw = null;
-      s.el.style.transition = 'transform .18s ease'; s.el.style.transform = ''; s.el.classList.remove('shm-kaydi');
-      if (s.yon === 1) S._kaydirAt = Date.now();
-      if (s.yon === 1 && s.dx >= 56) { var id = s.el.getAttribute('data-id'); yanitBaslat(S, S.liste.find(function (x) { return String(x.id) === String(id); })); }
+      if (s.yon !== 1) return;
+      geriAl(s);
+      S._kaydirAt = Date.now();
+      if (s.dx >= ESIK) { var id = s.el.getAttribute('data-id'); yanitBaslat(S, S.liste.find(function (x) { return String(x.id) === String(id); })); }
     };
     akis.addEventListener('touchend', bitir, { passive: true });
     akis.addEventListener('touchcancel', function () { if (sw) { sw.dx = 0; bitir(); } }, { passive: true });
@@ -1770,7 +1785,7 @@
     '.shk-d{display:inline-flex;align-items:center;gap:5px;flex:none}.shk-d.cevrimici{color:#7fe3bf;font-weight:700}.shk-d .sh-nokta{width:7px;height:7px}',
     '.shk-unv{overflow:hidden;text-overflow:ellipsis;min-width:0}.shk-ayr{opacity:.6}',
     '.shk-b{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;color:var(--txt2)!important}.shk-b svg{width:22px;height:22px}.shk-b:active{background:rgba(255,255,255,.07)}',
-    '.shk-akis{position:relative;z-index:1;flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:block!important;padding:8px 10px 14px!important;background:none!important}',
+    '.shk-akis{position:relative;z-index:1;flex:1;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:block!important;padding:8px 10px 14px!important;background:none!important}',
     '.shk-yuk{display:flex;justify-content:center;gap:6px;padding:40px 0}.shk-yuk.ust{padding:12px 0}.shk-yuk span{width:8px;height:8px;border-radius:50%;background:var(--sh-mor);animation:shZipla 1s infinite}.shk-yuk span:nth-child(2){animation-delay:.15s;background:#c45ce0}.shk-yuk span:nth-child(3){animation-delay:.3s;background:var(--sh-pembe)}',
     '@keyframes shZipla{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-7px);opacity:1}}',
     /* gün ayracı */
@@ -1781,7 +1796,7 @@
     '.shm.ilk{margin-top:9px}.shm.benim{justify-content:flex-end}',
     '@keyframes shGir{from{opacity:0;transform:translateY(8px) scale(.97)}}',
     '.shm-av{flex:none;width:32px;align-self:flex-end;cursor:pointer}.shm-av .portre,.shm-av svg.portre,.shm-av .sh-av-bos{width:32px!important;height:32px!important;border-radius:50%;display:block}',
-    '.shm-b{position:relative;max-width:min(80%,520px);padding:7px 11px 7px 12px;border-radius:19px;background:#1e2850;color:#eef1ff;font-size:15.5px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.18);cursor:pointer;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}',
+    '.shm-b{position:relative;max-width:min(80%,520px);padding:7px 11px 7px 12px;border-radius:19px;background:#1e2850;color:#eef1ff;font-size:15.5px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.18);cursor:pointer;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere;min-width:0}',
     '.shm-kanal .shm-b{max-width:calc(100% - 46px)}',
     '.shm:not(.benim).ilk .shm-b{border-top-left-radius:19px}.shm:not(.benim):not(.ilk) .shm-b{border-top-left-radius:6px}.shm:not(.benim):not(.son) .shm-b{border-bottom-left-radius:6px}',
     '.shm:not(.benim).son .shm-b{border-bottom-left-radius:5px}',
@@ -1808,7 +1823,8 @@
     '.shm.emoji .shm-tx{display:inline-block;font-size:42px}.shm.emoji.e2 .shm-tx{font-size:36px}.shm.emoji.e3 .shm-tx,.shm.emoji.e4 .shm-tx{font-size:30px}',
     '.shm.emoji .shm-tx::after{display:none}',
     '.shm.emoji .shm-ne{right:2px;bottom:0;padding:2px 6px;border-radius:8px;background:rgba(12,18,44,.7)}',
-    '.shm.emoji .shm-kim{padding:4px 8px;border-radius:10px;background:#1e2850;display:inline-flex}',
+    /* 16.12.2026: uzun unvanlı ad şeridi balonu genişletip listeyi yana kaydırıyordu; şerit satıra sığar, unvan … ile kısalır */
+    '.shm.emoji .shm-kim{padding:4px 8px;border-radius:10px;background:#1e2850;display:inline-flex;max-width:100%;box-sizing:border-box;vertical-align:top}',
     /* boş konuşma */
     '.shm-bos{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:46px 22px 20px}',
     '.shm-bos .portre,.shm-bos svg.portre{width:76px!important;height:76px!important;border-radius:50%;box-shadow:0 0 0 4px rgba(139,108,255,.35),0 18px 40px -16px rgba(255,79,139,.7)}',
