@@ -56,6 +56,8 @@ function idAltPanel(){
  if(k==="sigorta"){
     out=idKutu("Gerçek işletme sigortası","İşletme kasanı yangın, hırsızlık, su baskını ve arızalardan koru. Sigortacıya prim öde, hasarda muafiyet ve teminat sınırları içinde tazminat al.","sigortaIsletmeEkrani()","🛡️ Poliçe · Hasar · Tazminat");
     out+=idKutu("Sigorta şirketi işlet","Oyunculara teminat sun, prim geliri elde et, yeterli rezerv tut ve hasar dosyalarını incele.","sigortaSirketKur()","Sigorta şirketi kur");
+    if(typeof window.afetMerkeziAc==="function")
+      out+=idKutu("Afet ve Sigorta Merkezi","Şehir afetleri, müdahale kararları, yardım fonu ve yüksek teminatlı (5 milyon ₺'ye kadar) 3/7 günlük poliçeler.","afetMerkeziAc()","🌊 Afet · Poliçe · Yardım fonu");
     if((d.policeler||[]).length)out+='<div class="bolum-bas"><h2>Önceki sistem poliçelerim</h2></div>'+(d.policeler||[]).map(p=>idKutu(idTxt(p.sirket)+" · "+idTxt(p.durum),"Prim "+idTL(p.prim)+" · Teminat "+idTL(p.teminat)+" · "+idTarih(p.bit),p.durum==="aktif"?"idPoliceKontrol("+Number(p.id)+")":null,"Eski poliçeyi kontrol et")).join("");
   }
   if(k==="marka"){

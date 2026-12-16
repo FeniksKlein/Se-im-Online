@@ -464,7 +464,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // Var olan mod_merkez / mod_sohbet_nobeti / mod_medya_akis / pano_sikayet gövdelerini yerinde yamalar (tekrar çalıştırılınca atlar).
   'zz_20261216_mod_merkezi_yenileme.sql',
   // 16.12.2026: E-posta yazım denetimi (yönetim listesi) — bağımsız, yalnız okuma.
-  'zz_20261216_eposta_yazim_denetimi.sql'];
+  'zz_20261216_eposta_yazim_denetimi.sql',
+  // 16.12.2026: Afet ve Sigorta Merkezi — afet ilanı/müdahale/hasar, yardım fonu, işletme poliçesi 2.0;
+  // sigorta_afet_gunluk_isle'deki takma ad çakışması düzeltildi (25 Ekim'den beri her gün hata veriyordu).
+  'zz_20261216_afet_sigorta_merkezi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
