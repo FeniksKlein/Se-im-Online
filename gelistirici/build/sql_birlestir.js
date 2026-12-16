@@ -467,7 +467,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261216_eposta_yazim_denetimi.sql',
   // 16.12.2026: Afet ve Sigorta Merkezi — afet ilanı/müdahale/hasar, yardım fonu, işletme poliçesi 2.0;
   // sigorta_afet_gunluk_isle'deki takma ad çakışması düzeltildi (25 Ekim'den beri her gün hata veriyordu).
-  'zz_20261216_afet_sigorta_merkezi.sql'];
+  'zz_20261216_afet_sigorta_merkezi.sql',
+  // 16.12.2026: CİMER başvuru devri (havale) — muhatap makam, görev alanına girmeyen başvuruyu gerekçeyle
+  // ilgili kuruma devreder. cimer_json ve cimer_karne gövdelerini yerinde yamalar (tekrar çalıştırınca atlar).
+  'zz_20261216_cimer_devir.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -216,7 +216,7 @@ declare
     'cb_yrd_toplanti_oyla', 'cb_yrd_vekalet_ayarla', 'cek_ek_panel', 'cek_hedef_ara', 'cek_iptal_islem', 'cek_iptal_panel',
     'cek_iskonto_islem', 'cek_islem', 'cek_panel', 'cek_tazminat_ode', 'cek_ticaret_islem', 'cek_ticaret_panel',
     'cek_toptan_islem', 'cek_toptan_panel', 'cevrimici_oyuncular', 'cihaz_kaydet', 'cihaz_sil', 'cimer',
-    'cimer_basvur', 'cimer_degerlendir', 'cimer_karne', 'cimer_yanitla', 'cuzdan_hareketleri', 'denge_paneli',
+    'cimer_basvur', 'cimer_degerlendir', 'cimer_devret', 'cimer_karne', 'cimer_yanitla', 'cuzdan_hareketleri', 'denge_paneli',
     'dernek_akis', 'dernek_amac_guncelle', 'dernek_ayril', 'dernek_bagis', 'dernek_baskan_devret', 'dernek_detay', 'dernek_etkinlik_ac',
     'dernek_eylem', 'dernek_eylem_oku', 'dernek_faaliyetler', 'dernek_gonullu_katil', 'dernek_il_baskani_ata', 'dernek_kampanya_ac', 'dernek_kampanya_bagis',
     'dernek_kampanya_vitrin', 'dernek_katil', 'dernek_kur', 'dernek_program_baslat', 'dernek_program_katalog', 'dernek_program_katil',
