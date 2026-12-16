@@ -462,7 +462,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261216_masak_denetci.sql',
   // 16.12.2026: Moderasyon Merkezi yenileme — sohbet kanal dizini, Kürsü/Medya iş kuyrukları, pano tasarımı ve pano şikâyetleri.
   // Var olan mod_merkez / mod_sohbet_nobeti / mod_medya_akis / pano_sikayet gövdelerini yerinde yamalar (tekrar çalıştırılınca atlar).
-  'zz_20261216_mod_merkezi_yenileme.sql'];
+  'zz_20261216_mod_merkezi_yenileme.sql',
+  // 16.12.2026: E-posta yazım denetimi (yönetim listesi) — bağımsız, yalnız okuma.
+  'zz_20261216_eposta_yazim_denetimi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -1577,6 +1577,30 @@ function karsilama(){
     <p class="kucuk" style="margin-top:18px;text-align:center"><a class="bag" href="#" onclick="metinGoster('kurallar');return false">Oyun nasıl oynanır?</a> · <a class="bag" href="#" onclick="metinGoster(METIN.sozlesme ? 'sozlesme' : 'kurallar');return false">Kullanıcı Sözleşmesi</a> · <a class="bag" href="#" onclick="metinGoster('gizlilik');return false">Gizlilik</a></p>
   </div>`;
 }
+/* 16.12.2026 — E-POSTA YAZIM DENETİMİ
+   Oyuncular "@gmail.con" gibi var olmayan adreslerle kaydolabiliyordu; şifre yenileme kodu
+   hiçbir zaman ulaşmadığı için hesaplarına bir daha giremiyorlardı (Destek: Efecan Kılıç).
+   Kayıt, şifre yenileme ve giriş ekranlarında yaygın uzantı/alan adı hataları yakalanır. */
+const EPOSTA_UZANTI_HATA = { con:"com", cpm:"com", vom:"com", xom:"com", cim:"com", comm:"com", c0m:"com", ocm:"com", om:"com", cmo:"com", nte:"net", ner:"net", ogr:"org", orgg:"org" };
+const EPOSTA_UZANTI_SOFT = { co:"com", cm:"com", ne:"net", or:"org" };
+const EPOSTA_ALAN_HATA = { "gmial.com":"gmail.com", "gmai.com":"gmail.com", "gmil.com":"gmail.com", "gamil.com":"gmail.com", "gmaill.com":"gmail.com", "gmail.com.tr":"gmail.com", "hotmai.com":"hotmail.com", "hotmial.com":"hotmail.com", "hotmaill.com":"hotmail.com", "hotmil.com":"hotmail.com", "outlok.com":"outlook.com", "outllook.com":"outlook.com", "outlook.com.tr":"outlook.com", "iclod.com":"icloud.com", "icoud.com":"icloud.com", "yandex.com.tr":"yandex.com", "windowslive.com":"hotmail.com" };
+function epostaOner(em){
+  const s = String(em || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return { gecersiz: true };
+  const ad = s.slice(0, s.lastIndexOf("@")), alan = s.slice(s.lastIndexOf("@") + 1);
+  if (EPOSTA_ALAN_HATA[alan]) return { oneri: ad + "@" + EPOSTA_ALAN_HATA[alan], zorunlu: true };
+  const par = alan.split("."), uz = par[par.length - 1];
+  if (EPOSTA_UZANTI_HATA[uz]) { par[par.length - 1] = EPOSTA_UZANTI_HATA[uz]; return { oneri: ad + "@" + par.join("."), zorunlu: true }; }
+  if (!/^[a-z]{2,}$/.test(uz)) return { gecersiz: true };
+  if (EPOSTA_UZANTI_SOFT[uz]) { par[par.length - 1] = EPOSTA_UZANTI_SOFT[uz]; return { oneri: ad + "@" + par.join(".") }; }
+  return {};
+}
+// Hata satırında "Düzelt" bağlantısı: tek dokunuşla doğru adresi yazar.
+function epostaDuzelt(v){ const i = $("#eposta"); if (i) { i.value = v; i.focus(); } const h = $("#hata"); if (h) h.textContent = ""; window._epostaOnay = ""; }
+function epostaUyariGoster(h, r){
+  if (r.gecersiz) { h.textContent = "Geçerli bir e-posta adresi gir."; return; }
+  h.innerHTML = `${r.zorunlu ? "Bu e-posta adresi geçerli değil." : "E-posta adresini kontrol et."} Bunu mu demek istedin: <b>${e(r.oneri)}</b>? <a class="bag" href="#" onclick="epostaDuzelt('${e(r.oneri)}');return false">Düzelt</a>`;
+}
 function girisEkrani(){
   $("#app").innerHTML = `<div class="karsila">${LOGO}<h1>Giriş yap</h1>
     <div class="alan"><label>E-posta</label><input id="eposta" type="email" autocomplete="email" inputmode="email"></div>
@@ -1591,7 +1615,8 @@ function girisEkrani(){
     try { await API.giris(em, sf); await basla(); }
     catch (err) {
       if (/doğrulanmadı/.test(err.message)) { kodEkrani(em, "signup"); return; }
-      $("#hata").textContent = hataCevir(err.message);
+      const ek = epostaOner(em);
+      if (ek.oneri) epostaUyariGoster($("#hata"), ek); else $("#hata").textContent = hataCevir(err.message);
     } finally { const b = $("#gir"); if (b) b.disabled = false; }
   };
 }
@@ -1600,7 +1625,7 @@ function kayitEkrani(sozlesmeOnayli){
   const SZ = window.SOZLESME;
   if (SZ && typeof sozlesmeEkrani === "function" && !(sozlesmeOnayli && SZ.yerelOku("", true))) return sozlesmeEkrani("kayit", () => kayitEkrani(true));
   $("#app").innerHTML = `<div class="karsila">${LOGO}<h1>Hesap oluştur</h1>
-    <p class="giris" style="margin-bottom:6px">E-posta adresine 6 haneli bir doğrulama kodu göndereceğiz.</p>
+    <p class="giris" style="margin-bottom:6px">E-posta adresini doğru yaz: şifreni unutursan yenileme kodu <b>sadece</b> bu adrese gönderilir.</p>
     <div class="alan"><label>E-posta</label><input id="eposta" type="email" autocomplete="email" inputmode="email"></div>
     <div class="alan"><label>Şifre (en az 8 karakter)</label><input id="sifre" type="password" autocomplete="new-password"></div>
     <div class="alan"><label>Şifre tekrar</label><input id="sifre2" type="password" autocomplete="new-password"></div>
@@ -1612,7 +1637,10 @@ function kayitEkrani(sozlesmeOnayli){
   $("#kaydol").onclick = async () => {
     const em = $("#eposta").value.trim(), sf = $("#sifre").value, sf2 = $("#sifre2").value, h = $("#hata");
     h.textContent = "";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return h.textContent = "Geçerli bir e-posta adresi gir.";
+    const ek = epostaOner(em);
+    if (ek.gecersiz) return h.textContent = "Geçerli bir e-posta adresi gir.";
+    // Yanlış uzantı/alan adı: zorunlu hatada kayıt durur, yumuşak uyarıda ikinci dokunuşta devam eder.
+    if (ek.oneri && (ek.zorunlu || window._epostaOnay !== em)) { window._epostaOnay = ek.zorunlu ? "" : em; return epostaUyariGoster(h, ek); }
     if (sf.length < 8) return h.textContent = "Şifre en az 8 karakter olmalı.";
     if (sf !== sf2) return h.textContent = "Şifreler aynı değil.";
     if (!SZ && !$("#kvkk").checked) return h.textContent = "Devam etmek için metinleri onaylaman gerekiyor.";
@@ -1657,8 +1685,11 @@ function sifremiUnuttum(){
     <div class="hata-metin" id="hata"></div>
     <button class="btn" id="gonder">Kod gönder</button><button class="btn ikinci" onclick="girisEkrani()">Geri</button></div>`;
   $("#gonder").onclick = async () => {
-    const em = $("#eposta").value.trim();
-    try { await API.sifreSifirla(em); kodEkrani(em, "recovery"); } catch (err) { $("#hata").textContent = hataCevir(err.message); }
+    const em = $("#eposta").value.trim(), h = $("#hata");
+    h.textContent = "";
+    const ek = epostaOner(em);
+    if (ek.gecersiz || ek.oneri) return epostaUyariGoster(h, ek);
+    try { await API.sifreSifirla(em); kodEkrani(em, "recovery"); } catch (err) { h.textContent = hataCevir(err.message); }
   };
 }
 async function profilOlusturEkrani(){
