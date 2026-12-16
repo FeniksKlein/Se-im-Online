@@ -6,6 +6,7 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
   // 16.12.2026: MASAK denetçi puanlaması ve Moderasyon Merkezi yenileme; canlıda migration'la kurulmuş MASAK/moderasyon tablo ve işlevlerine dayanır.
+  'zz_20261216_sokak_kurum_taraf.sql': ['oyun.sokak_eylem', 'oyun.sokak_eylem_destek', 'oyun.sokak_soz', 'oyun.dernekler'],
   'zz_20261216_sokak_saha_muzakere.sql': ['oyun.sokak_eylem', 'oyun.sokak_gorevli', 'oyun.sokak_aciklama', 'oyun.sokak_soz', 'oyun.sokak_cagri', 'oyun.icisleri_atama', 'oyun.dernekler'],
   'zz_20261216_masak_denetci.sql': ['oyun.masak', 'oyun.masak_gecmis', 'oyun.serbest_bagis_kayit', 'oyun.banka_transfer', 'oyun.davet'],
   'zz_20261216_mod_merkezi_yenileme.sql': ['oyun.mod_kurum_durdurma', 'oyun.pano_sikayet', 'oyun.akis_sikayet', 'oyun.sohbet_grup', 'oyun.tv_program'],
@@ -474,7 +475,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261216_cimer_devir.sql',
   // 16.12.2026: Sokak eylemleri — sahaya yalnız o ilin valisi ve bakanlar çıkar; müzakere masası (hükümet temsilcisi ile
   // düzenleyen arasında özel görüşme, ortak mutabakat metni, uzlaş/reddet, tarafların ayrı açıklamaları).
-  'zz_20261216_sokak_saha_muzakere.sql'];
+  'zz_20261216_sokak_saha_muzakere.sql',
+  // 16.12.2026: Parti ve dernekler eylem başladıktan sonra taraf açıklar (eyleme katılır ya da hükümetin yanında durur).
+  'zz_20261216_sokak_kurum_taraf.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -1,8 +1,8 @@
 -- =====================================================================
 --  16.12.2026 · SOKAK EYLEMLERİ: SAHA GÖREVLİSİ KURALI + MÜZAKERE (GÖRÜŞME) MASASI
 --
---  1) Sahaya yalnız o ilin valisi ve bakanlar çıkar. Başka ilin valisi, emniyet müdürü, vali
---     yardımcısı ve Cumhurbaşkanı eylem alanına görevli olarak çıkamaz. (Gözaltı, yasak, bütçe gibi
+--  1) Sahaya yalnız o ilin valisi, bakanlar ve Cumhurbaşkanı çıkar. Başka ilin valisi, emniyet müdürü
+--     ve vali yardımcısı eylem alanına görevli olarak çıkamaz. (Gözaltı, yasak, bütçe gibi
 --     makam yetkileri değişmez; yalnız "sahaya çıkma" daralır.)
 --  2) Müzakere: Cumhurbaşkanı, İçişleri Bakanı ya da o ilin valisi "Müzakere et" der; hükümetin
 --     içinden bir temsilci (Cumhurbaşkanı, yardımcısı, bir bakan ya da o ilin valisi) ve eylemi
@@ -20,10 +20,10 @@ create or replace function oyun.sokak_saha_unvan(u uuid, il integer)
 returns text language plpgsql stable set search_path to '' as $$
 begin
  return coalesce(
-  (select case m.bakanlik when 'icisleri' then 'İçişleri Bakanı'
+  (select case when m.tur='cb' then 'Cumhurbaşkanı' when m.bakanlik='icisleri' then 'İçişleri Bakanı'
             else coalesce(replace((select b.ad from oyun.bakanliklar b where b.kod=m.bakanlik),'Bakanlığı','Bakanı'),'Bakan') end
-     from oyun.makamlar m where m.user_id=u and m.bit is null and m.tur='bakan'
-    order by (m.bakanlik='icisleri') desc limit 1),
+     from oyun.makamlar m where m.user_id=u and m.bit is null and m.tur in ('cb','bakan')
+    order by (m.tur='cb') desc, (m.bakanlik='icisleri') desc limit 1),
   (select (select ad from oyun.iller where id=a.il_id)||' Valisi' from oyun.icisleri_atama a
     where a.hedef=u and a.tur='vali' and a.il_id=il and a.durum='aktif' and (a.bitis is null or a.bitis>oyun.simdi()) limit 1));
 end $$;
@@ -38,7 +38,7 @@ begin
  select * into x from oyun.sokak_eylem where id=p_eylem for update;
  if x.id is null or x.durum<>'aktif' or x.bitis<=t then raise exception 'Aktif eylem gerekli';end if;
  un:=oyun.sokak_saha_unvan(u,x.il_id);
- if un is null then raise exception 'Bu eylem alanına yalnız % Valisi ve bakanlar görevli olarak çıkabilir.',(select ad from oyun.iller where id=x.il_id);end if;
+ if un is null then raise exception 'Bu eylem alanına yalnız % Valisi, bakanlar ve Cumhurbaşkanı görevli olarak çıkabilir.',(select ad from oyun.iller where id=x.il_id);end if;
  if oyun.sokak_katilimci_mi(x.id,u,'muhalefet') or oyun.sokak_katilimci_mi(x.id,u,'iktidar') then
   raise exception 'Bu eylemde katılımcısın; görevli olmak için önce eylemden ayrılmalısın';end if;
  if exists(select 1 from oyun.sokak_gorevli where eylem_id=x.id and user_id=u and ayrilma is null) then raise exception 'Zaten sahadasın';end if;
