@@ -532,7 +532,7 @@ begin
   select jsonb_build_object(
     'simdi', t,
     'ilim', (select ad from oyun.iller where id = v_il),
-    'acik', (select jsonb_agg(jsonb_build_object(
+    'acik', coalesce((select jsonb_agg(jsonb_build_object(
         'id', a.id, 'il', i.ad, 'il_id', a.il_id, 'olay', a.olay, 'kademe', a.kademe,
         'durum', a.durum, 'mudahale_son', a.mudahale_son, 'hasar_zamani', a.hasar_zamani,
         'azaltma', a.azaltma, 'bagis_fon', a.bagis_fon,
@@ -550,10 +550,10 @@ begin
                       from (select * from oyun.afet_bagis where afet_id = a.id order by tutar desc limit 20) b), '[]'::jsonb)
       ) order by a.id desc)
       from oyun.sigorta_sehir_afetleri a join oyun.iller i on i.id = a.il_id
-      where a.durum in ('mudahale','hasar') and not a.bagis_dagitildi),
-    'katalog', (select jsonb_agg(jsonb_build_object('kod', k.kod, 'makam', k.makam, 'ad', k.ad,
+      where a.durum in ('mudahale','hasar') and not a.bagis_dagitildi), '[]'::jsonb),
+    'katalog', coalesce((select jsonb_agg(jsonb_build_object('kod', k.kod, 'makam', k.makam, 'ad', k.ad,
         'aciklama', k.aciklama, 'azaltma', k.azaltma, 'gun_kat', k.gun_kat) order by k.makam, k.sira)
-      from oyun.afet_mudahale_katalog k where k.aktif),
+      from oyun.afet_mudahale_katalog k where k.aktif), '[]'::jsonb),
     'gecmis', coalesce((select jsonb_agg(jsonb_build_object('il', i.ad, 'olay', a.olay, 'kademe', a.kademe,
         'gun', a.gun, 'etkilenen', a.etkilenen, 'zarar', a.toplam_zarar, 'tazminat', a.toplam_tazminat,
         'azaltma', a.azaltma) order by a.id desc)
