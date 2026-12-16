@@ -6,6 +6,7 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
   // 17.12.2026: vali yardımcısı yetki devri; canlıda migration'la kurulmuş makam yardımcılığı, valilik yetkileri ve duyuru/takdir işlevlerine dayanır.
+  'zz_20261217_vali_ikamet.sql': ['oyun.icisleri_atama', 'oyun.parti_teskilat_gorev'],
   'zz_20261217_vali_yrd_yetki_devri.sql': ['oyun.makam_yardimci', 'oyun.vyt_yasak', 'oyun.vali_duyuru', 'oyun.vali_takdir', 'oyun.resmi_program_tur'],
   // 16.12.2026: MASAK denetçi puanlaması ve Moderasyon Merkezi yenileme; canlıda migration'la kurulmuş MASAK/moderasyon tablo ve işlevlerine dayanır.
   'zz_20261217_kursu_parti_yetki.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_sozcu', 'oyun.parti_gby_yetki', 'oyun.akis'],
@@ -491,7 +492,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 17.12.2026: Vali yardımcısına yetki devri — vali makam ajandasından izin verirse yardımcısı valilik yetkilerini
   // (toplantı yasağı, etkinlik saati, il yatırım programı, festival, teşvik ili, duyuru, takdir) kullanır.
   // vyt_islem, vali_yetki_durum, vali_yetki_masa, vali_duyuru_yap, vali_takdir_ver ve resmi_program_yap gövdelerini yerinde yamalar.
-  'zz_20261217_vali_yrd_yetki_devri.sql'];
+  'zz_20261217_vali_yrd_yetki_devri.sql',
+  // 17.12.2026: Vali atandığı ile kendiliğinden taşınır (tetikleyici), görevdeyken başka ile taşınamaz.
+  'zz_20261217_vali_ikamet.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

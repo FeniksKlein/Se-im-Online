@@ -93,15 +93,18 @@
       '<span class="dk-prog-alt"><span>' + esc(maliyetYaz(pr)) + '</span>' +
       (hazir ? (para ? '<i class="ok">Düzenlenebilir</i>' : '<i class="kotu">Kasa yetersiz</i>') : '<i>' + esc(kalanYaz(pr.hazir)) + ' sonra</i>') + '</span></span></button>';
   }
-  function ajandaHtml(v, makamlar) {
-    var ls = (v && v.makamlar || []).filter(function (m) { return !makamlar || makamlar.indexOf(m.makam) >= 0; });
+  // 17.12.2026: secenek.suz(program) → yalnız süzgeçten geçen programlar; secenek.baslik → üst satır yazısı
+  function ajandaHtml(v, makamlar, secenek) {
+    secenek = secenek || {};
+    var ls = (v && v.makamlar || []).filter(function (m) { return (!makamlar || makamlar.indexOf(m.makam) >= 0) && !(secenek.haric && secenek.haric.indexOf(m.makam) >= 0); });
     if (!ls.length) return '';
     return ls.map(function (m) {
-      var gruplar = {};
-      (m.programlar || []).forEach(function (p) { (gruplar[p.kategori] = gruplar[p.kategori] || []).push(p); });
-      return '<section class="dk-ajanda" data-dk="ajanda"><header class="dk-bolum"><span class="dk-muhur kucuk">' + MUHUR + '</span><div><small>' + esc(MAKAM_AD[m.makam] || '') + ' · makam ajandası</small><b>' + esc(m.unvan || '') + '</b></div>' +
+      var gruplar = {}, progs = (m.programlar || []).filter(function (p) { return !secenek.suz || secenek.suz(p); });
+      if (!progs.length) return '';
+      progs.forEach(function (p) { (gruplar[p.kategori] = gruplar[p.kategori] || []).push(p); });
+      return '<section class="dk-ajanda" data-dk="ajanda"><header class="dk-bolum"><span class="dk-muhur kucuk">' + MUHUR + '</span><div><small>' + esc(secenek.baslik || ((MAKAM_AD[m.makam] || '') + ' · makam ajandası')) + '</small><b>' + esc(m.unvan || '') + '</b></div>' +
         (m.kasa != null ? '<span class="dk-kasa"><small>' + (m.makam === 'cb' ? 'Hazine' : 'Kasa') + '</small>' + sayi(m.kasa, m.makam === 'bel' ? 3 : 1) + ' milyar ₺</span>' : '') + '</header>' +
-        '<p class="dk-not">Tören, ziyaret, kabul ve nişan programları kayda geçer; Resmî Gazete ve protokol akışında yayımlanır. Açık törenlere oyuncular katılıp kıdem kazanır.</p>' +
+        '<p class="dk-not">' + esc(secenek.not || 'Tören, ziyaret, kabul ve nişan programları kayda geçer; Resmî Gazete ve protokol akışında yayımlanır. Açık törenlere oyuncular katılıp kıdem kazanır.') + '</p>' +
         Object.keys(gruplar).map(function (g) { return '<div class="dk-grup"><h4>' + esc(g) + '</h4><div class="dk-proglar">' + gruplar[g].map(function (p) { return programKart(m, p); }).join('') + '</div></div>'; }).join('') +
         '</section>';
     }).join('');
@@ -214,6 +217,7 @@
   function yenile() {
     try {
       if (document.querySelector('.dk-tum-ekran')) return protokolEkrani();
+      if (document.getElementById('vlKok') && typeof valilikEkrani === 'function') return valilikEkrani();
       if (document.getElementById('bmMasa')) { var a = document.querySelector('#bmMasa .dk-resmi'); if (a) a.remove(); return bakanlikKunye(true); }
       if (document.querySelector('.dk-yonetim') && typeof yonetimEkrani === 'function') return yonetimEkrani();
       if (typeof D !== 'undefined' && D.sekme === 'meclis' && typeof meclisEkrani === 'function') return meclisEkrani();
@@ -245,13 +249,16 @@
 
   /* ---------------- tıklamalar ---------------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-dk-prog],[data-dk-katil],[data-dk-tum],[data-dk-ajanda]'); if (!t) return;
+    var t = ev.target.closest('[data-dk-prog],[data-dk-katil],[data-dk-tum],[data-dk-ajanda],[data-dk-valilik]'); if (!t) return;
     ev.preventDefault(); hafif();
+    if (t.hasAttribute('data-dk-valilik')) { window._vlIlkSekme = 'makam'; return typeof valilikEkrani === 'function' ? ekranAc(valilikEkrani) : null; }
     if (t.hasAttribute('data-dk-prog')) return formAc(t.getAttribute('data-dk-prog'), t.getAttribute('data-dk-makam'));
     if (t.hasAttribute('data-dk-katil')) return katil(Number(t.getAttribute('data-dk-katil')), t);
     if (t.hasAttribute('data-dk-tum') || t.hasAttribute('data-dk-ajanda')) return ekranAc(protokolEkrani);
   });
   window.protokolEkrani = protokolEkrani;
+  // 17.12.2026: Valilik ekranı valinin ajandasını kendi sekmelerinde çizer
+  window.SO_DK = { panelAl: panelAl, ajandaHtml: ajandaHtml, tazele: tazele };
 
   /* ---------------- ekranlara yerleştirme ---------------- */
   function icerikBasina(html) { var ic = document.getElementById('icerik'); if (!ic || !html) return; var d = document.createElement('div'); d.className = 'dk-ek'; d.innerHTML = html; ic.insertBefore(d, ic.firstChild); tazele(d); }
@@ -333,9 +340,12 @@
         var ic2 = document.getElementById('icerik');
         if (!ic2 || (typeof D !== 'undefined' && D && (D._ekranNo !== eNo || D.sekme !== eSek)) || ic2.querySelector('[data-am-merkez]')) return r;
         if (v && (v.makamlar || []).length && document.getElementById('icerik')) {
+          // 17.12.2026: valinin ajandası Valilik › Makamım'da; burada yalnız oraya giden kısa kart kalır (aynı iş iki yerde durmaz)
+          var vm = v.makamlar.find(function (m) { return m.makam === 'vali'; });
+          var valiKart = vm ? '<button type="button" class="dk-valilik-git" data-dk-valilik="1">' + ik('Kabul') + '<span><small>Valilik · makam programı</small><b>' + esc(vm.unvan || 'Valilik') + '</b><em>Kabul, ziyaret, muhtarlar toplantısı ve il emirlerin Valilik › Makamım\'da; vali yardımcısı işlemleri Yetkiler\'de.</em></span><i aria-hidden="true">›</i></button>' : '';
           icerikBasina('<div class="dk-resmi dk-yonetim">' + kunye({ ad: 'Makam Ajandası', alt: v.makamlar.map(function (m) { return esc(m.unvan); }).join(' · '),
             kpi: [['Makam', String(v.makamlar.length)], ['Açık tören', String((v.acik || []).length)], ['Nişanların', String((v.nisanlarim || []).length)]],
-            eylem: '<button type="button" class="dk-kunye-btn" data-dk-tum="1">' + ik('Tören') + 'Devlet protokolü ve arşiv</button>' }) + ajandaHtml(v) + '</div>');
+            eylem: '<button type="button" class="dk-kunye-btn" data-dk-tum="1">' + ik('Tören') + 'Devlet protokolü ve arşiv</button>' }) + valiKart + ajandaHtml(v, null, { haric: ['vali'] }) + '</div>');
         }
       } catch (_) {}
       return r;
@@ -384,6 +394,8 @@
     '.dk-not{margin:0 2px 8px;font-size:12.5px;line-height:1.5;color:#a9b2cf}',
     '.dk-grup{margin-top:10px}.dk-grup h4{margin:0 0 7px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#c9b88f}',
     '.dk-proglar{display:flex;flex-direction:column;gap:7px}',
+    '.dk-valilik-git{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:14px;min-height:64px;border-radius:14px;border:1px solid rgba(76,123,217,.55);background:linear-gradient(135deg,rgba(76,123,217,.22),rgba(8,12,30,.5));color:var(--txt);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '.dk-valilik-git>svg{width:26px;height:26px;flex:0 0 26px;color:#b5cbff}.dk-valilik-git>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dk-valilik-git small{font-size:13px;color:#b5cbff}.dk-valilik-git b{font-size:16px}.dk-valilik-git em{font-style:normal;font-size:14px;line-height:1.35;color:var(--soluk,#aab3cf)}.dk-valilik-git>i{font-style:normal;font-size:24px;color:#b5cbff}',
     '.dk-prog{display:flex;gap:11px;width:100%;padding:11px;border-radius:13px;border:1px solid rgba(217,178,91,.18);background:rgba(8,12,30,.45);color:var(--txt);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,background .2s}',
     '.dk-prog:active{transform:scale(.99);background:rgba(217,178,91,.08)}.dk-prog.bekle{opacity:.62}',
     '.dk-prog-ik{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#1b1607;background:linear-gradient(135deg,' + G2 + ',#b8913f);box-shadow:0 6px 14px -8px rgba(217,178,91,.9)}.dk-prog-ik svg{width:21px;height:21px}',

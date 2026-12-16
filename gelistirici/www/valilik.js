@@ -374,7 +374,7 @@
   function kararnameHtml(k) {
     if (!k || !k.yetkili) return "";
     const l = k.valiler || [], bekle = k.sonraki && new Date(k.sonraki).getTime() > Date.now();
-    return `<section class="vlx-kart" id="vlKararname"><h2>Valiler Kararnamesi</h2>
+    return `<section class="vlx-kart" id="vlKararname" style="box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.6)"><h2>Valiler Kararnamesi <span class="kucuk">tek tuşla bütün valilerin yeri değişir</span></h2>
       <p class="alt">Tek kararla görevdeki bütün valilerin yeri değişir. Sistem son 30 gündeki görev karnesine, faaliyetlere ve aktifliğe bakar: başarılı valiler daha büyük illere atanır, sıralamada küçük bir kura payı vardır. Kimse aynı ilde kalmaz, kimse görevden alınmaz. ${n(k.bekleme_gun)} günde bir çıkarılabilir.</p>
       ${l.length ? `<details><summary class="kucuk" style="cursor:pointer;padding:8px 0">Valilerin başarı puanları (${n(l.length)})</summary>${l.map(v => `<div class="kv"><span class="k">${e(v.vali)} · ${e(v.il)}</span><span class="v">${n(v.puan)}</span></div>`).join("")}</details>` : ""}
       ${k.son ? `<p class="kucuk">Son kararname: ${tarihSaat(k.son.zaman)} · ${e(k.son.makam)} ${e(k.son.imzalayan)} · ${n(k.son.vali_sayi)} vali</p>` : ""}
@@ -506,8 +506,8 @@
     const o = { id: "vlDevletKart", ikon: "vali", renk: "76,123,217", acik: "#b5cbff", etiket: "Valilik", git: "Aç", onclick: "ekranAc(valilikEkrani)" };
     if (!d) { o.baslik = "Sınavı geç, vali ol"; o.alt = "Valilik sınavını geçenler vali havuzuna girer; Cumhurbaşkanı havuzdan dilediğini bir ile atar."; return o; }
     const genel = `${d.vali} / 81 ilde vali görevde · havuzda ${d.havuz} aday`;
-    if (d.durum === "vali") { o.baslik = `${d.il} Valisisin`; o.alt = "İl emri ver, makamını yönet. " + genel + "."; o.git = "Makamım"; }
-    else if (d.cb) { o.etiket = "Valilik · Cumhurbaşkanlığı"; o.baslik = Number(d.bekleyen) > 0 ? `${d.bekleyen} aday atama bekliyor` : "Vali atamaları sende"; o.alt = genel + ". Havuzdan dilediğini dilediğin ile ata."; o.git = "Ata"; }
+    if (d.durum === "vali") { o.baslik = `${d.il} Valisisin`; o.alt = "İl emri ver, makamını yönet. " + genel + "."; o.git = "Makamım"; o.onclick = "window._vlIlkSekme='makam';ekranAc(valilikEkrani)"; }
+    else if (d.cb) { o.etiket = "Valilik · Cumhurbaşkanlığı"; o.baslik = Number(d.bekleyen) > 0 ? `${d.bekleyen} aday atama bekliyor` : "Vali atamaları sende"; o.alt = genel + ". Havuzdan dilediğini dilediğin ile ata ya da Valiler Kararnamesi ile bütün valilerin yerini tek tuşla değiştir."; o.git = "Ata"; o.onclick = "window._vlIlkSekme='atama';ekranAc(valilikEkrani)"; }
     else if (d.durum === "sinav") { o.baslik = "Valilik sınavın açık"; o.alt = "20 soru, en az 16 doğru. Geçersen vali havuzuna girersin."; o.git = "Sınava gir"; }
     else if (d.durum === "egitim") { o.baslik = "Akademi eğitimin sürüyor"; o.alt = `Sınav ${tarihSaat(d.egitim_bitti)} tarihinde açılır. Ders notlarını oku.`; }
     else if (d.durum === "bekle") { o.baslik = "Sınava yeniden girebileceksin"; o.alt = `Yeni deneme ${tarihSaat(d.yeni_sinav)} tarihinde açılır.`; }
@@ -562,6 +562,8 @@
       .concat(yt ? [["il", "İlim", yt.yasak ? "!" : ""]] : [])
       .concat([["kariyer", "Kariyerim"], ["valiler", "Valiler", String(valiler.length)], ["havuz", "Vali havuzu", String(adaylar.length)], ["kararlar", "Kararlar"]]);
     const varsay = SEK[0][0];
+    /* 17.12.2026: Devlet › Makam Ajandası'ndaki "Valilik" kartından gelindiyse Makamım sekmesiyle açılır */
+    if (window._vlIlkSekme && KX() && KX().SEC) { KX().SEC.vl = window._vlIlkSekme; window._vlIlkSekme = null; }
     const akt = KX() ? KX().secili("vl", SEK, varsay) : varsay;
     const pano = (k, h) => KX() ? KX().pano("vl", k, akt, h) : h;
     const kisiSatir = (ad, alt, sag) => `<div class="vl-satir"><span class="vlx-harf" style="--h:${KX() ? KX().ton(ad) : 220}" aria-hidden="true">${e(KX() ? KX().harfler(ad, 1) : "?")}</span><div class="vlx-s-g">${alt}</div>${sag || ""}</div>`;
@@ -574,8 +576,8 @@
       ${davetHtml(davetler)}
       ${KX() ? KX().sekmeler("vl", SEK, akt, "#4C7BD9") : ""}
       ${d.gorevim ? pano("gorev", gorevHtml(masa)) : ""}
-      ${d.gorevim ? pano("makam", makamHtml(d)) : ""}
-      ${yt && yt.vali ? pano("yetki", window.SO_VYT.yetkiHtml(yt)) : ""}
+      ${d.gorevim ? pano("makam", `<div id="vlAjanda"></div>` + makamHtml(d)) : ""}
+      ${yt && yt.vali ? pano("yetki", `<div id="vlYrdAjanda"></div>` + window.SO_VYT.yetkiHtml(yt)) : ""}
       ${yt && yt.bakan ? pano("yasaklar", window.SO_VYT.yasaklarHtml(yt)) : ""}
       ${yt ? pano("il", window.SO_VYT.ilHtml(yt)) : ""}
       ${bv ? pano("butce", butceHtml(butce)) : ""}
@@ -594,7 +596,24 @@
       ${pano("kararlar", `<section class="vlx-kart"><h2>Son kararlar</h2>${(d.gecmis || []).map(g => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(g.kisi || "")}</b> · ${e(OLAY[g.olay] || g.olay)}${g.il ? " · " + e(g.il) : ""} <span class="kucuk">${tarihSaat(g.zaman)}</span>${g.aciklama ? `<span class="kucuk">${e(g.aciklama)}</span>` : ""}</div></div>`).join("") || bos("Henüz karar yok.")}</section>`)}
     </div>`, { geri: D.yigin.length > 0 });
     if (d.cb) atamaYenile();
+    if (d.gorevim) vlAjandaDoldur();
   };
+
+  /* 17.12.2026 (moderatör önerisi, Ercan onayı): valinin makam ajandası Devlet sekmesinden Valilik'e taşındı.
+     Makamım: kabul, ziyaret, program kartları; Yetkiler: vali yardımcısı seç / görevden al / yetki ver / geri al.
+     Kartlar makam_kurumsal.js (SO_DK) ile çizilir; tıklama ve form aynı (resmi_program_yap). Yetkiler sekmesi yoksa yardımcı işlemleri de Makamım'da durur. */
+  const YRD = p => /^vl_yrd_/.test(p.kod || "");
+  async function vlAjandaDoldur() {
+    const DK = window.SO_DK; if (!DK) return;
+    let v; try { v = await DK.panelAl(true); } catch (_) { return; }
+    const a = document.getElementById("vlAjanda"); if (!a) return;
+    const y = document.getElementById("vlYrdAjanda");
+    const yrdHtml = DK.ajandaHtml(v, ["vali"], { suz: YRD, baslik: "Vali yardımcısı · atama ve yetki devri",
+      not: "Yardımcını sen seçersin (partisiz bir oyuncu). Yetki verirsen valilik yetkilerini kullanır, her işlemi sana bildirilir; istediğin an geri alırsın." });
+    a.innerHTML = `<div class="dk-resmi">${DK.ajandaHtml(v, ["vali"], { suz: p => !YRD(p), baslik: "Valilik · makam programı" })}${y ? "" : yrdHtml}</div>`;
+    if (y) y.innerHTML = `<div class="dk-resmi">${yrdHtml}</div>`;
+    try { DK.tazele(a); if (y) DK.tazele(y); } catch (_) {}
+  }
   window.vlAdayAta = kad => { if (KX()) KX().gec("vl", "atama");
     setTimeout(() => { const a = document.getElementById("vlAday"); if (a) a.value = kad; atamaDisSecim(kad, null);
       const il = document.getElementById("vlIlAra"); if (il) il.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60); };
