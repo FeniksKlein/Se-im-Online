@@ -3176,14 +3176,14 @@ async function bildirimEkrani(){
   const yayinTurAd = { cb: "Ulusa sesleniş", bakan: "Bakanlık açıklaması", parti: "Parti genelgesi", vekil: "Milletvekili mesajı", belediye: "Belediye duyurusu", aday: "Seçim propagandası" };
   iskelet("Bildirimler", `
     ${(makamDavetleri.gelen || []).length ? `<div class="kart"><h2>Resmî makam davetlerin (${makamDavetleri.gelen.length})</h2><p class="alt">Makam görüşmesi yalnızca sen kabul edersen gerçekleşir. Yanıt vermezsen davet 72 saat sonunda geçersiz olur.</p>
-      ${makamDavetleri.gelen.map(t => `<div class="liste-satir" style="display:block"><b>${e(t.unvan)} · ${e(t.gonderen)}</b><div class="kucuk">${e(t.metin || "Makamda görüşme daveti")} · ${zamanKisa(t.zaman)}</div><div class="satir" style="gap:8px;margin-top:9px">
-        <button class="btn altin" style="flex:1" onclick="resmiKabulYanit(${Number(t.id)},true)">Kabul et</button>
+      ${makamDavetleri.gelen.map(t => `<div class="liste-satir" style="display:block"><b>${e(t.unvan)} · ${e(t.gonderen)}</b><div class="kucuk">${e(t.metin || "Makamda görüşme daveti")} · ${zamanKisa(t.zaman)}</div>${/_yrd_ata$/.test(t.kod || "") && vekilMiyim() ? `<div class="kucuk" style="color:#ff8a7a;margin-top:6px">⚠️ Milletvekili olduğun için bu yardımcılık görevini kabul edemezsin (Anayasa m.82: milletvekili kamu görevi alamaz). Kabul etmek için önce milletvekilliğinden ayrılman gerekir.</div>` : ""}<div class="satir" style="gap:8px;margin-top:9px">
+        <button class="btn altin" style="flex:1" onclick="resmiKabulYanit(${Number(t.id)},true,${/_yrd_ata$/.test(t.kod || "") ? 1 : 0})">Kabul et</button>
         <button class="btn ikinci" style="flex:1" onclick="resmiKabulYanit(${Number(t.id)},false)">Reddet</button>
       </div></div>`).join("")}</div>` : ""}
     ${(makamDavetleri.giden || []).length ? `<div class="kart"><h2>Yanıt bekleyen makam davetlerin</h2>${makamDavetleri.giden.map(t => `<div class="liste-satir" style="display:block"><b>${e(t.hedef)}</b><div class="kucuk">Davet gönderildi · ${zamanKisa(t.zaman)} · Onay bekleniyor</div></div>`).join("")}</div>` : ""}
     ${typeof window.cbYrdTeklifKarti === "function" ? window.cbYrdTeklifKarti(cbyTeklifleri) : ""}
     ${bakanTeklifleri.length ? `<div class="kart"><h2>Bakanlık tekliflerin (${bakanTeklifleri.length})</h2>
-      <p class="alt">Teklifi kabul edersen mevcut görevlerin ve makamların korunur. Bakanlık ek görev olarak başlar.</p>
+      <p class="alt">${vekilMiyim() ? `<b style="color:#ff8a7a">⚠️ Milletvekilisin: bakanlığı kabul edersen milletvekilliğin düşer.</b> ` : ""}Bakan olan milletvekilinin Meclis üyeliği, Meclis Başkanlığı/başkanvekilliği, belediye başkanlığı ve sözcülükler sona erer (Anayasa m.106).</p>
       ${bakanTeklifleri.map(t => `<div class="liste-satir" style="display:block">
         <b>${e(t.bakanlik_ad)}</b><div class="kucuk">${e(t.teklif_eden)} · ${zamanKisa(t.zaman)}</div>
         <div class="satir" style="gap:8px;margin-top:9px">
@@ -3207,8 +3207,12 @@ async function bildirimEkrani(){
     try { await islem(() => API.rpc("reklam_al"), "Ek yayın hakkı alındı."); bildirimEkrani(); } catch (_) {}
   };
 }
-async function resmiKabulYanit(id, kabul) {
+async function resmiKabulYanit(id, kabul, yrd) {
   if (!Number.isSafeInteger(Number(id)) || Number(id) <= 0) return;
+  if (kabul && yrd) {
+    try { await durumYenile(); } catch (_) {}
+    if (vekilMiyim()) { await onayla("Görev kabul edilemez", "Milletvekili olduğun için bakan, belediye başkanı ya da vali yardımcılığı görevini kabul edemezsin (Anayasa m.82: milletvekili kamu görevi alamaz). Bu görevi almak istiyorsan önce milletvekilliğinden ayrılman gerekir.", "Tamam"); return; }
+  }
   if (!await onayla("Makam görüşmesi", kabul ? "Kabul edersen davet protokole kaydedilir; görev teklifiyse göreve hemen başlarsın." : "Bu makam davetini reddetmek istiyor musun?", kabul ? "Kabul et" : "Reddet")) return;
   try {
     const yanit = await API.rpc("resmi_kabul_yanit", { p_id: Number(id), p_kabul: !!kabul });
@@ -3221,8 +3225,28 @@ function bildirimGoster(tur, id) {
     ekranAc(() => stkYayinGoster(+id));
   }
 }
+// 16.12.2026: Bakanlık / CB yardımcılığı kabul edilince milletvekilliği gibi bağdaşmayan görevler düşer (Anayasa m.106).
+// Oyuncu kabul etmeden önce neyi kaybedeceğini açıkça görsün.
+const MAKAM_KAYIP_AD = { mv: "milletvekilliğin", tbmm: "TBMM Başkanlığın", bskv: "Meclis Başkanvekilliğin", grup_bskv: "grup başkanvekilliğin",
+  bel: "belediye başkanlığın", hukumet_sozcu: "Hükümet Sözcülüğün", cb_sozcu: "Cumhurbaşkanlığı Sözcülüğün", bakan: "bakanlığın", cb_yardimcisi: "Cumhurbaşkanı Yardımcılığın" };
+function bagdasmazGorevlerim(yeniTur){
+  const dus = ["mv", "tbmm", "bskv", "grup_bskv", "bel", "hukumet_sozcu", "cb_sozcu", yeniTur === "bakan" ? "cb_yardimcisi" : "bakan"];
+  const m = (D.durum && D.durum.profil && D.durum.profil.makamlar) || [];
+  return [...new Set(m.filter(x => dus.includes(x.tur)).map(x => MAKAM_KAYIP_AD[x.tur]))];
+}
+function vekilMiyim(){ return ((D.durum && D.durum.profil && D.durum.profil.makamlar) || []).some(x => x.tur === "mv"); }
+async function gorevKabulOnay(yeniTur, gorevAd){
+  try { await durumYenile(); } catch (_) {}
+  const k = bagdasmazGorevlerim(yeniTur);
+  if (!k.length) return onayla(gorevAd, gorevAd + " görevini kabul ediyorsun. Karar resmî olarak kayda geçer.", "Kabul et");
+  const liste = k.length > 1 ? k.slice(0, -1).join(", ") + " ve " + k[k.length - 1] : k[0];
+  return onayla("⚠️ " + gorevAd + " · Emin misin?",
+    "Bu görevi kabul edersen " + liste + " DÜŞECEK. Anayasa'ya göre bakan ya da cumhurbaşkanı yardımcısı olan milletvekilinin Meclis üyeliği sona erer; bu işlem geri alınamaz. Kabul etmek istediğine emin misin?",
+    "Evet, kabul ediyorum", true);
+}
 async function bakanTeklifYanit(id, kabul){
-  if(!await onayla("Bakanlık teklifi", kabul ? "Bakanlık görevini kabul edersen mevcut makamların korunur ve bakanlık yetkilerin eklenir." : "Bakanlık teklifini reddetmek istiyor musun?", kabul ? "Kabul et" : "Reddet")) return;
+  if (kabul) { if (!await gorevKabulOnay("bakan", "Bakanlık")) return; }
+  else if (!await onayla("Bakanlık teklifi", "Bakanlık teklifini reddetmek istiyor musun?", "Reddet")) return;
   try {
     await islem(() => API.rpc("bakan_teklif_yanit", { p_teklif: id, p_kabul: kabul }), kabul ? "Bakanlık görevini kabul ettin." : "Teklifi reddettin.");
     await durumYenile();

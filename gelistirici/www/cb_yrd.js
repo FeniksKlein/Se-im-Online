@@ -218,7 +218,7 @@
     return `<section class="cbm cbm-teklif">${serit('Size resmî yazı ulaştı','Atama teklifi')}
       ${l.map(t=>yaziHtml({ sayi:`CB.ÖK-${new Date(t.zaman||Date.now()).getFullYear()}/${Number(t.id)}`, tarih:trh(t.zaman||Date.now()),
         konu:`${SIRA_AD[t.sira]||t.sira+'.'} Cumhurbaşkanı Yardımcılığı`, alici:ben, imzalayan:t.teklif_eden,
-        govde:`Anayasa ve Cumhurbaşkanlığı kararnameleri çerçevesinde, <b>${Number(t.sira)}. Cumhurbaşkanı Yardımcılığı</b> görevine atanmanız uygun görülmüştür. Görevi kabul etmeniz hâlinde mevcut makamlarınız korunacaktır.<br><br>Bilgilerinize rica ederim.` })
+        govde:`Anayasa ve Cumhurbaşkanlığı kararnameleri çerçevesinde, <b>${Number(t.sira)}. Cumhurbaşkanı Yardımcılığı</b> görevine atanmanız uygun görülmüştür. Görevi kabul etmeniz hâlinde, Anayasa'nın 106. maddesi gereğince milletvekilliği dâhil bağdaşmayan görevleriniz sona erecektir.${typeof vekilMiyim==='function'&&vekilMiyim()?' <b style="color:#b3261e">Milletvekili olduğunuz için kabul ederseniz milletvekilliğiniz düşecektir.</b>':''}<br><br>Bilgilerinize rica ederim.` })
         +`<div class="cbm-eylem genis"><button type="button" class="cbm-btn ana" onclick="cbYrdTeklifYanit(${Number(t.id)},true)">Görevi kabul ediyorum</button>
           <button type="button" class="cbm-btn" onclick="cbYrdTeklifYanit(${Number(t.id)},false)">Teşekkür ederek reddet</button></div>`).join('')}</section>`;
   }
@@ -330,7 +330,8 @@
     const st=document.createElement('style'); st.id='cbmStil'; st.textContent=css; (document.head||document.documentElement).appendChild(st);
   })();
   window.cbYrdTeklifYanit = async function (id,kabul) {
-    if(!await onayla(kabul?'Göreve kabul':'Teklife ret',kabul?'Cumhurbaşkanı Yardımcılığı görevini kabul ediyorsunuz. Karar resmî olarak kayda geçer; diğer makamlarınız korunur.':'Teklif yazısı teşekkürle reddedilecek ve Cumhurbaşkanına bildirilecek.',kabul?'Kabul ediyorum':'Reddet',!kabul))return;
+    if(kabul&&typeof gorevKabulOnay==='function'){ if(!await gorevKabulOnay('cb_yardimcisi','Cumhurbaşkanı Yardımcılığı')) return; }
+    else if(!await onayla(kabul?'Göreve kabul':'Teklife ret',kabul?'Cumhurbaşkanı Yardımcılığı görevini kabul ediyorsunuz. Milletvekilliği dahil bağdaşmayan görevleriniz sona erer.':'Teklif yazısı teşekkürle reddedilecek ve Cumhurbaşkanına bildirilecek.',kabul?'Kabul ediyorum':'Reddet')) return;
     try{await islem(()=>API.rpc('cb_yardimcisi_yanit',{p_teklif:id,p_kabul:kabul}),kabul?'Cumhurbaşkanı Yardımcılığı görevine başladınız.':'Teklif reddedildi.');try{await durumYenile();}catch(_){}
       if(document.querySelector('.ust h1')&&document.querySelector('.ust h1').textContent.trim()==='Bildirimler'&&typeof bildirimEkrani==='function')bildirimEkrani(); else await yenile();}catch(_){}
   };

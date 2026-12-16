@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 16.12.2026 — 2026.12.16-4 · GÖREV KABULÜNDE "MİLLETVEKİLLİĞİN DÜŞECEK" UYARISI (Ercan isteği)
+- Sunucu davranışı değişmedi: `bakan_teklif_yanit` ve `cb_yardimcisi_yanit` kabulünde `oyun_yonetim.makam_bagdasmazlik_tg` mv/tbmm/bskv/grup_bskv/bel/sözcülükleri bitirir (m.106). Bakan/belediye/vali YARDIMCILIĞI (`makam_yrd_basla` → `makam_yrd_engel`) milletvekiline hiç verilmez (m.82), vekillik düşmez.
+- `index.html`: `bagdasmazGorevlerim(tur)`, `vekilMiyim()`, `gorevKabulOnay(tur, ad)` — kabul öncesi `durumYenile()` + düşecek görevleri sayan kırmızı onay ("Evet, kabul ediyorum"). Bakanlık kartındaki yanlış "mevcut görevlerin korunur" metni düzeltildi; MV'ye kırmızı uyarı. Yardımcılık davetinde (`kod` `_yrd_ata`) MV'ye "kabul edemezsin (m.82)" notu ve kabul tıklanınca sunucuya gitmeden açıklama.
+- `cb_yrd.js`: resmî yazıdaki "mevcut makamlarınız korunacaktır" yanlışı düzeltildi; kabul `gorevKabulOnay('cb_yardimcisi', ...)` kullanır.
+- Not: `test/bildirim_merkezi_arayuz.js` bu değişiklikten önce de "0 !== 12" ile düşüyordu (ayrı konu).
+
 ## 16.12.2026 — 2026.12.16-3 · KIDEM CEZALARLA DÜŞER (Ercan: "Devreye al")
 - **Sunucu (CANLIDA, migration `kidem_dusus_20261216` + `kidem_sayi_bicim_20261216`; kaynak `sql/zz_20261216_kidem_dusus.sql`):** kurallar `oyun.kidem_ceza_tur` (oran %, yönetici `yk_kidem_ceza_oran(kod, oran)`; 0 = kapalı), sicil `oyun.kidem_ceza` (ref tekil → aynı olay iki kez cezalanmaz). `oyun.kidem_cezalandir(u, kod, ref, gerekce)`: düşüş = kidem_puani × oran; son 30 günde iade edilmemiş 1 ceza → ×1,5, 2+ → ×2; tek cezada en fazla bir statü basamağı (alt sınır `statu_esik(b-1)`), cuzdan.kidem'den düşer; yönetici muaf; bildirim gider. `oyun.kidem_ceza_iade(ref, not)` geri verir. Yönetim: `yk_kidem_ceza_iade(id, not)` (yönetici + moderatör). Oyuncu: `kidem_sicilim()`; herkese `kidem_ceza_kurallari()`.
 - **Kancalar (tetikleyici, hata asıl işlemi durdurmaz; geriye dönük ceza YOK):** `mod_kisit` (7 günde 3.+ susturma %2; ≤24 saat engel %5; uzun/kalıcı engel %10 — gerekçesinde hesap/yedek/besleme/mükerrer/cihaz geçen kapatmalar hariç), `adliye_davalar` (kesin + karar: uyarı/1s %3, 1g/10b %5, 1h/50b/tutar %7, aday yasağı/vekillik/müsadere %10, yolsuzluk-dolandırıcılık en az %10, rüşvet %15; tazminat/parti_para/beraat/düşme yok; karar bozulur/değişirse iade + yeni ceza), `masak` (el_koyuldu %10, ihtar %3; geri alma/iade → kıdem iadesi), `gk_disiplin` (kınama %2, geçici çıkarma %4, uyarma yok), `pdk_dosya` (kesin ihraç %5), `krediler` (takip %3).
