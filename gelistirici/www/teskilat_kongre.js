@@ -18,7 +18,8 @@
   /* ---------- Genel başkan yardımcıları ve yetkiler ---------- */
   async function gbyEkrani(pid) {
     var y, p;
-    try { y = await rpc("parti_yetki_durum", { p_parti: pid }); p = await rpc("parti_detay", { p_parti: pid }); } catch (err) { return hata(err); }
+    /* 17.12.2026: Parti menüsündeki "Yetki dağıtımı" kartı parti numarası vermeden açar; numara yoksa sunucu oyuncunun kendi partisini esas alır. */
+    try { y = await rpc("parti_yetki_durum", pid ? { p_parti: pid } : {}); pid = pid || y.parti_id; p = await rpc("parti_detay", { p_parti: pid }); } catch (err) { return hata(err); }
     var azami = (y.tuzuk && y.tuzuk.gby_azami) || 6;
     var uyeler = (p.uyeler || []).filter(function (u) { return u.kad !== p.gb; });
     var deger = function (i) { return ((p.gby || []).find(function (g) { return g.sira === i; }) || {}).kad || ""; };

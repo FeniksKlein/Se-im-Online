@@ -498,7 +498,7 @@ language sql security definer set search_path = oyun, public, pg_temp as $$
   from oyun.partiler pa where not pa.kapali
 $$;
 
-create or replace function public.parti_detay(p_parti bigint) returns jsonb
+create or replace function public.parti_detay(p_parti bigint default null) returns jsonb
 language plpgsql security definer set search_path = oyun, public, pg_temp as $$
 declare p oyun.profiller := oyun.profilim(); pa oyun.partiler;
 begin

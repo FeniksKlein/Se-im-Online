@@ -288,7 +288,7 @@ begin
   return public.parti_yetki_durum(pa.id);
 end $$;
 
-create or replace function public.parti_yetki_durum(p_parti bigint)
+create or replace function public.parti_yetki_durum(p_parti bigint default null)
 returns jsonb language plpgsql stable security definer set search_path to '' as $$
 declare u uuid := auth.uid(); pa oyun.partiler; gor boolean;
 begin

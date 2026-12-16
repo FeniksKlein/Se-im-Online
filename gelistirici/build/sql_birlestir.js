@@ -480,7 +480,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 16.12.2026: Parti ve dernekler eylem başladıktan sonra taraf açıklar (eyleme katılır ya da hükümetin yanında durur).
   'zz_20261216_sokak_kurum_taraf.sql',
   // 17.12.2026: Kürsü — genel başkanın yetkilendirdiği GBY ve parti sözcüsü parti hesabından kurumsal paylaşım yapar.
-  'zz_20261217_kursu_parti_yetki.sql'];
+  'zz_20261217_kursu_parti_yetki.sql',
+  // 17.12.2026: "Yetki dağıtımı" kartı parti numarasız çağırıyordu ("sunucuda henüz açılmadı"); parti_yetki_durum ve
+  // parti_detay numara gelmezse çağıranın kendi partisini esas alır. Gövdeleri yerinde yamalar; EN SONDA kalmalı.
+  'zz_20261217_parti_yetki_partisiz_cagri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
