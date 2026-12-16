@@ -43,6 +43,7 @@ function piyasaCiz(d){
   [["Enflasyon","enflasyon"],["Büyüme","buyume"],["İşsizlik","issizlik"]].forEach(function(x){html+='<div class="kv"><span>'+x[0]+'</span><b>%'+fmt(makro[x[1]],1)+'</b></div>';});
   html+='<div class="kv"><span>Devlet hazinesi (oyun birimi)</span><b>'+fmt(makro.hazine,2)+'</b></div><div class="kv"><span>Devlet borcu (oyun birimi)</span><b>'+fmt(makro.borc,2)+'</b></div>';
   html+='<p class="kucuk">Enflasyon, borç, hazinenin durumu, büyüme ve işsizlik ortak kurları etkiler. Rastlantısal piyasa dalgalanmaları nedeniyle kazanç garanti değildir.</p></div>';
+  html+='<div class="kart" id="pyKurEtken" hidden></div>';
   liste.forEach(function(x){
     var deg=Number(x.degisim||0),deger=Number(x.deger||0),maliyet=Number(x.maliyet||0),kar=deger-maliyet;
     html+='<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+e(x.ad)+'</b><div class="kucuk">'+e(x.kod)+' · '+(x.sinif==='doviz'?'Döviz':x.sinif==='altin'?'Altın':'Sanal hisse grubu')+'</div></div>';
@@ -64,6 +65,18 @@ function piyasaCiz(d){
   html+='<p class="kucuk">'+(yeniMakas?'Komisyon hazineye gider (en az 1 ₺): hisselerde %0,3, altında %'+fmt((liste.find(function(x){return x.sinif==="altin";})||{}).komisyon_orani||1.5,1)+', dövizde %'+fmt((liste.find(function(x){return x.sinif==="doviz";})||{}).komisyon_orani||1,1)+'. Altın ve döviz oyuncu kuyumcularında daha ucuz olabilir.':'Alış ve satışta %0,3 komisyon (en az 1 ₺) hazineye gider.')+' Açığa satış ve kaldıraç yoktur.</p></div>';
   iskelet("Yatırım Borsası",html,{geri:true});
   document.querySelectorAll('[data-piyasa-kod]').forEach(function(b){b.onclick=function(){piyasaEmir(b.dataset.piyasaKod,b.dataset.piyasaYon);};});
+  piyasaKurEtken();
+}
+// 17.12.2026: "Kuru ne etkiliyor?" — sunucudaki kur motoru etkenleri (eylemler, kriz, seçim, faiz, borsa). Sunucu vermezse kart gizli kalır.
+async function piyasaKurEtken(){
+  var k;try{k=await API.rpc("kur_etkenleri");}catch(_){return;}
+  var el=document.getElementById('pyKurEtken');if(!el||!k||!Array.isArray(k.etkenler))return;
+  var l=k.etkenler.filter(function(x){return Math.abs(Number(x.etki))>=0.001;}).sort(function(a,b){return Math.abs(b.etki)-Math.abs(a.etki);});
+  var isr=function(v){v=Number(v)||0;return (v>0?'+':v<0?'−':'')+'%'+fmt(Math.abs(v),1);},yuz=function(v){return isr((Math.exp(Number(v))-1)*100);};
+  el.innerHTML='<h2>Kuru ne etkiliyor?</h2><p class="kucuk">Artı (+) dolar ve euroyu yukarı, TL\'yi aşağı iter; eksi (−) TL\'yi güçlendirir. Kur bu baskıya birkaç saat içinde yavaş yavaş yaklaşır.</p>'+
+    l.map(function(x){var v=Number(x.etki);return '<div class="kv"><span>'+e(x.ad)+'</span><b class="'+(v>0?'kotu':'iyi')+'">'+yuz(v)+'</b></div>';}).join('')+
+    '<div class="kv"><span><b>Toplam hedef baskı</b> · şu anki</span><b>'+isr(k.hedef_baski_yuzde)+' · '+isr(k.anlik_baski_yuzde)+'</b></div>';
+  el.hidden=false;
 }
 function piyasaEmir(kod,yon){
   var d=D._piyasa,v=(d.varliklar||[]).find(function(x){return x.kod===kod;});if(!v)return;
