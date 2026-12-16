@@ -1017,7 +1017,7 @@ function sahaHTML(x){
    '<button class="hh-action'+(nb===-1?' hh-primary':'')+'" data-saha-fn="sokak_nabiz_ver" data-p=\'{"p_eylem":'+id+',"p_tavir":-1}\'>👎 Karşıyım</button>')+
    (nb&&!devlet?'<button class="hh-action" data-saha-fn="sokak_nabiz_ver" data-p=\'{"p_eylem":'+id+',"p_tavir":0}\'>◌ Görüşümü geri al</button>':'')+
    '<button class="hh-action" data-saha-fn="sokak_karsi_katil" data-p=\'{"p_eylem":'+id+'}\' data-onay="Karşı tarafta yer almak istiyor musun? Bu eylemde artık katılımcı olamazsın; istediğin an ayrılabilirsin.">🚩 Karşı tarafta yer al</button>'+
-   (sonVeri&&sonVeri.gorev_unvanim?'<button class="hh-action hh-primary" data-saha-fn="sokak_goreve_cik" data-p=\'{"p_eylem":'+id+'}\'>🛡️ '+esc(sonVeri.gorev_unvanim)+' olarak sahaya çık</button>':'')+
+   ((x.gorev_unvan_il!==undefined?x.gorev_unvan_il:(sonVeri&&sonVeri.gorev_unvanim))?'<button class="hh-action hh-primary" data-saha-fn="sokak_goreve_cik" data-p=\'{"p_eylem":'+id+'}\'>🛡️ '+esc(x.gorev_unvan_il!==undefined?x.gorev_unvan_il:sonVeri.gorev_unvanim)+' olarak sahaya çık</button>':'')+
    '</div>';
  }
  if(x.yeniden_katilim)h+='<p class="hh-muted">Bu eylemden yakın zamanda ayrıldın; yeniden katılım <b>'+esc(saat(x.yeniden_katilim))+'</b> sonrası açılır.</p>';
@@ -1924,7 +1924,7 @@ function anaHTML(M){
  h+='<details class="hh4-ac"'+(S.acik.harita?' open':'')+' data-hh4-hatirla="harita"><summary>🗺️ Türkiye kriz haritası</summary><div class="ic">'+haritaHTML(har)+'</div></details>';
  if(S.parca&&S.parca.kurumsal.length)h+='<details class="hh4-ac"'+(S.acik.kurumsal?' open':'')+' data-hh4-hatirla="kurumsal"><summary>🏛️ Meclis, kabine ve kayıtlar</summary><div class="ic" data-hh4-yuva="kurumsal"></div></details>';
  h+='<details class="hh4-ac"'+(S.acik.gecmis?' open':'')+' data-hh4-hatirla="gecmis"><summary>📜 Geçmiş eylemler ve meydanın hafızası</summary><div class="ic" data-hh4-yuva="gecmis"></div></details>';
- h+='<details class="hh4-ac"><summary>❔ Nasıl işler?</summary><div class="ic"><p><b>1 · Eylem ne zaman açılabilir?</b></p><p>• Bir ilde eylem ancak gerçek bir şikâyet varsa açılır. Şunlardan biri yeterlidir: şehrin memnuniyeti 65’in altında, ya da şehrin nabzı (memnuniyetsizlik) 32 ve üstü, ya da belediye başkanı son 72 saatte kriz masasında karar vermemiş, ya da son 12 saatte o ilde sert müdahale yaşanmış veya eylem manşete çıkmış.</p><p>• Nabzı yükselten şeyler: şehrin düşük memnuniyeti, ülke memnuniyetinin düşmesi, yüksek enflasyon, işsizlik ve vergi, son 24 saatteki sert müdahaleler ve gözaltılar.</p><p>• Şehrin memnuniyetini düşürenler: belediyenin hizmet kapatması, kent vergisini artırması, uzun süre yeni yatırım yapmaması, krizleri kötü yönetmesi, borcunu ödeyememesi. Muhalefetin mitingleri ve derneklerin protesto, basın açıklaması ve bildirileri sorunlu bir ilde memnuniyeti biraz daha düşürebilir; mutlu bir şehirde etkisi yoktur.</p><p><b>2 · Eylem nasıl başlar ve sürer?</b></p><p>• Eylem çağrıyla başlar: depozito yatırılır, gerekli imza toplanınca eylem açılır. Aynı ilde yeni eylem için 24 saat beklenir; ülke genelinde aynı anda açık eylem sayısı sınırlıdır.</p><p>• Eyleme Türkiye’nin her ilinden katılınabilir (en az 3 günlük, kısıtsız hesap). İstediğin an ayrılabilirsin; ayrılınca yeniden katılmak için kısa süre beklenir.</p><p>• Bir eylem en çok 96 saat sürer. Gece 00.00–07.00 arasında eylemin süresi ve erken seçim sayacı durur; gece katılanların meydan gücüne etkisi yarım sayılır.</p><p>• Eylemin gücü gerçek oyunculardan gelir: katılımcılar, hamleleri (nöbet, pankart, duran insan, barikat, grev), tarafsızların kamuoyu nabzı, karşı taraftakiler ve sahadaki görevliler. En az 75 güç ve 3 katılımcıyla eylem kırmızıya çıkar.</p><p>• Grev, işgal ve zincir gibi büyük hamleler için şehrin nabzı en az 38, eylem ivmesi en az 35 ve en az 8 katılımcı gerekir.</p><p>• Eyleme hangi tarafta katılırsan katıl günde 0,5 kıdem kazanırsın; 5 eyleme katılan “Sokağın Sesi” rozetini alır.</p><p><b>3 · Hükümet eylemi nasıl bastırır?</b></p><p>• Katılım kısıtı (Cumhurbaşkanı veya İçişleri Bakanı): 6 saat boyunca eyleme hiçbir ilden yeni katılım olmaz, meydandakiler kalabilir. Bitince aynı eyleme 18 saat yenisi konamaz.</p><p>• Valilik giriş-çıkış yasağı (ilin valisi): 12 saat boyunca başka illerden eyleme yeni katılım, o ile taşınma ve o ilden ayrılma kapalıdır; il halkı katılabilir. Bitince o ile 24 saat yenisi konamaz.</p><p>• Polis sevki ve gözaltı (İçişleri Bakanı, ilin valisi ya da vali yardımcısı): orta seviyede katılımcıların %10’u (en çok 10), yüksek seviyede %20’si (en çok 25) 6 saatliğine gözaltına alınır. Gözaltındakiler meydan gücüne sayılmaz. Aynı eyleme 3 saatte bir müdahale edilir; hükümetin 24 saatte 6 müdahale hakkı vardır. Aynı kişi 24 saatte bir kez gözaltına alınabilir.</p><p>• Günlük gözaltı sınırı: ülke genelinde son 24 saatte oyuna girenlerin %5’i (en az 10). Günde 20 gözaltıdan sonrası orantısız güç sayılır: halkın tepkisi katlanır, ülke memnuniyeti düşer ve bütün illerde nabız yükselir.</p><p>• Gözaltı dalgası: önce ihtar verilir, 30 dakika sonra meydanda kalanlara uygulanır; bir meydanda 6 saatte bir yapılabilir. Diğer bireysel yaptırımlar 12 saatte bir, bir meydanda 24 saatte en çok 3 kez uygulanır.</p><p>• Uzlaşma fonu: hükümet tarafı eylemcilerin topladığı fonun 4 katını yatırırsa eylem yatışır. Yatırılan kadar para Hazine’den de uzlaşma paketi olarak çıkar.</p><p>• Sert önlemler (kuşatma, şafak operasyonu, OHAL ve diğerleri): bir eyleme 12 saatte en çok 2 sert önlem, aralarında en az 3 saat. OHAL Meclis onayıyla 72 saat sürer. Ulusa sesleniş, arabulucu heyeti, gözaltı jesti ve uzlaşma sözü de hükümetin araçlarıdır.</p><p>• Gözaltına alınan avukat çağırabilir, itiraz edebilir; baro müdafi gönderir, Cumhurbaşkanı tahliye edebilir. Her sert adımın bedeli vardır: memnuniyet düşer, nabız yükselir.</p><p><b>4 · Hükümet ne zaman düşer?</b></p><p>• Sokaktan erken seçim çok zordur. Aynı anda 3 il kırmızı seviyede olmalı ve bu durum 72 saat sürmelidir. Ayrıca son 7 günde oyuna giren oyuncuların en az %25’i kırmızı eylemlerde bulunmalıdır.</p><p>• Sokak hükümetten güçlü olmalıdır: kırmızı eylemlerdeki eylemcilerin sayısı, hükümetin yanında duranların (eylemlerde karşı tarafta yer alanlar ve sahadaki görevliler) sayısından fazla olmalıdır. Hükümetin yanında duranlar daha kalabalıksa sayaç işlemez. Bu yüzden iki taraf için de meydana çıkmak önemlidir.</p><p>• Bir il kırmızıdan 6 saatten kısa süre düşerse sayaç durur; daha uzun düşerse sıfırlanır. Gece saatlerinde sayaç işlemez.</p><p>• Genel seçime 7 günden az kaldıysa ya da Cumhurbaşkanı son 7 günde göreve başladıysa sokaktan erken seçim olmaz. Sokaktan erken seçim olduktan sonra 14 gün yenisi olmaz.</p><p>• Şartlar sağlanırsa milletvekili ve Cumhurbaşkanlığı seçimleri birlikte yenilenir; mevcut yönetim devir gününe kadar görevde kalır.</p><p><b>5 · Masa</b></p><p>• Hükümetin tavizleri, uzlaşma sözü, halk jürisi, kırmızı hat ve arabulucu heyeti 🤝 Masa sekmesindedir; senden yanıt bekleyen bir şey varsa sekmede sayı çıkar.</p></div></details>';
+ h+='<details class="hh4-ac"><summary>❔ Nasıl işler?</summary><div class="ic"><p><b>1 · Eylem ne zaman açılabilir?</b></p><p>• Bir ilde eylem ancak gerçek bir şikâyet varsa açılır. Şunlardan biri yeterlidir: şehrin memnuniyeti 65’in altında, ya da şehrin nabzı (memnuniyetsizlik) 32 ve üstü, ya da belediye başkanı son 72 saatte kriz masasında karar vermemiş, ya da son 12 saatte o ilde sert müdahale yaşanmış veya eylem manşete çıkmış.</p><p>• Nabzı yükselten şeyler: şehrin düşük memnuniyeti, ülke memnuniyetinin düşmesi, yüksek enflasyon, işsizlik ve vergi, son 24 saatteki sert müdahaleler ve gözaltılar.</p><p>• Şehrin memnuniyetini düşürenler: belediyenin hizmet kapatması, kent vergisini artırması, uzun süre yeni yatırım yapmaması, krizleri kötü yönetmesi, borcunu ödeyememesi. Muhalefetin mitingleri ve derneklerin protesto, basın açıklaması ve bildirileri sorunlu bir ilde memnuniyeti biraz daha düşürebilir; mutlu bir şehirde etkisi yoktur.</p><p><b>2 · Eylem nasıl başlar ve sürer?</b></p><p>• Eylem çağrıyla başlar: depozito yatırılır, gerekli imza toplanınca eylem açılır. Aynı ilde yeni eylem için 24 saat beklenir; ülke genelinde aynı anda açık eylem sayısı sınırlıdır.</p><p>• Eyleme Türkiye’nin her ilinden katılınabilir (en az 3 günlük, kısıtsız hesap). İstediğin an ayrılabilirsin; ayrılınca yeniden katılmak için kısa süre beklenir.</p><p>• Bir eylem en çok 96 saat sürer. Gece 00.00–07.00 arasında eylemin süresi ve erken seçim sayacı durur; gece katılanların meydan gücüne etkisi yarım sayılır.</p><p>• Eylemin gücü gerçek oyunculardan gelir: katılımcılar, hamleleri (nöbet, pankart, duran insan, barikat, grev), tarafsızların kamuoyu nabzı, karşı taraftakiler ve sahadaki görevliler. En az 75 güç ve 3 katılımcıyla eylem kırmızıya çıkar.</p><p>• Grev, işgal ve zincir gibi büyük hamleler için şehrin nabzı en az 38, eylem ivmesi en az 35 ve en az 8 katılımcı gerekir.</p><p>• Eyleme hangi tarafta katılırsan katıl günde 0,5 kıdem kazanırsın; 5 eyleme katılan “Sokağın Sesi” rozetini alır.</p><p><b>3 · Hükümet eylemi nasıl bastırır?</b></p><p>• Katılım kısıtı (Cumhurbaşkanı veya İçişleri Bakanı): 6 saat boyunca eyleme hiçbir ilden yeni katılım olmaz, meydandakiler kalabilir. Bitince aynı eyleme 18 saat yenisi konamaz.</p><p>• Valilik giriş-çıkış yasağı (ilin valisi): 12 saat boyunca başka illerden eyleme yeni katılım, o ile taşınma ve o ilden ayrılma kapalıdır; il halkı katılabilir. Bitince o ile 24 saat yenisi konamaz.</p><p>• Polis sevki ve gözaltı (İçişleri Bakanı, ilin valisi ya da vali yardımcısı): orta seviyede katılımcıların %10’u (en çok 10), yüksek seviyede %20’si (en çok 25) 6 saatliğine gözaltına alınır. Gözaltındakiler meydan gücüne sayılmaz. Aynı eyleme 3 saatte bir müdahale edilir; hükümetin 24 saatte 6 müdahale hakkı vardır. Aynı kişi 24 saatte bir kez gözaltına alınabilir.</p><p>• Günlük gözaltı sınırı: ülke genelinde son 24 saatte oyuna girenlerin %5’i (en az 10). Günde 20 gözaltıdan sonrası orantısız güç sayılır: halkın tepkisi katlanır, ülke memnuniyeti düşer ve bütün illerde nabız yükselir.</p><p>• Gözaltı dalgası: önce ihtar verilir, 30 dakika sonra meydanda kalanlara uygulanır; bir meydanda 6 saatte bir yapılabilir. Diğer bireysel yaptırımlar 12 saatte bir, bir meydanda 24 saatte en çok 3 kez uygulanır.</p><p>• Uzlaşma fonu: hükümet tarafı eylemcilerin topladığı fonun 4 katını yatırırsa eylem yatışır. Yatırılan kadar para Hazine’den de uzlaşma paketi olarak çıkar.</p><p>• Sert önlemler (kuşatma, şafak operasyonu, OHAL ve diğerleri): bir eyleme 12 saatte en çok 2 sert önlem, aralarında en az 3 saat. OHAL Meclis onayıyla 72 saat sürer. Ulusa sesleniş, arabulucu heyeti, gözaltı jesti ve uzlaşma sözü de hükümetin araçlarıdır.</p><p>• Gözaltına alınan avukat çağırabilir, itiraz edebilir; baro müdafi gönderir, Cumhurbaşkanı tahliye edebilir. Her sert adımın bedeli vardır: memnuniyet düşer, nabız yükselir.</p><p><b>4 · Hükümet ne zaman düşer?</b></p><p>• Sokaktan erken seçim çok zordur. Aynı anda 3 il kırmızı seviyede olmalı ve bu durum 72 saat sürmelidir. Ayrıca son 7 günde oyuna giren oyuncuların en az %25’i kırmızı eylemlerde bulunmalıdır.</p><p>• Sokak hükümetten güçlü olmalıdır: kırmızı eylemlerdeki eylemcilerin sayısı, hükümetin yanında duranların (eylemlerde karşı tarafta yer alanlar ve sahadaki görevliler) sayısından fazla olmalıdır. Hükümetin yanında duranlar daha kalabalıksa sayaç işlemez. Bu yüzden iki taraf için de meydana çıkmak önemlidir.</p><p>• Bir il kırmızıdan 6 saatten kısa süre düşerse sayaç durur; daha uzun düşerse sıfırlanır. Gece saatlerinde sayaç işlemez.</p><p>• Genel seçime 7 günden az kaldıysa ya da Cumhurbaşkanı son 7 günde göreve başladıysa sokaktan erken seçim olmaz. Sokaktan erken seçim olduktan sonra 14 gün yenisi olmaz.</p><p>• Şartlar sağlanırsa milletvekili ve Cumhurbaşkanlığı seçimleri birlikte yenilenir; mevcut yönetim devir gününe kadar görevde kalır.</p><p><b>5 · Masa</b></p><p>• Hükümetin tavizleri, uzlaşma sözü, halk jürisi, kırmızı hat ve arabulucu heyeti 🤝 Masa sekmesindedir; senden yanıt bekleyen bir şey varsa sekmede sayı çıkar.</p><p><b>6 · Sahaya kim çıkar, müzakere nasıl olur?</b></p><p>• Eylem alanına görevli olarak yalnız o ilin valisi ve bakanlar çıkabilir.</p><p>• Cumhurbaşkanı, İçişleri Bakanı ya da o ilin valisi "Müzakere et" diyerek masa kurar; hükümet adına bir temsilci (Cumhurbaşkanı, yardımcısı, bir bakan ya da o ilin valisi) ve eylemi düzenleyenlerden bir muhatap seçilir.</p><p>• İki temsilci özel olarak yazışır ve ortak mutabakat metni hazırlar. Düzenleyen "Uzlaş" ya da "Reddet" der. İki taraf aynı metni onaylarsa eylem biter ve ortak metin herkese açıklanır.</p><p>• Uzlaşma olsa da olmasa da iki temsilci ayrı ayrı açıklama yapabilir. Müzakere 24 saat açık kalır; bir eylem için en çok 3 kez masa kurulur, biten masadan sonra 6 saat beklenir.</p></div></details>';
  h+='<p style="text-align:center;margin-top:18px"><button type="button" class="hh4-btn hayalet kucuk" data-hh4-klasik="1">Klasik görünümü aç</button></p>';
  return h;
 }
@@ -2876,8 +2876,9 @@ function masaHTML(P){
   '<div class="hh6-alt">Hükümetin tavizleri, kararları, jüri ve arabulucular burada. Yanıt hakkın olan her şeyin yanında düğme çıkar.</div>'+
   '<div class="hh6-rozetler"><span class="hh6-rozet">'+rolAd+'</span>'+(P.talep_ad?'<span class="hh6-rozet">🎯 Talep: '+esc(P.talep_ad)+'</span>':'<span class="hh6-rozet">🎯 Talep seçilmedi</span>')+(bek?'<span class="hh6-rozet sicak">⏳ '+bek+' bekleyen</span>':'')+(!P.aktif?'<span class="hh6-rozet">Eylem bitti</span>':'')+'</div></div>';
  if(P.hukumet_yaniti)h+='<div class="hh6-panel"><h4><i>🎙️</i><span>Hükümetin resmî yanıtı<small class="k">'+esc(tarih(P.yanit_zamani))+'</small></span></h4><div class="hh6-alinti">'+esc(P.hukumet_yaniti)+'</div></div>';
+ h+='<div data-hhg-yuva="'+Number(P.eylem_id)+'"></div>';
  h+=sozHTML(P)+kirmiziHTML(P)+juriHTML(P)+muzakereHTML(P)+heyetHTML(P)+kararHTML(P);
- if(!var_)h+='<div class="hh6-panel"><p>Hükümet bu eyleme şunlarla gelebilir:</p><p>🤝 <b>Uzlaşma masası</b> — düzenleyen kabul ya da ret eder.<br>🕊️ <b>Somut taviz (uzlaşma sözü)</b> — meydandaki katılımcılar oylar.<br>☎️ <b>Kırmızı hat</b> — düzenleyene gizli teklif; kabul, ret ya da ifşa.<br>⚖️ <b>Halk jürisi</b> — iki taraf savunma yazar, jüri karar verir.<br>⛓️ <b>Yaptırım</b> — hedef alınan itiraz eder, yargı karar verir.</p><p class="m">Bir şey geldiğinde bu sekmede sayı çıkar ve eylem ekranının başında şerit belirir.</p></div>';
+ if(!var_)h+='<div class="hh6-panel"><p>Hükümet bu eyleme şunlarla gelebilir:</p><p>🗣️ <b>Müzakere</b> — hükümetin temsilcisi düzenleyenlerden biriyle görüşür; ortak metinde uzlaşılırsa eylem biter.<br>🤝 <b>Uzlaşma masası</b> — düzenleyen kabul ya da ret eder.<br>🕊️ <b>Somut taviz (uzlaşma sözü)</b> — meydandaki katılımcılar oylar.<br>☎️ <b>Kırmızı hat</b> — düzenleyene gizli teklif; kabul, ret ya da ifşa.<br>⚖️ <b>Halk jürisi</b> — iki taraf savunma yazar, jüri karar verir.<br>⛓️ <b>Yaptırım</b> — hedef alınan itiraz eder, yargı karar verir.</p><p class="m">Bir şey geldiğinde bu sekmede sayı çıkar ve eylem ekranının başında şerit belirir.</p></div>';
  return h;
 }
 
@@ -2922,8 +2923,9 @@ function bagla(y,id){
 }
 function cizMasa(y,id){
  if(!y||!y.isConnected)return;
- const odak=y.querySelector('[data-hh6-metin]:focus');if(odak)return;
+ const odak=y.querySelector('[data-hh6-metin]:focus,[data-hhg-alan]:focus');if(odak)return;
  y.innerHTML=masaHTML(S6.panel[id]);bagla(y,id);
+ try{if(window.__hhG)window.__hhG.ciz(y,id);}catch(_){}
 }
 
 /* ── sekme rozeti, şerit, kart etiketi ── */
@@ -3262,3 +3264,180 @@ window.__hh7={
   s.async=false;
   (document.body||document.head).appendChild(s);
 })();
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HALK HAREKETLERİ · 🗣️ MÜZAKERE MASASI (16.12.2026)
+   Cumhurbaşkanı, İçişleri Bakanı ya da o ilin valisi "Müzakere et" der; hükümet
+   adına bir temsilci ile eylemi düzenleyenlerden biri özel olarak görüşür,
+   ortak mutabakat metni hazırlar. Düzenleyen uzlaşır ya da reddeder; iki taraf
+   aynı metni onaylarsa eylem biter ve metin herkese açıklanır. İki temsilci
+   ayrı ayrı açıklama da yapabilir. Masa sekmesindeki [data-hhg-yuva] içine çizilir.
+   RPC: sokak_gorusme_panel · sokak_gorusme_baslat · sokak_gorusme_islem
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+if(window.__hhG)return;
+const G={panel:{},zaman:{},yuk:{},form:{},taslak:{},mesgul:false};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tarih=x=>x?new Date(x).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'—';
+const kalan=x=>{const ms=Date.parse(x)-Date.now();if(!(ms>0))return 'süre doldu';const dk=Math.round(ms/60000);return dk<60?dk+' dk kaldı':Math.floor(dk/60)+' sa '+(dk%60)+' dk kaldı';};
+const hata=ex=>(typeof hataCevir==='function'?hataCevir(ex&&ex.message||String(ex)):String(ex&&ex.message||ex));
+const bildir=(m,h)=>{try{toast(m,!!h);}catch(_){}};
+const DURUM={acik:['🗣️','Görüşme sürüyor','sicak'],uzlasti:['🤝','Uzlaşıldı · eylem mutabakatla bitti','iyi'],reddedildi:['✋','Düzenleyenler reddetti','kotu'],cekildi:['↩️','Hükümet masadan çekildi','kotu'],sure_doldu:['⌛','Süre doldu, sonuç çıkmadı',''],kapandi:['📁','Eylem bittiği için kapandı','']};
+
+if(!document.getElementById('hhg-stil')){
+ const st=document.createElement('style');st.id='hhg-stil';
+ st.textContent=`
+#hh4 .hhg-yazisma{margin-top:8px;border-radius:13px;background:#0b1226;border:1px solid #27345c;padding:8px;max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#hh4 .hhg-msj{margin:6px 0;padding:8px 10px;border-radius:12px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;max-width:92%}
+#hh4 .hhg-msj small{display:block;font-size:12px;color:#a8b4d4;margin-bottom:2px}
+#hh4 .hhg-msj.hukumet{background:#16224a;border:1px solid #33458a;color:#eef1ff}
+#hh4 .hhg-msj.muhalefet{background:#2a1b33;border:1px solid #6b3f86;color:#f6ecff}
+#hh4 .hhg-msj.ben{margin-left:auto}
+#hh4 .hhg-sec{display:block;width:100%;min-width:0;box-sizing:border-box;font-size:16px;line-height:1.4;color:#f3f5ff;background:#121b38;border:1px solid #3d4b78;border-radius:12px;padding:10px;min-height:46px;color-scheme:dark;margin-bottom:8px}
+#hh4 .hhg-sec option{background:#121b38;color:#f3f5ff}
+#hh4 .hhg-onay{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13.5px;color:#cdd5f3}
+#hh4 .hhg-onay span{padding:4px 9px;border-radius:999px;background:#131c3a;border:1px solid #2f3d6b}
+#hh4 .hhg-onay span.var{border-color:#3fbf8a;color:#9ff0c8}
+#hh4 .hhg-dugmeler{display:grid;gap:8px;margin-top:10px}
+#hh4 .hhg-ortak{border-color:#3fbf8a !important}
+`;
+ document.head.appendChild(st);
+}
+
+async function getir(id,zorla){
+ id=Number(id);
+ if(!zorla&&G.panel[id]&&Date.now()-(G.zaman[id]||0)<20000)return G.panel[id];
+ if(G.yuk[id])return G.yuk[id];
+ G.yuk[id]=API.rpc('sokak_gorusme_panel',{p_eylem:id}).then(p=>{if(p&&typeof p==='object'){G.panel[id]=p;G.zaman[id]=Date.now();}return G.panel[id]||null;}).catch(()=>G.panel[id]||null).finally(()=>{G.yuk[id]=null;});
+ return G.yuk[id];
+}
+function alan(id,ad,etiket,ipucu,min,max,satir){
+ const k=id+':'+ad,v=G.taslak[k]||'';
+ return '<label for="hhg-'+ad+'">'+etiket+'</label>'+
+  (satir?'<input id="hhg-'+ad+'" data-hhg-alan="'+ad+'" maxlength="'+max+'" placeholder="'+esc(ipucu)+'" value="'+esc(v)+'">'
+        :'<textarea id="hhg-'+ad+'" data-hhg-alan="'+ad+'" maxlength="'+max+'" placeholder="'+esc(ipucu)+'">'+esc(v)+'</textarea>')+
+  '<div class="say" data-hhg-say="'+ad+'" data-min="'+min+'">'+v.length+' / '+(min?'en az '+min+' · ':'')+'en çok '+max+'</div>';
+}
+function formKutu(id,ad,ic,gonderAd){
+ return '<div class="hh6-form">'+ic+'<div class="hh6-ikili"><button type="button" class="hh6-btn" data-hhg-gonder="'+ad+'">'+gonderAd+'</button><button type="button" class="hh6-btn hayalet" data-hhg-kapat="1">Vazgeç</button></div></div>';
+}
+
+function baslatHTML(P,id){
+ if(!P.baslatabilirim)return P.engel&&!P.gorusme?'<p class="m">'+esc(P.engel)+'</p>':'';
+ if(G.form[id]!=='baslat')return '<p>Eylemi düzenleyenlerle masaya oturabilirsin. Hükümet adına görüşecek kişiyi sen seçersin; kendin de görüşebilirsin.</p><div class="hhg-dugmeler"><button type="button" class="hh6-btn" data-hhg-ac="baslat">🗣️ Müzakere et</button></div>';
+ const A=P.adaylar||[],D=P.duzenleyenler||[];
+ if(!A.length||!D.length)return '<p class="m">'+(!D.length?'Görüşülebilecek bir düzenleyen bulunamadı.':'Hükümet adına görevlendirilebilecek kimse bulunamadı.')+'</p>';
+ const st=G.taslak[id+':temsilci'],sm=G.taslak[id+':muhatap'];
+ return formKutu(id,'baslat',
+  '<label for="hhg-temsilci">Hükümet adına kim görüşsün?</label><select id="hhg-temsilci" class="hhg-sec" data-hhg-alan="temsilci">'+A.map(a=>'<option value="'+esc(a.id)+'"'+((st?st===a.id:a.ben)?' selected':'')+'>'+esc(a.unvan||'')+' · '+esc(a.ad)+(a.ben?' (ben)':'')+'</option>').join('')+'</select>'+
+  '<label for="hhg-muhatap">Düzenleyenlerden kiminle görüşülsün?</label><select id="hhg-muhatap" class="hhg-sec" data-hhg-alan="muhatap">'+D.map(a=>'<option value="'+esc(a.id)+'"'+(sm===a.id?' selected':'')+'>'+esc(a.ad)+' · '+esc(a.rol||'')+'</option>').join('')+'</select>'+
+  alan(id,'cagri','Görüşme çağrısı','Neden masaya oturmak istediğinizi ve neyi konuşmak istediğinizi yazın.',20,1000),
+  'Masayı kur');
+}
+
+function gorusmeHTML(P,id){
+ const g=P.gorusme;if(!g)return '';
+ const d=DURUM[g.durum]||['📌',g.durum,''],acik=g.durum==='acik',ben=g.tarafim,f=G.form[id];
+ let h='<span class="hh6-durum '+d[2]+'">'+d[0]+' '+esc(d[1])+'</span>'+
+  '<p>Hükümet adına <b>'+esc(g.hukumet_unvan)+' '+esc(g.hukumet)+'</b>, eylemi düzenleyenler adına <b>'+esc(g.org)+'</b> görüşüyor.'+
+  (g.atayan&&g.atayan!==g.hukumet?' Masayı kuran: '+esc(g.atayan)+'.':'')+'</p>'+
+  '<small class="k">'+esc(tarih(g.zaman))+(acik?' · '+esc(kalan(g.bitis)):g.sonuc_zaman?' · bitiş '+esc(tarih(g.sonuc_zaman)):'')+'</small>'+
+  (!acik&&g.sonuc_not?'<div class="hh6-alinti"><small>Sonuç</small>'+esc(g.sonuc_not)+'</div>':'');
+
+ if(Array.isArray(g.mesajlar)){
+  h+='<div class="hhg-yazisma" data-hhg-yazisma>'+(g.mesajlar.length?g.mesajlar.map(m=>'<div class="hhg-msj '+esc(m.taraf)+(m.ben?' ben':'')+'"><small>'+esc(m.kim)+' · '+esc(tarih(m.zaman))+'</small>'+esc(m.metin)+'</div>').join(''):'<p class="m">Henüz mesaj yok.</p>')+'</div>'+
+   '<small class="k">Bu yazışmayı yalnız iki temsilci ve masayı kuran makam görür.</small>';
+ }else if(acik)h+='<p class="m">Görüşme iki temsilci arasında özel yürür. Sonuç ve açıklamalar burada yayımlanır.</p>';
+
+ if(g.taslak){
+  h+='<div class="hh6-alinti'+(g.durum==='uzlasti'?' hhg-ortak':'')+'"><small>'+(g.durum==='uzlasti'?'Ortak mutabakat metni':'Ortak mutabakat metni taslağı · son yazan: '+(g.taslak_yazan==='hukumet'?'hükümet temsilcisi':'eylem temsilcisi')+' · '+esc(tarih(g.taslak_zaman)))+'</small>'+esc(g.taslak)+'</div>';
+  if(acik)h+='<div class="hhg-onay"><span class="'+(g.hukumet_onay?'var':'')+'">'+(g.hukumet_onay?'✅':'⏳')+' Hükümet temsilcisi</span><span class="'+(g.org_onay?'var':'')+'">'+(g.org_onay?'✅':'⏳')+' Eylem temsilcisi</span></div>';
+ }else if(acik&&g.taslak_var)h+='<p class="m">Masada bir ortak metin taslağı var; taraflar üzerinde çalışıyor.</p>';
+ else if(acik&&ben)h+='<p class="m">Henüz ortak mutabakat metni yazılmadı. İki taraftan biri yazar, diğeri onaylar ya da değiştirir.</p>';
+
+ if(acik&&ben){
+  if(f==='mesaj')h+=formKutu(id,'mesaj',alan(id,'mesaj','Mesajın','Karşı tarafa yaz…',2,1000),'Gönder');
+  else if(f==='taslak'){if(G.taslak[id+':taslak']==null&&g.taslak)G.taslak[id+':taslak']=g.taslak;
+   h+=formKutu(id,'taslak',alan(id,'taslak','Ortak mutabakat metni','İki tarafın birlikte açıklayacağı metin: ne üzerinde anlaşıldı, kim ne yapacak, eylem nasıl sona erecek.',30,2000)+'<small class="k">Metni kaydedince senin onayın verilmiş sayılır; karşı tarafın onayı yeniden istenir.</small>','Metni kaydet');}
+  else if(f==='reddet')h+=formKutu(id,'reddet',alan(id,'red',ben==='muhalefet'?'Neden reddediyorsun? (isteğe bağlı)':'Neden çekiliyorsun? (isteğe bağlı)','Kamuoyuna duyurulur.',0,500,true),ben==='muhalefet'?'✋ Reddet ve masayı kapat':'Masadan çekil');
+  else if(f==='uzlas')h+='<div class="hh6-form"><label>Bu metni onaylıyor musun?</label><p>'+(((ben==='hukumet')?g.org_onay:g.hukumet_onay)?'<b>Karşı taraf onayladı.</b> Sen de onaylarsan eylem mutabakatla <b>hemen biter</b> ve bu metin herkese açıklanır.':'Onayın kaydedilir; karşı taraf da onaylarsa eylem mutabakatla biter.')+'</p><div class="hh6-ikili"><button type="button" class="hh6-btn yesil" data-hhg-gonder="uzlas">🤝 Evet, uzlaş</button><button type="button" class="hh6-btn hayalet" data-hhg-kapat="1">Vazgeç</button></div></div>';
+  else h+='<div class="hhg-dugmeler"><button type="button" class="hh6-btn" data-hhg-ac="mesaj">💬 Mesaj yaz</button>'+
+   '<button type="button" class="hh6-btn hayalet" data-hhg-ac="taslak">📝 '+(g.taslak?'Ortak metni değiştir':'Ortak mutabakat metni yaz')+'</button>'+
+   (g.taslak&&!g.onayim?'<button type="button" class="hh6-btn yesil" data-hhg-ac="uzlas">🤝 Uzlaş (metni onayla)</button>':'')+
+   (g.taslak&&g.onayim?'<p class="m">Metni onayladın; karşı tarafın onayı bekleniyor.</p>':'')+
+   '<button type="button" class="hh6-btn kirmizi" data-hhg-ac="reddet">'+(ben==='muhalefet'?'✋ Reddet':'↩️ Masadan çekil')+'</button></div>';
+ }else if(acik&&g.geri_cekebilirim){
+  h+=f==='reddet'?formKutu(id,'reddet',alan(id,'red','Masayı neden geri çekiyorsun? (isteğe bağlı)','Kamuoyuna duyurulur.',0,500,true),'Masayı geri çek')
+   :'<div class="hhg-dugmeler"><button type="button" class="hh6-btn hayalet" data-hhg-ac="reddet">↩️ Masayı geri çek</button></div>';
+ }
+
+ const A=g.aciklamalar||[];
+ A.filter(a=>a.taraf!=='ortak').forEach(a=>{h+='<div class="hh6-alinti"><small>📢 '+esc(a.unvan||'')+' '+esc(a.kim)+' · '+esc(tarih(a.zaman))+'</small>'+esc(a.metin)+'</div>';});
+ if(g.aciklama_hakki){
+  h+=f==='aciklama'?formKutu(id,'aciklama',alan(id,'aciklama',ben==='hukumet'?'Hükümet adına açıklama':'Eylem adına açıklama','Kamuoyuna duyurulacak açıklaman. Görüşme sürerken de, bittikten sonra da yapabilirsin.',30,2000),'Açıklamayı yayımla')
+   :(f?'':'<div class="hhg-dugmeler"><button type="button" class="hh6-btn hayalet" data-hhg-ac="aciklama">📢 '+(ben==='hukumet'?'Hükümet adına açıklama yap':'Eylem adına açıklama yap')+'</button></div>');
+ }
+ return h;
+}
+
+function html(P,id){
+ if(!P)return '';
+ const g=P.gorusme,ic=gorusmeHTML(P,id)+((!g||g.durum!=='acik')?baslatHTML(P,id):'');
+ if(!ic)return '';
+ const bek=g&&g.sira_bende;
+ return '<div class="hh6-panel'+(bek?' bekliyor':'')+'"><h4><i>🗣️</i><span>Müzakere masası<small class="k">'+(bek?'Sıra sende':'Hükümet temsilcisi ile eylemi düzenleyenler')+(Number(P.sayi)>1?' · '+Number(P.sayi)+'. masa':'')+'</small></span></h4>'+ic+'</div>';
+}
+
+async function calistir(P,id,ad,yuva){
+ const g=P.gorusme||{},al=k=>((G.taslak[id+':'+k]||'')+'').trim();
+ if(ad==='baslat'){
+  const t=(yuva.querySelector('[data-hhg-alan="temsilci"]')||{}).value,m=(yuva.querySelector('[data-hhg-alan="muhatap"]')||{}).value,c=al('cagri');
+  if(!t||!m)throw new Error('Temsilciyi ve görüşülecek kişiyi seç.');
+  if(c.length<20)throw new Error('Görüşme çağrısı en az 20 karakter olmalı.');
+  return API.rpc('sokak_gorusme_baslat',{p_eylem:id,p_temsilci:t,p_muhatap:m,p_metin:c});
+ }
+ if(ad==='mesaj'){const m=al('mesaj');if(m.length<2)throw new Error('Mesaj en az 2 karakter olmalı.');return API.rpc('sokak_gorusme_islem',{p_gorusme:g.id,p_islem:'mesaj',p_metin:m});}
+ if(ad==='taslak'){const m=al('taslak');if(m.length<30)throw new Error('Ortak metin en az 30 karakter olmalı.');return API.rpc('sokak_gorusme_islem',{p_gorusme:g.id,p_islem:'taslak',p_metin:m});}
+ if(ad==='aciklama'){const m=al('aciklama');if(m.length<30)throw new Error('Açıklama en az 30 karakter olmalı.');return API.rpc('sokak_gorusme_islem',{p_gorusme:g.id,p_islem:'aciklama',p_metin:m});}
+ if(ad==='uzlas')return API.rpc('sokak_gorusme_islem',{p_gorusme:g.id,p_islem:'uzlas',p_metin:null});
+ if(ad==='reddet')return API.rpc('sokak_gorusme_islem',{p_gorusme:g.id,p_islem:'reddet',p_metin:al('red')||null});
+ throw new Error('Bilinmeyen işlem');
+}
+const MESAJ={baslat:'Müzakere masası kuruldu',mesaj:'Mesajın iletildi',taslak:'Ortak metin kaydedildi',aciklama:'Açıklaman yayımlandı',reddet:'Masa kapandı'};
+const TEMIZLE={baslat:['cagri','temsilci','muhatap'],mesaj:['mesaj'],taslak:['taslak'],aciklama:['aciklama'],reddet:['red']};
+
+function ciz(y,id,zorla){
+ id=Number(id);if(!y||!y.isConnected)return;
+ const yuva=y.querySelector('[data-hhg-yuva="'+id+'"]');if(!yuva)return;
+ const yaz=P=>{
+  if(!P||!yuva.isConnected||G.mesgul)return;
+  if(yuva.querySelector('[data-hhg-alan]:focus'))return;
+  yuva.innerHTML=html(P,id);
+  const yz=yuva.querySelector('[data-hhg-yazisma]');if(yz)yz.scrollTop=yz.scrollHeight;
+  yuva.querySelectorAll('[data-hhg-ac]').forEach(b=>b.addEventListener('click',()=>{G.form[id]=b.dataset.hhgAc;yaz(G.panel[id]);
+   const f=yuva.querySelector('textarea[data-hhg-alan],input[data-hhg-alan]');if(f){try{f.focus({preventScroll:true});}catch(_){f.focus();}if(f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:'smooth'});}}));
+  yuva.querySelectorAll('[data-hhg-kapat]').forEach(b=>b.addEventListener('click',()=>{G.form[id]=null;yaz(G.panel[id]);}));
+  yuva.querySelectorAll('[data-hhg-alan]').forEach(el=>{const ad=el.dataset.hhgAlan;
+   el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{G.taslak[id+':'+ad]=el.value;
+    const s=yuva.querySelector('[data-hhg-say="'+ad+'"]');if(s){const mn=Number(s.dataset.min||0);s.textContent=el.value.length+' / '+(mn?'en az '+mn+' · ':'')+'en çok '+el.maxLength;s.style.color=mn&&el.value.trim().length<mn?'#ffcf9a':'#a8b4d4';}});});
+  yuva.querySelectorAll('[data-hhg-gonder]').forEach(b=>b.addEventListener('click',async()=>{
+   if(G.mesgul)return;const ad=b.dataset.hhgGonder;
+   G.mesgul=true;yuva.querySelectorAll('button').forEach(x=>{x.disabled=true;});
+   try{
+    const r=await calistir(G.panel[id]||{},id,ad,yuva);
+    bildir(ad==='uzlas'?(r&&r.uzlasti?'Uzlaşıldı: eylem mutabakatla sona erdi':'Onayın kaydedildi; karşı taraf bekleniyor'):(MESAJ[ad]||'Kaydedildi'));
+    (TEMIZLE[ad]||[]).forEach(k=>{delete G.taslak[id+':'+k];});G.form[id]=null;
+    await getir(id,true);G.mesgul=false;yaz(G.panel[id]);
+    if(ad==='uzlas'||ad==='reddet'||ad==='baslat'){try{if(window.__hh6&&window.__hh6.tazele)window.__hh6.tazele(id);}catch(_){}
+     setTimeout(()=>{try{if(typeof sokakHareketleriEkrani==='function'&&(!window.SO_MESGUL||!window.SO_MESGUL()))sokakHareketleriEkrani();}catch(_){}},900);}
+   }catch(ex){G.mesgul=false;bildir(hata(ex),true);yuva.querySelectorAll('button').forEach(x=>{x.disabled=false;});}
+  }));
+ };
+ if(G.panel[id])yaz(G.panel[id]);
+ getir(id,!!zorla).then(yaz);
+}
+
+window.__hhG={ciz,getir,_durum:G,_html:html};
+})();
+/* Asset refresh: 20261216-1 (Halk Hareketleri · Müzakere masası) */
