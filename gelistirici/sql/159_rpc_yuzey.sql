@@ -317,7 +317,7 @@ declare
     'parti_birlesme_teklif', 'parti_birlesme_yanit', 'parti_destek', 'parti_detay', 'parti_finans_bagis', 'parti_finans_durum',
     'parti_finans_emir', 'parti_finans_kampanya', 'parti_gecisleri', 'parti_hedefleri', 'parti_il_uyeleri', 'parti_il_uye_listesi', 'parti_isbirligi_durum',
     'parti_kasa', 'parti_kasa_defteri', 'parti_kimlik_ayarla', 'parti_kimlikleri', 'parti_kur_baslat', 'parti_kur_iptal',
-    'parti_kur_tamamla', 'parti_miting_bilgi', 'parti_miting_duzenle', 'parti_sozcu_bilgi', 'parti_tuzuk', 'parti_tuzuk_oyla',
+    'parti_kur_tamamla', 'parti_miting_bilgi', 'parti_miting_duzenle', 'parti_sozcu_bilgi', 'parti_sozcu_kursu_yetki', 'parti_tuzuk', 'parti_tuzuk_oyla',
     'parti_tuzuk_teklif', 'parti_ucret_ayarla', 'parti_ucret_tarife', 'parti_yetkilerim', 'partiden_ayril', 'partiler',
     'partiye_katil', 'pazar_ayarla', 'pazar_danisman', 'pazar_detay', 'pazar_harita', 'pazar_katalog',
     'pazar_otopilot', 'pazar_sirket_kur', 'pazar_tasi', 'piyasa_durum', 'piyasa_emir', 'piyasa_panosu',

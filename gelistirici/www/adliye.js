@@ -396,8 +396,24 @@ function adlAfModal(id){
 function partiSozcuModal(parti){
  const m=modal(adlSozcuGorevleri()+'<p class="alt">Partinizden bir oyuncuyu Parti Sözcüsü atayın. Boş bırakmanız mevcut sözcüyü görevden alır.</p>'
   +adlAlan("Parti Sözcüsü kullanıcı adı","yeniPartiSozcu","text","Görevden almak için boş bırakın")
-  +'<button class="btn altin" id="partiSozcuOnay">Atamayı uygula</button>');
+  +'<button class="btn altin" id="partiSozcuOnay">Atamayı uygula</button>'
+  +'<div id="partiSozcuKursu" style="margin-top:14px"></div>');
  adlFormBaslik(m,"Parti Sözcülüğü");
+ /* 17.12.2026: Genel başkan, sözcüye partinin Kürsü hesabından paylaşım yetkisi verip alabilir */
+ const kursuCiz=async()=>{
+  const k=m.querySelector("#partiSozcuKursu");if(!k)return;
+  let b;try{b=await API.rpc("parti_sozcu_bilgi",{p_parti:parti});}catch(_){return;}
+  if(!b||!b.gb_miyim||!b.sozcu){k.innerHTML="";return;}
+  k.innerHTML='<div class="kart" style="background:var(--bg);margin:0"><b>Kürsü hesabı</b>'
+   +'<p class="alt" style="margin:6px 0">Sözcü <b>'+e(b.sozcu)+'</b> partinin Kürsü hesabından parti adına '+(b.kursu_yetki?'<b>paylaşım yapabiliyor</b>.':'paylaşım <b>yapamıyor</b>.')+' Sözcü değişirse yetki kendiliğinden kalkar.</p>'
+   +'<button class="btn '+(b.kursu_yetki?'ikinci':'altin')+'" id="partiSozcuKursuBtn" style="width:100%">'+(b.kursu_yetki?'Kürsü yetkisini kaldır':'Kürsü paylaşım yetkisi ver')+'</button></div>';
+  k.querySelector("#partiSozcuKursuBtn").onclick=async ev=>{
+   ev.target.disabled=true;
+   try{await API.rpc("parti_sozcu_kursu_yetki",{p_parti:parti,p_ver:!b.kursu_yetki});toast(b.kursu_yetki?"Sözcünün Kürsü yetkisi kaldırıldı.":"Sözcü artık parti adına Kürsü'de paylaşım yapabilir.");kursuCiz();}
+   catch(err){toast(hataCevir(err.message),true);ev.target.disabled=false;}
+  };
+ };
+ kursuCiz();
  m.querySelector("#partiSozcuOnay").onclick=async()=>{
   try {
    await API.rpc("adliye_sozcu_ata",{p_parti:parti,p_kad:m.querySelector("#yeniPartiSozcu").value||null});
