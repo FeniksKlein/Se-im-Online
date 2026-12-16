@@ -411,6 +411,8 @@ declare
     'vali_masa', 'vali_gorev_tamamla', 'vali_kurul_ac', 'vali_kurul_davetlerim', 'vali_kurul_katil', 'vali_karneler',
     -- 11.12.2026 Yük kalkanı 2 (sql/zz_20261211_kalkan2_altyapi.sql): PostgREST ön-istek kancası. HER istekte, isteğin
     -- rolüyle çağrılır; listeden çıkarsa ya da izni alınırsa BÜTÜN istekler "permission denied" ile düşer. Silmeyin.
+    -- 16.12.2026 Kıdem cezaları (sql/zz_20261216_kidem_dusus.sql)
+    'kidem_ceza_kurallari', 'kidem_sicilim', 'yk_kidem_ceza_iade', 'yk_kidem_ceza_oran',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@

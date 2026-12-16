@@ -118,6 +118,11 @@
     "Her gün ilk maaş toplaması +1, seçimde oy kullanmak +3 kıdem verir. Mitinge katılmak, parti görevleri ve Meclis oylamaları da kazandırır.",
     "Kıdem arttıkça maaşın yükselir; şirket, dernek, parti kurma hakları açılır."
   ], "Ekonomi › Fiyat Tarifesi · statü hakları", "fiyat", "kıdem puan tecrübe seviye level artır yükselt", ["hayat", "ben"]);
+  S("kidem_dusus", "para", "Kıdem neden düşer?", [
+    "Kesinleşen cezalar kıdemini o anki kıdeminin yüzdesi kadar düşürür; düştüğünde bildirim gelir.",
+    "Aynı hafta 3. sohbet susturması %2, uzaklaştırma %5, ağır ihlal (bölücü içerik, ağır hakaret, tehdit) %10, mahkûmiyet %3–10, rüşvet/seçim şaibesi %15, MASAK el koyması %10 (ihtar %3), Meclis'te kınama %2, geçici çıkarma %4, partiden ihraç %5, kanuni takibe düşen kredi %3.",
+    "30 gün içinde 2. ceza 1,5 kat, sonrakiler 2 kat; tek cezada en fazla bir statü düşülür. Ceza bozulursa kıdemin geri verilir. Oyuna girmemek, seçim kaybetmek, partiden kendi isteğinle ayrılmak kıdem düşürmez."
+  ], "Ekonomi › Fiyat Tarifesi › Kıdem neyle düşer?", "fiyat", "kıdem düştü azaldı ceza kaybı statü düştü neden", ["hayat", "ben"]);
   S("statu", "para", "Statüler (rütbeler) ne işe yarar?", [
     "Yeni Gelen (0 kıdem) → Vatandaş (10): şirket, dernek, gazete kurabilirsin.",
     "Saygın Vatandaş (30): parti kurma başvurusu ve ajans. Kanaat Önderi (75): banka kurma.",

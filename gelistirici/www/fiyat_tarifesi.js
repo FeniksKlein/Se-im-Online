@@ -25,6 +25,20 @@
       '<div class="ft-sag"><b>' + deger + '</b>' + (statu ? '<em>' + esc(statu) + '</em>' : '') + '</div></div>';
   }
 
+  // 16.12.2026: Kesinleşen cezalar kıdemi düşürür. Kurallar sunucudan (kidem_ceza_kurallari); gelmezse sabit özet.
+  function kidemDususHtml(k) {
+    var yuzde = function (n) { return '%' + Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: 1 }); };
+    if (!k || !(k.kurallar || []).length) {
+      return 'Kesinleşen cezalar kıdemini o anki kıdeminin yüzdesi kadar düşürür: aynı hafta 3. sohbet susturması %2, uzaklaştırma %5, ağır ihlal (bölücü içerik, ağır hakaret, tehdit) %10, mahkûmiyet %3–10, rüşvet/seçim şaibesi %15, MASAK el koyması %10 (ihtar %3), Meclis\'te kınama %2, Meclis\'ten geçici çıkarma %4, partiden ihraç %5, kanuni takibe düşen kredi %3. ' +
+        '30 gün içinde 2. ceza 1,5 kat, sonrakiler 2 kat; tek cezada en fazla bir statü basamağı düşülür. Ceza bozulursa kıdemin geri verilir. Oyuna girmemek, seçim kaybetmek ya da partiden kendi isteğinle ayrılmak kıdem düşürmez.';
+    }
+    var h = '<span style="display:block;margin-bottom:6px">Kesinleşen cezalar kıdemini o anki kıdeminin yüzdesi kadar düşürür:</span>';
+    h += (k.kurallar || []).map(function (r) { return '• ' + esc(r.ad) + ': <b>' + yuzde(r.oran) + '</b>' + (r.aciklama ? ' <small>(' + esc(r.aciklama) + ')</small>' : ''); }).join('<br>');
+    h += '<span style="display:block;margin-top:8px">' + esc(k.tekrar || '') + ' ' + esc(k.sinir || '') + '</span>';
+    h += '<span style="display:block;margin-top:6px">' + esc(k.iade || '') + ' ' + esc(k.dusmez || '') + '</span>';
+    return h;
+  }
+
   function govde(v) {
     var b = v.ben || {}, sh = b.sirket || {}, st = v.statuler || [], p = v.parti || {};
     var simgeler = ['○', '●', '★', '✦', '🏅', '👑'];
@@ -71,6 +85,7 @@
     var sss = [
       ['Neden şirket kuramıyorum?', 'Şirket kurmak en az <b>Vatandaş</b> statüsü ister. Aynı anda sahibi olabileceğin şirket sayısı da statünle artar (0, 1, 2, 3, 5, 8). Önceden kurduğun şirketler korunur; yalnız yeni kuruluş sınırlanır.'],
       ['Kıdem neyle artar?', 'Her gün maaşını toplamak +1, her oy ve halk oylaması +3, miting düzenlemek +1, mitinge katılmak +0,5, Meclis kanun oylaması +0,5 (günde en çok +1), Meclis içi seçim +1, il teşkilatı açmak +1 (günde en çok +2), parti stantı açmak +1, stantta gönüllülük +0,5, parti adına resmî açıklama +0,5, bakanlık etkinlikleri +0,5 ve Devlet Müzesi bağışları.'],
+      ['Kıdem neyle düşer?', kidemDususHtml(v.kidem_dusus)],
       ['Daha çok oynayan daha hızlı mı ilerler?', 'Evet. Kıdem her gün maaşını toplamakla, oylarla, mitinglerle, Meclis çalışmasıyla ve parti görevleriyle artar. Düzenli giren oyuncu statüleri birkaç kat hızlı açar; seri bonusu, görev ve reklam ödülleri de cebine girer.'],
       ['Parti kurmak neden zorlaştı?', 'Oyunda yüzlerce küçük parti yerine gerçek ekiplerin kurduğu güçlü partiler olsun diye. Kurucular kurulunu topla, fona birlikte katkı yapın; parti kasası dolu başlar ve hemen il teşkilatı açabilirsiniz.'],
       ['Üst rütbeler seçimlerde daha fazla oy verir mi?', 'Hayır. Rütbe maaşa, şirket haklarına ve prestij rozetlerine etki eder; seçimlerde her uygun seçmenin tek oyu vardır. Yüksek rütbe milletvekilliği, bakanlık veya cumhurbaşkanlığı garantilemez.'],
@@ -89,8 +104,10 @@
 
   async function ekran() {
     try { yukleniyor('Fiyat Tarifesi'); } catch (_) {}
+    var dusus = Promise.resolve().then(function () { return API.rpc('kidem_ceza_kurallari'); }).catch(function () { return null; });
     try { son = await API.rpc('fiyat_tarifesi'); }
     catch (err) { iskelet('Fiyat Tarifesi', '<div class="bos">' + esc(hata(err)) + '</div>', { geri: true }); return; }
+    try { son = Object.assign({}, son, { kidem_dusus: await dusus }); } catch (_) {}
     iskelet('Fiyat Tarifesi', govde(son), { geri: true });
   }
   window.fiyatTarifesiEkrani = ekran;

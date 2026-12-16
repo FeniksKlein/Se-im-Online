@@ -5,6 +5,8 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // Canlıda Supabase migration'larıyla kurulmuş tablolara (halk hareketleri, gözaltı, kabine süresi, görev denetimi) dayanan
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
+  // 16.12.2026: Kıdem cezaları; canlıda migration'la kurulmuş disiplin/ceza tablolarına tetikleyici bağlar.
+  'zz_20261216_kidem_dusus.sql': ['oyun.mod_kisit', 'oyun.adliye_davalar', 'oyun.masak', 'oyun.gk_disiplin', 'oyun.pdk_dosya', 'oyun.krediler'],
   // 11.12.2026: Yük kalkanı 2; canlıda migration'la kurulmuş yük nabzına (yuk_durum/yuk_gecmis) ve ilk kalkana (kalkan_yanit) dayanır.
   'zz_20261211_kalkan2_altyapi.sql': ['oyun.yuk_durum', 'oyun.yuk_gecmis', 'oyun.kalkan_yanit', 'oyun.secimler'],
   // 10.12.2026: Aktiflik paketi; Genel Kurul, zamanlayıcı, sendika/istihdam/yarışma ayarları, il teşkilatı ve push tablolarına dayanır.
@@ -447,6 +449,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // yeniden yazan bütün dosyalardan SONRA, LİSTENİN SONUNDA kalmalı. Sonradan yeniden yazılan işlevi kalkan2_bakim 5 dk içinde yeniden sarar.
   // 16.12.2026: Milletvekili yardımcı olamaz — Anayasa m.82 gerekçeli uyarı (makam_yrd_engel).
   'zz_20261216_mv_bakan_yrd_mesaj.sql',
+  // 16.12.2026: Kıdem cezaları — kesinleşen cezalar kıdemi yüzdeyle düşürür (tetikleyiciler), iade, kidem_ceza_kurallari/kidem_sicilim.
+  'zz_20261216_kidem_dusus.sql',
   'zz_20261211_kalkan2_altyapi.sql',
   // 16.12.2026 (Destek #2449): Vali atandığı ilin kahvesini taşınmadan görür/yazar ('vilayet' kanalı). Kalkanın
   // asıl gövdesini (sohbet_ozet_asil) yamaladığı için kalkandan SONRA çalışır; yamalar tekrar çalıştırılınca atlanır.
