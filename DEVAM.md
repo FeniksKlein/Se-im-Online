@@ -5,7 +5,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
-## 16.12.2026 — 2026.12.16-10 · SOHBET YANA KAYMIYOR + YANLIŞLIKLA YANITLAMA BİTTİ (Ercan: ekran kaydı, "ekran sağa kayıyor, elimiz mesaja çarpıyor, kaymıyor")
+## 16.12.2026 — 2026.12.16-11 · SOHBET YANA KAYMIYOR + YANLIŞLIKLA YANITLAMA BİTTİ (Ercan: ekran kaydı, "ekran sağa kayıyor, elimiz mesaja çarpıyor, kaymıyor")
 - **Kök neden 1:** yalnız emojiden oluşan mesajda ad şeridi (`.shm.emoji .shm-kim`, inline-flex) uzun unvanda ("Denizli Belediye Başkanı · MBP Genel Başkan Yardımcısı") kısalmıyor, balonu ve `.shk-akis`'i genişletiyordu; `overflow-y:auto` yüzünden liste yatayda da kaydırılabilir oluyor, iOS parmağı yataya kilitleyince dikey kaydırma duruyordu.
 - **Kök neden 2:** sağa çekip yanıtla (`kaydirYanitKur`) 10 px'te ve 1,5 oranla kilitleniyor, 56 px'te yanıtı açıp klavyeyi getiriyordu; hızlı kaydırırken yanlışlıkla tetikleniyordu.
 - **Düzeltme (`sohbet_tasarim.js`, yalnız ekran; sunucu değişmedi):** `.shk-akis` += `overflow-x:hidden;touch-action:pan-y`; `.shm-b` += `min-width:0`; emoji ad şeridi `max-width:100%` (unvan … ile kısalır). Yanıt çekişi: liste son 350 ms'de kaydıysa sayılmaz; yön 16 px'te kilitlenir, yatay/dikey ≥ 2,5; liste oynarsa ya da parmak 28 px dikey saparsa iptal; 16 px ölü bölge + 64 px çekiş (parmak yolu ~80 px). Mesaja dokunup "Yanıtla" aynen duruyor.
