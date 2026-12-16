@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 17.12.2026 · VALİ YARDIMCISINA YETKİ DEVRİ (Ercan: "Ekle, vali izin verirse yapabilsin")
+- **Kural:** vali yardımcısı valilik yetkilerini yalnız vali izin verirse kullanır. İzin valinin makam ajandasından verilir/geri alınır (`vl_yrd_yetki_ver`, `vl_yrd_yetki_geri`; `rp_gorunur` hangisi geçerliyse onu gösterir). Yardımcı ya da vali değişince izin kendiliğinden biter (`makam_yardimci.yetki_devri` satıra bağlı).
+- **Devredilen:** toplantı yasağı koyma/kaldırma, etkinlik saati kaydırma, il yatırım programı, festival, teşvik ili (`vyt_islem`), valilik duyurusu, takdir belgesi. Harcama valilik ödeneğinden; kotalar il bazında ortak. Yardımcının her işlemi valiye bildirilir (`oyun.vali_yrd_islem_bildir`).
+- **Devredilmeyen:** istifa, il emri, ödenek talebi, il kurulu, vali görevleri/karne, himaye (bunlar `oyun.vali_atama` ile kalır). Yetki kontrolü `oyun.vali_yetki_atama(u)` (vali → kendi ataması; yetkili yardımcı → valisinin ataması).
+- **CANLIDA:** migration `vali_yrd_yetki_devri`, kaynak `sql/zz_20261217_vali_yrd_yetki_devri.sql`. Ekran değişikliği yok: Valilik › Yetkiler sekmesi `vali_yetki_durum().vali` alanına göre açılır (yardımcıda `yardimci: true` de gelir). Deneme (geri alındı): Bitlis valisi ajandadan izin verdi → yardımcı Yetkiler'i gördü, 24 saat yasak koydu, valiye bildirim gitti; istifa ve vali masası yardımcıya kapalı; izin geri alınınca yetki bitti.
+- **Not:** `vali_duyuru_yap`, `vali_takdir_ver`, `vali_yetki_masa` sunucuda var ama uygulamada ekranı yok (kaynakları da depoda değil); ekran yapılınca yardımcı için de çalışır.
+
+
 ## 16.12.2026 — 2026.12.16-11 · SOHBET YANA KAYMIYOR + YANLIŞLIKLA YANITLAMA BİTTİ (Ercan: ekran kaydı, "ekran sağa kayıyor, elimiz mesaja çarpıyor, kaymıyor")
 - **Kök neden 1:** yalnız emojiden oluşan mesajda ad şeridi (`.shm.emoji .shm-kim`, inline-flex) uzun unvanda ("Denizli Belediye Başkanı · MBP Genel Başkan Yardımcısı") kısalmıyor, balonu ve `.shk-akis`'i genişletiyordu; `overflow-y:auto` yüzünden liste yatayda da kaydırılabilir oluyor, iOS parmağı yataya kilitleyince dikey kaydırma duruyordu.
 - **Kök neden 2:** sağa çekip yanıtla (`kaydirYanitKur`) 10 px'te ve 1,5 oranla kilitleniyor, 56 px'te yanıtı açıp klavyeyi getiriyordu; hızlı kaydırırken yanlışlıkla tetikleniyordu.
