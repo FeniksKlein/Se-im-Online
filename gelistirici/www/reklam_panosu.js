@@ -1164,7 +1164,8 @@
       '<div class="rp-teklif"><div class="rp-teklif-satir"><span>Ödeyen</span><b>' + esc(y.sahip_ad) + '</b></div><div class="rp-teklif-satir"><span>Yer</span><b>' + esc(y.kapsam === 'ulke' ? 'Ülke geneli dev pano' : y.il + ' panosu') + '</b></div>' +
       '<div class="rp-teklif-satir"><span>Kalan süre</span><b>' + kalanYaz(y.bit) + '</b></div><div class="rp-teklif-satir"><span>Erişim</span><b>' + sayiYaz(y.gosterim) + ' kişi</b></div></div>' +
       (y.durum === 'aktif' ? '<button class="btn ' + (y.begendim ? 'ikinci' : '') + '" id="rpBegen">' + (y.begendim ? '♥ Beğendin' : '♡ Beğen') + ' · ' + sayiYaz(y.begeni) + '</button>' : '') +
-      (y.durum === 'aktif' && !benim ? '<details style="margin-top:10px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--mut)">Bu reklamı şikâyet et</summary><div class="rp-alan" style="margin-top:8px"><label for="rpSikNeden">Gerekçe</label><textarea id="rpSikNeden" rows="3" maxlength="300" placeholder="Hakaret, küfür, yanıltıcı içerik…">' + '</textarea></div><button class="btn ikinci" id="rpSikGonder">Şikâyeti gönder</button></details>' : '') +
+      (y.durum === 'aktif' && !benim ? '<button type="button" class="btn ikinci" id="rpSikAc" style="margin-top:10px;border-color:rgba(240,69,75,.55);color:var(--al2)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Şikâyet et</button>' +
+        '<div id="rpSikKutu" hidden><div class="rp-alan" style="margin-top:10px"><label for="rpSikNeden">Şikâyet gerekçen (yönetim inceler)</label><textarea id="rpSikNeden" rows="3" maxlength="300" placeholder="Hakaret, küfür, bölücü ya da yanıltıcı içerik…">' + '</textarea></div><button class="btn tehlike" id="rpSikGonder">Şikâyeti gönder</button></div>' : '') +
       (mod && !benim && y.durum === 'aktif' ? '<button class="btn tehlike" id="rpModKaldir">Moderatör: yayından kaldır</button>' : '') +
       '<button class="btn ikinci" onclick="modalKapat()">Kapat</button>');
     var bg = md.querySelector('#rpBegen');
@@ -1173,12 +1174,14 @@
       try { var r = await API.rpc('pano_begen', { p_yayin: Number(id) }); y.begendim = r.begendim; y.begeni = r.begeni; bg.textContent = (r.begendim ? '♥ Beğendin' : '♡ Beğen') + ' · ' + sayiYaz(r.begeni); bg.classList.toggle('ikinci', !!r.begendim); RP.vitrinT = 0; } catch (err) { hataGoster(err); }
       bg.disabled = false;
     };
+    var sa = md.querySelector('#rpSikAc');
+    if (sa) sa.onclick = function () { var k = md.querySelector('#rpSikKutu'); k.hidden = false; sa.hidden = true; var ta = md.querySelector('#rpSikNeden'); if (ta) ta.focus(); };
     var sg = md.querySelector('#rpSikGonder');
     if (sg) sg.onclick = async function () {
       var n = md.querySelector('#rpSikNeden').value.trim();
       if (n.length < 10) { toast('Gerekçe en az 10 karakter olmalı', true); return; }
       sg.disabled = true;
-      try { await API.rpc('pano_sikayet', { p_yayin: Number(id), p_neden: n }); toast('Şikâyetin moderatörlere iletildi'); modalKapat(); } catch (err) { hataGoster(err); sg.disabled = false; }
+      try { await API.rpc('pano_sikayet', { p_yayin: Number(id), p_neden: n }); toast('Şikâyetin yönetime iletildi'); modalKapat(); } catch (err) { hataGoster(err); sg.disabled = false; }
     };
     var mk = md.querySelector('#rpModKaldir');
     if (mk) mk.onclick = function () { modalKapat(); modKaldirModal(Number(id), true); };

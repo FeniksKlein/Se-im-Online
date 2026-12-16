@@ -62,8 +62,8 @@ async function masakEkrani(){
     const son = Math.min(+v.toplam || 0, (+v.offset || 0) + (v.kayitlar || []).length);
     iskelet("MASAK", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${GV_IKON}</span><div><h2>Şüpheli işlem incelemesi</h2>
-        <p class="alt">Yalnız riskli işlemler dosya olur; en riskli üstte durur. İncele: temizse kapat, kuşkuluysa ihtar ver, haksız kazançsa paraya el koy (cüzdan yetmezse banka vadesiz hesabından alınır; hazineye geçer, herkese açık listede görünür).</p></div></div>
-        <p class="pz-not">MASAK'ı yalnız Finans Masası ve kurucu görür ve karar verir. Her işlem 0-100 puanlanır: aynı cihaz ya da bağlantı, besleme hesap, borçtan para kaçırma, önceki ceza ve aşırı tutar puanı yükseltir. ${fmt(a.masak_puan_esik || 40)} ve üstü dosya olur; altı karar beklemez, "İzleme kaydı"nda durur. Aynı kişinin riskli işlemleri tek dosyada toplanır.</p>
+        <p class="alt">Buraya yalnız kanıtı olan işlemler düşer; en riskli üstte durur. Her dosyada bir <b>karar önerisi</b> vardır: katılıyorsan uygula, katılmıyorsan kendi kararını ver.</p></div></div>
+        <details style="margin-top:8px"><summary class="kucuk" style="cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:700">Bir işlem ne zaman dosya olur?</summary><p class="pz-not">MASAK'ı yalnız Finans Masası ve kurucu görür ve karar verir. El konulan para hazineye geçer (cüzdan yetmezse banka vadesiz hesabından alınır) ve herkese açık listede görünür. Bir işlemin dosya olması için kanıt gerekir: iki hesabın aynı cihazı ya da bağlantıyı kullanması, davet bağı, verenin hiç para satın almadan kazancını tek yönlü aktarması, borçtan mal kaçırma, önceki ceza ya da birden çok besleme hesap. Büyük tutar ve yeni hesap tek başına dosya açtırmaz; o kayıtlar karar beklemeden "İzleme kaydı"nda durur. Kendi satın aldığı parayı hediye etmek ve karşılıklı ticaret şüphe sayılmaz. Aynı kişinin işaretleri tek dosyada toplanır. Dosya eşiği: ${fmt(a.masak_puan_esik || 40)} puan.</p></details>
         <div class="vit-dugme" style="margin-top:10px"><button class="btn altin yarim" id="gvDosyaAc">Dosya aç</button><button class="btn ikinci yarim" id="gvMaliAra">Mali dosya sorgula</button><button class="btn ikinci yarim" id="gvRisk">Risk listesi</button><button class="btn ikinci yarim" id="gvAglar">Para ağları</button>${v.yonetici ? `<button class="btn ikinci yarim" id="gvEsik">Eşikleri değiştir</button>` : ""}</div></div>
       ${gvSekmeHtml()}
       <div class="segment" style="margin-bottom:10px">${Object.keys(GV_DURUM).map(k => `<button class="${GV.masakDurum === k ? "aktif" : ""}" data-gvd="${k}">${GV_DURUM[k]} (${fmt(say[k] || 0)})</button>`).join("")}</div>
@@ -75,7 +75,7 @@ async function masakEkrani(){
         <button class="btn ikinci" id="gvAraBtn" style="margin-top:8px">Ara</button></div>
       ${(v.kayitlar || []).map(m => `<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${e(gvTurAd(m))}</b>
           <div class="kucuk">#${m.id} · ${tarihSaat(m.zaman)}${m.kad ? " · " + e(m.kad) : ""}${m.karsi ? " ↔ " + e(m.karsi) : ""}${m.parti ? " · " + e(m.parti) : ""}</div></div>${m.tutar ? `<b style="flex:none">${gvTL(m.tutar)}</b>` : ""}</div>
-        ${gvRiskCip(m.risk)}${m.inceleyen ? `<p class="pz-not">${m.bende ? "Bu dosyayı sen üstlendin." : e(m.inceleyen) + " üstlendi."}</p>` : ""}${m.kad && gvInc(m.kad) ? `<p class="pz-not" style="color:#e0a43a">${e(m.kad)} MASAK incelemesinde.</p>` : ""}
+        ${gvRiskCip(m.risk)}${gvOneriKutu(m, v)}${m.inceleyen ? `<p class="pz-not">${m.bende ? "Bu dosyayı sen üstlendin." : e(m.inceleyen) + " üstlendi."}</p>` : ""}${m.kad && gvInc(m.kad) ? `<p class="pz-not" style="color:#e0a43a">${e(m.kad)} MASAK incelemesinde.</p>` : ""}
         ${m.dondurulmus ? `<p class="pz-not" style="color:var(--al2)">Para çıkışı durdurulmuş.</p>` : ""}${m.kapali ? `<p class="pz-not" style="color:var(--al2)">Hesap kapalı.</p>` : ""}
         <p style="margin-top:8px;font-size:14.5px;white-space:pre-line;overflow-wrap:anywhere">${e(m.aciklama)}</p>
         ${m.kad ? `<div class="kv"><span>${e(m.kad)} · cüzdan</span><b>${gvTL(m.para)}</b></div>${+m.banka ? `<div class="kv"><span>${e(m.kad)} · banka vadesiz</span><b>${gvTL(m.banka)}</b></div>` : ""}` : ""}
@@ -94,6 +94,7 @@ async function masakEkrani(){
     ic.querySelectorAll("[data-gvd]").forEach(b => b.onclick = () => { GV.masakDurum = b.dataset.gvd; GV.masakOff = 0; masakEkrani(); });
     ic.querySelectorAll("[data-gvt]").forEach(b => b.onclick = () => { GV.masakTur = b.dataset.gvt || null; GV.masakOff = 0; masakEkrani(); });
     ic.querySelectorAll("[data-gvk]").forEach(b => b.onclick = () => masakKarar(+b.dataset.id, b.dataset.gvk));
+    ic.querySelectorAll("[data-gvoneri]").forEach(b => b.onclick = () => gvOneriUygula(+b.dataset.gvoneri));
     ic.querySelectorAll("[data-gvmali]").forEach(b => b.onclick = () => ekranAc(() => masakMaliDosya(b.dataset.gvmali)));
     ic.querySelectorAll("[data-gvdon]").forEach(b => b.onclick = () => masakDondur(b.dataset.gvdon, masakEkrani));
     const ara = () => { GV.masakAra = (($("#gvAra") || {}).value || "").trim() || null; GV.masakOff = 0; masakEkrani(); };
@@ -114,6 +115,23 @@ async function masakEkrani(){
 const GV_ALAN = 'style="width:100%;min-width:0;box-sizing:border-box;font-size:16px"';
 const GV_GECMIS = { karar_temiz: "Temiz kararı", karar_ihtar: "İhtar", karar_el_koy: "El koyma", ustlen: "Görevli üstlendi", birak: "Üstlenme bırakıldı", geri_al: "Karar geri alındı", yeniden_ac: "Dosya yeniden açıldı", izleme: "İzleme kaydına alındı" };
 const GV_RISK = { yuksek: ["Yüksek risk", "var(--al2)"], orta: ["Orta risk", "#e0a43a"], dusuk: ["Düşük risk", "var(--good)"] };
+/* 16.12.2026 · Karar önerisi (sunucu: oyun.masak_karar_oneri). Öneri bağlayıcı değildir; kararı görevli verir. */
+const GV_ONERI = { temiz: ["Temiz", "var(--good)"], ihtar: ["İhtar ver", "#e0a43a"], el_koy: ["El koy", "var(--al2)"], incele: ["Elle incele", "#8fa3d8"] };
+function gvOneriKutu(m, v){
+  const o = m && m.karar_oneri; if (!o || m.durum !== "yeni") return "";
+  const k = GV_ONERI[o.karar] || GV_ONERI.incele;
+  const uygula = o.karar !== "incele" && !(m.benimle_ilgili && !(v && v.yonetici));
+  return `<div class="gv-oneri" style="margin-top:10px;padding:11px 12px;border-radius:12px;border:1px solid ${k[1]};border-left-width:4px;background:rgba(255,255,255,.03)">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:15.5px">Karar önerisi: <span style="color:${k[1]}">${e(o.baslik || k[0])}</span></b><span class="kucuk">güven: ${e(o.guven || "düşük")}</span></div>
+    ${(o.gerekce || []).length ? `<ul style="margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.45">${o.gerekce.map(x => `<li style="overflow-wrap:anywhere">${e(x)}</li>`).join("")}</ul>` : ""}
+    ${(o.adimlar || []).length ? `<div class="kucuk" style="margin-top:8px;font-weight:700">Karar vermeden önce bak:</div><ul style="margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.45;color:var(--mut)">${o.adimlar.map(x => `<li style="overflow-wrap:anywhere">${e(x)}</li>`).join("")}</ul>` : ""}
+    ${uygula ? `<button class="btn ikinci" style="margin-top:10px" data-gvoneri="${m.id}">Öneriyi uygula: ${e(o.baslik || k[0])}</button>` : ""}</div>`;
+}
+function gvOneriUygula(id){
+  const m = ((GV.masak || {}).kayitlar || []).find(x => x.id === id), o = m && m.karar_oneri; if (!o) return;
+  if (o.karar === "temiz") return masakGonder(id, "temiz", null, "Öneriye göre temiz: " + (o.gerekce || []).join(" ").slice(0, 300));
+  masakKarar(id, o.karar, { tutar: o.tutar, not: (o.gerekce || []).join(" ") });
+}
 function gvRiskCip(r){
   if (!r) return "";
   const k = GV_RISK[r.seviye] || GV_RISK.dusuk;
@@ -182,14 +200,15 @@ async function masakParaIzi(kad, yon){
     ic.querySelectorAll("[data-gvmali]").forEach(b => b.onclick = () => ekranAc(() => masakMaliDosya(b.dataset.gvmali)));
   } catch (err) { gvHata("Para izi", err); }
 }
-function masakKarar(id, karar){
+function masakKarar(id, karar, on){
   const m = ((GV.masak || {}).kayitlar || []).find(x => x.id === id) || {};
   if (karar === "temiz") return masakGonder(id, karar, null, null);
   const elde = (+m.para || 0) + (+m.banka || 0);
   const md = modal(`<h3 style="font-size:19px;font-weight:800">${karar === "ihtar" ? "İhtar ver" : "Paraya el koy"}</h3>
     <p class="alt" style="margin-top:6px">${e(m.kad || "")} · ${e(gvTurAd(m))}. Oyuncuya gerekçeyle bildirim gider${karar === "el_koy" ? "; para hazineye aktarılır ve karar herkese açık listede görünür. Önce cüzdandan, yetmezse banka vadesiz hesabından alınır" : ""}.</p>
-    ${karar === "el_koy" ? `<div class="alan"><label for="gvTutar">El konulacak tutar (₺) · cüzdanında ${gvTL(m.para)}${+m.banka ? ", bankada " + gvTL(m.banka) : ""}</label><input id="gvTutar" ${GV_ALAN} type="number" inputmode="numeric" min="1" step="1000" value="${Math.round(Math.min(+m.tutar || elde, elde))}"></div>` : ""}
-    <div class="alan"><label for="gvNot">Gerekçe (en az 10 karakter, oyuncu görür)</label><textarea id="gvNot" ${GV_ALAN} rows="3" maxlength="1000"></textarea></div>
+    ${karar === "el_koy" ? `<div class="alan"><label for="gvTutar">El konulacak tutar (₺) · cüzdanında ${gvTL(m.para)}${+m.banka ? ", bankada " + gvTL(m.banka) : ""}</label><input id="gvTutar" ${GV_ALAN} type="number" inputmode="numeric" min="1" step="1000" value="${Math.round(Math.min(on && +on.tutar > 0 ? +on.tutar : (+m.tutar || elde), elde))}"></div>${on && +on.tutar > elde ? `<p class="pz-not" style="color:var(--al2)">Önerilen tutar ${gvTL(on.tutar)}; hesapta yalnız ${gvTL(elde)} var.</p>` : ""}` : ""}
+    <div class="alan"><label for="gvNot">Gerekçe (en az 10 karakter, oyuncu görür)</label><textarea id="gvNot" ${GV_ALAN} rows="${on && on.not ? 6 : 3}" maxlength="1000">${on && on.not ? e(String(on.not).slice(0, 1000)) : ""}</textarea></div>
+    ${on && on.not ? `<p class="pz-not">Gerekçe öneriden dolduruldu; oyuncu bu metni görür, göndermeden önce düzenleyebilirsin.</p>` : ""}
     <button class="btn ${karar === "el_koy" ? "tehlike" : ""}" id="gvOnay">${karar === "ihtar" ? "İhtarı gönder" : "El koy"}</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
   $("#gvOnay", md).onclick = () => { const n = $("#gvNot", md).value.trim(); if (n.length < 10) { toast("Gerekçe en az 10 karakter olmalı.", true); return; } modalKapat(); masakGonder(id, karar, karar === "el_koy" ? Math.round(+$("#gvTutar", md).value || 0) : null, n); };
 }

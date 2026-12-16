@@ -46,7 +46,7 @@ const sayfa = (r) => html0.replace(/<script src="https:[^"]+"><\/script>/g, '').
       await p.evaluate(() => document.querySelector('[data-sh="modNobet"]').click()); await p.waitForTimeout(900);
       const n = await p.evaluate(() => ({ cagri: (window.__son || []).filter(x => x[0] === 'mod_sohbet_nobeti').length, metin: document.getElementById('app').innerText }));
       await p.screenshot({ path: `${klasor}/${w}_${ad}_nobet.png` });
-      if (!n.cagri || !/Sohbet nöbeti/.test(n.metin) || !/Deneme mesajı/.test(n.metin)) throw new Error(ad + ': nöbet ekranı açılmadı');
+      if (!n.cagri || !/Sohbet denetimi/.test(n.metin) || !/Deneme mesajı/.test(n.metin)) throw new Error(ad + ': nöbet ekranı açılmadı');
     } else {
       if (s.mod || s.uc || s.dugme !== 2) throw new Error(ad + ': Mod sekmesi görünmemeliydi');
       if (!gorevli && s.cagri !== 0) throw new Error(ad + ': sıradan oyuncu yetki sorgusu yapmamalı');

@@ -383,6 +383,7 @@ declare
     -- 23.11.2026 TV yayını kesme / kanal kapatma (sql/zz_20261123_mod_tv_kapat.sql)
     'mod_tv_liste', 'mod_tv_yayin_kes', 'mod_tv_kanal_kapat', 'mod_tv_kanal_ac',
     -- 23.11.2026 Medya ve yayın denetimi + kurum denetimi çekirdeği (sql/zz_20261123_medya_denetimi.sql)
+    'mod_sohbet_dizin', 'mod_pano_sikayetleri',
     'mod_medya_akis', 'mod_medya_kaldir', 'mod_medya_geri_yukle', 'mod_icerik_kaldir', 'mod_icerik_geri_yukle', 'mod_kursu_kaldir', 'mod_kursu_kaldirilanlar',
     'mod_kurum_ara', 'mod_kurum_dosya', 'mod_kurum_durdur', 'mod_kurum_durdurma_kaldir', 'mod_kurum_durdurma_karar',
     'mod_kurum_durdurmalar', 'mod_kurum_ad_duzelt',

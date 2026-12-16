@@ -1,7 +1,8 @@
 /* 18.11.2026 · MODERASYON MERKEZİ
    Yönetici ve moderatörlerin tek giriş noktası (Profilim › Yönetici/Moderasyon paneli):
    - Pano: kişiye özel iş kuyrukları, "Sıradaki işi getir", ekip ve kişisel istatistik
-   - Kayıt masası (kart kart karar), Şikâyet masası, Sohbet nöbeti, Destek masası,
+   - Kayıt masası (kart kart karar), Şikâyet masası, Sohbet denetimi (akış + kanal dizini), Destek masası,
+   - 16.12.2026: kurumsal pano (iş kuyrukları + bölümler), Kürsü ve Medya iş kuyruğu, Medya içinde TV ve pano şikâyetleri,
      Yaptırım talepleri (dört göz), Çoklu hesap, MASAK, Duyuru
    - Oyuncu dosyası (360°): kimlik, kısıt geçmişi, şikâyetler, notlar, bağlı hesaplar, MASAK
    - Yönetici: Ekip yönetimi (7 uzmanlık birimi), performans, denetim günlüğü
@@ -71,16 +72,19 @@
     tekrar: ["Tekrar/spam", "#e0a43a"], kufur: ["Küfür şüphesi", "#e5574f"], sert: ["Sert ifade", "#f07f3c"] };
   const NEDEN = { hakaret: "hakaret", nefret: "nefret söylemi", taciz: "taciz", spam: "spam", uygunsuz: "uygunsuz içerik", diger: "diğer" };
   const KUYRUK = {
-    talep:   { ad: "Yaptırım talepleri", alt: "Kararını bekleyen", ik: "terazi", renk: "#e5574f", sla: 60,   ac: () => ekranAc(mmTalepler) },
-    kayit:   { ad: "Kayıt başvuruları", alt: "Onay bekleyen", ik: "kimlik", renk: "#5b8def", sla: 30,    ac: () => ekranAc(mmKayit) },
-    sikayet: { ad: "Şikâyetler", alt: "Açık şikâyet", ik: "sikayet", renk: "#c86cd8", sla: 240,          ac: () => ekranAc(mmSikayet) },
-    sohbet:  { ad: "Sohbet nöbeti", alt: "Son 1 saat", ik: "sohbet", renk: "#e0a43a", sla: 0,            ac: () => ekranAc(mmNobet) },
+    talep:   { ad: "Yaptırım talepleri", alt: "İkinci imzanı bekleyen ceza talepleri", ik: "terazi", renk: "#e5574f", sla: 60,   ac: () => ekranAc(mmTalepler) },
+    kayit:   { ad: "Kayıt başvuruları", alt: "Onay bekleyen yeni oyuncular", ik: "kimlik", renk: "#5b8def", sla: 30,    ac: () => ekranAc(mmKayit) },
+    sikayet: { ad: "Sohbet şikâyetleri", alt: "Mesaj, özel mesaj ve oyuncu şikâyetleri", ik: "sikayet", renk: "#c86cd8", sla: 240, ac: () => ekranAc(mmSikayet) },
+    kursu:   { ad: "Kürsü şikâyetleri", alt: "Şikâyet edilen Kürsü paylaşımları", ik: "megafon", renk: "#f07f3c", sla: 240,  ac: () => ekranAc(mmKursu) },
+    medya:   { ad: "Medya denetimi", alt: "Pano şikâyetleri, TV, gazete, yayın durdurma", ik: "gazete", renk: "#4fc1d6", sla: 240, ac: () => { MD.sekme = "sikayet"; ekranAc(mmMedya); } },
+    kutu:    { ad: "Destek talepleri", alt: "Yönetime Yaz kutusu", ik: "destek", renk: "#9a7bff", sla: 240,         ac: () => ekranAc(mmKutu) },
     destek:  { ad: "Destek talepleri", alt: "Yanıt bekleyen", ik: "destek", renk: "#9a7bff", sla: 720,   ac: () => ekranAc(mmDestek) },
-    masak:   { ad: "MASAK", alt: "İncelenmemiş işlem", ik: "masak", renk: "#3fb67a", sla: 1440,          ac: () => typeof masakEkrani === "function" ? ekranAc(masakEkrani) : toast("MASAK ekranı bu sürümde yok.", true) },
+    masak:   { ad: "MASAK dosyaları", alt: "Karar bekleyen şüpheli işlem", ik: "masak", renk: "#3fb67a", sla: 1440,          ac: () => typeof masakEkrani === "function" ? ekranAc(masakEkrani) : toast("MASAK ekranı bu sürümde yok.", true) },
     coklu:   { ad: "Çoklu hesap", alt: "Onaysız ortak cihaz", ik: "sandik", renk: "#4fc1d6", sla: 0,     ac: () => ekranAc(mmCoklu) },
-    kutu:    { ad: "Talep kutusu", alt: "Yönetime Yaz", ik: "destek", renk: "#9a7bff", sla: 240,         ac: () => ekranAc(mmKutu) }
+    sohbet:  { ad: "Sohbet denetimi", alt: "Son 1 saat", ik: "sohbet", renk: "#e0a43a", sla: 0,            ac: () => { NB.sekme = "akis"; ekranAc(mmNobet); } }
   };
-  const SIRA = ["talep", "kayit", "sikayet", "kutu", "destek", "masak", "coklu"];
+  const SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "masak", "coklu"];
+  const KUYRUK_SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "destek", "masak", "coklu", "sohbet"];
 
   /* ---------- Görünüm (tek seferlik CSS) ---------- */
   function css() {
@@ -201,6 +205,51 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
 .mm-cy .cyb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
 .mm-cy .cyb b{font-size:16px;min-width:0;overflow-wrap:anywhere}
 .mm-cy a{color:var(--ink2);font-weight:700;cursor:pointer;text-decoration:none}
+/* 16.12.2026 · kurumsal pano, sohbet dizini, pano önizleme */
+.mm-ust{display:grid;grid-template-columns:1fr;gap:12px;padding:16px;margin-bottom:12px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);border-top:3px solid var(--mm-r,#7b61ff)}
+.mm-ust .kim small{display:block;font-size:11.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}
+.mm-ust .kim h2{font-family:var(--disp);font-size:24px;line-height:1.1;margin:3px 0 8px;overflow-wrap:anywhere}
+.mm-ust .mm-istat{margin-top:0}
+.mm-bolum-b{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 8px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.mm-bolum-b h3{margin:0;font-size:12.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+.mm-bolum-b button{background:none;border:0;color:var(--ink2);font:inherit;font-size:14px;font-weight:650;padding:4px 0;cursor:pointer}
+.mm-kuyruklar{display:grid;grid-template-columns:1fr;gap:8px}
+.mm-kuy{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;box-sizing:border-box;padding:10px 12px;border-radius:14px;border:1px solid var(--line2);border-left:3px solid var(--c);background:var(--panel);color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.mm-kuy .ik{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.mm-kuy .orta{flex:1;min-width:0}.mm-kuy .orta b{display:block;font-size:15.5px;line-height:1.2}.mm-kuy .orta span{display:block;font-size:12.5px;color:var(--mut);line-height:1.3;margin-top:2px}
+.mm-kuy .say{flex:none;min-width:40px;text-align:center;font-family:var(--disp);font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.mm-kuy.sifir{border-left-color:var(--line2)}.mm-kuy.sifir .say{color:var(--faint)}.mm-kuy.sifir .ik{color:var(--mut);background:var(--panel3)}
+.mm-kuy.acil{border-color:var(--al);border-left-color:var(--al)}.mm-kuy.acil .orta span{color:var(--al2);font-weight:700}
+.mm-gruplar{display:grid;grid-template-columns:1fr;gap:12px}
+.mm-grup{background:var(--panel);border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.mm-grup h4{margin:0;padding:10px 14px;font-size:12.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--mut);background:var(--panel2);border-bottom:1px solid var(--line2)}
+.mm-grup button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;box-sizing:border-box;padding:8px 12px 8px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.mm-grup button:last-child{border-bottom:0}
+.mm-grup button .ik{color:var(--ink2);flex:none;display:grid;place-items:center}
+.mm-grup button .orta{flex:1;min-width:0}.mm-grup button .orta b{display:block;font-size:15px;font-weight:700;line-height:1.2}.mm-grup button .orta span{display:block;font-size:12.5px;color:var(--mut);line-height:1.3;margin-top:1px}
+.mm-grup button .ok{color:var(--faint);flex:none;display:grid;place-items:center}
+.mm-rozet{flex:none;min-width:22px;padding:2px 7px;border-radius:999px;background:var(--al);color:#fff;font-size:12.5px;font-weight:800;text-align:center}
+.mm-dizin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mm-kanal{display:flex;flex-direction:column;gap:3px;min-height:60px;min-width:0;box-sizing:border-box;padding:9px 11px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.mm-kanal b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.mm-kanal span{font-size:12.5px;color:var(--mut);line-height:1.3}
+.mm-kanal.sessiz{opacity:.62}.mm-kanal.isaret{border-color:color-mix(in srgb,var(--al) 60%,transparent)}
+.mm-kanal em{font-style:normal;color:var(--al2);font-weight:800}
+.mm-parti{background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--c,#7b61ff);border-radius:14px;padding:12px;margin-bottom:10px}
+.mm-parti .pust{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mm-parti .pust b{font-size:16px;overflow-wrap:anywhere}.mm-parti .pust span{font-size:12.5px;color:var(--mut);flex:none}
+.mm-pano{margin:8px 0 4px;max-width:440px}
+.mm-pano>svg{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line2);background:#0c0f18}
+.mm-neden{margin:6px 0 0;padding:8px 10px;border-left:3px solid var(--al);background:var(--panel2);border-radius:0 10px 10px 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+@media (min-width:760px){
+  .mm-ust{grid-template-columns:1.3fr 1fr;align-items:center}
+  .mm-kuyruklar{grid-template-columns:1fr 1fr}
+  .mm-gruplar{grid-template-columns:1fr 1fr}
+  .mm-dizin{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1080px){
+  .mm-dizin{grid-template-columns:repeat(4,1fr)}
+}
 `;
     document.head.appendChild(s);
   }
@@ -236,33 +285,59 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     // Sıradaki iş
     let sirada = null;
     for (const k of SIRA) { const x = q[k]; if (x && x.sayi > 0) { sirada = k; break; } }
-    const karolar = Object.keys(KUYRUK).filter(k => q[k]).map(k => {
+    const kuyruklar = KUYRUK_SIRA.filter(k => q[k] && !(k === "destek" && q.kutu)).map(k => {
       const K = KUYRUK[k], x = q[k], n = k === "sohbet" ? (x.isaretli || 0) : (x.sayi || 0);
-      const acil = K.sla && x.en_eski && dkGecti(x.en_eski) > K.sla;
-      const alt = k === "sohbet" ? `${sayi(x.sayi)} mesaj · ${n} işaretli` : (x.en_eski && n ? "en eskisi " + once(x.en_eski) : K.alt);
-      return `<button class="mm-karo ${acil ? "acil" : ""} ${n ? "" : "sifir"}" style="--c:${K.renk}" data-k="${k}"><span class="ik">${IK[K.ik]}</span><b>${sayi(n)}</b><span class="ad">${K.ad}</span><span class="alt">${esc(alt)}</span></button>`;
+      const acil = K.sla && x.en_eski && n && dkGecti(x.en_eski) > K.sla;
+      const alt = k === "sohbet" ? `Son 1 saatte ${sayi(x.sayi)} mesaj · ${n} işaretli`
+        : k === "medya" && !n ? (x.canli ? `${x.canli} canlı TV yayını var` : K.alt)
+        : (x.en_eski && n ? (acil ? "Gecikti · " : "") + "en eskisi " + once(x.en_eski) : K.alt);
+      return `<button class="mm-kuy ${acil ? "acil" : ""} ${n ? "" : "sifir"}" style="--c:${K.renk}" data-k="${k}"><span class="ik">${IK[K.ik]}</span><span class="orta"><b>${K.ad}</b><span>${esc(alt)}</span></span><span class="say">${sayi(n)}</span></button>`;
     }).join("");
     const ekibim = birim ? (birim.uyeler || []) : [];
-    const araclar = [
-      ["ara", "Oyuncu dosyası", "ara"], yv("duyuru") ? ["megafon", "Duyuru", "duyuru"] : null,
-      ["gunluk", b.yonetici ? "Denetim günlüğü" : "İşlemlerim", "gunluk"], ["terazi", "Taleplerim", "taleplerim"],
-      yv("sikayet") ? ["sikayet", "Kürsü şikâyetleri", "kursu"] : null, yv("sikayet") ? ["tv", "TV yayınları", "tv"] : null, yv("sikayet") ? ["gazete", "Medya denetimi", "medya"] : null, ["kilit", "Kısıtlar ve yetkilerim", "kisit"],
-      yv("hesap_kapat") ? ["kalkan", "Yasaklı cihazlar", "cihaz"] : null, ["destek", "Talep kutusu", "kutu"],
-      typeof window.yardimMasasiAc === "function" ? ["sohbet", "Yardım Masası", "yardim"] : null,
-      b.yonetici ? ["ekip", "Ekip yönetimi", "ekip"] : basMi() ? ["ekip", "Ekip yönetimi", "basekip"] : ["ekip", "Ekip", "ekipgor"],
-      yv("ekonomi") && typeof finansMasasiEkrani === "function" ? ["masak", "Finans masası", "finans"] : null,
-      (b.yonetici || yv("para") || yv("makam")) && typeof kontrolMerkezi === "function" ? ["ayar", "Kontrol Merkezi", "km"] : null,
-      typeof yoneticiEkraniKlasik === "function" ? ["gunluk", "Klasik panel", "klasik"] : null
-    ].filter(Boolean);
+    const A = (ik, ad, alt, ac, rozet) => ({ ik, ad, alt, ac, rozet });
+    const gruplar = [
+      ["Denetim", [
+        q.sohbet ? A("sohbet", "Sohbet denetimi", "İller, partiler, gruplar: kanal kanal oku", "nobet", q.sohbet.isaretli) : null,
+        yv("sikayet") ? A("megafon", "Kürsü şikâyetleri", "Şikâyet edilen ve kaldırılan paylaşımlar", "kursu", (q.kursu || {}).sayi) : null,
+        yv("sikayet") ? A("gazete", "Medya denetimi", "Gazete, kitap, pano, dernek, parti açıklaması", "medya", (q.medya || {}).sayi) : null,
+        yv("sikayet") ? A("tv", "TV yayınları", "Canlı yayını kes, kanalı kapat", "tv", (q.medya || {}).canli ? "canlı" : 0) : null
+      ]],
+      ["Oyuncu işlemleri", [
+        A("ara", "Oyuncu dosyası", "Kimlik, kısıt geçmişi, şikâyetler, bağlı hesaplar", "ara"),
+        A("kilit", "Kısıtlar ve yetkilerim", "Yürürlükteki kısıtlar, verebileceğin süreler", "kisit"),
+        q.coklu ? A("sandik", "Çoklu hesap", "Aynı cihazdan açılan hesaplar", "coklu", q.coklu.sayi) : null,
+        yv("hesap_kapat") ? A("kalkan", "Yasaklı cihazlar", "Cihaz yasağını kaldır ya da yeniden koy", "cihaz") : null
+      ]],
+      (q.masak || (yv("ekonomi") && typeof finansMasasiEkrani === "function")) ? ["Finans", [
+        q.masak ? A("masak", "MASAK", "Şüpheli işlem dosyaları ve karar önerileri", "masak", q.masak.sayi) : null,
+        yv("ekonomi") && typeof finansMasasiEkrani === "function" ? A("terazi", "Finans masası", "Banka, şirket ve piyasa denetimi", "finans") : null
+      ]] : null,
+      ["Destek ve iletişim", [
+        A("destek", "Destek talepleri", "Yönetime Yaz kutusu", "kutu", (q.kutu || {}).sayi),
+        typeof window.yardimMasasiAc === "function" ? A("sohbet", "Yardım Masası", "Oyuncuyla birebir yardım sohbeti", "yardim") : null,
+        yv("duyuru") ? A("megafon", "Duyuru", "Herkese ya da bir gruba duyuru yayımla", "duyuru") : null
+      ]],
+      ["Ekip ve kayıtlar", [
+        b.yonetici ? A("ekip", "Ekip yönetimi", "Masalar, yetkiler, performans", "ekip") : basMi() ? A("ekip", "Ekip yönetimi", "Masalar ve talimatlar", "basekip") : A("ekip", "Ekip", "Masalar ve çevrimiçi görevliler", "ekipgor"),
+        A("terazi", "Taleplerim", "Açtığım yaptırım talepleri", "taleplerim", (q.taleplerim || {}).sayi),
+        A("gunluk", b.yonetici ? "Denetim günlüğü" : "İşlemlerim", "Kim, ne zaman, ne yaptı", "gunluk")
+      ]],
+      ((b.yonetici || yv("para") || yv("makam")) && typeof kontrolMerkezi === "function") || typeof yoneticiEkraniKlasik === "function" ? ["Sistem", [
+        (b.yonetici || yv("para") || yv("makam")) && typeof kontrolMerkezi === "function" ? A("ayar", "Kontrol Merkezi", "Para, makam, seçim takvimi, bakım, kurallar", "km") : null,
+        typeof yoneticiEkraniKlasik === "function" ? A("gunluk", "Klasik panel", "Eski yönetici ekranı", "klasik") : null
+      ]] : null
+    ].filter(Boolean).map(g => [g[0], g[1].filter(Boolean)]).filter(g => g[1].length);
     sayfa("Moderasyon Merkezi", `
-      <section class="mm-hero" style="--mm-r:${renk}">
-        <small>${selam}</small>
-        <h2>${esc(b.kad)}</h2>
-        <div class="mm-cipler">
-          ${b.yonetici ? `<span class="mm-cip" style="--c:#d9b45b"><i></i>Oyun kurucusu</span>` : ""}
-          ${b.birim_ad ? `<span class="mm-cip" style="--c:${renk}"><i></i>${esc(b.birim_ad)}</span>` : (!b.yonetici ? `<span class="mm-cip" style="--c:#98a4c4"><i></i>Birim atanmadı</span>` : "")}
-          ${!b.yonetici ? `<span class="mm-cip" ${b.rutbe === "bas" ? 'style="--c:#d9b45b"' : ""}>${b.rutbe === "bas" ? "<i></i>" : ""}${esc(RUTBE[b.rutbe] || "Moderatör")}</span>` : ""}
-          ${!b.yonetici && b.kod ? `<span class="mm-cip" style="--c:#34c98a" title="Oyunculara giden bildirim, duyuru ve yanıtlarda adın yerine bu unvan görünür"><i></i>Unvanın: Oyun Yöneticisi ${esc(b.kod)}</span>` : ""}
+      <section class="mm-ust" style="--mm-r:${renk}">
+        <div class="kim">
+          <small>Moderasyon Merkezi · ${selam}</small>
+          <h2>${esc(b.kad)}</h2>
+          <div class="mm-cipler">
+            ${b.yonetici ? `<span class="mm-cip" style="--c:#d9b45b"><i></i>Oyun kurucusu</span>` : ""}
+            ${b.birim_ad ? `<span class="mm-cip" style="--c:${renk}"><i></i>${esc(b.birim_ad)}</span>` : (!b.yonetici ? `<span class="mm-cip" style="--c:#98a4c4"><i></i>Birim atanmadı</span>` : "")}
+            ${!b.yonetici ? `<span class="mm-cip" ${b.rutbe === "bas" ? 'style="--c:#d9b45b"' : ""}>${b.rutbe === "bas" ? "<i></i>" : ""}${esc(RUTBE[b.rutbe] || "Moderatör")}</span>` : ""}
+            ${!b.yonetici && b.kod ? `<span class="mm-cip" style="--c:#34c98a" title="Oyunculara giden bildirim, duyuru ve yanıtlarda adın yerine bu unvan görünür"><i></i>Unvanın: Oyun Yöneticisi ${esc(b.kod)}</span>` : ""}
+          </div>
         </div>
         <div class="mm-istat">
           <div><b>${sayi(ist.bugun)}</b><span>bugün işlemim</span></div>
@@ -273,32 +348,37 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       ${b.yonetici && M.kritik_uyari ? `<div class="mm-uyari sari">${IK.kilit}<div><b>${M.kritik_uyari} moderatörde kritik yetki açık</b> (para, görev, kurallar, e-posta). Ekip yönetiminden birimlerine göre sadeleştirebilirsin.<div style="margin-top:6px"><button class="mm-btn cizgi" style="min-height:40px" data-ac="ekip">Ekip yönetimini aç</button></div></div></div>` : ""}
       ${!b.yonetici && !b.birim ? `<div class="mm-uyari sari">${IK.kalkan}<div>Henüz bir uzmanlık birimine atanmadın. Bu sürede yeni oyuncu başvurularını onaylayabilir ve sana verilen yetkileri kullanabilirsin.</div></div>` : ""}
       ${b.not ? `<div class="mm-uyari yesil">${IK.not}<div><b>Yönetici notu:</b> ${esc(b.not)}</div></div>` : ""}
-      <button class="mm-sirada ${sirada ? "" : "bos"}" data-ac="sirada"><span class="ik">${sirada ? IK.sim : IK.tik}</span><div style="flex:1">
-        <b>${sirada ? "Sıradaki işi getir" : "Bekleyen iş yok"}</b>
-        <span>${sirada ? `${KUYRUK[sirada].ad} · ${q[sirada].sayi} bekliyor` : "Tüm kuyruklar temiz. Sohbet nöbetine göz atabilirsin."}</span></div>${IK.ok}</button>
-      <div class="mm-ara">${IK.ara}<input id="mmAra" placeholder="Oyuncu ara: kullanıcı adı" autocapitalize="off" autocomplete="off" enterkeyhint="search"></div>
+      <div class="mm-ara">${IK.ara}<input id="mmAra" placeholder="Oyuncu ara: kullanıcı adı ya da ad soyad" autocapitalize="off" autocomplete="off" enterkeyhint="search"></div>
       <div class="mm-oneri" id="mmOneri"></div>
-      <div class="mm-baslik" style="margin-top:12px"><h3>İş kuyrukların</h3><button class="link" data-ac="yenile">Yenile</button></div>
-      <div class="mm-izgara">${karolar || `<div class="mm-kart" style="grid-column:1/-1">Sana tanımlı bir iş kuyruğu yok.</div>`}</div>
-      <div class="mm-baslik"><h3>Araçlar</h3></div>
-      <div class="mm-arac">${araclar.map(a => `<button data-ac="${a[2]}"><span class="ik">${IK[a[0]]}</span>${a[1]}</button>`).join("")}</div>
-      ${ekibim.length ? `<div class="mm-kart"><div class="mm-baslik" style="margin-top:0"><h3>Birim arkadaşların</h3></div>${ekibim.map(u => `<div class="mm-satir" data-dosya="${esc(u.kad)}"><span class="mm-nokta ${u.cevrimici ? "on" : ""}"></span><div class="orta"><b>${esc(u.kad)}</b><div class="kucuk">${esc(RUTBE[u.rutbe] || "Moderatör")} · ${u.cevrimici ? "çevrimiçi" : "son görülme " + once(u.son_gorulme)}</div></div></div>`).join("")}</div>` : ""}
-      ${(M.son_islemlerim || []).length ? `<div class="mm-kart"><div class="mm-baslik" style="margin-top:0"><h3>Son işlemlerim</h3><button class="link" data-ac="gunluk">Tümü</button></div>${M.son_islemlerim.map(k => `<div class="mm-satir" style="cursor:default"><div class="orta"><b style="font-weight:650">${esc(ISLEM[k.islem] || k.islem)}${k.hedef ? ` · ${esc(k.hedef)}` : ""}</b><div class="kucuk">${once(k.zaman)}</div></div></div>`).join("")}</div>` : ""}
-      <p class="mm-alt" style="text-align:center;margin:6px 0 14px">Her işlem kayda geçer. Yöneticiye ve diğer moderatörlere işlem yapılamaz.</p>`);
+      <button class="mm-sirada ${sirada ? "" : "bos"}" data-ac="sirada" style="margin-top:12px"><span class="ik">${sirada ? IK.sim : IK.tik}</span><div style="flex:1">
+        <b>${sirada ? "Sıradaki işi getir" : "Bekleyen iş yok"}</b>
+        <span>${sirada ? `${KUYRUK[sirada].ad} · ${q[sirada].sayi} bekliyor` : "Tüm kuyruklar temiz. Sohbet denetimine göz atabilirsin."}</span></div>${IK.ok}</button>
+      <div class="mm-bolum-b"><h3>İş kuyrukları</h3><button data-ac="yenile">Yenile</button></div>
+      <div class="mm-kuyruklar">${kuyruklar || `<div class="mm-kart" style="grid-column:1/-1;margin:0">Sana tanımlı bir iş kuyruğu yok.</div>`}</div>
+      <div class="mm-bolum-b"><h3>Bölümler</h3></div>
+      <div class="mm-gruplar">${gruplar.map(g => `<div class="mm-grup"><h4>${g[0]}</h4>${g[1].map(a => `<button data-ac="${a.ac}"><span class="ik">${IK[a.ik]}</span><span class="orta"><b>${a.ad}</b><span>${a.alt}</span></span>${a.rozet ? `<span class="mm-rozet">${typeof a.rozet === "number" ? sayi(a.rozet) : esc(a.rozet)}</span>` : ""}<span class="ok">${IK.ok}</span></button>`).join("")}</div>`).join("")}</div>
+      <div class="mm-gruplar" style="margin-top:12px">
+      ${ekibim.length ? `<div class="mm-grup"><h4>Birim arkadaşların</h4><div style="padding:2px 12px">${ekibim.map(u => `<div class="mm-satir" data-dosya="${esc(u.kad)}"><span class="mm-nokta ${u.cevrimici ? "on" : ""}"></span><div class="orta"><b>${esc(u.kad)}</b><div class="kucuk">${esc(RUTBE[u.rutbe] || "Moderatör")} · ${u.cevrimici ? "çevrimiçi" : "son görülme " + once(u.son_gorulme)}</div></div></div>`).join("")}</div></div>` : ""}
+      ${(M.son_islemlerim || []).length ? `<div class="mm-grup"><h4>Son işlemlerim</h4><div style="padding:2px 12px">${M.son_islemlerim.map(k => `<div class="mm-satir" style="cursor:default"><div class="orta"><b style="font-weight:650">${esc(ISLEM[k.islem] || k.islem)}${k.hedef ? ` · ${esc(k.hedef)}` : ""}</b><div class="kucuk">${once(k.zaman)}</div></div></div>`).join("")}</div></div>` : ""}
+      </div>
+      <p class="mm-alt" style="text-align:center;margin:14px 0">Her işlem kayda geçer. Yöneticiye ve diğer moderatörlere işlem yapılamaz.</p>`);
     const ic = $("#icerik");
     ic.querySelectorAll("[data-k]").forEach(x => x.onclick = () => KUYRUK[x.dataset.k].ac());
     ic.querySelectorAll("[data-dosya]").forEach(x => x.onclick = () => mmDosyaAc(x.dataset.dosya));
     ic.querySelectorAll("[data-ac]").forEach(x => x.onclick = () => {
       const a = x.dataset.ac;
-      if (a === "sirada") { if (sirada) KUYRUK[sirada].ac(); else if (q.sohbet) ekranAc(mmNobet); return; }
+      if (a === "sirada") { if (sirada) KUYRUK[sirada].ac(); else if (q.sohbet) { NB.sekme = "akis"; ekranAc(mmNobet); } return; }
+      if (a === "nobet") { NB.sekme = "iller"; return ekranAc(mmNobet); }
+      if (a === "masak") return KUYRUK.masak.ac();
+      if (a === "coklu") return ekranAc(mmCoklu);
       if (a === "yenile") return modMerkezi();
       if (a === "ara") return $("#mmAra").focus();
       if (a === "duyuru") return ekranAc(mmDuyuru);
       if (a === "gunluk") return ekranAc(mmGunluk);
       if (a === "taleplerim") return ekranAc(mmTalepler);
       if (a === "kursu") return ekranAc(mmKursu);
-      if (a === "tv") return ekranAc(mmTv);
-      if (a === "medya") return ekranAc(mmMedya);
+      if (a === "tv") { MD.sekme = "tv"; return ekranAc(mmMedya); }
+      if (a === "medya") { MD.sekme = (q.medya || {}).sayi ? "sikayet" : "akis"; return ekranAc(mmMedya); }
       if (a === "kisit") return ekranAc(mmKisitlar);
       if (a === "cihaz") return ekranAc(mmCihaz);
       if (a === "kutu") return ekranAc(mmKutu);
@@ -522,33 +602,143 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
   /* =====================================================================
      4) SOHBET NÖBETİ
      ===================================================================== */
-  const NB = { kanal: "", isaretli: false, resmi: false, tum: false, kanallar: [] };
+  /* 16.12.2026 · Sohbet denetimi: Akış (işaretliler) + kanal dizini (Genel, İller, Partiler, Gruplar, Kurumlar).
+     Dizinden bir kanala dokununca o kanalın sohbeti açılır (mmKanal). Kapalı kanalları açmak denetim günlüğüne yazılır (sunucu). */
+  const NB = { kanal: "", akis: "", isaretli: false, resmi: false, tum: false, kanallar: [], sekme: "akis", dizin: null, dizinT: 0, ilAra: "", ilSira: "hareket", grupAra: "" };
+  const KN = { kanal: "", ad: "", liste: [], eski: false, bitti: false };
+  const NB_SEKME = [["akis", "Akış"], ["genel", "Genel"], ["iller", "İller"], ["partiler", "Partiler"], ["gruplar", "Gruplar"], ["kurumlar", "Kurumlar"]];
+  const trKucuk = (x) => String(x == null ? "" : x).toLocaleLowerCase("tr-TR");
+  async function dizinYukle(zorla) {
+    if (!zorla && NB.dizin && Date.now() - NB.dizinT < 60000) return NB.dizin;
+    NB.dizin = await API.rpc("mod_sohbet_dizin"); NB.dizinT = Date.now();
+    NB.resmi = !!NB.dizin.resmi_yetki; NB.tum = !!NB.dizin.tum_yetki;
+    return NB.dizin;
+  }
+  function nbSekmeHtml() { return `<div class="mm-sekme" id="mmNbS">${NB_SEKME.map(x => `<button class="${NB.sekme === x[0] ? "on" : ""}" data-s="${x[0]}">${x[1]}</button>`).join("")}</div>`; }
+  function nbSekmeBagla() { const k = $("#mmNbS"); if (k) k.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { NB.sekme = b.dataset.s; mmNobet(); }); }
+  const kanalAlt = (k) => (+k.n ? `${sayi(k.n)} mesaj · 24 saat` : k.s ? "son mesaj " + once(k.s) : "son 2 günde mesaj yok") + (+k.i ? ` · <em>${sayi(k.i)} işaretli</em>` : "");
+  const kanalKaro = (k, ad, ek) => `<button class="mm-kanal ${+k.n ? "" : "sessiz"} ${+k.i ? "isaret" : ""}" data-kanal="${esc(k.kanal)}" data-ad="${esc(ad || k.ad)}"><b>${esc(k.ad)}</b><span>${kanalAlt(k)}${ek ? " · " + esc(ek) : ""}</span></button>`;
+  function kanalBagla() {
+    document.querySelectorAll("[data-kanal]").forEach(b => b.onclick = () => { const k = b.dataset.kanal, ad = b.dataset.ad; ekranAc(() => mmKanal(k, ad)); });
+  }
+  const NB_KILIT = () => `<div class="mm-uyari sari">${IK.kilit}<div>Parti, ittifak, grup ve kurum sohbetleri kapalı kanallardır. Görmek için <b>Tüm grup sohbetlerini görme</b> yetkisi gerekir (Sohbet ve Küfür Denetimi birimi). Açık kanallar: Genel, Meclis ve il sohbetleri.</div></div>`;
   async function mmNobet() {
-    yukleniyor("Sohbet nöbeti");
+    if (NB.sekme !== "akis") return mmDizin();
+    yukleniyor("Sohbet denetimi");
     let r;
-    try { r = await API.rpc("mod_sohbet_nobeti", { p_kanal: NB.kanal || null, p_isaretli: NB.isaretli, p_once: null, p_limit: 80 }); }
-    catch (err) { hataSayfa("Sohbet nöbeti", err); return; }
+    try { r = await API.rpc("mod_sohbet_nobeti", { p_kanal: NB.akis || null, p_isaretli: NB.isaretli, p_once: null, p_limit: 80 }); }
+    catch (err) { hataSayfa("Sohbet denetimi", err); return; }
     if (!M) try { await merkezYukle(); } catch (_) {}
+    NB.kanal = NB.akis; KN.kanal = "";
     NB.resmi = !!r.resmi_yetki; NB.tum = !!r.tum_yetki;
     // Yönetim adına yazılabilecek kanallar: açık kanallar + son 24 saatte hareket olan iller (ve yetki varsa gruplar)
-    NB.kanallar = [["genel", "Genel"], ["yardim", "Yardım Masası"], ["meclis", "Meclis"]].concat((r.kanallar || []).filter(k => k.kanal.includes(":") && (!k.grup || NB.tum)).slice(0, 30).map(k => [k.kanal, k.ad]));
-    const kanallar = [["", "Açık kanallar"]].concat(r.tum_yetki ? [["*", "Her şey"], ["grup", "Tüm gruplar"]] : [], [["genel", "Genel"], ["yardim", "Yardım Masası"], ["meclis", "Meclis"], ["il", "Tüm iller"]])
-      .concat((r.kanallar || []).filter(k => k.kanal.startsWith("il:") || k.grup).slice(0, 14).map(k => [k.kanal, k.ad.replace(" sohbeti", "")]));
-    sayfa("Sohbet nöbeti", `
-      <div class="mm-filtre" id="mmNbK">${kanallar.map(k => `<button data-v="${esc(k[0])}" class="${NB.kanal === k[0] ? "on" : ""}">${esc(k[1])}</button>`).join("")}</div>
-      <div class="mm-filtre"><button id="mmNbI" class="${NB.isaretli ? "on" : ""}">Yalnız işaretliler</button><button id="mmNbY">Yenile</button></div>
+    NB.kanallar = [["genel", "Genel"], ["meclis", "Meclis"]].concat((r.kanallar || []).filter(k => k.kanal.includes(":") && (!k.grup || NB.tum)).slice(0, 30).map(k => [k.kanal, k.ad]));
+    const kanallar = [["", "Açık kanallar"]].concat(r.tum_yetki ? [["*", "Her şey"], ["grup", "Kapalı kanallar"]] : [], [["il", "Tüm iller"]]);
+    sayfa("Sohbet denetimi", `${nbSekmeHtml()}
+      <div class="mm-filtre" id="mmNbK">${kanallar.map(k => `<button data-v="${esc(k[0])}" class="${NB.akis === k[0] ? "on" : ""}">${esc(k[1])}</button>`).join("")}<button id="mmNbI" class="${NB.isaretli ? "on" : ""}">Yalnız işaretliler</button><button id="mmNbY">Yenile</button></div>
       ${NB.resmi ? `<button class="mm-btn yesil" id="mmNbR" style="margin:0 0 10px">${IK.kalkan}Yönetim adına sohbete yaz</button>` : ""}
-      <p class="mm-alt" style="margin:-2px 2px 8px">${r.tum_yetki ? "Parti, parti yönetimi, ittifak, kabine, belediye ve oyuncuların özel grupları dahil bütün sohbetleri görebilirsin. Açtığın her kapalı kanal denetim günlüğüne yazılır. Birebir özel mesajlar yalnız şikâyet edilirse görünür." : "Herkese açık kanallar. Grup sohbetlerini görme yetkisi Sohbet ve Küfür Denetimi birimindedir."} Mesaja dokun: gizle, sustur, dosya.</p>
+      <p class="mm-alt" style="margin:-2px 2px 8px">Bütün kanallardan gelen son mesajlar tek akışta. Belli bir ilin, partinin ya da grubun sohbetini okumak için üstteki sekmelerden kanalı seç. Mesaja dokun: gizle, sustur, dosya.</p>
       <div id="mmNbL"></div>`);
     nobetListe(r.mesajlar || []);
-    $("#mmNbK").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { NB.kanal = b.dataset.v; mmNobet(); });
+    nbSekmeBagla();
+    $("#mmNbK").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { NB.akis = b.dataset.v; mmNobet(); });
     $("#mmNbI").onclick = () => { NB.isaretli = !NB.isaretli; mmNobet(); };
     $("#mmNbY").onclick = mmNobet;
-    const nbR = $("#mmNbR"); if (nbR) nbR.onclick = () => resmiYazAc(NB.kanal && NB.kanallar.some(k => k[0] === NB.kanal) ? NB.kanal : "genel");
+    const nbR = $("#mmNbR"); if (nbR) nbR.onclick = () => resmiYazAc("genel");
     canliDurdur();
     D.canli = setInterval(async () => {
-      if (document.hidden || !$("#mmNbL") || $("#modal")) return;
-      try { const y = await API.rpc("mod_sohbet_nobeti", { p_kanal: NB.kanal || null, p_isaretli: NB.isaretli, p_once: null, p_limit: 80 }); nobetListe(y.mesajlar || []); } catch (_) {}
+      if (document.hidden || !$("#mmNbL") || KN.kanal || $("#modal")) return;
+      try { const y = await API.rpc("mod_sohbet_nobeti", { p_kanal: NB.akis || null, p_isaretli: NB.isaretli, p_once: null, p_limit: 80 }); nobetListe(y.mesajlar || []); } catch (_) {}
+    }, 20000);
+  }
+  async function mmDizin(zorla) {
+    yukleniyor("Sohbet denetimi");
+    let d; try { d = await dizinYukle(zorla === true); } catch (err) { hataSayfa("Sohbet denetimi", err); return; }
+    if (!M) try { await merkezYukle(); } catch (_) {}
+    canliDurdur(); KN.kanal = "";
+    let govde = "";
+    if (NB.sekme === "genel") {
+      govde = `<p class="mm-alt" style="margin:0 2px 8px">Herkese açık ülke kanalları. Bir kanala dokun, sohbeti oku.</p><div class="mm-dizin">${(d.genel || []).map(k => kanalKaro(k)).join("")}</div>`;
+    } else if (NB.sekme === "iller") {
+      govde = `<div class="mm-ara" style="margin-bottom:8px">${IK.ara}<input id="mmIlAra" placeholder="İl ara: Muğla" value="${esc(NB.ilAra)}" autocomplete="off" enterkeyhint="search"></div>
+        <div class="mm-filtre"><button data-sira="hareket" class="${NB.ilSira === "hareket" ? "on" : ""}">Hareketli olan üstte</button><button data-sira="ad" class="${NB.ilSira === "ad" ? "on" : ""}">A-Z</button><button id="mmDzY">Yenile</button></div>
+        <div class="mm-dizin" id="mmIlL"></div>`;
+    } else if (NB.sekme === "partiler") {
+      govde = !d.tum_yetki ? NB_KILIT() : `<p class="mm-alt" style="margin:0 2px 8px">Her partinin dört kanalı vardır. Dokunduğun kanalın sohbeti açılır; açtığın her kapalı kanal denetim günlüğüne yazılır.</p>` +
+        ((d.partiler || []).map(pa => `<div class="mm-parti" style="--c:${/^#[0-9a-f]{3,8}$/i.test(pa.renk || "") ? pa.renk : "#7b61ff"}">
+          <div class="pust"><b>${esc(pa.kisa || "")} · ${esc(pa.ad)}</b><span>${sayi(pa.uye)} üye</span></div>
+          <div class="mm-dizin">${(pa.kanallar || []).map(k => kanalKaro(k, (pa.kisa || pa.ad) + " · " + k.ad)).join("")}</div></div>`).join("") || bos("Parti yok", ""));
+    } else if (NB.sekme === "gruplar") {
+      govde = !d.tum_yetki ? NB_KILIT() : `<div class="mm-ara" style="margin-bottom:8px">${IK.ara}<input id="mmGrAra" placeholder="Grup ya da kurucu ara" value="${esc(NB.grupAra)}" autocomplete="off" enterkeyhint="search"></div>
+        <p class="mm-alt" style="margin:0 2px 8px">Oyuncuların kurduğu özel gruplar; en son yazışılan üstte (en çok 200 grup).</p><div class="mm-dizin" id="mmGrL"></div>`;
+    } else {
+      const kr = d.kurumlar || [], itt = d.ittifaklar || [];
+      govde = !d.tum_yetki ? NB_KILIT() : `<div class="mm-bolum-b" style="margin-top:4px"><h3>İttifaklar</h3></div><div class="mm-dizin">${itt.map(k => kanalKaro(k)).join("") || `<span class="mm-alt">İttifak yok.</span>`}</div>
+        <div class="mm-bolum-b"><h3>Devlet</h3></div><div class="mm-dizin">${kr.filter(k => !String(k.kanal).startsWith("belediye:")).map(k => kanalKaro(k)).join("")}</div>
+        <div class="mm-bolum-b"><h3>Belediyeler (son 2 günde yazışılanlar)</h3></div><div class="mm-dizin">${kr.filter(k => String(k.kanal).startsWith("belediye:")).map(k => kanalKaro(k)).join("") || `<span class="mm-alt">Son 2 günde belediye sohbetinde mesaj yok.</span>`}</div>
+        <p class="mm-alt" style="margin:14px 2px 0">Derneklerin ve sendikaların sohbet kanalı yoktur; açıklama ve eylemleri Medya denetimi ekranındadır.</p>`;
+    }
+    sayfa("Sohbet denetimi", nbSekmeHtml() + govde);
+    nbSekmeBagla();
+    const ilCiz = () => {
+      const kutu = $("#mmIlL"); if (!kutu) return;
+      const a = trKucuk(NB.ilAra.trim());
+      let l = (d.iller || []).filter(k => !a || trKucuk(k.ad).includes(a));
+      if (NB.ilSira === "hareket") l = l.slice().sort((x, y) => (+y.n - +x.n) || String(x.ad).localeCompare(String(y.ad), "tr"));
+      kutu.innerHTML = l.map(k => kanalKaro(k, k.ad + " sohbeti")).join("") || `<span class="mm-alt">Bu adla il yok.</span>`;
+      kanalBagla();
+    };
+    const grCiz = () => {
+      const kutu = $("#mmGrL"); if (!kutu) return;
+      const a = trKucuk(NB.grupAra.trim());
+      const l = (d.gruplar || []).filter(k => !a || trKucuk(k.ad).includes(a) || trKucuk(k.kurucu).includes(a));
+      kutu.innerHTML = l.map(k => kanalKaro(k, "Grup: " + k.ad, `${sayi(k.uye)} üye · kuran ${k.kurucu || "—"}`)).join("") || `<span class="mm-alt">Grup bulunamadı.</span>`;
+      kanalBagla();
+    };
+    const ia = $("#mmIlAra"); if (ia) { ia.oninput = () => { NB.ilAra = ia.value; ilCiz(); }; ilCiz(); }
+    const ga = $("#mmGrAra"); if (ga) { ga.oninput = () => { NB.grupAra = ga.value; grCiz(); }; grCiz(); }
+    document.querySelectorAll("[data-sira]").forEach(b => b.onclick = () => { NB.ilSira = b.dataset.sira; document.querySelectorAll("[data-sira]").forEach(x => x.classList.toggle("on", x === b)); ilCiz(); });
+    const dy = $("#mmDzY"); if (dy) dy.onclick = () => mmDizin(true);
+    kanalBagla();
+  }
+  /* Tek kanalın sohbeti: en yeni üstte, "Daha eski mesajlar" ile geriye gidilir */
+  async function mmKanal(kanal, ad) {
+    const baslik = ad || "Sohbet";
+    yukleniyor(baslik);
+    let r;
+    try { r = await API.rpc("mod_sohbet_nobeti", { p_kanal: kanal, p_isaretli: NB.isaretli, p_once: null, p_limit: 80 }); }
+    catch (err) { hataSayfa(baslik, err); return; }
+    if (!M) try { await merkezYukle(); } catch (_) {}
+    NB.resmi = !!r.resmi_yetki; NB.tum = !!r.tum_yetki; NB.kanal = kanal;
+    if (!NB.kanallar.length) NB.kanallar = [["genel", "Genel"], ["meclis", "Meclis"]];
+    KN.kanal = kanal; KN.ad = baslik; KN.liste = r.mesajlar || []; KN.eski = false; KN.bitti = KN.liste.length < 80;
+    const kapali = !!(KN.liste[0] && KN.liste[0].grup) || /^(parti|duyuru|yonetim|ittifak|kabine|belediye|og|grup|divan)(:|$)/.test(kanal);
+    sayfa(baslik, `
+      <div class="mm-filtre"><button id="mmNbI" class="${NB.isaretli ? "on" : ""}">Yalnız işaretliler</button><button id="mmNbY">Yenile</button></div>
+      ${NB.resmi && (!kapali || NB.tum) ? `<button class="mm-btn yesil" id="mmNbR" style="margin:0 0 10px">${IK.kalkan}Bu kanala yönetim adına yaz</button>` : ""}
+      <p class="mm-alt" style="margin:-2px 2px 8px">${kapali ? "Kapalı kanal: bu sohbeti açman denetim günlüğüne yazıldı. " : ""}En yeni mesaj üstte. Mesaja dokun: gizle, sustur, uyar, oyuncu dosyası.</p>
+      <div id="mmNbL"></div>
+      <button class="mm-btn cizgi" id="mmNbE" style="margin:4px 0 14px">Daha eski mesajlar</button>`);
+    nobetListe(KN.liste);
+    const eskiBtn = $("#mmNbE"); if (KN.bitti) eskiBtn.style.display = "none";
+    eskiBtn.onclick = async () => {
+      const son = KN.liste[KN.liste.length - 1]; if (!son) return;
+      eskiBtn.disabled = true;
+      try {
+        const y = await API.rpc("mod_sohbet_nobeti", { p_kanal: kanal, p_isaretli: NB.isaretli, p_once: son.id, p_limit: 80 });
+        const yeni = y.mesajlar || [];
+        KN.liste = KN.liste.concat(yeni); KN.eski = true; nobetListe(KN.liste);
+        if (yeni.length < 80) { KN.bitti = true; eskiBtn.style.display = "none"; toast(yeni.length ? "Kanalın başına gelindi." : "Daha eski mesaj yok."); }
+      } catch (err) { hata(err); }
+      eskiBtn.disabled = false;
+    };
+    $("#mmNbI").onclick = () => { NB.isaretli = !NB.isaretli; mmKanal(kanal, ad); };
+    $("#mmNbY").onclick = () => mmKanal(kanal, ad);
+    const nbR = $("#mmNbR"); if (nbR) nbR.onclick = () => resmiYazAc(kanal, baslik);
+    canliDurdur();
+    D.canli = setInterval(async () => {
+      if (document.hidden || !$("#mmNbL") || KN.kanal !== kanal || KN.eski || $("#modal")) return;
+      try { const y = await API.rpc("mod_sohbet_nobeti", { p_kanal: kanal, p_isaretli: NB.isaretli, p_once: null, p_limit: 80 }); KN.liste = y.mesajlar || []; nobetListe(KN.liste); } catch (_) {}
     }, 20000);
   }
   function nobetListe(L) {
@@ -637,7 +827,14 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       } catch (err) { ok.disabled = false; hata(err); }
     };
   }
-  async function mmNobetYenile() { try { const y = await API.rpc("mod_sohbet_nobeti", { p_kanal: NB.kanal || null, p_isaretli: NB.isaretli, p_once: null, p_limit: 80 }); nobetListe(y.mesajlar || []); } catch (_) {} }
+  async function mmNobetYenile() {
+    try {
+      const tek = KN.kanal && $("#mmNbE");
+      const y = await API.rpc("mod_sohbet_nobeti", { p_kanal: (tek ? KN.kanal : NB.akis) || null, p_isaretli: NB.isaretli, p_once: null, p_limit: Math.min(120, Math.max(80, tek ? KN.liste.length : 80)) });
+      if (tek) { KN.liste = y.mesajlar || []; KN.eski = false; }
+      nobetListe(y.mesajlar || []);
+    } catch (_) {}
+  }
 
   /* =====================================================================
      5) DESTEK MASASI
@@ -1322,13 +1519,13 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     let l; try { l = await API.rpc("admin_akis_sikayetleri"); } catch (err) { hataSayfa("Kürsü şikâyetleri", err); return; }
     let kl = []; try { kl = (await API.rpc("mod_kursu_kaldirilanlar")) || []; } catch (_) { /* eski sunucu: liste gösterilmez */ }
     const sus = yv("sustur");
-    sayfa("Kürsü şikâyetleri", `<div class="mm-uyari sari">${IK.sikayet}<div>Oyuncuların şikâyet ettiği Kürsü paylaşımları. Bölücü, hakaret ve spam içeriği gizle; gerekiyorsa sustur ya da oyuncu dosyasından engelle. Şikâyet edilmemiş bir paylaşımı kaldırmak için Kürsü'de paylaşımın ⋯ menüsünden “Paylaşımı kaldır”ı seç.</div></div>
+    sayfa("Kürsü şikâyetleri", `<div class="mm-uyari sari">${IK.sikayet}<div>Oyuncuların şikâyet ettiği Kürsü paylaşımları. Bölücü, hakaret ve spam içeriği gizle; gerekiyorsa sustur. Daha ağır ceza (engel, uzaklaştırma) için “Yaptırım talebi” aç: talep ikinci imza için Yaptırım talepleri kuyruğuna düşer. Şikâyet edilmemiş bir paylaşımı kaldırmak için Kürsü'de paylaşımın ⋯ menüsünden “Paylaşımı kaldır”ı seç.</div></div>
       ${(l || []).map((x, i) => `<div class="mm-kart" style="--c:#e5574f" data-i="${i}">
         <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px">${esc(x.kad)}</b><span class="mm-etiket" style="--c:#e5574f">${x.sayi} şikâyet</span></div>
         <div class="mm-alt">${(x.nedenler || []).map(n => NEDEN[n] || n).join(", ")} · ${once(x.ilk)}${x.gizli ? " · gizlendi" : ""}${x.devir ? " · tarafsız karar bekliyor" : ""}</div>
         <div class="mm-baloncuk">${esc(x.metin)}</div>
         <div class="mm-aksiyon">${x.kilit ? (x.devir ? "" : `<button class="y" data-k="yok_say">Tarafsız moderatöre devret</button>`) : `<button class="y" data-k="yok_say">Sorun yok</button>`}<button data-k="gizle">Gizle</button>
-          ${sus ? `<button data-k="gizle_sustur1">Gizle + 1 gün sustur</button>` : ""}<button data-dosya="${esc(x.kad)}">Dosya</button></div></div>`).join("") || bos("Açık Kürsü şikâyeti yok", "Oyuncular bir paylaşımı şikâyet ettiğinde burada görünür.")}
+          ${sus ? `<button data-k="gizle_sustur1">Gizle + 1 gün sustur</button>` : ""}<button class="k" data-talep="1">Yaptırım talebi</button><button data-dosya="${esc(x.kad)}">Dosya</button></div></div>`).join("") || bos("Açık Kürsü şikâyeti yok", "Oyuncular bir paylaşımı şikâyet ettiğinde burada görünür.")}
       ${kl.length ? `<div class="mm-baslik" style="margin-top:18px"><h3>Kaldırılan paylaşımlar</h3><span class="kucuk">son 14 gün · ${kl.length}</span></div>` + kl.map((x, i) => `<div class="mm-kart" style="--c:#6b7385" data-kl="${i}">
         <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px">${esc(x.kad)}</b><span class="mm-etiket" style="--c:#6b7385">Kaldırıldı</span></div>
         <div class="mm-alt">${once(x.zaman)}${x.sikayet ? " · " + x.sikayet + " şikâyet" : ""}</div>
@@ -1346,13 +1543,15 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       k.querySelectorAll("[data-k]").forEach(b => b.onclick = async () => {
         try { await API.rpc("admin_akis_karar", { p_id: x.id, p_islem: b.dataset.k }); toast("Karar uygulandı."); mmKursu(); } catch (err) { hata(err); }
       });
+      const tl2 = k.querySelector("[data-talep]"); if (tl2) tl2.onclick = () => talepAc(x.kad, { kanit: "Kürsü paylaşımı: " + String(x.metin || "").slice(0, 400) });
     });
   }
 
   // 23.11.2026 · TV yayınını kes / kanalı kapat (sql/zz_20261123_mod_tv_kapat.sql)
   async function mmTv(veri) {
     let d = veri;
-    if (!d) { yukleniyor("TV yayınları"); try { d = await API.rpc("mod_tv_liste"); } catch (err) { hataSayfa("TV yayınları", err); return; } }
+    const gomulu = MD.sekme === "tv"; // 16.12.2026: Medya denetimi › TV yayınları sekmesi
+    if (!d) { yukleniyor(gomulu ? "Medya denetimi" : "TV yayınları"); try { d = await API.rpc("mod_tv_liste"); } catch (err) { hataSayfa("TV yayınları", err); return; } }
     const pr = d.programlar || [], kn = d.kanallar || [], kp = d.kapali || [];
     const progKart = (x, i) => `<div class="mm-kart" style="--c:${x.durum === "canli" ? "#e5574f" : "#5b8def"}">
         <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px;overflow-wrap:anywhere">${esc(x.baslik)}</b><span class="mm-etiket" style="--c:${x.durum === "canli" ? "#e5574f" : "#5b8def"}">${x.durum === "canli" ? "Canlı" : "Planlı"}</span></div>
@@ -1367,13 +1566,14 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         <div class="mm-alt">Sahibi ${esc(x.sahip || "—")} · ${tsaat(x.zaman)} · ${esc(x.kapatan || "")}</div>
         ${x.gerekce ? `<div class="mm-alt" style="white-space:pre-wrap">${esc(x.gerekce)}</div>` : ""}
         <div class="mm-aksiyon"><button class="y" data-kac="${x.id}">Yeniden aç</button></div></div>`;
-    sayfa("TV yayınları", `<div class="mm-uyari sari">${IK.tv}<div>Uygunsuz başlıklı ya da içerikli yayını tek dokunuşla kes; kanal ısrarla kural dışıysa kanalı kapat. Gerekçe kanal sahibine ve sunucuya imzanla gider, işlem denetim günlüğüne yazılır.</div></div>
+    sayfa(gomulu ? "Medya denetimi" : "TV yayınları", `${gomulu ? mdUst() : ""}<div class="mm-uyari sari">${IK.tv}<div>Uygunsuz başlıklı ya da içerikli yayını tek dokunuşla kes; kanal ısrarla kural dışıysa kanalı kapat. Gerekçe kanal sahibine ve sunucuya imzanla gider, işlem denetim günlüğüne yazılır.</div></div>
       <div class="mm-alt" style="margin:14px 0 6px;font-weight:700">Canlı ve planlı programlar (${pr.length})</div>
       ${pr.map(progKart).join("") || bos("Şu an canlı ya da planlı yayın yok", "")}
       <div class="mm-alt" style="margin:18px 0 6px;font-weight:700">Açık kanallar (${kn.length})</div>
       ${kn.map(kanalSatir).join("") || bos("Açık kanal yok", "")}
       ${kp.length ? `<div class="mm-alt" style="margin:18px 0 6px;font-weight:700">Yönetimin kapattığı kanallar (${kp.length})</div>${kp.map(kapaliSatir).join("")}` : ""}`);
     document.querySelectorAll("[data-dosya]").forEach(b => b.onclick = () => mmDosyaAc(b.dataset.dosya));
+    if (gomulu) mdSekmeBagla();
     const gerekceSor = (baslik, aciklama, dugme, ekstra, gonder) => {
       const md = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">${esc(baslik)}</h3><p class="mm-alt" style="margin:4px 0 8px">${esc(aciklama)}</p>
         <label class="mm-alan" for="mmTvG">Gerekçe (kanal sahibi ve sunucu görür)</label><textarea class="mm-girdi" id="mmTvG" maxlength="300" placeholder="Örn. Hakaret ve kışkırtıcı içerikli yayın başlığı."></textarea>
@@ -1424,10 +1624,34 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       try { await gonder(g, md); modalKapat(); } catch (err) { btn.disabled = false; hata(err); }
     };
   };
+  /* 16.12.2026 · Pano reklamı: tasarım verisinin metni yerine afişin kendisi çizilir (reklam_panosu.js › rpAfisSvg).
+     Afişteki yazılar ayrıca altında düz metin olarak listelenir ki küçük yazı gözden kaçmasın. */
+  function panoYazilar(t) {
+    const cikti = [];
+    const gez = (o, d) => {
+      if (d > 6 || cikti.length > 14 || o == null) return;
+      if (Array.isArray(o)) return o.forEach(z => gez(z, d + 1));
+      if (typeof o === "object") {
+        if (o.t === "metin" && typeof o.m === "string" && o.m.trim()) cikti.push(o.m.trim().replace(/\s*\n\s*/g, " / "));
+        Object.keys(o).forEach(k => { if (o[k] && typeof o[k] === "object") gez(o[k], d + 1); });
+      }
+    };
+    try { gez(t, 0); } catch (_) {}
+    return cikti.filter((v, i, a) => a.indexOf(v) === i);
+  }
+  function panoOnizle(x) {
+    let svg = "";
+    try { if (x.tasarim && typeof window.rpAfisSvg === "function") svg = window.rpAfisSvg(x.tasarim, { kunye: x.sahip_ad || x.kurum || "", etiket: x.baslik || "Afiş" }); } catch (_) { svg = ""; }
+    const yazi = panoYazilar(x.tasarim);
+    const yer = [x.kapsam === "ulke" || x.etiket === "ülke geneli" ? "Ülke geneli pano" : (x.il ? x.il + " panosu" : ""), x.bit ? "bitiş " + tsaat(x.bit) : "", +x.sikayet ? x.sikayet + " açık şikâyet" : ""].filter(Boolean).join(" · ");
+    return `${svg ? `<div class="mm-pano">${svg}</div>` : `<div class="mm-alt" style="margin:6px 0">Afiş önizlemesi bu cihazda çizilemedi.</div>`}
+      ${yer ? `<div class="mm-alt">${esc(yer)}</div>` : ""}
+      ${yazi.length ? `<div class="mm-alt" style="margin-top:4px"><b style="color:var(--txt2)">Afişteki yazılar:</b> ${yazi.map(esc).join(" · ")}</div>` : ""}`;
+  }
   const mdIcerikKart = (x, i, ozel) => `<div class="mm-kart" style="--c:${x.kaldirildi ? "#6b7385" : "#5b8def"}">
       <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px;overflow-wrap:anywhere">${esc(x.baslik || "")}</b><span class="mm-etiket" style="--c:${x.kaldirildi ? "#6b7385" : "#5b8def"}">${esc(x.kaldirildi ? "Kaldırıldı" : (MD_TUR_AD[x.tur] || x.etiket || ""))}</span></div>
       <div class="mm-alt">${[x.kurum, x.yazar ? "yazan " + x.yazar : "", x.etiket && MD_TUR_AD[x.tur] ? ({ kose: "köşe yazısı", haber: "haber", propaganda: "propaganda", teklif: "yayınevi onayı bekliyor", yayinda: "satışta" }[x.etiket] || x.etiket) : "", x.zaman ? tsaat(x.zaman) : ""].filter(Boolean).map(esc).join(" · ")}</div>
-      ${x.metin ? `<div class="mm-baloncuk" style="white-space:pre-wrap;max-height:180px;overflow:auto">${esc(x.metin)}</div>` : ""}
+      ${x.tur === "pano" ? panoOnizle(x) : x.metin ? `<div class="mm-baloncuk" style="white-space:pre-wrap;max-height:180px;overflow:auto">${esc(x.metin)}</div>` : ""}
       <div class="mm-aksiyon">${!x.kaldirildi && !x.salt_okunur ? `<button data-mdk="${ozel || ""}${i}">Yayından kaldır</button>` : ""}${x.kurum_tur && x.kurum_id ? `<button class="y" data-mdkd="${x.kurum_tur}:${x.kurum_id}">Kurum dosyası</button>` : ""}${x.yazar ? `<button class="y" data-dosya="${esc(x.yazar)}">Oyuncu dosyası</button>` : ""}</div></div>`;
   function mdKaldirBagla(liste, ozel, sonra) {
     document.querySelectorAll(`[data-mdk^="${ozel || ""}"]`).forEach(b => {
@@ -1442,16 +1666,38 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     document.querySelectorAll("[data-mdkd]").forEach(b => b.onclick = () => { const [t, id] = b.dataset.mdkd.split(":"); mdKurumDosya(t, +id); });
   }
   async function mmMedya() {
-    const sekmeler = [["akis", "Son yayınlar"], ["durdurma", "Yayın durdurma"], ["kurum", "Kurum ara"], ["arsiv", "Kaldırılanlar"]];
+    if (MD.sekme === "tv") return mmTv();
+    const sekmeler = MD_SEKME;
     yukleniyor("Medya denetimi");
     let d;
     try {
-      if (MD.sekme === "akis") d = await API.rpc("mod_medya_akis", { p_tur: MD.tur || null, p_ara: MD.ara || null });
+      if (MD.sekme === "sikayet") d = await API.rpc("mod_pano_sikayetleri");
+      else if (MD.sekme === "akis") d = await API.rpc("mod_medya_akis", { p_tur: MD.tur || null, p_ara: MD.ara || null });
       else if (MD.sekme === "kurum") d = MD.kara || MD.ktur ? await API.rpc("mod_kurum_ara", { p_tur: MD.ktur, p_ara: MD.kara || null }) : [];
       else d = await API.rpc("mod_kurum_durdurmalar");
     } catch (err) { hataSayfa("Medya denetimi", err); return; }
     let govde = "";
-    if (MD.sekme === "akis") {
+    if (MD.sekme === "sikayet") {
+      const l = d || [];
+      govde = `<div class="mm-alt" style="margin:0 2px 8px">Oyuncuların şikâyet ettiği pano reklamları. Afişe bak, gerekçeyi oku; kural dışıysa yayından kaldır, değilse şikâyeti kapat. Gazete, kitap ve diğer yayınlar için “Son yayınlar”, canlı yayın için “TV yayınları” sekmesi.</div>
+        ${l.map((x, i) => `<div class="mm-kart vurgu" style="--c:#e5574f">
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px;overflow-wrap:anywhere">${esc(x.baslik || "Afiş")} · ${esc(x.sahip_ad || "")}</b><span class="mm-etiket" style="--c:#e5574f">${sayi(x.sayi)} şikâyet</span></div>
+          <div class="mm-alt">ödeyen ${esc(x.yazar || "—")} · ilk şikâyet ${once(x.ilk)}</div>
+          ${panoOnizle(x)}
+          ${(x.nedenler || []).slice(0, 5).map(n => `<div class="mm-neden">${esc(n)}</div>`).join("")}
+          <div class="mm-aksiyon"><button class="k" data-psk="${i}" data-iade="1">Kaldır, kalan süreyi iade et</button><button class="k" data-psk="${i}" data-iade="0">Kaldır, iade yok</button><button class="y" data-psr="${i}">Sorun yok, şikâyeti kapat</button>${x.kurum_tur && x.kurum_id ? `<button data-mdkd="${x.kurum_tur}:${x.kurum_id}">Kurum dosyası</button>` : ""}${x.yazar ? `<button data-dosya="${esc(x.yazar)}">Oyuncu dosyası</button>` : ""}</div></div>`).join("") || bos("Açık pano şikâyeti yok", "Oyuncular bir pano reklamını şikâyet ettiğinde burada afişiyle birlikte görünür.")}`;
+      sayfa("Medya denetimi", mdUst(sekmeler) + govde);
+      document.querySelectorAll("[data-psk]").forEach(b => b.onclick = () => {
+        const x = l[+b.dataset.psk], iade = b.dataset.iade === "1";
+        mdGerekce("Pano reklamını kaldır", `“${x.baslik || "Afiş"}” · ${x.sahip_ad || ""}\n${iade ? "Kalan günlerin kirası reklam verene iade edilir." : "Kira iade edilmez."} Reklam veren gerekçeyi bildirim olarak görür.`,
+          "Yayından kaldır", 10, "", async g => { await API.rpc("pano_kaldir", { p_yayin: x.id, p_neden: g, p_iade: iade }); toast("Reklam yayından kaldırıldı."); mmMedya(); });
+      });
+      document.querySelectorAll("[data-psr]").forEach(b => b.onclick = async () => {
+        const x = l[+b.dataset.psr];
+        if (!await onayla("Şikâyeti kapat", `“${esc(x.baslik || "Afiş")}” reklamı yayında kalır; ${sayi(x.sayi)} şikâyet kapatılır.`, "Kapat", false)) return;
+        try { await API.rpc("pano_sikayet_kapat", { p_yayin: x.id }); toast("Şikâyet kapatıldı."); mmMedya(); } catch (err) { hata(err); }
+      });
+    } else if (MD.sekme === "akis") {
       const l = (d && d.liste) || [];
       govde = `<div class="mm-cipler" id="mdTur" style="margin-bottom:10px">${MD_TUR.map(([k, a]) => `<button class="mm-cip${MD.tur === k ? " on" : ""}" data-v="${k}" style="cursor:pointer${MD.tur === k ? ";background:var(--ink);color:#fff" : ""}">${esc(a)}</button>`).join("")}</div>
         <label class="mm-alan" for="mdAra">Ara (başlık, metin, kurum adı)</label><input class="mm-girdi" id="mdAra" value="${esc(MD.ara)}" placeholder="Örn. bir kelime ya da gazete adı" enterkeyhint="search">
@@ -1497,12 +1743,16 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       sayfa("Medya denetimi", mdUst(sekmeler) + govde);
       mdGeriBagla(mmMedya);
     }
-    document.querySelectorAll(".mm-sekme [data-s]").forEach(b => b.onclick = () => { MD.sekme = b.dataset.s; mmMedya(); });
+    mdSekmeBagla();
     mdOrtakBagla();
   }
+  const MD_SEKME = [["sikayet", "Şikâyetler"], ["akis", "Son yayınlar"], ["tv", "TV yayınları"], ["durdurma", "Yayın durdurma"], ["kurum", "Kurum ara"], ["arsiv", "Kaldırılanlar"]];
+  function mdSekmeBagla() { document.querySelectorAll(".mm-sekme [data-s]").forEach(b => b.onclick = () => { MD.sekme = b.dataset.s; mmMedya(); }); }
   function mdUst(sekmeler) {
-    return `<div class="mm-uyari sari">${IK.gazete}<div>Gazete, karikatür, kitap, pano, TV yorumu, dernek, sendika ve parti açıklamaları tek yerde. Kural dışı içeriği kaldır; kurum ısrar ediyorsa yayınlarını süreli durdur. Her işlemde gerekçe zorunlu, imzanla bildirilir ve denetim günlüğüne yazılır. Canlı TV yayını için: TV yayınları ekranı.</div></div>
-      <div class="mm-sekme">${sekmeler.map(s => `<button class="${MD.sekme === s[0] ? "on" : ""}" data-s="${s[0]}">${s[1]}</button>`).join("")}</div>`;
+    const kq = (M && M.kuyruk && M.kuyruk.medya) || {};
+    const roz = { sikayet: +kq.pano || 0, durdurma: +kq.durdurma || 0, tv: +kq.canli || 0 };
+    return `<div class="mm-uyari sari">${IK.gazete}<div>Gazete, karikatür, kitap, pano, TV, dernek, sendika ve parti açıklamaları tek yerde. Kural dışı içeriği kaldır; kurum ısrar ediyorsa yayınlarını süreli durdur. Her işlemde gerekçe zorunlu, imzanla bildirilir ve denetim günlüğüne yazılır.</div></div>
+      <div class="mm-sekme">${(sekmeler || MD_SEKME).map(s => `<button class="${MD.sekme === s[0] ? "on" : ""}" data-s="${s[0]}">${s[1]}${roz[s[0]] ? ` (${roz[s[0]]})` : ""}</button>`).join("")}</div>`;
   }
   const mdDurdurmaKart = (x, bekleyen) => `<div class="mm-kart" style="--c:${bekleyen ? "#5b8def" : "#e0a43a"}">
       <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px;overflow-wrap:anywhere">${esc(x.kurum)} · ${esc(x.tur_ad)}</b><span class="mm-etiket" style="--c:${bekleyen ? "#5b8def" : "#e0a43a"}">${bekleyen ? "İmza bekliyor" : "Durduruldu"}</span></div>

@@ -5,6 +5,9 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // Canlıda Supabase migration'larıyla kurulmuş tablolara (halk hareketleri, gözaltı, kabine süresi, görev denetimi) dayanan
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
+  // 16.12.2026: MASAK denetçi puanlaması ve Moderasyon Merkezi yenileme; canlıda migration'la kurulmuş MASAK/moderasyon tablo ve işlevlerine dayanır.
+  'zz_20261216_masak_denetci.sql': ['oyun.masak', 'oyun.masak_gecmis', 'oyun.serbest_bagis_kayit', 'oyun.banka_transfer', 'oyun.davet'],
+  'zz_20261216_mod_merkezi_yenileme.sql': ['oyun.mod_kurum_durdurma', 'oyun.pano_sikayet', 'oyun.akis_sikayet', 'oyun.sohbet_grup', 'oyun.tv_program'],
   // 16.12.2026: Kıdem cezaları; canlıda migration'la kurulmuş disiplin/ceza tablolarına tetikleyici bağlar.
   'zz_20261216_kidem_dusus.sql': ['oyun.mod_kisit', 'oyun.adliye_davalar', 'oyun.masak', 'oyun.gk_disiplin', 'oyun.pdk_dosya', 'oyun.krediler'],
   // 11.12.2026: Yük kalkanı 2; canlıda migration'la kurulmuş yük nabzına (yuk_durum/yuk_gecmis) ve ilk kalkana (kalkan_yanit) dayanır.
@@ -454,7 +457,12 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261211_kalkan2_altyapi.sql',
   // 16.12.2026 (Destek #2449): Vali atandığı ilin kahvesini taşınmadan görür/yazar ('vilayet' kanalı). Kalkanın
   // asıl gövdesini (sohbet_ozet_asil) yamaladığı için kalkandan SONRA çalışır; yamalar tekrar çalıştırılınca atlanır.
-  'zz_20261216_vali_il_kahvesi.sql'];
+  'zz_20261216_vali_il_kahvesi.sql',
+  // 16.12.2026: MASAK denetçi puanlaması (kanıt kapısı) + karar önerisi; masak_json'u yerinde yamalar.
+  'zz_20261216_masak_denetci.sql',
+  // 16.12.2026: Moderasyon Merkezi yenileme — sohbet kanal dizini, Kürsü/Medya iş kuyrukları, pano tasarımı ve pano şikâyetleri.
+  // Var olan mod_merkez / mod_sohbet_nobeti / mod_medya_akis / pano_sikayet gövdelerini yerinde yamalar (tekrar çalıştırılınca atlar).
+  'zz_20261216_mod_merkezi_yenileme.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
