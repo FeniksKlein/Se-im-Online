@@ -483,7 +483,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261217_kursu_parti_yetki.sql',
   // 17.12.2026: "Yetki dağıtımı" kartı parti numarasız çağırıyordu ("sunucuda henüz açılmadı"); parti_yetki_durum ve
   // parti_detay numara gelmezse çağıranın kendi partisini esas alır. Gövdeleri yerinde yamalar; EN SONDA kalmalı.
-  'zz_20261217_parti_yetki_partisiz_cagri.sql'];
+  'zz_20261217_parti_yetki_partisiz_cagri.sql',
+  // 17.12.2026: pasif belediye başkanı artık düşüyor; ihmal_tick'teki "görevden alınmadı" bildirimi yalnız CB için kalır.
+  'zz_20261217_ihmal_bel_cikar.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

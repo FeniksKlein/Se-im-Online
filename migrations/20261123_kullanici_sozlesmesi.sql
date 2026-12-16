@@ -1,5 +1,5 @@
 -- Canlı Supabase migration adı: kullanici_sozlesmesi_20261123
--- DURUM (23.11.2026 08:30): canlıda geri alınan bir işlemde denendi ve bütün denetimler geçti; kalıcı uygulama Ercan'ın onayını bekliyor.
+-- DURUM (23.11.2026 08:30): canlıda geri alınan bir işlemde denendi ve bütün denetimler geçti; 17.12.2026'da Ercan'ın onayıyla canlıya kalıcı uygulandı (kullanici_sozlesmesi_20261123).
 -- Kaynak: gelistirici/sql/zz_20261123_kullanici_sozlesmesi.sql · tekrar çalıştırmak güvenlidir (yeni tablo/işlev + işaretli yama).
 begin;
 
