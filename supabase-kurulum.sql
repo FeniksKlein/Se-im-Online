@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.16-9', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.16-10', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -125412,8 +125412,8 @@ begin
 -- =====================================================================
 --  16.12.2026 · SOKAK EYLEMLERİ: SAHA GÖREVLİSİ KURALI + MÜZAKERE (GÖRÜŞME) MASASI
 --
---  1) Sahaya yalnız o ilin valisi ve bakanlar çıkar. Başka ilin valisi, emniyet müdürü, vali
---     yardımcısı ve Cumhurbaşkanı eylem alanına görevli olarak çıkamaz. (Gözaltı, yasak, bütçe gibi
+--  1) Sahaya yalnız o ilin valisi, bakanlar ve Cumhurbaşkanı çıkar. Başka ilin valisi, emniyet müdürü
+--     ve vali yardımcısı eylem alanına görevli olarak çıkamaz. (Gözaltı, yasak, bütçe gibi
 --     makam yetkileri değişmez; yalnız "sahaya çıkma" daralır.)
 --  2) Müzakere: Cumhurbaşkanı, İçişleri Bakanı ya da o ilin valisi "Müzakere et" der; hükümetin
 --     içinden bir temsilci (Cumhurbaşkanı, yardımcısı, bir bakan ya da o ilin valisi) ve eylemi
@@ -125431,10 +125431,10 @@ create or replace function oyun.sokak_saha_unvan(u uuid, il integer)
 returns text language plpgsql stable set search_path to '' as $$
 begin
  return coalesce(
-  (select case m.bakanlik when 'icisleri' then 'İçişleri Bakanı'
+  (select case when m.tur='cb' then 'Cumhurbaşkanı' when m.bakanlik='icisleri' then 'İçişleri Bakanı'
             else coalesce(replace((select b.ad from oyun.bakanliklar b where b.kod=m.bakanlik),'Bakanlığı','Bakanı'),'Bakan') end
-     from oyun.makamlar m where m.user_id=u and m.bit is null and m.tur='bakan'
-    order by (m.bakanlik='icisleri') desc limit 1),
+     from oyun.makamlar m where m.user_id=u and m.bit is null and m.tur in ('cb','bakan')
+    order by (m.tur='cb') desc, (m.bakanlik='icisleri') desc limit 1),
   (select (select ad from oyun.iller where id=a.il_id)||' Valisi' from oyun.icisleri_atama a
     where a.hedef=u and a.tur='vali' and a.il_id=il and a.durum='aktif' and (a.bitis is null or a.bitis>oyun.simdi()) limit 1));
 end $$;
@@ -125449,7 +125449,7 @@ begin
  select * into x from oyun.sokak_eylem where id=p_eylem for update;
  if x.id is null or x.durum<>'aktif' or x.bitis<=t then raise exception 'Aktif eylem gerekli';end if;
  un:=oyun.sokak_saha_unvan(u,x.il_id);
- if un is null then raise exception 'Bu eylem alanına yalnız % Valisi ve bakanlar görevli olarak çıkabilir.',(select ad from oyun.iller where id=x.il_id);end if;
+ if un is null then raise exception 'Bu eylem alanına yalnız % Valisi, bakanlar ve Cumhurbaşkanı görevli olarak çıkabilir.',(select ad from oyun.iller where id=x.il_id);end if;
  if oyun.sokak_katilimci_mi(x.id,u,'muhalefet') or oyun.sokak_katilimci_mi(x.id,u,'iktidar') then
   raise exception 'Bu eylemde katılımcısın; görevli olmak için önce eylemden ayrılmalısın';end if;
  if exists(select 1 from oyun.sokak_gorevli where eylem_id=x.id and user_id=u and ayrilma is null) then raise exception 'Zaten sahadasın';end if;
@@ -125751,6 +125751,92 @@ end $$;
 revoke all on function public.sokak_gorusme_baslat(bigint,uuid,uuid,text), public.sokak_gorusme_islem(bigint,text,text), public.sokak_gorusme_panel(bigint) from public, anon;
 grant execute on function public.sokak_gorusme_baslat(bigint,uuid,uuid,text), public.sokak_gorusme_islem(bigint,text,text), public.sokak_gorusme_panel(bigint) to authenticated;
 revoke all on function oyun.sokak_saha_unvan(uuid,integer), oyun.sokak_gorusme_baslatabilir(uuid,integer), oyun.sokak_duzenleyenler(bigint), oyun.sokak_gorusme_sure(bigint) from public, anon, authenticated;
+$kosullu_govde$;
+end $kosullu_dis$;
+-- zz_20261216_sokak_kurum_taraf.sql (koşullu)
+do $kosullu_dis$
+begin
+  if to_regclass('oyun.sokak_eylem') is null or to_regclass('oyun.sokak_eylem_destek') is null or to_regclass('oyun.sokak_soz') is null or to_regclass('oyun.dernekler') is null then raise notice 'zz_20261216_sokak_kurum_taraf.sql atlandı: önkoşul tablo yok'; return; end if;
+  execute $kosullu_govde$
+-- =====================================================================
+--  16.12.2026 · SOKAK EYLEMLERİ: PARTİ VE DERNEKLERİN SONRADAN TARAF AÇIKLAMASI
+--  Genel başkan ya da dernek başkanı, eylem başladıktan sonra kuruluşunu eyleme katabilir
+--  ('muhalefet') ya da hükümetin yanında olduğunu açıklayabilir ('iktidar'). Kuruluş eylem
+--  ekranında ilgili tarafta listelenir. Kurallar: bir kuruluş aynı eylemde iki tarafta olamaz,
+--  açıklama geri alınmaz, düzenleyen kuruluş ayrıca açıklama yapmaz, aynı anda taraf olunabilecek
+--  eylem sayısı mevcut kuruluş sınırına tabidir. Bu kayıt eylemin gücünü DEĞİŞTİRMEZ: güç yalnız
+--  gerçek oyunculardan gelir (bütün sayımlar destekci_tur='oyuncu' süzer).
+--  Yalnız ekler; oyuncu verisi silinmez. Tekrar çalıştırmak güvenlidir.
+-- =====================================================================
+create or replace function public.sokak_kurum_taraf(p_eylem bigint, p_kaynak text, p_kaynak_id bigint, p_taraf text, p_metin text default null)
+returns jsonb language plpgsql security definer set search_path to '' as $$
+declare u uuid:=auth.uid(); p oyun.profiller; x oyun.sokak_eylem; a oyun.sokak_eylem_ayar; t timestamptz:=oyun.simdi();
+        m text:=btrim(coalesce(p_metin,'')); ad text; kid text:=p_kaynak_id::text; tur_ad text;
+begin
+ if u is null then raise exception 'Oturum gerekli'; end if;
+ perform pg_advisory_xact_lock(781231,1); p:=oyun.profilim();
+ if p.yasakli or p.olusturma>t-interval '3 days' then raise exception 'Kısıtsız ve en az 3 günlük hesap gerekli'; end if;
+ select * into a from oyun.sokak_eylem_ayar where id=1;
+ if not coalesce(a.aktif,false) then raise exception 'Halk hareketleri kapalı'; end if;
+ if p_kaynak is null or p_kaynak not in ('parti','dernek') or p_kaynak_id is null then raise exception 'Parti ya da dernek seç.'; end if;
+ if p_taraf is null or p_taraf not in ('muhalefet','iktidar') then raise exception 'Taraf seç: eyleme katıl ya da hükümetin yanında dur.'; end if;
+ if p_kaynak='parti' then select pt.ad into ad from oyun.partiler pt where pt.id=p_kaynak_id and pt.gb=u and not pt.kapali;
+ else select dr.ad into ad from oyun.dernekler dr where dr.id=p_kaynak_id and dr.baskan=u and not dr.kapali; end if;
+ if ad is null then raise exception 'Bu açıklamayı yalnız partinin genel başkanı ya da derneğin başkanı yapabilir.'; end if;
+ select * into x from oyun.sokak_eylem where id=p_eylem for update;
+ if x.id is null or x.durum<>'aktif' or x.bitis<=t then raise exception 'Eylem aktif değil'; end if;
+ if exists(select 1 from oyun.sokak_soz where eylem_id=x.id and durum='takip') then raise exception 'Eylem uzlaşma için askıda'; end if;
+ if (p_kaynak='parti' and coalesce(x.org_tur,'parti')<>'dernek' and x.parti_id=p_kaynak_id) or (p_kaynak='dernek' and x.org_tur='dernek' and x.org_id=p_kaynak_id) then
+  raise exception 'Bu kuruluş eylemi düzenleyen taraf; ayrıca açıklama gerekmez.'; end if;
+ if exists(select 1 from oyun.sokak_eylem_destek d where d.eylem_id=x.id and d.destekci_tur=p_kaynak and d.destekci_id=kid and d.taraf<>p_taraf) then
+  raise exception 'Kuruluşun bu eylemde karşı tarafta; aynı eylemde iki tarafta olunamaz.'; end if;
+ if exists(select 1 from oyun.sokak_eylem_destek d where d.eylem_id=x.id and d.destekci_tur=p_kaynak and d.destekci_id=kid and d.taraf=p_taraf and d.destek_turu='katilim') then
+  raise exception 'Kuruluşun bu eylemde tarafını zaten açıkladı.'; end if;
+ if not exists(select 1 from oyun.sokak_eylem_destek d where d.eylem_id=x.id and d.destekci_tur=p_kaynak and d.destekci_id=kid)
+    and (select count(distinct d.eylem_id) from oyun.sokak_eylem_destek d join oyun.sokak_eylem e on e.id=d.eylem_id
+          where d.destekci_tur=p_kaynak and d.destekci_id=kid and e.durum='aktif' and e.bitis>t)>=a.orgut_es_zamanli_destek_siniri then
+  raise exception 'Kuruluşun aynı anda taraf olabileceği eylem sınırı dolu.'; end if;
+ if char_length(m)>300 then raise exception 'Açıklama en çok 300 karakter olabilir.'; end if;
+ if m<>'' and oyun.kufurlu(m) then raise exception 'Açıklamada uygunsuz bir ifade var.'; end if;
+ insert into oyun.sokak_eylem_destek(eylem_id,destekci_tur,destekci_id,taraf,temsilci,destek_turu,tutar)
+ values(x.id,p_kaynak,kid,p_taraf,u,'katilim',0) on conflict do nothing;
+ tur_ad:=case p_kaynak when 'parti' then 'parti' else 'dernek' end;
+ perform oyun.sokak_duyur(x.id,format('Eylem #%s: %s (%s) %s.%s',x.id,ad,tur_ad,
+   case p_taraf when 'muhalefet' then 'eyleme katıldığını açıkladı' else 'hükümetin yanında olduğunu açıkladı' end,
+   case when m<>'' then ' Açıklama: '||m else '' end));
+ perform oyun.sokak_yenile(x.id);
+ return jsonb_build_object('tamam',true,'ad',ad,'taraf',p_taraf);
+end $$;
+
+create or replace function public.sokak_kurum_panel(p_eylem bigint)
+returns jsonb language plpgsql stable security definer set search_path to '' as $$
+declare u uuid:=auth.uid(); x oyun.sokak_eylem; t timestamptz:=oyun.simdi(); aktif boolean; liste jsonb; benim jsonb;
+begin
+ if u is null then raise exception 'Oturum gerekli'; end if;
+ select * into x from oyun.sokak_eylem where id=p_eylem;
+ if x.id is null then raise exception 'Eylem bulunamadı'; end if;
+ aktif:=x.durum='aktif' and x.bitis>t;
+ select coalesce(jsonb_agg(jsonb_build_object('tur',q.tur,'ad',q.ad,'taraf',q.taraf,'duzenleyen',q.duz,'fon',q.fon,'zaman',q.zaman) order by q.duz desc, q.zaman),'[]'::jsonb) into liste
+ from (
+   select k.tur, k.kid, k.taraf, bool_or(k.duz) duz, sum(k.fon) fon, min(k.zaman) zaman,
+          case k.tur when 'parti' then (select pt.ad from oyun.partiler pt where pt.id::text=k.kid) else (select dr.ad from oyun.dernekler dr where dr.id::text=k.kid) end ad
+   from (
+     select d.destekci_tur tur, d.destekci_id kid, d.taraf, false duz, case when d.destek_turu='fon' then d.tutar else 0 end fon, d.zaman
+       from oyun.sokak_eylem_destek d where d.eylem_id=x.id and d.destekci_tur in ('parti','dernek')
+     union all
+     select case when x.org_tur='dernek' then 'dernek' else 'parti' end, case when x.org_tur='dernek' then x.org_id::text else x.parti_id::text end, 'muhalefet', true, 0, x.baslangic
+      where (x.org_tur='dernek' and x.org_id is not null) or (coalesce(x.org_tur,'parti')<>'dernek' and x.parti_id is not null)
+   ) k group by k.tur, k.kid, k.taraf) q where q.ad is not null;
+ select coalesce(jsonb_agg(jsonb_build_object('tur',b.tur,'id',b.id,'ad',b.ad,
+    'taraf',(select d.taraf from oyun.sokak_eylem_destek d where d.eylem_id=x.id and d.destekci_tur=b.tur and d.destekci_id=b.id::text limit 1),
+    'acikladi',exists(select 1 from oyun.sokak_eylem_destek d where d.eylem_id=x.id and d.destekci_tur=b.tur and d.destekci_id=b.id::text and d.destek_turu='katilim'),
+    'duzenleyen',(b.tur='parti' and coalesce(x.org_tur,'parti')<>'dernek' and x.parti_id=b.id) or (b.tur='dernek' and x.org_tur='dernek' and x.org_id=b.id))),'[]'::jsonb) into benim
+ from (select 'parti' tur, pt.id, pt.ad from oyun.partiler pt where pt.gb=u and not pt.kapali
+       union all select 'dernek', dr.id, dr.ad from oyun.dernekler dr where dr.baskan=u and not dr.kapali) b;
+ return jsonb_build_object('eylem_id',x.id,'aktif',aktif,'kuruluslar',liste,'benim',benim);
+end $$;
+revoke all on function public.sokak_kurum_taraf(bigint,text,bigint,text,text), public.sokak_kurum_panel(bigint) from public, anon;
+grant execute on function public.sokak_kurum_taraf(bigint,text,bigint,text,text), public.sokak_kurum_panel(bigint) to authenticated;
 $kosullu_govde$;
 end $kosullu_dis$;
 -- =====================================================================
@@ -126144,7 +126230,7 @@ declare
     -- 08.11.2026: Halk Hareketleri ekranlarının çağırdığı ve listede eksik kalan adlar
     'sokak_avukat_cagir', 'sokak_avukat_cevap', 'sokak_baro_ata', 'sokak_baro_gonder', 'sokak_baro_gozaltilar', 'sokak_avukat_cb_dilekce', 'sokak_cb_gozaltilar', 'sokak_cb_serbest_birak', 'cb_icisleri_gozalti_serbest', 'gozalti_gorusme_gonder', 'gozalti_gorusme_liste', 'gozalti_durumum', 'gozalti_avukat_ara', 'gozalti_avukat_cagir2', 'gozalti_avukat_yanit2', 'gozalti_baro_iste2', 'gozalti_baro_liste2', 'gozalti_baro_gonder2', 'gozalti_avukat_cekil', 'gozalti_mudafi_gecmis', 'yk_gorev_kayip_raporu', 'yk_kurum_gorev_ver', 'yk_kurum_gorev_al', 'yk_kurum_gorevleri', 'gby_yetki_ver', 'gby_yetki_al', 'parti_tuzuk_ayarla', 'parti_yetki_durum', 'il_teskilat_detay', 'il_kongre_ac', 'il_gecici_baskan_ata', 'il_baskan_gorevden_al', 'il_kongre_aday_ol', 'il_kongre_cekil', 'il_kongre_oy', 'il_yk_ekle', 'il_yk_cikar', 'kredi_ozkaynak_bilgim', 'davet_aktiflik_bilgim', 'davet_bilgim', 'davet_kodu_gir', 'admin_moderator_gorev', 'mod_gorevim', 'finans_denetim_ozet', 'mod_merkez', 'mod_ustlen', 'mod_ustlenmeler', 'mod_sohbet_nobeti', 'mod_sohbet_sekme', 'mod_uyari', 'mod_para_cezasi', 'mod_kucuk_cezalar', 'mod_dosya', 'mod_not_ekle', 'mod_talep_ac', 'mod_talepler', 'mod_talep_karar', 'mod_talep_geri_cek', 'mod_destek', 'mod_destek_yanitla', 'mod_gunluk', 'admin_mod_ekip', 'admin_mod_kaydet', 'admin_mod_sadelestir', 'ifade_cagir', 'ifade_ver', 'ifade_reddet', 'ifade_zorla_getir', 'ifade_iptal', 'ifade_cagrilari', 'bakanlik_dava_bilgi', 'bakanlik_dava_ac', 'mod_sozlesme_kabul', 'admin_mod_tarafsizlik', 'mod_inceleme_karar', 'mod_kisitlar', 'mod_kisit_uygula', 'mod_kisit_uzat', 'mod_kisit_kaldir', 'mod_icerik_toplu_gizle', 'mod_yetki_tablosu', 'kisitlarim', 'rehber_isaretle', 'rehber_odul_al', 'kademe_ozet', 'hizli_acilis_kullan', 'istihdam_panel', 'istihdam_sirket', 'istihdam_ilan_ver', 'istihdam_ilan_kapat', 'istihdam_basvur', 'istihdam_basvuru_geri', 'istihdam_basvuru_karar', 'istihdam_mesai', 'istihdam_ayril', 'istihdam_cikar', 'istihdam_maas', 'aday_vitrini', 'aday_vitrini_il', 'aday_vitrini_ara', 'bel_aday_vitrini', 'aday_lansman_hazirlik', 'aday_lansman_duzenle', 'aday_lansman_iptal', 'aday_lansman_detay', 'aday_lansman_katil', 'aday_lansman_alkis', 'aday_lansman_mesaj_yaz', 'aday_lansman_kaldir', 'aday_lansman_mesaj_sil', 'parti_aday_uye_ara', 'kursu_vitrin_baslat', 'manset_basvur', 'manset_onay_liste', 'manset_karar', 'm2_yayin_kaldir', 'm2_yayin_iptal', 'plaka_kaydet', 'mazbata_olustur', 'mazbatalar', 'kutlama_uygula', 'kutlama_goruldu', 'kongre_slogan', 'kongre_paketleri', 'hediye_kart_ver', 'parti_kart_ver', 'm2_bekleyen_uygula', 'genel_merkez', 'destekci_duvari', 'm2_genel', 'sohbet_sabitle', 'pdk_panel', 'pdk_benim', 'pdk_oner', 'pdk_myk_oy', 'pdk_savunma', 'pdk_kurul_oy', 'pdk_itiraz', 'pdk_itiraz_oy', 'pdk_aday_ol', 'pdk_aday_cekil', 'pdk_secim_oy', 'pdk_ata', 'pdk_ata_kaldir', 'istemci_bildir', 'yonetime_yaz_bilgi', 'yonetime_yaz', 'yonetime_yaz_yanit', 'yonetime_yaz_okundu', 'mod_kutu', 'mod_kutu_yanitla', 'mod_kutu_devret', 'mod_kutu_ustlen', 'yardim_yanitla', 'mod_sohbet_yaz', 'admin_akis_sikayetleri', 'admin_akis_karar', 'destek_gonder', 'kayit_basvuru_gonder', 'kayit_durumum', 'sozlesme_durumum', 'sozlesme_onayla', 'admin_kayit_karar2', 'oyuncu_ad_soyad', 'ad_soyad_belirle', 'yk_ad_soyad_degistir', 'gozalti_avukat_aciklama', 'gozalti_yetkili_liste', 'gozalti_tahliye', 'yonetim_gozalti_kota', 'yonetim_tutuklama_yap', 'yonetim_tutuklama_liste', 'yonetim_tutuklama_serbest', 'nobetci_sevk_et', 'nobetci_savunma', 'nobetci_karar', 'nobetci_panel', 'sokak_baro_iste', 'sokak_basina_aciklama', 'sokak_butce_mudahale', 'sokak_davet_gonder', 'sokak_davet_karar', 'sokak_davet_yanit', 'sokak_ek_panel', 'sokak_eylem_detay_panel', 'sokak_eylem_sonlandir', 'sokak_finans_panel', 'sokak_gozalti_hakim_incele', 'sokak_gozalti_itiraz', 'sokak_gozalti_mahkeme', 'sokak_gozalti_tazminat_tahsil', 'sokak_katil_tercih', 'sokak_koalisyon_cagri', 'sokak_koalisyon_katil', 'sokak_merkez_panel', 'sokak_olay_baslat', 'sokak_org_baslat', 'sokak_org_baslat_bildirili', 'sokak_org_baslat_kapsamli', 'sokak_org_panel', 'sokak_polis_geri_cek', 'sokak_polis_gonder',
     -- 09.11.2026 Halk Hareketleri 3.0 (supabase/migrations/20261109090000_sokak_gercek_oyuncu.sql)
-    'sokak_eylemden_ayril', 'sokak_goreve_cik', 'sokak_gorusme_baslat', 'sokak_gorusme_islem', 'sokak_gorusme_panel', 'sokak_gorevden_ayril', 'sokak_karsi_katil', 'sokak_taktik_yap', 'sokak_grev_cagri', 'sokak_nabiz_ver', 'sokak_yasak_koy', 'sokak_jest_yap', 'sokak_heyet_davet', 'sokak_heyet_yanit', 'sokak_heyet_rapor', 'sokak_seslenis_yap', 'sokak_seslenis_tepki', 'sokak_karsi_cagri', 'sokak_kalkan_birak', 'sokak_saha_panel',
+    'sokak_eylemden_ayril', 'sokak_goreve_cik', 'sokak_gorusme_baslat', 'sokak_gorusme_islem', 'sokak_gorusme_panel', 'sokak_kurum_panel', 'sokak_kurum_taraf', 'sokak_gorevden_ayril', 'sokak_karsi_katil', 'sokak_taktik_yap', 'sokak_grev_cagri', 'sokak_nabiz_ver', 'sokak_yasak_koy', 'sokak_jest_yap', 'sokak_heyet_davet', 'sokak_heyet_yanit', 'sokak_heyet_rapor', 'sokak_seslenis_yap', 'sokak_seslenis_tepki', 'sokak_karsi_cagri', 'sokak_kalkan_birak', 'sokak_saha_panel',
     -- 09.11.2026 on iki yeni hükümet aracı (supabase/migrations/20261109150000_halk_hukumet_yeni_tedbirler.sql)
     'sokak_tedbir_ac', 'sokak_tedbir_hamle', 'sokak_tedbir_panel',
     -- 13.11.2026 Halk Hareketleri 5.0 · Sokağın Faturası (supabase/migrations/20261113040000_halk_ekonomi_bedeli.sql)
