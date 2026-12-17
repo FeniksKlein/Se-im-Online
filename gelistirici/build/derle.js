@@ -210,6 +210,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','mv_parti_basvuru.js'),'utf8')+'</script></body>');
 // 16.12.2026: Afet ve Sigorta Merkezi (afet_merkezi) — şehir afetleri, makam müdahalesi, yardım fonu, işletme poliçesi 2.0.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','afet_merkezi.js'),'utf8')+'</script></body>');
+// 17.12.2026: Genel anket (genel_anket_*) — Gündem'in en üstünde anket kartı + açılışta anket penceresi. sandikGundemHtml'i sarar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','genel_anket.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));

@@ -133,6 +133,7 @@
    var kayan=bul(".serit");
    var sandik=bul(".so-sandik-giris");
    var manset=bul("#m2Manset");
+   var genelAnket=bul("#gaKartYer"); // 17.12.2026: yönetimin genel anketi (genel_anket.js) Gündem'in EN ÜSTÜNDE
    var anket=bul("#gAnketKart"); // 10.12.2026: haftalık siyasi anket görünür yerde (duvarın altında)
    var duvar=bul("#m2Gundem"); // 09.12.2026: Destekçiler Duvarı (boşken tek satır) manşetin hemen altında; sıralamada yoktu, en alta düşüyordu
    var yarisma=bul("#syGirisYer"); // 09.12.2026: Siyaset Yarışması kartı, manşetin altında
@@ -160,7 +161,7 @@
    var hafta=bul(".sm-gundem");
    var pano=bul("#rpSerit"); // 10.12.2026 (Ercan): reklam panoları Kürsü (Akış) bölümünün hemen altında
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[magaza].concat(reklamlar,[kayan,sandik,manset,duvar,anket,yarisma,sinema,secim,yayin,sponsor,akis,pano,hafta]).filter(Boolean);
+   var ust=[genelAnket,magaza].concat(reklamlar,[kayan,sandik,manset,duvar,anket,yarisma,sinema,secim,yayin,sponsor,akis,pano,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{

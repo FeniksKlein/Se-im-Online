@@ -500,7 +500,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 17.12.2026: Vali atandığı ile kendiliğinden taşınır (tetikleyici), görevdeyken başka ile taşınamaz.
   'zz_20261217_vali_ikamet.sql',
   // 17.12.2026: Eylemlerin kura etkisi (il büyüklüğü, kırmızı alarm, süre; tavan %12), kurun hızlı tepkisi, eylem ajans haberi.
-  'zz_20261217_kur_eylem_etkisi.sql'];
+  'zz_20261217_kur_eylem_etkisi.sql',
+  // 17.12.2026: Genel anket — yönetimin açtığı, herkesin 1 oy kullandığı anket (yeni tablolar + 2 RPC + zamanlayıcı adımı).
+  'zz_20261217_genel_anket.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
