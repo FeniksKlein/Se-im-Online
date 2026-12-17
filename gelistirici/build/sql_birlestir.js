@@ -6,6 +6,7 @@ const oku = ad => fs.readFileSync(path.join(kok, 'sql', ad), 'utf8').replace(/\r
 // modüller: tam kurulumda bu tablolar yoksa dosya atlanır, varsa tek parça çalışır. Böylece tam kurulum bozulmaz.
 const KOSULLU = {
   // 17.12.2026: vali yardımcısı yetki devri; canlıda migration'la kurulmuş makam yardımcılığı, valilik yetkileri ve duyuru/takdir işlevlerine dayanır.
+  'zz_20261217_yargi_tarafsizlik.sql': ['oyun.mahkeme_uye', 'oyun.sokak_eylem_destek', 'oyun.sokak_cagri_imza'],
   'zz_20261217_ym_sorusturma.sql': ['oyun.mahkeme_uye', 'oyun.makamlar', 'bakim.fonksiyon_yedek'],
   'zz_20261217_sokak_dinlenme.sql': ['oyun.sokak_eylem', 'oyun.sokak_cagri', 'oyun.sokak_eylem_ayar', 'bakim.fonksiyon_yedek'],
   'zz_20261217_kur_eylem_etkisi.sql': ['oyun.kur_motor', 'oyun.sokak_eylem', 'oyun.ajans_haberleri'],

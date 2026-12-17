@@ -445,7 +445,7 @@ function adlMahkemeHtml(M){
   return h+'</div></div>';
  };
  return '<div class="kart"><h3>Yüksek Mahkeme ve bağımsız YSK</h3>'
-  +'<p class="alt">Oyun için 3 üyeli mahkeme: Başkan Cumhurbaşkanı tarafından, ikinci üye Baro tarafından, üçüncü üye TBMM tarafından belirlenir. Adalet Bakanı otomatik üye değildir. Üyeler görevleri boyunca partisiz olmalıdır.</p>'
+  +'<p class="alt">Oyun için 3 üyeli mahkeme: Başkan Cumhurbaşkanı tarafından, ikinci üye Baro tarafından, üçüncü üye TBMM tarafından belirlenir. Adalet Bakanı otomatik üye değildir. Üyeler görevleri boyunca partisiz olmalıdır ve siyasi faaliyette bulunamaz: sokak eylemine katılamaz, eylem çağrısı imzalayamaz, eylemi fonlayamaz, partilere bağış yapamaz.</p>'
   +(M.yargic_olabilir?'<button class="btn ikinci" onclick="adlMahkemeAdayOl()">Tarafsız mahkeme üyesi adayı ol</button>':'')
   +(M.uyeler||[]).map(satir).join('')
   +(M.cb_miyim&&M.uyeler&&M.uyeler[0]&&!M.uyeler[0].kad?'<button class="btn altin" onclick="adlHakimModal()">Mahkeme başkanı ata</button>':'')
