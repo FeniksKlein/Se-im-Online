@@ -47,7 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html www/index.html
+          git add docs/index.html www/index.html www/halk-org-davet.js
           if git diff --cached --quiet; then
             echo "Yeni derleme degisikligi yok"
           else
