@@ -181,7 +181,7 @@ async function adliyeHtml(){
  const yer=d.partiler.find(p=>p.id===d.parti_id);
  const acik=d.davalar.filter(x=>x.durum==="acik");
  const bitmis=d.davalar.filter(x=>x.durum!=="acik");
- return adlBilgiHtml()+(mahkeme?adlJuriHtml(mahkeme)+adlMahkemeHtml(mahkeme)+'<div class="kart"><button class="btn" onclick="adlDavaModal()">Dava aç'+(mahkeme.ayar&&mahkeme.ayar.harc?' · harç '+tlYaz(mahkeme.ayar.harc):'')+'</button></div>':'<div class="kart"><h3>Yüksek Yargı</h3>'
+ return adlBilgiHtml()+(mahkeme?adlJuriHtml(mahkeme)+adlMahkemeHtml(mahkeme)+adlSorusturmaHtml(mahkeme)+'<div class="kart"><button class="btn" onclick="adlDavaModal()">Dava aç'+(mahkeme.ayar&&mahkeme.ayar.harc?' · harç '+tlYaz(mahkeme.ayar.harc):'')+'</button></div>':'<div class="kart"><h3>Yüksek Yargı</h3>'
   +'<p class="alt">Herkese açık davalar · Tek Yüksek Yargıç · Sözlü savunma · Gerekçeli karar · Cumhurbaşkanlığı affı</p>'
   +'<div class="kv"><span class="k">Yüksek Yargıç</span><span class="v">'+e(d.hakim||"Henüz atanmadı")+'</span></div>'
   +(d.hakim_miyim?'<div class="rozet altin" style="margin-top:10px">Yüksek Yargıç yetkiniz aktif</div><button class="btn tehlike" onclick="adlYargicIstifa()">Yüksek Yargıç görevinden istifa et</button>':'')
@@ -429,7 +429,7 @@ function adlMahkemeHtml(M){
  const satir=u=>{
   let h='<div class="liste-satir" style="align-items:flex-start"><div class="orta"><div class="kucuk">'+e(kaynak(u))+'</div>';
   if(u.kad){
-   h+='<b>'+e(u.kad)+'</b>'+(u.benim?' <span class="rozet altin">Sensin</span>':'')
+   h+='<b>'+e(u.kad)+'</b>'+(u.benim?' <span class="rozet altin">Sensin</span>':'')+((M.sorusturmalar||[]).some(x=>x.durum==="acik"&&x.sira===u.sira&&x.uye===u.kad)?' <span class="rozet">Soruşturmada</span>':'')
     +'<div class="kucuk">Görev bitişi: '+adlTarih(u.gorev_bit)+'</div>';
   }else{
    h+='<b style="color:var(--txt2)">Boş koltuk</b>';
@@ -548,6 +548,62 @@ function adlAzilModal(sira){
  const m=modal('<p class="alt">Görevden alma için 48 saat içinde aktif milletvekillerinin 3/5\'i kabul oyu vermelidir. Teklifin kamuya açıktır.</p>'+adlAlan("Gerekçe (20–1000)","adlAzilGerekce","textarea")+'<button class="btn tehlike" id="adlAzilGonder">Teklifi Meclis\'e sun</button>');
  adlFormBaslik(m,"Yüksek Mahkeme "+sira+". üye · Görevden alma");
  m.querySelector("#adlAzilGonder").onclick=()=>adlIslem(()=>API.rpc("mahkeme_azil_teklif",{p_sira:sira,p_gerekce:m.querySelector("#adlAzilGerekce").value}),"Görevden alma teklifi Meclis'te oylamaya açıldı.");
+}
+// 17.12.2026 · Tarafsızlık soruşturması: açan CB / CB Yardımcısı / Adalet Bakanı, savunma 24 saat, karar yalnız Cumhurbaşkanı.
+function adlSorusturmaHtml(M){
+ if(!M||!Array.isArray(M.sorusturmalar))return '';
+ const L=M.sorusturmalar,simdi=Date.now();
+ const koltuk=s=>s===1?'Mahkeme başkanı':s+'. üye';
+ const durumAd={acik:'Sürüyor',gorevden_alindi:'Görevden alındı',uyari:'Uyarı verildi',kapatildi:'Kapatıldı',dustu:'Düştü'};
+ let h='<div class="kart"><h3>Tarafsızlık soruşturmaları</h3>'
+  +'<p class="alt">Cumhurbaşkanı, Cumhurbaşkanı Yardımcısı ya da Adalet Bakanı, tarafsızlığını yitiren bir Yüksek Mahkeme üyesi hakkında soruşturma açabilir. Üye 24 saat içinde savunma verir. Kararı yalnız Cumhurbaşkanı verir: görevden alma, uyarı ya da kapatma. Görevden alınan kişi 14 gün yargıç olamaz; Cumhurbaşkanı 7 günde en çok bir üyeyi görevden alabilir. Karar 72 saat içinde verilmezse soruşturma düşer.</p>'
+  +(M.sorusturma_acabilir?'<button class="btn tehlike" onclick="adlSorusturmaAcModal()">Soruşturma aç</button>':'');
+ if(!L.length)h+='<p class="kucuk">Son 14 günde soruşturma yok.</p>';
+ h+=L.map(s=>{
+  const acik=s.durum==='acik',savSure=!s.savunma&&new Date(s.savunma_son).getTime()>simdi;
+  return '<div class="liste-satir" style="align-items:flex-start"><div class="orta">'
+   +'<div class="kucuk">#'+e(s.id)+' · '+e(koltuk(s.sira))+' · '+adlTarih(s.bas)+'</div>'
+   +'<b>'+e(s.uye)+'</b> <span class="rozet'+(acik?' altin':'')+'">'+e(durumAd[s.durum]||s.durum)+'</span>'
+   +'<div class="kucuk">Açan: '+e(s.acan_unvan)+' '+e(s.acan)+'</div>'
+   +'<p class="kucuk"><b>Gerekçe:</b> '+e(s.gerekce)+'</p>'
+   +(s.deliller?'<p class="kucuk"><b>Deliller:</b> '+e(s.deliller)+'</p>':'')
+   +(s.savunma?'<p class="kucuk"><b>Savunma:</b> '+e(s.savunma)+'</p>'
+     :acik?(savSure?'<p class="kucuk">Savunma bekleniyor · son: '+adlTarih(s.savunma_son)+'</p>':'<p class="kucuk">Üye süresinde savunma vermedi.</p>'):'')
+   +(acik&&s.karar_verilebilir?'<p class="kucuk">Cumhurbaşkanının kararı bekleniyor · son: '+adlTarih(s.karar_son)+'</p>':'')
+   +(!acik?'<p class="kucuk"><b>Karar'+(s.karar_veren?' · '+e(s.karar_veren):'')+':</b> '+e(s.karar_gerekce||'')+'</p>':'')
+   +(acik&&s.benim&&savSure?'<button class="btn altin" onclick="adlSorusturmaSavunmaModal('+(+s.id)+')">Savunmanı yaz</button>':'')
+   +(acik&&M.cb_miyim&&s.karar_verilebilir?'<button class="btn altin" onclick="adlSorusturmaKararModal('+(+s.id)+')">Karar ver</button>':'')
+   +'</div></div>';
+ }).join('');
+ return h+'</div>';
+}
+function adlSorusturmaAcModal(){
+ const U=((ADL.mahkeme&&ADL.mahkeme.uyeler)||[]).filter(u=>u.kad&&!u.benim);
+ if(!U.length)return toast("Soruşturma açılabilecek üye yok.",true);
+ const m=modal('<p class="alt">Soruşturma herkese açıktır. Üye 24 saat içinde savunma verir, kararı Cumhurbaşkanı verir.</p>'
+  +'<div class="alan"><label>Üye</label><select id="adlSrUye">'+U.map(u=>'<option value="'+(+u.sira)+'">'+e(u.kad)+' · '+(u.sira===1?'Mahkeme başkanı':u.sira+'. üye')+'</option>').join('')+'</select></div>'
+  +adlAlan("Gerekçe (en az 30 karakter)","adlSrGerekce","textarea","Hangi davranış tarafsızlığı bozdu?")
+  +adlAlan("Deliller (isteğe bağlı)","adlSrDelil","textarea","Ne zaman, nerede yazıldı / yapıldı?")
+  +'<button class="btn tehlike" id="adlSrGonder">Soruşturmayı aç</button>');
+ adlFormBaslik(m,"Tarafsızlık soruşturması");
+ m.querySelector("#adlSrGonder").onclick=()=>adlIslem(()=>API.rpc("ym_sorusturma_ac",{p_sira:+m.querySelector("#adlSrUye").value,p_gerekce:m.querySelector("#adlSrGerekce").value,p_deliller:m.querySelector("#adlSrDelil").value}),"Soruşturma açıldı; üyeye savunma için 24 saat verildi.");
+}
+function adlSorusturmaSavunmaModal(id){
+ const m=modal('<p class="alt">Savunman herkese açık olarak yayımlanır ve Cumhurbaşkanına iletilir. Bir kez verilebilir.</p>'+adlAlan("Savunma (en az 20 karakter)","adlSrSavunma","textarea")+'<button class="btn altin" id="adlSrSavGonder">Savunmayı gönder</button>');
+ adlFormBaslik(m,"Soruşturma #"+id+" · Savunma");
+ m.querySelector("#adlSrSavGonder").onclick=()=>adlIslem(()=>API.rpc("ym_sorusturma_savunma",{p_id:id,p_metin:m.querySelector("#adlSrSavunma").value}),"Savunman Cumhurbaşkanına iletildi.");
+}
+function adlSorusturmaKararModal(id){
+ const m=modal('<p class="alt">Kararın ve gerekçen herkese açık yayımlanır. Görevden alınan üye 14 gün yargıç olamaz; boşalan koltuk kendi usulüyle yeniden doldurulur.</p>'
+  +'<div class="alan"><label>Karar</label><select id="adlSrKarar"><option value="kapat">Soruşturmayı kapat (görevine devam)</option><option value="uyari">Uyarı ver (görevine devam)</option><option value="gorevden_al">Görevden al</option></select></div>'
+  +adlAlan("Karar gerekçesi (en az 20 karakter)","adlSrKararGerekce","textarea")
+  +'<button class="btn tehlike" id="adlSrKararGonder">Kararı ver</button>');
+ adlFormBaslik(m,"Soruşturma #"+id+" · Cumhurbaşkanı kararı");
+ m.querySelector("#adlSrKararGonder").onclick=()=>{
+  const k=m.querySelector("#adlSrKarar").value;
+  if(k==="gorevden_al"&&!confirm("Bu üyeyi Yüksek Mahkeme'den görevden almak istediğine emin misin?"))return;
+  adlIslem(()=>API.rpc("ym_sorusturma_karar",{p_id:id,p_karar:k,p_gerekce:m.querySelector("#adlSrKararGerekce").value}),"Karar verildi ve duyuruldu.");
+ };
 }
 function adlAzilOy(id,oy){adlIslem(()=>API.rpc("mahkeme_azil_oy",{p_id:id,p_oy:oy}),"Oyun kaydedildi.",null,false);}
 
