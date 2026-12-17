@@ -77,12 +77,13 @@
     if (d.aktif) { toast('Süren bir ad/renk oylaması var; parti sayfasındaki karttan takip edebilirsin.', true); return; }
     if (d.tuzuk_oylamasi) { toast('Partide süren bir tüzük oylaması var. Sonuçlanınca öneri açabilirsin.', true); return; }
     if (d.bekleme_bit) { toast('Yeni ad/renk önerisi ' + ts(d.bekleme_bit) + ' tarihinden sonra açılabilir.', true); return; }
+    var ozel = !!d.ozel_ad_hakki;
     css();
     var k = d.kural || {}, amb = (d.parti && d.parti.amblem) || '';
     var renk = String(d.renk || '#888888').toLowerCase();
     var m = modal('<h3 style="font-size:19px;font-weight:800">Parti adı ve rengini değiştir</h3>' +
-      '<p class="alt">Öneri üyelerin oyuna sunulur. Oylama ' + (k.sure_saat || 48) + ' saat sürer; oy hakkı olanların en az %' + (k.yeter_yuzde || 15) +
-      '\'i katılmalı ve Evet oyları Hayır oylarından fazla olmalı. Üyelerin yarısından fazlası Evet derse değişiklik hemen yürürlüğe girer.</p>' +
+      (ozel ? '<div class="olay basvuru"><b>Oyun Yönetimi özel ad değiştirme hakkı tanıdı.</b><p class="alt">Yeni ad üye oylaması olmadan, hemen yürürlüğe girer. Hak bir kez kullanılır.</p></div>' : '<p class="alt">Öneri üyelerin oyuna sunulur. Oylama ' + (k.sure_saat || 48) + ' saat sürer; oy hakkı olanların en az %' + (k.yeter_yuzde || 15) +
+      '\'i katılmalı ve Evet oyları Hayır oylarından fazla olmalı. Üyelerin yarısından fazlası Evet derse değişiklik hemen yürürlüğe girer.</p>') +
       '<div class="kucuk" style="margin-top:6px">Bugün</div>' + onizle(d.ad, d.kisa, d.renk, amb) +
       '<div class="par-ok">↓</div><div id="parYeni"></div>' +
       '<div class="par-alan"><label for="parAd">Yeni parti adı</label><input id="parAd" maxlength="40" value="' + x(d.ad) + '"></div>' +
@@ -93,7 +94,7 @@
       '<div class="par-uyari" id="parUyari"></div>' +
       '<div class="par-alan"><label for="parGerekce">Gerekçe (isteğe bağlı, üyeler görür)</label><textarea id="parGerekce" maxlength="1000" placeholder="Neden değişmeli? Yeni ad ve renk partiye ne katacak?"></textarea></div>' +
       '<div class="hata-metin" id="parHata"></div>' +
-      '<button class="btn altin" id="parGonder" style="min-height:48px">Üyelerin oyuna sun (' + (k.sure_saat || 48) + ' saat)</button>');
+      '<button class="btn altin" id="parGonder" style="min-height:48px">' + (ozel ? 'Adı hemen değiştir' : 'Üyelerin oyuna sun (' + (k.sure_saat || 48) + ' saat)') + '</button>');
     var adI = m.querySelector('#parAd'), kisaI = m.querySelector('#parKisa'), renkI = m.querySelector('#parRenk');
     function ciz() {
       var r = renkI.value.toLowerCase();
@@ -108,7 +109,7 @@
       var b = this; b.disabled = true; m.querySelector('#parHata').textContent = '';
       try {
         await API.rpc('parti_kimlik_teklif', { p_ad: adI.value, p_kisa: kisaI.value.toLocaleUpperCase('tr'), p_renk: renkI.value.toLowerCase(), p_gerekce: m.querySelector('#parGerekce').value });
-        modalKapat(); toast('Önerin üyelerin oyuna sunuldu.');
+        modalKapat(); toast(ozel ? 'Partinin adı değiştirildi. Özel hak kullanıldı.' : 'Önerin üyelerin oyuna sunuldu.');
         partiDetay(pid);
       } catch (err) { b.disabled = false; m.querySelector('#parHata').textContent = hc(err.message); }
     };
