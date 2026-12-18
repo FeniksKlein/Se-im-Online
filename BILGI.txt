@@ -1,0 +1,3 @@
+kaynak: d4749ec8004154e07e9c5f9b19573f92ea57ed21
+tarih: 2026-12-18T11:01:59Z
+ios: SecimOnline-proje.zip Linux'ta hazırlandı (Mac simülatör denetimi bekleniyor; gelince dal yeniden yazılır)
