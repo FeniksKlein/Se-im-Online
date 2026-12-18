@@ -8,6 +8,8 @@
    Paketin gerektirdiği en düşük uygulama sürümü (min_native) tutmuyorsa indirilmez.
    Web sürümünde ve eklentisi olmayan eski telefon sürümlerinde hiçbir şey yapmaz.
    Paket adresi yalnız burada; oyuncuya hiçbir ekranda gösterilmez.
+   18.12.2026: indirme sha256 sağlama toplamıyla yapılır (eklenti onsuz indirmeyi reddeder). Bu düzeltme telefonlara
+   ancak mağaza sürümüyle (1.0.27) ulaşır; 1.0.25/1.0.26 içindeki eski kod canlı paket indiremez.
    ===================================================================== */
 (function () {
   'use strict';
@@ -53,8 +55,11 @@
         return Promise.resolve(U.list()).then(function (l) {
           var var1 = ((l && l.bundles) || []).filter(function (b) { return b.version === j.surum && b.status !== 'error'; })[0];
           if (var1) return var1;
+          // 18.12.2026: eklenti (8.54) sağlama toplamı (checksum) verilmeyen indirmeyi "Checksum required" diye reddediyor;
+          // bu yüzden 1.0.25 ve 1.0.26'daki telefonlar hiçbir canlı paketi alamadı. surum.json'daki sha256 artık gönderilir.
+          if (!j.sha256) { yaz('paket ' + j.surum + ' için sha256 yok; indirilmedi'); return null; }
           yaz('indiriliyor: ' + j.surum);
-          return U.download({ url: j.url, version: j.surum });
+          return U.download({ url: j.url, version: j.surum, checksum: String(j.sha256).toLowerCase() });
         }).then(function (b) {
           if (!b || !b.id) return null;
           return Promise.resolve(U.next({ id: b.id })).then(function () { yaz('sıradaki paket: ' + j.surum + ' (uygulamadan çıkınca devreye girer)'); });

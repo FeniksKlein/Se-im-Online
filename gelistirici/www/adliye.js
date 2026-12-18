@@ -431,6 +431,9 @@ function adlMahkemeHtml(M){
   if(u.kad){
    h+='<b>'+e(u.kad)+'</b>'+(u.benim?' <span class="rozet altin">Sensin</span>':'')+((M.sorusturmalar||[]).some(x=>x.durum==="acik"&&x.sira===u.sira&&x.uye===u.kad)?' <span class="rozet">Soruşturmada</span>':'')
     +'<div class="kucuk">Görev bitişi: '+adlTarih(u.gorev_bit)+'</div>';
+   // 18.12.2026: soruşturma düğmesi üyenin (Mahkeme başkanı dahil) adının hemen altında; ayrıca Devlet › Makamım'da kısayol kartı.
+   if(M.sorusturma_acabilir&&!u.benim&&!(M.sorusturmalar||[]).some(x=>x.durum==="acik"&&x.sira===u.sira))
+    h+='<button class="btn tehlike" style="margin-top:8px" onclick="adlSorusturmaAcModal('+(+u.sira)+')">'+(u.sira===1?'Mahkeme başkanı hakkında soruşturma aç':'Bu üye hakkında soruşturma aç')+'</button>';
   }else{
    h+='<b style="color:var(--txt2)">Boş koltuk</b>';
    if(u.sira===1)h+='<p class="kucuk">Cumhurbaşkanının partisiz mahkeme başkanı ataması bekleniyor.</p>';
@@ -577,16 +580,26 @@ function adlSorusturmaHtml(M){
  }).join('');
  return h+'</div>';
 }
-function adlSorusturmaAcModal(){
+function adlSorusturmaAcModal(sira){
  const U=((ADL.mahkeme&&ADL.mahkeme.uyeler)||[]).filter(u=>u.kad&&!u.benim);
  if(!U.length)return toast("Soruşturma açılabilecek üye yok.",true);
+ const secili=U.some(u=>+u.sira===+sira)?+sira:+U[0].sira;
  const m=modal('<p class="alt">Soruşturma herkese açıktır. Üye 24 saat içinde savunma verir, kararı Cumhurbaşkanı verir.</p>'
-  +'<div class="alan"><label>Üye</label><select id="adlSrUye">'+U.map(u=>'<option value="'+(+u.sira)+'">'+e(u.kad)+' · '+(u.sira===1?'Mahkeme başkanı':u.sira+'. üye')+'</option>').join('')+'</select></div>'
+  +'<div class="alan"><label>Üye</label><select id="adlSrUye">'+U.map(u=>'<option value="'+(+u.sira)+'"'+(+u.sira===secili?' selected':'')+'>'+e(u.kad)+' · '+(u.sira===1?'Mahkeme başkanı':u.sira+'. üye')+'</option>').join('')+'</select></div>'
   +adlAlan("Gerekçe (en az 30 karakter)","adlSrGerekce","textarea","Hangi davranış tarafsızlığı bozdu?")
   +adlAlan("Deliller (isteğe bağlı)","adlSrDelil","textarea","Ne zaman, nerede yazıldı / yapıldı?")
   +'<button class="btn tehlike" id="adlSrGonder">Soruşturmayı aç</button>');
  adlFormBaslik(m,"Tarafsızlık soruşturması");
  m.querySelector("#adlSrGonder").onclick=()=>adlIslem(()=>API.rpc("ym_sorusturma_ac",{p_sira:+m.querySelector("#adlSrUye").value,p_gerekce:m.querySelector("#adlSrGerekce").value,p_deliller:m.querySelector("#adlSrDelil").value}),"Soruşturma açıldı; üyeye savunma için 24 saat verildi.");
+}
+// 18.12.2026: Devlet › Makamım'daki kısayol kartı. Mahkeme bilgisini tazeler, pencereyi Mahkeme başkanı seçili açar.
+async function adlSorusturmaKisayol(sira){
+ try{
+  const M=await API.rpc("adliye_mahkeme");
+  ADL={...ADL,mahkeme:M};
+  if(!M||!M.sorusturma_acabilir)return toast("Tarafsızlık soruşturmasını yalnız Cumhurbaşkanı, Cumhurbaşkanı Yardımcısı ya da Adalet Bakanı açabilir.",true);
+  adlSorusturmaAcModal(sira||1);
+ }catch(err){toast(hataCevir(err.message),true);}
 }
 function adlSorusturmaSavunmaModal(id){
  const m=modal('<p class="alt">Savunman herkese açık olarak yayımlanır ve Cumhurbaşkanına iletilir. Bir kez verilebilir.</p>'+adlAlan("Savunma (en az 20 karakter)","adlSrSavunma","textarea")+'<button class="btn altin" id="adlSrSavGonder">Savunmayı gönder</button>');

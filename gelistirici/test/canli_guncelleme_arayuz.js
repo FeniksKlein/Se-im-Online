@@ -18,7 +18,9 @@ async function senaryo(browser, ad, uzak, yerli, bozuk) {
   });
   await page.addInitScript((yerli) => {
     window.__k = [];
-    const kayit = (n) => (a) => { window.__k.push([n, a && (a.version || a.id || '')]); return Promise.resolve(n === 'download' ? { id: 'b1', version: a.version, status: 'pending' } : n === 'list' ? { bundles: [] } : {}); };
+    // Gerçek eklenti (8.54.3) gibi: sağlama toplamı (checksum) olmayan indirme reddedilir.
+    const kayit = (n) => (a) => { if (n === 'download' && !(a && /^[0-9a-f]{64}$/.test(a.checksum || ''))) { window.__k.push(['download-RET', '']); return Promise.reject(new Error('Checksum required')); }
+      window.__k.push([n, a && (a.version || a.id || '')]); return Promise.resolve(n === 'download' ? { id: 'b1', version: a.version, status: 'pending' } : n === 'list' ? { bundles: [] } : {}); };
     window.Capacitor = { isNativePlatform: () => true, Plugins: {
       CapacitorUpdater: { notifyAppReady: kayit('notifyAppReady'), list: kayit('list'), download: kayit('download'), next: kayit('next') },
       App: { getInfo: () => Promise.resolve({ version: yerli }), addListener: () => ({}) } } };
@@ -32,9 +34,12 @@ async function senaryo(browser, ad, uzak, yerli, bozuk) {
 }
 (async () => {
   const b = await chromium.launch(); const h = [];
-  const yeni = { surum: '2099.01.01-1', url: 'https://x/paket.zip', min_native: '1.0.25' };
+  const yeni = { surum: '2099.01.01-1', url: 'https://x/paket.zip', min_native: '1.0.25', sha256: 'A'.repeat(64).replace(/A/g, 'a') };
   let k = await senaryo(b, 'yeni paket', yeni, '1.0.25');
   if (!k.includes('notifyAppReady') || !k.includes('download') || !k.includes('next')) h.push('yeni paket indirilip sıraya alınmadı');
+  if (k.includes('download-RET')) h.push('indirme sağlama toplamı olmadan istendi (telefon eklentisi reddeder)');
+  k = await senaryo(b, 'sha256 yok', Object.assign({}, yeni, { sha256: undefined }), '1.0.25');
+  if (k.includes('download') || k.includes('download-RET')) h.push('sha256 olmayan paket indirilmeye çalışıldı');
   k = await senaryo(b, 'aynı sürüm', Object.assign({}, yeni, { surum: SURUM }), '1.0.25');
   if (k.includes('download')) h.push('aynı sürüm yeniden indirildi');
   k = await senaryo(b, 'eski uygulama', Object.assign({}, yeni, { min_native: '1.0.30' }), '1.0.25');

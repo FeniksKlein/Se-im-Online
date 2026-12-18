@@ -249,8 +249,9 @@
 
   /* ---------------- tıklamalar ---------------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-dk-prog],[data-dk-katil],[data-dk-tum],[data-dk-ajanda],[data-dk-valilik]'); if (!t) return;
+    var t = ev.target.closest('[data-dk-prog],[data-dk-katil],[data-dk-tum],[data-dk-ajanda],[data-dk-valilik],[data-dk-ymsor]'); if (!t) return;
     ev.preventDefault(); hafif();
+    if (t.hasAttribute('data-dk-ymsor')) return typeof adlSorusturmaKisayol === 'function' ? adlSorusturmaKisayol(1) : null;
     if (t.hasAttribute('data-dk-valilik')) { window._vlIlkSekme = 'makam'; return typeof valilikEkrani === 'function' ? ekranAc(valilikEkrani) : null; }
     if (t.hasAttribute('data-dk-prog')) return formAc(t.getAttribute('data-dk-prog'), t.getAttribute('data-dk-makam'));
     if (t.hasAttribute('data-dk-katil')) return katil(Number(t.getAttribute('data-dk-katil')), t);
@@ -328,6 +329,16 @@
   var gz = 0;
   try { new MutationObserver(function () { if (gz) return; gz = requestAnimationFrame(function () { gz = 0; if (document.getElementById('bmMasa')) bakanlikKunye(false); }); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (_) {}
 
+  // 18.12.2026: Yüksek Mahkeme tarafsızlık soruşturması kısayolu. Yetki sunucuda denetlenir; kart yalnız yol gösterir.
+  function ymSorusturmaKart() {
+    try {
+      var mk = (typeof D !== 'undefined' && D && D.durum && D.durum.profil && D.durum.profil.makamlar) || [];
+      var yetkili = mk.some(function (x) { return x.tur === 'cb' || x.tur === 'cb_yardimcisi' || (x.tur === 'bakan' && (x.bakanlik === 'adalet' || /adalet/i.test(x.bakanlik_ad || ''))); });
+      if (!yetkili || typeof adlSorusturmaKisayol !== 'function') return '';
+      return '<button type="button" class="dk-valilik-git" data-dk-ymsor="1">' + ik('Kabul') + '<span><small>Yüksek Mahkeme · tarafsızlık</small><b>Soruşturma aç</b><em>Mahkeme başkanı ya da bir üye tarafsızlığını yitirdiyse buradan soruşturma açarsın. Üye 24 saatte savunma verir, kararı Cumhurbaşkanı verir.</em></span><i aria-hidden="true">›</i></button>';
+    } catch (_) { return ''; }
+  }
+
   // Yönetim: kişinin bütün makamlarının ajandası tek yerde
   if (typeof window.yonetimEkrani === 'function') {
     var asilYonetim = window.yonetimEkrani;
@@ -339,13 +350,16 @@
         var v = await panelAl(true);
         var ic2 = document.getElementById('icerik');
         if (!ic2 || (typeof D !== 'undefined' && D && (D._ekranNo !== eNo || D.sekme !== eSek)) || ic2.querySelector('[data-am-merkez]')) return r;
+        // 18.12.2026: Cumhurbaşkanı, CB Yardımcısı ve Adalet Bakanı için tarafsızlık soruşturması kısayolu (Adliye'de aramak gerekmesin)
+        var ymKart = ymSorusturmaKart();
+        if (ymKart && !(v && (v.makamlar || []).length)) icerikBasina('<div class="dk-resmi dk-yonetim">' + ymKart + '</div>');
         if (v && (v.makamlar || []).length && document.getElementById('icerik')) {
           // 17.12.2026: valinin ajandası Valilik › Makamım'da; burada yalnız oraya giden kısa kart kalır (aynı iş iki yerde durmaz)
           var vm = v.makamlar.find(function (m) { return m.makam === 'vali'; });
           var valiKart = vm ? '<button type="button" class="dk-valilik-git" data-dk-valilik="1">' + ik('Kabul') + '<span><small>Valilik · makam programı</small><b>' + esc(vm.unvan || 'Valilik') + '</b><em>Kabul, ziyaret, muhtarlar toplantısı ve il emirlerin Valilik › Makamım\'da; vali yardımcısı işlemleri Yetkiler\'de.</em></span><i aria-hidden="true">›</i></button>' : '';
           icerikBasina('<div class="dk-resmi dk-yonetim">' + kunye({ ad: 'Makam Ajandası', alt: v.makamlar.map(function (m) { return esc(m.unvan); }).join(' · '),
             kpi: [['Makam', String(v.makamlar.length)], ['Açık tören', String((v.acik || []).length)], ['Nişanların', String((v.nisanlarim || []).length)]],
-            eylem: '<button type="button" class="dk-kunye-btn" data-dk-tum="1">' + ik('Tören') + 'Devlet protokolü ve arşiv</button>' }) + valiKart + ajandaHtml(v, null, { haric: ['vali'] }) + '</div>');
+            eylem: '<button type="button" class="dk-kunye-btn" data-dk-tum="1">' + ik('Tören') + 'Devlet protokolü ve arşiv</button>' }) + ymKart + valiKart + ajandaHtml(v, null, { haric: ['vali'] }) + '</div>');
         }
       } catch (_) {}
       return r;

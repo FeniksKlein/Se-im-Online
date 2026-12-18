@@ -104,7 +104,8 @@ begin
  if exists (select 1 from oyun.ym_sorusturma where acan = p.id and bas > t - interval '24 hours') then raise exception 'Günde bir soruşturma açabilirsin.'; end if;
  g := oyun.metin_temizle(p_gerekce, 3000);
  if char_length(coalesce(trim(g),'')) < 30 then raise exception 'Gerekçe en az 30 karakter olmalı: hangi davranışın tarafsızlığı bozduğunu yaz.'; end if;
- dl := nullif(trim(coalesce(oyun.metin_temizle(p_deliller, 2000),'')),'');
+ -- 18.12.2026: delil isteğe bağlı; boş bırakılınca metin_temizle "Mesaj boş olamaz." diye soruşturmayı engelliyordu.
+ if nullif(btrim(coalesce(p_deliller,'')),'') is not null then dl := oyun.metin_temizle(p_deliller, 2000); end if;
  insert into oyun.ym_sorusturma(sira, uye, acan, acan_unvan, gerekce, deliller, bas, savunma_son)
  values (p_sira, u, p.id, unvan, g, dl, t, t + interval '24 hours') returning id into yeni;
  perform oyun.bildir(u, format('%s %s, Yüksek Mahkeme üyeliğinle ilgili tarafsızlık soruşturması açtı (#%s). Savunmanı 24 saat içinde Adliye > Yüksek Mahkeme bölümünden verebilirsin. Kararı Cumhurbaşkanı verecek.', unvan, p.kad, yeni), t);
