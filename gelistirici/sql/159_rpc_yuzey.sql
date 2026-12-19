@@ -415,6 +415,10 @@ declare
     -- rolüyle çağrılır; listeden çıkarsa ya da izni alınırsa BÜTÜN istekler "permission denied" ile düşer. Silmeyin.
     -- 16.12.2026 Kıdem cezaları (sql/zz_20261216_kidem_dusus.sql)
     'kidem_ceza_kurallari', 'kidem_sicilim', 'yk_kidem_ceza_iade', 'yk_kidem_ceza_oran',
+    -- 20.12.2026 Adliye delil dosyası (sql/zz_20261220_adliye_delil.sql). *_dosya_* ikisi Storage politika koşuludur; silmeyin.
+    'adliye_delil_liste', 'adliye_delil_foto_hazirla', 'adliye_delil_foto_onayla', 'adliye_delil_kayit_ekle', 'adliye_delil_kaldir',
+    'adliye_delil_bildir', 'adliye_delil_davalarim', 'adliye_delil_para_hareketlerim',
+    'adliye_delil_dosya_yuklenebilir', 'adliye_delil_dosya_gorebilir',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@

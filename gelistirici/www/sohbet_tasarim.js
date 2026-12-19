@@ -1061,6 +1061,8 @@
       (duzenlenir(S, m) ? sat('duzenle', I.kalem, 'Düzenle') : '') +
       (m.duzenlendi && S.duzen && S.duzen.gecmis && n(m.id) > 0 ? sat('dzgecmis', I.saat, 'Düzenleme geçmişi') : '') +
       (!ozel && S.sabitYetki && n(m.id) > 0 ? (sabitMi(S, id) ? sat('sabitsil', I_IGNE, 'Sabitlemeyi kaldır') : sat('sabit', I_IGNE, 'Sabitle')) : '') + sat('kopya', I.kopya, 'Metni kopyala') +
+      /* 20.12.2026: oyun kaydını davaya delil ekle (adliye_delil.js; sunucu adliye_delil_kayit_ekle görme yetkisini denetler) */
+      (!yon && n(m.id) > 0 && typeof window.adliyeDelilVarMi === 'function' && window.adliyeDelilVarMi() ? sat('delil', I.kart, 'Davaya delil olarak ekle') : '') +
       (!benim && !ozel && !yon ? sat('dm', I.mesaj, kad + ' kişisine özel mesaj') + sat('kart', I.kart, 'Oyuncu kartı') : '') +
       (!benim && ozel ? sat('kart', I.kart, 'Oyuncu kartı') : '') +
       (yon && !benim && typeof window.yonetimeYazEkrani === 'function' ? sat('yy', I.mesaj, 'Yönetime özel yaz') : '') + '</div>' +
@@ -1089,6 +1091,7 @@
       if (k === 'msil') { modalKapat(); mesajSilSayfasi(S, m); }
       if (k === 'duzenle') { modalKapat(); duzenleSayfasi(S, m); }
       if (k === 'dzgecmis') { modalKapat(); duzenGecmisi(S, m); }
+      if (k === 'delil') { modalKapat(); window.adliyeDelilEkleSec({ tur: ozel ? 'ozel' : 'mesaj', id: n(m.id), kanal: ozel ? null : S.kanal, onizle: (benim ? 'Sen' : kad) + ': ' + String(m.metin || '').slice(0, 200) }); }
     });
   }
 

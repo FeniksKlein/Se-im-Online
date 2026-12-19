@@ -69,7 +69,7 @@ if (fs.existsSync(ios)) {
   const plist = path.join(ios, "App/Info.plist");
   const anahtarSil = (p, k) => p.replace(new RegExp(`\\s*<key>${k}</key>\\s*(<string>[^<]*</string>|<true/>|<false/>|<array>[\\s\\S]*?</array>)`, "g"), "");
   degistir(plist, (p) => {
-    for (const k of ["GADApplicationIdentifier", "NSUserTrackingUsageDescription", "SKAdNetworkItems", "ITSAppUsesNonExemptEncryption", "CFBundleDisplayName", "UISupportedInterfaceOrientations", "UISupportedInterfaceOrientations~ipad", "UIBackgroundModes"]) p = anahtarSil(p, k);
+    for (const k of ["GADApplicationIdentifier", "NSUserTrackingUsageDescription", "SKAdNetworkItems", "ITSAppUsesNonExemptEncryption", "CFBundleDisplayName", "UISupportedInterfaceOrientations", "UISupportedInterfaceOrientations~ipad", "UIBackgroundModes", "NSCameraUsageDescription", "NSPhotoLibraryUsageDescription"]) p = anahtarSil(p, k);
     const ek = `
 	<key>CFBundleDisplayName</key>
 	<string>Seçim Online</string>
@@ -79,6 +79,10 @@ if (fs.existsSync(ios)) {
 	<string>${xmlKac(ayar.izlemeAciklamasi)}</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Mahkemeye delil olarak fotoğraf çekip eklemek için kamerayı kullanırız. Fotoğrafı yalnız dava tarafları, mahkeme ve oyun yönetimi görür.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Mahkemeye delil olarak ekran görüntüsü ya da fotoğraf seçmen için fotoğraflarına erişiriz. Yalnız seçtiğin görüntü yüklenir.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
