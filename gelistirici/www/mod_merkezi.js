@@ -1484,9 +1484,11 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         ${d.durum !== "kapali" ? `<textarea class="mm-girdi" maxlength="1000" placeholder="Yanıtın (oyuncuya bildirim olarak gider)"></textarea>
           <div class="mm-iki"><button class="mm-btn mor" data-y="0">Yanıtla</button><button class="mm-btn" data-y="1">Yanıtla ve kapat</button></div>
           <div class="mm-iki" style="margin-top:6px">${"atanan_kod" in d && !d.bana_atandi ? `<button class="mm-btn" data-ustlen="1">Üstlen</button>` : ""}<button class="mm-btn cizgi" data-kapat="1">Yanıtsız kapat</button></div>` : ""}
-        <div class="mm-aksiyon">${d.hedef ? `<button data-dosya="${esc(d.hedef)}">Şikâyet edilenin dosyası</button>` : ""}<button data-dosya="${esc(d.kad)}">Yazanın dosyası</button>${d.durum !== "kapali" ? `<button data-devret="1">Başka masaya devret</button>` : ""}</div>
+        <div data-ek-yer="${d.id}"></div><div class="mm-aksiyon">${d.hedef ? `<button data-dosya="${esc(d.hedef)}">Şikâyet edilenin dosyası</button>` : ""}<button data-dosya="${esc(d.kad)}">Yazanın dosyası</button>${d.durum !== "kapali" ? `<button data-devret="1">Başka masaya devret</button>` : ""}</div>
       </div>`).join("") || bos(KT.tum ? "Son 30 günde talep yok" : "Yanıt bekleyen talep yok", "Oyuncular Ben › Yönetime yaz ekranından yazdığında burada görünür.")}`);
     document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { KT.tum = b.dataset.t === "1"; mmKutu(); });
+    /* 20.12.2026: oyuncunun talebe eklediği deliller (adliye_delil.js · destek_ek_*) */
+    if (typeof window.destekEkGoster === "function" && l.length) API.rpc("destek_ek_sayilar", { p_talepler: l.map(x => x.id) }).then(say => { document.querySelectorAll("[data-ek-yer]").forEach(y => { const n = say && say[y.dataset.ekYer]; if (n) { y.innerHTML = `<button class="mm-btn mor" style="margin-top:8px">📎 ${n} delil — gör</button>`; y.firstChild.onclick = () => window.destekEkGoster(+y.dataset.ekYer); } }); }).catch(() => {});
     document.querySelectorAll(".mm-kart[data-i]").forEach(k => {
       const d = l[+k.dataset.i], ta = k.querySelector("textarea");
       k.querySelectorAll("[data-dosya]").forEach(b => b.onclick = () => mmDosyaAc(b.dataset.dosya));

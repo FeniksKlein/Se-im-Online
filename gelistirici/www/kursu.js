@@ -885,13 +885,13 @@
     var m2 = sayfa('<button type="button" class="kr-sf" data-sf="takip">' + I.kisiArti + '<span>' + (takipte ? esc(g.kad) + ' takibini bırak' : esc(g.kad) + ' takip et') + '</span></button>' +
       '<button type="button" class="kr-sf" data-sf="profil">' + I.kisi + '<span>Profili gör</span></button>' +
       '<button type="button" class="kr-sf tehlike" data-sf="sikayet">' + I.kalkan + '<span>Şikâyet et veya engelle</span></button>' +
-      (typeof window.adliyeDelilVarMi === 'function' && window.adliyeDelilVarMi() ? '<button type="button" class="kr-sf" data-sf="delil">' + I.menu + '<span>Davaya delil olarak ekle<small>Gönderi, eklendiği hâliyle dava dosyasına girer</small></span></button>' : '') +
+      (typeof window.adliyeDelilVarMi === 'function' && window.adliyeDelilVarMi() ? '<button type="button" class="kr-sf" data-sf="delil">' + I.menu + '<span>Delil olarak gönder<small>Davaya ya da oyun yönetimine; gönderildiği hâliyle saklanır</small></span></button>' : '') +
       (modMu ? '<button type="button" class="kr-sf tehlike" data-sf="modkaldir">' + I.sil + '<span>Paylaşımı kaldır<small>Oyun yönetimi olarak · sahibine gerekçe bildirilir</small></span></button>' : '') +
       '<button type="button" class="kr-sf iptal" data-sf="iptal">Vazgeç</button>');
     var mk = m2.querySelector('[data-sf="modkaldir"]'); if (mk) mk.onclick = function () { modalKapat(); modKaldirAc(g); };
     m2.querySelector('[data-sf="takip"]').onclick = function () { modalKapat(); takip(g.kad, !takipte); };
     m2.querySelector('[data-sf="profil"]').onclick = function () { modalKapat(); ekranAc(function () { return window.kursuProfilEkrani(g.kad); }); };
-    var dlb = m2.querySelector('[data-sf="delil"]'); if (dlb) dlb.onclick = function () { modalKapat(); window.adliyeDelilEkleSec({ tur: 'kursu', id: g.id, onizle: g.kad + ': ' + String(g.metin || '').slice(0, 200) }); };
+    var dlb = m2.querySelector('[data-sf="delil"]'); if (dlb) dlb.onclick = function () { modalKapat(); window.adliyeDelilEkleSec({ tur: 'kursu', id: g.id, kad: g.kad, onizle: g.kad + ': ' + String(g.metin || '').slice(0, 200) }); };
     m2.querySelector('[data-sf="sikayet"]').onclick = function () { modalKapat(); try { akisMenu({ id: g.id, kad: g.kad, benim: false }, yenile); } catch (e) {} };
     m2.querySelector('[data-sf="iptal"]').onclick = modalKapat;
   }

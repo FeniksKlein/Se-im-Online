@@ -33,6 +33,11 @@ function sahte() {
       if (fn === 'adliye_delil_foto_hazirla') return { id: 77, yol: '521/ben/abc.jpg', kova: 'adliye-delil', foto_bayt: 2097152 };
       if (fn === 'adliye_delil_foto_onayla') { W.__deliller.push({ id: 77, tur: 'foto', taraf: 'davaci', ekleyen: 'ben', benim: true, kaldirabilir: true, zaman: iso(t), yol: '521/ben/abc.jpg', aciklama: a.p_aciklama }); return { tamam: true, id: 77 }; }
       if (fn === 'adliye_delil_bildir') return { tamam: true, id: 5 };
+      if (fn === 'destek_ek_taleplerim') return [{ id: 2873, konu: 'sikayet', hedef: 'karsitaraf', durum: 'yeni', ozet: 'Bana sohbette hakaret etti' }];
+      if (fn === 'destek_ek_kayit_ekle') return { tamam: true, id: 1, talep: a.p_talep };
+      if (fn === 'yonetime_yaz_bilgi') return { konular: [{ kod: 'sikayet', ad: 'Oyuncu şikâyeti', aciklama: 'x' }], talepler: [{ id: 2873, konu_ad: 'Oyuncu şikâyeti', durum: 'yeni', zaman: iso(t), son_hareket: iso(t), metin: 'Bana sohbette hakaret etti', gorevli_ad: null, mesajlar: [{ gorevli: false, metin: '📎 Delil eklendi: sohbet mesajı (karsitaraf)', zaman: iso(t) }] }] };
+      if (fn === 'destek_ek_liste') return { gorebilir: true, yonetim: false, ekleyebilir: true, foto_acik: true, foto_limit: 5, kayit_limit: 10, foto_bayt: 2097152, benim_foto: 0, benim_kayit: 1,
+        deliller: [{ id: 1, tur: 'mesaj', ekleyen: 'ben', benim: true, kaldirabilir: true, zaman: iso(t), icerik: { yazan: 'karsitaraf', yer: 'Türkiye Meydanı', metin: 'Hakaret içeren mesaj', zaman: iso(t) } }] };
       return null;
     } };
 }
@@ -75,10 +80,19 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     assert.ok(await p.evaluate(() => window.__son.some(x => x[0] === 'adliye_delil_bildir' && x[1].p_id === 2)));
     // sohbet/Kürsü'den ekleme penceresi
     await p.evaluate(() => window.adliyeDelilEkleSec({ tur: 'mesaj', id: 514259, kanal: 'genel', onizle: 'karsitaraf: Hakaret içeren mesaj' }));
-    await p.waitForSelector('[data-dl-dava="521"]'); await p.screenshot({ path: path.join(klasor, gen + '_4_sohbetten.png') });
-    await p.click('[data-dl-dava="521"]'); await p.waitForTimeout(600);
+    await p.waitForSelector('[data-dl-hedef="talep"][data-dl-id="2873"]'); await p.screenshot({ path: path.join(klasor, gen + '_4_sohbetten.png') });
+    assert.ok(await p.$('[data-dl-yeni]'), 'yeni talep düğmesi yok');
+    await p.click('[data-dl-hedef="dava"][data-dl-id="521"]'); await p.waitForTimeout(600);
     assert.ok(await p.evaluate(() => window.__son.some(x => x[0] === 'adliye_delil_kayit_ekle' && x[1].p_tur === 'mesaj' && x[1].p_kanal === 'genel' && x[1].p_dava === 521)));
     assert.equal(await p.evaluate(() => window.adliyeDelilVarMi()), true);
+    // yönetime gönder
+    await p.evaluate(() => window.adliyeDelilEkleSec({ tur: 'kursu', id: 55, kad: 'karsitaraf', onizle: 'karsitaraf: gönderi' }));
+    await p.waitForSelector('[data-dl-hedef="talep"]'); await p.click('[data-dl-hedef="talep"]'); await p.waitForTimeout(600);
+    assert.ok(await p.evaluate(() => window.__son.some(x => x[0] === 'destek_ek_kayit_ekle' && x[1].p_talep === 2873 && x[1].p_tur === 'kursu')));
+    // talep sohbetinde delil paneli
+    await p.evaluate(() => window.yonetimeYazTalep(2873));
+    await p.waitForSelector('#yyEkKok [data-dl-fotoekle]', { timeout: 8000 });
+    await (await p.$('#yyEkKok')).screenshot({ path: path.join(klasor, gen + '_5_talep.png') });
     // taraf olmayan: yalnız sayı
     await p.evaluate(() => { window.__gorebilir = false; ekranAc(() => adliyeDosya(521)); });
     await p.waitForFunction(() => { const k = document.getElementById('adlDelilKart'); return k && /3 delil sunuldu/.test(k.textContent); }, null, { timeout: 8000 });

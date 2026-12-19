@@ -107,6 +107,7 @@
         toast(`Talebin alındı (#${r.id}). Bir görevli seninle ilgilenecek.`);
         YY.form = false;
         await veriAl();
+        if (typeof window.destekBekleyenEkle === "function" && await window.destekBekleyenEkle(r.id)) await veriAl();
         ekranAc(() => talepSohbeti(r.id));
       } catch (err) { g.disabled = false; hata(err); }
     };
@@ -146,12 +147,14 @@
     iskelet(`Talep #${t.id}`, `<div id="yySohbet" data-id="${t.id}">
       <div class="kart yy-baslik"><div class="yy-ust"><b style="font-size:16px">${esc(t.konu_ad)}</b><span class="yy-etiket" id="yyDurum" style="--c:${d[1]}">${d[0]}</span></div>
         <div id="yyGorevli">${gorevliKutu(t)}</div></div>
+      <div class="kart" id="yyEkKok" data-talep="${t.id}" style="display:none"></div>
       <div class="yy-akis" id="yyAkis">${akisHtml(t)}</div>
       <div class="yy-yaz" id="yyYazAlan">${t.durum !== "kapali" ? `<label class="yy-alan" for="yyY" style="margin-top:0">Mesajın</label>
         <textarea class="yy-girdi" id="yyY" maxlength="1000" placeholder="Görevliye yaz…"></textarea>
         <button class="btn" id="yyYGonder" style="margin-top:8px">Gönder</button>` : ""}</div></div>`, { geri: true });
     const ic = document.getElementById("icerik") || document;
     const kaydir = () => { const a = ic.querySelector("#yyAkis"); if (a && a.lastElementChild) a.lastElementChild.scrollIntoView({ block: "end" }); };
+    { const ek = ic.querySelector("#yyEkKok"); if (ek && typeof window.destekEkPanel === "function") window.destekEkPanel(ek, t.id); }
     kaydir();
     if (t.durum === "yanitlandi" && !t.okundu) API.rpc("yonetime_yaz_okundu").catch(() => {});
     let son = imza(t);

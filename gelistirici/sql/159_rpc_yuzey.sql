@@ -419,6 +419,8 @@ declare
     'adliye_delil_liste', 'adliye_delil_foto_hazirla', 'adliye_delil_foto_onayla', 'adliye_delil_kayit_ekle', 'adliye_delil_kaldir',
     'adliye_delil_bildir', 'adliye_delil_davalarim', 'adliye_delil_para_hareketlerim',
     'adliye_delil_dosya_yuklenebilir', 'adliye_delil_dosya_gorebilir',
+    -- 20.12.2026 Destek masasına delil (sql/zz_20261220_destek_delil.sql)
+    'destek_ek_liste', 'destek_ek_sayilar', 'destek_ek_foto_hazirla', 'destek_ek_foto_onayla', 'destek_ek_kayit_ekle', 'destek_ek_kaldir', 'destek_ek_taleplerim',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@
