@@ -86,6 +86,16 @@
       '.dm .dm-haber b{display:block;font-size:14px}',
       '.dm .dm-haber p{margin:3px 0 0;font-size:12.5px;opacity:.78;line-height:1.4}',
       '.dm .dm-haber small{font-size:11px;opacity:.55}',
+      '.dm .dm-elcipano{padding:12px;border-radius:18px;background:linear-gradient(160deg,rgba(84,148,214,.16),rgba(255,255,255,.03));border:1px solid rgba(120,170,230,.28)}',
+      '.dm .dm-elcipano h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:15px;font-weight:800}',
+      '.dm .dm-elcipano h3 button{border:0;background:rgba(84,148,214,.25);color:#cfe3fa;font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;min-height:32px}',
+      '.dm .dm-elciliste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
+      '.dm .dm-elcikart{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);color:var(--txt);font:inherit;text-align:left;min-height:44px}',
+      '.dm .dm-elcikart .bf{font-size:20px;line-height:1;flex:none}',
+      '.dm .dm-elcikart span{display:flex;flex-direction:column;min-width:0}',
+      '.dm .dm-elcikart small{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.dm .dm-elcikart b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.dm .dm-elcikart.bos{opacity:.5}.dm .dm-elcikart.bos b{font-weight:600;font-style:italic}',
       '.dm .dm-tat{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}',
       '.dm .dm-tat:last-child{border-bottom:0}',
       '.dm .dm-tat .dm-orta small{white-space:normal}',
@@ -209,7 +219,19 @@
     var sek = '<div class="dm-sekmeler"' + (faz2() ? '' : ' style="grid-template-columns:repeat(4,minmax(0,1fr))"') + '>' + sekmeler.map(function (s) { return '<button type="button" class="' + (DM.sekme === s[0] ? 'secili' : '') + '" onclick="dunyaMasasiEkrani(\'' + s[0] + '\')">' + s[1] + '</button>'; }).join('') + '</div>';
 
     var govde = DM.sekme === 'savunma' ? savunmaHtml() : DM.sekme === 'haberler' ? haberHtml(25) : DM.sekme === 'nasil' ? nasilHtml() : DM.sekme === 'anlasma' ? anlasmaHtml() : DM.sekme === 'elci' ? elciHtml() : ulkeHtml();
-    iskelet('Dünya Masası', '<div class="dm">' + kunye + yon + (faz2() ? elciKutu() : '') + yetkiKutu + sek + govde + '</div>', { geri: true });
+    iskelet('Dünya Masası', '<div class="dm">' + kunye + yon + (faz2() ? elciKutu() + elciPano() : '') + yetkiKutu + sek + govde + '</div>', { geri: true });
+  }
+
+  function elciPano() {
+    var v = DM.v || {}, ul = v.ulkeler || [], el = v.elciler || {};
+    if (!ul.length) return '';
+    var dolu = ul.filter(function (u) { return el[u.kod]; }), bos = ul.filter(function (u) { return !el[u.kod]; });
+    var kart = function (u) {
+      var e = el[u.kod];
+      return '<button type="button" class="dm-elcikart' + (e ? '' : ' bos') + '" onclick="dunyaMasasiEkrani(\'elci\')"><i class="bf">' + esc(u.bayrak) + '</i><span><small>' + esc(u.ad) + '</small><b>' + esc(e ? (e.ad || e.kad) : 'Atanmadı') + '</b></span></button>';
+    };
+    return '<section class="dm-elcipano"><h3><span>Büyükelçilerimiz · ' + dolu.length + ' / ' + ul.length + '</span><button type="button" onclick="dunyaMasasiEkrani(\'elci\')">Tümü ›</button></h3>' +
+      '<div class="dm-elciliste">' + dolu.concat(bos).map(kart).join('') + '</div></section>';
   }
 
   var ANL_KISA = { ticaret: 'Ticaret', turizm: 'Turizm', enerji: 'Enerji', savunma: 'Savunma' };
