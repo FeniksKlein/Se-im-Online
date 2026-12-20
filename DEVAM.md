@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 20.12.2026 — 2026.12.20-18 · YÖNETİME YAZ: ELÇİ MAKAMIM KARTI, KREDİ İCRA KARTI GERÇEK DÜZELTME (Ercan: "talepleri aç, delilleri aç, cevapla ve kapat")
+- **#3001 (ekran):** Devlet › Makamım'da büyükelçi için hiçbir şey görünmüyordu (işlemler yalnız Dünya Masası'nda). `makam_kurumsal.js` `elciKart()` → "Büyükelçilik · Dünya Masası" kartı (`data-dk-elci` → `dunyaMasasiEkrani`), ymKart ile aynı yerde.
+- **#3003/#2944 (ekran, ciddi):** -15'teki icra düzeltmesi işlemiyordu: `avukat_zorunlu.js` kredi icra kartını "İcradan satılıklar" başlığının altına taşıyor, `menu_merkezleri.js` `grupla()` içinde `durum==="icra"` dalı kartı çizilmeyen `grup.icra`'ya atıyordu. İcra kontrolü artık durum dallarından ÖNCE (`(+ #3003)` notu). Borçlu Emreuysal'ın #118 savunma süresi bu hata yüzünden 24 saat uzatıldı.
+
 ## 20.12.2026 — 2026.12.20-15 · YÖNETİME YAZ HATALARI: ELÇİ MAKAM KARTI, KREDİ İCRA KARTI, GBY HUKUK DAVASI, SİYASİ GEÇMİŞTE VALİLİK (Ercan: "destek taleplerini cevapla, hata varsa düzelt")
 - **#2959 (ekran):** Makam kartında büyükelçilik ("🏅 Makam işlemlerini aç") dokununca hiçbir ekran açmıyordu; `gundem_yayin_makam.js` soMakamGit + makamDetay'a `elci` → Dünya Masası. docs/www index.html aynı yama.
 - **#2944 (ekran, ciddi):** Sekmeli Adliye (`menu_merkezleri.js` grupla) "🏦 Kredi icra mahkemesi" kartını `grup.icra`'ya atıyordu ama o grup hiçbir sekmede çizilmiyordu → borçlular icra dosyasını görüp savunma veremiyordu. Kart artık Mahkeme sekmesinde; borçlunun açık dosyası varsa en üstte (`ICRA_KART_MAHKEMEDE_20261220`). docs/www index.html + docs/www menu_merkezleri.js.

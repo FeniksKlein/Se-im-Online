@@ -247,6 +247,8 @@
         durum="mahkeme";
         grup.mahkeme.push(el.outerHTML);return;
       }
+      /*ICRA_KART_MAHKEMEDE_20261220 (+ #3003): avukat_zorunlu.js kartı "İcradan satılıklar" başlığının altına taşıdığı için durum="icra" dalı onu çizilmeyen grup.icra'ya atıyordu. Bu kontrol artık durum dallarından ÖNCE.*/
+      if(el.querySelector(":scope > details > summary") && /Kredi icra mahkemesi/i.test(el.textContent)){if(/Hakkında \d+ açık icra dosyası/.test(el.textContent))grup.mahkeme.unshift(el.outerHTML);else grup.mahkeme.push(el.outerHTML);return;}
       if(el.id==="hukukIslerimKart"){grup.mahkeme.push(el.outerHTML);return;}
       if(/(Avukatlar\s*\(|Avukatlık ve Kontenjan|Dava kazanma primi hesaplarım)/i.test(h)){grup.avukatlar.push(el.outerHTML);return;}
       if(/^(Hukuk büroları|Hukuk bürom|Kurumların avukat ücretleri)/i.test(h)){grup.ofisler.push(el.outerHTML);return;}
@@ -256,8 +258,6 @@
       if(durum==="acik"||durum==="biten")return;
       if(durum==="itiraz"&&el.querySelector('[onclick*="adliyeItirazListesiAc"]'))return;
       if(durum==="icra"){grup.icra.push(el.outerHTML);return;}
-      /*ICRA_KART_MAHKEMEDE_20261220: kredi icra kartı hiçbir sekmede çizilmiyordu (grup.icra kullanılmıyor). Mahkeme sekmesine; borçlunun açık dosyası varsa en üste.*/
-      if(el.querySelector(":scope > details > summary") && /Kredi icra mahkemesi/i.test(el.textContent)){if(/Hakkında \d+ açık icra dosyası/.test(el.textContent))grup.mahkeme.unshift(el.outerHTML);else grup.mahkeme.push(el.outerHTML);return;}
       if(el.querySelector(":scope > button[onclick^='adlDavaModal']"))return;
       grup.mahkeme.push(el.outerHTML);
     });

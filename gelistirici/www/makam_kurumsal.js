@@ -249,9 +249,10 @@
 
   /* ---------------- tıklamalar ---------------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-dk-prog],[data-dk-katil],[data-dk-tum],[data-dk-ajanda],[data-dk-valilik],[data-dk-ymsor]'); if (!t) return;
+    var t = ev.target.closest('[data-dk-prog],[data-dk-katil],[data-dk-tum],[data-dk-ajanda],[data-dk-valilik],[data-dk-ymsor],[data-dk-elci]'); if (!t) return;
     ev.preventDefault(); hafif();
     if (t.hasAttribute('data-dk-ymsor')) return typeof adlSorusturmaKisayol === 'function' ? adlSorusturmaKisayol(1) : null;
+    if (t.hasAttribute('data-dk-elci')) return typeof window.dunyaMasasiEkrani === 'function' ? ekranAc(window.dunyaMasasiEkrani) : null;
     if (t.hasAttribute('data-dk-valilik')) { window._vlIlkSekme = 'makam'; return typeof valilikEkrani === 'function' ? ekranAc(valilikEkrani) : null; }
     if (t.hasAttribute('data-dk-prog')) return formAc(t.getAttribute('data-dk-prog'), t.getAttribute('data-dk-makam'));
     if (t.hasAttribute('data-dk-katil')) return katil(Number(t.getAttribute('data-dk-katil')), t);
@@ -339,6 +340,16 @@
     } catch (_) { return ''; }
   }
 
+  // 20.12.2026 (Destek #3001): büyükelçinin işlemleri Dünya Masası'nda; Makamım'da oraya giden kısa kart (önceden hiçbir şey görünmüyordu)
+  function elciKart() {
+    try {
+      var mk = (typeof D !== 'undefined' && D && D.durum && D.durum.profil && D.durum.profil.makamlar) || [];
+      var em = mk.find(function (x) { return x.tur === 'elci'; });
+      if (!em || typeof window.dunyaMasasiEkrani !== 'function') return '';
+      return '<button type="button" class="dk-valilik-git" data-dk-elci="1">' + ik('Kabul') + '<span><small>Büyükelçilik · Dünya Masası</small><b>' + esc(em.unvan || 'Büyükelçiliğim') + '</b><em>Türk kültür haftası (24 saatte bir), ticaret heyeti (48 saatte bir) ve durum raporu (24 saatte bir) Devlet › Dünya Masası\'nda.</em></span><i aria-hidden="true">›</i></button>';
+    } catch (_) { return ''; }
+  }
+
   // Yönetim: kişinin bütün makamlarının ajandası tek yerde
   if (typeof window.yonetimEkrani === 'function') {
     var asilYonetim = window.yonetimEkrani;
@@ -351,7 +362,7 @@
         var ic2 = document.getElementById('icerik');
         if (!ic2 || (typeof D !== 'undefined' && D && (D._ekranNo !== eNo || D.sekme !== eSek)) || ic2.querySelector('[data-am-merkez]')) return r;
         // 18.12.2026: Cumhurbaşkanı, CB Yardımcısı ve Adalet Bakanı için tarafsızlık soruşturması kısayolu (Adliye'de aramak gerekmesin)
-        var ymKart = ymSorusturmaKart();
+        var ymKart = ymSorusturmaKart() + elciKart();
         if (ymKart && !(v && (v.makamlar || []).length)) icerikBasina('<div class="dk-resmi dk-yonetim">' + ymKart + '</div>');
         if (v && (v.makamlar || []).length && document.getElementById('icerik')) {
           // 17.12.2026: valinin ajandası Valilik › Makamım'da; burada yalnız oraya giden kısa kart kalır (aynı iş iki yerde durmaz)
