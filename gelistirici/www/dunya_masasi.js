@@ -52,7 +52,7 @@
       '.dm .dm-kpi{padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}',
       '.dm .dm-kpi small{display:block;font-size:11px;opacity:.7}',
       '.dm .dm-kpi b{display:block;font-size:16px;font-weight:800;margin-top:2px}',
-      '.dm .iyi{color:#5fd39a}.dm .kotu{color:#ff7b7b}.dm .orta{color:#f0c35a}',
+      '.dm .iyi,.dm-m .iyi{color:#5fd39a}.dm .kotu,.dm-m .kotu{color:#ff7b7b}.dm .orta,.dm-m .orta{color:#f0c35a}',
       '.dm .dm-yetki{padding:10px 12px;border-radius:14px;background:rgba(95,211,154,.08);border:1px solid rgba(95,211,154,.25);font-size:13px;line-height:1.45}',
       '.dm .dm-yetki.yok{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);opacity:.85}',
       '.dm .dm-kutu{padding:14px 12px;border-radius:18px;background:var(--panel,#151E3D);border:1px solid rgba(255,255,255,.07)}',
@@ -136,6 +136,15 @@
     return '<div class="dm-cubuk iki"><i style="left:' + sol + '%;width:' + gen + '%;background:' + (n >= 0 ? '#5fd39a' : '#ff7b7b') + '"></i></div>';
   };
   var duzCubuk = function (n, renk) { n = Math.max(0, Math.min(100, Number(n || 0))); return '<div class="dm-cubuk"><i style="left:0;width:' + n + '%;background:' + renk + '"></i></div>'; };
+  var katkiYazi = function (n) { n = Number(n || 0); return (n > 0 ? '+' : n < 0 ? '−' : '') + sayi(Math.abs(n), 2) + ' milyar ₺/gün'; };
+  var katkiEtiket = function (n) { if (n == null) return ''; n = Number(n); return '<span class="dm-etiket ' + (n > 0.005 ? 'iyi' : n < -0.005 ? 'kotu' : '') + '">Hazine ' + katkiYazi(n) + '</span>'; };
+  var dengeHtml = function (u) {
+    var d = u.denge || []; if (!d.length) return '<p class="dm-not">Bu ülkeyle ilişkin başka ülkeleri doğrudan etkilemez.</p>';
+    var rakip = d.filter(function (x) { return Number(x.oran) < 0; }), dost = d.filter(function (x) { return Number(x.oran) > 0; });
+    var ad = function (l) { return l.map(function (x) { return esc(x.bayrak + ' ' + x.ad); }).join(', '); };
+    return '<p class="dm-not" style="opacity:.85">' + (rakip.length ? '<b>Rakipleri:</b> ' + ad(rakip) + '. ' + esc(u.ad) + ' ile yakınlaşırsan bunlarla ilişkin biraz düşer; sert çıkarsan biraz artar.' : '') +
+      (dost.length ? (rakip.length ? '<br>' : '') + '<b>Yakın dostları:</b> ' + ad(dost) + '. ' + esc(u.ad) + ' ile ilişkin bunlarla ilişkini de aynı yönde biraz etkiler.' : '') + '</p>';
+  };
   var isaretli = function (n) { n = Number(n || 0); return (n > 0 ? '+' : '') + sayi(n, 0); };
 
   async function yukle() {
@@ -195,7 +204,7 @@
     return '<section class="dm-kutu"><h3><span>Ülkeler</span><small>dokun: ayrıntı ve işlemler</small></h3>' + u.map(function (x) {
       return '<button type="button" class="dm-ulke" onclick="dunyaUlke(\'' + esc(x.kod) + '\')"><span class="dm-bayrak">' + esc(x.bayrak) + '</span><span class="dm-orta"><b>' + esc(x.ad) + '</b><small>' + esc(x.aciklama) + ' · Lider: ' + esc(x.lider) + '</small>' +
         (x.ittifak ? '<span class="dm-etiket mt">Müttefik</span>' : '') + (x.komsu ? '<span class="dm-etiket km">Komşu</span>' : '') +
-        '<span class="dm-etiket">İlişki ' + isaretli(x.iliski) + '</span><span class="dm-etiket ' + renkGerilim(x.gerilim) + '">Gerilim ' + sayi(x.gerilim, 0) + '</span>' +
+        '<span class="dm-etiket">İlişki ' + isaretli(x.iliski) + '</span><span class="dm-etiket ' + renkGerilim(x.gerilim) + '">Gerilim ' + sayi(x.gerilim, 0) + '</span>' + katkiEtiket(x.katki) +
         iliskiCubuk(x.iliski) + '</span><span class="dm-puan"><b class="' + renkPuan(x.puan) + '">' + sayi(x.puan, 0) + '</b><small>puan</small></span></button>';
     }).join('') + '</section>';
   }
@@ -233,7 +242,8 @@
   function nasilHtml() {
     var k = DM.v.kurallar || {};
     var sss = [
-      ['Bu masa ne işe yarar?', 'Türkiye\'nin 12 ülkeyle ilişkileri burada izlenir. İlişkilerin genel durumu <b>Dış Politika Endeksi</b>\'ni oluşturur. Endeks iyiyse Hazine\'ye her gün ek gelir girer, büyüme hızlanır ve Türk lirası güçlenir; kötüyse tersi olur. Etkiler tavanlıdır, oyunu tek başına alt üst etmez.'],
+      ['Bu masa ne işe yarar?', 'Türkiye\'nin 12 ülkeyle ilişkileri burada izlenir. <b>Her ülke Hazine\'ye kendi payını getirir ya da götürür:</b> ilişkisi, gerilimi ve ticareti iyi olan ülke her gün gelir kazandırır, kötü olan para kaybettirir. Ülke ne kadar büyükse (ABD, Rusya, Almanya gibi) etkisi o kadar büyüktür. Bütün ülkeler birlikte günde en çok 5 milyar ₺ kazandırır ya da kaybettirir. İlişkilerin genel durumu <b>Dış Politika Endeksi</b>\'ni oluşturur; endeks iyiyse büyüme hızlanır ve Türk lirası güçlenir, kötüyse tersi olur.'],
+      ['Dünya dengeleri nedir?', 'Gerçek dünyadaki gibi ülkelerin rakipleri ve dostları vardır. Örneğin ABD ile yakınlaşırsan Rusya, Çin ve İran biraz soğur, Birleşik Krallık biraz ısınır. ABD\'ye nota verirsen tersi olur. Etki, yaptığın değişikliğin bir kısmı kadardır (ör. ABD +6 → Rusya yaklaşık −2). Hangi ülkenin kime rakip ya da dost olduğu ülke penceresinde yazar. Bu yüzden her ülkeyle aynı anda çok iyi olmak zordur; denge kurmak gerekir.'],
       ['Şirketlere etkisi var mı?', 'Evet. Turizm, lojistik, ticaret ve akaryakıt şirketlerinin kazancı, o sektörle bağlantılı ülkelerle ilişkiye göre en çok %5 artar ya da azalır. Örneğin Rusya ve İran ile ilişkiler turizm ve akaryakıtı etkiler.'],
       ['Ülkeler kendiliğinden değişir mi?', 'Evet. Dünya günde iki kez (03.00 ve 15.00) güncellenir. İlgilenilmeyen dostluk zamanla söner, gerilim yavaş yavaş azalır. Her ülkenin lideri 1–2 ayda bir değişir; yeni liderin tavrı (dostane, sert, pragmatik…) ilişkinin gidişini etkiler. Ara sıra ekonomik canlanma, seçim, sınır hareketliliği gibi dünya haberleri çıkar.'],
       ['Dışişleri Bakanı neler yapar?', '<b>Resmî ziyaret</b> (' + mr(k.ziyaret_bedel) + ', aynı ülkeye ' + (k.ziyaret_bekleme_saat || 48) + ' saatte bir): ilişki 3–8 puan artar, gerilim düşer. Sert liderli ülkede kazanç azdır. ' +
@@ -263,6 +273,8 @@
       '<div class="dm-m-olc">' + olc('İlişki (−100 / +100)', isaretli(u.iliski), u.iliski >= 20 ? 'iyi' : u.iliski < 0 ? 'kotu' : 'orta') + olc('Gerilim', sayi(u.gerilim, 0), renkGerilim(u.gerilim)) +
       olc('Güven', sayi(u.guven, 0), u.guven >= 55 ? 'iyi' : u.guven < 35 ? 'kotu' : 'orta') + olc('Ticaret', sayi(u.ticaret, 0), u.ticaret >= 55 ? 'iyi' : u.ticaret < 35 ? 'kotu' : 'orta') + '</div>' +
       iliskiCubukModal(u.iliski) +
+      '<p class="dm-not" style="opacity:1">Hazine\'ye katkısı: <b class="' + (Number(u.katki) > 0.005 ? 'iyi' : Number(u.katki) < -0.005 ? 'kotu' : '') + '">' + katkiYazi(u.katki) + '</b> · ilişki, gerilim ve ticaret iyileştikçe artar, kötüleştikçe zarara döner.</p>' +
+      '<h4 style="margin:12px 0 2px;font-size:14px">Dünya dengeleri</h4>' + dengeHtml(u) +
       '<h4 style="margin:12px 0 2px;font-size:14px">Dışişleri işlemleri</h4>' +
       islem('ziyaret', 'Resmî ziyaret', 'İlişki 3–8 artar, gerilim −3, güven +1. Sert liderde kazanç az, gerilim 60\'ı aşmışsa yarıya iner.', k.ziyaret_bedel, Number(k.ziyaret_bekleme_saat || 48), u.son_ziyaret, disYetkili()) +
       islem('agirlama', 'Heyet ağırla', 'İlişki +2 ve seçtiğin il gelişir.', k.agirlama_bedel, Number(k.agirlama_bekleme_saat || 72), u.son_agirlama, agirlamaYetkili()) +
