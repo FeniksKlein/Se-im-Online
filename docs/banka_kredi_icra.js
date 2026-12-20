@@ -131,8 +131,12 @@ function bkIcraEtiket(d){return {acik:"Savunma / karar bekleniyor",kabul:"İcra 
 async function icraAdliyeKarti(){
  try{
   const [dd,hh]=await Promise.all([API.rpc("oyb_icra_dosyalar"),API.rpc("oyb_icra_haciz_liste")]);
-  const ds=bkKontrol(dd),hs=bkKontrol(hh.ihaleler),va=bkKontrol(hh.varliklar);
-  let h='<div class="kart"><details><summary style="cursor:pointer;font-weight:700">🏦 Kredi icra mahkemesi ('+ds.length+' dosya) ve haciz ihaleleri ('+hs.length+')</summary>'+
+  const ds0=bkKontrol(dd),hs=bkKontrol(hh.ihaleler),va=bkKontrol(hh.varliklar);
+  /*icra_borclu_ustte_20261220: borçlunun kendi açık dosyası en üstte ve açık görünür*/
+  const bkBenimAktif=d=>d&&d.borclu_muyum&&['acik','kabul','itiraz'].includes(d.durum);
+  const benim=ds0.filter(bkBenimAktif),ds=benim.concat(ds0.filter(d=>!bkBenimAktif(d)));
+  window.__BK_ICRA_BENIM=benim.length;
+  let h='<div class="kart"'+(benim.length?' style="border:1px solid var(--tehlike,#e5484d)"':'')+'><details'+(benim.length?' open':'')+'><summary style="cursor:pointer;font-weight:700">'+(benim.length?'⚠️ Hakkında '+benim.length+' açık icra dosyası var · ':'')+'🏦 Kredi icra mahkemesi ('+ds.length+' dosya) ve haciz ihaleleri ('+hs.length+')</summary>'+
   '<p class="alt">Burası yalnız oyun içi finansal uyuşmazlıklar içindir. Banka geciken borç için dava açar, borçlu savunma yapar. Tarafsız iki mahkeme üyesi karar verir. İlk karara 24 saat içinde itiraz mümkündür. Gelire ancak kesinleşen kararda %25’e kadar kesinti uygulanır; haczedilen varlıklar borçla mahsuplaştırılarak icrada satılır, fazla tutar borçluya iade edilir.</p>';
   ds.forEach(d=>{
    h+='<div class="kart"><b>Dosya #'+Number(d.id)+' · '+e(d.banka)+'</b><p class="alt">'+
