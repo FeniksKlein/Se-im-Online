@@ -690,15 +690,16 @@ sokakHareketleriEkrani=async function(){
   '<p class="hh-muted">Gözaltı kararını İçişleri Bakanı, ilin valisi ya da vali yardımcısı verir. Gözaltı 3 saat sürer (avukat savunmayı üstlenirse 2 saat); aynı eyleme 3 saatte bir müdahale edilir. Ülke genelinde günlük gözaltı sınırı vardır; günde 20 gözaltıdan sonrası orantısız güç sayılır ve halkın tepkisi katlanır.</p><label>Sevk seviyesi</label><select name="p_seviye"><option value="dusuk">Düşük – gözaltı yok</option><option value="orta">Orta – katılımcıların %10’u, en çok 10 kişi</option><option value="yuksek">Yüksek – katılımcıların %20’si, en çok 25 kişi</option></select>'+
   '<label>Kamu güvenliği gerekçesi</label><textarea name="p_gerekce" minlength="25" maxlength="1500" required></textarea>'+
   '<button class="hh-action">Polis sevk et</button></form></details>';
+ const cevikForm=x=>'<details class="hh-detail"><summary>🛡️ Çevik Kuvvet Müdahalesi</summary><p class="hh-muted">Eylem kasasının 3 katı harcanırsa meydandakilerin %30’u, 4 katında %40’ı, 5 katında %50’si meydandan çıkarılır (düzenleyenler hariç). Çıkarılan 3 saat dönemez. Aynı eyleme 2 saatte bir.</p><p class="hh-muted" data-cevik-tutar="'+Number(x.id)+'"></p><form data-hh-fn="sokak_butce_mudahale" data-hh-id="'+Number(x.id)+'">'+
+ '<label>Harcama (TL)</label><input type="number" name="p_tutar" min="1" step="1" required>'+
+ '<label>Somut gerekçe</label><textarea name="p_gerekce" minlength="25" maxlength="1500" required></textarea>'+
+ '<button class="hh-action">🛡️ Çevik kuvveti gönder</button></form></details>';
  if(d.mudahale_yetki)for(const x of live)state+='<div class="hh-box"><h3>'+esc(x.il)+' · '+esc(x.parti)+'</h3><p>Hükümet uzlaşma fonu: '+tl(x.iktidar_fonu)+'</p>'+
  '<form data-hh-fn="sokak_yanit" data-hh-id="'+Number(x.id)+'"><label>Hükümetin açıklaması ve çözüm önerisi</label><textarea name="p_metin" minlength="20" maxlength="2000" required></textarea>'+
  '<button class="hh-action hh-primary">Hükümet yanıtını yayımla</button></form>'+
- '<details class="hh-detail"><summary>🛡️ Çevik Kuvvet Müdahalesi</summary><p class="hh-muted">Eylem kasasının 3 katı harcanırsa meydandakilerin %30’u, 4 katında %40’ı, 5 katında %50’si meydandan çıkarılır (düzenleyenler hariç). Çıkarılan 3 saat dönemez. Aynı eyleme 2 saatte bir. Gerekli tutar yukarıdaki eylem kasası kartında yazar.</p><form data-hh-fn="sokak_butce_mudahale" data-hh-id="'+Number(x.id)+'">'+
- '<label>Harcama (TL)</label><input type="number" name="p_tutar" min="1" step="1" required>'+
- '<label>Somut gerekçe</label><textarea name="p_gerekce" minlength="25" maxlength="1500" required></textarea>'+
- '<button class="hh-action">🛡️ Çevik kuvveti gönder</button></form></details>'+
+ cevikForm(x)+
  (polisYetki(x)?polisForm(x):'')+'</div>';
- if(!d.mudahale_yetki)for(const x of live.filter(polisYetki))state+='<div class="hh-box"><h3>'+esc(x.il)+' · '+esc(x.parti)+'</h3>'+polisForm(x)+'</div>';
+ if(!d.mudahale_yetki)for(const x of live.filter(polisYetki))state+='<div class="hh-box"><h3>'+esc(x.il)+' · '+esc(x.parti)+'</h3>'+cevikForm(x)+polisForm(x)+'</div>';
  if(!d.mudahale_yetki&&!live.some(polisYetki))state+='<div class="hh-empty">Hükümet araçları Cumhurbaşkanı ve İçişleri Bakanındadır; polis sevki ve gözaltıyı İçişleri Bakanı, ilin valisi ve vali yardımcısı yapar. Eylemlerin durumunu Eylemler sekmesinden herkes görebilir.</div>';
  html+=pan('state',state);
  let history='<div class="hh-box"><h3>Geçmiş, kararlar ve basın</h3><p>Tüm işlemler kayıt altındadır. İlgili eylem sona erse de alınmış mahkeme kararları saklanır.</p></div>';
@@ -1978,7 +1979,9 @@ function eylemHTML(E){
  h+='<div class="hh4-cta">';
  if(!E.katilimci&&!E.gorevde&&p.katil)h+='<div class="tek hh4-panel" style="padding:12px"><b>🙋 Meydana katıl</b><p class="m">Gücü gerçek katılımcılar belirler. İstediğin an ayrılabilirsin.</p><div data-hh4-yuva="katil"></div></div>';
  if(E.katilimci)h+='<button type="button" class="hh4-btn ana" data-hh4-sekme="hamle">✊ Hamle yap</button><button type="button" class="hh4-btn" data-hh4-sekme="sohbet">💬 Meydan sohbeti</button>';
- else if(M_yon())h+='<button type="button" class="hh4-btn" data-hh4-sekme="devlet">🏛️ Devlet masası</button><button type="button" class="hh4-btn hayalet" data-hh4-sekme="akis">📡 Gelişmeler</button>';
+ const cevikVar=!E.katilimci&&(!!p.cevik||(p.devlet||[]).some(n=>n&&n.querySelector&&n.querySelector('form[data-hh-fn="sokak_butce_mudahale"]')));
+ if(cevikVar)h+='<button type="button" class="hh4-btn ana" data-hh4-sekme="devlet" data-hh4-cevik="1">🛡️ Çevik Kuvvet Müdahalesi</button>';
+ if(E.katilimci){}else if(M_yon())h+='<button type="button" class="hh4-btn" data-hh4-sekme="devlet">🏛️ Devlet masası</button><button type="button" class="hh4-btn hayalet" data-hh4-sekme="akis">📡 Gelişmeler</button>';
  h+='</div>';
  const ok=S.sohbet[E.id]&&S.sohbet[E.id].yeni||0, ak=S.akis[E.id]&&S.akis[E.id].yeni||0;
  h+='<nav class="hh4-sekmeler" role="tablist">'+SEKMELER.map(([k,ad])=>'<button type="button" role="tab" class="'+(S.sekme===k?'acik':'')+'" data-hh4-sekme="'+k+'">'+ad+(k==='sohbet'&&!E.katilimci?' 🔒':'')+
@@ -1988,7 +1991,7 @@ function eylemHTML(E){
  h+='<div data-hh4-sekme-ic="hamle"'+(S.sekme==='hamle'?'':' hidden')+'>'+
   (E.katilimci?'<p class="m">Sahadaki rolün, büyük hamleler ve katılımların. Her kartta bedel ve koşul yazar; kilitli kartlar nedenini gösterir.</p>':'<p class="m">Katılmadan da etkileyebilirsin: kamuoyu nabzı, karşı tarafta yer almak, dayanışma ve destek.</p>')+
   '<div data-hh4-yuva="em-hamle"></div><div data-hh4-yuva="saha"></div><div class="hh4-grup"><h4>🤲 Destek, davet ve duyuru</h4></div><div data-hh4-yuva="destek"></div></div>';
- h+='<div data-hh4-sekme-ic="devlet"'+(S.sekme==='devlet'?'':' hidden')+'><p class="m">Hükümetin attığı adımlar, açık önlemler ve onlara verilebilecek karşılıklar. Araçları Cumhurbaşkanı, İçişleri Bakanı ve ilin valisi kullanır; kartlarda bedel ve risk yazar.</p><div data-hh4-yuva="em-devlet"></div><div data-hh4-yuva="devlet"></div><div data-hh4-yuva="devlet-akis"></div></div>';
+ h+='<div data-hh4-sekme-ic="devlet"'+(S.sekme==='devlet'?'':' hidden')+'><p class="m">Hükümetin attığı adımlar, açık önlemler ve onlara verilebilecek karşılıklar. Araçları Cumhurbaşkanı, İçişleri Bakanı ve ilin valisi kullanır; kartlarda bedel ve risk yazar.</p><div data-hh4-yuva="cevik" id="hh4Cevik"></div><div data-hh4-yuva="em-devlet"></div><div data-hh4-yuva="devlet"></div><div data-hh4-yuva="devlet-akis"></div></div>';
  h+='<div data-hh4-sekme-ic="masa"'+(S.sekme==='masa'?'':' hidden')+'><div data-hh6-masa="'+E.id+'"><div class="hh4-bos">Hükümetle masa yükleniyor…</div></div><div data-hh6-tedbir></div></div>';
  h+='<div data-hh4-sekme-ic="bedel"'+(S.sekme==='bedel'?'':' hidden')+'><div data-hh5-bedel="'+E.id+'"><div class="hh4-bos">Eylemin ekonomik faturası yükleniyor…</div></div></div>';
  h+='<div data-hh4-sekme-ic="kurum"'+(S.sekme==='kurum'?'':' hidden')+'><p class="m">Basın, jüri, boykot, meşale ve rolüne açık diğer işler.</p><div data-hh4-yuva="kurum"></div></div>';
@@ -2123,8 +2126,27 @@ function yerlestir(kok){
  yuva('bant',p.bant);yuva('katil',[p.katil]);
  if(S.sekme==='devlet'){yuva('em-devlet',[p.em]);emGoster(p.em,'devlet',E);}else if(E.katilimci){yuva('em-hamle',[p.em]);emGoster(p.em,'hamle',E);}
  yuva('saha',[p.saha]);yuva('destek',p.destek);yuva('devlet',p.devlet);yuva('kurum',p.kurum);
+ cevikYerlestir(kok,E,p);
  const ku=kok.querySelector('[data-hh4-yuva="kurum"]');if(ku&&!ku.children.length)ku.innerHTML='<div class="hh4-bos">Bu eylemde rolüne açık kurumsal bir işlem yok.</div>';
  const dv=kok.querySelector('[data-hh4-yuva="devlet"]');if(dv&&!dv.children.length&&!p.em)dv.innerHTML='<div class="hh4-bos">Bu eylemde şu an açık bir hükümet adımı yok.</div>';
+}
+
+/* SO_CEVIK_BELIRGIN — Çevik Kuvvet formu Devlet sekmesinin en üstünde, açık ve tutar ipucuyla */
+function cevikYerlestir(kok,E,p){
+ const cy=kok.querySelector('[data-hh4-yuva="cevik"]');if(!cy)return;
+ if(!p.cevik){const f0=kok.querySelector('[data-hh4-yuva="devlet"] form[data-hh-fn="sokak_butce_mudahale"]');p.cevik=f0&&f0.closest('details');}
+ const d=p.cevik,f=d&&d.querySelector('form[data-hh-fn="sokak_butce_mudahale"]');if(!d||!f)return;
+ d.open=true;d.style.border='2px solid #e3b151';d.style.borderRadius='16px';d.style.background='rgba(227,177,81,.10)';
+ const sm=d.querySelector('summary');if(sm){sm.style.fontWeight='800';sm.style.fontSize='17px';}
+ cy.style.scrollMarginTop='72px';cy.appendChild(d);
+ const ipucu=d.querySelector('[data-cevik-tutar]'),giris=f.querySelector('input[name="p_tutar"]');
+ const yaz=r=>{if(!r||!ipucu)return;const tl=v=>Number(v||0).toLocaleString('tr-TR',{maximumFractionDigits:0})+' TL';
+  ipucu.innerHTML='Bu eylem için gereken: <b>'+tl(r.cevik_min)+'</b> (%30) – <b>'+tl(r.max_butce)+'</b> (%50). Eylem kasası: '+tl(r.cevik_kasa)+'.';
+  if(giris&&!giris.value){giris.value=Math.ceil(Number(r.cevik_min)||0)||'';giris.min=Math.ceil(Number(r.cevik_min)||1);if(r.max_butce)giris.max=Math.ceil(Number(r.max_butce));}};
+ const bulR=()=>S.cevikFin&&(S.cevikFin.eylemler||[]).find(r=>Number(r.id)===Number(E.id));
+ if(S.cevikFin&&Date.now()-S.cevikFinZaman<60000){yaz(bulR());return;}
+ if(S.cevikFinYukleniyor)return;S.cevikFinYukleniyor=true;
+ Promise.resolve(API.rpc('sokak_finans_panel')).then(r=>{S.cevikFin=r;S.cevikFinZaman=Date.now();yaz(bulR());}).catch(()=>{}).finally(()=>{S.cevikFinYukleniyor=false;});
 }
 
 /* ── çizim ── */
@@ -2151,7 +2173,7 @@ function bagla(kok){
   const k=b.dataset.hh4Sekme;if(S.sekme===k&&!b.closest('.hh4-cta,.hh4-kilit'))return;S.sekme=k;
   if(k==='sohbet'&&S.sohbet[S.eylem]){const C=S.sohbet[S.eylem];C.gordu=Math.max(C.gordu||0,...(C.mesajlar||[]).map(m=>Number(m.id)));C.yeni=0;}
   if(k==='akis'&&S.akis[S.eylem]){const A=S.akis[S.eylem];A.gordu=Date.now();A.yeni=0;}
-  gorunumCiz();const nav=document.querySelector('#hh4 .hh4-sekmeler');if(nav&&nav.scrollIntoView)nav.scrollIntoView({block:'start',behavior:'smooth'});
+  gorunumCiz();const hedef=b.dataset.hh4Cevik?document.getElementById('hh4Cevik'):document.querySelector('#hh4 .hh4-sekmeler');if(hedef&&hedef.scrollIntoView)hedef.scrollIntoView({block:'start',behavior:'smooth'});
  }));
  kok.querySelectorAll('[data-hh4-filtre]').forEach(b=>b.addEventListener('click',()=>{S.akisFiltre=b.dataset.hh4Filtre;
   kok.querySelectorAll('[data-hh4-filtre]').forEach(x=>x.classList.toggle('acik',x===b));const k=kok.querySelector('[data-hh4-akis]');if(k)k.innerHTML=akisListe(S.eylem);}));
