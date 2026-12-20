@@ -40,12 +40,12 @@ function ipKart(x, data){
       } else govde += `<p class="ip-not">Teklif için bu sektörde faal bir şirketin ve en az %25 payın olmalı.</p>`;
       if (x.baskanim && ipNum(teklifSay) === 0) govde += `<button class="btn ikinci" onclick="ipHizmetIptal(${ipNum(x.id)})">İhaleyi iptal et</button>`;
     } else {
-      const sirketler = (data.kamu.insaat_sirketlerim || []);
+      const sirketler = (x.uygun_sirketlerim || data.kamu.insaat_sirketlerim || []);
       if (sirketler.length && !x.acan_benim) {
-        govde += `<div class="alan"><label>İnşaat şirketi</label><select id="ipS_k${ipNum(x.id)}">${sirketler.map(s => `<option value="${ipNum(s.id)}" ${s.yasak_bit || ipNum(s.deneyim) < ipNum(x.deneyim) ? "disabled" : ""}>${e(s.ad)}${s.yasak_bit ? " · ihale yasağı" : ""}${ipNum(s.deneyim) < ipNum(x.deneyim) ? " · deneyim yetersiz" : ""}</option>`).join("")}</select></div>
+        govde += `<div class="alan"><label>Teklif verecek şirket</label><select id="ipS_k${ipNum(x.id)}">${sirketler.map(s => `<option value="${ipNum(s.id)}" ${s.yasak_bit || ipNum(s.deneyim) < ipNum(x.deneyim) ? "disabled" : ""}>${e(s.ad)}${s.yasak_bit ? " · ihale yasağı" : ""}${ipNum(s.deneyim) < ipNum(x.deneyim) ? " · deneyim yetersiz" : ""}</option>`).join("")}</select></div>
           <div class="alan"><label>Kapalı teklif (${ipPara(Math.ceil(tutar * .4))} – ${ipPara(tutar)})</label><input id="ipT_k${ipNum(x.id)}" type="number" inputmode="numeric" min="${Math.ceil(tutar * .4)}" max="${tutar}" step="1000" placeholder="${Math.round(tutar * .85 / 1000) * 1000}"></div>
           <p class="ip-not">Yaklaşık yapım maliyeti ${ipPara(tutar * .7)}; düşük teklif şirketi zarara sokabilir.</p><button class="btn altin" onclick="ipTeklifVer('kamu',${ipNum(x.id)})">Kapalı teklif gönder</button>`;
-      } else if (!sirketler.length) govde += `<p class="ip-not">Bu ihale için faal bir inşaat şirketi gerekiyor.</p>`;
+      } else if (!sirketler.length) govde += `<p class="ip-not">Bu ihale için faal bir ${e(x.sektor_yazi || "inşaat")} şirketi gerekiyor.</p>`;
       teklifim.forEach(t => { govde += `<button class="btn ikinci" onclick="ipKamuGeri(${ipNum(x.id)},${ipNum(t.sirket_id)})">${e(t.sirket)} teklifini geri çek</button>`; });
     }
   } else if (belediye) {

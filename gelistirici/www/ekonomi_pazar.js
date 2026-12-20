@@ -269,7 +269,7 @@ async function ihaleEkrani(){
     const liste = PZ.ihaleSekme === "acik" ? v.acik : PZ.ihaleSekme === "yapim" ? v.yapim : v.biten;
     iskelet("Kamu ihaleleri", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${PZ_IKON.ihale}</span><div><h2>Devletin işini sen yap</h2>
-        <p class="alt">Belediye başkanları ve bakanlar kendi kasalarından ihale açar. İnşaat şirketleri kapalı zarfla teklif verir; en düşük geçerli teklif kazanır.</p></div></div>
+        <p class="alt">Belediye başkanları ve bakanlar kendi kasalarından ihale açar. İnşaat şirketleri (savunma ihalelerinde sanayi ve bilişim şirketleri) kapalı zarfla teklif verir; en düşük geçerli teklif kazanır.</p></div></div>
         <p class="pz-not">Yapım maliyeti yaklaşık bedelin %70'idir; daha düşük teklif zarar ettirir. İhaleyi açan, ortağı olduğu şirkete ihale veremez. Kazanan şirket ve ortakları gazetede yayımlanır.</p>
         ${(v.insaat_sirketlerim || []).length ? "" : `<p class="pz-not">Teklif verebilmek için bir inşaat şirketin olmalı.</p><button class="btn ikinci" onclick="ekranAc(sirketYonetimEkrani)">İnşaat şirketi kur</button>`}</div>
       <div class="segment" style="margin-bottom:12px">${sek.map(([k, a]) => `<button class="${PZ.ihaleSekme === k ? "aktif" : ""}" onclick="PZ.ihaleSekme='${k}';ihaleEkrani()">${a}</button>`).join("")}</div>
@@ -277,7 +277,7 @@ async function ihaleEkrani(){
   } catch (err) { pzHata("Kamu ihaleleri", err); }
 }
 function ihaleKartHtml(x, v){
-  const sirketler = v.insaat_sirketlerim || [];
+  const sirketler = x.uygun_sirketlerim || v.insaat_sirketlerim || [];
   const durum = x.durum === "acik" ? `<span class="rozet altin">Teklif: <span data-an="${new Date(x.bit).getTime()}">${kalan(new Date(x.bit).getTime() - simdi())}</span></span>`
     : x.durum === "yapim" ? `<span class="rozet">Teslim ${tarihSaat(x.teslim_at)}</span>`
     : x.durum === "tamam" ? (x.sonuc === "yakalandi" ? `<span class="rozet kirmizi">Denetime takıldı</span>` : `<span class="rozet yesil">Teslim edildi</span>`)
@@ -304,7 +304,7 @@ function ihaleKartHtml(x, v){
   return `<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${e(x.ad)}</b>
       <div class="kucuk">${e(x.kurum_ad)} · ${e(x.il)} · açan ${e(x.acan)}${x.acan_unvan ? " (" + e(x.acan_unvan) + ")" : ""}</div></div>${durum}</div>
     <div class="pz-grid"><span><small>Yaklaşık maliyet</small><b>${pzTL(x.tavan)}</b></span><span><small>Yapım süresi</small><b>${fmt(x.sure_gun)} gün</b></span><span><small>İle katkı</small><b>${x.gelisim ? "+" + fmt(x.gelisim, 1) + " gelişim" : ""}${x.gelisim && x.memnuniyet ? " · " : ""}${x.memnuniyet ? "+" + fmt(x.memnuniyet, 1) + " memnuniyet" : ""}</b></span></div>
-    ${x.deneyim ? `<p class="pz-not">En az ${fmt(x.deneyim)} teslim edilmiş iş deneyimi ister.</p>` : ""}${govde}</div>`;
+    ${x.deneyim ? `<p class="pz-not">En az ${fmt(x.deneyim)} teslim edilmiş iş deneyimi ister.</p>` : ""}${x.sektor_yazi && x.sektor_yazi !== "inşaat" ? `<p class="pz-not">Bu ihaleye ${e(x.sektor_yazi)} şirketleri girebilir${x.hazirlik ? "; teslim edilince ordunun hazırlığı +" + fmt(x.hazirlik) : ""}.</p>` : ""}${govde}</div>`;
 }
 function ihaleMasaHtml(v){
   const y = v.yetki || {};

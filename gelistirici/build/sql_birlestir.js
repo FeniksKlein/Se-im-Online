@@ -514,7 +514,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 20.12.2026: Dünya Masası — ülke ülke Hazine katkısı (±5 milyar/gün tavan) ve dünya dengeleri (rakip/dost ülkeler).
   'zz_20261220_dunya_denge_ticaret.sql',
   // 20.12.2026: Dünya Masası katkısı kazanç eğilimli (en çok +5 / −2,5 milyar ₺ günde).
-  'zz_20261220_dunya_katki_pozitif.sql'];
+  'zz_20261220_dunya_katki_pozitif.sql',
+  // 20.12.2026: Dünya Masası 2 — anlaşmalar + Meclis onayı, büyükelçiler (makam 'elci'), savunma ihaleleri; faz2 düğmesi.
+  'zz_20261220_dunya_anlasma_elci_ihale.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

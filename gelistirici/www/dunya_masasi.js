@@ -58,7 +58,11 @@
       '.dm .dm-kutu{padding:14px 12px;border-radius:18px;background:var(--panel,#151E3D);border:1px solid rgba(255,255,255,.07)}',
       '.dm .dm-kutu h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-size:15px;font-weight:800}',
       '.dm .dm-kutu h3 small{font-size:12px;font-weight:600;opacity:.65}',
-      '.dm .dm-sekmeler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}',
+      '.dm .dm-sekmeler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
+      '.dm .dm-anl{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}','.dm .dm-anl:last-child{border-bottom:0}',
+      '.dm .dm-anl b{font-size:14px}','.dm .dm-anl small{display:block;font-size:12px;opacity:.72;line-height:1.4;margin-top:2px}',
+      '.dm .dm-girdi,.dm-m .dm-girdi{width:100%;padding:11px 12px;border-radius:10px;background:var(--bg,#0E1530);border:1px solid rgba(164,184,255,.16);color:var(--txt);font:inherit;font-size:15px;margin-top:6px}',
+      '.dm .dm-aday{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}','.dm .dm-aday > div{flex:1;min-width:0}','.dm .dm-aday small{display:block;font-size:11.5px;opacity:.7}',
       '.dm .dm-sekmeler button{padding:9px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:var(--panel,#151E3D);color:var(--txt);font:inherit;font-size:13.5px;font-weight:700}',
       '.dm .dm-sekmeler button.secili{background:linear-gradient(145deg,#2f6db5,#1b3f73);border-color:transparent;color:#fff}',
       '.dm .dm-ulke{display:flex;align-items:center;gap:10px;width:100%;padding:10px 6px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}',
@@ -66,6 +70,8 @@
       '.dm .dm-bayrak{font-size:26px;line-height:1;width:34px;text-align:center;flex:none}',
       '.dm .dm-orta{flex:1;min-width:0}',
       '.dm .dm-orta b{display:block;font-size:15px}',
+      '.dm .dm-orta small b{display:inline;font-size:inherit}',
+      '.dm .dm-not{font-size:12px;opacity:.65;margin:8px 0 0;line-height:1.4}',
       '.dm .dm-orta small{display:block;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.dm .dm-etiket{display:inline-block;margin:3px 4px 0 0;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.07)}',
       '.dm .dm-etiket.mt{background:rgba(84,148,214,.2);color:#9cc4f0}.dm .dm-etiket.km{background:rgba(240,195,90,.16);color:#f0c35a}',
@@ -127,6 +133,7 @@
   var savYetkili = function () { var y = yetki(); return !!y.sav_bakan; };
   var ulusalYetkili = function () { var y = yetki(); return !!(y.sav_bakan || y.sav_yrd); };
   var gorunur = function (v) { return !!(v && (v.aktif || v.yonetici)); };
+  var faz2 = function () { var v = DM.v || {}; return !!(v.faz2 || v.yonetici); };
 
   var renkPuan = function (p) { return p >= 70 ? 'iyi' : p >= 50 ? 'orta' : 'kotu'; };
   var renkGerilim = function (g) { return g >= 60 ? 'kotu' : g >= 30 ? 'orta' : 'iyi'; };
@@ -160,6 +167,7 @@
     ciz();
   }
   window.dunyaMasasiEkrani = ekran;
+  try { if (typeof MAKAM_AD === 'object' && MAKAM_AD && !MAKAM_AD.elci) MAKAM_AD.elci = 'Büyükelçi'; } catch (_) {}
 
   function ciz() {
     var v = DM.v || {}, y = yetki();
@@ -169,14 +177,15 @@
       (v.ulkeler || []).length + ' ülke · dünya her gün 03.00 ve 15.00\'te güncellenir</span></div></div><div class="dm-kpiler">' +
       kpi('Dış Politika Endeksi', sayi(v.endeks, 1) + ' / 100', renkPuan(Number(v.endeks || 0))) +
       kpi('Ordunun hazırlığı', sayi(hazirlik, 0) + ' / 100', hazirlik >= 60 ? 'iyi' : hazirlik >= 40 ? 'orta' : 'kotu') +
-      kpi('Hazineye günlük etki', (hz > 0 ? '+' : '') + sayi(hz, 2) + ' milyar ₺', hz > 0 ? 'iyi' : hz < 0 ? 'kotu' : '') +
+      kpi('Hazineye günlük etki' + (Number(v.anlasma_gunluk) > 0 ? ' (anlaşmalar +' + sayi(v.anlasma_gunluk, 2) + ')' : ''), (hz > 0 ? '+' : '') + sayi(hz, 2) + ' milyar ₺', hz > 0 ? 'iyi' : hz < 0 ? 'kotu' : '') +
       kpi('Döviz kuruna etki', (kur > 0 ? '+%' : kur < 0 ? '−%' : '%') + sayi(Math.abs(kur), 2), kur < 0 ? 'iyi' : kur > 0 ? 'kotu' : '') +
       '</div></section>';
 
     var yetkiMetin = [];
-    if (y.dis_bakan) yetkiMetin.push('<b>Dışişleri yetkin var:</b> ziyaret, heyet ağırlama, nota ve büyükelçi çağırma.');
+    if (y.dis_bakan) yetkiMetin.push('<b>Dışişleri yetkin var:</b> ziyaret, heyet ağırlama, nota, büyükelçi çağırma ve anlaşma imzalama.');
     else if (y.dis_yrd) yetkiMetin.push('<b>Dışişleri Bakan Yardımcısısın:</b> yabancı heyet ağırlayabilirsin.');
-    if (y.sav_bakan) yetkiMetin.push('<b>Milli Savunma yetkin var:</b> ulusal, ortak ve sınır tatbikatı.');
+    if (y.sav_bakan) yetkiMetin.push('<b>Milli Savunma yetkin var:</b> tatbikatlar ve savunma ihaleleri.');
+    if (y.cb) yetkiMetin.push('<b>Cumhurbaşkanısın:</b> büyükelçileri sen atarsın; Meclis\'ten geçen anlaşmaları onaylar ya da veto edersin.');
     else if (y.sav_yrd) yetkiMetin.push('<b>Milli Savunma Bakan Yardımcısısın:</b> ulusal tatbikat düzenleyebilirsin.');
     var kasa = v.kasa ? ' Kasalar: Dışişleri ' + mr(v.kasa.disisleri) + ' · Milli Savunma ' + mr(v.kasa.savunma) + '.' : '';
     var gunluk = (y.dis_bakan || y.dis_yrd) ? ' Bugünkü diplomatik işlem: ' + Number(v.bugun_diplomasi || 0) + ' / ' + Number((v.kurallar || {}).diplomasi_gunluk_max || 6) + '.' : '';
@@ -189,14 +198,108 @@
       yon = '<div class="dm-yon"><p><b>Yönetici</b> · Sistem şu an <b class="' + (v.aktif ? 'iyi' : 'kotu') + '">' + (v.aktif ? 'AÇIK — oyuncular görüyor' : 'KAPALI — yalnız sen görüyorsun') + '</b>.' +
         (v.son_tick ? ' Son dünya güncellemesi: ' + esc(tarih(v.son_tick)) + '.' : ' Dünya henüz hiç güncellenmedi.') + '</p>' +
         (v.aktif ? '<button class="dm-btn sert" onclick="dunyaYon(\'yon_kapat\')">Oyunculara kapat</button>' : '<button class="dm-btn" onclick="dunyaYon(\'yon_ac\')">Oyunculara aç</button>') +
+        '<p style="margin-top:8px"><b>Anlaşmalar, büyükelçiler, savunma ihaleleri:</b> <b class="' + (v.faz2 ? 'iyi' : 'kotu') + '">' + (v.faz2 ? 'AÇIK' : 'KAPALI — yalnız sen görüyorsun') + '</b></p>' +
+        (v.faz2 ? '<button class="dm-btn sert" onclick="dunyaYon(\'yon_faz2_kapat\')">Bu bölümleri kapat</button>' : '<button class="dm-btn" onclick="dunyaYon(\'yon_faz2_ac\')">Bu bölümleri oyunculara aç</button>') +
         '</div>';
     }
 
-    var sekmeler = [['ulkeler', 'Ülkeler'], ['savunma', 'Savunma'], ['haberler', 'Haberler'], ['nasil', 'Nasıl işler?']];
-    var sek = '<div class="dm-sekmeler">' + sekmeler.map(function (s) { return '<button type="button" class="' + (DM.sekme === s[0] ? 'secili' : '') + '" onclick="dunyaMasasiEkrani(\'' + s[0] + '\')">' + s[1] + '</button>'; }).join('') + '</div>';
+    var sekmeler = faz2() ? [['ulkeler', 'Ülkeler'], ['anlasma', 'Anlaşmalar'], ['elci', 'Büyükelçiler'], ['savunma', 'Savunma'], ['haberler', 'Haberler'], ['nasil', 'Nasıl işler?']]
+      : [['ulkeler', 'Ülkeler'], ['savunma', 'Savunma'], ['haberler', 'Haberler'], ['nasil', 'Nasıl işler?']];
+    if (!faz2() && (DM.sekme === 'anlasma' || DM.sekme === 'elci')) DM.sekme = 'ulkeler';
+    var sek = '<div class="dm-sekmeler"' + (faz2() ? '' : ' style="grid-template-columns:repeat(4,minmax(0,1fr))"') + '>' + sekmeler.map(function (s) { return '<button type="button" class="' + (DM.sekme === s[0] ? 'secili' : '') + '" onclick="dunyaMasasiEkrani(\'' + s[0] + '\')">' + s[1] + '</button>'; }).join('') + '</div>';
 
-    var govde = DM.sekme === 'savunma' ? savunmaHtml() : DM.sekme === 'haberler' ? haberHtml(25) : DM.sekme === 'nasil' ? nasilHtml() : ulkeHtml();
-    iskelet('Dünya Masası', '<div class="dm">' + kunye + yon + yetkiKutu + sek + govde + '</div>', { geri: true });
+    var govde = DM.sekme === 'savunma' ? savunmaHtml() : DM.sekme === 'haberler' ? haberHtml(25) : DM.sekme === 'nasil' ? nasilHtml() : DM.sekme === 'anlasma' ? anlasmaHtml() : DM.sekme === 'elci' ? elciHtml() : ulkeHtml();
+    iskelet('Dünya Masası', '<div class="dm">' + kunye + yon + (faz2() ? elciKutu() : '') + yetkiKutu + sek + govde + '</div>', { geri: true });
+  }
+
+  var ANL_KISA = { ticaret: 'Ticaret', turizm: 'Turizm', enerji: 'Enerji', savunma: 'Savunma' };
+  var anlTur = function (kod) { return ((DM.v || {}).anlasma_turleri || []).filter(function (t) { return t.kod === kod; })[0] || null; };
+  var anlAd = function (kod, kisa) { if (kisa) return (ANL_KISA[kod] || kod) + ' anl.'; var t = anlTur(kod); return t ? t.ad : kod; };
+  var ulkeBul = function (kod) { return ((DM.v || {}).ulkeler || []).filter(function (u) { return u.kod === kod; })[0] || null; };
+  var elciAd = function (kod) { var e = ((DM.v || {}).elciler || {})[kod]; return e ? (e.ad || e.kad) : ''; };
+  var ANL_DURUM = { mecliste: ['Meclis\'te', 'orta'], yururlukte: ['Yürürlükte', 'iyi'], reddedildi: ['Onaylanmadı', 'kotu'], sona_erdi: ['Süresi doldu', ''] };
+  var KANUN_DURUM = { gorusmede: 'görüşmede', oylamada: 'oylamada', cb_onayinda: 'Cumhurbaşkanı onayında', israr: 'veto sonrası ısrar oylamasında' };
+
+  // Bir ülke için anlaşma uygunluğu: [uygun mu, neden]
+  function anlUygun(u, t) {
+    var v = DM.v || {}, akt = (v.anlasmalar || []).filter(function (a) { return a.ulke === u.kod && a.tur === t.kod && (a.durum === 'mecliste' || a.durum === 'yururlukte'); })[0];
+    if (akt) return [false, akt.durum === 'mecliste' ? 'Meclis\'te bekliyor' : 'Yürürlükte (' + tarih(akt.bitis).split(' ').slice(0, 2).join(' ') + '\'a kadar)'];
+    if (t.sektor && (u.sektorler || []).indexOf(t.sektor) < 0)
+      return [false, 'Bu ülkeyle ' + (t.sektor === 'turizm' ? 'turizm' : 'enerji') + ' bağı yok'];
+    var min = u.ittifak && t.muttefik_min != null ? Number(t.muttefik_min) : Number(t.min_iliski);
+    if (Number(u.iliski) < min) return [false, 'İlişki en az ' + sayi(min, 0) + ' olmalı'];
+    if (Number(u.gerilim) > Number(t.max_gerilim)) return [false, 'Gerilim en çok ' + sayi(t.max_gerilim, 0) + ' olmalı'];
+    var bekleyen = (v.anlasmalar || []).filter(function (a) { return a.durum === 'mecliste'; }).length;
+    if (bekleyen >= 2) return [false, 'Meclis\'te zaten 2 anlaşma bekliyor'];
+    return [true, ''];
+  }
+  function anlEtki(t, u) {
+    var g = Number(t.gunluk) * Number((u && u.agirlik) || 1);
+    var p = [];
+    if (Number(t.gunluk) > 0) p.push('30 gün Hazine\'ye günde ' + (u && u.agirlik ? '~' + sayi(g, 2) : '+') + ' milyar ₺');
+    p.push('ilişki +' + sayi(t.iliski, 0)); if (Number(t.ticaret)) p.push('ticaret +' + sayi(t.ticaret, 0));
+    if (Number(t.hazirlik)) p.push('ordunun hazırlığı +' + sayi(t.hazirlik, 0));
+    return p.join(', ');
+  }
+
+  function anlasmaHtml() {
+    var v = DM.v || {}, liste = v.anlasmalar || [];
+    var satir = function (a) {
+      var u = ulkeBul(a.ulke) || {}, d = ANL_DURUM[a.durum] || [a.durum, ''];
+      var ek = a.durum === 'mecliste' ? ' · ' + esc(KANUN_DURUM[a.kanun_durum] || 'Meclis gündeminde')
+        : a.durum === 'yururlukte' ? ' · ' + esc(tarih(a.bitis)) + '\'a kadar · günde +' + sayi(a.gunluk, 2) + ' milyar ₺'
+        : a.sonuc ? ' · ' + esc(a.sonuc) : '';
+      return '<div class="dm-anl"><b>' + esc((u.bayrak || '') + ' ' + (u.ad || a.ulke)) + ' · ' + esc(anlAd(a.tur)) + '</b><small><span class="' + d[1] + '">' + esc(d[0]) + '</span>' + ek + ' · imzalayan ' + esc(a.imzalayan || '-') + '</small></div>';
+    };
+    var akt = liste.filter(function (a) { return a.durum === 'yururlukte' || a.durum === 'mecliste'; }), eski = liste.filter(function (a) { return a.durum !== 'yururlukte' && a.durum !== 'mecliste'; });
+    var turler = (v.anlasma_turleri || []).map(function (t) {
+      return '<div class="dm-anl"><b>' + esc(t.ad) + '</b><small>' + esc(t.aciklama) + ' Kabul edilirse: ' + esc(anlEtki(t)) + ' (büyük ülkelerde daha fazla). İmza bedeli ' + mr(t.bedel) + ' (Dışişleri kasasından).</small></div>';
+    }).join('');
+    return '<section class="dm-kutu"><h3><span>Yürürlükte ve Meclis\'te</span><small>günde +' + sayi(v.anlasma_gunluk, 2) + ' milyar ₺</small></h3>' +
+      (akt.length ? akt.map(satir).join('') : '<p class="alt" style="margin:0">Şu an yürürlükte ya da Meclis\'te bekleyen anlaşma yok.</p>') +
+      (disYetkili() ? '<p class="dm-not" style="margin-top:8px">Anlaşma imzalamak için <b>Ülkeler</b> sekmesinden bir ülkeye dokun.</p>' : '') + '</section>' +
+      (eski.length ? '<section class="dm-kutu"><h3><span>Son 14 gün</span></h3>' + eski.map(satir).join('') + '</section>' : '') +
+      '<section class="dm-kutu"><h3><span>Anlaşma türleri</span><small>nasıl işler</small></h3>' + turler +
+      '<p class="dm-not" style="margin-top:8px">Dışişleri Bakanı imzalar → "…Onaylanmasının Uygun Bulunduğuna Dair Kanun" Meclis\'e gelir → vekiller oylar → Cumhurbaşkanı onaylar ya da veto eder. Meclis reddederse o ülkeyle ilişki 4, güven 3 puan düşer.</p></section>';
+  }
+
+  function elciKutu() {
+    var v = DM.v || {}, h = '';
+    (v.elci_tekliflerim || []).forEach(function (t) {
+      var u = ulkeBul(t.ulke) || {};
+      h += '<div class="dm-yetki"><b>Büyükelçilik teklifi:</b> Cumhurbaşkanı ' + esc(t.teklif_eden) + ' seni <b>' + esc((u.bayrak || '') + ' ' + (u.ad || t.ulke)) + ' Büyükelçisi</b> yapmak istiyor. Maaş günde ' + sayi(v.elci_maas, 0) + ' ₺. Büyükelçi başka kamu görevi yapamaz.' +
+        '<div style="margin-top:8px"><button class="dm-btn" onclick="dunyaElciYanit(' + Number(t.id) + ',true)">Kabul et</button> <button class="dm-btn sert" onclick="dunyaElciYanit(' + Number(t.id) + ',false)">Reddet</button></div></div>';
+    });
+    var b = v.benim_elci;
+    if (b) {
+      var u = ulkeBul(b.ulke) || {}, son = b.son || {};
+      var is = function (tur, ad, acik, saat) {
+        var bt = bitis(son[tur], saat);
+        return '<div class="dm-tat"><div class="dm-orta"><b>' + ad + '</b><small>' + acik + (bt ? ' <span class="orta">Yeniden: ' + esc(tarih(bt)) + '</span>' : '') + '</small></div><button class="dm-btn" ' + (bt ? 'disabled' : '') + ' onclick="dunyaElciIs(\'' + tur + '\')">Yap</button></div>';
+      };
+      h += '<section class="dm-kutu"><h3><span>' + esc((u.bayrak || '') + ' ' + (u.ad || b.ulke)) + ' Büyükelçiliğim</span><small>' + esc(tarih(b.bas).split(' ').slice(0, 2).join(' ')) + '\'dan beri</small></h3>' +
+        is('elci_kultur', 'Türk kültür haftası', 'İlişki +1,5, güven +0,5. Dışişleri kasasından 0,1 milyar ₺. Günde bir.', 24) +
+        is('elci_ticaret', 'Ticaret heyeti ağırla', 'Ticaret +3, ilişki +0,5. Dışişleri kasasından 0,15 milyar ₺. İki günde bir.', 48) +
+        is('elci_rapor', 'Durum raporu gönder', 'Cumhurbaşkanı ve Dışişleri Bakanına rapor; güven +1. Günde bir.', 24) +
+        '<p class="dm-not">Son 3 günde oyuna girdiğin sürece görev yaptığın ülkeyle ilişki her gün kendiliğinden +0,3 artar.</p>' +
+        '<button class="btn ikinci" style="margin-top:8px" onclick="dunyaElciIs(\'elci_istifa\')">Görevden istifa et</button></section>';
+    }
+    return h;
+  }
+
+  function elciHtml() {
+    var v = DM.v || {}, y = yetki(), bekleyen = v.elci_bekleyen || {};
+    var dolu = Object.keys(v.elciler || {}).length;
+    return '<section class="dm-kutu"><h3><span>Büyükelçiler</span><small>' + dolu + ' / ' + (v.ulkeler || []).length + ' dolu · maaş günde ' + sayi(v.elci_maas, 0) + ' ₺</small></h3>' +
+      (v.ulkeler || []).map(function (u) {
+        var e = (v.elciler || {})[u.kod], bk = bekleyen[u.kod];
+        var sag = '';
+        if (y.cb) sag = e ? '<button class="dm-btn sert" onclick="dunyaElciAl(\'' + esc(u.kod) + '\')">Görevden al</button>' : '<button class="dm-btn" onclick="dunyaElciAta(\'' + esc(u.kod) + '\')">Ata</button>';
+        return '<div class="dm-tat"><span class="dm-bayrak">' + esc(u.bayrak) + '</span><div class="dm-orta"><b>' + esc(u.ad) + '</b><small>' +
+          (e ? 'Büyükelçi: <b>' + esc(e.ad || e.kad) + '</b> · ' + esc(tarih(e.bas).split(' ').slice(0, 2).join(' ')) + '\'dan beri' : 'Büyükelçi atanmadı') +
+          (bk ? ' · <span class="orta">' + esc(bk.aday) + ' teklifi bekliyor</span>' : '') + '</small></div>' + sag + '</div>';
+      }).join('') +
+      '<p class="dm-not" style="margin-top:8px">Büyükelçileri Cumhurbaşkanı atar; aday 72 saat içinde kabul ederse göreve başlar. Büyükelçi başka kamu görevi (vekillik, bakanlık, belediye başkanlığı…) yapamaz; başka bir göreve gelirse elçiliği kendiliğinden biter.</p></section>';
   }
 
   function ulkeHtml() {
@@ -204,7 +307,8 @@
     return '<section class="dm-kutu"><h3><span>Ülkeler</span><small>dokun: ayrıntı ve işlemler</small></h3>' + u.map(function (x) {
       return '<button type="button" class="dm-ulke" onclick="dunyaUlke(\'' + esc(x.kod) + '\')"><span class="dm-bayrak">' + esc(x.bayrak) + '</span><span class="dm-orta"><b>' + esc(x.ad) + '</b><small>' + esc(x.aciklama) + ' · Lider: ' + esc(x.lider) + '</small>' +
         (x.ittifak ? '<span class="dm-etiket mt">Müttefik</span>' : '') + (x.komsu ? '<span class="dm-etiket km">Komşu</span>' : '') +
-        '<span class="dm-etiket">İlişki ' + isaretli(x.iliski) + '</span><span class="dm-etiket ' + renkGerilim(x.gerilim) + '">Gerilim ' + sayi(x.gerilim, 0) + '</span>' + katkiEtiket(x.katki) +
+        '<span class="dm-etiket">İlişki ' + isaretli(x.iliski) + '</span><span class="dm-etiket ' + renkGerilim(x.gerilim) + '">Gerilim ' + sayi(x.gerilim, 0) + '</span>' + katkiEtiket(Number(x.katki || 0) + Number(x.anlasma_katki || 0)) + (faz2() ? (x.anlasmalar || []) : []).map(function (a) { return '<span class="dm-etiket mt">' + esc(anlAd(a, true)) + '</span>'; }).join('') +
+        (faz2() && elciAd(x.kod) ? '<span class="dm-etiket">Elçi: ' + esc(elciAd(x.kod)) + '</span>' : '') +
         iliskiCubuk(x.iliski) + '</span><span class="dm-puan"><b class="' + renkPuan(x.puan) + '">' + sayi(x.puan, 0) + '</b><small>puan</small></span></button>';
     }).join('') + '</section>';
   }
@@ -236,7 +340,12 @@
       satir('ulusal', 'Ulusal tatbikat', 'Ordunun hazırlığını artırır; bakan yardımcısı da düzenleyebilir.') +
       satir('ortak', 'Ortak tatbikat', 'Müttefik bir ülkeyle yapılır; hazırlık ve o ülkeyle ilişki artar.') +
       satir('sinir', 'Sınırda gövde gösterisi', 'Komşu bir ülkeye karşı yapılır; o ülkedeki gerilimi düşürür ama ilişki zarar görür.') +
-      '</section>';
+      '</section>' + (!faz2() ? '' :
+      '<section class="dm-kutu"><h3><span>Savunma ihaleleri</span><small>Milli Savunma Bakanı açar</small></h3>' +
+      '<p class="alt" style="margin:0 0 6px;font-size:12.5px">Bakan kendi kasasından ihale açar; şirketler kapalı zarfla teklif verir, en düşük geçerli teklif kazanır. İş teslim edilince ordunun hazırlığı artar.</p>' +
+      [['Zırhlı araç üretimi', 'sanayi', 4], ['İnsansız hava aracı (İHA)', 'sanayi ve bilişim · 1 iş deneyimi', 6], ['Siber güvenlik yazılımı', 'bilişim', 3], ['Mühimmat ve teçhizat', 'sanayi', 4], ['Askerî tesis yenileme', 'inşaat', 2]]
+        .map(function (x) { return '<div class="dm-anl"><b>' + x[0] + '</b><small>Girebilen şirketler: ' + x[1] + ' · hazırlık +' + x[2] + '</small></div>'; }).join('') +
+      (typeof window.ihaleEkrani === 'function' || typeof ihaleEkrani === 'function' ? '<button class="btn" style="margin-top:10px" onclick="dunyaIhaleAc()">Savunma ihalelerine git</button>' : '') + '</section>');
   }
 
   function nasilHtml() {
@@ -250,10 +359,13 @@
         '<b>Heyet ağırlama</b> (' + mr(k.agirlama_bedel) + ', ' + (k.agirlama_bekleme_saat || 72) + ' saatte bir): ilişki +2, heyetin ağırlandığı il gelişir; bakan yardımcısı da yapabilir. ' +
         '<b>Nota</b> (' + mr(k.nota_bedel) + ', ' + (k.nota_bekleme_saat || 24) + ' saatte bir): ilişki −6, gerilim +4. ' +
         '<b>Büyükelçiyi çağırma</b> (' + mr(k.cagri_bedel) + ', ' + (k.cagri_bekleme_gun || 7) + ' günde bir): ilişki −12, güven −5, gerilim +8. Sert çıkışlar halkta biraz memnuniyet yaratır ama bu artış günde yalnız bir kez sayılır. Dışişleri günde en çok ' + (k.diplomasi_gunluk_max || 6) + ' diplomatik işlem yapabilir.'],
-      ['Milli Savunma Bakanı neler yapar?', 'Ulusal, ortak (müttefikle) ve sınır (komşuya karşı) tatbikatları düzenler; ordunun hazırlığını yüksek tutar. Bütün bedeller bakanlık kasasından ödenir.'],
+      ['Milli Savunma Bakanı neler yapar?', 'Ulusal, ortak (müttefikle) ve sınır (komşuya karşı) tatbikatları düzenler' + (faz2() ? ' ve savunma ihaleleri açar (zırhlı araç, İHA, siber güvenlik, mühimmat). Bu ihalelere sanayi ve bilişim şirketleri teklif verir; iş teslim edilince ordunun hazırlığı artar' : '; ordunun hazırlığını yüksek tutar') + '. Bütün bedeller bakanlık kasasından ödenir.'],
+      ['Anlaşmalar nasıl işler?', 'Dışişleri Bakanı bir ülkeyle ticaret, turizm, enerji ya da savunma anlaşması imzalar. Gerçekteki gibi "…Anlaşmasının Onaylanmasının Uygun Bulunduğuna Dair Kanun" Meclis\'e gelir; vekiller oylar, Cumhurbaşkanı onaylar ya da veto eder. Yürürlüğe giren anlaşma 30 gün boyunca Hazine\'ye her gün ek para getirir ve ilişkiyi artırır; süre bitince yeniden imzalanabilir. Meclis reddederse o ülkeyle ilişki 4, güven 3 puan düşer. Meclis\'te aynı anda en çok 2 anlaşma bekleyebilir.'],
+      ['Büyükelçiler ne yapar?', 'Her ülkeye bir büyükelçi atanabilir. Büyükelçiyi Cumhurbaşkanı atar, aday kabul edince göreve başlar ve maaş alır. Elçi kültür haftası (ilişki), ticaret heyeti (ticaret) ve durum raporu (güven) yapar; oyuna girdiği sürece ilişki her gün kendiliğinden biraz artar. Büyükelçi başka kamu görevi yapamaz.'],
       ['Bakanlık boşsa ne olur?', 'Dışişleri boşken Cumhurbaşkanı vekâleten işlem yapar. Bakan yardımcıları yalnız kendilerine açık işlemleri yapabilir.'],
       ['Savaş var mı?', 'Hayır. Gerilim 3 gün boyunca 80\'in üstünde kalırsa uluslararası arabulucular devreye girer ve gerilimi düşürür.']
     ];
+    if (!faz2()) sss = sss.filter(function (x) { return !/^(Anlaşmalar nasıl|Büyükelçiler ne)/.test(x[0]); });
     return '<section class="dm-kutu dm-sss"><h3><span>Nasıl işler?</span></h3>' + sss.map(function (x) { return '<details><summary>' + esc(x[0]) + '</summary><p>' + x[1] + '</p></details>'; }).join('') + '</section>';
   }
 
@@ -275,6 +387,14 @@
       iliskiCubukModal(u.iliski) +
       '<p class="dm-not" style="opacity:1">Hazine\'ye katkısı: <b class="' + (Number(u.katki) > 0.005 ? 'iyi' : Number(u.katki) < -0.005 ? 'kotu' : '') + '">' + katkiYazi(u.katki) + '</b> · ilişki, gerilim ve ticaret iyileştikçe artar, kötüleştikçe zarara döner.</p>' +
       '<h4 style="margin:12px 0 2px;font-size:14px">Dünya dengeleri</h4>' + dengeHtml(u) +
+      (!faz2() ? '' : '<p class="dm-not" style="opacity:1">Büyükelçi: <b>' + esc(elciAd(u.kod) || 'atanmadı') + '</b></p>' +
+      '<h4 style="margin:12px 0 2px;font-size:14px">Anlaşmalar</h4>' +
+      ((DM.v || {}).anlasma_turleri || []).map(function (t) {
+        var uy = anlUygun(u, t), yet = disYetkili();
+        return '<div class="dm-m-is"><div><b>' + esc(t.ad) + '</b><small>Kabul edilirse: ' + esc(anlEtki(t, u)) + '. İmza bedeli ' + mr(t.bedel) + '.' + (uy[0] ? '' : ' <span class="orta">' + esc(uy[1]) + '</span>') + '</small></div>' +
+          '<button class="dm-btn" ' + (!yet || !uy[0] ? 'disabled' : '') + ' onclick="dunyaAnlasma(\'' + esc(u.kod) + '\',\'' + esc(t.kod) + '\')">İmzala</button></div>';
+      }).join('') +
+      (!disYetkili() ? '<p class="dm-not">Anlaşmayı Dışişleri Bakanı imzalar, Meclis oylar.</p>' : '')) +
       '<h4 style="margin:12px 0 2px;font-size:14px">Dışişleri işlemleri</h4>' +
       islem('ziyaret', 'Resmî ziyaret', 'İlişki 3–8 artar, gerilim −3, güven +1. Sert liderde kazanç az, gerilim 60\'ı aşmışsa yarıya iner.', k.ziyaret_bedel, Number(k.ziyaret_bekleme_saat || 48), u.son_ziyaret, disYetkili()) +
       islem('agirlama', 'Heyet ağırla', 'İlişki +2 ve seçtiğin il gelişir.', k.agirlama_bedel, Number(k.agirlama_bekleme_saat || 72), u.son_agirlama, agirlamaYetkili()) +
@@ -320,6 +440,58 @@
     };
   };
 
+  window.dunyaAnlasma = function (kod, tur) {
+    var u = ulkeBul(kod), t = anlTur(tur); if (!u || !t) return;
+    modal('<h3>' + esc(u.bayrak + ' ' + u.ad + ' · ' + t.ad) + '</h3><p class="alt">' + esc(t.aciklama) + '</p>' +
+      '<p class="alt">İmza bedeli ' + mr(t.bedel) + ' Dışişleri kasasından ödenir. Anlaşma "Onaylanmasının Uygun Bulunduğuna Dair Kanun" olarak Meclis\'e gider; vekiller oylar, Cumhurbaşkanı onaylar ya da veto eder.</p>' +
+      '<p class="alt"><b>Kabul edilirse:</b> ' + esc(anlEtki(t, u)) + '. Rakip ülkeler biraz soğuyabilir.<br><b>Reddedilirse:</b> ' + esc(u.ad) + ' ile ilişki 4, güven 3 puan düşer.</p>' +
+      '<button class="btn altin" id="dmOnay">İmzala ve Meclis\'e gönder</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+    var b = document.getElementById('dmOnay');
+    if (b) b.onclick = function () { b.disabled = true; DM.sekme = 'anlasma'; gonder('anlasma', { ulke: kod, tur: tur }); };
+  };
+  window.dunyaElciYanit = function (id, kabul) { gonder('elci_yanit', { teklif: id, kabul: !!kabul }); };
+  window.dunyaElciIs = function (tur) {
+    if (tur === 'elci_istifa') {
+      try { if (typeof onayla === 'function') return onayla('Büyükelçilikten istifa', 'Görevin ve maaşın sona erer.', 'İstifa et', true).then(function (e) { if (e) gonder('elci_istifa', {}); }); } catch (_) {}
+      return gonder('elci_istifa', {});
+    }
+    if (tur === 'elci_rapor') {
+      modal('<h3>Durum raporu</h3><p class="alt">Rapor, ülkenin güncel durumuyla birlikte Cumhurbaşkanı ve Dışişleri Bakanına bildirim olarak gider.</p><div class="alan"><label>Notun (isteğe bağlı)</label><textarea id="dmRapor" class="dm-girdi" rows="4" maxlength="600"></textarea></div>' +
+        '<button class="btn altin" id="dmOnay">Gönder</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+      var b = document.getElementById('dmOnay');
+      if (b) b.onclick = function () { b.disabled = true; gonder('elci_rapor', { metin: (document.getElementById('dmRapor') || {}).value || '' }); };
+      return;
+    }
+    gonder(tur, {});
+  };
+  window.dunyaElciAl = function (kod) {
+    var u = ulkeBul(kod) || {};
+    var f = function () { DM.sekme = 'elci'; gonder('elci_al', { ulke: kod }); };
+    try { if (typeof onayla === 'function') return onayla(esc(u.ad) + ' Büyükelçisi görevden alınsın mı?', 'Elçinin görevi ve maaşı sona erer.', 'Görevden al', true).then(function (e) { if (e) f(); }); } catch (_) {}
+    f();
+  };
+  window.dunyaElciAta = function (kod) {
+    var u = ulkeBul(kod) || {};
+    modal('<h3>' + esc(u.bayrak + ' ' + u.ad) + ' Büyükelçisi ata</h3><p class="alt">Adını ya da kullanıcı adını yaz, listeden seç. Teklif adaya gider; 72 saat içinde kabul ederse göreve başlar. Başka kamu görevi olan biri büyükelçi olamaz.</p>' +
+      '<input id="dmAra" class="dm-girdi" placeholder="En az 2 harf yaz…" autocomplete="off"><div id="dmAdaylar" style="margin-top:6px"></div><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+    var zam = null, kutu = document.getElementById('dmAdaylar'), inp = document.getElementById('dmAra');
+    if (!inp) return;
+    inp.oninput = function () {
+      clearTimeout(zam);
+      zam = setTimeout(function () {
+        var q = inp.value.trim(); if (q.length < 2) { kutu.innerHTML = ''; return; }
+        API.rpc('dunya_islem', { p_islem: 'elci_aday', p_veri: { ara: q } }).then(function (l) {
+          kutu.innerHTML = (l || []).map(function (a) {
+            return '<div class="dm-aday"><div><b>' + esc(a.ad) + '</b><small>@' + esc(a.kad) + (a.il ? ' · ' + esc(a.il) : '') + (a.gorev ? ' · <span class="kotu">' + esc(a.gorev) + '</span>' : '') + '</small></div>' +
+              '<button class="dm-btn" ' + (a.gorev ? 'disabled' : '') + ' data-kad="' + esc(a.kad) + '">Teklif et</button></div>';
+          }).join('') || '<p class="alt">Sonuç yok.</p>';
+          kutu.querySelectorAll('button[data-kad]').forEach(function (bt) { bt.onclick = function () { bt.disabled = true; DM.sekme = 'elci'; gonder('elci_ata', { ulke: kod, kad: bt.getAttribute('data-kad') }); }; });
+        }).catch(function (err) { kutu.innerHTML = '<p class="alt">' + esc(hata(err)) + '</p>'; });
+      }, 300);
+    };
+    inp.focus();
+  };
+
   window.dunyaTatbikat = function (tur) {
     var v = DM.v || {}, ulkeler = (v.ulkeler || []).filter(function (u) { return tur === 'ortak' ? u.ittifak : tur === 'sinir' ? u.komsu : false; });
     var ad = { ulusal: 'Ulusal tatbikat', ortak: 'Ortak tatbikat', sinir: 'Sınırda gövde gösterisi' }[tur];
@@ -335,7 +507,17 @@
     };
   };
 
+  window.dunyaIhaleAc = function () {
+    try { if (typeof PZ === 'object' && PZ) PZ.ihaleSekme = savYetkili() ? 'masa' : 'acik'; } catch (_) {}
+    try { ekranAc(window.ihaleEkrani || ihaleEkrani); } catch (_) {}
+  };
+
   window.dunyaYon = function (islem) {
+    if (islem === 'yon_faz2_ac' || islem === 'yon_faz2_kapat') {
+      var ac2 = islem === 'yon_faz2_ac', f2 = function () { gonder(islem, {}); };
+      try { if (typeof onayla === 'function') return onayla(ac2 ? 'Yeni bölümler açılsın mı?' : 'Yeni bölümler kapatılsın mı?', ac2 ? 'Anlaşmalar, büyükelçiler ve savunma ihaleleri bütün oyunculara açılır.' : 'Oyuncular bu bölümleri göremez.', ac2 ? 'Aç' : 'Kapat', !ac2).then(function (e) { if (e) f2(); }); } catch (_) {}
+      return f2();
+    }
     var acik = islem === 'yon_ac';
     var f = function () { gonder(islem, {}, acik ? 'Dünya Masası oyunculara açıldı.' : 'Dünya Masası oyunculara kapatıldı.'); };
     try { if (typeof onayla === 'function') return onayla(acik ? 'Oyunculara açılsın mı?' : 'Oyunculara kapatılsın mı?', acik ? 'Bütün oyuncular Dünya Masası\'nı görür; dünya günde iki kez güncellenmeye ve ekonomiyi etkilemeye başlar.' : 'Oyuncular Dünya Masası\'nı göremez; dünya donar.', acik ? 'Aç' : 'Kapat', !acik).then(function (e) { if (e) f(); }); } catch (_) {}
@@ -349,7 +531,7 @@
     var u = (v.ulkeler || []);
     var enIyi = u.slice().sort(function (a, b) { return b.puan - a.puan; })[0], enKotu = u.slice().sort(function (a, b) { return a.puan - b.puan; })[0];
     return '<button type="button" class="dm-kart" onclick="ekranAc(dunyaMasasiEkrani)">' + KART_IK + '<span class="dm-kart-g"><small>' + (kisa || 'Dış politika · savunma') + '</small><b>Dünya Masası · endeks ' + sayi(v.endeks, 0) + '</b><em>' +
-      (enIyi && enKotu ? 'En iyi: ' + esc(enIyi.bayrak + ' ' + enIyi.ad) + ' · en gergin: ' + esc(enKotu.bayrak + ' ' + enKotu.ad) : '12 ülke, tatbikatlar ve dünya haberleri') + '</em></span><span class="dm-ok">›</span></button>';
+      ((v.elci_tekliflerim || []).length ? '<span style="color:#f0c35a">Sana büyükelçilik teklifi var! Dokun ve yanıtla.</span>' : enIyi && enKotu ? 'En iyi: ' + esc(enIyi.bayrak + ' ' + enIyi.ad) + ' · en gergin: ' + esc(enKotu.bayrak + ' ' + enKotu.ad) : '12 ülke, tatbikatlar ve dünya haberleri') + '</em></span><span class="dm-ok">›</span></button>';
   }
   function kartEkle(baslik) {
     var ic = document.getElementById('icerik'); if (!ic || ic.querySelector('.dm-kart')) return;
