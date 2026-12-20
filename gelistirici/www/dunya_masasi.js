@@ -267,7 +267,9 @@
     var v = DM.v || {}, h = '';
     (v.elci_tekliflerim || []).forEach(function (t) {
       var u = ulkeBul(t.ulke) || {};
-      h += '<div class="dm-yetki"><b>Büyükelçilik teklifi:</b> Cumhurbaşkanı ' + esc(t.teklif_eden) + ' seni <b>' + esc((u.bayrak || '') + ' ' + (u.ad || t.ulke)) + ' Büyükelçisi</b> yapmak istiyor. Maaş günde ' + sayi(v.elci_maas, 0) + ' ₺. Büyükelçi başka kamu görevi yapamaz.' +
+      h += '<div class="dm-yetki"><b>Büyükelçilik teklifi:</b> Cumhurbaşkanı ' + esc(t.teklif_eden) + ' seni <b>' + esc((u.bayrak || '') + ' ' + (u.ad || t.ulke)) + ' Büyükelçisi</b> yapmak istiyor. Maaş günde ' + sayi(v.elci_maas, 0) + ' ₺. Büyükelçi vali gibi bağımsız ve tek görevlidir: partiye üye olamaz, aday olamaz, başka görev alamaz.' +
+        ((t.dusecek || []).length ? '<p class="dm-not kotu" style="margin-top:6px">⚠️ <b>Kabul edersen şunlar düşer:</b> ' + esc(t.dusecek.join(', ')) + '</p>' : '') +
+        (t.engel ? '<p class="dm-not kotu" style="margin-top:6px">Şu an kabul edemezsin: ' + esc(t.engel) + '.</p>' : '') +
         '<div style="margin-top:8px"><button class="dm-btn" onclick="dunyaElciYanit(' + Number(t.id) + ',true)">Kabul et</button> <button class="dm-btn sert" onclick="dunyaElciYanit(' + Number(t.id) + ',false)">Reddet</button></div></div>';
     });
     var b = v.benim_elci;
@@ -449,7 +451,14 @@
     var b = document.getElementById('dmOnay');
     if (b) b.onclick = function () { b.disabled = true; DM.sekme = 'anlasma'; gonder('anlasma', { ulke: kod, tur: tur }); };
   };
-  window.dunyaElciYanit = function (id, kabul) { gonder('elci_yanit', { teklif: id, kabul: !!kabul }); };
+  window.dunyaElciYanit = function (id, kabul) {
+    var f = function () { gonder('elci_yanit', { teklif: id, kabul: !!kabul }); };
+    var t = ((DM.v || {}).elci_tekliflerim || []).filter(function (x) { return Number(x.id) === Number(id); })[0] || {};
+    if (kabul && (t.dusecek || []).length) {
+      try { if (typeof onayla === 'function') return onayla('Büyükelçiliği kabul ediyor musun?', 'Büyükelçi bağımsız ve tek görevlidir. Kabul edersen şunlar düşer: ' + t.dusecek.join(', ') + '. Bu geri alınamaz.', 'Kabul et', true).then(function (e) { if (e) f(); }); } catch (_) {}
+    }
+    f();
+  };
   window.dunyaElciIs = function (tur) {
     if (tur === 'elci_istifa') {
       try { if (typeof onayla === 'function') return onayla('Büyükelçilikten istifa', 'Görevin ve maaşın sona erer.', 'İstifa et', true).then(function (e) { if (e) gonder('elci_istifa', {}); }); } catch (_) {}
@@ -472,7 +481,7 @@
   };
   window.dunyaElciAta = function (kod) {
     var u = ulkeBul(kod) || {};
-    modal('<h3>' + esc(u.bayrak + ' ' + u.ad) + ' Büyükelçisi ata</h3><p class="alt">Adını ya da kullanıcı adını yaz, listeden seç. Teklif adaya gider; 72 saat içinde kabul ederse göreve başlar. Başka kamu görevi olan biri büyükelçi olamaz.</p>' +
+    modal('<h3>' + esc(u.bayrak + ' ' + u.ad) + ' Büyükelçisi ata</h3><p class="alt">Adını ya da kullanıcı adını yaz, listeden seç. Teklif adaya gider; 72 saat içinde kabul ederse göreve başlar. Büyükelçi vali gibi bağımsız ve tek görevlidir: aday kabul ederse milletvekilliği, belediye başkanlığı, bakanlığı, parti üyeliği gibi diğer görevleri düşer; ona bu yazılı uyarı gider.</p>' +
       '<input id="dmAra" class="dm-girdi" placeholder="En az 2 harf yaz…" autocomplete="off"><div id="dmAdaylar" style="margin-top:6px"></div><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
     var zam = null, kutu = document.getElementById('dmAdaylar'), inp = document.getElementById('dmAra');
     if (!inp) return;
@@ -482,7 +491,7 @@
         var q = inp.value.trim(); if (q.length < 2) { kutu.innerHTML = ''; return; }
         API.rpc('dunya_islem', { p_islem: 'elci_aday', p_veri: { ara: q } }).then(function (l) {
           kutu.innerHTML = (l || []).map(function (a) {
-            return '<div class="dm-aday"><div><b>' + esc(a.ad) + '</b><small>@' + esc(a.kad) + (a.il ? ' · ' + esc(a.il) : '') + (a.gorev ? ' · <span class="kotu">' + esc(a.gorev) + '</span>' : '') + '</small></div>' +
+            return '<div class="dm-aday"><div><b>' + esc(a.ad) + '</b><small>@' + esc(a.kad) + (a.il ? ' · ' + esc(a.il) : '') + (a.gorev ? ' · <span class="kotu">' + esc(a.gorev) + '</span>' : '') + (a.dusecek ? '<br><span class="orta">Kabul ederse düşer: ' + esc(a.dusecek) + '</span>' : '') + '</small></div>' +
               '<button class="dm-btn" ' + (a.gorev ? 'disabled' : '') + ' data-kad="' + esc(a.kad) + '">Teklif et</button></div>';
           }).join('') || '<p class="alt">Sonuç yok.</p>';
           kutu.querySelectorAll('button[data-kad]').forEach(function (bt) { bt.onclick = function () { bt.disabled = true; DM.sekme = 'elci'; gonder('elci_ata', { ulke: kod, kad: bt.getAttribute('data-kad') }); }; });
