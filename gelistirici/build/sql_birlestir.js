@@ -11,6 +11,8 @@ const KOSULLU = {
   'zz_20261217_sokak_dinlenme.sql': ['oyun.sokak_eylem', 'oyun.sokak_cagri', 'oyun.sokak_eylem_ayar', 'bakim.fonksiyon_yedek'],
   'zz_20261217_kur_eylem_etkisi.sql': ['oyun.kur_motor', 'oyun.sokak_eylem', 'oyun.ajans_haberleri'],
   'zz_20261217_vali_ikamet.sql': ['oyun.icisleri_atama', 'oyun.parti_teskilat_gorev'],
+  // 20.12.2026: bakan yardımcısı yetki devri; valideki makam yardımcılığı ve bakanlık masası işlevlerine dayanır.
+  'zz_20261220_bakan_yrd_yetki_devri.sql': ['oyun.makam_yardimci', 'oyun.resmi_program_tur', 'oyun.bakanlik_aciklama', 'oyun.bakanlik_ziyaret', 'oyun.bakanlik_etkinlik'],
   'zz_20261217_vali_yrd_yetki_devri.sql': ['oyun.makam_yardimci', 'oyun.vyt_yasak', 'oyun.vali_duyuru', 'oyun.vali_takdir', 'oyun.resmi_program_tur'],
   // 16.12.2026: MASAK denetçi puanlaması ve Moderasyon Merkezi yenileme; canlıda migration'la kurulmuş MASAK/moderasyon tablo ve işlevlerine dayanır.
   'zz_20261217_kursu_parti_yetki.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_sozcu', 'oyun.parti_gby_yetki', 'oyun.akis'],
@@ -526,7 +528,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 20.12.2026: Profil "Siyasi geçmiş" listesine valilik dönemleri (Destek #2939).
   'zz_20261220_siyasi_gecmis_valilik.sql',
   // 20.12.2026: Siyasi ve Hukuki İşlerden Sorumlu GBY parti adına dava açabilir (Destek #2940).
-  'zz_20261220_gby_hukuk_dava.sql'];
+  'zz_20261220_gby_hukuk_dava.sql',
+  // 20.12.2026: Bakan yardımcısına yetki devri (Destek #2965) — bakan makam ajandasından izin verirse yardımcı masada
+  // icraat, etkinlik, saha ziyareti, açıklama ve Kürsü bakanlık hesabını kullanır. Vali yetki devrinden SONRA kalmalı.
+  'zz_20261220_bakan_yrd_yetki_devri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

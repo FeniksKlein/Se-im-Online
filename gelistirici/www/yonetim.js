@@ -50,10 +50,12 @@ async function yonetimEkrani(){
   const cb = mk.some(x => x.tur === "cb");
   const cby = mk.find(x => x.tur === "cb_yardimcisi");
   const meclisMk = mk.filter(x => ["mv", "tbmm", "bskv", "grup_bskv"].includes(x.tur));
-  const [cimer, sehir, paneller] = await Promise.all([
+  const yrdVar = mk.some(x => x.yardimci);
+  const [cimer, sehir, paneller, bakYrd] = await Promise.all([
     cimerMakamVar() ? iste("cimer", undefined, null) : null,
     bel ? iste("belediye_sehir_paneli", undefined, null) : null,
-    bakan ? iste("bakanlik_panellerim", undefined, []) : []
+    bakan ? iste("bakanlik_panellerim", undefined, []) : [],
+    yrdVar ? iste("bakan_yrd_masam", undefined, []) : []
   ]);
   D._bakanPanelleri = Array.isArray(paneller) ? paneller : [];
   const ihaleVar = typeof ihaleEkrani === "function";
@@ -109,6 +111,15 @@ async function yonetimEkrani(){
       ? D._bakanPanelleri.map(pn => bakanPanelHtml(pn, false)).join("")
       : `<div class="kart"><p class="alt">Bakanlık yetkin henüz aktif değil. Teklifi Bildirimler bölümünden kabul etmelisin.</p></div>`;
   }
+
+  // 3b) Bakan yardımcılığı — bakan yetki verdiyse masada bakan adına işlem (20.12.2026)
+  (Array.isArray(bakYrd) ? bakYrd : []).forEach(b => {
+    h += `<div class="kart ynt-bolum"><div class="baslik" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">${e(b.ad)}</h2><span class="rozet${b.yetkili ? " altin" : ""}">${e(b.unvan || "Bakan Yardımcısı")}</span></div>
+      <p class="alt" style="margin-top:6px">${b.yetkili
+        ? `Bakan ${e(b.bakan || "")} sana yetki verdi. Bakan adına icraat başlatabilir, etkinlik düzenleyebilir, saha ziyareti ve bakanlık açıklaması yapabilir, Kürsü'de bakanlık hesabından paylaşabilirsin. Her işlemin bakana bildirilir.`
+        : `Bakanlık masasını izleyebilirsin. Bakan ${e(b.bakan || "")} makam ajandasından yetki verirse masada bakan adına işlem yapabilirsin.`}</p>
+      <button class="btn altin" onclick="ekranAc(function(){return bakanlikMasasiEkrani('${e(b.kod)}')})">Bakanlık masasını aç</button></div>`;
+  });
 
   const vali = mk.find(x => x.tur === "Vali");
   if (vali) {

@@ -578,7 +578,7 @@
       ? '<button type="button" class="bmv-bakan-kim" data-kad="' + esc(bk.kad) + '" onclick="bmOyuncu(this)">' + (typeof portre === "function" ? portre(bk.kad, bk.parti && bk.parti.renk) : "") +
         '<span><small>' + esc(unvan(v.ad).length > 24 ? "Bakan" : unvan(v.ad)) + '</small><b>' + esc(bk.kad) + (bk.parti ? '<em class="bmv-parti" style="--pr:' + esc(bk.parti.renk || "#5b6690") + '">' + esc(bk.parti.kisa) + '</em>' : "") + '</b></span></button>'
       : '<div class="bmv-bakan-kim"><span class="bmv-bos-portre">' + IK2.kisi + '</span><span><small>Bakan atanmadı</small><b>' + (v.yurutme ? esc(v.yurutme) + ' vekâleten yönetiyor' : 'Makam boş') + '</b></span></div>';
-    var rol = v.yetki === "bakan" ? '<span class="bmv-rol">Bakanlığın</span>' : v.yetki ? '<span class="bmv-rol">Vekâleten</span>' : '<span class="bmv-rol acik">Kamuya açık</span>';
+    var rol = v.yetki === "bakan" ? '<span class="bmv-rol">Bakanlığın</span>' : v.yetki === "yardimci" ? '<span class="bmv-rol">Bakan adına</span>' : v.yetki ? '<span class="bmv-rol">Vekâleten</span>' : '<span class="bmv-rol acik">Kamuya açık</span>';
     return '<header class="bmv-kunye" data-dk="kunye"><span class="bmv-filigran" aria-hidden="true">' + bakIkon(v.kod) + '</span>' +
       '<div class="bmv-k-ust"><span class="bmv-muhur">' + bakIkon(v.kod) + '</span><div class="bmv-k-ad"><small>T.C. · Bakanlık</small><h2>' + esc(v.ad) + '</h2></div></div>' +
       '<div class="bmv-bakan">' + kim + rol + '</div>' +
