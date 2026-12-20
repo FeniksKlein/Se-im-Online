@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.20-3', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.20-4', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -127106,6 +127106,19 @@ create or replace function public.kidem_ceza_kurallari()
     'dusmez', 'Oyuna girmemek, seçim kaybetmek, adaylıktan çekilmek, partiden kendi isteğinle ayrılmak ve ilk iki sohbet susturması kıdem düşürmez. Oyuncular birbirinin kıdemini doğrudan düşüremez. '
       || 'Kıdemin yükseldikçe yeni kıdem kazanmak zorlaşır: her işten kazandığın kıdem Saygın Vatandaş''ta %75, Kanaat Önderi''nde %50, Duayen''de %30, Yaşayan Efsane''de %20 olarak işlenir (Yeni Gelen ve Vatandaş tam alır). Kıdemin bu yüzden hiç düşmez; yalnız yükselişin yavaşlar.')
 $function$;
+-- =====================================================================
+--  20.12.2026 · DÜNYA MASASI ZAMANLAYICISI
+--  oyun.dunya_tick() günde iki kez (Türkiye saatiyle 03.05 ve 15.05) çalışır.
+--  Sistem kapalıyken (oyun.dunya_ayar.aktif = false) hiçbir şey yapmaz ("kapali" döner).
+--  Oyunculara açma/kapama: Dünya Masası ekranındaki yönetici düğmesi (dunya_islem 'yon_ac' / 'yon_kapat').
+-- =====================================================================
+do $do$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron')
+     and not exists (select 1 from cron.job where jobname = 'dunya-gunluk') then
+    perform cron.schedule('dunya-gunluk', '5 0,12 * * *', 'select oyun.dunya_tick()');
+  end if;
+end $do$;
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
