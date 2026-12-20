@@ -544,7 +544,7 @@
       if (Number(k.nakit_avans) > 0) ic += satir({ bas: "Nakit avans bakiyesi", alt: "Günlük faiz işler", sag: tl(k.nakit_avans, 2) });
       ic += '<div class="bk-dugmeler">' + dugme("Borç öde", "msKartOde(" + Number(k.id) + ")", "altin") +
         (k.durum === "aktif" ? dugme("Nakit avans", "msAvans(" + Number(k.id) + ")") : "") +
-        (k.durum === "aktif" || k.durum === "donduruldu" ? dugme(k.durum === "donduruldu" ? "Kartı aç" : "Kartı dondur", "msDondur(" + Number(k.id) + "," + (k.durum !== "donduruldu") + ")") : "") + '</div>';
+        (k.durum === "aktif" || k.durum === "donduruldu" ? dugme(k.durum === "donduruldu" ? "Kartı aç" : "Kartı dondur", "msDondur(" + Number(k.id) + "," + (k.durum !== "donduruldu") + ")") + dugme("Kartı iptal et", "msKartIptal(" + Number(k.id) + ")") : "") + '</div>';
       if ((k.hareketler || []).length) ic += (k.hareketler || []).slice(0, 5).map(function (a) {
         var od = a.tur === "odeme";
         return satir({ bas: esc(a.aciklama || a.tur), alt: zaman(a.zaman), sag: '<span class="' + (od ? "art" : "eks") + '">' + (od ? "+" : "−") + tl(a.tutar, 2) + '</span>' });
@@ -586,6 +586,10 @@
   };
   window.msDondur = async function (id, dondur) {
     try { await calis(null, function () { return API.rpc("kart_dondur", { p_kart: id, p_dondur: dondur }); }, dondur ? "Kart donduruldu." : "Kart yeniden açıldı."); mobilSube("kartlar"); } catch (_) {}
+  };
+  window.msKartIptal = async function (id) {
+    if (!confirm("Kartını kalıcı olarak iptal etmek istiyor musun?\n\nİptal için kartta hiç borç, nakit avans ya da ödenmemiş ekstre kalmamalı. İptal edilen kart yeniden açılamaz; istersen sonra yeni kart başvurusu yapabilirsin.")) return;
+    try { await calis(null, function () { return API.rpc("kart_iptal", { p_kart: id }); }, "Kart iptal edildi."); mobilSube("kartlar"); } catch (_) {}
   };
   window.msKartBasvur = function () {
     var v = MS.veri || {};

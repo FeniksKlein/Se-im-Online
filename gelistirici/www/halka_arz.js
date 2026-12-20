@@ -66,7 +66,7 @@ async function halkaArzEkrani(id){
   <button class="btn ikinci" onclick="halkaArzPazarEkrani()">Tüm halka arzlar</button>
   `,{geri:true});
   haHesapCiz();
-  if(a&&!a.ben_baslattim)haTalepOnizle(a.id);
+  if(a)haTalepOnizle(a.id);
  }catch(err){iskelet("Halka arz",`<div class="bos">${e(hataCevir(err.message))}</div>`,{geri:true})}
 }
 
@@ -180,7 +180,7 @@ async function halkaArzIptal(arz,sirket){
 
 function haAcikKart(a,sirketEkrani){
  const spk=a.asama==="spk",talepBitti=new Date(a.bit)<=new Date();
- const kalanHak=Math.max(0,Number(a.hedef)-Number(a.talebim||0));
+ const kalanHak=haKalanHak(a);
  const ortaklar=(a.ortaklar||[]).slice(0,5);
  return `<div class="kart"><h2>${sirketEkrani?"Süren halka arz":e(a.sirket)}</h2>
   <p class="alt"><span class="rozet ${spk?"":"yesil"}">${haAsamaAd(a)}</span> ${e(HA_SEKTOR[a.sektor]||a.sektor||"")} · başvuran ${e(a.baslatan||"")}</p>
@@ -197,12 +197,14 @@ function haAcikKart(a,sirketEkrani){
   ${ortaklar.length?`<details style="margin-top:8px"><summary class="kucuk">İzahname · ortaklık yapısı</summary>${ortaklar.map(o=>`<div class="kv"><span>${e(o.kad)}</span><b>${haYuzde(o.pay)}</b></div>`).join("")}</details>`:""}
   ${Number(a.talebim)>0?`<div class="kv"><span>Talebin</span><b>${haTL(a.talebim)}</b></div>
    <div class="kv"><span>Şu anki taleplere göre tahmini tahsisin</span><b>${haTL(a.tahmini_tahsisim)}</b></div>`:""}
-  ${a.ben_baslattim?`<button class="btn ikinci" onclick="halkaArzIptal(${Number(a.id)},${sirketEkrani?Number(a.sirket_id):0})">Halka arzı iptal et</button>`
-   :spk||talepBitti?"":`<div class="alan"><label for="ha_talep_${a.id}">${Number(a.talebim)>0?"Ekleyeceğin tutar":"Talep tutarı"} (₺, en az 1.000 · en fazla ${haTL(kalanHak)})</label><input id="ha_talep_${a.id}" type="number" inputmode="numeric" min="1000" step="1000" max="${kalanHak}" value="${Math.max(0,Math.min(kalanHak,10000))}" oninput="haTalepOnizle(${Number(a.id)})"><p class="kucuk" id="ha_talep_ozet_${a.id}"></p></div>
+  ${a.ben_baslattim&&!spk&&!talepBitti?`<p class="kucuk" style="margin-top:8px">Kurucu olarak kendi halka arzına da talep verebilirsin; en çok arz büyüklüğünün %30'u kadar (${haTL(Math.floor(Number(a.hedef)*0.3))}).</p>`:""}
+  ${a.ben_baslattim?`<button class="btn ikinci" onclick="halkaArzIptal(${Number(a.id)},${sirketEkrani?Number(a.sirket_id):0})">Halka arzı iptal et</button>`:""}
+  ${spk||talepBitti?"":`<div class="alan"><label for="ha_talep_${a.id}">${Number(a.talebim)>0?"Ekleyeceğin tutar":"Talep tutarı"} (₺, en az 1.000 · en fazla ${haTL(kalanHak)})</label><input id="ha_talep_${a.id}" type="number" inputmode="numeric" min="1000" step="1000" max="${kalanHak}" value="${Math.max(0,Math.min(kalanHak,10000))}" oninput="haTalepOnizle(${Number(a.id)})"><p class="kucuk" id="ha_talep_ozet_${a.id}"></p></div>
    <button class="btn altin" id="ha_talep_btn_${a.id}" onclick="halkaArzTalep(${Number(a.id)},${sirketEkrani?Number(a.sirket_id):0})" ${kalanHak<1000?"disabled":""}>${Number(a.talebim)>0?"Talebimi artır":"Talep ver"}</button>
    ${Number(a.talebim)>0?`<button class="btn ikinci" onclick="halkaArzTalepGeri(${Number(a.id)},${sirketEkrani?Number(a.sirket_id):0})">Talebimi geri al</button>`:""}`}
  </div>`;
 }
+function haKalanHak(a){const tavan=a&&a.ben_baslattim?Math.floor(Number(a.hedef)*0.3):Number(a&&a.hedef);return Math.max(0,tavan-Number(a&&a.talebim||0));}
 function haArzBul(id){return _ha&&_ha.acik&&_ha.acik.id===id?_ha.acik:_haListe.find(x=>x.id===id)}
 function haTalepOnizle(id){
  const a=haArzBul(id),el=document.getElementById("ha_talep_ozet_"+id),inp=document.getElementById("ha_talep_"+id);if(!a||!el||!inp)return;
@@ -212,8 +214,8 @@ function haTalepOnizle(id){
 }
 async function halkaArzTalep(arz,sirket){
  const a=haArzBul(arz),inp=document.getElementById("ha_talep_"+arz),btn=document.getElementById("ha_talep_btn_"+arz);
- const t=Number(inp&&inp.value),once=Number(a&&a.talebim)||0,kalanHak=a?Number(a.hedef)-once:0;
- if(!Number.isSafeInteger(t)||t<1000||t>kalanHak){toast(`Ek talep en az 1.000 ₺ olmalı; toplam talebin halka arz büyüklüğünü (${haTL(a?a.hedef:0)}) aşamaz.`,true);return;}
+ const t=Number(inp&&inp.value),once=Number(a&&a.talebim)||0,kalanHak=a?haKalanHak(a):0;
+ if(!Number.isSafeInteger(t)||t<1000||t>kalanHak){toast(a&&a.ben_baslattim?`Kendi halka arzına en çok arz büyüklüğünün %30'u kadar talep verebilirsin. Şu an en fazla ${haTL(kalanHak)} ekleyebilirsin.`:`Ek talep en az 1.000 ₺ olmalı; toplam talebin halka arz büyüklüğünü (${haTL(a?a.hedef:0)}) aşamaz.`,true);return;}
  if(!confirm((once>0?`${haTL(t)} ek talep eklensin mi?\nYeni toplam talebin: ${haTL(once+t)}`:`${haTL(t)} tutarında talep verilsin mi?`)+"\n\nPara talep toplama bitene kadar emanette kalır. Fazla talep gelirse eşit dağıtım yapılır ve artan para iade edilir; arz gerçekleşmezse tamamı iade edilir."))return;
  if(btn)btn.disabled=true;
  try{const r=await API.rpc("halka_arz_talep",{p_arz:arz,p_tutar:t});toast(`Talebin alındı. Toplam talebin: ${haTL(r.talebim)}.`);await (sirket?halkaArzEkrani(sirket):halkaArzPazarEkrani())}
@@ -245,6 +247,6 @@ async function halkaArzPazarEkrani(){
     <p class="kucuk">${tarihSaat(g.sonuc_zaman)} · talebin ${haTL(g.talebim||(Number(g.tahsisim||0)+Number(g.iadem||0)))}${g.durum==="tamam"?` · ${haYuzde(g.arz_payim)} pay${Number(g.iadem)>0?` · ${haTL(g.iadem)} iade`:""}`:""}</p>`).join("")}</div>`:""}
   ${(d.son||[]).length?`<div class="kart"><h2>Son sonuçlananlar</h2>${d.son.map(g=>`<div class="kv"><span>${e(g.sirket)} · ${haDurumAd(g.durum)}</span><b>${haTL(g.satilan!=null?g.satilan:g.toplanan)}</b></div><p class="kucuk">${tarihSaat(g.sonuc_zaman)} · ${e(g.aciklama||"")}</p>`).join("")}</div>`:""}
   `,{geri:true});
-  _haListe.forEach(a=>{if(!a.ben_baslattim&&a.asama!=="spk")haTalepOnizle(a.id)});
+  _haListe.forEach(a=>{if(a.asama!=="spk")haTalepOnizle(a.id)});
  }catch(err){iskelet("Halka arzlar",`<div class="bos">${e(hataCevir(err.message))}</div>`,{geri:true})}
 }

@@ -55,6 +55,7 @@
     }else if(k.durum==="donduruldu"){
       body+=btn("Kartımı Yeniden Aç","kartDondurYap("+k.id+",false)");
     }
+    if(k.durum==="aktif"||k.durum==="donduruldu")body+=btn("Kartımı İptal Et","kartIptalYap("+k.id+")",true);
     if((k.ekstreler||[]).length){
       body+='<h3 style="margin-top:16px">Hesap özetleri</h3>';
       (k.ekstreler||[]).forEach(function(a){body+='<div class="kart">'+fld("Kesim",tarih(a.kesim))+fld("Son ödeme",tarih(a.son_odeme))+fld("Dönem borcu",money(a.toplam))+fld("Asgari",money(a.asgari))+fld("Ödenen",money(a.odenen))+fld("Durum",esc(a.durum))+'</div>';});
@@ -261,6 +262,10 @@
   await API.rpc("kart_pos_yanit",{p_pos:id,p_kart:onay?kim:null});
   toast(onay?"Kartla ödeme tamamlandı":"POS talebi reddedildi");state.panel=null;kartPosEkrani();
  }catch(ex){err(ex);}};
+ window.kartIptalYap=async function(id){
+  if(!confirm("Kartını kalıcı olarak iptal etmek istiyor musun?\n\nİptal için kartta hiç borç, nakit avans ya da ödenmemiş ekstre kalmamalı. İptal edilen kart yeniden açılamaz; istersen sonra yeni kart başvurusu yapabilirsin."))return;
+  try{await API.rpc("kart_iptal",{p_kart:id});toast("Kart iptal edildi");kartlarimEkrani();}catch(ex){err(ex);}
+ };
  window.kartDondurYap=async function(id,freeze){
   if(!confirm(freeze?"Kartını geçici olarak alışverişe ve nakit avansa kapatmak istiyor musun?":"Kartı tekrar kullanıma açmak istiyor musun?"))return;
   try{await API.rpc("kart_dondur",{p_kart:id,p_dondur:freeze});toast(freeze?"Kart donduruldu":"Kart tekrar açıldı");kartlarimEkrani();}catch(ex){err(ex);}
