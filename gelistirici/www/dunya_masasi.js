@@ -1,0 +1,381 @@
+/* =====================================================================
+   DÜNYA MASASI (20.12.2026) — Dış politika ve savunma, 1. aşama.
+   Sunucu: oyun.dunya_* (12 ülke, günde iki kez 03.05/15.05 dünya saati),
+   RPC: dunya_durum(), dunya_islem(p_islem, p_veri).
+   • Dışişleri Bakanı: resmî ziyaret, nota, büyükelçi çağırma (bakanlık boşsa CB vekâleten)
+   • Dışişleri Bakanı ya da yardımcısı: yabancı heyet ağırlama (il seçilir)
+   • Milli Savunma Bakanı: ulusal / ortak (müttefik) / sınır (komşu) tatbikatı;
+     ulusal tatbikatı bakan yardımcısı da yapabilir
+   • Herkes: ülkeleri, endeksi ve dünya haberlerini görür
+   Sistem kapalıyken (dunya_ayar.aktif=false) oyunculara hiçbir giriş görünmez;
+   yalnız yönetici görür ve "Oyunculara aç" düğmesiyle açar.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (window.SO_DUNYA_MASASI_V1) return;
+  window.SO_DUNYA_MASASI_V1 = true;
+
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var sayi = function (n, d) { return Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: d == null ? 1 : d }); };
+  var mr = function (n) { return sayi(n, 1) + ' milyar ₺'; };
+  var hata = function (err) { var m = (err && err.message) || String(err || ''); try { return typeof hataCevir === 'function' ? hataCevir(m) : m; } catch (_) { return m; } };
+  var bildir = function (m, h) { try { if (typeof toast === 'function') toast(m, h); } catch (_) {} };
+  var simdiMs = function () { try { return typeof simdi === 'function' ? simdi() : Date.now(); } catch (_) { return Date.now(); } };
+  var MUHUR = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/><circle cx="24" cy="24" r="18.6" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1.1 2.1" opacity=".7"/><circle cx="24" cy="24" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14.5 24h19M24 14.5c3 2.8 4.4 6 4.4 9.5S27 30.7 24 33.5M24 14.5c-3 2.8-4.4 6-4.4 9.5s1.4 6.7 4.4 9.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+  var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  var parca = function (ts) {
+    var d = new Date(ts); if (isNaN(d)) return null; var p = {};
+    new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    return { g: +p.day, a: +p.month, s: p.hour, d: p.minute };
+  };
+  var tarih = function (ts) { var p = parca(ts); return p ? p.g + ' ' + AY[p.a - 1] + ' ' + p.s + '.' + p.d : ''; };
+  var once = function (ts) {
+    var f = (simdiMs() - new Date(ts).getTime()) / 60000; if (!(f >= 0)) return tarih(ts);
+    if (f < 2) return 'az önce'; if (f < 60) return Math.round(f) + ' dk önce'; if (f < 24 * 60) return Math.round(f / 60) + ' sa önce'; return tarih(ts);
+  };
+  // bekleme bitişi (ms) — null: hazır
+  var bitis = function (ts, saat) { if (!ts) return null; var b = new Date(ts).getTime() + saat * 3600000; return b > simdiMs() ? b : null; };
+
+  /* ---------------- stil ---------------- */
+  (function () {
+    if (document.getElementById('dm-stil')) return;
+    var css = [
+      '.dm{display:flex;flex-direction:column;gap:12px}',
+      '.dm .dm-kunye{position:relative;padding:16px 14px 14px;border-radius:18px;background:radial-gradient(120% 90% at 0% 0%,rgba(84,148,214,.22),transparent 55%),linear-gradient(160deg,#152a4d,#0d1630);border:1px solid rgba(120,170,230,.3);overflow:hidden}',
+      '.dm .dm-ust{display:flex;align-items:center;gap:12px}',
+      '.dm .dm-muhur{width:46px;height:46px;flex:none;color:#9cc4f0}',
+      '.dm .dm-ust small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9cc4f0;opacity:.9}',
+      '.dm .dm-ust b{display:block;font-size:20px;font-weight:800;line-height:1.15}',
+      '.dm .dm-ust span{display:block;font-size:12.5px;opacity:.75;margin-top:2px}',
+      '.dm .dm-kpiler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}',
+      '.dm .dm-kpi{padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}',
+      '.dm .dm-kpi small{display:block;font-size:11px;opacity:.7}',
+      '.dm .dm-kpi b{display:block;font-size:16px;font-weight:800;margin-top:2px}',
+      '.dm .iyi{color:#5fd39a}.dm .kotu{color:#ff7b7b}.dm .orta{color:#f0c35a}',
+      '.dm .dm-yetki{padding:10px 12px;border-radius:14px;background:rgba(95,211,154,.08);border:1px solid rgba(95,211,154,.25);font-size:13px;line-height:1.45}',
+      '.dm .dm-yetki.yok{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);opacity:.85}',
+      '.dm .dm-kutu{padding:14px 12px;border-radius:18px;background:var(--panel,#151E3D);border:1px solid rgba(255,255,255,.07)}',
+      '.dm .dm-kutu h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-size:15px;font-weight:800}',
+      '.dm .dm-kutu h3 small{font-size:12px;font-weight:600;opacity:.65}',
+      '.dm .dm-sekmeler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}',
+      '.dm .dm-sekmeler button{padding:9px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:var(--panel,#151E3D);color:var(--txt);font:inherit;font-size:13.5px;font-weight:700}',
+      '.dm .dm-sekmeler button.secili{background:linear-gradient(145deg,#2f6db5,#1b3f73);border-color:transparent;color:#fff}',
+      '.dm .dm-ulke{display:flex;align-items:center;gap:10px;width:100%;padding:10px 6px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}',
+      '.dm .dm-ulke:last-child{border-bottom:0}',
+      '.dm .dm-bayrak{font-size:26px;line-height:1;width:34px;text-align:center;flex:none}',
+      '.dm .dm-orta{flex:1;min-width:0}',
+      '.dm .dm-orta b{display:block;font-size:15px}',
+      '.dm .dm-orta small{display:block;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.dm .dm-etiket{display:inline-block;margin:3px 4px 0 0;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.07)}',
+      '.dm .dm-etiket.mt{background:rgba(84,148,214,.2);color:#9cc4f0}.dm .dm-etiket.km{background:rgba(240,195,90,.16);color:#f0c35a}',
+      '.dm .dm-puan{flex:none;width:46px;text-align:center}',
+      '.dm .dm-puan b{display:block;font-size:18px;font-weight:800}',
+      '.dm .dm-puan small{display:block;font-size:10px;opacity:.6}',
+      '.dm .dm-cubuk{position:relative;height:7px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}',
+      '.dm .dm-cubuk i{position:absolute;top:0;bottom:0;border-radius:6px}',
+      '.dm .dm-cubuk.iki::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.35)}',
+      '.dm .dm-haber{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}',
+      '.dm .dm-haber:last-child{border-bottom:0}',
+      '.dm .dm-haber b{display:block;font-size:14px}',
+      '.dm .dm-haber p{margin:3px 0 0;font-size:12.5px;opacity:.78;line-height:1.4}',
+      '.dm .dm-haber small{font-size:11px;opacity:.55}',
+      '.dm .dm-tat{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}',
+      '.dm .dm-tat:last-child{border-bottom:0}',
+      '.dm .dm-tat .dm-orta small{white-space:normal}',
+      '.dm .dm-btn{flex:none;padding:8px 12px;border-radius:11px;border:0;font:inherit;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(145deg,#2f6db5,#1b3f73);cursor:pointer}',
+      '.dm .dm-btn:disabled{opacity:.42;cursor:default}',
+      '.dm .dm-btn.sert{background:linear-gradient(145deg,#b33a3a,#6e1b1b)}',
+      '.dm .dm-sss details{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}',
+      '.dm .dm-sss summary{font-weight:700;font-size:14px;cursor:pointer}',
+      '.dm .dm-sss p{margin:6px 0 0;font-size:13px;opacity:.82;line-height:1.5}',
+      '.dm .dm-yon{padding:12px;border-radius:16px;border:1px dashed rgba(240,195,90,.5);background:rgba(240,195,90,.06)}',
+      '.dm .dm-yon p{margin:0 0 8px;font-size:13px;line-height:1.45}',
+      '.dm .dm-yon .dm-btn{margin:0 6px 6px 0}',
+      '.dm-m .dm-m-ust{display:flex;align-items:center;gap:12px;margin-bottom:8px}',
+      '.dm-m .dm-m-ust span{font-size:40px;line-height:1}',
+      '.dm-m .dm-m-ust b{display:block;font-size:20px;font-weight:800}',
+      '.dm-m .dm-m-ust small{display:block;font-size:12.5px;opacity:.7}',
+      '.dm-m .dm-m-olc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}',
+      '.dm-m .dm-m-olc div{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}',
+      '.dm-m .dm-m-olc small{display:block;font-size:11px;opacity:.7}',
+      '.dm-m .dm-m-olc b{font-size:16px}',
+      '.dm-m .dm-m-is{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}',
+      '.dm-m .dm-m-is > div{flex:1;min-width:0}',
+      '.dm-m .dm-m-is b{display:block;font-size:14px}',
+      '.dm-m .dm-m-is small{display:block;font-size:12px;opacity:.72;line-height:1.35}',
+      '.dm-m .dm-btn{flex:none;padding:8px 12px;border-radius:11px;border:0;font:inherit;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(145deg,#2f6db5,#1b3f73);cursor:pointer}',
+      '.dm-m .dm-btn:disabled{opacity:.42;cursor:default}',
+      '.dm-m .dm-btn.sert{background:linear-gradient(145deg,#b33a3a,#6e1b1b)}',
+      '.dm-m .dm-not{font-size:12px;opacity:.65;margin:8px 0 0;line-height:1.4}',
+      '.dm-kart{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:12px;border-radius:16px;border:1px solid rgba(120,170,230,.35);background:linear-gradient(135deg,rgba(84,148,214,.16),rgba(84,148,214,.03)),var(--panel,#151E3D);color:var(--txt);font:inherit;text-align:left;cursor:pointer}',
+      '.dm-kart .dm-kart-ik{width:40px;height:40px;flex:none;color:#9cc4f0}',
+      '.dm-kart .dm-kart-g{flex:1;min-width:0}',
+      '.dm-kart small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}',
+      '.dm-kart b{display:block;font-size:15px}',
+      '.dm-kart em{display:block;font-style:normal;font-size:12.5px;opacity:.75}',
+      '.dm-kart .dm-ok{font-size:22px;opacity:.6}'
+    ].join('\n');
+    var st = document.createElement('style'); st.id = 'dm-stil'; st.textContent = css; document.head.appendChild(st);
+  })();
+
+  /* ---------------- durum ---------------- */
+  var DM = { v: null, sekme: 'ulkeler' };
+  var yetki = function () { return (DM.v && DM.v.yetki) || {}; };
+  var disYetkili = function () { var y = yetki(); return !!y.dis_bakan; };
+  var agirlamaYetkili = function () { var y = yetki(); return !!(y.dis_bakan || y.dis_yrd); };
+  var savYetkili = function () { var y = yetki(); return !!y.sav_bakan; };
+  var ulusalYetkili = function () { var y = yetki(); return !!(y.sav_bakan || y.sav_yrd); };
+  var gorunur = function (v) { return !!(v && (v.aktif || v.yonetici)); };
+
+  var renkPuan = function (p) { return p >= 70 ? 'iyi' : p >= 50 ? 'orta' : 'kotu'; };
+  var renkGerilim = function (g) { return g >= 60 ? 'kotu' : g >= 30 ? 'orta' : 'iyi'; };
+  var iliskiCubuk = function (n) {
+    n = Math.max(-100, Math.min(100, Number(n || 0)));
+    var sol = n >= 0 ? 50 : 50 + n / 2, gen = Math.abs(n) / 2;
+    return '<div class="dm-cubuk iki"><i style="left:' + sol + '%;width:' + gen + '%;background:' + (n >= 0 ? '#5fd39a' : '#ff7b7b') + '"></i></div>';
+  };
+  var duzCubuk = function (n, renk) { n = Math.max(0, Math.min(100, Number(n || 0))); return '<div class="dm-cubuk"><i style="left:0;width:' + n + '%;background:' + renk + '"></i></div>'; };
+  var isaretli = function (n) { n = Number(n || 0); return (n > 0 ? '+' : '') + sayi(n, 0); };
+
+  async function yukle() {
+    DM.v = await API.rpc('dunya_durum', {});
+    return DM.v;
+  }
+
+  async function ekran(sekme) {
+    if (sekme) DM.sekme = sekme;
+    try { yukleniyor('Dünya Masası'); } catch (_) {}
+    try { await yukle(); } catch (err) { iskelet('Dünya Masası', '<div class="kart"><p class="alt">' + esc(hata(err)) + '</p></div>', { geri: true }); return; }
+    if (!gorunur(DM.v)) { iskelet('Dünya Masası', '<div class="kart"><p class="alt">Dış politika sistemi henüz açılmadı.</p></div>', { geri: true }); return; }
+    ciz();
+  }
+  window.dunyaMasasiEkrani = ekran;
+
+  function ciz() {
+    var v = DM.v || {}, y = yetki();
+    var kur = Number(v.kur_yuzde || 0), hz = Number(v.hazine_gunluk || 0), hazirlik = Number(v.hazirlik || 0);
+    var kpi = function (ad, deger, cls) { return '<div class="dm-kpi"><small>' + esc(ad) + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + deger + '</b></div>'; };
+    var kunye = '<section class="dm-kunye"><div class="dm-ust"><span class="dm-muhur">' + MUHUR + '</span><div><small>Dışişleri · Milli Savunma</small><b>Dünya Masası</b><span>' +
+      (v.ulkeler || []).length + ' ülke · dünya her gün 03.00 ve 15.00\'te güncellenir</span></div></div><div class="dm-kpiler">' +
+      kpi('Dış Politika Endeksi', sayi(v.endeks, 1) + ' / 100', renkPuan(Number(v.endeks || 0))) +
+      kpi('Ordunun hazırlığı', sayi(hazirlik, 0) + ' / 100', hazirlik >= 60 ? 'iyi' : hazirlik >= 40 ? 'orta' : 'kotu') +
+      kpi('Hazineye günlük etki', (hz > 0 ? '+' : '') + sayi(hz, 2) + ' milyar ₺', hz > 0 ? 'iyi' : hz < 0 ? 'kotu' : '') +
+      kpi('Döviz kuruna etki', (kur > 0 ? '+%' : kur < 0 ? '−%' : '%') + sayi(Math.abs(kur), 2), kur < 0 ? 'iyi' : kur > 0 ? 'kotu' : '') +
+      '</div></section>';
+
+    var yetkiMetin = [];
+    if (y.dis_bakan) yetkiMetin.push('<b>Dışişleri yetkin var:</b> ziyaret, heyet ağırlama, nota ve büyükelçi çağırma.');
+    else if (y.dis_yrd) yetkiMetin.push('<b>Dışişleri Bakan Yardımcısısın:</b> yabancı heyet ağırlayabilirsin.');
+    if (y.sav_bakan) yetkiMetin.push('<b>Milli Savunma yetkin var:</b> ulusal, ortak ve sınır tatbikatı.');
+    else if (y.sav_yrd) yetkiMetin.push('<b>Milli Savunma Bakan Yardımcısısın:</b> ulusal tatbikat düzenleyebilirsin.');
+    var kasa = v.kasa ? ' Kasalar: Dışişleri ' + mr(v.kasa.disisleri) + ' · Milli Savunma ' + mr(v.kasa.savunma) + '.' : '';
+    var gunluk = (y.dis_bakan || y.dis_yrd) ? ' Bugünkü diplomatik işlem: ' + Number(v.bugun_diplomasi || 0) + ' / ' + Number((v.kurallar || {}).diplomasi_gunluk_max || 6) + '.' : '';
+    var yetkiKutu = yetkiMetin.length
+      ? '<div class="dm-yetki">' + yetkiMetin.join('<br>') + '<br><small style="opacity:.75">' + esc((kasa + gunluk).trim()) + '</small></div>'
+      : '<div class="dm-yetki yok">Ülkeleri ve dünya haberlerini herkes izler. Ülkelerle işlemi <b>Dışişleri Bakanı</b>, tatbikatları <b>Milli Savunma Bakanı</b> yapar.' + (y.cb ? ' Cumhurbaşkanı olarak bakanlık boşken vekâleten işlem yapabilirsin.' : '') + '</div>';
+
+    var yon = '';
+    if (v.yonetici) {
+      yon = '<div class="dm-yon"><p><b>Yönetici</b> · Sistem şu an <b class="' + (v.aktif ? 'iyi' : 'kotu') + '">' + (v.aktif ? 'AÇIK — oyuncular görüyor' : 'KAPALI — yalnız sen görüyorsun') + '</b>.' +
+        (v.son_tick ? ' Son dünya güncellemesi: ' + esc(tarih(v.son_tick)) + '.' : ' Dünya henüz hiç güncellenmedi.') + '</p>' +
+        (v.aktif ? '<button class="dm-btn sert" onclick="dunyaYon(\'yon_kapat\')">Oyunculara kapat</button>' : '<button class="dm-btn" onclick="dunyaYon(\'yon_ac\')">Oyunculara aç</button>') +
+        '</div>';
+    }
+
+    var sekmeler = [['ulkeler', 'Ülkeler'], ['savunma', 'Savunma'], ['haberler', 'Haberler'], ['nasil', 'Nasıl işler?']];
+    var sek = '<div class="dm-sekmeler">' + sekmeler.map(function (s) { return '<button type="button" class="' + (DM.sekme === s[0] ? 'secili' : '') + '" onclick="dunyaMasasiEkrani(\'' + s[0] + '\')">' + s[1] + '</button>'; }).join('') + '</div>';
+
+    var govde = DM.sekme === 'savunma' ? savunmaHtml() : DM.sekme === 'haberler' ? haberHtml(25) : DM.sekme === 'nasil' ? nasilHtml() : ulkeHtml();
+    iskelet('Dünya Masası', '<div class="dm">' + kunye + yon + yetkiKutu + sek + govde + '</div>', { geri: true });
+  }
+
+  function ulkeHtml() {
+    var u = (DM.v.ulkeler || []).slice().sort(function (a, b) { return Number(b.puan) - Number(a.puan); });
+    return '<section class="dm-kutu"><h3><span>Ülkeler</span><small>dokun: ayrıntı ve işlemler</small></h3>' + u.map(function (x) {
+      return '<button type="button" class="dm-ulke" onclick="dunyaUlke(\'' + esc(x.kod) + '\')"><span class="dm-bayrak">' + esc(x.bayrak) + '</span><span class="dm-orta"><b>' + esc(x.ad) + '</b><small>' + esc(x.aciklama) + ' · Lider: ' + esc(x.lider) + '</small>' +
+        (x.ittifak ? '<span class="dm-etiket mt">Müttefik</span>' : '') + (x.komsu ? '<span class="dm-etiket km">Komşu</span>' : '') +
+        '<span class="dm-etiket">İlişki ' + isaretli(x.iliski) + '</span><span class="dm-etiket ' + renkGerilim(x.gerilim) + '">Gerilim ' + sayi(x.gerilim, 0) + '</span>' +
+        iliskiCubuk(x.iliski) + '</span><span class="dm-puan"><b class="' + renkPuan(x.puan) + '">' + sayi(x.puan, 0) + '</b><small>puan</small></span></button>';
+    }).join('') + '</section>';
+  }
+
+  function haberHtml(adet) {
+    var h = (DM.v.haberler || []).slice(0, adet);
+    var bay = {}; (DM.v.ulkeler || []).forEach(function (u) { bay[u.kod] = u.bayrak; });
+    return '<section class="dm-kutu"><h3><span>Dünya haberleri</span><small>son 30 gün</small></h3>' + (h.length ? h.map(function (x) {
+      return '<div class="dm-haber"><b>' + (bay[x.ulke] ? bay[x.ulke] + ' ' : '🌍 ') + esc(x.baslik) + '</b><p>' + esc(x.metin) + '</p><small>' + esc(once(x.zaman)) + '</small></div>';
+    }).join('') : '<p class="alt" style="margin:0">Henüz dünya haberi yok. Dünya günde iki kez güncellendikçe ve bakanlar işlem yaptıkça burada görünür.</p>') + '</section>';
+  }
+
+  function savunmaHtml() {
+    var v = DM.v, k = (v.kurallar || {}).tatbikat || {}, son = v.tatbikat_son || {}, hz = Number(v.hazirlik || 0);
+    var satir = function (tur, ad, aciklama) {
+      var t = k[tur] || {}, b = bitis(son[tur], Number(t.bekleme_gun || 7) * 24);
+      var yetkili = tur === 'ulusal' ? ulusalYetkili() : savYetkili();
+      var etki = [];
+      if (t.hazirlik) etki.push('hazırlık +' + t.hazirlik);
+      if (t.iliski) etki.push('ilişki ' + isaretli(t.iliski));
+      if (t.gerilim) etki.push('gerilim ' + isaretli(t.gerilim));
+      return '<div class="dm-tat"><div class="dm-orta"><b>' + ad + '</b><small>' + aciklama + ' Bedel ' + mr(t.bedel) + ' · ' + etki.join(', ') + ' · ' + Number(t.bekleme_gun || 7) + ' günde bir.' +
+        (b ? ' <span class="orta">Yeniden: ' + esc(tarih(b)) + '</span>' : '') + '</small></div>' +
+        '<button class="dm-btn" ' + (!yetkili || b ? 'disabled' : '') + ' onclick="dunyaTatbikat(\'' + tur + '\')">Düzenle</button></div>';
+    };
+    return '<section class="dm-kutu"><h3><span>Ordunun hazırlığı</span><small>' + sayi(hz, 0) + ' / 100</small></h3>' + duzCubuk(hz, hz >= 60 ? '#5fd39a' : hz >= 40 ? '#f0c35a' : '#ff7b7b') +
+      '<p class="alt" style="margin:8px 0 0;font-size:12.5px">Hazırlık her gün biraz erir; Milli Savunma kasasından günde ' + mr((v.kurallar || {}).bakim_gunluk) + ' bakım parası çıkar. Kasa yetmezse hazırlık daha hızlı düşer. 40\'ın altında halkın memnuniyeti azalır. Hazırlık yüksekken komşularla gerilim daha çabuk söner.</p></section>' +
+      '<section class="dm-kutu"><h3><span>Tatbikatlar</span><small>Milli Savunma Bakanı</small></h3>' +
+      satir('ulusal', 'Ulusal tatbikat', 'Ordunun hazırlığını artırır; bakan yardımcısı da düzenleyebilir.') +
+      satir('ortak', 'Ortak tatbikat', 'Müttefik bir ülkeyle yapılır; hazırlık ve o ülkeyle ilişki artar.') +
+      satir('sinir', 'Sınırda gövde gösterisi', 'Komşu bir ülkeye karşı yapılır; o ülkedeki gerilimi düşürür ama ilişki zarar görür.') +
+      '</section>';
+  }
+
+  function nasilHtml() {
+    var k = DM.v.kurallar || {};
+    var sss = [
+      ['Bu masa ne işe yarar?', 'Türkiye\'nin 12 ülkeyle ilişkileri burada izlenir. İlişkilerin genel durumu <b>Dış Politika Endeksi</b>\'ni oluşturur. Endeks iyiyse Hazine\'ye her gün ek gelir girer, büyüme hızlanır ve Türk lirası güçlenir; kötüyse tersi olur. Etkiler tavanlıdır, oyunu tek başına alt üst etmez.'],
+      ['Şirketlere etkisi var mı?', 'Evet. Turizm, lojistik, ticaret ve akaryakıt şirketlerinin kazancı, o sektörle bağlantılı ülkelerle ilişkiye göre en çok %5 artar ya da azalır. Örneğin Rusya ve İran ile ilişkiler turizm ve akaryakıtı etkiler.'],
+      ['Ülkeler kendiliğinden değişir mi?', 'Evet. Dünya günde iki kez (03.00 ve 15.00) güncellenir. İlgilenilmeyen dostluk zamanla söner, gerilim yavaş yavaş azalır. Her ülkenin lideri 1–2 ayda bir değişir; yeni liderin tavrı (dostane, sert, pragmatik…) ilişkinin gidişini etkiler. Ara sıra ekonomik canlanma, seçim, sınır hareketliliği gibi dünya haberleri çıkar.'],
+      ['Dışişleri Bakanı neler yapar?', '<b>Resmî ziyaret</b> (' + mr(k.ziyaret_bedel) + ', aynı ülkeye ' + (k.ziyaret_bekleme_saat || 48) + ' saatte bir): ilişki 3–8 puan artar, gerilim düşer. Sert liderli ülkede kazanç azdır. ' +
+        '<b>Heyet ağırlama</b> (' + mr(k.agirlama_bedel) + ', ' + (k.agirlama_bekleme_saat || 72) + ' saatte bir): ilişki +2, heyetin ağırlandığı il gelişir; bakan yardımcısı da yapabilir. ' +
+        '<b>Nota</b> (' + mr(k.nota_bedel) + ', ' + (k.nota_bekleme_saat || 24) + ' saatte bir): ilişki −6, gerilim +4. ' +
+        '<b>Büyükelçiyi çağırma</b> (' + mr(k.cagri_bedel) + ', ' + (k.cagri_bekleme_gun || 7) + ' günde bir): ilişki −12, güven −5, gerilim +8. Sert çıkışlar halkta biraz memnuniyet yaratır ama bu artış günde yalnız bir kez sayılır. Dışişleri günde en çok ' + (k.diplomasi_gunluk_max || 6) + ' diplomatik işlem yapabilir.'],
+      ['Milli Savunma Bakanı neler yapar?', 'Ulusal, ortak (müttefikle) ve sınır (komşuya karşı) tatbikatları düzenler; ordunun hazırlığını yüksek tutar. Bütün bedeller bakanlık kasasından ödenir.'],
+      ['Bakanlık boşsa ne olur?', 'Dışişleri boşken Cumhurbaşkanı vekâleten işlem yapar. Bakan yardımcıları yalnız kendilerine açık işlemleri yapabilir.'],
+      ['Savaş var mı?', 'Hayır. Gerilim 3 gün boyunca 80\'in üstünde kalırsa uluslararası arabulucular devreye girer ve gerilimi düşürür.']
+    ];
+    return '<section class="dm-kutu dm-sss"><h3><span>Nasıl işler?</span></h3>' + sss.map(function (x) { return '<details><summary>' + esc(x[0]) + '</summary><p>' + x[1] + '</p></details>'; }).join('') + '</section>';
+  }
+
+  /* ---------------- ülke penceresi ---------------- */
+  window.dunyaUlke = function (kod) {
+    var v = DM.v || {}, k = v.kurallar || {}, u = (v.ulkeler || []).filter(function (x) { return x.kod === kod; })[0];
+    if (!u) return;
+    var islem = function (tur, ad, acik, bedel, bekSaat, sonTs, yetkili, sert, ekVeri) {
+      var b = bitis(sonTs, bekSaat);
+      var not = !yetkili ? '' : b ? '<span class="orta">Yeniden: ' + esc(tarih(b)) + '</span>' : '';
+      return '<div class="dm-m-is"><div><b>' + ad + '</b><small>' + acik + ' Bedel ' + mr(bedel) + '. ' + not + '</small></div><button class="dm-btn' + (sert ? ' sert' : '') + '" ' + (!yetkili || b ? 'disabled' : '') +
+        ' onclick="dunyaIslem(\'' + tur + '\',\'' + esc(u.kod) + '\')">' + (tur === 'agirlama' ? 'Ağırla' : tur === 'ziyaret' ? 'Ziyaret et' : tur === 'nota' ? 'Nota ver' : 'Çağır') + '</button></div>';
+    };
+    var olc = function (ad, deger, cls) { return '<div><small>' + ad + '</small><b class="' + (cls || '') + '">' + deger + '</b></div>'; };
+    var html = '<div class="dm-m"><div class="dm-m-ust"><span>' + esc(u.bayrak) + '</span><div><b>' + esc(u.ad) + '</b><small>' + esc(u.aciklama) + '</small><small>Lider: ' + esc(u.lider) +
+      (u.lider_bit ? ' · yaklaşık ' + esc(tarih(u.lider_bit).split(' ').slice(0, 2).join(' ')) + '\'a kadar' : '') + (u.ittifak ? ' · Müttefik' : '') + (u.komsu ? ' · Komşu' : '') + '</small></div></div>' +
+      '<div class="dm-m-olc">' + olc('İlişki (−100 / +100)', isaretli(u.iliski), u.iliski >= 20 ? 'iyi' : u.iliski < 0 ? 'kotu' : 'orta') + olc('Gerilim', sayi(u.gerilim, 0), renkGerilim(u.gerilim)) +
+      olc('Güven', sayi(u.guven, 0), u.guven >= 55 ? 'iyi' : u.guven < 35 ? 'kotu' : 'orta') + olc('Ticaret', sayi(u.ticaret, 0), u.ticaret >= 55 ? 'iyi' : u.ticaret < 35 ? 'kotu' : 'orta') + '</div>' +
+      iliskiCubukModal(u.iliski) +
+      '<h4 style="margin:12px 0 2px;font-size:14px">Dışişleri işlemleri</h4>' +
+      islem('ziyaret', 'Resmî ziyaret', 'İlişki 3–8 artar, gerilim −3, güven +1. Sert liderde kazanç az, gerilim 60\'ı aşmışsa yarıya iner.', k.ziyaret_bedel, Number(k.ziyaret_bekleme_saat || 48), u.son_ziyaret, disYetkili()) +
+      islem('agirlama', 'Heyet ağırla', 'İlişki +2 ve seçtiğin il gelişir.', k.agirlama_bedel, Number(k.agirlama_bekleme_saat || 72), u.son_agirlama, agirlamaYetkili()) +
+      islem('nota', 'Diplomatik nota', 'İlişki −6, gerilim +4; halkta küçük memnuniyet.', k.nota_bedel, Number(k.nota_bekleme_saat || 24), u.son_nota, disYetkili(), true) +
+      islem('cagri', 'Büyükelçiyi çağır', 'İlişki −12, güven −5, gerilim +8; halkta küçük memnuniyet.', k.cagri_bedel, Number(k.cagri_bekleme_gun || 7) * 24, u.son_cagri, disYetkili(), true) +
+      (!(disYetkili() || agirlamaYetkili()) ? '<p class="dm-not">Bu işlemleri Dışişleri Bakanı yapar (heyet ağırlamayı bakan yardımcısı da yapabilir).</p>' : '') +
+      '<button class="btn ikinci" style="margin-top:10px" onclick="modalKapat()">Kapat</button></div>';
+    modal(html);
+  };
+  function iliskiCubukModal(n) {
+    n = Math.max(-100, Math.min(100, Number(n || 0)));
+    var sol = n >= 0 ? 50 : 50 + n / 2, gen = Math.abs(n) / 2;
+    return '<div style="position:relative;height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden"><i style="position:absolute;top:0;bottom:0;left:' + sol + '%;width:' + gen + '%;border-radius:6px;background:' + (n >= 0 ? '#5fd39a' : '#ff7b7b') + '"></i><i style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.4)"></i></div>';
+  }
+
+  var ilSecici = function () {
+    var il = []; try { il = VERI.iller.slice().sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); }); } catch (_) {}
+    var benim = null; try { benim = D.durum.profil.il_id; } catch (_) {}
+    return '<select id="dmIl">' + il.map(function (i) { return '<option value="' + i.id + '"' + (Number(i.id) === Number(benim) ? ' selected' : '') + '>' + esc(i.ad) + '</option>'; }).join('') + '</select>';
+  };
+
+  async function gonder(islem, veri, basari) {
+    try {
+      var r = await API.rpc('dunya_islem', { p_islem: islem, p_veri: veri || {} });
+      try { modalKapat(); } catch (_) {}
+      bildir((r && r.mesaj) || basari || 'İşlem tamamlandı.');
+      await ekran();
+    } catch (err) { bildir(hata(err), true); }
+  }
+
+  window.dunyaIslem = function (tur, kod) {
+    var u = ((DM.v || {}).ulkeler || []).filter(function (x) { return x.kod === kod; })[0]; if (!u) return;
+    var ad = { ziyaret: 'Resmî ziyaret', agirlama: 'Heyet ağırlama', nota: 'Diplomatik nota', cagri: 'Büyükelçiyi çağırma' }[tur];
+    var uyar = tur === 'nota' || tur === 'cagri' ? '<p class="alt">Bu sert bir adımdır: ' + esc(u.ad) + ' ile ilişki düşer, gerilim artar. Dünya haberlerinde ve gazetede yayımlanır.</p>' : '<p class="alt">İşlem dünya haberlerinde ve gazetede yayımlanır.</p>';
+    modal('<h3>' + esc(u.bayrak + ' ' + u.ad + ' · ' + ad) + '</h3>' + uyar +
+      (tur === 'agirlama' ? '<div class="alan"><label>Heyet hangi ilde ağırlanacak?</label>' + ilSecici() + '</div>' : '') +
+      '<button class="btn altin" id="dmOnay">Onayla</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+    var b = document.getElementById('dmOnay');
+    if (b) b.onclick = function () {
+      b.disabled = true;
+      var veri = { ulke: kod }; if (tur === 'agirlama') { var s = document.getElementById('dmIl'); veri.il = s ? s.value : null; }
+      gonder(tur, veri);
+    };
+  };
+
+  window.dunyaTatbikat = function (tur) {
+    var v = DM.v || {}, ulkeler = (v.ulkeler || []).filter(function (u) { return tur === 'ortak' ? u.ittifak : tur === 'sinir' ? u.komsu : false; });
+    var ad = { ulusal: 'Ulusal tatbikat', ortak: 'Ortak tatbikat', sinir: 'Sınırda gövde gösterisi' }[tur];
+    var t = ((v.kurallar || {}).tatbikat || {})[tur] || {};
+    modal('<h3>' + esc(ad) + '</h3><p class="alt">Bedel ' + mr(t.bedel) + ' Milli Savunma kasasından ödenir.</p>' +
+      (ulkeler.length ? '<div class="alan"><label>' + (tur === 'ortak' ? 'Hangi müttefikle?' : 'Hangi komşuya karşı?') + '</label><select id="dmTatUlke">' + ulkeler.map(function (u) { return '<option value="' + esc(u.kod) + '">' + esc(u.bayrak + ' ' + u.ad) + '</option>'; }).join('') + '</select></div>' : '') +
+      '<button class="btn altin" id="dmOnay">Tatbikatı başlat</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+    var b = document.getElementById('dmOnay');
+    if (b) b.onclick = function () {
+      b.disabled = true;
+      var veri = { tur: tur }; var s = document.getElementById('dmTatUlke'); if (s) veri.ulke = s.value;
+      DM.sekme = 'savunma'; gonder('tatbikat', veri);
+    };
+  };
+
+  window.dunyaYon = function (islem) {
+    var acik = islem === 'yon_ac';
+    var f = function () { gonder(islem, {}, acik ? 'Dünya Masası oyunculara açıldı.' : 'Dünya Masası oyunculara kapatıldı.'); };
+    try { if (typeof onayla === 'function') return onayla(acik ? 'Oyunculara açılsın mı?' : 'Oyunculara kapatılsın mı?', acik ? 'Bütün oyuncular Dünya Masası\'nı görür; dünya günde iki kez güncellenmeye ve ekonomiyi etkilemeye başlar.' : 'Oyuncular Dünya Masası\'nı göremez; dünya donar.', acik ? 'Aç' : 'Kapat', !acik).then(function (e) { if (e) f(); }); } catch (_) {}
+    f();
+  };
+
+  /* ---------------- girişler: bakanlık masası, Devlet, menü araması ---------------- */
+  var durumSessiz = function () { try { return API.rpc('dunya_durum', {}); } catch (e) { return Promise.reject(e); } };
+  var KART_IK = MUHUR.replace('<svg ', '<svg class="dm-kart-ik" ');
+  function kartHtml(v, kisa) {
+    var u = (v.ulkeler || []);
+    var enIyi = u.slice().sort(function (a, b) { return b.puan - a.puan; })[0], enKotu = u.slice().sort(function (a, b) { return a.puan - b.puan; })[0];
+    return '<button type="button" class="dm-kart" onclick="ekranAc(dunyaMasasiEkrani)">' + KART_IK + '<span class="dm-kart-g"><small>' + (kisa || 'Dış politika · savunma') + '</small><b>Dünya Masası · endeks ' + sayi(v.endeks, 0) + '</b><em>' +
+      (enIyi && enKotu ? 'En iyi: ' + esc(enIyi.bayrak + ' ' + enIyi.ad) + ' · en gergin: ' + esc(enKotu.bayrak + ' ' + enKotu.ad) : '12 ülke, tatbikatlar ve dünya haberleri') + '</em></span><span class="dm-ok">›</span></button>';
+  }
+  function kartEkle(baslik) {
+    var ic = document.getElementById('icerik'); if (!ic || ic.querySelector('.dm-kart')) return;
+    durumSessiz().then(function (v) {
+      if (!gorunur(v)) return;
+      var ic2 = document.getElementById('icerik'); if (!ic2 || ic2.querySelector('.dm-kart')) return;
+      var d = document.createElement('div'); d.innerHTML = kartHtml(v, baslik);
+      ic2.insertBefore(d.firstChild, ic2.firstChild);
+    }).catch(function () {});
+  }
+  function bagla() {
+    var bm = window.bakanlikMasasiEkrani;
+    if (typeof bm === 'function' && !bm._dm) {
+      var yeniBm = async function (kod) {
+        var r = await bm.apply(this, arguments);
+        try { if (kod === 'disisleri' || kod === 'savunma') kartEkle(kod === 'disisleri' ? 'Bakanlığının dünya işleri' : 'Tatbikatlar ve ordunun hazırlığı'); } catch (_) {}
+        return r;
+      };
+      yeniBm._dm = true; window.bakanlikMasasiEkrani = yeniBm;
+    }
+    var dv = window.devletEkrani;
+    if (typeof dv === 'function' && !dv._dm) {
+      var yeniDv = async function () { var r = await dv.apply(this, arguments); try { kartEkle('Türkiye ve dünya'); } catch (_) {} return r; };
+      yeniDv._dm = true; window.devletEkrani = yeniDv; try { devletEkrani = yeniDv; } catch (_) {}
+    }
+  }
+  bagla(); setTimeout(bagla, 1700); setTimeout(bagla, 4000);
+
+  function aramaEkle() {
+    var ind = window.SO_MENU_ARAMA_INDEKSI; if (!ind) return false;
+    var hedef = ind.devlet || ind.siyaset || ind.ekonomi; if (!hedef) return false;
+    if (hedef.some(function (x) { return x[1] === 'Dünya Masası'; })) return true;
+    durumSessiz().then(function (v) {
+      if (!gorunur(v) || hedef.some(function (x) { return x[1] === 'Dünya Masası'; })) return;
+      hedef.unshift(['🌍', 'Dünya Masası', 'Yabancı ülkeler, dış politika, tatbikatlar ve dünya haberleri', "soMenuGit('dunyaMasasiEkrani')",
+        'dünya dış politika dışişleri savunma ülke yabancı abd rusya çin almanya yunanistan iran büyükelçi nota ziyaret tatbikat ordu']);
+    }).catch(function () {});
+    return true;
+  }
+  setTimeout(function () { if (!aramaEkle()) setTimeout(aramaEkle, 4000); }, 6000);
+})();
