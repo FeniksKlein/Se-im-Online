@@ -335,7 +335,7 @@
       var mk = (typeof D !== 'undefined' && D && D.durum && D.durum.profil && D.durum.profil.makamlar) || [];
       var yetkili = mk.some(function (x) { return x.tur === 'cb' || x.tur === 'cb_yardimcisi' || (x.tur === 'bakan' && (x.bakanlik === 'adalet' || /adalet/i.test(x.bakanlik_ad || ''))); });
       if (!yetkili || typeof adlSorusturmaKisayol !== 'function') return '';
-      return '<button type="button" class="dk-valilik-git" data-dk-ymsor="1">' + ik('Kabul') + '<span><small>Yüksek Mahkeme · tarafsızlık</small><b>Soruşturma aç</b><em>Mahkeme başkanı ya da bir üye tarafsızlığını yitirdiyse buradan soruşturma açarsın. Üye 24 saatte savunma verir, kararı Cumhurbaşkanı verir.</em></span><i aria-hidden="true">›</i></button>';
+      return '<button type="button" class="dk-valilik-git" data-dk-ymsor="1">' + ik('Kabul') + '<span><small>Yüksek Mahkeme · tarafsızlık</small><b>İhbarda bulun</b><em>Mahkeme başkanı ya da bir üye tarafsızlığını yitirdiyse buradan ihbarda bulunursun. Üye 24 saatte savunma verir, kararı Mahkeme&#39;nin öteki üyeleri gizli oyla verir.</em></span><i aria-hidden="true">›</i></button>';
     } catch (_) { return ''; }
   }
 
