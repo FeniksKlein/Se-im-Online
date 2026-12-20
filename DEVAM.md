@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 20.12.2026 · TARIM, ORMAN, ÇEVRE VE ŞEHİRCİLİK BAKANLIĞI'NA KAPSAMLI FAALİYET (Ercan: "diğer bakanlıkları emsal al, etkinlik/faaliyet/yaptırım ekle, güncelleme gerektirmesin")
+- **Bulgu:** CB bu bakanlığı (`ek_cf7e880bcda046`, bakan Mehmeterg7) 'cevre' şablonuyla kurmuştu: yalnız 4 icraat + 2 etkinlik, tarım/orman hiç yok. Şablon etkinlikleri 0,002 milyar (neredeyse bedava), icraatlar 24 saatte bir yapılabiliyordu.
+- **Sunucu (canlıda, migration `tarim_orman_cevre_bakanligi_20261220`; kaynak `gelistirici/sql/zz_20261220_tarim_orman_cevre_bakanligi.sql`):** yalnız katalog verisi (oyun.icraatlar + oyun.bakanlik_etkinlik_tur, on conflict do update), ekran değişmedi. 21 yeni icraat (`toc_*`: tarım 9, orman 5, çevre/şehircilik 7; 5 tanesi "Yaptırım:" — gıda denetimi, tohum/ilaç denetimi, kaçak kesim, çevre kirliliği cezası, kaçak yapı yıkımı; cezalar `hazine` etkisiyle Hazine'ye) + 5 yeni etkinlik (`toc_e_*`). Toplam 25 icraat, 7 etkinlik. Şablon etkinlikleri 1,5 milyara, şablon icraat beklemeleri 72/168 saate çekildi.
+- **Test (geri alınan işlemle, bakan hesabıyla):** masada 25/7 görünüyor; kirlilik yaptırımı Hazine'ye +5 milyar; il bazlı icraat; bekleme kilidi; etkinlik açıldı.
+- **Not:** Eski "Tarım ve Orman Bakanlığı" (`tarim`, bakansız) hâlâ açık; kapatmak CB'nin kararı.
+
 ## 20.12.2026 — 2026.12.20-13 · YÜKSEK MAHKEME ÜYESİNİ CB GÖREVDEN ALAMAZ — KARARI MAHKEME VERİR (Ercan: "Canlıya al; bununla ilgili soru gelirse gerçek hayattan cevapla, doğrusu bu")
 - **Sebep:** Oyuncu şikâyeti — CB hem soruşturma açıp hem görevden aldığı için yargı yürütmeye bağımlı oluyordu. Gerçek dayanak: Anayasa m.147 (AYM üyeliği mahkûmiyetle kendiliğinden ya da Mahkeme'nin üye tamsayısının salt çoğunluğuyla sona erer; yürütmenin yetkisi yok).
 - **Kural (KALICI, sorulursa gerçek hayattan cevapla):** Her oyuncu (7 günlük hesap, günde 1) ihbar eder; mahkemede kesinleşmemiş davası olan ihbar edemez. Üye 24 saat savunma; sonra öteki üyeler (ihbar eden üye hariç) 48 saat GİZLİ oy: görevden al / uyarı / reddet. Görevden alma ve uyarı = üye tamsayısının salt çoğunluğu (3 koltukta 2). Süre dolunca: hiç oy yoksa düşer. Sonuçlanan ihbardan sonra aynı üyeye 7 gün ihbar yok. Görevden alınan 14 gün yargıç olamaz; koltuğu asıl kaynağı (CB/Baro/Meclis) doldurur. Verilen mahkeme kararı ihbar gerekçesi olamaz.
