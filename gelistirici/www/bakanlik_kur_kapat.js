@@ -57,7 +57,7 @@
         '<option value="genel">Otomatik: Bakanlık adına göre</option>' + alanlar.filter(function(a) { return a.kod !== 'genel'; }).map(function(a) { return '<option value="'+htmlKac(a.kod)+'">'+htmlKac(a.ad)+'</option>'; }).join('') +
         '</select>' +
         '<button type="button" class="btn altin" onclick="bakanlikYonKur()">+ Yeni bakanlık kur</button>' +
-        '<p class="alt">Kuruluşta Hazine kaynaklı 5 milyar ₺ kasa ödeneği, %2 merkezi bütçe payı, 4 alanına özel icraat ve 2 katılımlı etkinlik verilir. Diğer bütçe payları dengelenerek toplam %100 korunur. Bakan ataması Kabine üzerinden yapılır.</p></div>';
+        '<p class="alt">Kuruluşta Hazine kaynaklı 5 milyar ₺ kasa ödeneği, %2 merkezi bütçe payı, alanına özel 9–14 icraat (denetim ve yaptırımlar dahil) ve 4 katılımlı etkinlik verilir; adı birden çok alanı kapsıyorsa (ör. "Kültür, Turizm, Gençlik ve Spor") hepsinin faaliyetleri birlikte gelir. Diğer bütçe payları dengelenerek toplam %100 korunur. Bakan ataması Kabine üzerinden yapılır.</p></div>';
       h += '<div class="kart"><h2>Mevcut bakanlıklar</h2><p class="alt">Kapatılan bakanlıklar arşivlenir ve tekrar açılabilir. Görevli bakan varsa önce Kabine bölümünden görevden alınmalıdır.</p></div>';
       liste.forEach(function(b) {
         var kod = String(b.kod || "");
