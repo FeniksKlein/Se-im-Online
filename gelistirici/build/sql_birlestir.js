@@ -506,7 +506,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 20.12.2026: Adliye delil dosyası — oyun kaydı (mesaj/özel/para/Kürsü) + fotoğraf delili (Storage: adliye-delil).
   'zz_20261220_adliye_delil.sql',
   // 20.12.2026: Destek masasına delil — Yönetime Yaz talebine oyun kaydı / fotoğraf (destek_ek_*).
-  'zz_20261220_destek_delil.sql'];
+  'zz_20261220_destek_delil.sql',
+  // 20.12.2026: Kıdem yükseldikçe kazanç azalır (oyun.kidem_carpan, cüzdan tetikleyicisi), Fiyat Tarifesi notları.
+  'zz_20261220_kidem_azalan_kazanc.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
