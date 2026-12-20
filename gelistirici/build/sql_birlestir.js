@@ -506,7 +506,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 20.12.2026: Adliye delil dosyası — oyun kaydı (mesaj/özel/para/Kürsü) + fotoğraf delili (Storage: adliye-delil).
   'zz_20261220_adliye_delil.sql',
   // 20.12.2026: Destek masasına delil — Yönetime Yaz talebine oyun kaydı / fotoğraf (destek_ek_*).
-  'zz_20261220_destek_delil.sql'];
+  'zz_20261220_destek_delil.sql',
+  // 20.12.2026: Destek talebinde çıkar çatışması — açık dava/icra/kredi ilişkisi olan moderatöre atanmaz, üstlenemez, yanıtlayamaz.
+  'zz_20261220_destek_cikar_catismasi.sql',
+  // 20.12.2026: İcra bildirimi Adliye'deki "Kredi icra mahkemesi" kartını gösterir.
+  'zz_20261220_icra_bildirim_yeri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
