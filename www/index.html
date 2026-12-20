@@ -62125,6 +62125,54 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
   }
   bagla(); setTimeout(bagla, 1700); setTimeout(bagla, 4000);
 
+  // Devlet sekmesi artık "konu merkezi" sayfası (data-am-merkez="devlet"): kartı oraya, ilk bölümün önüne koy.
+  var DURUM_ON = { v: null, t: 0, bekliyor: false };
+  function masaKart() {
+    var bm = document.getElementById('bmMasa');
+    if (!bm || bm.querySelector('.dm-kart')) return false;
+    var kn = bm.querySelector('.bmv-k-ad h2') || bm.querySelector('[data-dk="kunye"] h2');
+    var t = String((kn && kn.textContent) || '');
+    var tur = /Dışişleri/i.test(t) ? 'Bakanlığının dünya işleri' : /Milli Savunma/i.test(t) ? 'Tatbikatlar ve ordunun hazırlığı' : null;
+    if (!tur) return false;
+    var koy = function (v) {
+      if (!gorunur(v)) return;
+      var bm2 = document.getElementById('bmMasa'); if (!bm2 || bm2.querySelector('.dm-kart')) return;
+      var d = document.createElement('div'); d.innerHTML = kartHtml(v, tur);
+      var k = d.firstChild; k.style.marginTop = '10px';
+      var gv = document.getElementById('bmGovde');
+      if (gv && gv.parentNode) gv.parentNode.insertBefore(k, gv); else bm2.appendChild(k);
+    };
+    if (DURUM_ON.v && Date.now() - DURUM_ON.t < 5 * 60000) { koy(DURUM_ON.v); return true; }
+    if (!DURUM_ON.bekliyor) { DURUM_ON.bekliyor = true; durumSessiz().then(function (v) { DURUM_ON = { v: v, t: Date.now(), bekliyor: false }; koy(v); }).catch(function () { DURUM_ON.bekliyor = false; }); }
+    return true;
+  }
+  function merkezKart() {
+    try { masaKart(); } catch (_) {}
+    var m = document.querySelector('[data-am-merkez="devlet"]');
+    if (!m || m.querySelector('.dm-kart')) return;
+    var koy = function (v) {
+      if (!gorunur(v)) return;
+      var m2 = document.querySelector('[data-am-merkez="devlet"]'); if (!m2 || m2.querySelector('.dm-kart')) return;
+      var d = document.createElement('div'); d.innerHTML = kartHtml(v, 'Türkiye ve dünya');
+      var k = d.firstChild; k.style.marginTop = '4px';
+      var once = m2.querySelector('section.am-bolum');
+      if (once && once.parentNode) once.parentNode.insertBefore(k, once); else m2.appendChild(k);
+    };
+    if (DURUM_ON.v && Date.now() - DURUM_ON.t < 5 * 60000) return koy(DURUM_ON.v);
+    if (DURUM_ON.bekliyor) return;
+    DURUM_ON.bekliyor = true;
+    durumSessiz().then(function (v) { DURUM_ON = { v: v, t: Date.now(), bekliyor: false }; koy(v); })
+      .catch(function () { DURUM_ON.bekliyor = false; });
+  }
+  var mkPlan = false;
+  try {
+    new MutationObserver(function () {
+      if (mkPlan) return; mkPlan = true;
+      (window.requestAnimationFrame || setTimeout)(function () { mkPlan = false; try { merkezKart(); } catch (_) {} });
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch (_) {}
+  setTimeout(merkezKart, 1500);
+
   function aramaEkle() {
     var ind = window.SO_MENU_ARAMA_INDEKSI; if (!ind) return false;
     var hedef = ind.devlet || ind.siyaset || ind.ekonomi; if (!hedef) return false;
