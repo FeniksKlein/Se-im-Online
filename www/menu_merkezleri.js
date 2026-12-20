@@ -247,7 +247,7 @@
       if(durum==="acik"||durum==="biten")return;
       if(durum==="itiraz"&&el.querySelector('[onclick*="adliyeItirazListesiAc"]'))return;
       if(durum==="icra"){grup.icra.push(el.outerHTML);return;}
-      if(el.querySelector(":scope > details > summary") && /Kredi icra mahkemesi/i.test(el.textContent)){grup.icra.push(el.outerHTML);return;}
+      if(el.querySelector(":scope > details > summary") && /Kredi icra mahkemesi/i.test(el.textContent)){if(/Hakkında \d+ açık icra dosyası/.test(el.textContent))grup.mahkeme.unshift(el.outerHTML);else grup.mahkeme.push(el.outerHTML);return;} /*ICRA_KART_MAHKEMEDE_20261220*/
       if(el.querySelector(":scope > button[onclick^='adlDavaModal']"))return;
       grup.mahkeme.push(el.outerHTML);
     });

@@ -155,7 +155,7 @@ window.addEventListener("online",()=>{guncelle(false);});
    if(!Array.isArray(kurumlar))kurumlar=[];
   }catch(err){toast("Kurum listesi yüklenemedi: "+hataCevir(err.message),true);return;}
   const partiler=ADL.partiler||[];
-  const ben=partiler.filter(x=>x.gb_miyim||x.sozcu_muyum);
+  const ben=partiler.filter(x=>x.gb_miyim||x.hukuk_gby); /*GBY_HUKUK_DAVA: sunucu yalnız GB ve hukuk yetkili GBY'ye izin verir*/
   const secenek=Object.entries(ADL_TURLER).map(([k,v])=>'<option value="'+e(k)+'">'+e(v)+'</option>').join("");
   const m=modal('<div class="alan"><label>Davalı türü</label><select id="adlHedefTur">'
    +'<option value="oyuncu">Oyuncu</option><option value="parti">Siyasi parti</option>'

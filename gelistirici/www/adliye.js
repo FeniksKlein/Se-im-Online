@@ -239,7 +239,7 @@ function adlSozcuModal(parti){
 function adlDavaModal(){
  const secenek=Object.entries(ADL_TURLER).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("");
  const partiler=ADL.partiler;
- const ben=partiler.filter(x=>x.gb_miyim||x.sozcu_muyum);
+ const ben=partiler.filter(x=>x.gb_miyim||x.hukuk_gby); /*GBY_HUKUK_DAVA: sunucu yalnız GB ve hukuk yetkili GBY'ye izin verir*/
  const m=modal('<div class="alan"><label>Davalı türü</label><select id="adlHedefTur"><option value="oyuncu">Oyuncu</option><option value="parti">Siyasi parti</option></select></div>'
   +'<div class="alan" id="adlOyuncuKutu"><label>Davalı kullanıcı adı</label><input id="adlHedef" placeholder="Oyuncunun kullanıcı adı"></div>'
   +'<div class="alan" id="adlPartiKutu" style="display:none"><label>Davalı parti</label><select id="adlHedefParti">'+partiler.map(p=>'<option value="'+p.id+'">'+e(p.ad)+'</option>').join("")+'</select></div>'

@@ -522,7 +522,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 20.12.2026: İcra bildirimi Adliye'deki "Kredi icra mahkemesi" kartını gösterir.
   'zz_20261220_icra_bildirim_yeri.sql',
   // 20.12.2026: Celal Kara bildirimleri — pano tavanı, genel kurul ad harcı, NPC şube geliri, müzayede.
-  'zz_20261220_celal_duzeltmeler.sql'];
+  'zz_20261220_celal_duzeltmeler.sql',
+  // 20.12.2026: Profil "Siyasi geçmiş" listesine valilik dönemleri (Destek #2939).
+  'zz_20261220_siyasi_gecmis_valilik.sql',
+  // 20.12.2026: Siyasi ve Hukuki İşlerden Sorumlu GBY parti adına dava açabilir (Destek #2940).
+  'zz_20261220_gby_hukuk_dava.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

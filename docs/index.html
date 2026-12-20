@@ -8374,7 +8374,7 @@ function adlSozcuModal(parti){
 function adlDavaModal(){
  const secenek=Object.entries(ADL_TURLER).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("");
  const partiler=ADL.partiler;
- const ben=partiler.filter(x=>x.gb_miyim||x.sozcu_muyum);
+ const ben=partiler.filter(x=>x.gb_miyim||x.hukuk_gby); /*GBY_HUKUK_DAVA: sunucu yalnız GB ve hukuk yetkili GBY'ye izin verir*/
  const m=modal('<div class="alan"><label>Davalı türü</label><select id="adlHedefTur"><option value="oyuncu">Oyuncu</option><option value="parti">Siyasi parti</option></select></div>'
   +'<div class="alan" id="adlOyuncuKutu"><label>Davalı kullanıcı adı</label><input id="adlHedef" placeholder="Oyuncunun kullanıcı adı"></div>'
   +'<div class="alan" id="adlPartiKutu" style="display:none"><label>Davalı parti</label><select id="adlHedefParti">'+partiler.map(p=>'<option value="'+p.id+'">'+e(p.ad)+'</option>').join("")+'</select></div>'
@@ -18255,7 +18255,7 @@ window.addEventListener("online",()=>{guncelle(false);});
    if(!Array.isArray(kurumlar))kurumlar=[];
   }catch(err){toast("Kurum listesi yüklenemedi: "+hataCevir(err.message),true);return;}
   const partiler=ADL.partiler||[];
-  const ben=partiler.filter(x=>x.gb_miyim||x.sozcu_muyum);
+  const ben=partiler.filter(x=>x.gb_miyim||x.hukuk_gby); /*GBY_HUKUK_DAVA: sunucu yalnız GB ve hukuk yetkili GBY'ye izin verir*/
   const secenek=Object.entries(ADL_TURLER).map(([k,v])=>'<option value="'+e(k)+'">'+e(v)+'</option>').join("");
   const m=modal('<div class="alan"><label>Davalı türü</label><select id="adlHedefTur">'
    +'<option value="oyuncu">Oyuncu</option><option value="parti">Siyasi parti</option>'
@@ -24813,6 +24813,7 @@ async function krizAyarKaydet() {
      }
      return go(typeof yonetimEkrani==="function"?yonetimEkrani:window.yonetimEkrani);
    }
+   if(tur==="elci"&&typeof window.dunyaMasasiEkrani==="function")return go(window.dunyaMasasiEkrani);
    if(tur==="Vali")return go(window.valilikEkrani);
    if(/ Yardımcısı$/.test(tur))return go(typeof yonetimEkrani==="function"?yonetimEkrani:window.yonetimEkrani);
    if(["tbmm","bskv","grup_bskv","mv"].indexOf(tur)!==-1)return sekmeAc("meclis");
@@ -25075,6 +25076,7 @@ async function krizAyarKaydet() {
    if(tur==="cb_yardimcisi")return ["🏛️","Cumhurbaşkanlığı ve hükümet işleri"];
    if(tur==="bakan")return ["📋","Bakanlık politikaları, icraatlar ve ihaleler"];
    if(tur==="tbmm"||tur==="bskv"||tur==="grup_bskv")return ["⚖️","Meclis yönetimi, teklifler ve oylamalar"];
+   if(tur==="elci")return ["🌍","Büyükelçiliğim: kültür haftası, ticaret heyeti, durum raporu"];
    if(tur==="Vali")return ["🏛️","Valilik görevleri, il emirleri, ödenek ve etkinlikler"];
    if(/ Yardımcısı$/.test(tur))return ["🤝","Makam ajandan, saha ziyaretleri ve CİMER başvuruları"];
    if(tur==="mv")return ["🗳️","Kanun teklifleri, oylamalar ve soru önergeleri"];
@@ -26378,7 +26380,8 @@ window.soDosyaGeriCek=async function(kid){
       if(durum==="acik"||durum==="biten")return;
       if(durum==="itiraz"&&el.querySelector('[onclick*="adliyeItirazListesiAc"]'))return;
       if(durum==="icra"){grup.icra.push(el.outerHTML);return;}
-      if(el.querySelector(":scope > details > summary") && /Kredi icra mahkemesi/i.test(el.textContent)){grup.icra.push(el.outerHTML);return;}
+      /*ICRA_KART_MAHKEMEDE_20261220: kredi icra kartı hiçbir sekmede çizilmiyordu (grup.icra kullanılmıyor). Mahkeme sekmesine; borçlunun açık dosyası varsa en üste.*/
+      if(el.querySelector(":scope > details > summary") && /Kredi icra mahkemesi/i.test(el.textContent)){if(/Hakkında \d+ açık icra dosyası/.test(el.textContent))grup.mahkeme.unshift(el.outerHTML);else grup.mahkeme.push(el.outerHTML);return;}
       if(el.querySelector(":scope > button[onclick^='adlDavaModal']"))return;
       grup.mahkeme.push(el.outerHTML);
     });
