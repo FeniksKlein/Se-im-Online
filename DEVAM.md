@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 21.12.2026 — 2026.12.21-5 · KUYUMCU / DÖVİZ BÜROSU: "DÜKKÂNI KAPAT" DÜĞMESİ (Destek #3095; Ercan: "Ekle")
+- **Sorun:** Sunucuda `meslek_dukkan_kapat` vardı ama uygulamada düğmesi yoktu; oyuncu açtığı kuyumcu/döviz bürosunu kapatamıyordu.
+- **Ekran (canlı paket 2026.12.21-5):** `gelistirici/www/meslek_carsi.js` — Kuyumcu ve Döviz Çarşısı › Dükkânım kartının altına "Dükkânı kapat". Onay penceresi kasadaki parayı ve stoğu gösterir; kapatınca kasa + stok (güncel kurun %99'u) şahsi cüzdana geçer, dükkân listeden düşer.
+- **Sunucu:** değişiklik yok (fonksiyon zaten canlıda ve yetkili). 159 izin listesine `meslek_dukkan_kapat` eklendi (dosyada eksikti).
+
+
 ## 21.12.2026 — 2026.12.21-4 · KURUM SOSYAL MEDYA HESAPLARI (Ercan: "bunu tüm kurumlar için getir: bakanlık, valilik, belediye, dernek, baro vs.")
 - **Kurumlar ve yetkili:** Cumhurbaşkanlığı (CB), TBMM (Meclis Başkanı), Yüksek Mahkeme (mahkeme başkanı, sıra 1), bakanlıklar (o bakanlığın bakanı), valilik (o ilin valisi), il belediyesi (belediye başkanı), ticaret odası (oda başkanı), baro (baro başkanı), dernek/sendika (başkan), gazete/TV kanalı (sahip). Hesap KURUMA aittir; makam el değiştirse de kalır, yeni yetkili değiştirebilir/kaldırabilir.
 - **Kurallar:** parti hesaplarıyla aynı (adres saklanmaz, yalnız kullanıcı adı; bağlantıyı sunucu kurar). Platform başına tek bekleyen; kurum başına 24 saatte 6, kişi başına 24 saatte 12 başvuru; aynı hesap iki kurumda ya da bir partide onaylı olamaz; ret/kaldırma gerekçesi yetkiliye bildirim.

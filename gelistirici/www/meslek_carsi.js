@@ -66,6 +66,8 @@ body+=list.map(function(d){
  btn("Komisyon ayarla","meslekKomisyonModal("+d.id+")")+'</div>';
  content+=codes.map(function(k){var cur=getK(k);return '<div class="kv"><span>'+h(names[k])+'</span><b>'+amt((d.stok||{})[k])+'</b></div>'+
  btn("Stok tedarik et · "+k,"meslekTedarikModal("+d.id+",\'"+k+"\')");}).join("");
+ // 21.12.2026 (Destek #3095): dükkân sahibi dükkânını kendisi kapatabilsin.
+ content+='<div class="satir" style="margin-top:10px">'+btn("Dükkânı kapat","meslekDukkanKapat("+d.id+")")+'</div>';
  return card((d.tur==="kuyumcu"?"Kuyumcum: ":"Döviz bürom: ")+d.ad,content);
  }).join("");
  for(var type of ["doviz","kuyumcu"]){if(!list.some(function(d){return d.tur===type;})){
@@ -142,6 +144,14 @@ window.meslekKasaModal=function(id,yon){
  var v=Number(el.querySelector("#mzCash").value);if(!Number.isSafeInteger(v)||v<100||v>100000000)return toast("Geçersiz tutar.",true);
  await run("meslek_kasa",{p_dukkan:id,p_yon:yon,p_tutar:v});
  });
+};
+// 21.12.2026 (Destek #3095): dükkânı kapat — kasa + stok (güncel kurun %99'u) şahsi cüzdana geçer.
+window.meslekDukkanKapat=async function(id){
+ var d=(data.dukkanlar||[]).find(function(x){return x.id===id&&x.benim;});if(!d)return;
+ var stok=Object.keys(d.stok||{}).filter(function(k){return n(d.stok[k])>0;}).map(function(k){return amt(d.stok[k])+" "+(names[k]||k);}).join(", ");
+ var metin="Dükkân kapanır ve yeniden açılmaz. Kasadaki "+money(d.kasa)+(stok?" ile stoktaki "+stok+" (güncel kurun %99'u üzerinden bozdurulur)":"")+" şahsi cüzdanına aktarılır.";
+ if(!await onayla("Dükkânı kapat",metin,"Kapat"))return;
+ await run("meslek_dukkan_kapat",{p_dukkan:id},function(r){if(r&&r.toplam!=null)toast("Dükkân kapatıldı · cüzdanına "+money(r.toplam)+" aktarıldı.");});
 };
 window.meslekTedarikModal=function(id,kod){
  var d=(data.dukkanlar||[]).find(function(x){return x.id===id&&x.benim;}),k=getK(kod);if(!d||!k)return toast("Önce piyasa kurunu güncelle.",true);
