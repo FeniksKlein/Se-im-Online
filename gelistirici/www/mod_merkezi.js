@@ -105,6 +105,16 @@
 .mm-istat div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:9px 10px}
 .mm-istat b{display:block;font-family:var(--disp);font-size:22px;line-height:1}
 .mm-istat span{font-size:12.5px;color:var(--mut)}
+.mm-istat button{position:relative;display:block;width:100%;min-width:0;box-sizing:border-box;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:14px;padding:9px 22px 9px 10px;-webkit-tap-highlight-color:transparent}
+.mm-istat button:active{background:rgba(255,255,255,.1)}
+.mm-istat button::after{content:"";position:absolute;right:11px;top:13px;width:7px;height:7px;border-top:2px solid var(--mut);border-right:2px solid var(--mut);transform:rotate(45deg)}
+.mm-cev-b{display:flex;align-items:center;gap:8px;margin:14px 2px 2px;font-size:12.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--mut)}
+.mm-cev-b:first-child{margin-top:10px}
+.mm-cev .mm-satir{cursor:default;padding:11px 2px}
+.mm-cev .mm-satir .orta b{font-size:16px;white-space:nowrap}
+.mm-cev .mm-satir .kucuk{font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
+.mm-cev .sag{flex:none;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+.mm-cev .sag.on{color:var(--good);font-weight:700}
 .mm-sirada{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;border:0;border-radius:18px;padding:12px 14px;margin:0 0 12px;text-align:left;color:#fff;font:inherit;cursor:pointer;background:linear-gradient(135deg,var(--ink),#5a43d9);box-shadow:0 10px 24px -12px var(--ink)}
 .mm-sirada .ik{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16);flex:none}
 .mm-sirada b{display:block;font-size:17px}.mm-sirada span{font-size:13.5px;opacity:.85}
@@ -357,7 +367,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         <div class="mm-istat">
           <div><b>${sayi(ist.bugun)}</b><span>bugün işlemim</span></div>
           <div><b>${sayi(ist.hafta)}</b><span>7 gün${ist.sira ? ` · ${ist.sira}. sıra` : ""}</span></div>
-          <div><b>${sayi(ist.cevrimici)}<small style="font-size:14px;color:var(--mut)">/${sayi(ist.ekip)}</small></b><span>ekip çevrimiçi</span></div>
+          <button type="button" data-ac="cevrimici" aria-label="Ekipte kimler çevrimiçi? Listeyi aç"><b>${sayi(ist.cevrimici)}<small style="font-size:14px;color:var(--mut)">/${sayi(ist.ekip)}</small></b><span>ekip çevrimiçi</span></button>
         </div>
       </section>
       ${b.yonetici && M.kritik_uyari ? `<div class="mm-uyari sari">${IK.kilit}<div><b>${M.kritik_uyari} moderatörde kritik yetki açık</b> (para, görev, kurallar, e-posta). Ekip yönetiminden birimlerine göre sadeleştirebilirsin.<div style="margin-top:6px"><button class="mm-btn cizgi" style="min-height:40px" data-ac="ekip">Ekip yönetimini aç</button></div></div></div>` : ""}
@@ -402,6 +412,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       if (a === "yardim") return window.yardimMasasiAc();
       if (a === "ekip") return ekranAc(mmEkip);
       if (a === "ekipgor") return ekranAc(mmEkipGor);
+      if (a === "cevrimici") return mmCevrimiciAc();
       if (a === "basekip") return ekranAc(mmBasEkip);
       if (a === "finans") return ekranAc(finansMasasiEkrani);
       if (a === "km") return kontrolMerkezi();
@@ -1434,6 +1445,53 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     sayfa("Ekip", `<p class="mm-alt" style="margin:0 2px 10px">Oyun yönetimi 7 uzmanlık biriminden oluşur. Her moderatör yeni oyuncu başvurularını onaylayabilir; diğer işler birimine göre dağıtılır.</p>
       ${(M.birimler || []).map(b => `<div class="mm-birim" style="--c:${b.renk}"><div class="mm-u"><span class="ik">${IK[b.ikon] || IK.kalkan}</span><div style="min-width:0"><b>${esc(b.ad)}</b><small>${esc(b.aciklama)}</small></div></div>
         <div class="uyeler">${(b.uyeler || []).map(u => `<div class="mm-satir" style="cursor:default"><span class="mm-nokta ${u.cevrimici ? "on" : ""}"></span><div class="orta"><b>${esc(u.kad)}</b><div class="kucuk">${esc(RUTBE[u.rutbe] || "Moderatör")}</div></div></div>`).join("") || `<div class="mm-alt" style="padding:8px 0 10px">Bu birimde henüz kimse yok.</div>`}</div></div>`).join("")}`);
+  }
+
+  /* 22.12.2026 · Panodaki "ekip çevrimiçi" kutusuna dokununca: kim çevrimiçi, kim en son ne zaman görüldü.
+     Bütün moderatörler görür (mod_merkez › ekip_liste). Görev kodu (G-xx) burada gösterilmez. */
+  function ekipListesi() {
+    if (Array.isArray(M.ekip_liste)) return M.ekip_liste.slice();
+    // Sunucu listeyi göndermediyse masa listelerinden topla
+    const g = {};
+    (M.birimler || []).forEach(b => (b.uyeler || []).forEach(u => { if (!g[u.kad]) g[u.kad] = Object.assign({ birim: b.kod, ben: u.kad === (M.ben || {}).kad }, u); }));
+    return Object.values(g);
+  }
+  function cevrimiciGovde() {
+    const L = ekipListesi(), B = {}; (M.birimler || []).forEach(x => B[x.kod] = x);
+    const ms = (x) => (x ? new Date(x).getTime() : 0);
+    const on = L.filter(u => u.cevrimici).sort((x, y) => String(x.kad).localeCompare(String(y.kad), "tr"));
+    const off = L.filter(u => !u.cevrimici).sort((x, y) => ms(y.son_gorulme) - ms(x.son_gorulme));
+    const satir = (u) => {
+      const bb = B[u.birim];
+      return `<div class="mm-satir"><span class="mm-nokta ${u.cevrimici ? "on" : ""}"></span><div class="orta">
+        <b>${esc(u.kad)}${u.ben ? ` <span class="mm-etiket" style="--c:#98a4c4">sen</span>` : ""}</b>
+        <div class="kucuk">${u.ad_soyad ? esc(u.ad_soyad) + " · " : ""}${u.rutbe && u.rutbe !== "moderator" ? esc(RUTBE[u.rutbe] || "Moderatör") + " · " : ""}${bb ? `<span style="color:${bb.renk}">${esc(bb.ad)}</span>` : "Birim atanmadı"}</div></div>
+        <span class="sag ${u.cevrimici ? "on" : ""}">${u.cevrimici ? "çevrimiçi" : (u.son_gorulme ? once(u.son_gorulme) : "hiç girmedi")}</span></div>`;
+    };
+    return `<h3 style="font-size:19px;font-weight:800;margin:0">Ekip · kimler çevrimiçi</h3>
+      <div class="mm-alt" style="margin-top:3px">${sayi(L.length)} görevliden ${sayi(on.length)} kişi şu an oyunda. Son 15 dakikada oyunda görülen çevrimiçi sayılır.</div>
+      <div class="mm-cev">
+        <div class="mm-cev-b"><span class="mm-nokta on"></span>Çevrimiçi · ${sayi(on.length)}</div>
+        ${on.map(satir).join("") || `<div class="mm-alt" style="padding:10px 2px">Şu an çevrimiçi görevli yok.</div>`}
+        ${off.length ? `<div class="mm-cev-b"><span class="mm-nokta"></span>Çevrimdışı · ${sayi(off.length)}</div>${off.map(satir).join("")}` : ""}
+      </div>
+      <button class="mm-btn cizgi" style="margin-top:14px" id="mmCevEkip">${(M.ben || {}).yonetici || basMi() ? "Ekip yönetimini aç" : "Masaları gör"}</button>
+      <button class="mm-btn cizgi" style="margin-top:8px" id="mmCevKapat">Kapat</button>`;
+  }
+  function mmCevrimiciAc() {
+    const md = sheet(`<div id="mmCevIc">${cevrimiciGovde()}</div>`);
+    const bagla = () => {
+      $("#mmCevKapat", md).onclick = () => modalKapat();
+      $("#mmCevEkip", md).onclick = () => { modalKapat(); ekranAc((M.ben || {}).yonetici ? mmEkip : basMi() ? mmBasEkip : mmEkipGor); };
+    };
+    bagla();
+    // Pencere açılırken listeyi sunucudan tazele (pano en çok 60 sn eski olabilir); pencere hâlâ açıksa yerinde güncelle.
+    merkezYukle().then(() => {
+      const ic = document.getElementById("mmCevIc"); if (!ic) return;
+      ic.innerHTML = cevrimiciGovde(); bagla();
+      const ist = M.istatistik || {}, kutu = document.querySelector('#icerik [data-ac="cevrimici"] b');
+      if (kutu) kutu.innerHTML = `${sayi(ist.cevrimici)}<small style="font-size:14px;color:var(--mut)">/${sayi(ist.ekip)}</small>`;
+    }).catch(() => {});
   }
 
   /* =====================================================================

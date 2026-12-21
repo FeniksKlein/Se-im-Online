@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-1 · MODERASYON MERKEZİ: "EKİP ÇEVRİMİÇİ" KUTUSU TIKLANIR — KİM ÇEVRİMİÇİ LİSTESİ (Ercan: "Kimin çevrimiçi olduğunu tüm modlar görebilsin tıklayınca")
+- **İstek:** Panonun üstündeki "4/13 ekip çevrimiçi" kutusu yalnız sayı gösteriyordu; dokununca kimlerin çevrimiçi olduğu görünsün, bütün moderatörler görebilsin.
+- **Ekran (canlı paket 2026.12.22-1, yalnız `gelistirici/www/mod_merkezi.js`; docs/www index.html'e gömüldü):** kutu artık düğme (sağ üstte küçük ok). Dokununca alttan **"Ekip · kimler çevrimiçi"** penceresi açılır (`mmCevrimiciAc`, `cevrimiciGovde`, `ekipListesi`): üstte "Çevrimiçi · N" (yeşil nokta), altta "Çevrimdışı · N" (en son görülen en üstte, "28 dk önce / 3 sa önce"). Her satır: kullanıcı adı, varsa ad soyad, baş moderatör ise rütbesi, masası (masa renginde); kendi satırında "sen". Altta "Ekip yönetimini aç" (kurucu / baş moderatör) ya da "Masaları gör" (moderatör) ve "Kapat". Pencere açılırken liste sunucudan tazelenir (pano en çok 60 sn eski olabilir), kutudaki sayı da güncellenir.
+- **Kim görür:** Moderasyon Merkezi'ne giren herkes (kurucu, baş moderatörler, bütün masaların moderatörleri). Oyuncular göremez (sunucu `oyun.mod_uye_zorunlu` ile reddeder).
+- **Bilinçli kararlar:** (1) Listede yalnız moderatörler var (sayıdaki 13 kişi); kurucu (FeniksKlein) moderatör tablosunda olmadığı için listede görünmez. (2) Görev kodu (G-xx) listede YOK: kimin hangi kodla yazdığını yalnız kurucu ve baş moderatörler görmeye devam eder. (3) Satıra dokununca işlem açılmaz (yalnız bilgi). (4) "Çevrimiçi" ölçüsü her yerdeki gibi: son 15 dakikada oyunda görülen.
+- **Sunucu (CANLIDA, migration `mod_ekip_cevrimici_20261222`; kaynak `gelistirici/sql/zz_20261222_mod_ekip_cevrimici.sql`):** `mod_merkez()` yanıtına `ekip_liste` eklendi (kad, ad_soyad, birim, rutbe, cevrimici, son_gorulme, ben) — birimi olmayan moderatör de gelir, sayı ile liste aynı kaynaktan. Fonksiyon yerinde yamalandı; yanıtın geri kalanı birebir aynı (canlıda moderatör hesabıyla, geri alınan işlemde karşılaştırıldı). Eski uygulama etkilenmez (fazladan alan). Ekran, `ekip_liste` gelmezse masa listelerinden (`birimler[].uyeler`) toplar.
+- **Test:** `gelistirici/test/mod_cevrimici_arayuz.js` (yayındaki docs/index.html, sahte RPC; kurucu / moderatör / eski sunucu × 390 ve 320 px) TAMAM — kutu düğme ve en az 44 px, 4 çevrimiçi üstte, çevrimdışı son görülmeye göre sıralı, birimsiz görevli listede, G-kodu yok, taşma yok, açılışta tazeleme, Kapat.
+
+
+
 ## 21.12.2026 — 2026.12.21-6 · PARTİ LOGOSU STANDARDI: KUTUYU TAM DOLDURUR + "KIRP VE YERLEŞTİR" EKRANI (Destek #3153; Ercan: "logo olayına standart getirelim, oyuncular beceremiyor; WhatsApp profil resmi kırpması gibi")
 - **Sorun:** Yüklenen logo hazır amblem gibi çiziliyordu: 40 px'lik kutuda 22 px (`.amb svg{width:22px}`), parti sayfasında 72 px kutuda 42 px, sohbette kutunun %46'sı. Üstüne telefon logoyu kırpmadan 512×512'ye "sığdırıyordu"; kenarı boş/yazılı logolar okunmuyordu.
 - **Standart (kalıcı):** Yüklenen logo, profil resmi gibi **kutunun tamamını** kaplar; köşeler kutunun yuvarlağını alır (yuvarlak gösterilen yerde daire). Çıktı her zaman 512×512 kare PNG. Hazır amblemler değişmedi (22 px simge).
