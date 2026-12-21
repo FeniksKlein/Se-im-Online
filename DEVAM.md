@@ -5,6 +5,19 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 (2) · GİZLİ BAŞ MODERATÖR — MEÇ'in baş modluğu diğer moderatörlerden saklanır (Ercan: "MEÇ'in baş mod olduğu, baş mod olmayanlar tarafından bilinmesin; sakla, mesela burada gözükmesin")
+- **İstek:** mehmetemincelik (MEÇ, G-03) baş moderatör ve yönetici yetkili; ama bunu yalnız kurucu ve diğer baş moderatörler bilsin. "Ekip · kimler çevrimiçi" listesinde adının altında "Baş moderatör" yazıyordu.
+- **Sunucu (CANLIDA, migration `mod_bas_gizli_20261222`; kaynak `gelistirici/sql/zz_20261222_mod_bas_gizli.sql`, kopya `migrations/20261222_mod_bas_gizli.sql`):** `oyun.moderatorler.rutbe_gizli` (varsayılan false; MEÇ'te true). Yardımcılar: `oyun.mod_gizli_mi(hedef, bakan)`, `oyun.mod_rutbe_goster(mod, bakan)`, `oyun.mod_gizli_yetkiler(birim)`. **Bakan kişi kurucu/yönetici ya da baş moderatör DEĞİLSE** ve hedef kendisi değilse maskelenir:
+  1. `mod_merkez › ekip_liste` → rütbe "moderator" gelir ("Baş moderatör" yazmaz).
+  2. `mod_merkez › birimler.uyeler` → rütbe ve sıralama sıradan moderatör gibi (en üste çıkmaz).
+  3. `yk_oyuncu` (dolayısıyla `mod_dosya`) → `yonetici` false, `moderator` yetki listesi masanın standart listesi. `mod_dosya › korunan` bilerek TRUE kalır: rozet "Moderatör · Oyuncu Masası" olur, "Bu hesap oyun yönetiminden; moderatörler işlem yapamaz" kilidi durur (kaldırılırsa ceza denemesinde sunucu reddi daha çok ele verir).
+  4. `yk_oyuncular` → listede `yonetici` false.
+  5. `basmod_talimat` → gizli baş modun talimat imzası "Baş Moderatör G-xx" yerine "Oyun Yönetimi G-xx".
+- **Değişmeyen:** MEÇ'in yetkileri aynen durur; kendisi, kurucu, halilmutlu ve KAMARBEY_52 her şeyi eskisi gibi görür. Ekran (istemci) değişmedi, **sürüm yükseltilmedi, canlı paket gerekmedi** — ekran rütbeyi sunucudan geldiği gibi yazıyor.
+- **Canlıda denendi:** TuranRiver ve siyasetinagasi gözünden MEÇ "moderator", dosyada `yonetici=false`; KAMARBEY_52 ve MEÇ gözünden "bas", `yonetici=true`. `basmod_talimat` denenmedi (gerçek bildirim gönderir).
+- **Başka birini gizlemek / açmak:** şimdilik yalnız SQL ile (`update oyun.moderatorler set rutbe_gizli = true/false where user_id = …`); Ekip yönetimi ekranında düğmesi YOK (`admin_mod_kaydet` bu sütuna dokunmaz, kayıt güncellense de işaret korunur).
+- **Dikkat:** yama yerinde (pg_get_functiondef + replace) çalışır; `mod_merkez`, `yk_oyuncu`, `yk_oyuncular`, `basmod_talimat` ileride yeniden yazılırsa bu dosyadaki yama noktaları da güncellenmeli (bulunamazsa kurulum bilerek hata verir).
+
 ## 22.12.2026 — 2026.12.22-1 · MODERASYON MERKEZİ: "EKİP ÇEVRİMİÇİ" KUTUSU TIKLANIR — KİM ÇEVRİMİÇİ LİSTESİ (Ercan: "Kimin çevrimiçi olduğunu tüm modlar görebilsin tıklayınca")
 - **İstek:** Panonun üstündeki "4/13 ekip çevrimiçi" kutusu yalnız sayı gösteriyordu; dokununca kimlerin çevrimiçi olduğu görünsün, bütün moderatörler görebilsin.
 - **Ekran (canlı paket 2026.12.22-1, yalnız `gelistirici/www/mod_merkezi.js`; docs/www index.html'e gömüldü):** kutu artık düğme (sağ üstte küçük ok). Dokununca alttan **"Ekip · kimler çevrimiçi"** penceresi açılır (`mmCevrimiciAc`, `cevrimiciGovde`, `ekipListesi`): üstte "Çevrimiçi · N" (yeşil nokta), altta "Çevrimdışı · N" (en son görülen en üstte, "28 dk önce / 3 sa önce"). Her satır: kullanıcı adı, varsa ad soyad, baş moderatör ise rütbesi, masası (masa renginde); kendi satırında "sen". Altta "Ekip yönetimini aç" (kurucu / baş moderatör) ya da "Masaları gör" (moderatör) ve "Kapat". Pencere açılırken liste sunucudan tazelenir (pano en çok 60 sn eski olabilir), kutudaki sayı da güncellenir.
