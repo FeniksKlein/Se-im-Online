@@ -280,8 +280,8 @@
   }
 
   function css() {
-    if (document.getElementById('plCss')) return;
-    var st = document.createElement('style'); st.id = 'plCss';
+    if (document.getElementById('partiLogoCss')) return;
+    var st = document.createElement('style'); st.id = 'partiLogoCss';
     st.textContent = '.pl-sekme{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line2,rgba(255,255,255,.1));border-radius:14px;padding:4px;margin:0 0 12px;overflow-x:auto}' +
       '.pl-sekme button{flex:1 0 auto;min-height:40px;padding:6px 12px;border-radius:10px;border:0;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}' +
       '.pl-sekme button.on{background:var(--panel3,rgba(255,255,255,.1));color:var(--txt,#fff)}';

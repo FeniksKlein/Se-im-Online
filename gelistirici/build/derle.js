@@ -218,6 +218,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','adliye_delil.js'),'utf8')+'</script></body>');
 // 21.12.2026: Parti logosu (parti_logo_*) — 'logo/…' amblemini her yerde resim olarak çizer; GB logo yükler, moderatör onaylar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_logo.js'),'utf8')+'</script></body>');
+// 21.12.2026: Parti sosyal medya hesapları (parti_sosyal_*) — X/Instagram, moderatör onaylı, parti sayfasında düğme.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_sosyal.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));

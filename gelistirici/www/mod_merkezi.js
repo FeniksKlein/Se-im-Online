@@ -67,6 +67,7 @@
     cihaz_yasak_kaldir: "cihaz yasağını kaldırdı", cihaz_yasak_ac: "cihazı yeniden yasakladı",
     mod_mesaj: "oyuncuya özel mesaj yazdı", mod_yazili_uyari: "oyuncuya yazılı uyarı gönderdi",
     parti_logo_kabul: "parti logosunu onayladı", parti_logo_ret: "parti logosunu reddetti", parti_logo_kaldir: "parti logosunu kaldırdı",
+    parti_sosyal_kabul: "parti sosyal medya hesabını onayladı", parti_sosyal_ret: "parti sosyal medya hesabını reddetti", parti_sosyal_kaldir: "parti sosyal medya hesabını kaldırdı",
     bas_masa: "moderatörün masasını değiştirdi", bas_yedek: "moderatörün yedek masasını değiştirdi", bas_talimat: "ekibe talimat gönderdi"
   });
   const ISARET = { baglanti: ["Bağlantı", "#4fc1d6"], telefon: ["Telefon no", "#c86cd8"], kisisel: ["E-posta", "#c86cd8"], buyuk_harf: ["Büyük harf", "#e0a43a"],
@@ -81,12 +82,13 @@
     kutu:    { ad: "Destek talepleri", alt: "Yönetime Yaz kutusu", ik: "destek", renk: "#9a7bff", sla: 240,         ac: () => ekranAc(mmKutu) },
     destek:  { ad: "Destek talepleri", alt: "Yanıt bekleyen", ik: "destek", renk: "#9a7bff", sla: 720,   ac: () => ekranAc(mmDestek) },
     masak:   { ad: "MASAK dosyaları", alt: "Karar bekleyen şüpheli işlem", ik: "masak", renk: "#3fb67a", sla: 1440,          ac: () => typeof masakEkrani === "function" ? ekranAc(masakEkrani) : toast("MASAK ekranı bu sürümde yok.", true) },
+    sosyal:  { ad: "Parti sosyal medya", alt: "Onay bekleyen X / Instagram hesapları", ik: "megafon", renk: "#4fc1d6", sla: 0, ac: () => ekranAc(window.modPartiSosyalEkrani) },
     logo:    { ad: "Parti logoları", alt: "Onay bekleyen parti logoları", ik: "kalkan", renk: "#d9b45b", sla: 0, ac: () => ekranAc(window.modPartiLogoEkrani) },
     coklu:   { ad: "Çoklu hesap", alt: "Onaysız ortak cihaz", ik: "sandik", renk: "#4fc1d6", sla: 0,     ac: () => ekranAc(mmCoklu) },
     sohbet:  { ad: "Sohbet denetimi", alt: "Son 1 saat", ik: "sohbet", renk: "#e0a43a", sla: 0,            ac: () => { NB.sekme = "akis"; ekranAc(mmNobet); } }
   };
-  const SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "masak", "logo", "coklu"];
-  const KUYRUK_SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "destek", "masak", "logo", "coklu", "sohbet"];
+  const SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "masak", "logo", "sosyal", "coklu"];
+  const KUYRUK_SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "destek", "masak", "logo", "sosyal", "coklu", "sohbet"];
 
   /* ---------- Görünüm (tek seferlik CSS) ---------- */
   function css() {
@@ -265,6 +267,9 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     // 21.12.2026 parti logosu onay kuyruğu (parti_logo.js)
     try { M.logo_sayi = typeof window.modPartiLogoSayi === "function" ? Number(await window.modPartiLogoSayi()) || 0 : 0; } catch (_) { M.logo_sayi = 0; }
     if (M.logo_sayi && M.kuyruk) M.kuyruk.logo = { sayi: M.logo_sayi };
+    // 21.12.2026 parti sosyal medya onay kuyruğu (parti_sosyal.js)
+    try { M.sosyal_sayi = typeof window.modPartiSosyalSayi === "function" ? Number(await window.modPartiSosyalSayi()) || 0 : 0; } catch (_) { M.sosyal_sayi = 0; }
+    if (M.sosyal_sayi && M.kuyruk) M.kuyruk.sosyal = { sayi: M.sosyal_sayi };
     return M;
   }
   function sayfa(baslik, govde) { css(); iskelet(baslik, govde, { geri: true }); }
@@ -309,7 +314,8 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         yv("sikayet") ? A("megafon", "Kürsü şikâyetleri", "Şikâyet edilen ve kaldırılan paylaşımlar", "kursu", (q.kursu || {}).sayi) : null,
         yv("sikayet") ? A("gazete", "Medya denetimi", "Gazete, kitap, pano, dernek, parti açıklaması", "medya", (q.medya || {}).sayi) : null,
         yv("sikayet") ? A("tv", "TV yayınları", "Canlı yayını kes, kanalı kapat", "tv", (q.medya || {}).canli ? "canlı" : 0) : null,
-        typeof window.modPartiLogoEkrani === "function" ? A("kalkan", "Parti logoları", "Genel başkanların yüklediği logoları onayla / reddet", "partilogo", M.logo_sayi) : null
+        typeof window.modPartiLogoEkrani === "function" ? A("kalkan", "Parti logoları", "Genel başkanların yüklediği logoları onayla / reddet", "partilogo", M.logo_sayi) : null,
+        typeof window.modPartiSosyalEkrani === "function" ? A("megafon", "Parti sosyal medya", "Partilerin X ve Instagram hesaplarını onayla / reddet", "partisosyal", M.sosyal_sayi) : null
       ]],
       ["Oyuncu işlemleri", [
         A("ara", "Oyuncu dosyası", "Kimlik, kısıt geçmişi, şikâyetler, bağlı hesaplar", "ara"),
@@ -390,6 +396,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       if (a === "medya") { MD.sekme = (q.medya || {}).sayi ? "sikayet" : "akis"; return ekranAc(mmMedya); }
       if (a === "kisit") return ekranAc(mmKisitlar);
       if (a === "partilogo") return ekranAc(window.modPartiLogoEkrani);
+      if (a === "partisosyal") return ekranAc(window.modPartiSosyalEkrani);
       if (a === "cihaz") return ekranAc(mmCihaz);
       if (a === "kutu") return ekranAc(mmKutu);
       if (a === "yardim") return window.yardimMasasiAc();

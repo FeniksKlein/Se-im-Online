@@ -427,6 +427,9 @@ declare
     -- 21.12.2026 Parti logosu (sql/zz_20261221_parti_logo.sql). parti_logo_dosya_yuklenebilir Storage politika koşuludur; silmeyin.
     'parti_logo_durum', 'parti_logo_hazirla', 'parti_logo_gonder', 'parti_logo_geri_cek', 'parti_logo_kaldir', 'parti_logolari',
     'parti_logo_dosya_yuklenebilir', 'mod_parti_logo_liste', 'mod_parti_logo_sayi', 'mod_parti_logo_karar', 'mod_parti_logo_kaldir',
+    -- 21.12.2026 Parti sosyal medya hesapları (sql/zz_20261221_parti_sosyal.sql)
+    'parti_sosyal', 'parti_sosyal_gonder', 'parti_sosyal_geri_cek', 'parti_sosyal_kaldir',
+    'mod_parti_sosyal_sayi', 'mod_parti_sosyal_liste', 'mod_parti_sosyal_karar', 'mod_parti_sosyal_kaldir',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@

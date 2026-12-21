@@ -2637,6 +2637,7 @@ async function partiDetay(id){
     ${gbyim ? `<div class="kart vit-gb"><h2>Parti kimliğini yönet</h2><div class="vit-dugme">
       <button class="btn altin" onclick="partiAmblemModal(${p.id})">Amblemi değiştir</button>
       ${typeof partiLogoModal === "function" ? `<button class="btn altin" onclick="partiLogoModal(${p.id})">Logo yükle</button>` : ""}
+      ${typeof partiSosyalModal === "function" ? `<button class="btn ikinci" onclick="partiSosyalModal(${p.id})">Sosyal medya hesapları</button>` : ""}
       <button class="btn ikinci" onclick="partiKimlikModal(${p.id})">Sloganı düzenle</button></div></div>` : ""}
     <div id="partiKimlikKart"></div>
     <div id="partiAdayKart"></div>
