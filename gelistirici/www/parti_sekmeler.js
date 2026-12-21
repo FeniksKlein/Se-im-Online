@@ -9,7 +9,10 @@
   if (window.SO_PARTI_SEKMELER_V1) return;
   window.SO_PARTI_SEKMELER_V1 = true;
 
-  var SEKMELER = [['genel', 'Genel'], ['aday', 'Adaylar'], ['uye', 'Üyeler']];
+  /* 22.12.2026 (Ercan: "Partim sayfası karışık, düzenle, basitleştir"): dördüncü sekme "Parti içi".
+   * Genel'de yalnız vitrin kalır (kimlik, yönetim, sözcü, ittifak); kasa, beyanname, teşkilat, miting ve
+   * parti içi yaşam "Parti içi" sekmesine taşınır. Hiçbir kart kaldırılmaz, yalnız yeri değişir. */
+  var SEKMELER = [['genel', 'Genel'], ['aday', 'Adaylar'], ['uye', 'Üyeler'], ['ic', 'Parti içi']];
 
   function css() {
     if (document.getElementById('psCss')) return;
@@ -18,7 +21,8 @@
       '.ps-bar{position:sticky;top:0;z-index:5;margin:0 0 12px;box-shadow:0 6px 14px rgba(0,0,0,.18)}' +
       '.ps-bar button{min-height:44px;font-size:14px;white-space:nowrap}' +
       '.ps-bar button small{font-weight:600;opacity:.75;margin-left:4px}' +
-      '#icerik[data-ps="genel"] > #psAday,#icerik[data-ps="genel"] > #psUye{display:none}' +
+      '#icerik[data-ps="genel"] > #psAday,#icerik[data-ps="genel"] > #psUye,#icerik[data-ps="genel"] > #psIc{display:none}' +
+      '#icerik[data-ps="ic"] > :not(.ps-sabit):not(#psIc){display:none}' +
       '#icerik[data-ps="aday"] > :not(.ps-sabit):not(#psAday){display:none}' +
       '#icerik[data-ps="uye"] > :not(.ps-sabit):not(#psUye){display:none}' +
       '.ps-ara{width:100%;min-width:0;box-sizing:border-box;font-size:16px;min-height:46px;padding:10px 12px;border-radius:10px;' +
@@ -106,6 +110,13 @@
     var ilKap = document.getElementById('partiIlUyeleriKart');
     if (ilKap) pUye.appendChild(ilKap);
 
+    // Parti içi paneli: kasa/beyanname, teşkilat, miting, parti içi yaşam (kimlikleri korunur; diğer modüller aynı id ile bulur)
+    var pIc = document.createElement('div'); pIc.id = 'psIc';
+    var yasam = kartBul(kok, 'Parti içi yaşam');
+    [yasam, document.getElementById('partiMitingKart'), document.getElementById('teskilatKart'), document.getElementById('kasaKart')].forEach(function (el) {
+      if (el && el.parentNode === kok) pIc.appendChild(el);
+    });
+
     // Sekme çubuğu
     var bar = document.createElement('div');
     bar.className = 'segment ps-bar ps-sabit';
@@ -116,6 +127,8 @@
     }).join('');
     basKart.classList.add('ps-sabit');
     basKart.insertAdjacentElement('afterend', bar);
+    if (pIc.children.length) bar.insertAdjacentElement('afterend', pIc);
+    else { var icDugme = bar.querySelector('[data-ps="ic"]'); if (icDugme) icDugme.remove(); }
     bar.insertAdjacentElement('afterend', pUye);
     bar.insertAdjacentElement('afterend', pAday);
 

@@ -14,6 +14,7 @@
     if (P.App && typeof P.App.addListener === "function") {
       P.App.addListener("backButton", function () {
         try {
+          var gbmKat = document.querySelector(".gbm-kat"); if (gbmKat) { gbmKat.remove(); return; }
           if (document.querySelector("#modal")) { modalKapat(); return; }
           if (typeof D !== "undefined" && D && Array.isArray(D.yigin) && D.yigin.length) { geriGit(); return; }
           if (typeof D !== "undefined" && D && D.durum && D.sekme && D.sekme !== "gundem") { sekmeAc("gundem"); return; }

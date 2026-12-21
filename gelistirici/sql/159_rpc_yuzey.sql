@@ -433,6 +433,8 @@ declare
     -- 21.12.2026 Kurum sosyal medya hesapları (sql/zz_20261221_kurum_sosyal.sql)
     'kurum_sosyal_hepsi', 'kurum_sosyal_durum', 'kurum_sosyal_gonder', 'kurum_sosyal_geri_cek', 'kurum_sosyal_kaldir',
     'mod_sosyal_sayi', 'mod_sosyal_liste', 'mod_sosyal_karar', 'mod_sosyal_kaldir',
+    -- 22.12.2026 Genel Başkanlık Makamı (sql/zz_20261222_genel_baskanlik_makami.sql); yalnız okur
+    'gbm_panel', 'gbm_kadro', 'gbm_cv', 'gbm_medya',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@

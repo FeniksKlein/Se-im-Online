@@ -191,7 +191,8 @@
       parti: { baslik: 'Parti', alt: 'Partiler, parti içi yönetim, teşkilat ve ittifaklar.', bolumler: [
         ['Öne çıkan', [
           { ad: p.parti ? (p.parti.ad || 'Partim') : 'Partim', alt: 'Genel, adaylar, üyeler ve parti kararları', ik: 'parti', git: function () { var f = g('partiDetay'), e = g('ekranAc'); if (!f || !e) return hata(); e(function () { return f(pid); }); }, gor: function () { return partili() && var_('partiDetay'); }, one: true },
-          { ad: 'Partiler', alt: partili() ? 'Bütün partiler ve ittifaklar' : 'Bir partiye katıl ya da kendi partini kur', ik: 'toplum', git: sekme('parti'), one: true }
+          { ad: 'Partiler', alt: partili() ? 'Bütün partiler ve ittifaklar' : 'Bir partiye katıl ya da kendi partini kur', ik: 'toplum', git: sekme('parti'), one: true },
+          { ad: genelBaskan() ? 'Genel Başkanlık Makamı' : 'Makamım', alt: 'Görev masan: adaylar, kadro ve özgeçmişler, yardımcılar, teşkilat, disiplin', ik: 'bina', git: cagir('gbmAc'), gor: function () { return partili() && var_('gbmAc') && var_('gbmVarMi') && window.gbmVarMi(); }, one: true }
         ]],
         ['Parti içi', [
           { ad: 'Genel Merkez', alt: 'Partinin binası, inşaat fonu, bağışçılar', ik: 'bina', git: pa('genelMerkez'), gor: function () { return partili() && var_('genelMerkezAc'); } },

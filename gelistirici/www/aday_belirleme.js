@@ -180,7 +180,7 @@
     function yenile() {
       var ol = m.querySelector('#abListe');
       ol.innerHTML = secili.length ? secili.map(function (k, i) {
-        return '<li><b style="min-width:26px">' + (i + 1) + '.</b><span>' + esc(k) + (uyeBilgi[k] && uyeBilgi[k].basvurdu ? ' <small>(başvurdu)</small>' : '') + disEtiket(uyeBilgi[k]) + '</span>' +
+        return '<li data-cv-kad="' + esc(k) + '"><b style="min-width:26px">' + (i + 1) + '.</b><span>' + esc(k) + (uyeBilgi[k] && uyeBilgi[k].basvurdu ? ' <small>(başvurdu)</small>' : '') + disEtiket(uyeBilgi[k]) + '</span>' +
           (v.tur === 'mv' ? '<button data-y="' + i + '" aria-label="Yukarı">↑</button><button data-a="' + i + '" aria-label="Aşağı">↓</button>' : '') +
           '<button data-s="' + i + '" aria-label="Listeden çıkar">✕</button></li>';
       }).join('') : '<li><span class="kucuk">Henüz aday yok. Aşağıdan üyeye dokun.</span></li>';
@@ -189,7 +189,7 @@
       ol.querySelectorAll('button[data-s]').forEach(function (b) { b.onclick = function () { secili.splice(+b.dataset.s, 1); yenile(); }; });
       var kalan = (v.uyeler || []).filter(function (u) { return secili.indexOf(u.kad) < 0 && !(v.tur === 'bel' && u.gb); });
       m.querySelector('#abUyeler').innerHTML = kalan.length ? kalan.map(function (u) {
-        return '<div class="ab-uye"><span>' + esc(u.kad) + (u.basvurdu ? ' <small>· aday adaylığına başvurdu</small>' : '') + disEtiket(u) + '</span><button data-e="' + esc(u.kad) + '" aria-label="Listeye ekle">＋</button></div>';
+        return '<div class="ab-uye" data-cv-kad="' + esc(u.kad) + '"><span>' + esc(u.kad) + (u.basvurdu ? ' <small>· aday adaylığına başvurdu</small>' : '') + disEtiket(u) + '</span><button data-e="' + esc(u.kad) + '" aria-label="Listeye ekle">＋</button></div>';
       }).join('') : '<div class="kucuk">Eklenebilecek başka üye yok.</div>';
       m.querySelectorAll('button[data-e]').forEach(function (b) { b.onclick = function () {
         if (secili.length >= v.kontenjan) { m.querySelector('#abLHata').textContent = v.tur === 'mv' ? 'Bu ilde en çok ' + v.kontenjan + ' aday gösterebilirsin.' : 'Belediye başkanlığına tek aday gösterilir; önce mevcut adayı çıkar.'; return; }
@@ -207,7 +207,7 @@
           out.innerHTML = ls.length ? ls.map(function (u) {
             var baska = u.atama_sira != null && u.aday_il_id !== v.il_id;
             var not = baska ? ' <small>· şu an ' + esc(u.aday_il) + ' listesinde (' + u.atama_sira + '. sıra)</small>' : (!u.uygun ? ' <small>· şu an aday olamaz</small>' : '');
-            return '<div class="ab-uye"><span>' + esc(u.ad) + ' <small>(' + esc(u.kad) + ' · ' + esc(u.il) + ')</small>' + not + '</span>' +
+            return '<div class="ab-uye" data-cv-kad="' + esc(u.kad) + '"><span>' + esc(u.ad) + ' <small>(' + esc(u.kad) + ' · ' + esc(u.il) + ')</small>' + not + '</span>' +
               (baska || !u.uygun ? '' : '<button data-d="' + esc(u.kad) + '" aria-label="Listeye ekle">＋</button>') + '</div>';
           }).join('') : '<div class="kucuk">Eşleşen üye yok.</div>';
           out.querySelectorAll('button[data-d]').forEach(function (b) { b.onclick = function () {
@@ -241,7 +241,7 @@
     var m = modal('<h3 style="font-size:19px;font-weight:800">Liste tamamlama · ' + esc(v.il_ad) + '</h3>' +
       '<div class="ab-uyari">' + esc(v.aciklama || '') + '</div>' +
       '<h4 style="margin:10px 0 4px">Kesinleşen sıralar (' + kilitli.length + ')</h4><ol class="ab-liste" style="padding-left:0;list-style:none;margin:0">' +
-        (kilitli.length ? kilitli.map(function (u) { return '<li><b style="min-width:26px">' + u.atama_sira + '.</b><span>' + esc(u.ad || u.kad) + ' <small>🔒' + (u.oy != null ? ' · ' + u.oy + ' oy' : '') + '</small>' + disEtiket(u) + '</span></li>'; }).join('')
+        (kilitli.length ? kilitli.map(function (u) { return '<li data-cv-kad="' + esc(u.kad) + '"><b style="min-width:26px">' + u.atama_sira + '.</b><span>' + esc(u.ad || u.kad) + ' <small>🔒' + (u.oy != null ? ' · ' + u.oy + ' oy' : '') + '</small>' + disEtiket(u) + '</span></li>'; }).join('')
                         : '<li><span class="kucuk">Bu ilde kesinleşmiş aday yok.</span></li>') + '</ol>' +
       '<h4 style="margin:12px 0 4px">Eklenenler (en çok ' + bos + ')</h4><ol class="ab-liste" id="abTListe" style="padding-left:0;list-style:none;margin:0"></ol>' +
       '<h4 style="margin:12px 0 4px">Bu ildeki üyeler</h4><div id="abTUyeler"></div>' +
@@ -254,7 +254,7 @@
       var ol = m.querySelector('#abTListe');
       ol.innerHTML = secili.length ? secili.map(function (k, i) {
         var u = uyeBilgi[k] || {};
-        return '<li><b style="min-width:26px">' + (kilitli.length + i + 1) + '.</b><span>' + esc(u.ad || k) + disEtiket(u) + '</span>' +
+        return '<li data-cv-kad="' + esc(k) + '"><b style="min-width:26px">' + (kilitli.length + i + 1) + '.</b><span>' + esc(u.ad || k) + disEtiket(u) + '</span>' +
           '<button data-y="' + i + '" aria-label="Yukarı">↑</button><button data-a="' + i + '" aria-label="Aşağı">↓</button><button data-s="' + i + '" aria-label="Listeden çıkar">✕</button></li>';
       }).join('') : '<li><span class="kucuk">Henüz ekleme yok. Aşağıdan üyeye dokun.</span></li>';
       ol.querySelectorAll('button[data-y]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.y; if (i > 0) { var t = secili[i - 1]; secili[i - 1] = secili[i]; secili[i] = t; yenile(); } }; });
@@ -262,7 +262,7 @@
       ol.querySelectorAll('button[data-s]').forEach(function (b) { b.onclick = function () { secili.splice(+b.dataset.s, 1); yenile(); }; });
       var kalan = (v.uyeler || []).filter(function (u) { return !u.kilitli && secili.indexOf(u.kad) < 0; });
       m.querySelector('#abTUyeler').innerHTML = kalan.length ? kalan.map(function (u) {
-        return '<div class="ab-uye"><span>' + esc(u.ad || u.kad) + ' <small>(' + esc(u.kad) + ')</small>' + disEtiket(u) + (u.engel ? ' <small>· eklenemez: ' + esc(u.engel) + '</small>' : '') + '</span>' +
+        return '<div class="ab-uye" data-cv-kad="' + esc(u.kad) + '"><span>' + esc(u.ad || u.kad) + ' <small>(' + esc(u.kad) + ')</small>' + disEtiket(u) + (u.engel ? ' <small>· eklenemez: ' + esc(u.engel) + '</small>' : '') + '</span>' +
           (u.engel ? '' : '<button data-e="' + esc(u.kad) + '" aria-label="Listeye ekle">＋</button>') + '</div>';
       }).join('') : '<div class="kucuk">Eklenebilecek başka üye yok.</div>';
       m.querySelectorAll('#abTUyeler button[data-e]').forEach(function (b) { b.onclick = function () { if (!sinir()) return; secili.push(b.dataset.e); yenile(); }; });
@@ -279,7 +279,7 @@
           out.innerHTML = ls.length ? ls.map(function (u) {
             var baska = u.atama_sira != null && u.aday_il_id !== v.il_id;
             var not = baska ? ' <small>· şu an ' + esc(u.aday_il) + ' listesinde</small>' : (!u.uygun ? ' <small>· şu an eklenemez</small>' : '');
-            return '<div class="ab-uye"><span>' + esc(u.ad) + ' <small>(' + esc(u.kad) + ' · ' + esc(u.il) + ')</small>' + not + '</span>' +
+            return '<div class="ab-uye" data-cv-kad="' + esc(u.kad) + '"><span>' + esc(u.ad) + ' <small>(' + esc(u.kad) + ' · ' + esc(u.il) + ')</small>' + not + '</span>' +
               (baska || !u.uygun ? '' : '<button data-d="' + esc(u.kad) + '" aria-label="Listeye ekle">＋</button>') + '</div>';
           }).join('') : '<div class="kucuk">Eşleşen üye yok.</div>';
           out.querySelectorAll('button[data-d]').forEach(function (b) { b.onclick = function () {
