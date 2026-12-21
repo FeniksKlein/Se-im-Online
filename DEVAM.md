@@ -5,6 +5,19 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 21.12.2026 — 2026.12.21-6 · PARTİ LOGOSU STANDARDI: KUTUYU TAM DOLDURUR + "KIRP VE YERLEŞTİR" EKRANI (Destek #3153; Ercan: "logo olayına standart getirelim, oyuncular beceremiyor; WhatsApp profil resmi kırpması gibi")
+- **Sorun:** Yüklenen logo hazır amblem gibi çiziliyordu: 40 px'lik kutuda 22 px (`.amb svg{width:22px}`), parti sayfasında 72 px kutuda 42 px, sohbette kutunun %46'sı. Üstüne telefon logoyu kırpmadan 512×512'ye "sığdırıyordu"; kenarı boş/yazılı logolar okunmuyordu.
+- **Standart (kalıcı):** Yüklenen logo, profil resmi gibi **kutunun tamamını** kaplar; köşeler kutunun yuvarlağını alır (yuvarlak gösterilen yerde daire). Çıktı her zaman 512×512 kare PNG. Hazır amblemler değişmedi (22 px simge).
+- **Ekran (canlı paket 2026.12.21-6, yalnız `gelistirici/www/parti_logo.js`):**
+  - Çizim: `amblemSvg` logo için `<svg class="pl-logo">` üretir; `logoCss()` → `.amb/.kik/.sh-kik > svg.pl-logo{width:100%;height:100%;border-radius:inherit}` (satır içi 42 px / width=22 değerlerini !important ile ezer). Rozette (parti adı yanında) logo 17 → 20 px. Zaten onaylı logolar da yeniden yüklemeden büyür.
+  - Yükleme: Logo seç → **"Logoyu yerleştir"** (`kirpEkrani`): kare çerçeve, parmakla sürükle, iki parmak / çubuk / − + ile yakınlaştır, "Tamamı görünsün" ve "Çerçeveyi doldur" düğmeleri, canlı örnekler (Parti sayfası 72, Listeler 40, Oy pusulası beyaz zemin, Sohbet yuvarlak), kesik daire = yuvarlak yerlerde görünen kısım. Açılışta logo **kendiliğinden** yerleşir (`icerikKutusu`): şeffaf kenarlar ve tek renk (ör. beyaz) boşluk sayılmaz, logo çerçeveyi %6 nefes payıyla doldurur; tek renk zeminli logoda boş kalan yer logonun kendi zemin rengiyle dolar; fotoğraf gibi görsellerde çerçeve doldurulur. Çok yakınlaştırınca "bulanık görünebilir" uyarısı. Sonra **"Logoyu gönder"** (son bakış; "Yeniden yerleştir" ile geri dönülür, ayar korunur).
+  - Logosu olan partide **"Şimdiki logoyu yeniden yerleştir"**: dosya seçmeden sunucudaki logoyu kırpma ekranına alır (iPhone 1.0.28 altında da çalışır); yeni başvuru yine moderatör onayına gider.
+  - Moderatör ekranı önizlemeleri de oyundaki gibi kutuyu doldurur (koyu, açık, yuvarlak).
+- **Sunucu:** değişiklik YOK. Bekleme kuralı aynen: onaylı logodan sonra 3 gün yeni logo gönderilemez, 24 saatte en çok 3 gönderim.
+- **BEKLEYEN KARAR (Ercan'a soruldu, uygulanmadı):** 21.12'de onaylanan 8 logonun genel başkanları 3 günlük beklemeye takılmadan bir kez yeniden yerleştirebilsin mi? Hazır yama: `oyun.parti_logo_ayar.standart_at` sütunu + `parti_logo_durum`'da bekleme ve günlük sayım yalnız `standart_at`'ten sonrası için. Onay gelirse `zz_20261221_parti_logo_standart.sql` olarak eklenir.
+- **Test:** `gelistirici/test/parti_logo_arayuz.js` (390/320 px, sahte RPC/depo) TAMAM — logo kutuyu tam dolduruyor, hazır amblem 22 px kalıyor; şeffaf kenarlı logo: merkez/üst renkleri ve şeffaf köşe; "Çerçeveyi doldur"; sürükleme, +, çubuk; beyaz zeminli küçük logo kendiliğinden büyüyor ve zemin beyaz kalıyor; "Şimdiki logoyu yeniden yerleştir" → gönder; taşma yok.
+
+
 ## 21.12.2026 — 2026.12.21-5 · KUYUMCU / DÖVİZ BÜROSU: "DÜKKÂNI KAPAT" DÜĞMESİ (Destek #3095; Ercan: "Ekle")
 - **Sorun:** Sunucuda `meslek_dukkan_kapat` vardı ama uygulamada düğmesi yoktu; oyuncu açtığı kuyumcu/döviz bürosunu kapatamıyordu.
 - **Ekran (canlı paket 2026.12.21-5):** `gelistirici/www/meslek_carsi.js` — Kuyumcu ve Döviz Çarşısı › Dükkânım kartının altına "Dükkânı kapat". Onay penceresi kasadaki parayı ve stoğu gösterir; kapatınca kasa + stok (güncel kurun %99'u) şahsi cüzdana geçer, dükkân listeden düşer.
