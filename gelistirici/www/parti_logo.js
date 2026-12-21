@@ -196,6 +196,8 @@
   var KURALLAR = '<ul class="kucuk" style="margin:6px 0 10px;padding-left:18px;line-height:1.5">' +
     '<li>Logo her yerde <b>kare kutunun tamamını</b> kaplar. Yüklerken çerçeveye sen yerleştirirsin; çerçevede ne görüyorsan oyunda o görünür.</li>' +
     '<li>Gerçek bir siyasi partinin logosu ya da ona benzeyen logo kabul edilmez.</li>' +
+    '<li><b>Atatürk</b> resmi/silüeti/imzası, <b>Türk bayrağı</b>, devlet arması ve <b>eski Türk devletlerinin</b> bayrak ya da amblemleri kullanılamaz.</li>' +
+    '<li><b>Dinî</b> semboller ve <b>ırk</b> ayrımı ya da üstünlüğü çağrıştıran semboller kullanılamaz.</li>' +
     '<li>Bölücü, yasa dışı, hakaret içeren, müstehcen semboller ve gerçek kişi fotoğrafları kabul edilmez.</li>' +
     '<li>Logo oyun yönetimi onaylayınca yayına girer; onaydan sonra 3 gün yeni logo gönderilemez.</li></ul>';
 
@@ -436,7 +438,9 @@
 
   /* ---------- 3) moderatör ekranı ---------- */
   var MD = { sekme: 'bekleyen' };
-  var RET = ['Gerçek bir siyasi partinin logosuna benziyor.', 'Bölücü ya da yasa dışı sembol içeriyor.', 'Hakaret, müstehcen ya da uygunsuz içerik.',
+  var RET = ['Atatürk resmi/silüeti/imzası içeriyor; parti logosunda kullanılamaz.', 'Türk bayrağı ya da devlet arması içeriyor; parti logosunda kullanılamaz.',
+    'Eski Türk devletlerine ait bayrak/amblem içeriyor; parti logosunda kullanılamaz.', 'Dinî sembol ya da ırk ayrımı/üstünlüğü çağrıştıran sembol içeriyor.',
+    'Gerçek bir siyasi partinin logosuna benziyor.', 'Bölücü ya da yasa dışı sembol içeriyor.', 'Hakaret, müstehcen ya da uygunsuz içerik.',
     'Gerçek bir kişinin fotoğrafı ya da yüzü.', 'Logo okunmuyor / çok düşük kalite.', 'Logo değil (ekran görüntüsü, yazı, rastgele resim).'];
   var DURUM = { bekliyor: 'Bekliyor', kabul: 'Onaylandı', ret: 'Reddedildi', kaldirildi: 'Kaldırıldı', degisti: 'Yerine başkası geçti' };
 
@@ -497,7 +501,7 @@
       var l = d.liste || [];
       var sek = [['bekleyen', 'Bekleyen' + (d.bekleyen_sayi ? ' (' + d.bekleyen_sayi + ')' : '')], ['aktif', 'Kullanılanlar'], ['gecmis', 'Geçmiş']];
       var govde = '<div class="pl-sekme" id="plSek">' + sek.map(function (s) { return '<button class="' + (MD.sekme === s[0] ? 'on' : '') + '" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-        (MD.sekme === 'bekleyen' ? '<p class="alt" style="margin:0 2px 10px">Genel başkanların gönderdiği logolar. Onaylanan logo partinin amblemi yerine oyunun her yerinde görünür. Gerçek parti logosu, bölücü/yasa dışı sembol, hakaret, müstehcenlik ve gerçek kişi fotoğrafı reddedilir. Ret gerekçesi genel başkana gider.</p>' : '') +
+        (MD.sekme === 'bekleyen' ? '<p class="alt" style="margin:0 2px 10px">Genel başkanların gönderdiği logolar. Onaylanan logo partinin amblemi yerine oyunun her yerinde görünür. Atatürk resmi/silüeti, Türk bayrağı, devlet arması, eski Türk devletlerinin bayrak ve amblemleri, dinî semboller ve ırk çağrışımlı semboller; gerçek parti logosu, bölücü/yasa dışı sembol, hakaret, müstehcenlik ve gerçek kişi fotoğrafı reddedilir. Ret gerekçesi genel başkana gider.</p>' : '') +
         (l.length ? l.map(satirHtml).join('') : '<div class="kart">' + (MD.sekme === 'bekleyen' ? 'Onay bekleyen logo yok.' : 'Kayıt yok.') + '</div>');
       if (typeof iskelet === 'function') iskelet('Parti logoları', govde, { geri: true });
       var kok = document.getElementById('icerik') || document;

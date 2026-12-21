@@ -543,6 +543,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261221_ad_kad_red_duzelt.sql',
   // 21.12.2026: Parti logosu — GB logo yükler (parti-logo deposu), moderatör onaylar; onaylı logo amblem alanına 'logo/<yol>' yazılır.
   'zz_20261221_parti_logo.sql',
+  // 21.12.2026: Logo standardı geçişi — standarttan önce onaylanan logolar beklemeye takılmadan bir kez yeniden gönderilebilir.
+  'zz_20261221_parti_logo_standart.sql',
   // 21.12.2026: Parti sosyal medya hesapları (X, Instagram) — GB ekler, moderatör onaylar, parti sayfasında görünür.
   'zz_20261221_parti_sosyal.sql',
   // 21.12.2026: Kurum sosyal medya hesapları (CB, TBMM, YM, bakanlık, valilik, belediye, oda, baro, dernek, sendika, gazete, TV); mod_sosyal_* ortak kuyruk.
