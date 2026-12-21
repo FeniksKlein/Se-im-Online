@@ -424,6 +424,9 @@ declare
     'adliye_delil_dosya_yuklenebilir', 'adliye_delil_dosya_gorebilir',
     -- 20.12.2026 Destek masasına delil (sql/zz_20261220_destek_delil.sql)
     'destek_ek_liste', 'destek_ek_sayilar', 'destek_ek_foto_hazirla', 'destek_ek_foto_onayla', 'destek_ek_kayit_ekle', 'destek_ek_kaldir', 'destek_ek_taleplerim',
+    -- 21.12.2026 Parti logosu (sql/zz_20261221_parti_logo.sql). parti_logo_dosya_yuklenebilir Storage politika koşuludur; silmeyin.
+    'parti_logo_durum', 'parti_logo_hazirla', 'parti_logo_gonder', 'parti_logo_geri_cek', 'parti_logo_kaldir', 'parti_logolari',
+    'parti_logo_dosya_yuklenebilir', 'mod_parti_logo_liste', 'mod_parti_logo_sayi', 'mod_parti_logo_karar', 'mod_parti_logo_kaldir',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@

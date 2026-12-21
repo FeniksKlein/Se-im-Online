@@ -13,7 +13,8 @@ async function partiAmblemModal(pid) {
       ${VERI.amblem.map(a=>`<button type="button" data-amblem="${e(a.id)}" title="${e(a.ad)}" aria-label="${e(a.ad)}">
       ${amblemSvg(a.id,p.renk)}</button>`).join("")}
     </div>
-    <button type="button" class="btn altin" id="paAmblemKaydet">Amblemi kaydet</button>`);
+    <button type="button" class="btn altin" id="paAmblemKaydet">Amblemi kaydet</button>
+    ${typeof partiLogoModal === "function" ? `<button type="button" class="btn ikinci" onclick="modalKapat();partiLogoModal(${Number(pid)})">Kendi logonu yükle (onaylı)</button>` : ""}`);
   const ciz=()=>{
     const a=VERI.amblem.find(z=>z.id===secim)||VERI.amblem[0];
     const on=document.getElementById("paAmblemOnizle");

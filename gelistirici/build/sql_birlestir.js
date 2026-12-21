@@ -20,6 +20,8 @@ const KOSULLU = {
   'zz_20261216_sokak_saha_muzakere.sql': ['oyun.sokak_eylem', 'oyun.sokak_gorevli', 'oyun.sokak_aciklama', 'oyun.sokak_soz', 'oyun.sokak_cagri', 'oyun.icisleri_atama', 'oyun.dernekler'],
   'zz_20261216_masak_denetci.sql': ['oyun.masak', 'oyun.masak_gecmis', 'oyun.serbest_bagis_kayit', 'oyun.banka_transfer', 'oyun.davet'],
   // 21.12.2026: ad / kullanıcı adı reddi; canlıda migration'la kurulmuş kayıt onayı, yasaklı isim ve ad geçmişi tablolarına dayanır.
+  // 21.12.2026: parti logosu; Storage, moderatör ve zamanlayıcı tablolarına dayanır.
+  'zz_20261221_parti_logo.sql': ['oyun.moderatorler', 'oyun.zamanlayici_adim'],
   'zz_20261221_ad_kad_red_duzelt.sql': ['oyun_yonetim.kayit_basvurulari', 'oyun_yonetim.kayit_karar_log', 'oyun_yonetim.yasak_isim', 'oyun.moderatorler', 'oyun.kad_gecmis', 'oyun.ad_soyad_gecmis', 'oyun.magaza_jeton'],
   'zz_20261216_mod_merkezi_yenileme.sql': ['oyun.mod_kurum_durdurma', 'oyun.pano_sikayet', 'oyun.akis_sikayet', 'oyun.sohbet_grup', 'oyun.tv_program'],
   // 16.12.2026: Kıdem cezaları; canlıda migration'la kurulmuş disiplin/ceza tablolarına tetikleyici bağlar.
@@ -536,7 +538,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261220_bakan_yrd_yetki_devri.sql',
   // 21.12.2026: Ad soyad / kullanıcı adı reddi — hedef açıkça seçilir (ad, kullanıcı adı, ikisi); moderatör ad soyad ve
   // kullanıcı adı değiştirir; reddedilen oyuncu düzeltene kadar işlem yapamaz; bilinen kişi adına benzeyen ad ön onaydan geçmez.
-  'zz_20261221_ad_kad_red_duzelt.sql'];
+  'zz_20261221_ad_kad_red_duzelt.sql',
+  // 21.12.2026: Parti logosu — GB logo yükler (parti-logo deposu), moderatör onaylar; onaylı logo amblem alanına 'logo/<yol>' yazılır.
+  'zz_20261221_parti_logo.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -66,6 +66,7 @@
     duyuru: "duyuru yayımladı", sohbet_resmi: "sohbete yönetim adına yazdı", yardim_yanit: "Yardım Masası'nda yönetim adına yanıt verdi", istinaf_oy: "istinaf dosyasında oy kullandı", istinaf_ihmal: "istinaf görevini yapmadı (üye değiştirildi)",
     cihaz_yasak_kaldir: "cihaz yasağını kaldırdı", cihaz_yasak_ac: "cihazı yeniden yasakladı",
     mod_mesaj: "oyuncuya özel mesaj yazdı", mod_yazili_uyari: "oyuncuya yazılı uyarı gönderdi",
+    parti_logo_kabul: "parti logosunu onayladı", parti_logo_ret: "parti logosunu reddetti", parti_logo_kaldir: "parti logosunu kaldırdı",
     bas_masa: "moderatörün masasını değiştirdi", bas_yedek: "moderatörün yedek masasını değiştirdi", bas_talimat: "ekibe talimat gönderdi"
   });
   const ISARET = { baglanti: ["Bağlantı", "#4fc1d6"], telefon: ["Telefon no", "#c86cd8"], kisisel: ["E-posta", "#c86cd8"], buyuk_harf: ["Büyük harf", "#e0a43a"],
@@ -80,11 +81,12 @@
     kutu:    { ad: "Destek talepleri", alt: "Yönetime Yaz kutusu", ik: "destek", renk: "#9a7bff", sla: 240,         ac: () => ekranAc(mmKutu) },
     destek:  { ad: "Destek talepleri", alt: "Yanıt bekleyen", ik: "destek", renk: "#9a7bff", sla: 720,   ac: () => ekranAc(mmDestek) },
     masak:   { ad: "MASAK dosyaları", alt: "Karar bekleyen şüpheli işlem", ik: "masak", renk: "#3fb67a", sla: 1440,          ac: () => typeof masakEkrani === "function" ? ekranAc(masakEkrani) : toast("MASAK ekranı bu sürümde yok.", true) },
+    logo:    { ad: "Parti logoları", alt: "Onay bekleyen parti logoları", ik: "kalkan", renk: "#d9b45b", sla: 0, ac: () => ekranAc(window.modPartiLogoEkrani) },
     coklu:   { ad: "Çoklu hesap", alt: "Onaysız ortak cihaz", ik: "sandik", renk: "#4fc1d6", sla: 0,     ac: () => ekranAc(mmCoklu) },
     sohbet:  { ad: "Sohbet denetimi", alt: "Son 1 saat", ik: "sohbet", renk: "#e0a43a", sla: 0,            ac: () => { NB.sekme = "akis"; ekranAc(mmNobet); } }
   };
-  const SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "masak", "coklu"];
-  const KUYRUK_SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "destek", "masak", "coklu", "sohbet"];
+  const SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "masak", "logo", "coklu"];
+  const KUYRUK_SIRA = ["talep", "kayit", "sikayet", "kursu", "medya", "kutu", "destek", "masak", "logo", "coklu", "sohbet"];
 
   /* ---------- Görünüm (tek seferlik CSS) ---------- */
   function css() {
@@ -258,7 +260,13 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
   let M = null; // son mod_merkez yanıtı
   const yv = (k) => !!(M && M.ben && (M.ben.yonetici || (M.ben.yetkiler || []).includes(k)));
   const bos = (baslik, metin) => `<div class="mm-bos"><div class="ik">${IK.kalkan}</div><b>${esc(baslik)}</b>${esc(metin || "")}</div>`;
-  async function merkezYukle() { M = await API.rpc("mod_merkez"); return M; }
+  async function merkezYukle() {
+    M = await API.rpc("mod_merkez");
+    // 21.12.2026 parti logosu onay kuyruğu (parti_logo.js)
+    try { M.logo_sayi = typeof window.modPartiLogoSayi === "function" ? Number(await window.modPartiLogoSayi()) || 0 : 0; } catch (_) { M.logo_sayi = 0; }
+    if (M.logo_sayi && M.kuyruk) M.kuyruk.logo = { sayi: M.logo_sayi };
+    return M;
+  }
   function sayfa(baslik, govde) { css(); iskelet(baslik, govde, { geri: true }); }
   function hataSayfa(baslik, err) { sayfa(baslik, `<div class="mm-kart">${esc(hc(err.message || String(err)))}</div>`); }
   function sec(html) { const d = document.createElement("div"); d.innerHTML = html; return d; }
@@ -300,7 +308,8 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         q.sohbet ? A("sohbet", "Sohbet denetimi", "İller, partiler, gruplar: kanal kanal oku", "nobet", q.sohbet.isaretli) : null,
         yv("sikayet") ? A("megafon", "Kürsü şikâyetleri", "Şikâyet edilen ve kaldırılan paylaşımlar", "kursu", (q.kursu || {}).sayi) : null,
         yv("sikayet") ? A("gazete", "Medya denetimi", "Gazete, kitap, pano, dernek, parti açıklaması", "medya", (q.medya || {}).sayi) : null,
-        yv("sikayet") ? A("tv", "TV yayınları", "Canlı yayını kes, kanalı kapat", "tv", (q.medya || {}).canli ? "canlı" : 0) : null
+        yv("sikayet") ? A("tv", "TV yayınları", "Canlı yayını kes, kanalı kapat", "tv", (q.medya || {}).canli ? "canlı" : 0) : null,
+        typeof window.modPartiLogoEkrani === "function" ? A("kalkan", "Parti logoları", "Genel başkanların yüklediği logoları onayla / reddet", "partilogo", M.logo_sayi) : null
       ]],
       ["Oyuncu işlemleri", [
         A("ara", "Oyuncu dosyası", "Kimlik, kısıt geçmişi, şikâyetler, bağlı hesaplar", "ara"),
@@ -380,6 +389,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       if (a === "tv") { MD.sekme = "tv"; return ekranAc(mmMedya); }
       if (a === "medya") { MD.sekme = (q.medya || {}).sayi ? "sikayet" : "akis"; return ekranAc(mmMedya); }
       if (a === "kisit") return ekranAc(mmKisitlar);
+      if (a === "partilogo") return ekranAc(window.modPartiLogoEkrani);
       if (a === "cihaz") return ekranAc(mmCihaz);
       if (a === "kutu") return ekranAc(mmKutu);
       if (a === "yardim") return window.yardimMasasiAc();
