@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.21-4', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.21-5', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -130399,7 +130399,7 @@ declare
     'mahkeme_azil_oy', 'mahkeme_azil_teklif', 'mahkeme_meclis_oy', 'meclis', 'meclis_aday_ol',
     'meclis_baskanlik', 'meclis_ihtar', 'meclis_oturum', 'meclis_oy', 'meclis_projeksiyon', 'meclis_rehber',
     'meclis_sandalye', 'meclis_vekiller', 'meclis_yoklama', 'mentor_birak', 'mentor_durum', 'mentor_gonullu_ol',
-    'mentor_sec', 'merkez_bankasi', 'mesaj_tepki_ver', 'mesaj_tepkileri', 'meslek_dukkan_ac', 'meslek_kasa',
+    'mentor_sec', 'merkez_bankasi', 'mesaj_tepki_ver', 'mesaj_tepkileri', 'meslek_dukkan_ac', 'meslek_dukkan_kapat', 'meslek_kasa',
     'meslek_komisyon_ayarla', 'meslek_makas_ayarla', 'meslek_panel', 'meslek_stok_tedarik', 'meslek_ticaret', 'mevzuat',
     'mevzuat_onizle', 'milletvekili_ozgecmis', 'miting_bilet_al', 'miting_bilet_bilgi', 'miting_duzenle', 'miting_haklarim',
     'miting_katil', 'miting_konus', 'miting_meydan', 'miting_otobus_bilgi', 'miting_otobus_kaldir', 'miting_otobus_yer_ayirt',
