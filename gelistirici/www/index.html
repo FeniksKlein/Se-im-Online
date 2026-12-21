@@ -1001,6 +1001,7 @@ function sifremiUnuttum(){
   };
 }
 async function profilOlusturEkrani(){
+  D._adDuzelt = null;
   // 23.11.2026: Kullanıcı Sözleşmesi kabul kaydı olmayan hesap önce sözleşmeyi onaylar (kullanici_sozlesmesi.js)
   if (typeof sozlesmeKapisi === "function" && !(await sozlesmeKapisi())) return;
   let harita = [];
@@ -1027,9 +1028,26 @@ async function profilOlusturEkrani(){
     <button class="btn ikinci" onclick="cikisYap()">Çıkış</button></div>`;
   if (D.durum && D.durum.kayit_durumu) API.rpc("kayit_durumum").then(k => {
     if (!k || !k.gerekli) return;
-    if (k.kad && $("#kad")) $("#kad").value = k.kad;
+    // 21.12.2026: moderatör ad soyadı ve kullanıcı adını ayrı ayrı reddedebilir; yalnız reddedilen yeniden istenir.
+    D._adDuzelt = k.ad_bekliyor ? { ad: k.ad_gerek !== false, kad: !!k.kad_bekliyor } : null;
+    if (k.kad && $("#kad") && !k.kad_bekliyor) $("#kad").value = k.kad;
+    if (k.ad_bekliyor && $("#kad")) {
+      const kl = $("#kad").parentNode.querySelector("label");
+      if (k.kad_bekliyor) { if (kl) kl.textContent = "Yeni kullanıcı adı (3-20 karakter; harf, rakam, alt çizgi)"; $("#kad").placeholder = "Yeni kullanıcı adını yaz"; }
+      else if (!/^oyuncu_[0-9]{5}$/.test(k.kad || "")) { $("#kad").readOnly = true; $("#kad").style.opacity = ".6"; if (kl) kl.textContent = "Kullanıcı adı (aynı kalır)"; }
+    }
+    if (k.ad_bekliyor && k.ad_gerek === false && $("#adsoyad")) {
+      const a = $("#adsoyad"), al = a.parentNode.querySelector("label");
+      a.value = k.ad_soyad || ""; a.readOnly = true; a.style.opacity = ".6"; if (al) al.textContent = "Ad soyad (aynı kalır)";
+    }
     if (k.il_id && $("#il")) { $("#il").value = String(k.il_id); $("#il").onchange && $("#il").onchange(); }
-    if (k.durum === "reddedildi" && $("#kayitRed")) $("#kayitRed").innerHTML = `<b>Önceki başvurun reddedildi.</b> ${e(k.ret_neden || "")}${(k.reddedilen_isimler || []).length ? ` Reddedilen ad soyad: <b>${k.reddedilen_isimler.map(e).join(", ")}</b> — bunları yeniden kullanamazsın.` : ""}`;
+    if (k.ad_bekliyor) {
+      const b1 = document.querySelector("#app .karsila h1"), b2 = document.querySelector("#app .karsila .giris"), neyi = k.ad_gerek === false ? "kullanıcı adını" : k.kad_bekliyor ? "ad soyadını ve kullanıcı adını" : "ad soyadını";
+      if (b1) b1.textContent = k.ad_gerek === false ? "Kullanıcı adını düzelt" : "Adını düzelt";
+      if (b2) b2.textContent = `Oyun yönetimi ${neyi} uygun bulmadı. Yenisini yazınca kaldığın yerden devam edersin; hesabın, paran ve ilerlemen duruyor.`;
+      if ($("#tamam")) $("#tamam").textContent = "Düzelt ve oyuna dön";
+    }
+    if (k.durum === "reddedildi" && $("#kayitRed")) $("#kayitRed").innerHTML = `<b>${k.ad_bekliyor ? "Düzeltmen gerekiyor." : "Önceki başvurun reddedildi."}</b> ${e(k.ret_neden || "")}${(k.reddedilen_isimler || []).length ? ` Reddedilen ad soyad: <b>${k.reddedilen_isimler.map(e).join(", ")}</b> — bunları yeniden kullanamazsın.` : ""}${(k.reddedilen_kadlar || []).filter(x => !/^oyuncu_[0-9]{5}$/.test(x)).length ? ` Reddedilen kullanıcı adı: <b>${k.reddedilen_kadlar.filter(x => !/^oyuncu_[0-9]{5}$/.test(x)).map(e).join(", ")}</b>.` : ""}`;
   }).catch(() => {});
   $("#il").onchange = () => {
     const id = +$("#il").value, kutu = $("#ilbilgi");
@@ -1045,7 +1063,8 @@ async function profilOlusturEkrani(){
     const onayli = D.durum && (D.durum.kayit_durumu === "beklemede" || D.durum.kayit_durumu === "reddedildi");
     const adsoyad = $("#adsoyad") ? $("#adsoyad").value.trim().replace(/\s+/g, " ") : "";
     if (!il) return h.textContent = "Bir il seç.";
-    if (onayli && adsoyad.split(" ").length < 2) return h.textContent = "Adını ve soyadını birlikte yaz.";
+    if (D._adDuzelt && D._adDuzelt.kad && !kad) return h.textContent = "Yeni bir kullanıcı adı yaz.";
+    if (onayli && !(D._adDuzelt && !D._adDuzelt.ad) && adsoyad.split(" ").length < 2) return h.textContent = "Adını ve soyadını birlikte yaz.";
     $("#tamam").disabled = true;
     try { await oturumKaydet(); await API.rpc(onayli ? "kayit_basvuru_gonder" : "profil_olustur", onayli ? { p_kad: kad, p_il: il, p_ad_soyad: adsoyad } : { p_kad: kad, p_il: il }); await basla(); }
     catch (err) { h.textContent = hataCevir(err.message); const b = $("#tamam"); if (b) b.disabled = false; }
@@ -4670,6 +4689,13 @@ function kayitDurumuEkrani(durum){
       <button class="btn" onclick="basla()">Onay durumunu şimdi kontrol et</button>`}
     <button class="btn ikinci" onclick="cikisYap()">Çıkış yap</button></div>`;
   API.rpc("kayit_durumum").then(k => { const el = $("#kayitNeden"); if (!el || !k) return;
+    if (reddedildi && k.ad_bekliyor) {   // 21.12.2026: hesap açık; yalnız ad soyad / kullanıcı adı düzeltilecek
+      const kutu = $("#kayitBekle"), b1 = kutu && kutu.querySelector("h1"), b2 = kutu && kutu.querySelector(".giris"), dg = kutu && kutu.querySelector("button.btn:not(.ikinci)");
+      const neyi = k.ad_gerek === false ? "kullanıcı adın" : k.kad_bekliyor ? "ad soyadın ve kullanıcı adın" : "ad soyadın";
+      if (b1) b1.textContent = k.ad_gerek === false ? "Kullanıcı adını düzeltmen gerekiyor" : "Adını düzeltmen gerekiyor";
+      if (b2) b2.textContent = `Oyun yönetimi ${neyi} için ret verdi. Hesabın, paran ve ilerlemen duruyor; ancak düzeltene kadar oyunda işlem yapamazsın.`;
+      if (dg) dg.textContent = "Şimdi düzelt";
+    }
     el.innerHTML = reddedildi ? `Ret gerekçesi: <b>${e(k.ret_neden || "belirtilmedi")}</b>${(k.reddedilen_isimler || []).length ? `<br>Reddedilen ad soyad: ${k.reddedilen_isimler.map(e).join(", ")}` : ""}`
       : `Başvuru: <b>${e(k.kad || "")}</b> · ${e(k.ad_soyad || "")}`; }).catch(() => {});
   if (!reddedildi) { kayitBekleDongu(Date.now()); PUSH.onKayit(); }

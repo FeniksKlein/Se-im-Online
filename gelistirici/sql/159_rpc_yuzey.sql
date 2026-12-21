@@ -380,6 +380,8 @@ declare
     'kursu_kurumsal_kimlikler', 'kursu_kurumsal_yaz', 'kursu_kurumsal_ilisik_yaz',
     -- 23.11.2026 Cihaz yasağı (sql/zz_20261123_cihaz_yasak.sql): görerek kayıt kararı, yasaklı cihazlar ekranı
     'mod_kayit_karar', 'mod_cihaz_yasaklari', 'mod_cihaz_yasak_ayarla',
+    -- 21.12.2026 Ad soyad / kullanıcı adı reddi ve moderatör ad değiştirme (sql/zz_20261221_ad_kad_red_duzelt.sql)
+    'mod_kayit_karar_hedef', 'mod_ad_reddet', 'mod_ad_soyad_degistir', 'mod_kad_degistir',
     -- 23.11.2026 Oyuncuya özel mesaj / yazılı uyarı (sql/zz_20261123_mod_oyuncuya_yaz.sql)
     'mod_oyuncuya_yaz',
     -- 23.11.2026 TV yayını kesme / kanal kapatma (sql/zz_20261123_mod_tv_kapat.sql)

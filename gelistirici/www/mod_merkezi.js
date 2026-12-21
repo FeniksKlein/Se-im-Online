@@ -439,13 +439,17 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
      2) KAYIT MASASI — kart kart karar
      ===================================================================== */
   const RET = [
-    ["Gerçek siyasetçi adı kullanılamaz.", "Gerçek siyasetçi"],
-    ["Kamuoyunca bilinen gerçek bir kişinin adı kullanılamaz.", "Bilinen kişi"],
-    ["Ad soyad gerçekçi değil; gerçek bir ad ve soyad yaz.", "Gerçekçi değil"],
-    ["Kullanıcı adı uygunsuz ya da yanıltıcı.", "Uygunsuz kullanıcı adı"],
-    ["Ad soyad ya da kullanıcı adı hakaret/argo içeriyor.", "Hakaret/argo"],
-    ["Mükerrer hesap: engellenen ya da hâlen hesabı olan bir oyuncu yeni hesapla başvuramaz.", "Mükerrer hesap"]
+    ["Gerçek siyasetçi adı kullanılamaz.", "Gerçek siyasetçi", "ad"],
+    ["Kamuoyunca bilinen gerçek bir kişinin adı kullanılamaz.", "Bilinen kişi", "ad"],
+    ["Ad soyad gerçekçi değil; gerçek bir ad ve soyad yaz.", "Gerçekçi değil", "ad"],
+    ["Kullanıcı adı uygunsuz ya da yanıltıcı.", "Uygunsuz kullanıcı adı", "kad"],
+    ["Ad soyad ya da kullanıcı adı hakaret/argo içeriyor.", "Hakaret/argo", "ad_kad"],
+    ["Mükerrer hesap: engellenen ya da hâlen hesabı olan bir oyuncu yeni hesapla başvuramaz.", "Mükerrer hesap", "mukerrer"]
   ];
+  // 21.12.2026: ret, ad soyaddan ve kullanıcı adından ayrı ayrı verilir (sunucu: mod_kayit_karar_hedef / mod_ad_reddet).
+  // Seçilen sıfırlanır; oyuncu düzeltene kadar oyunda işlem yapamaz.
+  const HEDEF = [["ad", "Ad soyad"], ["kad", "Kullanıcı adı"], ["ad_kad", "İkisi de"]];
+  const hedefAd = (h) => h === "ad_kad" ? "ad soyad ve kullanıcı adı" : h === "kad" ? "kullanıcı adı" : "ad soyad";
   // 23.11.2026 · Cihaz yasağı: başvurunun cihaz/bağlantı uyarıları (sunucu: admin_kayit_basvurulari → cihaz_uyari)
   const cihazSatir = (x) => ((x && x.cihaz_uyari && x.cihaz_uyari.satirlar) || []);
   const cihazGuclu = (x) => !!(x && x.cihaz_uyari && x.cihaz_uyari.guclu);
@@ -504,15 +508,17 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       <button class="mm-btn cizgi" style="margin-top:8px" id="mmAtla">Şimdilik atla</button>
       ${digerInc ? `<p class="mm-alt" style="margin-top:8px">${digerInc} başvuruya başka bir moderatör bakıyor; onlar sana gösterilmez.</p>` : ""}`);
     gorunumBagla();
-    const karar = async (onay, neden, goruldu) => {
+    const karar = async (onay, neden, goruldu, hedef) => {
       document.querySelectorAll(".mm-btn").forEach(b => b.disabled = true);
       try {
         let kr = null;
-        if (goruldu) kr = await API.rpc("mod_kayit_karar", { p_user: x.user_id, p_onay: onay, p_neden: neden || null, p_uyari_goruldu: true });
+        if (hedef) kr = await API.rpc("mod_kayit_karar_hedef", { p_user: x.user_id, p_onay: onay, p_neden: neden || null, p_hedef: hedef, p_uyari_goruldu: true });
+        else if (goruldu) kr = await API.rpc("mod_kayit_karar", { p_user: x.user_id, p_onay: onay, p_neden: neden || null, p_uyari_goruldu: true });
         else kr = await API.rpc("admin_kayit_karar2", { p_user: x.user_id, p_onay: onay, p_neden: neden || null });
         // 04.12.2026: ad / kullanıcı adı reddinde oyuncu engellenmez; adı sıfırlanıp oyuna alınır, ücretsiz değiştirme hakkı verilir.
         const adDegisti = kr && (kr.ad_degisti || /^ad_degisti/.test(kr.sonuc || ""));
-        toast(adDegisti ? `${x.kad}: ad uygun değil; oyuncu oyuna alındı, adını ücretsiz değiştirmesi için bildirim gitti.`
+        const neyi = hedefAd(String((kr && kr.sonuc) || "").replace(/^ad_degisti_?/, "") || hedef || "ad");
+        toast(adDegisti ? `${x.kad}: ${neyi} reddedildi. Oyuncuya düzeltme uyarısı gitti; düzeltene kadar oyunda işlem yapamaz.`
           : x.sonradan ? (onay ? `${x.kad} uygun bulundu.` : `${x.kad} için işlem yapıldı.`) : onay ? `${x.kad} oyuna kabul edildi.` : `${x.kad} reddedildi.`);
         KM.karar++; L.splice(KM.i, 1); kayitCiz();
       } catch (err) { hata(err); document.querySelectorAll(".mm-btn").forEach(b => b.disabled = false); }
@@ -531,23 +537,52 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     };
     $("#mmAtla").onclick = () => { API.rpc("mod_ustlen", { p_tur: "kayit", p_anahtar: x.user_id, p_birak: true }).catch(() => {}); KM.i++; if (KM.i >= L.length) KM.i = 0; kayitCiz(); };
     $("#mmRed").onclick = () => {
-      const m = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">Reddetme gerekçesi</h3><p class="mm-alt" style="margin:4px 0 8px">Ad soyad / kullanıcı adı gerekçesinde oyuncu engellenmez: oyuna alınır, adı sıfırlanır ve ücretsiz değiştirme hakkı verilir. Mükerrer hesap gerekçesinde başvuru reddedilir.</p>
+      let hedef = x.uyari ? "ad" : cihazGuclu(x) ? "mukerrer" : null;
+      const m = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">Reddet</h3>
+        <p class="mm-alt" style="margin:4px 0 8px">Ad soyad: <b>${esc(x.ad_soyad || "—")}</b><br>Kullanıcı adı: <b>@${esc(x.kad)}</b></p>
+        <label class="mm-alan">Neyi reddediyorsun?</label>
+        <div class="mm-filtre" id="mmRetHedef" style="flex-wrap:wrap;overflow:visible">${HEDEF.map(h => `<button data-v="${h[0]}" style="min-height:44px" class="${h[0] === hedef ? "on" : ""}">${h[1]}</button>`).join("")}<button data-v="mukerrer" style="min-height:44px" class="${hedef === "mukerrer" ? "on" : ""}">Mükerrer hesap</button></div>
+        <p class="mm-alt" id="mmRetAcik" style="margin:6px 0 8px"></p>
+        <label class="mm-alan">Hazır gerekçeler</label>
         <div class="mm-secim" id="mmRetSec">${RET.map((r, i) => `<button data-v="${i}" style="--c:#e5574f"><i></i>${r[1]}</button>`).join("")}</div>
-        <label class="mm-alan" for="mmRetMetin">Gerekçe</label><textarea class="mm-girdi" id="mmRetMetin" maxlength="300">${esc(x.uyari ? RET[0][0] : cihazGuclu(x) ? RET[5][0] : "")}</textarea>
+        <label class="mm-alan" for="mmRetMetin">Gerekçe (oyuncu görür)</label><textarea class="mm-girdi" id="mmRetMetin" maxlength="250">${esc(x.uyari ? RET[0][0] : cihazGuclu(x) ? RET[5][0] : "")}</textarea>
         <button class="mm-btn kirmizi" style="margin-top:10px" id="mmRetOk">Reddet</button><button class="mm-btn cizgi" style="margin-top:8px" id="mmRetVaz">Vazgeç</button>`);
-      cipSec($("#mmRetSec", m), v => { $("#mmRetMetin", m).value = RET[+v][0]; });
+      const acik = () => {
+        $("#mmRetAcik", m).textContent = !hedef ? "Önce neyi reddettiğini seç. Yalnız seçtiğin sıfırlanır."
+          : hedef === "mukerrer" ? "Mükerrer hesap: başvuru reddedilir (ön onaylı hesapta engel işlemi başlar). Ad soyad ve kullanıcı adına dokunulmaz."
+          : `Oyuncunun ${hedefAd(hedef)} sıfırlanır${hedef === "ad" ? "; kullanıcı adı aynı kalır" : hedef === "kad" ? "; ad soyadı aynı kalır" : ""}. Oyuncuya düzeltme uyarısı gider ve yenisini yazana kadar oyunda hiçbir işlem yapamaz.`;
+      };
+      const hedefSec = (h) => { hedef = h; m.querySelectorAll("#mmRetHedef [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === h)); acik(); };
+      cipSec($("#mmRetHedef", m), v => { hedef = v; acik(); });
+      cipSec($("#mmRetSec", m), v => { $("#mmRetMetin", m).value = RET[+v][0]; hedefSec(RET[+v][2]); });
+      acik();
       $("#mmRetVaz", m).onclick = modalKapat;
-      $("#mmRetOk", m).onclick = () => { const n = $("#mmRetMetin", m).value.trim(); if (n.length < 5) { toast("Kısa bir gerekçe yaz.", true); return; } modalKapat(); karar(false, n); };
+      $("#mmRetOk", m).onclick = () => {
+        const n = $("#mmRetMetin", m).value.trim();
+        if (!hedef) { toast("Neyi reddettiğini seç: ad soyad, kullanıcı adı ya da ikisi.", true); return; }
+        if (n.length < 5) { toast("Kısa bir gerekçe yaz.", true); return; }
+        modalKapat();
+        if (hedef === "mukerrer") karar(false, /mükerrer|yedek hesap/i.test(n) ? n : "Mükerrer hesap: " + n); else karar(false, n, true, hedef);
+      };
     };
   }
   function gorunumBagla() { document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { KM.gorunum = b.dataset.g; kayitCiz(); }); }
+  // 21.12.2026: sonradan incelemede adı / kullanıcı adı reddedilen hesap artık düz "kabul" görünmez.
+  function kararEtiket(x) {
+    const et = (c, t) => `<span class="mm-etiket" style="--c:${c}">${t}</span>`;
+    if (x.durum !== "onaylandi") return et("#e5574f", "ret");
+    if (x.ad_bekliyor) return et("#e0a43a", x.kad_bekliyor ? "düzeltme bekleniyor · kullanıcı adı" : "düzeltme bekleniyor · ad soyad");
+    if (/^ad_degisti/.test(x.inceleme || "")) return et("#e5574f", "ad reddedildi");
+    if (/^mukerrer/.test(x.inceleme || "")) return et("#e5574f", "mükerrer");
+    return et("#34c98a", "kabul");
+  }
   function kayitListe() {
     const L = KM.liste, G = (KM.tum || []).filter(x => x.durum !== "beklemede").slice(0, 40);
     sayfa("Kayıt masası", `<div class="mm-filtre"><button data-g="kart">Tek tek</button><button class="on" data-g="liste">Liste ve geçmiş</button></div>
       <div class="mm-kart"><div class="mm-baslik" style="margin-top:0"><h3>Bekleyen (${L.length})</h3></div>
         ${L.map(x => `<div class="mm-satir" style="cursor:default"><div class="orta"><b>${esc(x.ad_soyad || "—")} <span class="kucuk">@${esc(x.kad)}</span></b><div class="kucuk">${esc(x.il || "")} · ${once(x.basvuru_at)}${KM.ust[x.user_id] && !KM.ust[x.user_id].ben ? ` · <span class="mm-kilit">${IK.kilit}${esc(KM.ust[x.user_id].kad)} inceliyor</span>` : ""}</div></div>${x.uyari ? `<span class="mm-etiket" style="--c:#e5574f">uyarı</span>` : ""}${cihazGuclu(x) ? `<span class="mm-etiket" style="--c:#e5574f">mükerrer?</span>` : cihazSatir(x).some(sr => sr.seviye === "zayif") ? `<span class="mm-etiket" style="--c:#e0a43a">cihaz</span>` : ""}</div>`).join("") || `<div class="mm-alt">Bekleyen başvuru yok.</div>`}</div>
       <div class="mm-kart"><div class="mm-baslik" style="margin-top:0"><h3>Son kararlar</h3></div>
-        ${G.map(x => `<div class="mm-satir" style="cursor:default"><div class="orta"><b>${esc(x.ad_soyad || "—")} <span class="kucuk">@${esc(x.kad)}</span></b><div class="kucuk">${esc(x.karar_veren || "")} · ${once(x.karar_at)}${x.ret_neden ? " · " + esc(x.ret_neden) : ""}</div></div><span class="mm-etiket" style="--c:${x.durum === "onaylandi" ? "#34c98a" : "#e5574f"}">${x.durum === "onaylandi" ? "kabul" : "ret"}</span></div>`).join("") || `<div class="mm-alt">Henüz karar yok.</div>`}</div>`);
+        ${G.map(x => `<div class="mm-satir" style="cursor:default"><div class="orta"><b>${esc(x.ad_soyad || "—")} <span class="kucuk">@${esc(x.kad)}</span></b><div class="kucuk">${esc(x.karar_veren || "")} · ${once(x.karar_at)}${x.ret_neden ? " · " + esc(x.ret_neden) : ""}</div></div>${kararEtiket(x)}</div>`).join("") || `<div class="mm-alt">Henüz karar yok.</div>`}</div>`);
     gorunumBagla();
   }
 
@@ -991,6 +1026,9 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       <div class="mm-kart"><div class="mm-baslik" style="margin-top:0"><h3>İşlemler</h3></div>
         <div class="mm-aksiyon">
           <button data-a="yaz">Mesaj yaz / uyar</button>
+          <button data-a="adDegis">Ad soyadı değiştir</button>
+          <button data-a="kadDegis">Kullanıcı adını değiştir</button>
+          <button class="k" data-a="adRed">Adı reddet (oyuncu düzeltsin)</button>
           ${y.sustur ? `<button data-a="uyari">Resmî uyarı</button><button data-a="para">Para cezası</button>` : ""}
           ${y.sustur ? (d.susturma_bitis ? (leheKilit ? "" : `<button class="y" data-a="susKaldir">Susturmayı kaldır</button>`) : `<button data-a="sustur">Sustur</button>`) : ""}
           ${y.hesap_kapat ? (d.yasakli ? (leheKilit ? "" : `<button class="y" data-a="engelKaldir">Engeli kaldır</button>`) : `<button class="k" data-a="engel">Uzaklaştır / Engelle</button>`) : ""}
@@ -1098,6 +1136,8 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     if (a === "toplu") return topluGizle(d.kad, () => mmDosya());
     if (a === "km") return kmOyuncuAc(d.kad);
     if (a === "not") { DS.sekme = "not"; mmDosya(); return; }
+    if (a === "adDegis" || a === "kadDegis") return adDegisAc(d, a === "kadDegis");
+    if (a === "adRed") return adRedAc(d);
     if (a === "yaz") return oyuncuyaYazAc(d.kad, null, () => mmDosya());
     if (a === "uyari" || a === "para") return kucukCezaAc(a, d.kad, null, () => mmDosya());
     if (a === "susKaldir") return (async () => { try { await API.rpc("yk_sustur", { p_kad: d.kad, p_saat: 0, p_neden: null }); toast("Susturma kaldırıldı."); mmDosya(); } catch (err) { hata(err); } })();
@@ -1125,6 +1165,55 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
                   : (r && r.ikinci_imza ? "Bu süre ikinci imza istiyor; yaptırım talebi açıldı." : v && v < 1 ? "Oyuncu uzaklaştırıldı." : "Oyuncu engellendi."));
         mmDosya();
       } catch (err) { hata(err); }
+    };
+  }
+
+  // 21.12.2026 · Ad soyad / kullanıcı adı: moderatör doğrudan değiştirir ya da reddedip oyuncuya düzelttirir.
+  function adDegisAc(d, kadMi) {
+    const md = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">${kadMi ? "Kullanıcı adını değiştir" : "Ad soyadı değiştir"}</h3>
+      <p class="mm-alt" style="margin:4px 0 8px">Şimdiki ${kadMi ? "kullanıcı adı" : "ad soyad"}: <b>${esc(kadMi ? "@" + d.kad : (d.ad_soyad || "yok"))}</b>. Yenisini sen yazarsın; oyuncuya bildirim gider. Oyuncunun kendisinin düzeltmesini istiyorsan "Adı reddet" işlemini kullan.</p>
+      <label class="mm-alan" for="mmAdY">${kadMi ? "Yeni kullanıcı adı (3-20 karakter; harf, rakam, alt çizgi)" : "Yeni ad soyad"}</label>
+      <input class="mm-girdi" id="mmAdY" maxlength="${kadMi ? 20 : 50}" autocomplete="off" autocapitalize="${kadMi ? "off" : "words"}" spellcheck="false" style="width:100%;box-sizing:border-box;font-size:16px;min-height:46px">
+      <label class="mm-alan" for="mmAdG">Gerekçe (oyuncu görür)</label>
+      <textarea class="mm-girdi" id="mmAdG" maxlength="200" placeholder="Örn. Gerçek siyasetçi adı kullanılamaz."></textarea>
+      <button class="mm-btn" style="margin-top:10px" id="mmAdOk">Değiştir</button><button class="mm-btn cizgi" style="margin-top:8px" id="mmAdVaz">Vazgeç</button>`);
+    $("#mmAdVaz", md).onclick = modalKapat;
+    $("#mmAdOk", md).onclick = async () => {
+      const v = $("#mmAdY", md).value.trim().replace(/\s+/g, " "), g = $("#mmAdG", md).value.trim();
+      if (!v) { toast(kadMi ? "Yeni kullanıcı adını yaz." : "Yeni ad soyadı yaz.", true); return; }
+      $("#mmAdOk", md).disabled = true;
+      try {
+        if (kadMi) { const r = await API.rpc("mod_kad_degistir", { p_kad: d.kad, p_yeni: v, p_gerekce: g || null }); DS.kad = (r && r.kad) || v; }
+        else await API.rpc("mod_ad_soyad_degistir", { p_kad: d.kad, p_ad_soyad: v, p_gerekce: g || null });
+        modalKapat(); toast(kadMi ? "Kullanıcı adı değiştirildi." : "Ad soyad değiştirildi."); mmDosya();
+      } catch (err) { hata(err); const b = $("#mmAdOk", md); if (b) b.disabled = false; }
+    };
+  }
+  function adRedAc(d) {
+    let hedef = null;
+    const md = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">Adı reddet · ${esc(d.kad)}</h3>
+      <p class="mm-alt" style="margin:4px 0 8px">Ad soyad: <b>${esc(d.ad_soyad || "yok")}</b><br>Kullanıcı adı: <b>@${esc(d.kad)}</b></p>
+      <div class="mm-uyari sari">${IK.kilit}<div>Reddettiğin sıfırlanır ve oyuncuya düzeltme uyarısı gider. Oyuncu yenisini yazana kadar <b>oyunda hiçbir işlem yapamaz</b>; hesabı, parası ve görevleri durur.</div></div>
+      <label class="mm-alan">Neyi reddediyorsun?</label>
+      <div class="mm-filtre" id="mmArH" style="flex-wrap:wrap;overflow:visible">${HEDEF.map(h => `<button data-v="${h[0]}" style="min-height:44px">${h[1]}</button>`).join("")}</div>
+      <label class="mm-alan">Hazır gerekçeler</label>
+      <div class="mm-secim" id="mmArS">${RET.slice(0, 5).map((r, i) => `<button data-v="${i}" style="--c:#e5574f"><i></i>${r[1]}</button>`).join("")}</div>
+      <label class="mm-alan" for="mmArG">Gerekçe (oyuncu görür)</label>
+      <textarea class="mm-girdi" id="mmArG" maxlength="250"></textarea>
+      <button class="mm-btn kirmizi" style="margin-top:10px" id="mmArOk">Reddet ve düzelttir</button><button class="mm-btn cizgi" style="margin-top:8px" id="mmArVaz">Vazgeç</button>`);
+    cipSec($("#mmArH", md), v => hedef = v);
+    cipSec($("#mmArS", md), v => { $("#mmArG", md).value = RET[+v][0]; hedef = RET[+v][2]; md.querySelectorAll("#mmArH [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === hedef)); });
+    $("#mmArVaz", md).onclick = modalKapat;
+    $("#mmArOk", md).onclick = async () => {
+      const g = $("#mmArG", md).value.trim();
+      if (!hedef) { toast("Neyi reddettiğini seç: ad soyad, kullanıcı adı ya da ikisi.", true); return; }
+      if (g.length < 5) { toast("Kısa bir gerekçe yaz (oyuncu görür).", true); return; }
+      $("#mmArOk", md).disabled = true;
+      try {
+        const r = await API.rpc("mod_ad_reddet", { p_kad: d.kad, p_hedef: hedef, p_neden: g });
+        if (r && r.kad) DS.kad = r.kad;
+        modalKapat(); toast(`${hedef === "kad" ? "Kullanıcı adı" : hedef === "ad_kad" ? "Ad soyad ve kullanıcı adı" : "Ad soyad"} reddedildi. Oyuncuya düzeltme uyarısı gitti; düzeltene kadar oyunda işlem yapamaz.`); mmDosya();
+      } catch (err) { hata(err); const b = $("#mmArOk", md); if (b) b.disabled = false; }
     };
   }
 
