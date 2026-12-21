@@ -1,5 +1,5 @@
 // Parti sosyal medya arayüz testi (sahte RPC + sahte depo; 390 ve 320 px) — 21.12.2026.
-// Çalıştır: NODE_PATH=/opt/npm-tools/node_modules node gelistirici/test/parti_logo_arayuz.js [html] [ekran-klasörü]
+// Çalıştır: NODE_PATH=/opt/npm-tools/node_modules node gelistirici/test/parti_sosyal_arayuz.js [html] [ekran-klasörü]
 // html varsayılanı docs/index.html (canlı web ve canlı paket kaynağı).
 const fs = require('fs'), path = require('path'), assert = require('assert/strict'); const { chromium } = require('playwright');
 const kaynak = process.argv[2] || path.join(__dirname, '../../docs/index.html');
@@ -29,9 +29,9 @@ function sahte(YOL, YOL2) {
       if (fn === 'parti_sosyal') return { gb_miyim: true, hesaplar: W.__hesap ? [{ platform: 'x', hesap: 'CumhuriyetYoluP', url: 'https://x.com/CumhuriyetYoluP' }, { platform: 'instagram', hesap: 'cumhuriyet.yolu.partisi', url: 'https://www.instagram.com/cumhuriyet.yolu.partisi/' }, { platform: 'x', hesap: 'kotu', url: 'https://evil.com/x' }] : [],
         bekleyen: W.__bek ? [{ id: 9, platform: 'instagram', hesap: 'cyp.resmi', zaman: iso(t) }] : [], son_ret: [{ platform: 'x', hesap: 'eski', neden: 'Kişisel hesap; partinin resmî hesabı olmalı.' }] };
       if (fn === 'parti_sosyal_gonder') { W.__bek = true; return { tamam: true, id: 9, hesap: 'cyp.resmi' }; }
-      if (fn === 'mod_parti_sosyal_sayi') return 1;
-      if (fn === 'mod_parti_sosyal_liste') return { bekleyen_sayi: 1, liste: [{ id: 9, platform: 'instagram', hesap: 'cyp.resmi', url: 'https://www.instagram.com/cyp.resmi/', durum: a.p_tur === 'bekleyen' ? 'bekliyor' : 'kabul', zaman: iso(t), parti_id: 34, parti: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828', amblem: 'a_basak', gonderen: 'genelbaskan', mevcut: 'eskihesap' }] };
-      if (fn === 'mod_parti_sosyal_karar' || fn === 'mod_parti_sosyal_kaldir') return { tamam: true };
+      if (fn === 'mod_parti_sosyal_sayi' || fn === 'mod_sosyal_sayi') return 1;
+      if (fn === 'mod_parti_sosyal_liste' || fn === 'mod_sosyal_liste') return { bekleyen_sayi: 1, liste: [{ id: 9, platform: 'instagram', hesap: 'cyp.resmi', url: 'https://www.instagram.com/cyp.resmi/', durum: a.p_tur === 'bekleyen' ? 'bekliyor' : 'kabul', zaman: iso(t), parti_id: 34, parti: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828', amblem: 'a_basak', gonderen: 'genelbaskan', mevcut: 'eskihesap' }] };
+      if (fn === 'mod_parti_sosyal_karar' || fn === 'mod_parti_sosyal_kaldir' || fn === 'mod_sosyal_karar' || fn === 'mod_sosyal_kaldir') return { tamam: true };
       if (fn === 'mod_parti_logo_karar') return { tamam: true };
       if (fn === 'mod_parti_logo_kaldir') return { tamam: true };
       return null;
@@ -74,9 +74,9 @@ const PNG = pngUret();
     await p.evaluate(() => ekranAc(window.modPartiSosyalEkrani)); await p.waitForSelector('[data-kabul]'); await p.waitForTimeout(300);
     await p.screenshot({ path: path.join(klasor, gen + '_3_mod.png') });
     await p.click('[data-ret]'); await p.waitForSelector('#psNeden'); await p.click('[data-hazir="1"]'); await p.click('#psTamam');
-    await p.waitForFunction(() => window.__son.some(x => x[0] === 'mod_parti_sosyal_karar' && x[1].p_kabul === false));
+    await p.waitForFunction(() => window.__son.some(x => x[0] === 'mod_sosyal_karar' && x[1].p_kaynak === 'parti' && x[1].p_kabul === false));
     await p.waitForSelector('[data-kabul]'); await p.click('[data-kabul]');
-    await p.waitForFunction(() => window.__son.some(x => x[0] === 'mod_parti_sosyal_karar' && x[1].p_kabul === true));
+    await p.waitForFunction(() => window.__son.some(x => x[0] === 'mod_sosyal_karar' && x[1].p_kaynak === 'parti' && x[1].p_kabul === true));
     await p.close();
   }
   await b.close();

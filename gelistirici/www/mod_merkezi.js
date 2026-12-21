@@ -67,7 +67,7 @@
     cihaz_yasak_kaldir: "cihaz yasağını kaldırdı", cihaz_yasak_ac: "cihazı yeniden yasakladı",
     mod_mesaj: "oyuncuya özel mesaj yazdı", mod_yazili_uyari: "oyuncuya yazılı uyarı gönderdi",
     parti_logo_kabul: "parti logosunu onayladı", parti_logo_ret: "parti logosunu reddetti", parti_logo_kaldir: "parti logosunu kaldırdı",
-    parti_sosyal_kabul: "parti sosyal medya hesabını onayladı", parti_sosyal_ret: "parti sosyal medya hesabını reddetti", parti_sosyal_kaldir: "parti sosyal medya hesabını kaldırdı",
+    parti_sosyal_kabul: "parti sosyal medya hesabını onayladı", parti_sosyal_ret: "parti sosyal medya hesabını reddetti", parti_sosyal_kaldir: "parti sosyal medya hesabını kaldırdı", kurum_sosyal_kabul: "kurum sosyal medya hesabını onayladı", kurum_sosyal_ret: "kurum sosyal medya hesabını reddetti", kurum_sosyal_kaldir: "kurum sosyal medya hesabını kaldırdı",
     bas_masa: "moderatörün masasını değiştirdi", bas_yedek: "moderatörün yedek masasını değiştirdi", bas_talimat: "ekibe talimat gönderdi"
   });
   const ISARET = { baglanti: ["Bağlantı", "#4fc1d6"], telefon: ["Telefon no", "#c86cd8"], kisisel: ["E-posta", "#c86cd8"], buyuk_harf: ["Büyük harf", "#e0a43a"],
@@ -82,7 +82,7 @@
     kutu:    { ad: "Destek talepleri", alt: "Yönetime Yaz kutusu", ik: "destek", renk: "#9a7bff", sla: 240,         ac: () => ekranAc(mmKutu) },
     destek:  { ad: "Destek talepleri", alt: "Yanıt bekleyen", ik: "destek", renk: "#9a7bff", sla: 720,   ac: () => ekranAc(mmDestek) },
     masak:   { ad: "MASAK dosyaları", alt: "Karar bekleyen şüpheli işlem", ik: "masak", renk: "#3fb67a", sla: 1440,          ac: () => typeof masakEkrani === "function" ? ekranAc(masakEkrani) : toast("MASAK ekranı bu sürümde yok.", true) },
-    sosyal:  { ad: "Parti sosyal medya", alt: "Onay bekleyen X / Instagram hesapları", ik: "megafon", renk: "#4fc1d6", sla: 0, ac: () => ekranAc(window.modPartiSosyalEkrani) },
+    sosyal:  { ad: "Sosyal medya hesapları", alt: "Onay bekleyen parti ve kurum X / Instagram hesapları", ik: "megafon", renk: "#4fc1d6", sla: 0, ac: () => ekranAc(window.modPartiSosyalEkrani) },
     logo:    { ad: "Parti logoları", alt: "Onay bekleyen parti logoları", ik: "kalkan", renk: "#d9b45b", sla: 0, ac: () => ekranAc(window.modPartiLogoEkrani) },
     coklu:   { ad: "Çoklu hesap", alt: "Onaysız ortak cihaz", ik: "sandik", renk: "#4fc1d6", sla: 0,     ac: () => ekranAc(mmCoklu) },
     sohbet:  { ad: "Sohbet denetimi", alt: "Son 1 saat", ik: "sohbet", renk: "#e0a43a", sla: 0,            ac: () => { NB.sekme = "akis"; ekranAc(mmNobet); } }
@@ -315,7 +315,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         yv("sikayet") ? A("gazete", "Medya denetimi", "Gazete, kitap, pano, dernek, parti açıklaması", "medya", (q.medya || {}).sayi) : null,
         yv("sikayet") ? A("tv", "TV yayınları", "Canlı yayını kes, kanalı kapat", "tv", (q.medya || {}).canli ? "canlı" : 0) : null,
         typeof window.modPartiLogoEkrani === "function" ? A("kalkan", "Parti logoları", "Genel başkanların yüklediği logoları onayla / reddet", "partilogo", M.logo_sayi) : null,
-        typeof window.modPartiSosyalEkrani === "function" ? A("megafon", "Parti sosyal medya", "Partilerin X ve Instagram hesaplarını onayla / reddet", "partisosyal", M.sosyal_sayi) : null
+        typeof window.modPartiSosyalEkrani === "function" ? A("megafon", "Sosyal medya hesapları", "Parti ve kurumların X / Instagram hesaplarını onayla / reddet", "partisosyal", M.sosyal_sayi) : null
       ]],
       ["Oyuncu işlemleri", [
         A("ara", "Oyuncu dosyası", "Kimlik, kısıt geçmişi, şikâyetler, bağlı hesaplar", "ara"),

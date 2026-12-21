@@ -430,6 +430,9 @@ declare
     -- 21.12.2026 Parti sosyal medya hesapları (sql/zz_20261221_parti_sosyal.sql)
     'parti_sosyal', 'parti_sosyal_gonder', 'parti_sosyal_geri_cek', 'parti_sosyal_kaldir',
     'mod_parti_sosyal_sayi', 'mod_parti_sosyal_liste', 'mod_parti_sosyal_karar', 'mod_parti_sosyal_kaldir',
+    -- 21.12.2026 Kurum sosyal medya hesapları (sql/zz_20261221_kurum_sosyal.sql)
+    'kurum_sosyal_hepsi', 'kurum_sosyal_durum', 'kurum_sosyal_gonder', 'kurum_sosyal_geri_cek', 'kurum_sosyal_kaldir',
+    'mod_sosyal_sayi', 'mod_sosyal_liste', 'mod_sosyal_karar', 'mod_sosyal_kaldir',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@
