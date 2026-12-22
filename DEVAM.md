@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 · OYUNCU ŞİKÂYETİ BOŞ GÖRÜNÜYOR (Ercan'ın ekran görüntüsü) — **ONAY BEKLİYOR: SUNUCU KURULMADI, EKRAN YAYINDA DEĞİL** (dal `oyuncu-sikayeti-icerik`)
+- **Hata 1:** oyuncu kartından yapılan şikâyet mesaja bağlı değil, açıklama istenmiyordu; masada kart boştu. **Hata 2:** UNIQUE (sikayetci, tur, kayit_id) + kayit_id=0 → herkes ömür boyu tek oyuncu şikâyeti gönderebiliyordu (184 kişi, 184 şikâyet).
+- **Çözüm:** `zz_20261222_oyuncu_sikayeti_icerik.sql` (açıklama sütunu, dizin, `sikayet_oyuncu_dosya`; şikâyet edenin adı ve özel mesajlar yalnız kurucuya) + ekran (açıklama zorunlu; masada "Gizle" yerine "1/7 gün sustur"). Test: `oyuncu_sikayeti_arayuz.js`.
+- **Sıra:** önce SQL canlıya (geri alınan işlemde dene), SONRA SURUM artır, derle, docs/www, main. Ters sırada yeni ekran `p_aciklama` yüzünden şikâyet gönderemez.
+
 ## 22.12.2026 · GENEL KURUL: BAŞKANLIK SALONDA YOKKEN AKIŞ DURUYORDU (#3324 halkmka) — YALNIZ SUNUCU, CANLIDA (`gk_baskanlik_yokken_otomatik_akis`)
 - **Hata:** `gk_ilerlet` otomatik sözü `meclis_baskanlik_cevrimici` (Başkanlıktan biri son 10 dk'da OYUNDA görüldü mü) ile kapatıyordu; salonda kimse yokken de "çevrimiçi" sayılıp akış duruyordu (22.12, 21.10–21.24). Söz sırası doluyken gündem maddesi de hiç ilerlemiyordu.
 - **Şimdi (`/*GK_OTO_MADDE*/`):** ölçü salondaki Başkanlık (`gk_yoneten_salonda`). Yoksa 90 sn, varsa ama işlem yapmıyorsa 3 dk sonra sıradakine söz verilir. Salonda Başkanlık yokken süresi dolan madde kapanır: andiçme 3 dk (ilk birleşim 15), kanun/elektronik oylama/genel görüşme 8 dk, gündem dışı konuşmacı kalmayınca. SQL: `zz_20261222_gk_baskanlik_yokken_akis.sql`. İstemcide yalnız Başkanlık notu metni değişti (sürüm yükseltilmedi; sonraki pakete girer).

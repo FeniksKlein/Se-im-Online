@@ -638,8 +638,8 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         ${x.icerik ? `<div class="mm-baloncuk">${esc(x.icerik)}</div>` : ""}
         ${x.kilit ? `<div class="mm-kilit" style="margin-top:6px;display:flex;align-items:flex-start;gap:6px;font-size:14px;line-height:1.4">${IK.terazi}Aynı partidesiniz: ceza verebilirsin; "sorun yok" kararı tarafsız moderatörde.</div>` : ""}
         <div class="mm-aksiyon">
-          ${x.kilit ? (x.devir ? "" : `<button class="y" data-k="yok_say">Tarafsız moderatöre devret</button>`) : `<button class="y" data-k="yok_say">Sorun yok</button>`}<button data-k="gizle">Gizle</button>
-          ${yv("sustur") ? `<button data-k="gizle_sustur1">Gizle + 1 gün</button><button data-k="gizle_sustur7">Gizle + 7 gün</button>` : ""}
+          ${x.kilit ? (x.devir ? "" : `<button class="y" data-k="yok_say">Tarafsız moderatöre devret</button>`) : `<button class="y" data-k="yok_say">Sorun yok</button>`}${x.tur === "oyuncu" ? "" : `<button data-k="gizle">Gizle</button>`}
+          ${yv("sustur") ? `<button data-k="gizle_sustur1">${x.tur === "oyuncu" ? "1 gün sustur" : "Gizle + 1 gün"}</button><button data-k="gizle_sustur7">${x.tur === "oyuncu" ? "7 gün sustur" : "Gizle + 7 gün"}</button>` : ""}
           ${yv("hesap_kapat") ? `<button class="k" data-k="kapat">${M.ben.yonetici ? "Hesabı kapat" : "İncelemeye al + kalıcı engel talebi"}</button>` : `<button class="k" data-talep="1">Yaptırım talebi</button>`}
           <button data-dosya="1">Dosya</button>
         </div></div>`;

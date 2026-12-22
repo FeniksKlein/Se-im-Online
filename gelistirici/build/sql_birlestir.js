@@ -627,7 +627,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Genel Kurul — Başkanlık gündem dışı sözü birleşim sürerken verir; devamsızlık oylamasını Başkanlık başlatır (yerinde yamalar; en sonda).
   'zz_20261222_gk_gundem_disi_devamsizlik.sql',
   // 22.12.2026: Başkanlık salonda yokken otomatik söz ve gündem akışı (gk_ilerlet yerinde yama; öncekinden SONRA).
-  'zz_20261222_gk_baskanlik_yokken_akis.sql'];
+  'zz_20261222_gk_baskanlik_yokken_akis.sql',
+  // 22.12.2026: oyuncu şikâyetinde açıklama + son mesajlar; tek şikâyet hakkı hatası.
+  'zz_20261222_oyuncu_sikayeti_icerik.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

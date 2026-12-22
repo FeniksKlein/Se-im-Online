@@ -3144,12 +3144,21 @@ function mesajMenu(tur, id, kad, el){
 const NEDENLER = [["hakaret","Hakaret / küfür"],["nefret","Nefret söylemi / ayrımcılık"],["taciz","Taciz / tehdit"],["spam","Spam / reklam"],["uygunsuz","Uygunsuz içerik"],["diger","Diğer"]];
 function sikayetModal(tur, id, kad, el){
   const m = modal(`<h3 style="font-size:19px;font-weight:800">Şikâyet et</h3><p class="alt">${tur === "oyuncu" ? `${e(kad)} adlı oyuncuyu` : "Bu içeriği"} neden şikâyet ediyorsun?</p>
+    ${tur === "oyuncu" ? `<label for="skAciklama" style="display:block;font-size:15px;font-weight:700;margin:10px 0 6px">Ne oldu? (zorunlu)</label>
+      <textarea class="alanmetin" id="skAciklama" maxlength="1000" style="min-height:96px;width:100%;box-sizing:border-box;font-size:16px" placeholder="Nerede, ne zaman, ne yazdı ya da ne yaptı?"></textarea>
+      <p class="kucuk" style="margin:6px 0 10px">Önce kısaca anlat, sonra nedeni seç. İnceleme için bu oyuncunun sana yazdığı son özel mesajlar yönetime görünebilir. Tek bir mesajı şikâyet edeceksen mesajın üstüne basılı tutup "Şikâyet et" de.</p>` : ""}
     ${NEDENLER.map(([k, a]) => `<button class="btn ikinci" data-n="${k}">${a}</button>`).join("")}
     ${typeof yonetimeYazAc === "function" ? `<button class="btn ikinci" onclick="yonetimeYazAc(${kad ? `'${String(kad).replace(/[^\wçğıöşüÇĞİÖŞÜ.-]/g, "")}'` : "''"})">Olayı kendi cümlelerimle anlatacağım</button>` : ""}
     <p class="kucuk" style="margin-top:10px">Şikâyetler oyun yönetimi tarafından incelenir; içerik hakkındaki kararı yönetim verir.</p>`);
   m.querySelectorAll("[data-n]").forEach(b => b.onclick = async () => {
+    const ek = {};
+    if (tur === "oyuncu") {
+      const ta = $("#skAciklama", m), v = ta ? ta.value.trim() : "";
+      if (v.length < 10) { toast("Ne olduğunu kısaca yaz (en az 10 harf).", true); if (ta) ta.focus(); return; }
+      ek.p_aciklama = v;
+    }
     try {
-      await API.rpc("sikayet_et", { p_tur: tur, p_id: id || null, p_kad: kad || null, p_neden: b.dataset.n });
+      await API.rpc("sikayet_et", { p_tur: tur, p_id: id || null, p_kad: kad || null, p_neden: b.dataset.n, ...ek });
       modalKapat(); toast("Şikâyetin alındı. Teşekkürler.");
       if (el && tur === "ozel") el.remove();
       if (tur !== "ozel" && tur !== "oyuncu") {
