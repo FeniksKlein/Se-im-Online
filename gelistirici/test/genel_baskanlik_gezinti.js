@@ -55,6 +55,20 @@ const kok = path.join(__dirname, '..');
   await oturum('gby_tanitim', [['makam', () => gbmAc(), 700], ['tuzuk', () => { D.yigin = []; ekranAc(() => partiTuzukEkrani(7)); }, 800]]);
   await oturum('kurul', [['makam', () => gbmAc(), 700], ['disiplin', () => { D.yigin = []; gbmDisiplinAc(); }, 800]]);
   await oturum('uye', [['makam', () => gbmAc(), 700]]);
+  // 22.12.2026 (#3275): her yardımcı sıfatında Makam ve kendi masası açılmalı, "Yükleniyor"da kalmamalı
+  for (const [sifat, masa] of [['Teşkilattan', 'teskilat'], ['Seçim İşlerinden', 'aday'], ['Yerel Yönetimlerden', 'yerel'], ['Tanıtım ve Medyadan', 'tanitim'], ['Mali İşlerden', 'mali'], ['Siyasi ve Hukuki İşlerden', 'hukuk'], ['Halkla İlişkilerden', 'halkla'], ['Dış İlişkilerden', 'dis'], ['Ekonomi Politikalarından', 'halkla'], ['Sosyal Politikalardan', 'halkla'], ['', '']]) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' }), s = await c.newPage(), rol = 'gby:' + (sifat ? sifat + ' Sorumlu' : '');
+    s.on('pageerror', e => hatalar.push(rol + ' sayfa: ' + e.message));
+    await s.route(/^https?:/, r => r.abort());
+    await s.goto('file://' + path.join(kok, 'dist/index.html')); await s.waitForTimeout(600);
+    await s.addScriptTag({ path: path.join(kok, 'test/genel_baskanlik_ornek_veri.js') });
+    await s.evaluate((rol) => { const O = window.GBM_ORNEK; API = { rpc: O.rpc(rol) }; D.durum = { profil: { kad: 'ornek', ad_soyad: 'Örnek', parti: O.parti, gby: true, makamlar: [], cuzdan: { para: 1 }, il: { id: 34, ad: 'İstanbul' }, yetkiler: {} }, takvim: [] }; D.sekme = 'parti'; D.yigin = []; gbmAc(); }, rol);
+    await s.waitForTimeout(500);
+    if (!(await s.$('.gbm .gbm-masalar'))) { hatalar.push(rol + ': Makam açılmadı'); await c.close(); continue; }
+    if (masa === 'hukuk') await s.screenshot({ path: 'shots/hukuk_makam.png' });
+    if (masa) { const t = await s.$('[data-gbm="masa:' + masa + '"]'); if (!t) hatalar.push(rol + ': kendi masası yok'); else { await t.click(); await s.waitForTimeout(500); if (masa === 'hukuk') await s.screenshot({ path: 'shots/hukuk_masa.png' }); if (!(await s.$('.gbm .gbm-antet'))) hatalar.push(rol + ': masa açılmadı'); } }
+    await c.close();
+  }
   await b.close();
   console.log(hatalar.length ? 'HATALAR:\n' + hatalar.join('\n') : 'hata yok');
   console.log(fs.readdirSync('shots').length + ' görüntü');

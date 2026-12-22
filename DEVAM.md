@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-23 · MAKAM EKRANI "YÜKLENİYOR"DA KALIYORDU (#3275 Mehmetcikz)
+- **Neden:** `genel_baskanlik.js` SIFAT listesinde "Siyasi ve Hukuki İşlerden Sorumlu" → masa `hukuk`, ama `MASA` sözlüğünde `hukuk` yoktu; çizim hata verip duruyordu (bu görevdeki 8 GBY). `MASA.hukuk` eklendi.
+- **Önlem:** Makam, masa, kurmay ve disiplin ekranları `korumali()` ile sarıldı: hata olursa ekranda açık mesaj çıkar. `genel_baskanlik_gezinti.js` artık bütün sıfatları tek tek açar.
+
 ## 22.12.2026 · PARTİ KURMA: KISALTMA ÇAKIŞMASI MESAJI + "@" (#3271) — YALNIZ SUNUCU, CANLIDA (`parti_kur_kisaltma_mesaji_20261222`, `kurucu_davet_ekle_at_isareti_20261222`)
 - `parti_kur_baslat` süren başvurulardaki ad/kısaltma çakışmasını Türkçe söyler (eskiden ham "duplicate key" hatası). Davet listesinde baştaki "@" ve boşluk atılır.
 

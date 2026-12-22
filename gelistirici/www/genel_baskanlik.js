@@ -307,6 +307,7 @@
     yerel: { ad: 'Yerel Yönetimler Masası', alt: 'Belediye başkan adayları ve belediyeler', ik: 'belediye' },
     disiplin: { ad: 'Disiplin Masası', alt: 'Merkez Yönetim Kurulu sevki ve Disiplin Kurulu dosyaları', ik: 'terazi' },
     tuzuk: { ad: 'Parti Tüzüğü', alt: 'Yürürlükteki metin ve üye oylamaları', ik: 'belge' },
+    hukuk: { ad: 'Siyasi ve Hukuki İşler Masası', alt: 'Disiplin sevkleri, dosyaların durumu, tüzük', ik: 'terazi' },
     mali: { ad: 'Mali İşler Masası', alt: 'Kasa, kampanya desteği, harçlar', ik: 'kasa' },
     tanitim: { ad: 'Tanıtım ve Medya Masası', alt: 'Kürsü, duyurular, afiş ve panolar', ik: 'megafon' },
     halkla: { ad: 'Halkla İlişkiler Masası', alt: 'Parti sohbeti, yeni ve uzaklaşan üyeler', ik: 'sohbet' },
@@ -433,7 +434,7 @@
       '<div class="gbm-serit"><span><b>' + say(n.vekil) + '</b>milletvekili</span><span><b>' + say(n.belediye) + '</b>belediye</span>' + (n.kasa != null ? '<span><b>' + esc(kisaTl(n.kasa)) + '</b>parti kasası</span>' : '') + '</div></div>';
   }
   function masaKaro(kod, rozet, ana, kilit) {
-    var m = MASA[kod];
+    var m = MASA[kod]; if (!m) return '';
     return '<button type="button" class="gbm-masa' + (ana ? ' ana' : '') + (kilit ? ' kilitli' : '') + '" data-gbm="masa:' + kod + '">' + IK[m.ik] +
       (ana ? '<div><b>' + esc(m.ad) + '</b><small>' + esc(m.alt) + '</small></div>' : '<b>' + esc(m.ad) + '</b><small>' + esc(m.alt) + '</small>') +
       (rozet ? '<em>' + rozet + '</em>' : '') + '</button>';
@@ -1175,6 +1176,15 @@
       return true;
     } catch (err) { var m = String((err && err.message) || ''); if (/gbm_panel|schema cache|PGRST202|404/i.test(m)) S.var = false; return S.var; }
   }
+  // 22.12.2026 (#3275): çizim sırasında hata olursa ekran "Yükleniyor"da kalmaz, oyuncuya söylenir.
+  function korumali(f, baslik) {
+    return async function () {
+      try { return await f.apply(null, arguments); }
+      catch (err) { try { console.warn('[makam]', err); } catch (_) {} hataEkrani(baslik, 'Bu ekran açılamadı. Geri dönüp yeniden dene; sürerse Yönetime Yaz’dan bildir.'); }
+    };
+  }
+  makamEkrani = korumali(makamEkrani, 'Makam'); masaEkrani = korumali(masaEkrani, 'Görev Masası');
+  kurmayEkrani = korumali(kurmayEkrani, 'Kurmay Heyeti'); disiplinEkrani = korumali(disiplinEkrani, 'Disiplin Masası');
   window.gbmAc = function () { ac(makamEkrani); };
   window.gbmMasaAc = function (kod) { panelAl().then(function () { masaAc(kod); }).catch(function (e) { bildir(hata(e), true); }); };
   window.gbmKadroAc = kadroAc;

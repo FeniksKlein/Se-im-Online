@@ -46,6 +46,7 @@
     if (rol === 'gb') return Object.assign(bos, { gb: true, myk: true });
     if (rol === 'gby_secim') return Object.assign(bos, { gby: { sira: 2, gorev: 'Seçim İşlerinden Sorumlu', atama: z(-12 * GUN) }, alanlar: ['miting', 'secim'], myk: true });
     if (rol === 'gby_tanitim') return Object.assign(bos, { gby: { sira: 3, gorev: 'Tanıtım ve Medyadan Sorumlu', atama: z(-9 * GUN) }, alanlar: ['kursu', 'tanitim'], myk: true });
+    if (/^gby:/.test(rol)) return Object.assign(bos, { gby: { sira: 4, gorev: rol.slice(4) || null, atama: z(-9 * GUN) }, alanlar: [], myk: true });
     if (rol === 'kurul') return Object.assign(bos, { kurul: 'asil' });
     if (rol === 'il_baskani') return Object.assign(bos, { il_baskani: { il_id: 34, il: 'İstanbul', statu: 'secilmis' } });
     return bos;
