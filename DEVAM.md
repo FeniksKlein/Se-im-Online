@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-13 · BELEDİYE BAŞKANI BÜTÜN BAKANLARDAN ÖDENEK İSTER (Ercan: "tüm bakanlardan konusuna göre ödenek isteyebilsin")
+- -12'deki tek bakanlık kuralı kalktı. Başkan bakanlığı + konuyu seçer, kararı O bakan verir, para O bakanlığın kasasından çıkar. CB hepsini görür ve karar verebilir. Bakan yalnız kendi bakanlığını görür.
+- **Konu → bakanlık** (`oyun.by_konu_liste` kalıpları, `by_dagilim`): bakanlığın ADINDAN bulunur; bakanlık açılıp kapanınca/birleşince kendiliğinden uyar. Temel konunun bakanlığı kapalıysa Maliye; hiçbir konuya uymayan bakanlık 'genel'. Yeni konu = listeye satır.
+- **Sınır:** 7 günlük tavan bütün bakanlıklar için ORTAK. Bakanlık başına 1, toplam 3 bekleyen başvuru; karardan 24 saat (o bakanlık için) sonra yenisi.
+- Sunucu CANLIDA (`belediye_yardim_tum_20261222`; `sql/zz_20261222_belediye_yardim_tum.sql`). -12 ekranı da çalışır (p_bakanlik boşsa konudan bulunur). Şehir Yönetimi'ndeki düğmenin adı 74 başkana bildirimle duyuruldu: değiştirme.
+
 ## 22.12.2026 — 2026.12.22-12 · BELEDİYELERE BÜTÇE AKTARIMI (Ercan: "belediyelere bütçe aktarma yok mu yoksa eklensin, gerçekte nasıl kim tarafından aktarılıyorsa öyle yapılsın")
 - **Zaten vardı:** genel bütçe vergi payı (5779 sayılı Kanun karşılığı): her gece Hazine'den, `gunluk_ekonomi` 'belediye_payi'; oranı Meclis değiştirir (yasa 51). Artık ekranda görünür.
 - **Yeni: bakanlık yardımı.** Belediye başkanı konu + tutar + gerekçeyle başvurur; sorumlu bakanlık (`oyun.by_bakanlik`: alanı 'cevre' ya da adında Çevre/Şehircilik geçen açık bakanlık, yoksa Hazine ve Maliye) kabul / kısmen kabul / ret. Bakan başvuru beklemeden de gönderebilir. Yetki: bakan, yetki devredilmiş yardımcısı, Cumhurbaşkanı. Para bakanlık kasasından çıkar.

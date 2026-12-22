@@ -20,11 +20,14 @@ const shot = process.argv[2];
         const T = { id: 5, konu: 'altyapi', tutar: 0.2, gerekce: 'Eski su şebekesi patladı, mahallelere su verilemiyor.', durum: 'bekliyor', talepli: true, olusturma: G(-1), son: G(95) };
         window.TALEP = [];
         const panel = () => {
-          const v = { simdi: G(0), konular: { altyapi: 'Su, kanalizasyon ve altyapı', donusum: 'Kentsel dönüşüm ve yapı güvenliği' }, yetkili: rol === 'bakan', kilit: null,
-            bakanlik: { kod: 'ek1', ad: 'Tarım, Orman, Çevre ve Şehircilik Bakanlığı', kasa: 3.93, bakan: 'Deniz Kaya' }, pay: { oran: 5, gunluk: 1.32 },
-            son: [{ id: 1, il: 'Kahramanmaraş', konu: 'donusum', tutar: 0.35, veren: 'Deniz Kaya', zaman: G(-20) }] };
+          const v = { simdi: G(0), konular: { altyapi: 'Su, kanalizasyon ve altyapı', donusum: 'Kentsel dönüşüm ve yapı güvenliği', ulasim: 'Yol ve toplu ulaşım', saglik: 'Sağlık merkezi ve halk sağlığı' }, yetkili: rol !== 'baskan', kilit: null,
+            bakanliklar: [{ kod: 'saglik', ad: 'Sağlık Bakanlığı', kasa: 8.4, bakan: 'A', yetkili: rol === 'cb', konular: ['saglik'], bekliyor: false, hazir: null },
+              { kod: 'ulastirma', ad: 'Ulaştırma ve Altyapı Bakanlığı', kasa: 7.8, bakan: 'B', yetkili: rol === 'cb', konular: ['ulasim'], bekliyor: false, hazir: null },
+              { kod: 'ek1', ad: 'Tarım, Orman, Çevre ve Şehircilik Bakanlığı', kasa: 3.93, bakan: 'Deniz Kaya', yetkili: rol !== 'baskan', konular: ['altyapi', 'donusum'], bekliyor: TALEP.length > 0, hazir: null }],
+            bakanlik: { kod: 'ek1' }, pay: { oran: 5, gunluk: 1.32 },
+            son: [{ id: 1, bakanlik: 'Tarım, Orman, Çevre ve Şehircilik Bakanlığı', il: 'Kahramanmaraş', konu: 'donusum', tutar: 0.35, veren: 'Deniz Kaya', zaman: G(-20) }] };
           if (rol === 'baskan') v.baskan = { il_id: 19, il: 'Çorum', kasa: 0.002, gunluk_gelir: 0.0439, haftalik: 0.439, alinan: 0, kasa_tavan: 2.634, kalan: 0.439, pay_gunluk: 0.0092, hazir: null, talepler: TALEP };
-          if (rol === 'bakan') { v.bekleyen = TALEP.filter(x => x.durum === 'bekliyor').map(x => ({ ...x, il: 'Çorum', baskan: 'Mert Aydın', sinir: { kasa: 0.002, kalan: 0.439 } }));
+          if (rol !== 'baskan') { v.bekleyen = TALEP.filter(x => x.durum === 'bekliyor').map(x => ({ ...x, il: 'Çorum', bakanlik_kod: 'ek1', baskan: 'Mert Aydın', sinir: { kasa: 0.002, kalan: 0.439 } }));
             v.iller = [{ il_id: 19, il: 'Çorum', kasa: 0.002, kalan: 0.439, gunluk_gelir: 0.04 }, { il_id: 6, il: 'Ankara', kasa: 87, kalan: 0, gunluk_gelir: 0.26 }]; }
           return JSON.parse(JSON.stringify(v));
         };
@@ -52,17 +55,22 @@ const shot = process.argv[2];
       let t = await page.innerText('#byEkran');
       for (const x of ['Çorum payı', '9,2 milyon ₺', '%5', '439 milyon ₺', 'Kahramanmaraş', '350 milyon ₺']) assert.ok(t.includes(x), x + ' yok');
       assert.ok(!t.includes('Karar bekleyen başvurular')); await olc('başkan'); await foto('1_baskan');
-      await page.click('[data-by=iste]'); await page.waitForSelector('#byTutar'); await olc('başvuru'); await foto('2_basvuru');
+      await page.click('[data-by=iste]'); await page.waitForSelector('#byTutar'); await olc('başvuru');
+      assert.equal(await page.locator('#byBak option').count(), 3); assert.equal(await page.inputValue('#byKonu'), 'saglik');
+      await page.selectOption('#byBak', 'ek1'); assert.equal(await page.locator('#byKonu option').count(), 2, 'konular bakanlığa göre değişmeli'); await foto('2_basvuru');
       await page.fill('#byTutar', '900'); await page.fill('#byGerekce', 'Eski su şebekesi patladı, mahallelere su verilemiyor.'); await page.click('#byTamam');
       assert.equal(await son('belediye_yardim_iste'), undefined, 'sınır üstü tutar gitmemeli');
       await page.fill('#byTutar', '200'); await page.click('#byTamam'); await page.waitForSelector('[data-by=geri]');
-      assert.equal((await son('belediye_yardim_iste')).a.p_tutar, 0.2); assert.equal(await page.locator('[data-by=iste]').count(), 0);
+      assert.equal((await son('belediye_yardim_iste')).a.p_tutar, 0.2); assert.equal((await son('belediye_yardim_iste')).a.p_bakanlik, 'ek1');
+      await page.click('[data-by=iste]'); await page.waitForSelector('#byBak'); assert.equal(await page.locator('#byBak option').count(), 2, 'bekleyen bakanlık listeden düşmeli'); await page.evaluate(() => modalKapat());
 
       await page.evaluate(() => { rol = 'bakan'; belediyeYardimAc(); }); await page.waitForSelector('[data-by=kabul]'); await olc('bakan'); await foto('3_bakan');
       await page.click('[data-by=gonder]'); await page.waitForSelector('#byIl');
       assert.equal(await page.locator('#byIl option').count(), 1, 'dolu kasalı belediye listelenmemeli'); await olc('gönder'); await foto('4_gonder');
       await page.fill('#byTutar', '100'); await page.click('#byTamam'); await page.waitForFunction(() => calls.some(c => c.ad === 'belediye_yardim_gonder') && !document.querySelector('#modal'));
-      assert.deepEqual((await son('belediye_yardim_gonder')).a, { p_il: 19, p_konu: 'altyapi', p_tutar: 0.1, p_not: null });
+      assert.deepEqual((await son('belediye_yardim_gonder')).a, { p_il: 19, p_konu: 'altyapi', p_tutar: 0.1, p_not: null, p_bakanlik: 'ek1' });
+      await page.evaluate(() => { rol = 'cb'; belediyeYardimAc(); }); await page.waitForFunction(() => /Bütün bakanlıklara/.test(document.querySelector('#byEkran')?.innerText || '')); await olc('cb'); await foto('5_cb');
+      await page.click('[data-by=gonder]'); await page.waitForSelector('#byBak'); assert.equal(await page.locator('#byBak option').count(), 3); await page.evaluate(() => modalKapat());
       await page.click('[data-by=kabul]'); await page.waitForSelector('#byTutar'); await page.fill('#byTutar', '150'); await page.click('#byTamam');
       await page.waitForFunction(() => !document.querySelector('[data-by=kabul]')); assert.equal((await son('belediye_yardim_karar')).a.p_tutar, 0.15);
 

@@ -27,7 +27,7 @@ create table if not exists oyun.belediye_yardim (
   karar_notu text,
   onaylanan numeric
 );
-create unique index if not exists belediye_yardim_tek_bekleyen on oyun.belediye_yardim (il_id) where durum = 'bekliyor';
+-- Tek bekleyen başvuru dizini (il + bakanlık) zz_20261222_belediye_yardim_tum.sql'de.
 create index if not exists belediye_yardim_il on oyun.belediye_yardim (il_id, id desc);
 create index if not exists belediye_yardim_karar on oyun.belediye_yardim (karar_at desc) where onaylanan is not null;
 create index if not exists belediye_yardim_baskan on oyun.belediye_yardim (baskan);

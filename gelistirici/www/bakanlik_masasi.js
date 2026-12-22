@@ -670,7 +670,7 @@
     }
     return h;
   }
-  // 22.12.2026: sorumlu bakanlığın masasında "Belediyelere yardım" girişi (belediye_yardim.js doldurur)
+  // 22.12.2026: her bakanlığın masasında "Belediyelere yardım" girişi (belediye_yardim.js doldurur)
   function yardimYeri(v) {
     if (!window.SO_BELEDIYE_YARDIM) return "";
     setTimeout(function () { window.SO_BELEDIYE_YARDIM.masaDoldur(v.kod, v.ad); }, 0);
