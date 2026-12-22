@@ -463,6 +463,8 @@
     hayir: function () { var f = g('hayirEserleriAc'); f ? f() : hata(); },
     muze: function () { var f = g('siyasetMuzesiAc'); f ? f() : hata(); },
     randevu: function () { var f = g('randevuAc'); f ? f() : hata(); },
+    anket: function () { var f = g('anketlerAc'); f ? f() : hata(); },
+    gorevMasasi: function () { var f = g('gorevMasasiAc'); f ? f() : hata(); },
     onur: function () { var f = g('destekciOnurAc'); f ? f() : hata(); },
     kariyer: function () { var f = g('kariyerKartiAc'); f ? f() : hata(); },
     adayVitrini: function () { var f = g('adayVitriniAc'); f ? f() : hata(); },
@@ -880,9 +882,9 @@
   /* ---------- Menü çekmecesi ---------- */
   function karo(k, ad, alt, eylem, rz) {
     var b = bolum(k === '@banka' ? 'hayat' : k), ak = aktifSekme() === k;
-    var renk = { '@muze': ['#d9b56a', '#2a2140'], '@hayir': ['#e8c77a', '#3b2a12'], '@tesis': ['#72d2c4', '#14394a'], '@muzik': ['#ff5fa2', '#1a1030'], '@sinema': ['#ffc857', '#3a1420'], '@gmerkez': ['#f2c46d', '#2a2140'], '@banka': ['#b33a5c', '#3b1832'], '@ilan': ['#d99a2b', '#45301a'], '@muzayede': ['#c99a3a', '#4a1a2e'], '@kursu': ['#8b6cff', '#3d1650'], '@magaza': ['#7a5af0', '#2a1f5e'], '@bildirim': ['#e0565b', '#45182a'], '@yonetici': ['#7b8bb8', '#232b4c'], '@pano': ['#ff8a3d', '#4a1d2e'], '@tv': ['#e5484d', '#3d1626'], '@oda': ['#2f9e8f', '#143a3c'], '@valilik': ['#4c7bd9', '#1b2a52'], '@aday': ['#d4a537', '#3a2a12'], '@ilmasa': ['#2f9e8f', '#3a2a12'], '@gozalti': ['#c18a3e', '#3a1f2a'], '@afet': ['#5aa9e6', '#13314f'], '@randevu': ['#3fb8a6', '#16324a'] }[k];
+    var renk = { '@muze': ['#d9b56a', '#2a2140'], '@hayir': ['#e8c77a', '#3b2a12'], '@tesis': ['#72d2c4', '#14394a'], '@muzik': ['#ff5fa2', '#1a1030'], '@sinema': ['#ffc857', '#3a1420'], '@gmerkez': ['#f2c46d', '#2a2140'], '@banka': ['#b33a5c', '#3b1832'], '@ilan': ['#d99a2b', '#45301a'], '@muzayede': ['#c99a3a', '#4a1a2e'], '@kursu': ['#8b6cff', '#3d1650'], '@magaza': ['#7a5af0', '#2a1f5e'], '@bildirim': ['#e0565b', '#45182a'], '@yonetici': ['#7b8bb8', '#232b4c'], '@pano': ['#ff8a3d', '#4a1d2e'], '@tv': ['#e5484d', '#3d1626'], '@oda': ['#2f9e8f', '#143a3c'], '@valilik': ['#4c7bd9', '#1b2a52'], '@aday': ['#d4a537', '#3a2a12'], '@ilmasa': ['#2f9e8f', '#3a2a12'], '@gozalti': ['#c18a3e', '#3a1f2a'], '@afet': ['#5aa9e6', '#13314f'], '@randevu': ['#3fb8a6', '#16324a'], '@anket': ['#8b6cff', '#231a4a'], '@gorevmasa': ['#e0ad45', '#2a2140'] }[k];
     var a1 = renk ? renk[0] : b.a1, a2 = renk ? renk[1] : b.a2;
-    var ik = { '@muze': 'devlet', '@hayir': 'sehir', '@tesis': 'ekonomi', '@muzik': 'kursu', '@sinema': 'tv', '@gmerkez': 'banka', '@banka': 'banka', '@ilan': 'ilan', '@muzayede': 'cekic', '@kursu': 'kursu', '@magaza': 'magaza', '@bildirim': 'zil', '@yonetici': 'ayar', '@pano': 'pano', '@tv': 'tv', '@oda': 'sehir', '@valilik': 'bayrak', '@aday': 'sandik', '@ilmasa': 'sehir', '@gozalti': 'terazi', '@afet': 'sehir', '@randevu': 'gundem' }[k] || (B[k] && B[k].ik) || k;
+    var ik = { '@muze': 'devlet', '@hayir': 'sehir', '@tesis': 'ekonomi', '@muzik': 'kursu', '@sinema': 'tv', '@gmerkez': 'banka', '@banka': 'banka', '@ilan': 'ilan', '@muzayede': 'cekic', '@kursu': 'kursu', '@magaza': 'magaza', '@bildirim': 'zil', '@yonetici': 'ayar', '@pano': 'pano', '@tv': 'tv', '@oda': 'sehir', '@valilik': 'bayrak', '@aday': 'sandik', '@ilmasa': 'sehir', '@gozalti': 'terazi', '@afet': 'sehir', '@randevu': 'gundem', '@anket': 'sandik', '@gorevmasa': 'devlet' }[k] || (B[k] && B[k].ik) || k;
     return '<button type="button" class="pa-karo' + (ak ? ' aktif' : '') + (k === '@kursu' ? ' pa-karo-genis' : '') + '" style="--k1:' + a1 + ';--k2:' + a2 + '" onclick="' + eylem + '"><span class="pa-ki">' + ikon(ik) + '</span><span><b>' + esc(ad) + '</b><small>' + esc(alt) + '</small></span>' + (rz || '') + '</button>';
   }
   // 10.12.2026 (Ercan): Sinema ve Müzik menüde ve aramada her zaman görünür; sektör kapalıysa "Yakında" rozetiyle.
@@ -909,6 +911,8 @@
         g('belAdayVitriniAc') ? karo('@aday', 'Belediye Adayları', 'İl il, parti parti', on('belAdayVitrini'), yeniRz()) : '',
         g('ilBaskanligiGiris') && p.parti ? karo('@ilmasa', 'İl Başkanlığı', 'İl örgütü masası, kongre', on('ilMasasi'), yeniRz()) : '',
         g('randevuAc') ? karo('@randevu', 'Randevu ve Ziyaret', 'Makamdan randevu, heyet, il ziyareti', on('randevu'), '<span class="pa-rz yesil">Yeni</span>') : '',
+        g('anketlerAc') && window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.acik() ? karo('@anket', 'Anketler', 'Parti, baro ve dernek anketleri', on('anket'), '<span class="pa-rz yesil">' + (window.SO_GOREV_ANKET.bekleyen() > 0 ? window.SO_GOREV_ANKET.bekleyen() + ' oy bekliyor' : 'Yeni') + '</span>') : '',
+        g('gorevMasasiAc') && window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.rolVar() ? karo('@gorevmasa', 'Görev Masam', 'Makamının görevleri ve kısayolları', on('gorevMasasi'), '<span class="pa-rz yesil">Yeni</span>') : '',
         g('siyasetMuzesiAc') ? karo('@muze', 'Siyaset Müzesi', 'Cumhurbaşkanları, ilkler, rekorlar', on('muze'), yeniRz()) : '',
         karo('meclis', 'Meclis', m && m.dolu != null ? m.dolu + '/' + (m.toplam || 600) + ' sandalye' : 'Kanun ve oylama', on('sekme', 'meclis')),
         karo('parti', 'Partiler', p.parti ? p.parti.kisa + ' ve ittifaklar' : 'Katıl ya da kur', on('sekme', 'parti')),
@@ -968,6 +972,8 @@
     }
     if (g('sinemaSektoruAc')) e('tv', '#ffc857', 'Sinema ve Dizi', 'Yapım şirketi, sinema, cast ajansı, yayın platformu, aktörlük', ['sinema'], 'sinema film dizi yapım yapımcı aktör aktris oyuncu cast ajans platform abone gişe vizyon bilet salon', 'Sinema');
     if (g('randevuAc')) e('devlet', '#3fb8a6', 'Randevu ve Ziyaret', 'Bakandan, validen, vekilden randevu; kurum adına heyet görüşmesi; esnaf ve halk ziyaretleri', ['randevu'], 'randevu görüşme ziyaret heyet makam kabul esnaf ziyareti halk buluşması stk talep bakan vali belediye başkanı milletvekili cumhurbaşkanı genel başkan dernek görüştük', 'Devlet');
+    if (g('anketlerAc')) e('parti', '#8b6cff', 'Anketler', 'Partinin, baronun ve derneğinin anketleri: oyunu kullan, anket aç, sonuçları gör', ['anket'], 'anket oylama görüş oy kullan parti içi anket baro anketi dernek oylaması yüksek mahkeme adayı anket aç sonuç genel başkan il başkanı', 'Parti');
+    if (g('gorevMasasiAc')) e('devlet', '#e0ad45', 'Görev Masam', 'Makamının görevleri: genel başkan yardımcısı, il başkanı, vali ve belediye başkan yardımcısı, oda ve baro başkanı, büyükelçi', ['gorevMasasi'], 'görev masası makam görev program ajanda yardımcı il başkanı genel başkan yardımcısı cumhurbaşkanı yardımcısı vali yardımcısı belediye başkan yardımcısı ticaret odası başkanı baro başkanı büyükelçi konsolosluk rapor berat', 'Devlet');
     if (g('siyasetMuzesiAc')) e('devlet', '#d9b56a', 'Siyaset Müzesi', 'Cumhurbaşkanları, TBMM Başkanları, ilkler ve rekorlar', ['muze'], 'müze tarih onur galerisi cumhurbaşkanları tbmm başkanı ilk rekor kariyer kartı paylaş', 'Devlet');
     if (g('kariyerKartiAc')) e('ben', '#d9b56a', 'Kariyer kartım', 'Makamların, zaferlerin ve rozetlerin tek görselde; paylaş', ['kariyer'], 'kariyer kartı paylaş görsel instagram x twitter rozet zafer', 'Profilim');
     if (g('destekciOnurAc')) e('ben', '#e3c789', 'Destekçiler Onur Listesi', 'Oyunu destekleyenler: bu ayın duvarı, kurucu destekçiler', ['onur'], 'destekçi duvar onur listesi kurucu destekçi teşekkür bağış altın gümüş bronz', 'Profilim');

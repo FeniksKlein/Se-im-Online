@@ -143,6 +143,8 @@
           { ad: 'Randevu ve Ziyaret', alt: 'Makamlardan randevu, kurum adına heyet görüşmesi, ilindeki ziyaretler', ik: 'takvim', git: pa('randevu'), gor: function () { return var_('randevuAc'); }, one: true }
         ]],
         ['Makamların', [
+          // 22.12.2026: Görev Masası — bütün makamların görevleri ve kısayolları tek ekranda
+          { ad: 'Görev Masam', alt: 'Makamının görevleri, programları ve kısayolları tek ekranda', ik: 'gorev', git: cagir('gorevMasasiAc'), gor: function () { return var_('gorevMasasiAc') && !!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.rolVar(); }, one: true },
           { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var s2 = g('sekmeAc'); if (s2) s2('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (_) { return false; } }, one: true },
           { ad: 'Belediyem', alt: 'Şehir yönetimi, bütçe, binalar ve ihaleler', ik: 'bina', git: cagir('soMakamGit', 'bel'), gor: function () { return makamVar('bel') && var_('soMakamGit'); }, one: true },
           { ad: 'Bakanlık masam', alt: 'İcraat, etkinlik, bütçe ve karne', ik: 'canta', git: cagir('bakanlikMasamAc'), gor: function () { return makamVar('bakan') && var_('bakanlikMasamAc'); }, one: true }
@@ -195,7 +197,10 @@
         ['Öne çıkan', [
           { ad: p.parti ? (p.parti.ad || 'Partim') : 'Partim', alt: 'Genel, adaylar, üyeler ve parti kararları', ik: 'parti', git: function () { var f = g('partiDetay'), e = g('ekranAc'); if (!f || !e) return hata(); e(function () { return f(pid); }); }, gor: function () { return partili() && var_('partiDetay'); }, one: true },
           { ad: 'Partiler', alt: partili() ? 'Bütün partiler ve ittifaklar' : 'Bir partiye katıl ya da kendi partini kur', ik: 'toplum', git: sekme('parti'), one: true },
-          { ad: genelBaskan() ? 'Genel Başkanlık Makamı' : 'Makamım', alt: 'Görev masan: adaylar, kadro ve özgeçmişler, yardımcılar, teşkilat, disiplin', ik: 'bina', git: cagir('gbmAc'), gor: function () { return partili() && var_('gbmAc') && var_('gbmVarMi') && window.gbmVarMi(); }, one: true }
+          { ad: genelBaskan() ? 'Genel Başkanlık Makamı' : 'Makamım', alt: 'Görev masan: adaylar, kadro ve özgeçmişler, yardımcılar, teşkilat, disiplin', ik: 'bina', git: cagir('gbmAc'), gor: function () { return partili() && var_('gbmAc') && var_('gbmVarMi') && window.gbmVarMi(); }, one: true },
+          // 22.12.2026: parti içi anketler (baro ve dernek anketleri de aynı ekranda)
+          { ad: 'Anketler', alt: 'Partinin sana sorduğu sorular: oyunu kullan, sonuçları gör', ik: 'oy', git: cagir('anketlerAc'), gor: function () { return var_('anketlerAc') && !!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.acik(); }, rz: function () { var n = window.SO_GOREV_ANKET ? window.SO_GOREV_ANKET.bekleyen() : 0; return n > 0 ? n + ' oy bekliyor' : ''; }, one: true },
+          { ad: 'Görev Masam', alt: 'Yardımcılık ve il başkanlığı görevlerin, kısayolların', ik: 'gorev', git: cagir('gorevMasasiAc'), gor: function () { return partili() && var_('gorevMasasiAc') && !!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.rolVar(); } }
         ]],
         ['Parti içi', [
           { ad: 'Genel Merkez', alt: 'Partinin binası, inşaat fonu, bağışçılar', ik: 'bina', git: pa('genelMerkez'), gor: function () { return partili() && var_('genelMerkezAc'); } },
@@ -257,6 +262,7 @@
       toplum: { baslik: 'Toplum', alt: 'Sivil toplum, sendikalar, halk hareketleri, hayır ve kültür.', bolumler: [
         ['Sivil toplum', [
           { ad: 'Dernekler', alt: 'Dernek kur, üye ol, faaliyet ve bağış', ik: 'toplum', git: sekme('dernek'), gor: function () { return !!(typeof EKRAN === 'object' && EKRAN && EKRAN.dernek); }, one: true },
+          { ad: 'Anketler', alt: 'Derneğinin, partinin ve baronun anketleri tek ekranda', ik: 'oy', git: cagir('anketlerAc'), gor: function () { return var_('anketlerAc') && !!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.acik(); }, rz: function () { var n = window.SO_GOREV_ANKET ? window.SO_GOREV_ANKET.bekleyen() : 0; return n > 0 ? n + ' oy bekliyor' : ''; } },
           { ad: 'Halk Hareketleri', alt: 'Barışçıl gösteriler, ortak fon, uzlaşma', ik: 'miting', git: ekran('sokakHareketleriEkrani'), gor: function () { return var_('sokakHareketleriEkrani'); }, one: true },
           { ad: 'Yardım kampanyaları', alt: 'Derneklerin bağış ve yardım kampanyaları', ik: 'kalp', git: pa('sosyal'), gor: function () { return var_('stkSosyalVitrin'); } },
           { ad: 'İmza kampanyaları', alt: 'Kampanya başlat, imza topla, destek ver', ik: 'dosya', git: ekran('sosEkran', 'imza'), gor: function () { return var_('sosEkran'); } },

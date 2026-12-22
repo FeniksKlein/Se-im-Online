@@ -42,6 +42,8 @@ const KOSULLU = {
   'zz_20261222_dernek_merkez.sql': ['oyun.dernek_uyeler', 'oyun.dernek_hareket', 'oyun.kurum_sosyal', 'oyun.sohbet_sabit', 'oyun.zamanlayici_adim', 'oyun.kanal_okuma'],
   'zz_20261222_dernek_merkez_onarim.sql': ['oyun.dernek_yk_gorev', 'oyun.gorusme', 'oyun.moderatorler'],
   'zz_20261222_gorusme_kanal.sql': ['oyun.gorusme', 'oyun.sohbet_grup', 'oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.moderatorler'],
+  // 22.12.2026: Makam görevleri + kurum anketi; canlıda migration'la kurulmuş makam ajandası eklerine, il başkanlığı, GBY yetki, oda, baro, dünya masası, mahkeme ve dernek oylaması tablolarına dayanır.
+  'zz_20261222_makam_gorev_anket.sql': ['oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.il_baskanlik', 'oyun.parti_gby_yetki', 'oyun.parti_yetki_katalog', 'oyun.oda', 'oyun.oda_hareket', 'oyun.baro', 'oyun.baro_uyeleri', 'oyun.baro_mahkeme_sure', 'oyun.dunya_ulke', 'oyun.dunya_haber', 'oyun.mahkeme_uye', 'oyun.mahkeme_aday_riza', 'oyun.dernek_oylama', 'oyun.dernek_yk_gorev', 'oyun.kidem_kaynak', 'oyun.zamanlayici_adim', 'bakim.fonksiyon_yedek'],
   // 16.12.2026: Kıdem cezaları; canlıda migration'la kurulmuş disiplin/ceza tablolarına tetikleyici bağlar.
   'zz_20261216_kidem_dusus.sql': ['oyun.mod_kisit', 'oyun.adliye_davalar', 'oyun.masak', 'oyun.gk_disiplin', 'oyun.pdk_dosya', 'oyun.krediler'],
   // 11.12.2026: Yük kalkanı 2; canlıda migration'la kurulmuş yük nabzına (yuk_durum/yuk_gecmis) ve ilk kalkana (kalkan_yanit) dayanır.
@@ -580,7 +582,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Genel Kurul devam cetveli (yalnız okuma; tbmm_genel_kurul'dan SONRA).
   'zz_20261222_gk_devam_cetveli.sql',
   // 22.12.2026: Çoklu hesap menüsü yalnız son 7 günün açık kümelerini sayar/gösterir (mod_merkez yamalarından SONRA).
-  'zz_20261222_coklu_hesap_temiz.sql'];
+  'zz_20261222_coklu_hesap_temiz.sql',
+  // 22.12.2026: Makam görevleri (gby, il_bsk, oda_bsk, baro_bsk, elci + yardımcılara yeni programlar) ve kurum anketi (parti, baro, Yüksek Mahkeme aday anketi).
+  // Dernek oylamasını (dernek_merkez) okur; resmi_program_yap'ı yerinde yamalar: makam ajandası dosyalarından SONRA gelmeli.
+  'zz_20261222_makam_gorev_anket.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

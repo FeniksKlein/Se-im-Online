@@ -46,10 +46,18 @@
     'Kabul': sv('<path d="M8 12l3 3 5-6"/><path d="M4 7.5V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.5"/>'),
     'Nişan': sv('<path d="M8.5 2.5l3.5 6 3.5-6M7 2.5h3l2 3.5 2-3.5h3"/><circle cx="12" cy="15" r="6"/><path d="M12 11.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" stroke="none"/>'),
     'Program': sv('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>'),
-    'Hizmet': sv('<path d="M14.5 3.5l6 6-2 2-6-6zM12.5 5.5L4 14l2 2 1-1 1 1 1-1 1 1 1-1 1 1 6.5-6.5"/><path d="M4 20h7"/>')
+    'Hizmet': sv('<path d="M14.5 3.5l6 6-2 2-6-6zM12.5 5.5L4 14l2 2 1-1 1 1 1-1 1 1 1-1 1 1 6.5-6.5"/><path d="M4 20h7"/>'),
+    // 22.12.2026: büyükelçiliğin hizmet alanları
+    'Konsolosluk': sv('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>'),
+    'Ticaret': sv('<path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/>'),
+    'Kültür ve Tanıtım': sv('<path d="M4 5h16v11H4z"/><path d="M9 20h6M12 16v4"/><path d="M8 12l2.5-3 2.5 3 1.5-2 1.5 2"/>')
   };
   var ik = function (kat) { return KAT_IK[kat] || KAT_IK.Program; };
-  var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', cb_yardimcisi: 'Cumhurbaşkanı Yardımcılığı', vali: 'Valilik', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı', bakan_yrd: 'Bakan Yardımcılığı', bel_yrd: 'Belediye Başkan Yardımcılığı', vali_yrd: 'Vali Yardımcılığı', asgari_kom: 'Asgari Ücret Tespit Komisyonu' };
+  var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', cb_yardimcisi: 'Cumhurbaşkanı Yardımcılığı', vali: 'Valilik', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı', bakan_yrd: 'Bakan Yardımcılığı', bel_yrd: 'Belediye Başkan Yardımcılığı', vali_yrd: 'Vali Yardımcılığı', asgari_kom: 'Asgari Ücret Tespit Komisyonu',
+    gby: 'Genel Başkan Yardımcılığı', il_bsk: 'İl Başkanlığı', oda_bsk: 'Ticaret Odası Başkanlığı', baro_bsk: 'Baro Başkanlığı', elci: 'Büyükelçilik' }; // 22.12.2026: parti, oda, baro, büyükelçilik
+  // 22.12.2026: devlet makamı olmayanların beratında "Türkiye Cumhuriyeti" yazmaz; katılımı bir kitleye özel programlar "herkese açık" demez
+  var SIVIL = { gby: 1, il_bsk: 1, oda_bsk: 1, baro_bsk: 1 };
+  var KITLE_AD = { parti: 'parti üyelerine açık; ', parti_il: 'ildeki parti üyelerine açık; ', baro: 'baroya kayıtlı avukatlara açık; ' };
   var ETKI_AD = { buyume: 'Büyüme', enflasyon: 'Enflasyon', issizlik: 'İşsizlik', memnuniyet: 'Ülke memnuniyeti', gelisim: 'İl gelişimi', hazine: 'Hazine' };
 
   /* ---------------- veri ---------------- */
@@ -80,6 +88,7 @@
     return c.join('');
   }
   function maliyetYaz(pr) {
+    if (pr.ek && pr.ek.bedel) return Number(pr.ek.bedel).toLocaleString('tr-TR') + ' ₺ · ' + (pr.ek.kasa === 'oda' ? 'oda kasası' : pr.ek.kasa === 'baro' ? 'baro kasası' : 'kurum kasası'); // 22.12.2026
     if (!pr.maliyet || pr.kaynak === 'yok') return 'Bütçe gerektirmez';
     var kay = { hazine: 'Hazine', bakanlik: 'bakanlık kasası', belediye: 'belediye kasası' }[pr.kaynak] || '';
     return sayi(pr.maliyet, pr.maliyet < 1 ? 3 : 1) + ' milyar ₺ · ' + kay;
@@ -119,7 +128,7 @@
       '<small>' + esc(x.unvan || '') + ' ' + '<a class="bag" href="#" onclick="oyuncuKart(\'' + esc(x.kad) + '\');return false">' + esc(x.kad) + '</a>' +
       (x.hedef ? ' → <a class="bag" href="#" onclick="oyuncuKart(\'' + esc(x.hedef) + '\');return false">' + esc(x.hedef) + '</a>' : '') + '</small>' +
       (x.metin ? '<q>' + esc(x.metin) + '</q>' : '') +
-      '<span class="dk-akis-alt">' + esc(saatYaz(x.zaman)) + (x.katilimci ? ' · ' + x.katilimci + ' katılımcı' : '') + (x.acik ? ' · <i>' + (x.makam === 'tbmm' ? 'herkese açık, dinleyici locasından izlenir; ' : 'herkese açık tören; ') + 'katılım ' + esc(kalanYaz(x.katilim_bit)) + ' daha açık</i>' : '') + '</span></div>' +
+      '<span class="dk-akis-alt">' + esc(saatYaz(x.zaman)) + (x.katilimci ? ' · ' + x.katilimci + ' katılımcı' : '') + (x.acik ? ' · <i>' + (x.makam === 'tbmm' ? 'herkese açık, dinleyici locasından izlenir; ' : x.makam === 'baro_bsk' && x.kod !== 'br_danisma' ? KITLE_AD.baro : (x.makam === 'gby' || x.makam === 'il_bsk') ? (x.il ? KITLE_AD.parti_il : KITLE_AD.parti) : 'herkese açık tören; ') + 'katılım ' + esc(kalanYaz(x.katilim_bit)) + ' daha açık</i>' : '') + '</span></div>' +
       (acik ? (x.katildim ? '<span class="dk-katildi">' + (x.makam === 'tbmm' ? 'İzledin' : 'Katıldın') + '</span>' : (yerel ? '<button type="button" class="dk-katil" data-dk-katil="' + Number(x.id) + '">' + (x.makam === 'tbmm' ? 'İzleyici olarak katıl' : 'Davetli olarak katıl') + '</button>' : '')) : '') + '</div>';
   }
   function protokolHtml(v, sinir) {
@@ -141,7 +150,7 @@
   }
   function beratOnizle(p, m, hedef, gerekce) {
     var ben = (D.durum && D.durum.profil && D.durum.profil.kad) || '';
-    return '<div class="dk-berat"><div class="dk-berat-ic"><span class="dk-muhur">' + MUHUR + '</span><small>Türkiye Cumhuriyeti · ' + esc(MAKAM_AD[m.makam] || '') + '</small>' +
+    return '<div class="dk-berat"><div class="dk-berat-ic"><span class="dk-muhur">' + MUHUR + '</span><small>' + (SIVIL[m.makam] ? '' : 'Türkiye Cumhuriyeti · ') + esc(MAKAM_AD[m.makam] || '') + '</small>' +
       '<h3>' + esc(p.nisan) + '</h3><p class="dk-berat-kime">' + (hedef ? esc(hedef) : '<i>Alıcıyı seçin</i>') + '</p>' +
       '<p class="dk-berat-g">' + (gerekce ? esc(gerekce) : '<i>Gerekçe bu satıra yazılacak</i>') + '</p>' +
       '<div class="dk-berat-alt"><span>' + esc(trh(simdiMs())) + '</span><span class="dk-imza"><b>' + esc(ben) + '</b><small>' + esc(m.unvan || '') + '</small></span></div></div></div>';
@@ -158,7 +167,7 @@
     else if (p.il_mod === 'kendi' && m.il) h += '<p class="dk-yer">' + sv('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>') + esc(m.il) + '</p>';
     if (p.hedef) h += '<div class="alan"><label>' + (p.nisan ? 'Kime verilecek?' : yrdTeklif(p) ? 'Kimi yardımcın yapacaksın?' : 'Kimi kabul edeceksin?') + '</label><input id="dkAra" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oyuncu adıyla ara"></div><div id="dkSonuc" class="dk-sonuc"></div>';
     if (p.secenekler) h += '<div class="alan"><label>' + (p.kategori === 'Diplomasi' ? 'Hangi ülke?' : 'Seçim') + '</label><select id="dkSec">' + p.secenekler.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select></div>';
-    else h += '<div class="alan"><label>' + esc(p.metin_ipucu || 'Not') + (p.nisan ? '' : ' <span class="kucuk">(isteğe bağlı)</span>') + '</label><textarea id="dkMetin" rows="2" maxlength="1000" placeholder="' + esc(p.metin_ipucu || '') + '"></textarea></div>';
+    else h += '<div class="alan"><label>' + esc(p.metin_ipucu || 'Not') + (p.nisan || (p.ek && p.ek.rapor) ? '' : ' <span class="kucuk">(isteğe bağlı)</span>') + '</label><textarea id="dkMetin" rows="2" maxlength="1000" placeholder="' + esc(p.metin_ipucu || '') + '"></textarea></div>';
     if (p.nisan) h += '<div id="dkBerat">' + beratOnizle(p, m, '', '') + '</div>';
     if (yrdTeklif(p)) h += '<p class="dk-not">Oyuncuya görev teklifi gider. Bildirimler bölümünden 72 saat içinde kabul ederse göreve başlar. Yeni bir teklif gönderirsen öncekinin yerine geçer.</p>';
     else if (p.kategori === 'Kabul' && p.hedef && !p.nisan) h += '<p class="dk-not">Bu işlem önce oyuncuya davet gönderir. Oyuncu Bildirimler bölümünden kabul etmedikçe görüşme yapılmış sayılmaz, kıdem verilmez ve protokole kaydedilmez. Davet 72 saat geçerlidir.</p>';
@@ -192,6 +201,7 @@
       if (p.hedef) { arg.p_hedef = sec.hedef || (ara && ara.value.trim()); if (!arg.p_hedef) return tst('Bir oyuncu seç.', true); }
       if (p.secenekler) arg.p_metin = $q('#dkSec', md).value; else if (mt) arg.p_metin = mt.value.trim() || null;
       if (p.nisan && (!arg.p_metin || arg.p_metin.length < 5)) return tst('Gerekçe en az 5 karakter olmalı.', true);
+      if (p.ek && p.ek.rapor && !p.secenekler && (!arg.p_metin || arg.p_metin.length < 10)) return tst('Notunu en az 10 karakterle yaz; yazdığın not ilgili makama iletilir.', true); // 22.12.2026
       btn.disabled = true; btn.classList.add('muhurle');
       try {
         PANEL.v = await API.rpc('resmi_program_yap', arg); PANEL.t = simdiMs();
@@ -216,6 +226,7 @@
   }
   function yenile() {
     try {
+      if (document.getElementById('gaMasa') && typeof window.gorevMasasiYenile === 'function') return window.gorevMasasiYenile(); // 22.12.2026: Görev Masası yerinde tazelenir
       if (document.querySelector('.dk-tum-ekran')) return protokolEkrani();
       if (document.getElementById('vlKok') && typeof valilikEkrani === 'function') return valilikEkrani();
       if (document.getElementById('bmMasa')) { var a = document.querySelector('#bmMasa .dk-resmi'); if (a) a.remove(); return bakanlikKunye(true); }
@@ -260,7 +271,7 @@
   });
   window.protokolEkrani = protokolEkrani;
   // 17.12.2026: Valilik ekranı valinin ajandasını kendi sekmelerinde çizer
-  window.SO_DK = { panelAl: panelAl, ajandaHtml: ajandaHtml, tazele: tazele };
+  window.SO_DK = { panelAl: panelAl, ajandaHtml: ajandaHtml, tazele: tazele, akisSatir: akisSatir }; // 22.12.2026: akisSatir → Görev Masası
 
   /* ---------------- ekranlara yerleştirme ---------------- */
   function icerikBasina(html) { var ic = document.getElementById('icerik'); if (!ic || !html) return; var d = document.createElement('div'); d.className = 'dk-ek'; d.innerHTML = html; ic.insertBefore(d, ic.firstChild); tazele(d); }
