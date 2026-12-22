@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 · SERBEST KANUNLA ANAYASA KONUSU DEĞİŞTİRİLEMEZ (Ercan: "Olur") — YALNIZ SUNUCU, CANLIDA (`serbest_kanun_engel_20261222`)
+- **Olay:** 8303 sayılı serbest kanun (#2439) "vekil sayısı 300" diye geçti; tavsiye niteliğinde, sayı 600 kaldı. Sonuç metnine not eklendi.
+- **Kural:** `oyun.serbest_kanun_engel` vekil sayısı, baraj, CB görev süresi, hükümet sistemi ve anayasa maddesi içeren serbest teklifi durdurur, doğru türü söyler. Baraj gerçekte kanunla (2839 s.K. m.33) düzenlenir: "Seçim kanunu (baraj)" türü açık duruyor.
+- **NOT (duyuru):** `admin_duyuru` telefonlara da push atar (`tg_yayin_push`: tur=sistem ve unvan='Oyun Yönetimi'). Yalnız oyun içi duyuru için `oyun.yayinlar`a farklı unvanla (ör. 'Yönetim Duyurusu') yazılır.
+
 ## 22.12.2026 — 2026.12.22-22 · ÜÇ ÖNERİ UYGULANDI (Ercan: "önerilerini uygula") — SUNUCU CANLIDA (`oneri_uc_kural_20261222`)
 - **Siyasi geçmişte GB ve GBY (#3227):** yeni `oyun.parti_gorev_gecmis` + tetikleyiciler (`partiler.gb/kapali`, `parti_gby`); `oyuncu_kart` ve `milletvekili_ozgecmis` "gecmis" listesine eklendi. Eski GB'ler kurultay kayıtlarından dolduruldu; geçmişte biten GBY'likler kayıt tutulmadığı için YOK, yalnız o an görevde olanlar ve sonrası.
 - **Kendi panosunu yenileme (#3222):** `oyun.pano_tekel_yer` işletme satırını değil farklı yeri sayar, teklif verilen yeri hariç tutar. Sınır yine bireysel 3 + şirket 3.
