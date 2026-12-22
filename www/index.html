@@ -57712,7 +57712,7 @@ adliyeDosya=async function(id){
         '<button type="button" class="gk-mini altin" data-eylem="ver" data-id="' + x.id + '"' + (G.kursu || !acik ? ' disabled' : '') + '>Söz ver</button></div>' +
         (gd ? '' : '<div class="gk-grup" style="margin:-2px 0 6px"><button type="button" class="gk-mini cizgi" data-eylem="sira" data-id="' + x.id + '" data-yon="1" aria-label="Öne al">Öne al</button><button type="button" class="gk-mini cizgi" data-eylem="sira" data-id="' + x.id + '" data-yon="2" aria-label="Yukarı">▲</button>' +
           '<button type="button" class="gk-mini cizgi" data-eylem="sira" data-id="' + x.id + '" data-yon="3" aria-label="Aşağı">▼</button><button type="button" class="gk-mini cizgi" data-eylem="reddet" data-id="' + x.id + '">Reddet</button></div>');
-    }).join('') : '<p class="gk-not">Söz isteyen yok. 90 saniye işlem yapmazsan sıradaki konuşmacıya söz kendiliğinden verilir.</p>');
+    }).join('') : '<p class="gk-not">Söz isteyen yok. Söz isteyen olur da 3 dakika işlem yapmazsan sıradaki konuşmacıya söz kendiliğinden verilir; salondan çıkarsan bu süre 90 saniyedir.</p>');
     var G2 = G.gundem || [], akt = G2.find(function (g) { return g.id === b.aktif; });
     h += '<h4>Gündem</h4>' + G2.map(function (g) {
       return '<div class="gk-gd ' + (g.id === b.aktif ? 'aktif' : g.durum !== 'bekliyor' ? 'bitti' : '') + '"><span class="n">' + g.sira + '</span><span class="orta">' + esc(g.baslik) + '</span>' +

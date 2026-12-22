@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 · GENEL KURUL: BAŞKANLIK SALONDA YOKKEN AKIŞ DURUYORDU (#3324 halkmka) — YALNIZ SUNUCU, CANLIDA (`gk_baskanlik_yokken_otomatik_akis`)
+- **Hata:** `gk_ilerlet` otomatik sözü `meclis_baskanlik_cevrimici` (Başkanlıktan biri son 10 dk'da OYUNDA görüldü mü) ile kapatıyordu; salonda kimse yokken de "çevrimiçi" sayılıp akış duruyordu (22.12, 21.10–21.24). Söz sırası doluyken gündem maddesi de hiç ilerlemiyordu.
+- **Şimdi (`/*GK_OTO_MADDE*/`):** ölçü salondaki Başkanlık (`gk_yoneten_salonda`). Yoksa 90 sn, varsa ama işlem yapmıyorsa 3 dk sonra sıradakine söz verilir. Salonda Başkanlık yokken süresi dolan madde kapanır: andiçme 3 dk (ilk birleşim 15), kanun/elektronik oylama/genel görüşme 8 dk, gündem dışı konuşmacı kalmayınca. SQL: `zz_20261222_gk_baskanlik_yokken_akis.sql`. İstemcide yalnız Başkanlık notu metni değişti (sürüm yükseltilmedi; sonraki pakete girer).
+
 ## 22.12.2026 — 2026.12.22-25 · GENEL KURUL: GÜNDEM DIŞI SÖZ + DEVAMSIZLIK OYLAMASI (#3330 BatuhanSrz, Meclis Başkanvekili) — SUNUCU CANLIDA (`gk_baskanlik_gundem_disi_ve_devamsizlik_oylamasi`)
 - **Hata 1 (devamsızlık, Anayasa m.84):** Başkanlıkta oylamayı başlatan düğme yoktu (`gk_oylamaya_sun` yalnız grup önerisi/genel görüşme). `gk_ilerlet` oylamayı ancak söz sırası boşalınca açıyordu; sıra hiç boşalmadığı için açılmadı ve "Sonraki maddeye geç" maddeyi oylanmadan kapattı (22.12 birleşimi, 232 dosya).
 - **Hata 2 (gündem dışı):** gündem dışı bölümü geçince seçilen vekile söz verilemiyordu; "Seç" yalnız bölüm başlamadan önce işe yarıyordu, bölüm kapanınca bekleyen gündem dışı sözler düşüyordu.
