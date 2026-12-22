@@ -33,6 +33,7 @@ const KOSULLU = {
   'zz_20261222_gby_aday_yetkisi.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_gby_yetki', 'oyun.parti_aday_yontem'],
   // 22.12.2026: gizli baş moderatör; canlıda migration'la kurulmuş moderatör tablosuna ve mod_merkez / yk_oyuncu / basmod_talimat işlevlerine dayanır.
   'zz_20261222_mod_bas_gizli.sql': ['oyun.moderatorler', 'oyun.mod_kayit'],
+  'zz_20261222_mod_bas_gizli_2.sql': ['oyun.moderatorler', 'oyun.mod_kayit'],
   // 22.12.2026: otomatik sohbet mesajı imzası; canlıda kurulmuş sohbet, karşılama ve anket işlevlerini yamalar.
   'zz_20261222_otomatik_mesaj_imza.sql': ['oyun.moderatorler', 'oyun.mod_kayit', 'oyun.genel_anket', 'oyun.sohbet_sabit'],
   // 22.12.2026: Randevu ve Ziyaret; canlıda migration'la kurulmuş tablolara (valilik ataması, oda, işçi sendikası, şirket ortaklığı, dükkânlar…) dayanır.
@@ -575,7 +576,7 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Görüşme odasının sohbet kapısı (kanal_*), moderatör görünürlüğü, makam ajandasından tek tık "esnaf ziyareti"nin kalkması.
   'zz_20261222_gorusme_kanal.sql',
   // 22.12.2026: Dernek Merkezi; sohbet kapısı yaması gorusme_kanal'dan SONRA çalışmalı.
-  'zz_20261222_dernek_merkez.sql', 'zz_20261222_dernek_merkez_onarim.sql'];
+  'zz_20261222_dernek_merkez.sql', 'zz_20261222_dernek_merkez_onarim.sql', 'zz_20261222_mod_bas_gizli_2.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

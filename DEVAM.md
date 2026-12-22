@@ -52,6 +52,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **22.12.2026 03:00 · SUNUCU KURULDU (Ercan: "Kur"):** canlıda `genel_baskanlik_makami_1_20261222`, `genel_baskanlik_makami_2_20261222`, `gby_aday_yetkisi_20261222`. Gerçek bir genel başkan kimliğiyle `gbm_panel`, `gbm_kadro`, `gbm_cv`, `gbm_medya` ve yamalı `parti_aday_panel` denendi (geri alınan işlemde); hepsi çalışıyor. Yukarıdaki "uygulanmadı / onay bekliyor" notları artık geçersiz. Ekranlar hâlâ yayında değil.
 - **Yayına alma adımları:** (1) sunucu tamam; (2) `gelistirici/SURUM` artır; (3) `node gelistirici/build/derle.js`; dist/index.html → `docs/index.html` ve `www/index.html` (docs'ta `</body>` öncesi `halk-org-davet.js` etiketi korunur); (4) dalı main'e birleştir (canlı paket kendiliğinden çıkar).
 - **Test:** `gelistirici/test/genel_baskanlik_gezinti.js` (derlenmiş oyunda 4 rol, 20 ekran, telefon boyutu; hata ve taşma denetimi) + örnek veri `test/genel_baskanlik_ornek_veri.js` (kurgu isimler).
+## 22.12.2026 (6) · GİZLİ BAŞ MODERATÖR 2: HİÇBİR YERDE YAZMAZ (Ercan: "hiçbir şeyde baş mod olduğunu diğerleri görmesin")
+- Kural: `rutbe_gizli` kişinin rütbesini ve yöneticiliğini yalnız KENDİSİ ve KURUCU görür; diğer baş moderatörler de görmez (`oyun.mod_gizli_mi`).
+- Bulunan sızıntı: yaptırım listelerinde adının yanında "kurucu" yazıyordu, bütün moderatörler görüyordu → artık "Oyun Yönetimi" (`oyun.mod_gizli_ad`; `mod_kisit_json`, `mkd_json`). Ayrıca `admin_oyuncu`, `yp_oyuncular`, `admin_mod_ekip`, `basmod_ekip` ve ret iletileri maskelendi. Yetki değişmedi.
+- Canlı migration `mod_bas_gizli_2_20261222`; kaynak `sql/zz_20261222_mod_bas_gizli_2.sql`. 7 hesabın gözünden geri alınan işlemle denendi. Ekran ve sürüm değişmedi.
+- Yeni bir ekran başkasının `yonetici`/`rutbe` bilgisini ya da `veren_yonetici` ile birlikte adını döndürürse bu iki yardımcıyı kullan.
+
 ## 22.12.2026 (5) · GİZLİ BAŞ MODERATÖR: YAZI LİSTEDEN HERKES İÇİN KALKTI (Ercan: "o yazıyı kaldır")
 - `oyun.mod_rutbe_goster` artık `rutbe_gizli` baş modu bakan kim olursa olsun (kurucu ve baş moderatörler dahil) "moderator" gösterir: `mod_merkez › ekip_liste` ve `birimler.uyeler`. Yetkiler aynı. Canlı migration `mod_bas_gizli_herkese_20261222`; ekran ve sürüm değişmedi. Aşağıdaki (2) notunun "kurucu ve baş moderatörler görür" kısmı bu iki liste için geçersiz; Ekip yönetimi ekranı gerçek rütbeyi göstermeye devam eder.
 
