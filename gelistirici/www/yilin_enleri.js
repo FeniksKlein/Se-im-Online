@@ -1,4 +1,4 @@
-/* 22.12.2026 · YILIN ENLERİ ÖDÜL GECESİ (Ercan: "Yayına al bunları"; 14 dalı kendisi seçti)
+/* 22.12.2026 · YILIN ENLERİ ÖDÜL GECESİ (Ercan: "Yayına al bunları"; dalları kendisi seçti; aynı gün Vali, Parti, Şirket, İl Başkanı eklendi: 18 dal)
    Akış: aday göster (23–26 Aralık) › oyla (27–30 Aralık) › 31 Aralık 21.30 canlı tören (dallar 2 dakikada bir açıklanır).
    - Gündem'de TEK kart (#yeKartYer; sırasını gundem_yayin_makam.js soGundemDomSirala belirler). Yeni menü YOK.
    - Karta dokununca tek ekran: yilinEnleriAc(). Evreye göre aynı ekran aday gösterme, oylama, tören ve sonuç olur.
@@ -243,7 +243,7 @@
   /* ---------- aday gösterme penceresi ---------- */
   function adayPencere(kod) {
     var d = dalBul(kod); if (!d || typeof modal !== "function") return;
-    var oyuncu = d.tur === "oyuncu", ne = { oyuncu: "oyuncunun adını", gazete: "gazetenin adını", tv: "kanalın adını", kitap: "kitabın adını", dernek: "derneğin adını" }[d.tur] || "adını";
+    var oyuncu = d.tur === "oyuncu", ne = { oyuncu: "oyuncunun adını", gazete: "gazetenin adını", tv: "kanalın adını", kitap: "kitabın adını", dernek: "derneğin adını", parti: "partinin adını", sirket: "şirketin adını" }[d.tur] || "adını";
     var m = modal('<div class="ye-ara"><h3 style="font-size:19px;font-weight:850;margin:0">' + k(d.ad) + '</h3><p class="alt" style="margin:4px 0 0">' + k(d.aciklama) + "</p>"
       + '<label for="yeAraKutu">Adayını ara</label><input id="yeAraKutu" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="' + k(ne.charAt(0).toUpperCase() + ne.slice(1)) + ' yaz">'
       + '<div class="ye-liste" id="yeAraListe"><p class="ye-bos">' + (oyuncu ? "Aramak için en az 2 harf yaz." : "Yükleniyor…") + "</p></div>"
@@ -272,7 +272,7 @@
         ekranCiz(); kartTazele();
       }, function (err) { S.gonder = false; t.disabled = false; hata(err); });
     });
-    if (!oyuncu || d.kural === "gb" || d.kural === "bel" || d.kural === "bakan") ara();
+    if (!oyuncu || d.kural === "gb" || d.kural === "bel" || d.kural === "bakan" || d.kural === "vali") ara();
   }
 
   async function oyVer(kod, adayId) {

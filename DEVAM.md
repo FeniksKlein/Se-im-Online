@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-16 · YILIN ENLERİ'NE 4 DAL (Ercan: "yılın valisi, yılın partisi vs ekle")
+- Eklenen: **Vali** (bu yıl valilik yapmış), **Parti** (açık partiler; rozet genel başkana), **Şirket** (aktif; rozet en büyük ortağa), **İl Başkanı** (bu yıl yapmış). İlk ikisi Ercan'ın, son ikisi "vs" için Claude'un seçimi. Toplam 18 dal; tören 21.30, son ödül 22.06.
+- Açılma sırası: … avukat › şirket › iş insanı › il başkanı › vali › belediye › MV › bakan › muhalefet › genel başkan › parti › siyasetçi.
+- Sunucu CANLIDA (`yilin_enleri_yeni_dallar_20261222` + `_dizin`); kaynak `sql/zz_20261222_yilin_enleri_yeni_dallar.sql`. Canlıda geri alınan işlemle bütün gece denendi.
+
 ## 22.12.2026 — 2026.12.22-15 · ANKET SONUCUNU KİM GÖRÜR (Ercan: "2 tür anket olsun: sonucu herkese açık / herkese gizli; düzenleyen seçsin; kapalıysa sadece yönetim görebilsin")
 - **Kural:** anketi açan "Herkese açık" ya da "Yalnız yönetim" seçer; seçmeden açılamaz. Parti, baro ve dernek anketlerinin hepsinde. Gizlide üyeler anket BİTTİKTEN SONRA da göremez (kaç kişinin oy verdiği görünür).
 - **Yönetim** (`oyun.ka_yonetim`): parti = GB, vekili, bütün GBY'ler (il anketinde o ilin başkanı da); baro = başkan; dernek = başkan + yönetim kurulu.

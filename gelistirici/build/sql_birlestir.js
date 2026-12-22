@@ -43,6 +43,7 @@ const KOSULLU = {
   'zz_20261222_dernek_merkez_onarim.sql': ['oyun.dernek_yk_gorev', 'oyun.gorusme', 'oyun.moderatorler'],
   'zz_20261222_sirket_masasi.sql': ['oyun.pazar_sirket', 'oyun.pazar_sektor', 'oyun.sirket_il_subeleri', 'oyun.sirket_merkezleri', 'oyun.sirket_konkordato', 'oyun.npc_stok', 'oyun.eko_urun_stok', 'oyun.eko_isletmeler', 'oyun.eko_arsalar', 'oyun.eko_yapilar', 'oyun.eko_bolumler', 'oyun.eko_projeler', 'oyun.yatirim_kredisi', 'oyun.genel_kurul', 'oyun.genel_kurul_oy', 'oyun.istihdam', 'oyun.meslek_dukkan', 'oyun.ortak_cari', 'oyun.banka_mevduat', 'oyun.sirket_denge_ayar'],
   // 22.12.2026: Yılın Enleri — canlıda migration'la kurulmuş Kürsü beğenileri, oyuncu gazeteleri/TV/kitap/dernek, avukat ruhsatı, şirket ortaklığı, arena ödülü, cihaz ve önbellek tablolarına dayanır.
+  'zz_20261222_yilin_enleri_yeni_dallar.sql': ['oyun.ye_dal', 'oyun.genel_onbellek', 'oyun.icisleri_atama', 'oyun.il_baskanlik', 'oyun.sirket_ortaklari'],
   'zz_20261222_yilin_enleri.sql': ['oyun.akis', 'oyun.akis_begeni', 'oyun.oyuncu_gazeteleri', 'oyun.tv_kanal', 'oyun.uc_kitap', 'oyun.dernekler', 'oyun.avukat_ruhsat', 'oyun.sirket_ortaklari', 'oyun.sirketler', 'oyun.arena_odul', 'oyun.oturumlar', 'oyun.hesap_onay', 'oyun.genel_onbellek', 'oyun.zamanlayici_adim', 'oyun.kazananlar'],
   'zz_20261222_belediye_yardim_tum.sql': ['oyun.belediye_yardim'],
   'zz_20261222_belediye_yardim.sql': ['oyun.makam_yardimci', 'oyun.zamanlayici_adim', 'oyun.bakanlik_kasa', 'oyun.belediye_sehir_hareket'],
@@ -610,7 +611,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Parti kararları (ideoloji, tüzük, ad) son 3 günde aktif üyelerin çoğunluğuyla. Tüzük/kimlik/karar dosyalarından SONRA (yerinde yamalar).
   'zz_20261222_parti_aktif_cogunluk.sql',
   // 22.12.2026: Anket sonucunu kim görür (herkese açık / yalnız yönetim). Anket ve dernek dosyalarından SONRA (yerinde yamalar).
-  'zz_20261222_anket_sonuc_gorunurluk.sql'];
+  'zz_20261222_anket_sonuc_gorunurluk.sql',
+  // 22.12.2026: Yılın Enleri'ne 4 yeni dal (vali, parti, şirket, il başkanı). yilin_enleri.sql'den SONRA (yerinde yamalar).
+  'zz_20261222_yilin_enleri_yeni_dallar.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

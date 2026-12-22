@@ -8,9 +8,9 @@ function sahte() {
   const W = window; W.__son = []; W.__evre = 'aday'; W.__oneri = {}; W.__oy = {}; W.__alkis = [];
   const iso = x => new Date(x).toISOString(), SA = 36e5;
   const DAL = [['cikis', 'Yılın Çıkışı', 'oyuncu', 'cikis'], ['kursu', 'Yılın Kürsü Paylaşımı', 'kursu', 'herkes'], ['kitap', 'Yılın Kitabı', 'kitap', 'herkes'], ['gazete', 'Yılın Gazetesi', 'gazete', 'herkes'],
-    ['tv', 'Yılın TV Kanalı', 'tv', 'herkes'], ['dernek', 'Yılın Derneği', 'dernek', 'herkes'], ['avukat', 'Yılın Avukatı', 'oyuncu', 'avukat'], ['is_insani', 'Yılın İş İnsanı', 'oyuncu', 'is_insani'],
+    ['tv', 'Yılın TV Kanalı', 'tv', 'herkes'], ['dernek', 'Yılın Derneği', 'dernek', 'herkes'], ['avukat', 'Yılın Avukatı', 'oyuncu', 'avukat'], ['sirket', 'Yılın Şirketi', 'sirket', 'herkes'], ['is_insani', 'Yılın İş İnsanı', 'oyuncu', 'is_insani'], ['il_baskani', 'Yılın İl Başkanı', 'oyuncu', 'il_bsk'], ['vali', 'Yılın Valisi', 'oyuncu', 'vali'],
     ['belediye', 'Yılın Belediye Başkanı', 'oyuncu', 'bel'], ['milletvekili', 'Yılın Milletvekili', 'oyuncu', 'mv'], ['bakan', 'Yılın Bakanı', 'oyuncu', 'bakan'], ['muhalefet', 'Yılın Muhalefet Sesi', 'oyuncu', 'muhalefet'],
-    ['genel_baskan', 'Yılın Genel Başkanı', 'oyuncu', 'gb'], ['siyasetci', 'Yılın Siyasetçisi', 'oyuncu', 'herkes']];
+    ['genel_baskan', 'Yılın Genel Başkanı', 'oyuncu', 'gb'], ['parti', 'Yılın Partisi', 'parti', 'herkes'], ['siyasetci', 'Yılın Siyasetçisi', 'oyuncu', 'herkes']];
   function zaman(t) {
     const e = W.__evre;
     if (e === 'aday') return { aday_bas: t - SA, aday_bit: t + 50 * SA, oy_bas: t + 60 * SA, oy_bit: t + 150 * SA, toren: t + 170 * SA };
@@ -19,10 +19,10 @@ function sahte() {
     return { aday_bas: t - 300 * SA, aday_bit: t - 220 * SA, oy_bas: t - 210 * SA, oy_bit: t - 122 * SA, toren: t - 5 * SA };
   }
   function ozet(t) {
-    const z = zaman(t), o = { var: true, id: 1, yil: 2026, ad: 'Yılın Enleri 2026', simdi: iso(t), evre: W.__evre, dal_ara_sn: 120, dal_sayi: 14, oneri_dal: 13,
-      oneri: Object.keys(W.__oneri).length, oy: Object.keys(W.__oy).length, oy_dal: W.__evre === 'aday' ? 0 : 14 };
+    const z = zaman(t), o = { var: true, id: 1, yil: 2026, ad: 'Yılın Enleri 2026', simdi: iso(t), evre: W.__evre, dal_ara_sn: 120, dal_sayi: 18, oneri_dal: 17,
+      oneri: Object.keys(W.__oneri).length, oy: Object.keys(W.__oy).length, oy_dal: W.__evre === 'aday' ? 0 : 18 };
     for (const k in z) o[k] = iso(z[k]);
-    o.toren_bit = iso(z.toren + 15 * 120e3); o.kapanis = iso(z.toren + 30 * SA);
+    o.toren_bit = iso(z.toren + 19 * 120e3); o.kapanis = iso(z.toren + 30 * SA);
     return o;
   }
   function detay(t) {
@@ -81,7 +81,7 @@ const kucuk = p => p.evaluate(() => [...document.querySelectorAll('#yeKap button
     await p.screenshot({ path: path.join(klasor, gen + '_1_gundem.png'), clip: { x: 0, y: 0, width: gen, height: 520 } });
     await p.click('#yeKartYer .ye-kart');
     await p.waitForSelector('#yeKap .ye-dal', { timeout: 8000 });
-    assert.equal(await p.evaluate(() => document.querySelectorAll('#yeKap .ye-dal').length), 14);
+    assert.equal(await p.evaluate(() => document.querySelectorAll('#yeKap .ye-dal').length), 18);
     assert.equal(await p.evaluate(() => document.querySelector('#yeKap .ye-dal h3').textContent), 'Yılın Siyasetçisi', gen + ': en büyük ödül en üstte değil');
     assert.equal(await p.evaluate(() => !!document.querySelector('#yeKap [data-ye-dal="kursu"] [data-ye-oner]')), false, gen + ': Kürsü dalında aday göster düğmesi var');
     assert.deepEqual(await tasma(p), [], gen + ': aday ekranı taşıyor'); assert.deepEqual(await kucuk(p), [], gen + ': küçük düğme');
@@ -97,6 +97,10 @@ const kucuk = p => p.evaluate(() => [...document.querySelectorAll('#yeKap button
     await p.waitForSelector('#yeKap [data-ye-dal="siyasetci"] .ye-secim', { timeout: 5000 });
     assert.match(await p.evaluate(() => document.querySelector('#yeKap [data-ye-dal="siyasetci"] .ye-secim b').textContent), /Adayın: Ahmet/);
     assert.deepEqual(await tasma(p), [], gen + ': aday seçilince taşıyor');
+    for (const kod of ['vali', 'parti', 'sirket']) { // liste yazmadan açılır
+      await p.click('#yeKap [data-ye-dal="' + kod + '"] [data-ye-oner]'); await p.waitForSelector('#yeAraListe [data-ye-sec]', { timeout: 5000 });
+      await p.click('#yeAraListe [data-ye-sec="u1"]'); await p.waitForSelector('#yeKap [data-ye-dal="' + kod + '"] .ye-secim', { timeout: 5000 });
+    }
     // 2) OYLAMA
     await p.evaluate(() => { window.__oneri = {}; }); await ac('oy');
     await p.evaluate(() => yilinEnleriAc());
@@ -115,7 +119,7 @@ const kucuk = p => p.evaluate(() => [...document.querySelectorAll('#yeKap button
     await p.evaluate(() => yilinEnleriAc());
     await p.waitForSelector('#yeKap .ye-dal.ye-acik', { timeout: 8000 });
     assert.equal(await p.evaluate(() => document.querySelectorAll('#yeKap .ye-dal.ye-acik').length), 2);
-    assert.equal(await p.evaluate(() => document.querySelectorAll('#yeKap .ye-dal [data-ye-acik]').length), 12);
+    assert.equal(await p.evaluate(() => document.querySelectorAll('#yeKap .ye-dal [data-ye-acik]').length), 16);
     assert.match(await p.evaluate(() => document.querySelector('#yeKap .ye-hero .ye-sure').textContent), /Sıradaki: Yılın Kitabı/, gen + ': başlıkta sıradaki ödül yok');
     assert.equal(await p.evaluate(() => document.querySelector('#yeKap .ye-dal').getAttribute('data-ye-dal')), 'kursu', gen + ': en son açıklanan ödül en üstte değil');
     assert.equal(await p.evaluate(() => document.querySelector('#yeKap .ye-dal:not(.ye-acik)').getAttribute('data-ye-dal')), 'kitap', gen + ': sıradaki ödül en üstte değil');
@@ -128,7 +132,7 @@ const kucuk = p => p.evaluate(() => [...document.querySelectorAll('#yeKap button
     // 4) BİTTİ + arşiv
     await ac('bitti');
     await p.evaluate(() => yilinEnleriAc());
-    await p.waitForFunction(() => document.querySelectorAll('#yeKap .ye-dal.ye-acik').length === 14, null, { timeout: 8000 });
+    await p.waitForFunction(() => document.querySelectorAll('#yeKap .ye-dal.ye-acik').length === 18, null, { timeout: 8000 });
     assert.equal(await p.evaluate(() => document.querySelector('#yeKap .ye-dal.ye-acik h3').textContent), 'Yılın Siyasetçisi');
     await p.evaluate(() => yilinEnleriArsivAc());
     await p.waitForSelector('#yeArsiv .ye-kazanan', { timeout: 5000 });
