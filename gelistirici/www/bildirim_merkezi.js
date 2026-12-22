@@ -67,6 +67,8 @@
   }
   function rotaBul(t) {
     const yr = yolRota(t); if (yr) return yr;
+    // 22.12.2026: Randevu ve Ziyaret bildirimleri (konu metnindeki kelimeler rotayı saptırmasın diye en başta)
+    if (/randevu ve ziyaret ekran|randevu talebi:|gorusme daveti:|heyet gorusmesi talebi:|gorusme talebin|tarihli gorusme|gorusme kesinlesti|ziyaretin bitti|ziyaretindeki talebin|ziyareti iptal edildi|gorusme talebi kapandi|gorusmesi iptal oldu/.test(t)) return "randevu";
     if (/meclis arastirma/.test(t)) return "m_arastirma";
     // 27.10.2026: bakanlık masası bildirimleri
     if (/^bakanlik: /.test(t)) {
@@ -116,6 +118,7 @@
     banka:   { ad: "Bankaya git", ac: () => ekranAc(bankaEkrani), var: () => typeof bankaEkrani === "function" },
     kursu:   { ad: "Kürsü’ye git", ac: () => ekranAc(() => kursuEkrani("bildirim")), var: () => typeof kursuEkrani === "function" },
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
+    randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },
     gmerkez: { ad: "Genel Merkez’e git", ac: () => genelMerkezAc(), var: () => typeof genelMerkezAc === "function" },
     aday:    { ad: "Aday Vitrini’ne git", ac: () => adayVitriniAc(), var: () => typeof adayVitriniAc === "function" },
     ilmasa:  { ad: "İl Başkanlığı Masası’na git", ac: () => ilBaskanligiGiris(), var: () => typeof ilBaskanligiGiris === "function" },

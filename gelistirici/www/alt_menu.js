@@ -139,6 +139,9 @@
     var meclisSek = function (s) { return function () { var f = g('meclisSekmeAc'); if (!f) return hata(); f(s); }; };
     return {
       devlet: { baslik: 'Devlet', alt: 'Hükümet, yargı ve il idaresi: devletin kurumları tek yerde.', bolumler: [
+        ['Yüz yüze', [
+          { ad: 'Randevu ve Ziyaret', alt: 'Makamlardan randevu, kurum adına heyet görüşmesi, ilindeki ziyaretler', ik: 'takvim', git: pa('randevu'), gor: function () { return var_('randevuAc'); }, one: true }
+        ]],
         ['Makamların', [
           { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var s2 = g('sekmeAc'); if (s2) s2('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (_) { return false; } }, one: true },
           { ad: 'Belediyem', alt: 'Şehir yönetimi, bütçe, binalar ve ihaleler', ik: 'bina', git: cagir('soMakamGit', 'bel'), gor: function () { return makamVar('bel') && var_('soMakamGit'); }, one: true },

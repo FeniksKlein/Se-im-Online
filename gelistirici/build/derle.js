@@ -225,6 +225,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 // 22.12.2026: Genel Başkanlık Makamı (gbm_*) — makam, görev masaları, kadro, özgeçmiş, kurmay heyeti, disiplin masası, tüzük.
 // partiDetay ve partiTuzukEkrani'nı EN DIŞTAN sarar: parti_sekmeler.js ve diğer parti modüllerinden SONRA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','genel_baskanlik.js'),'utf8')+'</script></body>');
+// 22.12.2026: Randevu ve Ziyaret (gorusme_*) — planlı randevu, heyet görüşmesi, açık ziyaret; oda sohbet ekranında (gr:<id>). sandikGundemHtml ve oyuncuKart'ı sarar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','randevu.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));

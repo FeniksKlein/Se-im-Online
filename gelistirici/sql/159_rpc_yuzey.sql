@@ -435,6 +435,10 @@ declare
     'mod_sosyal_sayi', 'mod_sosyal_liste', 'mod_sosyal_karar', 'mod_sosyal_kaldir',
     -- 22.12.2026 Genel Başkanlık Makamı (sql/zz_20261222_genel_baskanlik_makami.sql); yalnız okur
     'gbm_panel', 'gbm_kadro', 'gbm_cv', 'gbm_medya',
+    -- 22.12.2026 Randevu ve Ziyaret (sql/zz_20261222_gorusme.sql)
+    'gorusme_muhatap', 'gorusme_ekip', 'gorusme_muhataplar', 'gorusme_iste', 'gorusme_yanit', 'gorusme_karsi_yanit', 'gorusme_iptal',
+    'gorusme_ziyaret_planla', 'gorusme_hatirlat', 'gorusme_gir', 'gorusme_talep_ilet', 'gorusme_talep_destek', 'gorusme_talep_yanit', 'gorusme_beyan',
+    'gorusme_detay', 'gorusme_merkez', 'gorusme_ozet', 'gorusme_ziyaretler', 'gorusme_kapali_ayarla', 'mod_gorusme_kaldir',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@
