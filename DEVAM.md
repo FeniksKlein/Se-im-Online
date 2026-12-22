@@ -5,6 +5,17 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-25 · GENEL KURUL: GÜNDEM DIŞI SÖZ + DEVAMSIZLIK OYLAMASI (#3330 BatuhanSrz, Meclis Başkanvekili) — SUNUCU CANLIDA (`gk_baskanlik_gundem_disi_ve_devamsizlik_oylamasi`)
+- **Hata 1 (devamsızlık, Anayasa m.84):** Başkanlıkta oylamayı başlatan düğme yoktu (`gk_oylamaya_sun` yalnız grup önerisi/genel görüşme). `gk_ilerlet` oylamayı ancak söz sırası boşalınca açıyordu; sıra hiç boşalmadığı için açılmadı ve "Sonraki maddeye geç" maddeyi oylanmadan kapattı (22.12 birleşimi, 232 dosya).
+- **Hata 2 (gündem dışı):** gündem dışı bölümü geçince seçilen vekile söz verilemiyordu; "Seç" yalnız bölüm başlamadan önce işe yarıyordu, bölüm kapanınca bekleyen gündem dışı sözler düşüyordu.
+- **Şimdi:** devamsızlık maddesinde "Sonraki maddeye geç" ve "Oylamaya sun" oylamayı açar (`/*DEVAMSIZLIK_BASKAN*/`); `gk_ilerlet` madde başladıktan 2 dk sonra söz sırasını beklemez (`/*DEVAMSIZLIK_ONCE*/`). `gk_gundem_disi_sec`: birleşim sürerken "Seç" vekili doğrudan söz sırasının başına alır; "Seçildi" olup sırası düşmüş isteme dokununca yeniden sıraya girer; 3 sınırı konuşanları da sayar. SQL: `zz_20261222_gk_gundem_disi_devamsizlik.sql`. İstemci (`tbmm_salon.js` + docs/www): devamsızlıkta "Oylamaya sun" düğmesi, gündem dışı listesine açıklama.
+- **Canlıda elle:** 22.12 birleşiminde (92900) Feyz ve RüzgarSürücü gündem dışı söz sırasına geri alındı; devamsızlık maddesi gündemin sonuna yeniden eklendi (231 dosya). Sunucu denemesi geri alınan işlemle yapıldı (seç/geri al/seç, Başkanlık oylaması, otomatik oylama).
+
+## 22.12.2026 · AYNI AKŞAM İKİ SUNUCU KURALI — YALNIZ SUNUCU, CANLIDA; **SQL'İ DEPOYA HENÜZ İŞLENMEDİ**
+- `kararname_iptali_konuyu_meclise_kilitler` (Ercan: "bundan sonrası için öyle olsun"): Meclis bir düzenleme kararnamesini iptal edince aynı konudaki bütün kararnameler düşer, kural kararname zincirinden önceki değere döner ve konu `kaynak='kanun'` olur (yeniden kararname çıkarılamaz). Servet vergisi kararnameyle değiştirilemez (`duzenleme_engel`). Yeni: `oyun.kararname_konu_iptal`. Kanuni servet vergisi 0'a indi (8302 sayılı kanun, 86 ve 90 sayılı kararnameler iptal). Geriye dönük iade yapılmadı; veto sonrası ısrar eşiği değişmedi.
+- `hesap_silene_7_gun_cihaz_bekleme` (Ercan: "yayına al"): hesabını silen oyuncunun cihazından 7 gün yeni hesap açılamaz. `oyun_yonetim.cihaz_bekleme` (yalnız cihaz özeti + bitiş), `oyun.cihaz_bekleme_ekle`, `hesabimi_sil` ve `cihaz_basvuru_kapi` yerinde yamalı, saatlik temizlik `cihaz-bekleme-temizle`. Silme ekranına uyarı ve sözleşme cümlesi henüz eklenmedi.
+- Bilinen açık iş: `denge_tick` (Ekonomik Denge servet vergisi) kuruşlu cüzdanda "yeterli para yok" hatasıyla 19, 20 ve 22 Aralık'ta hiç çalışmadı; düzeltilmedi.
+
 ## 22.12.2026 — 2026.12.22-24 · PARTİ ADINA DAVA (#3322 DenizUlaş)
 - 20.12'deki #2940 düzeltmesi etkin OLMAYAN pencerelere yapılmıştı. `adlDavaModal` üç yerde tanımlı; geçerli olan `avukat_zorunlu.js`. Orada seçenek artık GB + `hukuk_gby`; `ADL` boşsa (menüden açılınca) `adliye_durum` çağrılır. Test: `dava_parti_adina_arayuz.js`.
 

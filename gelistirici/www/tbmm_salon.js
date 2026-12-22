@@ -566,7 +566,7 @@
         (g.durum === 'bekliyor' && acik ? '<button type="button" class="gk-mini cizgi" data-eylem="madde" data-id="' + g.id + '">Geç</button>' : '') + '</div>';
     }).join('');
     h += '<div class="gk-grup"><button type="button" class="gk-mini" data-eylem="sonraki"' + (acik && !G.kursu ? '' : ' disabled') + '>Sonraki maddeye geç</button>' +
-      (akt && (akt.tur === 'grup_onerisi' || akt.tur === 'genel_gorusme_on') ? '<button type="button" class="gk-mini altin" data-eylem="oylamaya"' + (G.kursu || (G.oylama && G.oylama.durum === 'acik') ? ' disabled' : '') + '>Oylamaya sun</button>' : '') + '</div>';
+      (akt && (akt.tur === 'grup_onerisi' || akt.tur === 'genel_gorusme_on' || akt.tur === 'devamsizlik') ? '<button type="button" class="gk-mini altin" data-eylem="oylamaya"' + (G.kursu || (G.oylama && G.oylama.durum === 'acik') ? ' disabled' : '') + '>Oylamaya sun</button>' : '') + '</div>';
     var bitis = new Date(b.bitis).getTime();
     h += '<h4>Oturum</h4><div class="gk-grup">' + [5, 10, 15].map(function (d) { return '<button type="button" class="gk-mini cizgi" data-eylem="ara" data-dk="' + d + '"' + (acik ? '' : ' disabled') + '>' + d + ' dk ara</button>'; }).join('') + '</div>' +
       '<div class="gk-grup"><button type="button" class="gk-mini" data-eylem="yoklamaiste"' + (acik && !G.kursu ? '' : ' disabled') + '>Yoklama yap</button>' +
@@ -574,7 +574,7 @@
       (b.kapali ? '<button type="button" class="gk-mini altin" data-eylem="acikoturum">Açık oturuma geç</button>' : '') + '</div>';
     (G.kanunlar || []).forEach(function (k) { h += '<button type="button" class="gk-d cizgi" data-eylem="zil" data-id="' + k.id + '">Oylama zili çal: ' + esc(k.baslik) + '</button>'; });
     var gd = (G.gundem_disi || []).filter(function (d) { return d.durum === 'bekliyor' || d.durum === 'secildi'; });
-    if (gd.length) h += '<h4>Gündem dışı söz istemleri</h4>' + gd.map(function (d) {
+    if (gd.length) h += '<h4>Gündem dışı söz istemleri</h4><p class="gk-not">Birleşim sürerken “Seç”e bastığın vekil söz sırasının başına girer; sözü yukarıdaki “Söz ver” düğmesiyle verirsin. “Seçildi” yazan ama sırada görünmeyen vekile dokunursan yeniden sıraya girer.</p>' + gd.map(function (d) {
       return '<div class="gk-satir"><div class="orta"><b>' + esc(d.kisi && d.kisi.ad) + '</b><small>' + esc(d.konu) + '</small></div><button type="button" class="gk-mini ' + (d.durum === 'secildi' ? 'altin' : 'cizgi') + '" data-eylem="gdsec" data-id="' + d.id + '" data-sec="' + (d.durum !== 'secildi') + '">' + (d.durum === 'secildi' ? 'Seçildi' : 'Seç') + '</button></div>';
     }).join('');
     h += '<h4>Düzen</h4><div class="gk-grup"><button type="button" class="gk-mini cizgi" data-eylem="disiplin">Disiplin cezası</button><button type="button" class="gk-mini cizgi" data-eylem="aciklama">Başkanlık açıklaması</button></div>';
