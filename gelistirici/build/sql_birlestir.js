@@ -617,7 +617,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261222_yilin_enleri_yeni_dallar.sql',
   // 22.12.2026: Kurum kararı — anket sonucunu başkan uygular/uygulamaz; Baro avukatlık taban ücreti. makam_gorev_anket'ten SONRA.
   'zz_20261222_kurum_karar.sql',
-  'zz_20261222_kimlik_unvan.sql'];
+  'zz_20261222_kimlik_unvan.sql',
+  // 22.12.2026: Siyasi geçmişte GB/GBY, kendi panosunu yenileme, belediye ara seçiminde 24 saat başvuru (yerinde yamalar).
+  'zz_20261222_oneri_uc_kural.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

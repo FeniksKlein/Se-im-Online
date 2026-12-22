@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-22 · ÜÇ ÖNERİ UYGULANDI (Ercan: "önerilerini uygula") — SUNUCU CANLIDA (`oneri_uc_kural_20261222`)
+- **Siyasi geçmişte GB ve GBY (#3227):** yeni `oyun.parti_gorev_gecmis` + tetikleyiciler (`partiler.gb/kapali`, `parti_gby`); `oyuncu_kart` ve `milletvekili_ozgecmis` "gecmis" listesine eklendi. Eski GB'ler kurultay kayıtlarından dolduruldu; geçmişte biten GBY'likler kayıt tutulmadığı için YOK, yalnız o an görevde olanlar ve sonrası.
+- **Kendi panosunu yenileme (#3222):** `oyun.pano_tekel_yer` işletme satırını değil farklı yeri sayar, teklif verilen yeri hariç tutar. Sınır yine bireysel 3 + şirket 3.
+- **Belediye ara seçimi (#3231):** başvuru en az 24 saat; ön seçim 12.00–20.00, seçim ertesi gün. Uzatma olağan belediye seçimine denk gelecekse eski kısa takvim. Açılmış ara seçimler değişmedi.
+
 ## 22.12.2026 — 2026.12.22-21 · YÖNETİME YAZ HATALARI: KİTAP HAKLARINI GERİ ALMA, KİMLİK KARTI GÖREVİ (Ercan: "destek taleplerini cevapla, hata varsa düzelt")
 - **#3202, #3226 (ekran):** `kitap_vitrini.js` Dosyalarım kartında "Haklarını geri al" düğmesi ve bekleme tarihi yoktu (yalnız eski Kitap ve yayınevi ekranındaydı). Eklendi: `soKitapHakGeri` → `uc_kitap_islem('haklari_geri_al')`.
 - **#3199 (sunucu CANLIDA + ekran):** kimlik kartı GÖREV satırı yalnız `makamlar`/GB/GBY'ye bakıyordu; Yüksek Mahkeme üyesi "Vatandaş" görünüyordu. `durum.profil.unvan` eklendi, `rolYaz` yedek olarak onu yazar. SQL: `zz_20261222_kimlik_unvan.sql`.
