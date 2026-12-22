@@ -2,6 +2,7 @@
    Gündem'in EN ÜSTÜNDE dikkat çekici kart (#gaKartYer; sırasını gundem_yayin_makam.js soGundemDomSirala belirler) +
    oyun açılınca, anket açıksa ve oyuncu henüz oy vermediyse anket penceresi kendiliğinden açılır (her anket için oturumda bir kez).
    Arka uç: sql/zz_20261217_genel_anket.sql (genel_anket_durum, genel_anket_oyla). Sunucu yoksa hiçbir şey görünmez. */
+/* 22.12.2026: sınıflar gna-, stil kimliği genelAnketStil. gorev_anket.js "ga-" ve "gorevAnketStil" kullanır; ortak ad biri açılınca diğerini tasarımsız bırakıyordu. */
 (function () {
   "use strict";
   if (window.SO_GENEL_ANKET_V1) return;
@@ -27,32 +28,32 @@
     + '<rect x="8" y="26" width="48" height="32" rx="6" fill="url(#gaG)"/><rect x="20" y="25" width="24" height="5" rx="2.5" fill="#3a2410"/><rect x="8" y="38" width="48" height="5" fill="#d9a12a" opacity=".7"/></svg>';
 
   function stil() {
-    if (el("gaStil")) return;
-    var s = document.createElement("style"); s.id = "gaStil";
+    if (el("genelAnketStil")) return;
+    var s = document.createElement("style"); s.id = "genelAnketStil";
     s.textContent =
       "#gaKartYer:empty{display:none}"
-      + ".ga-kart{position:relative;overflow:hidden;border-radius:20px;margin:4px 0 14px;padding:18px 16px 16px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(255,196,64,.28),transparent 55%),linear-gradient(140deg,#7a0f1c 0%,#4a0d2e 45%,#151b46 100%);border:2px solid rgba(255,206,92,.75);box-shadow:0 10px 30px rgba(180,20,40,.35),0 0 0 4px rgba(255,206,92,.12)}"
-      + ".ga-kart.canli{animation:gaNabiz 2.4s ease-in-out infinite}"
-      + "@keyframes gaNabiz{0%,100%{box-shadow:0 10px 30px rgba(180,20,40,.35),0 0 0 4px rgba(255,206,92,.12)}50%{box-shadow:0 10px 34px rgba(220,40,60,.55),0 0 0 8px rgba(255,206,92,.22)}}"
-      + ".ga-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}"
-      + ".ga-rozet{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#e8283c;color:#fff;font-size:12.5px;font-weight:850;letter-spacing:.06em}"
-      + ".ga-rozet i{width:8px;height:8px;border-radius:50%;background:#fff;animation:gaYan 1.1s infinite}@keyframes gaYan{50%{opacity:.25}}"
-      + ".ga-rozet.sonuc{background:#1e9e5a}.ga-rozet.yakin{background:#d88a12}"
-      + ".ga-sure{font-size:13.5px;font-weight:700;color:#ffe3a1;font-variant-numeric:tabular-nums}"
-      + ".ga-govde{display:flex;gap:12px;align-items:flex-start}.ga-govde svg{flex:none;width:64px;height:64px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}"
-      + ".ga-baslik{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd36b;margin:0 0 4px}"
-      + ".ga-soru{font-size:22px;line-height:1.22;font-weight:850;margin:0;overflow-wrap:anywhere;font-family:Georgia,'Times New Roman',serif}"
-      + ".ga-acik{font-size:14px;line-height:1.5;opacity:.9;margin:10px 0 0;overflow-wrap:anywhere}"
-      + ".ga-siklar{display:flex;flex-direction:column;gap:10px;margin-top:14px}"
-      + ".ga-sik{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:54px;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:18px;font-weight:850;cursor:pointer}"
-      + ".ga-sik:active{transform:scale(.98)}.ga-sik.s0{background:linear-gradient(135deg,#1e9e5a,#14784a);border-color:#7ff0b8}.ga-sik.s1{background:linear-gradient(135deg,#c9283a,#94182a);border-color:#ff9aa6}"
-      + ".ga-sik[disabled]{opacity:.6}"
-      + ".ga-not{font-size:13.5px;line-height:1.45;opacity:.85;margin-top:10px;text-align:center}"
-      + ".ga-cubuk{margin-top:10px}.ga-cubuk .sat{display:flex;justify-content:space-between;gap:10px;font-size:15.5px;font-weight:750;margin-bottom:5px}"
-      + ".ga-cubuk .bar{height:14px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}.ga-cubuk .bar u{display:block;height:100%;text-decoration:none;border-radius:8px;background:#ffd36b;transition:width .6s}"
-      + ".ga-cubuk.s0 .bar u{background:#3fd08b}.ga-cubuk.s1 .bar u{background:#ff5d6e}.ga-cubuk .sec{color:#ffd36b;font-size:13px;margin-left:6px}"
-      + ".ga-oyum{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:14.5px;font-weight:750}"
-      + ".ga-modal .ga-kart{margin:0}.ga-kapat{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}";
+      + ".gna-kart{position:relative;overflow:hidden;border-radius:20px;margin:4px 0 14px;padding:18px 16px 16px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(255,196,64,.28),transparent 55%),linear-gradient(140deg,#7a0f1c 0%,#4a0d2e 45%,#151b46 100%);border:2px solid rgba(255,206,92,.75);box-shadow:0 10px 30px rgba(180,20,40,.35),0 0 0 4px rgba(255,206,92,.12)}"
+      + ".gna-kart.canli{animation:gnaNabiz 2.4s ease-in-out infinite}"
+      + "@keyframes gnaNabiz{0%,100%{box-shadow:0 10px 30px rgba(180,20,40,.35),0 0 0 4px rgba(255,206,92,.12)}50%{box-shadow:0 10px 34px rgba(220,40,60,.55),0 0 0 8px rgba(255,206,92,.22)}}"
+      + ".gna-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}"
+      + ".gna-rozet{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#e8283c;color:#fff;font-size:12.5px;font-weight:850;letter-spacing:.06em}"
+      + ".gna-rozet i{width:8px;height:8px;border-radius:50%;background:#fff;animation:gnaYan 1.1s infinite}@keyframes gnaYan{50%{opacity:.25}}"
+      + ".gna-rozet.sonuc{background:#1e9e5a}.gna-rozet.yakin{background:#d88a12}"
+      + ".gna-sure{font-size:13.5px;font-weight:700;color:#ffe3a1;font-variant-numeric:tabular-nums}"
+      + ".gna-govde{display:flex;gap:12px;align-items:flex-start}.gna-govde svg{flex:none;width:64px;height:64px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}"
+      + ".gna-baslik{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd36b;margin:0 0 4px}"
+      + ".gna-soru{font-size:22px;line-height:1.22;font-weight:850;margin:0;overflow-wrap:anywhere;font-family:Georgia,'Times New Roman',serif}"
+      + ".gna-acik{font-size:14px;line-height:1.5;opacity:.9;margin:10px 0 0;overflow-wrap:anywhere}"
+      + ".gna-siklar{display:flex;flex-direction:column;gap:10px;margin-top:14px}"
+      + ".gna-sik{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:54px;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:18px;font-weight:850;cursor:pointer}"
+      + ".gna-sik:active{transform:scale(.98)}.gna-sik.s0{background:linear-gradient(135deg,#1e9e5a,#14784a);border-color:#7ff0b8}.gna-sik.s1{background:linear-gradient(135deg,#c9283a,#94182a);border-color:#ff9aa6}"
+      + ".gna-sik[disabled]{opacity:.6}"
+      + ".gna-not{font-size:13.5px;line-height:1.45;opacity:.85;margin-top:10px;text-align:center}"
+      + ".gna-cubuk{margin-top:10px}.gna-cubuk .sat{display:flex;justify-content:space-between;gap:10px;font-size:15.5px;font-weight:750;margin-bottom:5px}"
+      + ".gna-cubuk .bar{height:14px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}.gna-cubuk .bar u{display:block;height:100%;text-decoration:none;border-radius:8px;background:#ffd36b;transition:width .6s}"
+      + ".gna-cubuk.s0 .bar u{background:#3fd08b}.gna-cubuk.s1 .bar u{background:#ff5d6e}.gna-cubuk .sec{color:#ffd36b;font-size:13px;margin-left:6px}"
+      + ".gna-oyum{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:14.5px;font-weight:750}"
+      + ".gna-modal .gna-kart{margin:0}.gna-kapat{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer}";
     document.head.appendChild(s);
   }
 
@@ -81,35 +82,35 @@
   function kartHtml(modalda) {
     var d = S.d, e = evre(d); if (e === "yok") return "";
     var sec = d.secenekler || [], ust, govde = "", oyVer = e === "acik" && d.oyum == null;
-    if (e === "yakinda") ust = '<span class="ga-rozet yakin">YAKINDA</span><span class="ga-sure" data-ga-sure="acilis">' + saat(d.acilis) + "'de açılıyor · " + kalan(ms(d.acilis) - an()) + "</span>";
-    else if (e === "acik") ust = '<span class="ga-rozet"><i></i>CANLI ANKET</span><span class="ga-sure" data-ga-sure="kapanis">Kapanışa ' + kalan(ms(d.kapanis) - an()) + " · " + saat(d.kapanis) + "</span>";
-    else ust = '<span class="ga-rozet sonuc">SONUÇLAR</span><span class="ga-sure">Anket ' + saat(d.kapanis) + "'de kapandı</span>";
+    if (e === "yakinda") ust = '<span class="gna-rozet yakin">YAKINDA</span><span class="gna-sure" data-gna-sure="acilis">' + saat(d.acilis) + "'de açılıyor · " + kalan(ms(d.acilis) - an()) + "</span>";
+    else if (e === "acik") ust = '<span class="gna-rozet"><i></i>CANLI ANKET</span><span class="gna-sure" data-gna-sure="kapanis">Kapanışa ' + kalan(ms(d.kapanis) - an()) + " · " + saat(d.kapanis) + "</span>";
+    else ust = '<span class="gna-rozet sonuc">SONUÇLAR</span><span class="gna-sure">Anket ' + saat(d.kapanis) + "'de kapandı</span>";
     if (oyVer) {
-      govde = '<div class="ga-siklar">' + sec.map(function (s, i) { return '<button type="button" class="ga-sik s' + i + '" data-ga-sec="' + i + '">' + k(s) + "</button>"; }).join("") + "</div>"
-        + '<div class="ga-not">Herkesin <b>1 oy</b> hakkı var. Oy verdikten sonra değiştirilemez.' + (d.toplam ? " Şimdiye kadar <b>" + Number(d.toplam).toLocaleString("tr-TR") + "</b> oyuncu oy kullandı." : "") + "</div>";
+      govde = '<div class="gna-siklar">' + sec.map(function (s, i) { return '<button type="button" class="gna-sik s' + i + '" data-gna-sec="' + i + '">' + k(s) + "</button>"; }).join("") + "</div>"
+        + '<div class="gna-not">Herkesin <b>1 oy</b> hakkı var. Oy verdikten sonra değiştirilemez.' + (d.toplam ? " Şimdiye kadar <b>" + Number(d.toplam).toLocaleString("tr-TR") + "</b> oyuncu oy kullandı." : "") + "</div>";
     } else if (e === "yakinda") {
-      govde = '<div class="ga-not" style="text-align:left">Anket açılınca buradan oy kullanabileceksin. Herkesin 1 oy hakkı var.</div>';
+      govde = '<div class="gna-not" style="text-align:left">Anket açılınca buradan oy kullanabileceksin. Herkesin 1 oy hakkı var.</div>';
     } else if (Array.isArray(d.dagilim)) {
       var t = Number(d.toplam || 0);
       govde = sec.map(function (s, i) {
         var n = Number(d.dagilim[i] || 0), y = yuzde(n, t);
-        return '<div class="ga-cubuk s' + i + '"><div class="sat"><span>' + k(s) + (d.oyum === i ? '<span class="sec">✓ senin oyun</span>' : "") + "</span><span>%" + String(y).replace(".", ",") + " · " + n.toLocaleString("tr-TR") + " oy</span></div><div class=\"bar\"><u style=\"width:" + y + '%"></u></div></div>';
-      }).join("") + '<div class="ga-not">Toplam <b>' + t.toLocaleString("tr-TR") + "</b> oy" + (e === "acik" ? " · sonuçlar anket sürerken değişebilir" : "") + "</div>";
+        return '<div class="gna-cubuk s' + i + '"><div class="sat"><span>' + k(s) + (d.oyum === i ? '<span class="sec">✓ senin oyun</span>' : "") + "</span><span>%" + String(y).replace(".", ",") + " · " + n.toLocaleString("tr-TR") + " oy</span></div><div class=\"bar\"><u style=\"width:" + y + '%"></u></div></div>';
+      }).join("") + '<div class="gna-not">Toplam <b>' + t.toLocaleString("tr-TR") + "</b> oy" + (e === "acik" ? " · sonuçlar anket sürerken değişebilir" : "") + "</div>";
     } else if (e === "kapandi") {
-      govde = '<div class="ga-not">Anket kapandı. Toplam ' + Number(d.toplam || 0).toLocaleString("tr-TR") + " oy kullanıldı.</div>";
+      govde = '<div class="gna-not">Anket kapandı. Toplam ' + Number(d.toplam || 0).toLocaleString("tr-TR") + " oy kullanıldı.</div>";
     }
-    return '<div class="ga-kart' + (e === "acik" ? " canli" : "") + '" data-ga-id="' + Number(d.id) + '"><div class="ga-ust">' + ust + "</div>"
-      + '<div class="ga-govde">' + SANDIK + '<div style="min-width:0"><p class="ga-baslik">' + k(d.baslik) + '</p><p class="ga-soru">' + k(d.soru) + "</p></div></div>"
-      + (d.aciklama ? '<p class="ga-acik">' + k(d.aciklama) + "</p>" : "") + govde + "</div>"
-      + (modalda ? '<button type="button" class="ga-kapat" data-ga-kapat="1">' + (oyVer ? "Sonra oy vereceğim" : "Kapat") + "</button>" : "");
+    return '<div class="gna-kart' + (e === "acik" ? " canli" : "") + '" data-gna-id="' + Number(d.id) + '"><div class="gna-ust">' + ust + "</div>"
+      + '<div class="gna-govde">' + SANDIK + '<div style="min-width:0"><p class="gna-baslik">' + k(d.baslik) + '</p><p class="gna-soru">' + k(d.soru) + "</p></div></div>"
+      + (d.aciklama ? '<p class="gna-acik">' + k(d.aciklama) + "</p>" : "") + govde + "</div>"
+      + (modalda ? '<button type="button" class="gna-kapat" data-gna-kapat="1">' + (oyVer ? "Sonra oy vereceğim" : "Kapat") + "</button>" : "");
   }
 
   function bagla(kok) {
     if (!kok) return;
-    kok.querySelectorAll("[data-ga-sec]").forEach(function (b) {
-      b.onclick = function () { oyla(Number(b.getAttribute("data-ga-sec"))); };
+    kok.querySelectorAll("[data-gna-sec]").forEach(function (b) {
+      b.onclick = function () { oyla(Number(b.getAttribute("data-gna-sec"))); };
     });
-    var kp = kok.querySelector("[data-ga-kapat]"); if (kp) kp.onclick = function () { if (typeof modalKapat === "function") modalKapat(); };
+    var kp = kok.querySelector("[data-gna-kapat]"); if (kp) kp.onclick = function () { if (typeof modalKapat === "function") modalKapat(); };
   }
 
   function tazeleCiz() {
@@ -142,7 +143,7 @@
     if (document.getElementById("modal")) { S.bekle = (S.bekle || 0) + 1; if (S.bekle < 60) setTimeout(pencereAc, 3000); return; }
     S.bekle = 0;
     ls(anahtar, "1"); stil();
-    var m = modal('<div class="ga-modal" id="gaModal">' + kartHtml(true) + "</div>");
+    var m = modal('<div class="gna-modal" id="gaModal">' + kartHtml(true) + "</div>");
     bagla(m);
   }
 
@@ -159,8 +160,8 @@
   };
   // innerHTML ile basılan kartın düğmeleri: Gündem çizilince bağlanır.
   document.addEventListener("click", function (ev) {
-    var b = ev.target && ev.target.closest && ev.target.closest("#gaKartYer [data-ga-sec]");
-    if (b && !b.onclick) { ev.preventDefault(); oyla(Number(b.getAttribute("data-ga-sec"))); }
+    var b = ev.target && ev.target.closest && ev.target.closest("#gaKartYer [data-gna-sec]");
+    if (b && !b.onclick) { ev.preventDefault(); oyla(Number(b.getAttribute("data-gna-sec"))); }
   }, true);
 
   // Oyun açılınca: oturum hazır olduğunda bir kez sor, anket açıksa pencereyi aç.
@@ -183,10 +184,10 @@
     var e = evre(S.d);
     if (sonEvre && e !== sonEvre) { sonEvre = e; durumAl(true).then(function () { tazeleCiz(); pencereAc(); }, function () {}); return; }
     sonEvre = e;
-    document.querySelectorAll("[data-ga-sure]").forEach(function (x) {
-      var tur = x.getAttribute("data-ga-sure");
+    document.querySelectorAll("[data-gna-sure]").forEach(function (x) {
+      var tur = x.getAttribute("data-gna-sure");
       x.textContent = tur === "acilis" ? saat(S.d.acilis) + "'de açılıyor · " + kalan(ms(S.d.acilis) - an()) : "Kapanışa " + kalan(ms(S.d.kapanis) - an()) + " · " + saat(S.d.kapanis);
     });
   }, 1000);
-  window.genelAnketAc = function () { durumAl(true).then(function () { ls("gaGosterildi" + (S.d && S.d.id), ""); var m = el("modal"); if (m) m.remove(); if (evre(S.d) !== "yok") { stil(); var w = modal('<div class="ga-modal" id="gaModal">' + kartHtml(true) + "</div>"); bagla(w); } }, hata); };
+  window.genelAnketAc = function () { durumAl(true).then(function () { ls("gaGosterildi" + (S.d && S.d.id), ""); var m = el("modal"); if (m) m.remove(); if (evre(S.d) !== "yok") { stil(); var w = modal('<div class="gna-modal" id="gaModal">' + kartHtml(true) + "</div>"); bagla(w); } }, hata); };
 })();

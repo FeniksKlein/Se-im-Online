@@ -88,6 +88,10 @@ const shot = process.argv[2];
         assert.equal(kucukYazi, 0, `${ad} ${w}px 16 px'den küçük giriş alanı`);
       };
 
+      // 22.12.2026 hatası: oyuncu önce Gündem'i açar; genel anketin stili bu ekranın stilini engellememeli
+      await page.evaluate(() => { const e = API.rpc; API.rpc = async (ad, a) => ad === 'genel_anket_durum' ? { var: true, id: 7, baslik: 'Oyun Yönetimi Soruyor', soru: 'Deneme sorusu', aciklama: 'Açıklama', secenekler: ['A', 'B'], acilis: new Date(Date.now() - 36e5).toISOString(), kapanis: new Date(Date.now() - 6e4).toISOString(), simdi: new Date().toISOString(), oyum: null, toplam: 3, dagilim: [2, 1] } : e(ad, a);
+        window.sandikGundemHtml(); });
+      await page.waitForFunction(() => document.getElementById('genelAnketStil') && document.getElementById('gorevAnketStil'));
       /* ---------- 1) Görev Masası: iki makam, sekmeler, kısayollar, görevler ---------- */
       await page.evaluate(() => { D.sekme = 'devlet'; D.yigin = []; gorevMasasiAc(); });
       await page.waitForSelector('#gaMasa .ga-hero');
@@ -146,6 +150,8 @@ const shot = process.argv[2];
       varMi('Açık', ['Yeni anket', '2 anket sonucu kararını bekliyor', 'Yerel seçimde ittifak yapalım mı?', 'Bahar şenliği hangi ilde yapılsın?', 'Gökkuşağı Çevre ve Doğa Koruma Derneği', 'Muğla üyeleri', 'Senin oyun',
         'Yüksek Mahkeme adayı', 'Sonuç, anket bitince açıklanır', 'Anket açıldıktan sonra partiye katılanlar', 'saat kaldı', 'Oyun gizlidir']);
       assert.equal(await page.locator('#gaAnket [data-ga-kart].bekle').count(), 2);
+      const bic = await page.evaluate(() => { const c = (q) => getComputedStyle(document.querySelector(q)); return [c('.an-tab').display, c('.an-k').borderRadius, c('#gaAnket .ga-op').display, c('#gaAnket .ga-b').borderRadius, c('.an-s').fontWeight]; });
+      assert.deepEqual(bic, ['flex', '18px', 'flex', '13px', '800'], 'Anketler ekranı tasarımsız');
       await tasma('anket'); await foto('5_anket');
       t = await tab('biten'); varMi('Sonuçlar', ['Parti logosu yenilensin mi?', '%70', 'Sonucu yalnız yönetim görür', '120 oy']); await tasma('biten'); await foto('5a_sonuclar');
       t = await tab('yonet'); varMi('Yönetim', ['Sonucu uygula', 'Uygulanmasın', 'Henüz belirlenmedi', 'Oylar eşit', 'Yüksek Mahkeme koltuğu', 'Alkım Sağlam', 'Aday anketi aç', 'Kimler anket açabilsin?', 'Selin Aksoy', 'Yetki ver', 'Geri al']);

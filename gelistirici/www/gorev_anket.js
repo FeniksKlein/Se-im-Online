@@ -48,8 +48,8 @@
   };
 
   function stil() {
-    if (document.getElementById('gaStil')) return;
-    var s = document.createElement('style'); s.id = 'gaStil';
+    if (document.getElementById('gorevAnketStil')) return;
+    var s = document.createElement('style'); s.id = 'gorevAnketStil';
     s.textContent = [
       '.ga-hero{position:relative;overflow:hidden;border-radius:20px;padding:18px 16px 16px;margin-bottom:12px;color:#fff;background:radial-gradient(120% 100% at 100% 0%,rgba(241,195,91,.30),transparent 60%),linear-gradient(140deg,#2a2140 0%,#1b2452 60%,#16324a 100%);border:1px solid rgba(241,195,91,.30)}',
       '.ga-hero.anket{background:radial-gradient(120% 100% at 100% 0%,rgba(139,108,255,.38),transparent 60%),linear-gradient(140deg,#231a4a 0%,#1b2452 60%,#16324a 100%);border-color:rgba(160,140,255,.35)}',

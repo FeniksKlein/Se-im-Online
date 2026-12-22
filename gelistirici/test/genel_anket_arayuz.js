@@ -30,20 +30,20 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     await p.evaluate(async () => { API = window.API_TEST; D.durum = await API.rpc('durum'); sekmeAc('gundem'); });
     await p.waitForTimeout(3000); await p.evaluate(() => { if (document.getElementById('modal') && !document.getElementById('gaModal')) modalKapat(); });
     // açılış penceresi kendiliğinden gelir
-    await p.waitForSelector('#gaModal .ga-sik', { timeout: 15000 });
+    await p.waitForSelector('#gaModal .gna-sik', { timeout: 15000 });
     await p.screenshot({ path: path.join(klasor, gen + '_1_pencere.png') });
     await p.evaluate(() => modalKapat());
     await p.waitForTimeout(400);
     const ilk = await p.evaluate(() => { const ic = document.getElementById('icerik'); return ic && ic.firstElementChild && ic.firstElementChild.id; });
     assert.equal(ilk, 'gaKartYer', gen + ': kart Gündem\'in en üstünde değil');
     await p.screenshot({ path: path.join(klasor, gen + '_2_gundem.png'), clip: { x: 0, y: 0, width: gen, height: 900 } });
-    const tasma = await p.evaluate(() => document.querySelector('#gaKartYer .ga-kart').scrollWidth > document.querySelector('#gaKartYer .ga-kart').clientWidth + 1);
+    const tasma = await p.evaluate(() => document.querySelector('#gaKartYer .gna-kart').scrollWidth > document.querySelector('#gaKartYer .gna-kart').clientWidth + 1);
     assert.equal(tasma, false, gen + ': kart taşıyor');
     // oy ver: onay penceresi → evet
-    await p.click('#gaKartYer [data-ga-sec="0"]');
+    await p.click('#gaKartYer [data-gna-sec="0"]');
     await p.waitForSelector('#evet'); await p.screenshot({ path: path.join(klasor, gen + '_3_onay.png') });
     await p.click('#evet');
-    await p.waitForSelector('#gaKartYer .ga-cubuk', { timeout: 5000 });
+    await p.waitForSelector('#gaKartYer .gna-cubuk', { timeout: 5000 });
     await p.screenshot({ path: path.join(klasor, gen + '_4_sonuc.png'), clip: { x: 0, y: 0, width: gen, height: 900 } });
     assert.equal(await p.evaluate(() => window.__oy), 0);
     // aynı oturumda pencere yeniden açılmaz
