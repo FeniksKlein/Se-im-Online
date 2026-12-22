@@ -579,6 +579,7 @@
     if (m && my) { try { return my(m); } catch (e) {} }
     if (p.gb) return 'Genel Başkan';
     if (p.gby) return 'Genel Başkan Yardımcısı';
+    if (p.unvan) return p.unvan; // 22.12.2026 #3199: Yüksek Mahkeme üyesi, il başkanı, oda başkanı… (sunucu: durum.profil.unvan)
     return 'Vatandaş';
   }
   function siradakiSecim(d) {

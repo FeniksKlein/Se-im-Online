@@ -73,6 +73,16 @@ const shot = process.argv[2];
     assert.match(afis, /yayınevine gelen 1 dosya/, et('afiş gelen'));
     await cek('vitrin_afis');
 
+    // 22.12.2026 #3202/#3226: baskısı biten kitapta haklarını geri alma Dosyalarım'da görünür
+    await page.evaluate(() => { window.ESKI_PANEL = PANEL; PANEL = () => { const p = ESKI_PANEL(), k = p.kitaplar.find(x => x.id === 47); k.stok = 0; k.geri_alma = window.GA; return p; }; window.GA = { uygun: false, zaman: new Date().toISOString(), neden: 'Baskı tükendi. Yayınevi 25.12 11:03 saatine kadar yeni baskı yapmazsa haklarını geri alabilirsin.' }; });
+    await page.evaluate(async () => { await soKitapVitriniAc(); soKitapSekme('dosya'); }); await page.waitForSelector('.kt-dosya');
+    let gv = await page.textContent('#ktGovde'); assert.match(gv, /25\.12 11:03 saatine kadar/, et('bekleme tarihi')); assert.ok(!/Haklarını geri al/.test(gv), et('süre dolmadan düğme yok'));
+    await page.evaluate(async () => { window.GA = { uygun: true, neden: 'Yayınevi kapandı; kitabının haklarını hemen geri alabilirsin.' }; await soKitapVitriniAc(); soKitapSekme('dosya'); });
+    await page.waitForSelector('button[onclick^="soKitapHakGeri"]'); assert.deepEqual(await tasma(), [], et('hak geri taşma')); await page.locator('button[onclick^="soKitapHakGeri"]').scrollIntoViewIfNeeded(); await cek('hak_geri');
+    await page.click('button[onclick^="soKitapHakGeri"]'); await page.waitForSelector('#evet'); await page.click('#evet');
+    await page.waitForFunction(() => calls.some(c => c.ad === 'uc_kitap_islem' && c.a.p_islem === 'haklari_geri_al' && c.a.p_id === 47));
+    await page.evaluate(async () => { PANEL = ESKI_PANEL; calls.length = 0; await soKitapVitriniAc(); soKitapSekme('vitrin'); }); await page.waitForSelector('.kt-dosya-afis');
+
     // 2) Dosyalarım sekmesi
     await page.click('.kt-dosya-afis');
     await page.waitForSelector('.kt-dosya');

@@ -456,7 +456,10 @@ function eserHtml(g){
  var bloklar=gecmis.map(function(x){
   var d=[];
   if(x.durum==="teklif"&&yeniSunucu())d.push('<button type="button" class="tehlike" onclick="soDosyaGeriCek('+id(x.id)+')">Bu yayınevinden geri çek</button>');
-  return '<div class="kt-yv"><div class="kt-yv-bas"><b>'+e(x.yayinevi_ad||"Yayınevi")+(x.yayinevi_sahip?' <span class="kt-not">· sahibi '+e(x.yayinevi_sahip)+'</span>':'')+'</b><small>'+durumEtiket(x)+'</small></div>'+adimlarHtml(x)+(d.length?'<div class="kt-dugmeler">'+d.join("")+'</div>':'')+'</div>';
+  // 22.12.2026 #3202/#3226: haklarını geri alma bu ekranda hiç yoktu (yalnız eski "Kitap ve yayınevi" ekranındaydı)
+  var ga=x.durum==="yayinda"&&x.geri_alma,gaNot=ga&&(ga.uygun||ga.zaman)?'<p class="kt-not" style="margin-top:8px">'+e(ga.neden)+'</p>':'';
+  if(ga&&ga.uygun)d.push('<button type="button" class="birincil" onclick="soKitapHakGeri('+id(x.id)+')">Haklarını geri al</button>');
+  return '<div class="kt-yv"><div class="kt-yv-bas"><b>'+e(x.yayinevi_ad||"Yayınevi")+(x.yayinevi_sahip?' <span class="kt-not">· sahibi '+e(x.yayinevi_sahip)+'</span>':'')+'</b><small>'+durumEtiket(x)+'</small></div>'+adimlarHtml(x)+gaNot+(d.length?'<div class="kt-dugmeler">'+d.join("")+'</div>':'')+'</div>';
  }).join("");
  var b=[];
  b.push('<button type="button" onclick="soDosyaOku('+id(k.id)+')">Kitabımı oku</button>');
@@ -970,6 +973,11 @@ window.soDosyaGonder=function(kid){
   var ok=await dosyaIslem("kopya_gonder",k.id,{yayinevi:id(m.querySelector("#ktDosyaYv").value)},"Kitabın yayınevine gönderildi. Aşamaları Dosyalarım'dan takip edebilirsin.");
   if(!ok&&document.body.contains(b))b.disabled=false;
  };
+};
+window.soKitapHakGeri=async function(kid){
+ var k=tumBul(kid);if(!k)return;
+ var ok=typeof onayla!=="function"||await onayla("Haklarını geri al","«"+e(k.baslik)+"» "+e(k.yayinevi_ad||"")+" yayınevinden alınacak ve vitrinden kalkacak. Satış geçmişin ve satın alanların kitaplığı korunur. Sonra kitabını başka bir yayınevine gönderebilirsin.","Haklarımı geri al",true);
+ if(ok)return dosyaIslem("haklari_geri_al",kid,{},"Kitabın hakları artık sende. Şimdi başka bir yayınevine gönderebilirsin.");
 };
 window.soDosyaGeriCek=async function(kid){
  var k=tumBul(kid);if(!k)return;

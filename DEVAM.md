@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-21 · YÖNETİME YAZ HATALARI: KİTAP HAKLARINI GERİ ALMA, KİMLİK KARTI GÖREVİ (Ercan: "destek taleplerini cevapla, hata varsa düzelt")
+- **#3202, #3226 (ekran):** `kitap_vitrini.js` Dosyalarım kartında "Haklarını geri al" düğmesi ve bekleme tarihi yoktu (yalnız eski Kitap ve yayınevi ekranındaydı). Eklendi: `soKitapHakGeri` → `uc_kitap_islem('haklari_geri_al')`.
+- **#3199 (sunucu CANLIDA + ekran):** kimlik kartı GÖREV satırı yalnız `makamlar`/GB/GBY'ye bakıyordu; Yüksek Mahkeme üyesi "Vatandaş" görünüyordu. `durum.profil.unvan` eklendi, `rolYaz` yedek olarak onu yazar. SQL: `zz_20261222_kimlik_unvan.sql`.
+- Test: `kitap_dosya_arayuz.js` (düğme, tarih, işlem).
+
 ## 22.12.2026 — 2026.12.22-20 · ANKET ŞIKLARINI OYUNCU YAZAR (Ercan: "şık belirleme manuel olsun, oyuncu şıkları yazsın")
 - Hazır Evet/Hayır seçenekleri kalktı; pencere iki boş şıkla açılır, "+ Şık ekle" ile parti/baro 6, dernek 5 şıkka kadar. Yalnız ekran (`gorev_anket.js`).
 

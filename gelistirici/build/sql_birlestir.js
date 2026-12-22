@@ -616,7 +616,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Yılın Enleri'ne 4 yeni dal (vali, parti, şirket, il başkanı). yilin_enleri.sql'den SONRA (yerinde yamalar).
   'zz_20261222_yilin_enleri_yeni_dallar.sql',
   // 22.12.2026: Kurum kararı — anket sonucunu başkan uygular/uygulamaz; Baro avukatlık taban ücreti. makam_gorev_anket'ten SONRA.
-  'zz_20261222_kurum_karar.sql'];
+  'zz_20261222_kurum_karar.sql',
+  'zz_20261222_kimlik_unvan.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
