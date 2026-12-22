@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-20 · ANKET ŞIKLARINI OYUNCU YAZAR (Ercan: "şık belirleme manuel olsun, oyuncu şıkları yazsın")
+- Hazır Evet/Hayır seçenekleri kalktı; pencere iki boş şıkla açılır, "+ Şık ekle" ile parti/baro 6, dernek 5 şıkka kadar. Yalnız ekran (`gorev_anket.js`).
+
 ## 22.12.2026 — 2026.12.22-19 · ANKETLER VE GÖREV MASASI TASARIMSIZ GÖRÜNÜYORDU (Ercan'ın ekran görüntüsü: düz yazı, dev "+")
 - **Neden:** `genel_anket.js` ve `gorev_anket.js` aynı stil kimliğini (`gaStil`) ve `ga-` sınıflarını kullanıyordu. Gündem açılınca genel anketin stili önce yükleniyor, diğeri "zaten var" sanıp yüklemiyordu.
 - **Düzeltme:** genel anket `genelAnketStil` + `gna-`; Görev Masası/Anketler `gorevAnketStil` + `ga-`/`an-`.

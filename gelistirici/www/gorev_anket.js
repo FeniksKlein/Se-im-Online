@@ -378,8 +378,7 @@
     var m = modal('<div class="ga-f"><h3 class="ga-h3">Yeni anket</h3>' +
       '<label for="gaSoru">Sorun ne?</label><input type="text" id="gaSoru" maxlength="200" autocomplete="off" placeholder="Örn. Yerel seçimde ittifak yapalım mı?">' +
       '<div id="gaAcikKap"><button type="button" class="an-link" id="gaAcikGoster">+ Açıklama ekle</button><textarea id="gaAcik" maxlength="500" style="display:none;margin-top:8px" aria-label="Açıklama" placeholder="Kısa bilgi (isteğe bağlı)"></textarea></div>' +
-      '<label style="margin-top:6px">Cevaplar</label>' + grup('tur', [['eh', 'Evet / Hayır'], ['ehk', 'Evet / Hayır / Kararsızım'], ['ozel', 'Kendim yazacağım']], 'eh') +
-      '<div id="gaOzel" style="display:none;margin-top:10px"><div id="gaSecler"></div><button type="button" class="an-link" id="gaSecEkle">+ Cevap ekle</button></div>' +
+      '<label style="margin-top:6px">Şıkları yaz</label><div id="gaSecler"></div><button type="button" class="an-link" id="gaSecEkle">+ Şık ekle</button>' +
       '<label for="gaKime">Kime soruyorsun?</label><select id="gaKime">' + ac.map(function (a) { return '<option value="' + esc(a[0]) + '"' + (a[0] === onSecim ? ' selected' : '') + '>' + esc(a[1]) + '</option>'; }).join('') + '</select>' +
       '<label>Ne kadar sürsün?</label>' + grup('sure', sure.map(function (x) { return [x, sureAd(x)]; }), 24) +
       '<label>Sonucu kim görsün?</label>' + grup('gizli', [['0', 'Herkes'], ['1', 'Yalnız yönetim']], '0') +
@@ -389,11 +388,11 @@
     var kime = md.querySelector('#gaKime'), secler = md.querySelector('#gaSecler'), n = 0;
     function deger(ad) { return md.querySelector('[data-an-grup="' + ad + '"] [aria-pressed=true]').getAttribute('data-v'); }
     function enCok() { return kime.value.indexOf('dernek|') === 0 ? (ay.dernek_secenek_en_cok || 5) : (ay.secenek_en_cok || 6); }
-    function ekle() { if (n >= enCok()) return tst('En çok ' + enCok() + ' cevap olabilir.', true); n++; var i = document.createElement('input'); i.type = 'text'; i.className = 'ga-secenek'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = n + '. cevap'; secler.appendChild(i); }
+    function ekle() { if (n >= enCok()) return; n++; var i = document.createElement('input'); i.type = 'text'; i.className = 'ga-secenek'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = n + '. şık'; i.setAttribute('aria-label', n + '. şık'); secler.appendChild(i); return i; }
     function kural() {
       var d = kime.value.indexOf('dernek|') === 0;
       md.querySelector('#gaAcikKap').style.display = d ? 'none' : '';
-      md.querySelector('#gaOzel').style.display = deger('tur') === 'ozel' ? '' : 'none';
+      md.querySelector('#gaSecEkle').style.display = n >= enCok() ? 'none' : '';
       md.querySelector('#gaYonetimKim').textContent = deger('gizli') === '0' ? 'Oy veren herkes sonucu görür.' : 'Üyeler sonucu hiç göremez. Görenler: ' + (d ? 'dernek başkanı ve yönetim kurulu.' : kime.value === 'baro|uye' ? 'baro başkanı.'
         : 'Genel Başkan ve yardımcıları' + (kime.value === 'parti|il' ? ', bir de ilin başkanı.' : '.'));
       md.querySelector('#gaKural').textContent = d ? 'Yalnız şu anki üyeler oy kullanır.'
@@ -406,14 +405,14 @@
       var b = e.target.closest && e.target.closest('[data-an-grup] button'); if (!b) return;
       b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); kural();
     });
-    md.querySelector('#gaSecEkle').onclick = ekle;
+    md.querySelector('#gaSecEkle').onclick = function () { var i = ekle(); kural(); if (i) i.focus(); };
     md.querySelector('#gaAcikGoster').onclick = function () { this.style.display = 'none'; var t = md.querySelector('#gaAcik'); t.style.display = ''; t.focus(); };
     md.querySelector('#gaGonder').onclick = function () {
-      var b = this, k = kime.value.split('|'), soru = md.querySelector('#gaSoru').value.trim(), sure_ = +deger('sure'), tur = deger('tur'), gizli = deger('gizli') === '1';
-      var sec = tur === 'eh' ? ['Evet', 'Hayır'] : tur === 'ehk' ? ['Evet', 'Hayır', 'Kararsızım'] : [].map.call(secler.querySelectorAll('input'), function (i) { return i.value.trim(); }).filter(Boolean);
+      var b = this, k = kime.value.split('|'), soru = md.querySelector('#gaSoru').value.trim(), sure_ = +deger('sure'), gizli = deger('gizli') === '1';
+      var sec = [].map.call(secler.querySelectorAll('input'), function (i) { return i.value.trim(); }).filter(Boolean);
       if (soru.length < 10) return tst('Soruyu en az 10 karakterle yaz.', true);
-      if (sec.length < 2) return tst('En az 2 cevap yaz.', true);
-      if (sec.length > enCok()) return tst('En çok ' + enCok() + ' cevap olabilir.', true);
+      if (sec.length < 2) return tst('En az 2 şık yaz.', true);
+      if (sec.length > enCok()) return tst('En çok ' + enCok() + ' şık olabilir.', true);
       var is = k[0] === 'dernek' ? function () { return rpc('dernek_oylama_ac', { p_dernek: +k[1], p_kapsam: k[2], p_soru: soru, p_secenekler: sec, p_saat: sure_, p_gizli: gizli }).then(function () { return null; }); }
         : function () { return rpc('kurum_anket_ac', { p_kurum: k[0], p_kapsam: k[1], p_soru: soru, p_secenekler: sec, p_saat: sure_, p_aciklama: md.querySelector('#gaAcik').value.trim() || null, p_gizli: gizli, p_il: null }); };
       calistir(b, is, 'Anket açıldı; üyelere bildirim gönderildi.').then(function (r) { modalKapat(); if (!document.getElementById('gaAnket')) { window.anketlerAc(); } else anketTazele(r); }).catch(function () {});
