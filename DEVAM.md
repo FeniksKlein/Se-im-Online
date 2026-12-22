@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 (3) · OTOMATİK SOHBET MESAJLARI MODERATÖR KODUYLA GÖRÜNMEZ (Ercan: "Bu mesajı mesela G4 yazmadı… düzenleme yap")
+- **Sebep:** `canlilik_mesaj` ve `yo_soru_tg` "ilk yönetici" adına yazıyordu; 18.12'de baş moderatörler yönetici olunca (olusturma eşit) G-03/G-04/G-12 seçilebiliyordu.
+- **Sunucu (CANLIDA, migration `otomatik_mesaj_imza_20261222`; kaynak `gelistirici/sql/zz_20261222_otomatik_mesaj_imza.sql` = `migrations/20261222_otomatik_mesaj_imza.sql`):** `oyun.mesajlar.otomatik`; imza "Otomatik Mesaj" (sohbet_oku, sohbet_ozet_asil, sabit liste, alıntı, sohbet nöbeti), `benim` false. Yazan hesap artık kurucu. Eski otomatik mesajlar işaretlendi.
+- **Kural:** yeni bir otomatik sohbet mesajı eklenirse `oyun.canlilik_mesaj` kullan ya da `otomatik = true` yaz. Moderatörün hazır metinle gönderdiği uyarı elle yazılmış sayılır, G-kodu kalır.
+- Ekran değişmedi; canlı paket ve mağaza sürümü gerekmedi. Eski tanımlar `bakim.fonksiyon_yedek` ('2026-12-22 otomatik mesaj imza').
+
 ## 22.12.2026 — 2026.12.22-2 · GENEL BAŞKANLIK MAKAMI (gbm_*) — YAYINDA (Ercan: "Kur", "Yayına al"; 03:05)
 - **İstek (Ercan):** Genel başkana tam koordine özel panel; aday atamalarını yönetme; Partim sayfasını sadeleştirme; tüzük sayfasını düzenleme; disiplin kurulu üyelerine dosya ekranı; yardımcı atama + görev tanımı; yardımcıya görevine göre masa; il başkanı atarken aynı görünüm; aday belirlerken **özgeçmiş (CV)**: kaç gündür oyunda, son giriş, aktiflik oranı, parti geçmişi, görevler, ön seçimde aldığı oy; tanıtım yardımcısına Kürsü masası; kurumsal görünüm.
 - **Ekran:** `gelistirici/www/genel_baskanlik.js` (derle.js'te `canli_guncelleme.js`'ten hemen önce, EN DIŞ sarma). Ekranlar: `gbmAc()` Makam (rolüne göre: Genel Başkan / Yardımcı / Disiplin Kurulu / İl Başkanı / Sözcü; "Masandaki işler", parti nabzı, masalar, seçim takvimi, kurmay heyeti) · `gbmMasaAc(kod)` aday, teskilat, yerel, tanitim, mali, hukuk, halkla, dis, kimlik · `gbmKadroAc()` kadro (arama, il, süzgeç, sıralama; seçim kipinde "ata" akışı) · `gbmCvAc(kad)` özgeçmiş, `gbmCvKat(kad)` açık pencerenin üstünde özgeçmiş · `gbmKurmayAc()` koltuklar + görev şablonu + yetkiler tek pencerede · `gbmDisiplinAc()` benden beklenen oylar, dosya aşama şeridi, kurul kadrosu · `partiTuzukEkrani` yeni görünüm (kapak, madde dizini, işleyen hükümler, 3 hazır şablon).
