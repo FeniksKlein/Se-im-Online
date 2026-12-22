@@ -14,6 +14,7 @@
    22.12.2026 (2026.12.22-5): salon sekmeleri (Tutanak · Oylama · Gündem · Sıram · Divan), resmî tutanak düzeni
    (yazı boyutu, kâğıt/gece, sade, geniş okuma, arşivde arama · içindekiler · söz alanlar · devam cetveli),
    hitap ve önerge şablonları, milletvekili sıra kartı, Genel Kurul çalışma düzeni.
+   22.12.2026 (2026.12.22-6): oy cetveli (kim ne oy verdi: gk_oy_cetveli) ve vekilin devam/ödenek kesintisi durumu (gk_devam_durumum).
    ===================================================================== */
 (function () {
   'use strict';
@@ -307,6 +308,10 @@
       '.gk-suz{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px 12px;border-radius:10px;background:#2a2110;border:1px solid rgba(217,178,91,.5);font-size:13.5px;color:var(--txt)}.gk-suz span{flex:1;min-width:0;overflow-wrap:anywhere}',
       '.gk-dv{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.gk-dv:first-child{border-top:0}.gk-dv i{flex:0 0 10px;height:10px;border-radius:50%}.gk-dv .ad{flex:0 0 74px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.gk-dv .cb{flex:1;min-width:0;height:8px;border-radius:99px;background:#262f52;overflow:hidden}.gk-dv .cb u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d9b25b,#ffcf6e)}.gk-dv .sy{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--txt2);font-size:13px}',
+      '.gk-odenek{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(47,191,113,.1);border:1px solid rgba(47,191,113,.35)}.gk-odenek b{display:block;font-size:14.5px;color:#8af0b9}.gk-odenek span{display:block;font-size:13px;line-height:1.45;color:var(--txt2);margin-top:3px}',
+      '.gk-odenek.var{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.45)}.gk-odenek.var b{color:#ffb3ae}',
+      '.gk-oyg{margin-top:12px}.gk-oyg h4{margin:0 0 4px;font-size:13px;letter-spacing:.08em;font-weight:800}.gk-oyg.k h4{color:#6ee7a6}.gk-oyg.r h4{color:#ff8a80}.gk-oyg.c h4{color:#ffd27a}',
+      '.gk-dort{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.gk-dort .gk-mini{min-height:44px}',
       '.gk-adlar{font-size:13.5px;line-height:1.6;color:var(--txt2);margin-top:6px;overflow-wrap:anywhere}.gk-adlar b{color:var(--txt)}',
       '@media (max-width:340px){.gk-nav{gap:4px}.gk-nav button{font-size:12px;padding:6px 0}.gk-oku button{padding:6px 9px}.gk-k4 b{font-size:15.5px}.gk-sk .kim b{font-size:16.5px}}',
       '@media (max-width:340px){.gk-ust b{font-size:15px}.gk-d.dev{font-size:18px}.gk-akis{font-size:15px}.gk-uc .gk-d{font-size:13.5px}}'
@@ -368,7 +373,8 @@
         (ht ? '<div class="gk-not">Günün hatibi: <b>' + esc(ht.ad) + '</b>' + (ht.kisa ? ' (' + esc(ht.kisa) + ')' : '') + ' · ' + (ht.alkis || 0) + ' alkış</div>' + (ht.alinti ? '<div class="gk-alinti">“' + esc(String(ht.alinti).replace(/[.…\s]+$/, '')) + '…”</div>' : '') : '') +
         ((o.oylamalar || []).length ? '<div class="gk-not">' + o.oylamalar.map(function (x) { return esc(x.baslik) + ': <b>' + (x.durum === 'kabul' ? 'kabul edildi' : 'kabul edilmedi') + '</b> (' + x.kabul + '–' + x.ret + ')'; }).join('<br>') + '</div>' : '') +
         '<div class="gk-iki"><button type="button" class="gk-d cizgi" data-eylem="tutanak" data-id="' + s.id + '">' + I.arsiv + 'Tutanağı oku</button>' +
-        (s.durum !== 'toplanamadi' ? '<button type="button" class="gk-d cizgi" data-eylem="devam" data-id="' + s.id + '">' + I.kisi + 'Devam cetveli</button>' : '') + '</div></div>';
+        (s.durum !== 'toplanamadi' ? '<button type="button" class="gk-d cizgi" data-eylem="devam" data-id="' + s.id + '">' + I.kisi + 'Devam cetveli</button>' : '') + '</div>' +
+        (s.durum !== 'toplanamadi' ? '<button type="button" class="gk-d cizgi" data-eylem="oycetvel" data-id="' + s.id + '">' + I.el + 'Oy cetveli: kim ne oy verdi?</button>' : '') + '</div>';
     }
     return h;
   }
@@ -394,7 +400,8 @@
       h += oylamaKart(acik ? esc(o.baslik) + ' oylarınıza sunuyorum' : esc(o.baslik) + (o.durum === 'kabul' ? ' — kabul edildi' : o.durum === 'ret' ? ' — kabul edilmedi' : ' — sonuçlandı'),
         acik ? 'Kabul edenler… Kabul etmeyenler…' + (o.yeter_istendi ? ' Karar yeter sayısı aranıyor (' + o.karar_yeter + ').' : '') : 'İşaret oylaması sonucu', o.kabul, o.ret, o.cekimser, o.partiler, acik ? o.bit : null, false) +
         (acik && B.vekil && !B.baskan ? '<div class="gk-not">Oyun: <b>' + ({ kabul: 'Kabul', ret: 'Ret', cekimser: 'Çekimser' }[B.oyum] || 'henüz kullanmadın') + '</b></div>' : '') +
-        (acik && B.grup_parti && !o.yeter_istendi ? '<button type="button" class="gk-d cizgi" data-eylem="yeter" data-id="' + o.id + '">Karar yeter sayısı iste</button>' : '') + '</div>';
+        (acik && B.grup_parti && !o.yeter_istendi ? '<button type="button" class="gk-d cizgi" data-eylem="yeter" data-id="' + o.id + '">Karar yeter sayısı iste</button>' : '') +
+        '<button type="button" class="gk-d cizgi" data-eylem="oycetvel" data-id="' + b.id + '" data-tur="isaret" data-oid="' + o.id + '">Kim ne oy verdi?</button></div>';
     }
     (G.kanunlar || []).forEach(function (k) {
       var benimOy = (B.kanun_oylarim || {})[k.id], gizli = k.tur === 'anayasa';
@@ -403,7 +410,8 @@
           [['kabul', 'EVET', 'evet'], ['ret', 'HAYIR', 'hayir'], ['cekimser', 'ÇEKİMSER', 'cek']].map(function (x) {
             return '<button type="button" class="gk-d ' + x[2] + (benimOy === x[0] ? ' secili' : '') + '" data-eylem="kanunoy" data-id="' + k.id + '" data-oy="' + x[0] + '">' + x[1] + '</button>';
           }).join('') + '</div>' : '') +
-        '<button type="button" class="gk-d cizgi" data-eylem="kanun" data-id="' + k.id + '">Teklifin metni ve gerekçesi</button></div>';
+        '<div class="gk-iki"><button type="button" class="gk-d cizgi" data-eylem="kanun" data-id="' + k.id + '">Teklifin metni</button>' +
+        (gizli ? '' : '<button type="button" class="gk-d cizgi" data-eylem="oycetvel" data-id="' + b.id + '" data-tur="kanun" data-oid="' + k.id + '">Kim ne oy verdi?</button>') + '</div></div>';
     });
     return h;
   }
@@ -660,6 +668,7 @@
     if (!B.vekil || S.karneBekle || (S.karne && Date.now() - S.karneT < 10 * 60e3)) return;
     S.karneBekle = true;
     try { S.karne = await rpc('tbmm_vekil_karne', { p_kad: null }); S.karneT = Date.now(); } catch (_) { S.karne = S.karne || false; S.karneT = Date.now(); }
+    try { S.devam = await rpc('gk_devam_durumum'); } catch (_) { S.devam = S.devam || null; }
     S.karneBekle = false;
     if ($1('#gkSiram')) yerlestir('gkSiram', siramHtml());
   }
@@ -685,6 +694,8 @@
       } else d.push(cip('', 'Genel Kurul toplantıda değil'));
       if (B.ihtar_bit && new Date(B.ihtar_bit).getTime() > simdiMs()) d.push(cip('uy', 'Uyarma cezası sürüyor'));
       if (B.grup_parti) d.push(cip('', esc(B.grup_kisa || '') + ' Grubu adına işlem yetkisi'));
+      var dv = S.devam && S.devam.vekil ? S.devam : null, yz = function (n) { return String(Math.round(Number(n || 0) * 10) / 10).replace('.', ','); };
+      if (dv && Number(dv.kesinti) > 0) d.push(cip('uy', 'Ödenek kesintisi %' + yz(dv.kesinti)));
       h += '<div class="gk-sk"><div class="ks">TÜRKİYE BÜYÜK MİLLET MECLİSİ</div><div class="kim">' + (pp ? '<div class="pp">' + pp + '</div>' : '') + '<div class="orta"><b>Sayın ' + esc(ad) + '</b><small>' +
         esc(B.vekil ? (v && v.i ? v.i + ' Milletvekili' : 'Milletvekili') : 'Hükümet sıraları') + (parti ? ' · ' + esc(parti.kisa) : '') + '</small></div>' +
         (no ? '<div class="no"><b>' + no + '</b><small>SIRA NO</small></div>' : '') + '</div><div class="gk-dr">' + d.join('') + '</div></div>';
@@ -692,7 +703,12 @@
         var k = S.karne;
         h += '<div class="gk-kart"><h3>Çalışma karnem</h3>' + (k ? '<div class="gk-k4"><div><b>' + (k.yoklama || 0) + '/' + (k.birlesim || 0) + '</b><span>yoklama</span></div><div><b>' + (k.oy_kullandi || 0) + '/' + (k.oylama || 0) + '</b><span>oylama</span></div>' +
           '<div><b>' + (k.konusma || 0) + '</b><span>konuşma</span></div><div><b>' + (k.sira ? k.sira + '.' : '—') + '</b><span>Meclis sırası</span></div></div>' +
-          '<p class="gk-not">Yoklamalar, oylamalar ve kürsü konuşmaların karnene işlenir; karne ve devam cetveli herkese açıktır.</p>' :
+          '<p class="gk-not">Yoklamalar, oylamalar ve kürsü konuşmaların karnene işlenir; karne ve devam cetveli herkese açıktır.</p>' +
+          (dv ? '<div class="gk-odenek' + (Number(dv.kesinti) > 0 ? ' var' : '') + '"><b>' + (Number(dv.kesinti) > 0 ? 'Ödeneğinden %' + yz(dv.kesinti) + ' kesiliyor' : 'Ödeneğin tam ödeniyor') + '</b>' +
+            '<span>Son ' + (dv.gun || 7) + ' gün: ' + (dv.birlesim || 0) + ' birleşimin ' + (dv.yoklama_kacan || 0) + '’inde yoklamada yoktun (haftada ' + (dv.mazeret || 2) + ' mazeret hakkın var)' +
+            ((dv.kanun || 0) ? '; ' + dv.kanun + ' kanun oylamasının ' + (dv.kanun_kacan || 0) + '’inde oy kullanmadın' : '') + '.' +
+            (Number(dv.disiplin) > 0 ? ' Disiplin cezası kesintisi: %' + yz(dv.disiplin) + '.' : '') +
+            ' Devamsızlık kesintisi en çok %' + yz(dv.azami) + '’dir; bu oranı Meclis kanunla belirler. Yoklamalara ve oylamalara katıldıkça kesinti kendiliğinden azalır.</span></div>' : '') :
           '<p class="gk-not">' + (k === false ? 'Karne şu an alınamadı.' : 'Karne yükleniyor…') + '</p>') +
           '<button type="button" class="gk-d cizgi" data-eylem="karne">Karnemin tamamı ve Meclis sıralaması</button></div>';
       }
@@ -701,7 +717,8 @@
         '<div class="gk-dr">' + cip('', 'Kürsüde yalnız milletvekilleri ve Hükümet konuşur') + cip('', 'Konuşmaları alkışlayabilir ya da protesto edebilirsin') + '</div></div>';
     }
     h += '<div class="gk-kart"><h3>Genel Kurul işlemleri</h3>' + islemHtml('data-eylem') + '</div>';
-    if (G.son && G.son.durum !== 'toplanamadi') h += '<button type="button" class="gk-d cizgi" data-eylem="devam" data-id="' + G.son.id + '">' + I.kisi + 'Son birleşimin devam cetveli</button>';
+    if (G.son && G.son.durum !== 'toplanamadi') h += '<div class="gk-iki"><button type="button" class="gk-d cizgi" data-eylem="devam" data-id="' + G.son.id + '">' + I.kisi + 'Son birleşim: devam cetveli</button>' +
+      '<button type="button" class="gk-d cizgi" data-eylem="oycetvel" data-id="' + G.son.id + '">' + I.el + 'Son birleşim: oy cetveli</button></div>';
     return h;
   }
   var KURALLAR = [
@@ -709,7 +726,7 @@
     ['Hitap Genel Kurula yapılır.', 'Konuşma “Sayın Başkan, değerli milletvekilleri” diye başlar. Kişilere değil, konuya ve Genel Kurula konuşulur; şahsiyatla uğraşılmaz.'],
     ['Sıralardan söz ölçülüdür.', 'Yerinden atılan söz en çok 12 kelimedir ve her konuşmada hakkın sınırlıdır. Adın ya da grubun geçtiyse “Sataşma” ile cevap hakkı istersin.'],
     ['Hakaret ve küfür cezasız kalmaz.', 'Başkanlık uyarma verir; kınama ve Meclisten geçici çıkarmayı Genel Kurul oylar. Kınamada ödeneğin üçte biri, çıkarmada üçte ikisi kesilir.'],
-    ['Yoklama ve oylama görevdir.', 'Yoklamada “Buradayım” demek ve oylamalara katılmak karnene işlenir. Her birleşimin devam cetveli tutanak arşivinde herkese açıktır.'],
+    ['Yoklama ve oylama görevdir.', 'Yoklamada “Buradayım” demek ve oylamalara katılmak karnene işlenir. Haftada iki mazeretin dışındaki devamsızlık ve oy kullanmamak ödeneğinden kesilir. Devam cetveli ve kimin ne oy verdiğini gösteren oy cetveli herkese açıktır.'],
     ['Tutanak kalıcıdır.', 'Kürsüde ve sıralarda söylenen her söz tutanağa geçer; sonradan düzeltilemez ve silinemez. Seçmenin her birleşimi arşivden okuyabilir.']];
   function duzenSeritHtml() {
     var B = S.B || {};
@@ -1027,6 +1044,7 @@
       case 'duzen': return duzenAc();
       case 'karne': if (typeof window.tbmmVekilKarnesiAc === 'function') return window.tbmmVekilKarnesiAc(null); return;
       case 'devam': return devamAc(id);
+      case 'oycetvel': return el && el.getAttribute('data-oid') ? oyAdlarAc(id, el.getAttribute('data-tur'), +el.getAttribute('data-oid')) : oyCetveliAc(id);
       case 'daralt':
         S.salonKapali = !S.salonKapali; try { localStorage.setItem('gkSalonK', S.salonKapali ? '1' : '0'); } catch (_) {}
         var sh = $1('.gk-sahne'); if (sh) sh.classList.toggle('kapali', S.salonKapali);
@@ -1188,6 +1206,51 @@
     }
     g.innerHTML = h;
   }
+  /* Oy cetveli: birleşimin oylamaları ve her oylamada kimin ne oy verdiği (gk_oy_cetveli; herkese açık, gizli oylama hariç) */
+  var OY_DURUM = { kabul: 'kabul edildi', ret: 'kabul edilmedi', yetersiz: 'karar yeter sayısı bulunamadı', acik: 'oylama sürüyor', yururlukte: 'kabul edildi', oylamada: 'oylama sürüyor', israr: 'ısrar oylamasında',
+    kaduk: 'kadük oldu', dustu: 'düştü', aym_iptal: 'kabul edildi (sonradan iptal)', geri_cekildi: 'geri çekildi' };
+  async function oyCetveliAc(bid) {
+    if (typeof modal !== 'function' || !bid) return;
+    css();
+    var md = modal('<div class="gk-form"><h3>Oy cetveli</h3><div id="gkOcG"><div class="yukleniyor">Yükleniyor…</div></div><button type="button" class="gk-d cizgi" id="gkFVaz">Kapat</button></div>');
+    $1('#gkFVaz', md).onclick = function () { modalKapat(); };
+    var r;
+    try { r = await rpc('gk_oy_cetveli', { p_birlesim: bid, p_tur: null, p_id: null }); }
+    catch (err) { var g0 = $1('#gkOcG', md); if (g0) g0.innerHTML = '<p class="gk-not">' + esc(hata(err)) + '</p>'; return; }
+    var g = $1('#gkOcG', md); if (!g || !r) return;
+    var b = r.birlesim || {}, Is = r.isaret || [], Kn = r.kanun || [];
+    var satir = function (tur, x, bas) {
+      return '<button type="button" class="gk-sec" data-oc="' + tur + ':' + x.id + '"' + (x.gizli ? ' disabled' : '') + '><b>' + esc(bas) + '</b><span>' + esc(OY_DURUM[x.durum] || x.durum || '') +
+        ' · Kabul ' + (x.kabul || 0) + ' · Ret ' + (x.ret || 0) + ' · Çekimser ' + (x.cekimser || 0) + (x.gizli ? ' · gizli oylama: ad ad cetvel yayımlanmaz' : '') + '</span></button>';
+    };
+    g.innerHTML = '<p><b>' + esc(birlesimAdi(b)) + '</b> · ' + esc(gunTam(b.acilis)) + '</p><p class="gk-not">Bir oylamaya dokun: kimin kabul, kimin ret, kimin çekimser oy verdiğini gör.</p>' +
+      (Is.length ? '<div class="gk-alt-b">İşaret oylamaları</div>' + Is.map(function (x) { return satir('isaret', x, x.baslik); }).join('') : '') +
+      (Kn.length ? '<div class="gk-alt-b">Kanun teklifleri (elektronik oylama)</div>' + Kn.map(function (x) { return satir('kanun', x, x.baslik + (x.no ? ' · ' + x.no + ' sayılı' : '')); }).join('') : '') +
+      (!Is.length && !Kn.length ? '<p class="gk-not">Bu birleşimde oylama yapılmadı.</p>' : '');
+    $$('[data-oc]', g).forEach(function (bb) { bb.onclick = function () { var p = bb.getAttribute('data-oc').split(':'); modalKapat(); oyAdlarAc(bid, p[0], +p[1], true); }; });
+  }
+  async function oyAdlarAc(bid, tur, oid, listeden) {
+    if (typeof modal !== 'function' || !bid || !oid) return;
+    css();
+    var md = modal('<div class="gk-form"><h3>Kim ne oy verdi?</h3><div id="gkOaG"><div class="yukleniyor">Yükleniyor…</div></div>' +
+      (listeden ? '<button type="button" class="gk-d cizgi" id="gkOaGeri">Oylama listesine dön</button>' : '') + '<button type="button" class="gk-d cizgi" id="gkFVaz">Kapat</button></div>');
+    $1('#gkFVaz', md).onclick = function () { modalKapat(); };
+    var gr = $1('#gkOaGeri', md); if (gr) gr.onclick = function () { modalKapat(); oyCetveliAc(bid); };
+    var r;
+    try { r = await rpc('gk_oy_cetveli', { p_birlesim: bid, p_tur: tur, p_id: oid }); }
+    catch (err) { var g0 = $1('#gkOaG', md); if (g0) g0.innerHTML = '<p class="gk-not">' + esc(hata(err)) + '</p>'; return; }
+    var g = $1('#gkOaG', md); if (!g || !r) return;
+    var L = r.oylar || [], G3 = { kabul: [], ret: [], cekimser: [] };
+    L.forEach(function (x) { (G3[x.oy] || (G3[x.oy] = [])).push(x); });
+    var grup = function (kod, ad, sinif) {
+      var A = G3[kod] || [];
+      return '<div class="gk-oyg ' + sinif + '"><h4>' + ad + ' (' + A.length + ')</h4><div class="gk-adlar">' + (A.length ? A.map(function (x) { return '<b>' + esc(x.ad) + '</b>' + (x.il || x.kisa ? ' (' + esc([x.il, x.kisa].filter(Boolean).join(', ')) + ')' : ''); }).join(' · ') : 'Yok.') + '</div></div>';
+    };
+    g.innerHTML = '<p><b>' + esc(r.baslik || '') + '</b></p><p class="gk-not">' + esc(OY_DURUM[r.durum] || r.durum || '') + (r.suruyor ? ' · oylar değişebilir' : '') + '</p>' +
+      (r.gizli ? '<p class="gk-not">Anayasa değişikliği gizli oyla oylanır; kimin ne oy verdiği yayımlanmaz.</p>' :
+        '<div class="gk-ozet"><div><b style="color:#6ee7a6">' + G3.kabul.length + '</b><span>kabul</span></div><div><b style="color:#ff8a80">' + G3.ret.length + '</b><span>ret</span></div><div><b style="color:#ffd27a">' + G3.cekimser.length + '</b><span>çekimser</span></div></div>' +
+        grup('kabul', 'KABUL', 'k') + grup('ret', 'RET', 'r') + grup('cekimser', 'ÇEKİMSER', 'c'));
+  }
   async function arsivEkrani() {
     css();
     iskelet('Tutanak Arşivi', '<div class="yukleniyor">Yükleniyor…</div>', { geri: true });
@@ -1242,8 +1305,8 @@
       var o = b.ozet || {}, yok = b.durum === 'toplanamadi';
       iskelet(birlesimAdi(b), '<div class="gk">' +
         (yok ? '' : '<div class="gk-ozet" style="margin:0 0 8px"><div><b>' + (o.konusma || 0) + '</b><span>konuşma</span></div><div><b>' + (o.yoklama != null ? o.yoklama : '—') + '</b><span>yoklamada</span></div><div><b>' + (o.sure_dk || 0) + ' dk</b><span>süre</span></div></div>') +
-        '<div class="gk-uc" style="margin-bottom:8px"><button type="button" class="gk-mini" id="gkIc" style="min-height:44px">İçindekiler</button><button type="button" class="gk-mini" id="gkSa" style="min-height:44px">Söz alanlar</button>' +
-        (yok ? '' : '<button type="button" class="gk-mini" id="gkDv" style="min-height:44px">Devam cetveli</button>') + '</div>' +
+        '<div class="gk-dort"><button type="button" class="gk-mini" id="gkIc">İçindekiler</button><button type="button" class="gk-mini" id="gkSa">Söz alanlar</button>' +
+        (yok ? '' : '<button type="button" class="gk-mini" id="gkDv">Devam cetveli</button><button type="button" class="gk-mini" id="gkOc">Oy cetveli</button>') + '</div>' +
         '<div class="gk-ara">' + I.ara + '<input id="gkAra" type="search" inputmode="search" autocomplete="off" maxlength="60" placeholder="Tutanakta ara: ad ya da söz" aria-label="Tutanakta ara"></div>' +
         okuBarHtml(true) + '<div id="gkSuz"></div><div class="gk-akis" id="gkArsiv" style="max-height:none"></div></div>', { geri: true });
       okuUygula(); ciz2();
@@ -1270,6 +1333,7 @@
         $$('[data-kad]', md).forEach(function (bb) { bb.onclick = function () { var k = K[bb.getAttribute('data-kad')]; modalKapat(); F.kad = k.kad; F.ad = k.ad; ciz2(); }; });
       };
       var dv = $1('#gkDv'); if (dv) dv.onclick = function () { devamAc(id); };
+      var oc = $1('#gkOc'); if (oc) oc.onclick = function () { oyCetveliAc(id); };
     } catch (err) { iskelet('Tutanak', '<div class="bos">' + esc(hata(err)) + '</div>', { geri: true }); }
   }
 

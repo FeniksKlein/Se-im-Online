@@ -68,6 +68,11 @@ const shot = process.argv[2];
         if (ad === 'gk_oy') { ST.oy = a.p_oy; ST.surum++; return { tamam: true }; }
         if (ad === 'gk_birlesimler') return [{ id: 2, no: 2, tur: 'olagan', durum: 'kapandi', gun: '2026-12-02', acilis: iso(-86400e3), kapanis: iso(-82800e3), ozet: { konusma: 14, oylamalar: [{}], sure_dk: 62 } }];
         if (ad === 'gk_tutanak_oku') return { birlesim: { id: 2, no: 2, tur: 'olagan', durum: 'kapandi', acilis: iso(-86400e3), kapanis: iso(-82800e3), ozet: { konusma: 14, yoklama: 312, sure_dk: 62 } }, satirlar: tut };
+        if (ad === 'gk_devam_durumum') return { vekil: true, gun: 7, mazeret: 2, birlesim: 7, yoklama_kacan: 5, kanun: 12, kanun_kacan: 3, kesinti: 21.4, disiplin: 0, devamsizlik: 21.4, azami: 50 };
+        if (ad === 'gk_oy_cetveli') return a && a.p_id ? { tur: a.p_tur, id: a.p_id, baslik: 'Esnaf Kira Desteği Kanun Teklifi', durum: 'yururlukte', gizli: false, suruyor: false,
+            oylar: Array.from({ length: 30 }, (_, i) => ({ ad: 'Milletvekili Uzunsoyadlıoğlu ' + i, il: 'Kahramanmaraş', kisa: i % 2 ? 'CYP' : 'MBP', oy: i < 18 ? 'kabul' : i < 27 ? 'ret' : 'cekimser' })) }
+          : { birlesim: { id: 2, no: 2, tur: 'olagan', durum: 'kapandi', acilis: iso(-86400e3) }, isaret: [{ id: 41, baslik: 'CYP Grubunun önerisini', konu: 'grup_onerisi', durum: 'kabul', kabul: 140, ret: 98, cekimser: 4 }],
+              kanun: [{ id: 77, no: 12, baslik: 'Esnaf Kira Desteği Kanun Teklifi', durum: 'yururlukte', gizli: false, suruyor: false, kabul: 210, ret: 150, cekimser: 3 }, { id: 78, no: null, baslik: 'Anayasa Değişikliği Teklifi', durum: 'ret', gizli: true, suruyor: false, kabul: 200, ret: 190, cekimser: 2 }] };
         if (ad === 'gk_devam_cetveli') return { birlesim: { id: 2, no: 2, tur: 'olagan', durum: 'kapandi', acilis: iso(-86400e3) }, yoklama_var: true, vekil: 488, hazir_sayi: 312, ben: true,
           partiler: [{ kisa: 'CYP', renk: '#c62828', vekil: 248, hazir: 190 }, { kisa: 'MBP', renk: '#ef8f00', vekil: 141, hazir: 80 }, { kisa: 'Bağımsız', renk: '#8E97B5', vekil: 7, hazir: 2 }],
           hazir: Array.from({ length: 40 }, (_, i) => ({ ad: 'Milletvekili Uzunsoyadlıoğlu ' + i, il: 'Kahramanmaraş', kisa: 'CYP' })) };
@@ -168,6 +173,13 @@ const shot = process.argv[2];
     assert.equal(await page.$('#gkUyari .gk-uyari[data-sekme="oylama"]'), null, et('oylama sekmesinde oy uyarısı gizlenir'));
     assert.deepEqual(await tasma(), [], et('oylama sekmesi taşma'));
     await cek('sekme_oylama');
+    await tikla('[data-eylem="oycetvel"][data-tur="kanun"]');
+    await page.waitForFunction(() => /KABUL \(18\)/.test((document.getElementById('gkOaG') || {}).textContent || ''));
+    assert.deepEqual((await son('gk_oy_cetveli')).a, { p_birlesim: 3, p_tur: 'kanun', p_id: 77 }, et('kanun oy cetveli çağrısı'));
+    assert.match(await page.textContent('#gkOaG'), /KABUL \(18\)[\s\S]*RET \(9\)[\s\S]*ÇEKİMSER \(3\)/, et('kim ne oy verdi'));
+    assert.deepEqual(await tasma(), [], et('oy adları taşma'));
+    await cek('kim_ne_oy_verdi');
+    await temizle();
     await sekme('gundem');
     assert.match(await page.textContent('#gkGundem'), /GENEL KURUL GÜNDEMİ[\s\S]*GÖRÜŞÜLÜYOR[\s\S]*Söz sırası[\s\S]*Zeynep Çokuzunsoyadlıoğlu/, et('gündem kâğıdı'));
     assert.deepEqual(await tasma(), [], et('gündem sekmesi taşma'));
@@ -175,6 +187,8 @@ const shot = process.argv[2];
     await sekme('siram');
     await page.waitForFunction(() => /yoklama/.test(document.getElementById('gkSiram').textContent) && calls.some(c => c.ad === 'tbmm_vekil_karne'));
     assert.match(await page.textContent('#gkSiram'), /TÜRKİYE BÜYÜK MİLLET MECLİSİ[\s\S]*Sayın Vekil 1002[\s\S]*İzmir Milletvekili[\s\S]*SIRA NO[\s\S]*Çalışma karnem[\s\S]*3\/3[\s\S]*Genel Kurul işlemleri[\s\S]*Tutanak arşivi/, et('sıra kartı'));
+    await page.waitForFunction(() => /Ödeneğinden %21,4 kesiliyor/.test(document.getElementById('gkSiram').textContent));
+    assert.match(await page.textContent('#gkSiram'), /Ödenek kesintisi %21,4[\s\S]*7 birleşimin 5’inde yoklamada yoktun[\s\S]*12 kanun oylamasının 3’inde oy kullanmadın[\s\S]*en çok %50/, et('ödenek kesintisi durumu'));
     assert.deepEqual(await tasma(), [], et('sıram sekmesi taşma'));
     await cek('sekme_siram');
     await sekme('divan');
@@ -306,6 +320,15 @@ const shot = process.argv[2];
     assert.match(await page.textContent('#gkDvG'), /312[\s\S]*488[\s\S]*%64[\s\S]*CYP[\s\S]*190\/248/, et('devam cetveli'));
     assert.deepEqual(await tasma(), [], et('devam cetveli taşma'));
     await cek('devam_cetveli');
+    await temizle();
+    await tikla('#gkOc');
+    await page.waitForSelector('.gk-sec[data-oc="kanun:77"]');
+    assert.equal(await page.$eval('.gk-sec[data-oc="kanun:78"]', b => b.disabled), true, et('gizli oylamada ad cetveli kapalı'));
+    assert.deepEqual(await tasma(), [], et('oy cetveli taşma'));
+    await cek('oy_cetveli');
+    await tikla('.gk-sec[data-oc="isaret:41"]');
+    await page.waitForFunction(() => /KABUL \(18\)/.test((document.getElementById('gkOaG') || {}).textContent || ''));
+    assert.deepEqual((await son('gk_oy_cetveli')).a, { p_birlesim: 2, p_tur: 'isaret', p_id: 41 }, et('işaret oy cetveli çağrısı'));
     await temizle();
 
     // 2) Meclis sekmesi: canlı kart + Çalışmalar

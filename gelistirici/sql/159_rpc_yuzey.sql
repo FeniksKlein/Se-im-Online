@@ -405,6 +405,8 @@ declare
     'gk_gundem_disi_sec', 'gk_olaganustu_cagir', 'gk_tutanak_kaldir',
     -- 22.12.2026 Genel Kurul devam cetveli (sql/zz_20261222_gk_devam_cetveli.sql)
     'gk_devam_cetveli',
+    -- 22.12.2026 Oy cetveli + vekilin devam/ödenek durumu (sql/zz_20261222_gk_oy_cetveli.sql)
+    'gk_oy_cetveli', 'gk_devam_durumum',
     -- 27.11.2026 Komisyonlar, denetim yolları, dilekçe, halk buluşması, vekil karnesi (sql/zz_20261127_tbmm_denetim_vekil.sql)
     'komisyonlar', 'komisyon_katil', 'komisyon_ayril', 'komisyon_baskan_oy', 'komisyon_kanun', 'komisyon_oy', 'komisyon_rapor', 'komisyon_uye_cikar', 'komisyon_havale',
     'meclis_arastirmalar', 'meclis_arastirma_detay', 'meclis_arastirma_ver', 'meclis_arastirma_imza', 'meclis_arastirma_geri_cek', 'meclis_arastirma_oy',
