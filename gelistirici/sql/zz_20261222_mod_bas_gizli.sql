@@ -24,10 +24,11 @@ create or replace function oyun.mod_gizli_mi(p_hedef uuid, p_bakan oyun.profille
     and exists (select 1 from oyun.moderatorler m where m.user_id = p_hedef and m.rutbe = 'bas' and m.rutbe_gizli), false)
 $f$;
 
--- Bakan kişiye gösterilecek rütbe.
+-- Ekip ve masa listelerinde gösterilecek rütbe. 22.12.2026 10:40 (Ercan: "o yazıyı kaldır"): gizli baş moderatörün rütbesi HİÇ KİMSEYE yazılmaz
+-- (kurucu ve diğer baş moderatörler dahil). Canlı migration: mod_bas_gizli_herkese_20261222.
 create or replace function oyun.mod_rutbe_goster(p_mod oyun.moderatorler, p_bakan oyun.profiller)
  returns text language sql stable set search_path to '' as $f$
-  select case when p_mod.rutbe = 'bas' and oyun.mod_gizli_mi(p_mod.user_id, p_bakan) then 'moderator'
+  select case when p_mod.rutbe = 'bas' and p_mod.rutbe_gizli then 'moderator'
               else coalesce(p_mod.rutbe, 'moderator') end
 $f$;
 
