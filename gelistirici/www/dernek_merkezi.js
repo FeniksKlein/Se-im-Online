@@ -254,13 +254,13 @@
       (!x.canli && !x.bitti ? '<p class="k">Salon, toplantıdan 5 dakika önce açılır.</p>' + (yetkim(m, 'toplanti') ? '<button type="button" class="dm-b kir" data-dm="toplanti-iptal" data-id="' + x.id + '">Toplantıyı iptal et</button>' : '') : '') + '</div>';
   }
   function oylamaKart(x) {
-    var s = dizi(x.sonuc), top = Number(x.toplam) || 0, goster = x.oyum != null || x.bitti;
-    return '<div class="dm-k"><div class="dm-ust"><span class="dm-rz ' + (x.bitti ? '' : 'altin') + '">' + (x.bitti ? 'Sonuçlandı' : 'Oylama açık') + '</span><span class="dm-rz">' + (x.kapsam === 'yk' ? 'Yönetim kurulu' : 'Bütün üyeler') + '</span></div><h4>' + esc(x.soru) + '</h4>' +
+    var s = dizi(x.sonuc), top = Number(x.toplam) || 0, goster = Array.isArray(x.sonuc), oyver = x.oy_hakki && x.oyum == null && !x.bitti;
+    return '<div class="dm-k"><div class="dm-ust"><span class="dm-rz ' + (x.bitti ? '' : 'altin') + '">' + (x.bitti ? 'Sonuçlandı' : 'Oylama açık') + '</span><span class="dm-rz">' + (x.kapsam === 'yk' ? 'Yönetim kurulu' : 'Bütün üyeler') + '</span>' + (x.sonuc_kapali == null ? '' : '<span class="dm-rz">Sonuç: ' + (x.sonuc_kapali ? 'yalnız yönetim' : 'herkese açık') + '</span>') + '</div><h4>' + esc(x.soru) + '</h4>' +
       dizi(x.secenekler).map(function (o, i) {
-        if (!goster && x.oy_hakki) return '<button type="button" class="dm-oy" data-dm="oy" data-id="' + x.id + '" data-s="' + (i + 1) + '"><span>' + esc(o) + '</span></button>';
+        if (oyver) return '<button type="button" class="dm-oy" data-dm="oy" data-id="' + x.id + '" data-s="' + (i + 1) + '"><span>' + esc(o) + '</span>' + (goster ? '<b>' + say(s[i]) + ' oy</b>' : '') + '</button>';
         var y = goster && top ? Math.round(100 * (Number(s[i]) || 0) / top) : 0;
         return '<div class="dm-oy' + (x.oyum === i + 1 ? ' sen' : '') + '"><i style="width:' + y + '%"></i><span>' + esc(o) + (x.oyum === i + 1 ? ' (oyun)' : '') + '</span>' + (goster ? '<b>%' + y + ' · ' + say(s[i]) + '</b>' : '') + '</div>';
-      }).join('') + '<p class="k">' + say(top) + ' oy · ' + (x.bitti ? zmn(x.bit) + ' tarihinde bitti' : 'bitmesine ' + kalan(ms(x.bit) - an())) + '</p></div>';
+      }).join('') + '<p class="k">' + say(top) + ' oy · ' + (x.bitti ? zmn(x.bit) + ' tarihinde bitti' : 'bitmesine ' + kalan(ms(x.bit) - an())) + (x.sonuc_kapali ? ' · sonucu yalnız dernek yönetimi görür' : '') + '</p></div>';
   }
   function gundemHtml(m) {
     if (!m.rolum) return '<div class="dm-bos">Derneğin gündemini yalnız üyeler görür.</div>';
@@ -280,11 +280,12 @@
     });
   }
   function oylamaForm(id) {
-    form('Oylama aç', 'Herkes bir oy kullanır, oy değiştirilemez. Sonucu oy kullananlar ve süre bitince bütün üyeler görür.', '<label for="dmKapsam">Kimler oy kullansın?</label>' + sec('dmKapsam', [['uye', 'Bütün üyeler'], ['yk', 'Yalnız yönetim kurulu']]) + '<label for="dmSoru">Soru</label><input id="dmSoru" maxlength="200" autocomplete="off" placeholder="Örn. İzmir’de şube açalım mı?">' +
+    form('Oylama aç', 'Herkes bir oy kullanır, oy değiştirilemez. Sonucu kimin göreceğini sen seçersin.', '<label for="dmKapsam">Kimler oy kullansın?</label>' + sec('dmKapsam', [['uye', 'Bütün üyeler'], ['yk', 'Yalnız yönetim kurulu']]) + '<label for="dmSoru">Soru</label><input id="dmSoru" maxlength="200" autocomplete="off" placeholder="Örn. İzmir’de şube açalım mı?">' +
       [1, 2, 3, 4, 5].map(function (n) { return '<label for="dmS' + n + '">' + n + '. seçenek' + (n > 2 ? ' (isteğe bağlı)' : '') + '</label><input id="dmS' + n + '" data-dm-secenek maxlength="60" autocomplete="off"' + (n === 1 ? ' value="Evet"' : n === 2 ? ' value="Hayır"' : '') + '>'; }).join('') +
-      '<label for="dmSaat">Süre</label>' + sec('dmSaat', [[12, '12 saat'], [24, '24 saat'], [48, '48 saat'], [72, '72 saat']], 24), 'Oylamayı aç', function (md, b) {
+      '<label for="dmSaat">Süre</label>' + sec('dmSaat', [[12, '12 saat'], [24, '24 saat'], [48, '48 saat'], [72, '72 saat']], 24) + '<label for="dmGizli">Sonucu kim görsün?</label>' + sec('dmGizli', [['', 'Seç…'], ['0', 'Herkese açık: bütün üyeler görür'], ['1', 'Gizli: yalnız dernek yönetimi görür']], ''), 'Oylamayı aç', function (md, b) {
+      if (!val(md, '#dmGizli')) { md.querySelector('.dm-ht').textContent = 'Sonucu kimin göreceğini seç.'; return; }
       var l = [].map.call(md.querySelectorAll('[data-dm-secenek]'), function (x) { return x.value.trim(); }).filter(Boolean);
-      calistir(b, function () { return rpc('dernek_oylama_ac', { p_dernek: id, p_kapsam: val(md, '#dmKapsam'), p_soru: val(md, '#dmSoru'), p_secenekler: l, p_saat: Number(val(md, '#dmSaat')) }); }, 'Oylama açıldı.');
+      calistir(b, function () { return rpc('dernek_oylama_ac', { p_dernek: id, p_kapsam: val(md, '#dmKapsam'), p_soru: val(md, '#dmSoru'), p_secenekler: l, p_saat: Number(val(md, '#dmSaat')), p_gizli: val(md, '#dmGizli') === '1' }); }, 'Oylama açıldı.');
     });
   }
 

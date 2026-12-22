@@ -33,7 +33,7 @@ const shot = process.argv[2];
         const panel = () => ({ makamlar: k(ROLLER), acik: k(ACIK_PROG), akis: [], nisanlarim: [] });
         const A = (o) => Object.assign({ id: 1, kurum: 'parti', kurum_id: 1, kapsam: 'uye', tur: 'gorus', kurum_ad: 'CYP', parti: P1, il_id: null, il: null,
           soru: 'Yerel seçimde ittifak yapalım mı?', aciklama: 'Genel merkez kararını üyelerin görüşüne göre verecek.', secenekler: ['Evet, ittifak yapalım', 'Hayır, kendi adayımızla girelim', 'Kararsızım'],
-          zaman: S(-120), bit: S(1320), bitti: false, gizli: false, acan: 'Deniz Yılmaz', acan_unvan: 'CYP Genel Başkanı', benim: false, toplam: 41, oyum: null, engel: null, sayim: null, sonuc: null }, o);
+          zaman: S(-120), bit: S(1320), bitti: false, gizli: false, sonuc_kapali: false, acan: 'Deniz Yılmaz', acan_unvan: 'CYP Genel Başkanı', benim: false, toplam: 41, oyum: null, engel: null, sayim: null, sonuc: null }, o);
         window.MERKEZ = {
           simdi: S(0),
           parti: { id: 1, ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828', genel_baskan: true, yetkili: true, il_baskani: { il_id: 48, il: 'Muğla' },
@@ -46,7 +46,7 @@ const shot = process.argv[2];
             A({ id: 4, kapsam: 'yonetim', soru: 'Yönetim toplantısı hangi gün olsun?', aciklama: null, secenekler: ['Cumartesi', 'Pazar'], toplam: 5, engel: 'Anket açıldıktan sonra partiye katılanlar bu ankette oy kullanamaz.' })],
           biten: [A({ id: 9, soru: 'Parti logosu yenilensin mi?', aciklama: null, secenekler: ['Evet', 'Hayır'], bit: S(-600), bitti: true, toplam: 120, oyum: 1, sayim: [84, 36], sonuc: { sayim: [84, 36], toplam: 120, kazanan: [1], esit: false } })],
           dernek: [{ id: 90, ad: 'Gökkuşağı Çevre ve Doğa Koruma Derneği', rol: 'baskan', acabilir: true,
-            oylamalar: [{ id: 501, kapsam: 'uye', soru: 'Bahar şenliği hangi ilde yapılsın?', secenekler: ['Muğla', 'İzmir', 'Aydın'], zaman: S(-60), bit: S(600), bitti: false, oyum: null, toplam: 7, engel: null, sayim: null }] }],
+            oylamalar: [{ id: 501, kapsam: 'uye', soru: 'Bahar şenliği hangi ilde yapılsın?', secenekler: ['Muğla', 'İzmir', 'Aydın'], zaman: S(-60), bit: S(600), bitti: false, oyum: null, toplam: 7, engel: null, sayim: null }, { id: 502, kapsam: 'uye', soru: 'Aidat artsın mı?', secenekler: ['Evet', 'Hayır'], zaman: S(-600), bit: S(-60), bitti: true, oyum: 1, toplam: 9, engel: null, sonuc_kapali: true, sayim: null }] }],
           ayar: { sureler: [12, 24, 48, 72], ym_sureler: [6, 12, 24, 48], secenek_en_az: 2, secenek_en_cok: 6, dernek_secenek_en_cok: 5 }
         };
         API = { rpc: async (ad, a) => {
@@ -120,7 +120,9 @@ const shot = process.argv[2];
       await page.fill('#gaSoru', 'İl binamız hangi ilçede olsun?');
       const sl = page.locator('#gaSecler input'); await sl.nth(0).fill('Menteşe'); await sl.nth(1).fill('Bodrum');
       await page.click('#gaSecEkle'); await page.locator('#gaSecler input').nth(2).fill('Fethiye');
-      await page.selectOption('#gaSure', '48'); await page.check('#gaGizli');
+      await page.selectOption('#gaSure', '48'); 
+      await page.click('#gaGonder'); await page.waitForTimeout(100); assert.ok(!(await son('kurum_anket_ac')), 'sonuç görünürlüğü seçilmeden anket açılamaz');
+      assert.match(await page.locator('#gaYonetimKim').innerText(), /ilin başkanı/); await page.check('input[name=gaGizli][value="1"]');
       await tasma('anket_ac'); await foto('4_anket_ac');
       await page.click('#gaGonder'); await page.waitForFunction(() => calls.some(c => c.ad === 'kurum_anket_ac'));
       c = await son('kurum_anket_ac');
@@ -131,7 +133,7 @@ const shot = process.argv[2];
       t = await page.locator('#gaAnket').innerText();
       for (const x of ['Anketler', 'Anket aç', 'Oyunu bekleyenler', 'Yerel seçimde ittifak yapalım mı?', 'Bahar şenliği hangi ilde yapılsın?', 'Gökkuşağı Çevre ve Doğa Koruma Derneği', 'Oyumu kullan', 'Süren anketler',
         'Muğla il anketi', 'senin oyun', 'Yüksek Mahkeme üye adayı', 'Sonuçlar anket bitince açıklanır', 'Anket açıldıktan sonra partiye katılanlar', 'Yüksek Mahkeme’de Baro koltuğu', 'Koltuk dolu', 'Aday anketi aç',
-        'Anket yetkisi', 'Selin Aksoy', 'Yetki ver', 'Geri al', 'Sonuçlananlar', 'Parti logosu yenilensin mi?', '84 · %70'])
+        'Anket yetkisi', 'Selin Aksoy', 'Yetki ver', 'Geri al', 'Sonuçlananlar', 'Parti logosu yenilensin mi?', '84 · %70', 'Sonuç: herkese açık', 'Sonuç: yalnız yönetim', 'Bu anketin sonucunu yalnız yönetim görür'])
         assert.ok(t.includes(x), `${w}: Anketler'de "${x}" yok`);
       assert.equal(await page.locator('#gaAnket .ga-k.bekle').count(), 2);
       await tasma('anket'); await foto('5_anket');
@@ -158,10 +160,10 @@ const shot = process.argv[2];
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#gaKime option')].map(o => o.value)), ['parti|uye', 'parti|yonetim', 'parti|il', 'baro|uye', 'dernek|90|uye', 'dernek|90|yk']);
       await page.click('#gaHazir'); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#gaSecler input')].map(i => i.value)), ['Evet', 'Hayır', 'Kararsızım']);
       await page.selectOption('#gaKime', 'dernek|90|yk');
-      assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('gaGizliKap')).display), 'none');
+      assert.match(await page.locator('#gaYonetimKim').innerText(), /dernek başkanı ve yönetim kurulu/); await page.check('input[name=gaGizli][value="0"]');
       await page.fill('#gaSoru', 'Yeni dönem bütçesi onaylansın mı?'); await tasma('anket_ac_dernek');
       await page.click('#gaGonder'); await page.waitForFunction(() => calls.some(c => c.ad === 'dernek_oylama_ac'));
-      c = await son('dernek_oylama_ac'); assert.deepEqual([c.args.p_dernek, c.args.p_kapsam, c.args.p_saat], [90, 'yk', 24]);
+      c = await son('dernek_oylama_ac'); assert.deepEqual([c.args.p_dernek, c.args.p_kapsam, c.args.p_saat, c.args.p_gizli], [90, 'yk', 24, false]);
       await page.waitForFunction(() => !document.getElementById('modal'));
       // baro başkanı: Yüksek Mahkeme aday anketi
       await page.click('[data-ga-ana="ym"]'); await page.waitForSelector('#gaYmGonder');

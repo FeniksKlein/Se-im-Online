@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-15 · ANKET SONUCUNU KİM GÖRÜR (Ercan: "2 tür anket olsun: sonucu herkese açık / herkese gizli; düzenleyen seçsin; kapalıysa sadece yönetim görebilsin")
+- **Kural:** anketi açan "Herkese açık" ya da "Yalnız yönetim" seçer; seçmeden açılamaz. Parti, baro ve dernek anketlerinin hepsinde. Gizlide üyeler anket BİTTİKTEN SONRA da göremez (kaç kişinin oy verdiği görünür).
+- **Yönetim** (`oyun.ka_yonetim`): parti = GB, vekili, bütün GBY'ler (il anketinde o ilin başkanı da); baro = başkan; dernek = başkan + yönetim kurulu.
+- **Kim açar (değişmedi):** GB / 'anket' yetkili GBY; il başkanı yalnız kendi ilinde; baro başkanı; dernekte başkan ve toplantı-oylama yetkili kurul üyesi.
+- Yüksek Mahkeme aday anketi seçime girmez: sonucu bitince açıklanır. Eski `sonuc_gizli` (bitene kadar gizli) yalnız onda ve bu tarihten önce açılmış anketlerde; yeni alan `sonuc_yonetim`.
+- **Sunucu CANLIDA** (`anket_sonuc_gorunurluk_20261222`); kaynak `sql/zz_20261222_anket_sonuc_gorunurluk.sql`. `dernek_oylama_ac`'a varsayılanlı `p_gizli` eklendi. Ekran: `gorev_anket.js`, `dernek_merkezi.js`.
+
 ## 22.12.2026 — 2026.12.22-14 · PARTİ KARARLARINDA AKTİF ÜYE ÇOĞUNLUĞU (Ercan: "ideoloji değiştirmek ve bu tarz kararlar için aktif oyuncuların çoğunluğu aransın, pasifler sayım dışı kalsın (son 3 gün aktiflik)")
 - **Kural:** ideoloji, tüzük ve parti adı oylamasında Evet > son 3 günde oyuna girmiş (oylama açılırken üye olan) üyelerin yarısı. Pasif üye geri dönerse oy verir ve sayıma girer. Birleşme oylaması zaten böyleydi; olağanüstü kurultay imzası (%40) değişmedi.
 - Eskiden: ideoloji = bütün üyelerin çoğunluğu; tüzük = Evet > Hayır; ad = %15 katılım + Evet > Hayır. Değişiklikten önce açılmış ad oylaması eski kuralla biter (`parti_kimlik_degisim.aktif_kural=false`).

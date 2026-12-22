@@ -12,6 +12,7 @@
      Anket açma: Genel Başkan / anket yetkili yardımcı (parti geneli, yönetim), il başkanı (kendi ili), baro başkanı, dernek yönetimi.
      Genel Başkan aynı ekrandan yardımcılarına "anket yetkisi" verir / geri alır (gby_yetki_ver / gby_yetki_al).
      Baro başkanı "Yüksek Mahkeme üye adayı anketi" açar (baro_ym_anket_ac).
+   - Sonucu kimin göreceğini anketi açan seçer (22.12.2026): herkese açık / yalnız yönetim (sql/zz_20261222_anket_sonuc_gorunurluk.sql).
    - Gündem'de kart: oyunu bekleyen anket varsa.
    Sunucu yoksa hiçbir giriş görünmez. Oyuncuya giden hiçbir metinde oyunun web adresi yok.
    ===================================================================== */
@@ -160,6 +161,9 @@
   function oyBekler(x) { return !x.a.bitti && x.a.oyum == null && !x.a.engel; }
   function sonucHtml(x) {
     var a = x.a, say = a.sayim, top = 0, enc = 0, i;
+    if (!say && a.sonuc_kapali) {
+      return '<small class="ga-ip">' + (a.engel ? esc(a.engel) + ' ' : a.oyum != null ? 'Oyun kaydedildi: <b>' + esc(a.secenekler[a.oyum - 1] || '') + '</b>. ' : '') + 'Bu anketin sonucunu yalnız yönetim görür.</small>';
+    }
     if (!say) {
       return '<small class="ga-ip">' + (a.engel ? esc(a.engel) : a.oyum != null ? 'Oyun kaydedildi: <b>' + esc(a.secenekler[a.oyum - 1] || '') + '</b>. Sonuçlar anket bitince açıklanır.' : 'Sonuçlar anket bitince açıklanır.') + '</small>';
     }
@@ -169,17 +173,23 @@
       return '<div class="ga-cub' + (a.bitti && top > 0 && c === enc ? ' kazan' : '') + '"><em style="width:' + yz + '%"></em><div><span>' + esc(s) + (a.oyum === n + 1 ? '<i class="ben">senin oyun</i>' : '') + '</span><b>' + c + ' · %' + yz + '</b></div></div>';
     }).join('') + '</div>' + (a.engel && !a.bitti ? '<small class="ga-ip">' + esc(a.engel) + '</small>' : '');
   }
+  // ym_uye (Yüksek Mahkeme aday anketi) seçime girmez: sonucu bitince herkese açıklanır
+  function gorunurluk(a) {
+    if (a.tur === 'ym_uye' || a.sonuc_kapali == null) return '';
+    return '<span class="ga-rz ' + (a.sonuc_kapali ? 'kirmizi' : 'yesil') + '">' + (a.sonuc_kapali ? 'Sonuç: yalnız yönetim' : 'Sonuç: herkese açık') + '</span>';
+  }
   function kartHtml(x) {
     var a = x.a, an_ = x.k + ':' + x.id, bek = oyBekler(x), sec = S.sec[an_] || 0;
     var h = '<div class="ga-k' + (bek ? ' bekle' : '') + '" data-ga-kart="' + esc(an_) + '"' + (x.dernek ? ' data-ga-dernek="' + Number(x.dernek) + '"' : '') + '>' +
-      '<div class="ga-ku"><span class="ga-rz ' + x.renk + '">' + esc(x.etiket) + '</span><span class="ga-rz gri">' + esc(x.kapsam) + '</span>' +
+      '<div class="ga-ku"><span class="ga-rz ' + x.renk + '">' + esc(x.etiket) + '</span><span class="ga-rz gri">' + esc(x.kapsam) + '</span>' + gorunurluk(a) +
       '<span class="ga-zmn">' + (a.bitti ? 'Bitti · ' + esc(ts(a.bit)) : 'Kalan: ' + esc(kalan(ms(a.bit) - an()))) + '</span></div>' +
       '<h4 class="ga-soru">' + esc(a.soru) + '</h4>' + (a.aciklama ? '<p class="ga-acik">' + esc(a.aciklama) + '</p>' : '');
     if (bek) {
       h += '<div class="ga-ops">' + a.secenekler.map(function (s, n) {
         return '<button type="button" class="ga-op" data-ga-op="' + (n + 1) + '" aria-pressed="' + (sec === n + 1 ? 'true' : 'false') + '"><i></i><span>' + esc(s) + '</span></button>';
       }).join('') + '</div><button type="button" class="ga-b" data-ga-oy style="margin-top:10px"' + (sec ? '' : ' disabled') + '>Oyumu kullan</button>' +
-        '<small class="ga-ip">Oyun gizlidir; kime oy verdiğini kimse göremez. Verilen oy sonradan değiştirilemez.</small>';
+        '<small class="ga-ip">Oyun gizlidir; kime oy verdiğini kimse göremez. Verilen oy sonradan değiştirilemez.' + (a.sonuc_kapali ? ' Bu anketin sonucunu yalnız yönetim görür.' : a.gizli ? '' : ' Oyunu kullanınca sonucu görürsün.') + '</small>' +
+        (a.sayim ? '<small class="ga-ip"><b>Şu ana kadarki sonuç</b>' + (a.sonuc_kapali ? ' (yalnız yönetim görür)' : '') + '</small>' + sonucHtml(x) : '');
     } else h += sonucHtml(x);
     h += '<small class="ga-alt">' + (a.acan ? 'Açan: ' + esc((a.acan_unvan ? a.acan_unvan + ' ' : '') + a.acan) + ' · ' : '') + (+a.toplam || 0) + ' oy' + (a.gizli && !a.bitti ? ' · sonuç bitince açıklanır' : '') + '</small>';
     if (x.k === 'kurum' && a.benim && !a.bitti) h += '<button type="button" class="ga-b iki kc" data-ga-kapat style="margin-top:10px">' + ((+a.toplam || 0) === 0 ? 'Anketi geri çek' : a.tur === 'ym_uye' ? 'Aday anketi süresi dolunca biter' : 'Anketi şimdi bitir') + '</button>';
@@ -222,7 +232,7 @@
     var l = hepsi(v), bek = l.filter(oyBekler), acik = l.filter(function (x) { return !x.a.bitti && !oyBekler(x); }), biten = l.filter(function (x) { return x.a.bitti; });
     biten.sort(function (a, b) { return ms(b.a.bit) - ms(a.a.bit); });
     var ac = acabilirler(v), uye = !!(v.parti || v.baro || (v.dernek || []).length);
-    var h = '<div class="ga-hero anket"><small class="ga-ust">Parti · Baro · Dernek</small><h2>Anketler</h2><p>Üyesi olduğun kurumlar sana soruyor, sen oyunla yön veriyorsun. Oy gizlidir: kimin hangi seçeneği işaretlediği görünmez, yalnız toplamlar açıklanır.</p>' +
+    var h = '<div class="ga-hero anket"><small class="ga-ust">Parti · Baro · Dernek</small><h2>Anketler</h2><p>Üyesi olduğun kurumlar sana soruyor, sen oyunla yön veriyorsun. Oy gizlidir: kimin hangi seçeneği işaretlediği görünmez, yalnız toplamlar görünür. Toplamları herkesin mi yoksa yalnız yönetimin mi göreceğini anketi açan belirler.</p>' +
       (ac.length ? '<div class="ga-dug"><button type="button" class="ga-b" data-ga-ana="ac">' + IK.arti + 'Anket aç</button></div>' : '') + '</div>';
     if (!uye) h += '<div class="ga-bos">Anketler bir partinin, baronun ya da derneğin üyelerine açılır. Bir partiye ya da derneğe katıldığında oradaki anketler burada görünür.</div>';
     h += '<div class="ga-bas"><h3>Oyunu bekleyenler</h3><small>' + bek.length + ' anket</small></div>' +
@@ -294,7 +304,9 @@
       '<button type="button" class="ga-b iki kc" id="gaSecEkle">' + IK.arti + 'Seçenek ekle</button>' +
       '<button type="button" class="ga-b iki kc" id="gaHazir" style="margin-top:8px">Evet · Hayır · Kararsızım olarak doldur</button>' +
       '<label for="gaSure">Anket ne kadar açık kalsın?</label><select id="gaSure">' + sure.map(function (s) { return '<option value="' + s + '"' + (s === 24 ? ' selected' : '') + '>' + s + ' saat</option>'; }).join('') + '</select>' +
-      '<div id="gaGizliKap"><label class="ga-tik" style="margin-top:14px"><input type="checkbox" id="gaGizli"><span><b>Sonuçlar anket bitince açıklansın</b><small>İşaretlemezsen oy kullanan üye o ana kadarki sonucu görür.</small></span></label></div>' +
+      '<label>Sonucu kim görsün?</label><div id="gaGizliKap" role="radiogroup" aria-label="Sonucu kim görsün?">' +
+      '<label class="ga-tik"><input type="radio" name="gaGizli" value="0"><span><b>Herkese açık</b><small>Ankete katılabilen herkes sonucu görür: oyunu kullanınca o ana kadarki durumu, bitince kesin sonucu.</small></span></label>' +
+      '<label class="ga-tik"><input type="radio" name="gaGizli" value="1"><span><b>Yalnız yönetim</b><small id="gaYonetimKim"></small></span></label></div>' +
       '<small class="ip" id="gaKural"></small></div>' +
       '<button type="button" class="ga-b" id="gaGonder" style="margin-top:14px">Anketi aç</button><button type="button" class="btn ikinci" onclick="modalKapat()">Vazgeç</button>'), md = modalGovde(m);
     var kime = md.querySelector('#gaKime'), secler = md.querySelector('#gaSecler'), n = 0;
@@ -302,7 +314,9 @@
     function ekle(d) { if (n >= enCok()) return tst('En çok ' + enCok() + ' seçenek olabilir.', true); n++; var i = document.createElement('input'); i.type = 'text'; i.className = 'ga-secenek'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = n + '. seçenek'; i.value = d || ''; secler.appendChild(i); }
     function kural() {
       var d = kime.value.indexOf('dernek|') === 0;
-      md.querySelector('#gaAcikKap').style.display = d ? 'none' : ''; md.querySelector('#gaGizliKap').style.display = d ? 'none' : '';
+      md.querySelector('#gaAcikKap').style.display = d ? 'none' : '';
+      md.querySelector('#gaYonetimKim').textContent = 'Üyeler anket bittikten sonra da sonucu göremez. Görebilenler: ' + (d ? 'dernek başkanı ve yönetim kurulu.' : kime.value === 'baro|uye' ? 'baro başkanı.'
+        : 'Genel Başkan ve yardımcıları' + (kime.value === 'parti|il' ? ', bir de ilin başkanı.' : '.'));
       md.querySelector('#gaKural').textContent = d ? 'Dernek oylaması: 2–5 seçenek. Oylama açıldıktan sonra üye olanlar oy kullanamaz.'
         : kime.value === 'parti|il' ? 'İl anketi: yalnız ilinde yaşayan parti üyeleri oy kullanır. Bir ilde aynı anda 1 anket açık olabilir.'
         : kime.value === 'baro|uye' ? 'Baro anketi: baroya kayıtlı avukatlar oy kullanır. Aynı anda en çok 2 anket açık olabilir.'
@@ -317,8 +331,10 @@
       var sec = [].map.call(secler.querySelectorAll('input'), function (i) { return i.value.trim(); }).filter(Boolean);
       if (soru.length < 10) return tst('Soruyu en az 10 karakterle yaz.', true);
       if (sec.length < 2) return tst('En az 2 seçenek yaz.', true);
-      var is = k[0] === 'dernek' ? function () { return rpc('dernek_oylama_ac', { p_dernek: +k[1], p_kapsam: k[2], p_soru: soru, p_secenekler: sec, p_saat: sure_ }).then(function () { return null; }); }
-        : function () { return rpc('kurum_anket_ac', { p_kurum: k[0], p_kapsam: k[1], p_soru: soru, p_secenekler: sec, p_saat: sure_, p_aciklama: md.querySelector('#gaAcik').value.trim() || null, p_gizli: md.querySelector('#gaGizli').checked, p_il: null }); };
+      var gor = md.querySelector('input[name=gaGizli]:checked'); if (!gor) return tst('Sonucu kimin göreceğini seç.', true);
+      var gizli = gor.value === '1';
+      var is = k[0] === 'dernek' ? function () { return rpc('dernek_oylama_ac', { p_dernek: +k[1], p_kapsam: k[2], p_soru: soru, p_secenekler: sec, p_saat: sure_, p_gizli: gizli }).then(function () { return null; }); }
+        : function () { return rpc('kurum_anket_ac', { p_kurum: k[0], p_kapsam: k[1], p_soru: soru, p_secenekler: sec, p_saat: sure_, p_aciklama: md.querySelector('#gaAcik').value.trim() || null, p_gizli: gizli, p_il: null }); };
       calistir(b, is, 'Anket açıldı; üyelere bildirim gönderildi.').then(function (r) { modalKapat(); if (!document.getElementById('gaAnket')) { window.anketlerAc(); } else anketTazele(r); }).catch(function () {});
     };
   }
