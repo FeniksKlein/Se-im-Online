@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-12 · BELEDİYELERE BÜTÇE AKTARIMI (Ercan: "belediyelere bütçe aktarma yok mu yoksa eklensin, gerçekte nasıl kim tarafından aktarılıyorsa öyle yapılsın")
+- **Zaten vardı:** genel bütçe vergi payı (5779 sayılı Kanun karşılığı): her gece Hazine'den, `gunluk_ekonomi` 'belediye_payi'; oranı Meclis değiştirir (yasa 51). Artık ekranda görünür.
+- **Yeni: bakanlık yardımı.** Belediye başkanı konu + tutar + gerekçeyle başvurur; sorumlu bakanlık (`oyun.by_bakanlik`: alanı 'cevre' ya da adında Çevre/Şehircilik geçen açık bakanlık, yoksa Hazine ve Maliye) kabul / kısmen kabul / ret. Bakan başvuru beklemeden de gönderebilir. Yetki: bakan, yetki devredilmiş yardımcısı, Cumhurbaşkanı. Para bakanlık kasasından çıkar.
+- **Sınırlar:** 7 günde en çok 10 günlük belediye geliri (en az 0,25, en çok 3 milyar ₺); kasa 60 günlük geliri aşamaz (14.11 "absürt bütçe olmasın" kuralı). Tek bekleyen başvuru; karardan 24, geri çekmeden 6 saat sonra yenisi. 48 saatte CB'ye hatırlatma, 96 saatte düşer (`zamanlayici_adim`: belediye_yardim). Belediye genel seçimi sürecinde (`bel_secim_kilidi`) başvuru ve aktarım kapalı.
+- **Şeffaflık:** son 15 aktarım herkese açık, ayrıca Akış'ta haber.
+- **Sunucu CANLIDA** (`belediye_yardim_20261222` + `belediye_yardim_hiz_20261222`); kaynak `sql/zz_20261222_belediye_yardim.sql`. Canlıda geri alınan işlemle uçtan uca denendi; bakan paneli 134 ms.
+- **Ekran:** `www/belediye_yardim.js` (`belediyeYardimAc`). Girişler: Şehir Yönetimi › Başkanlık işlemleri; sorumlu bakanlığın masası (#byMasaYer); arama "Belediyelere bütçe". Test: `test/belediye_yardim_arayuz.js`.
+
 ## 22.12.2026 — 2026.12.22-11 · SİYASET YARIŞMASI HER CUMA 20.30 (Ercan: "cuma günü saat 20:30'a al, bundan sonra kalıcı olsun, pazar değil cuma")
 - `oyun.sy_ayar`: gun 7 → 5, saat 21:15 → 20:30. Planlı yarışma 27.12 21.15 → 25.12 20.30; kayıtlar duruyor, kayıtlılara bildirim gitti. Telefon hatırlatması 20.15, bekleme odası 20.25, geri sayım 20.29.
 - Saat ekleri ("'te", "'da") sabit yazılıydı; ekranda ve bildirimde ekten bağımsız metne çevrildi.

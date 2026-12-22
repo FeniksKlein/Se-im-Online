@@ -659,16 +659,22 @@
     var aktif = (v.etkinlikler || []).filter(function (e2) { return e2.aktif; })[0];
     if (aktif) h += canliSerit(aktif);
     if (y) {
-      h += eylemIzgara(v);
+      h += eylemIzgara(v) + yardimYeri(v);
       if (v.gorevler) h += gorevKart(v);
       h += sorumlulukKart(v);
       if ((v.politikalar || []).length) h += politikaOzet(v);
       h += karneKart(v);
       if (y === "bakan" && typeof bakanIstifa === "function") h += '<button type="button" class="bmv-istifa" onclick="bakanIstifa()">' + IK2.cikis + 'Bakanlıktan istifa et</button>';
     } else {
-      h += karneKart(v) + yururlukKart(v) + sonAciklamalar(v) + cimerBasvur();
+      h += yardimYeri(v) + karneKart(v) + yururlukKart(v) + sonAciklamalar(v) + cimerBasvur();
     }
     return h;
+  }
+  // 22.12.2026: sorumlu bakanlığın masasında "Belediyelere yardım" girişi (belediye_yardim.js doldurur)
+  function yardimYeri(v) {
+    if (!window.SO_BELEDIYE_YARDIM) return "";
+    setTimeout(function () { window.SO_BELEDIYE_YARDIM.masaDoldur(v.kod, v.ad); }, 0);
+    return '<div id="byMasaYer" data-kod="' + esc(v.kod) + '"></div>';
   }
   function canliSerit(e2) {
     var c = Math.min(2, 0.5 + 0.15 * (Number(e2.katilimci) || 0));

@@ -44,6 +44,7 @@ const KOSULLU = {
   'zz_20261222_sirket_masasi.sql': ['oyun.pazar_sirket', 'oyun.pazar_sektor', 'oyun.sirket_il_subeleri', 'oyun.sirket_merkezleri', 'oyun.sirket_konkordato', 'oyun.npc_stok', 'oyun.eko_urun_stok', 'oyun.eko_isletmeler', 'oyun.eko_arsalar', 'oyun.eko_yapilar', 'oyun.eko_bolumler', 'oyun.eko_projeler', 'oyun.yatirim_kredisi', 'oyun.genel_kurul', 'oyun.genel_kurul_oy', 'oyun.istihdam', 'oyun.meslek_dukkan', 'oyun.ortak_cari', 'oyun.banka_mevduat', 'oyun.sirket_denge_ayar'],
   // 22.12.2026: Yılın Enleri — canlıda migration'la kurulmuş Kürsü beğenileri, oyuncu gazeteleri/TV/kitap/dernek, avukat ruhsatı, şirket ortaklığı, arena ödülü, cihaz ve önbellek tablolarına dayanır.
   'zz_20261222_yilin_enleri.sql': ['oyun.akis', 'oyun.akis_begeni', 'oyun.oyuncu_gazeteleri', 'oyun.tv_kanal', 'oyun.uc_kitap', 'oyun.dernekler', 'oyun.avukat_ruhsat', 'oyun.sirket_ortaklari', 'oyun.sirketler', 'oyun.arena_odul', 'oyun.oturumlar', 'oyun.hesap_onay', 'oyun.genel_onbellek', 'oyun.zamanlayici_adim', 'oyun.kazananlar'],
+  'zz_20261222_belediye_yardim.sql': ['oyun.makam_yardimci', 'oyun.zamanlayici_adim', 'oyun.bakanlik_kasa', 'oyun.belediye_sehir_hareket'],
   'zz_20261222_siyasi_pusula.sql': ['oyun.parti_kimlik'],
   'zz_20261222_gorusme_kanal.sql': ['oyun.gorusme', 'oyun.sohbet_grup', 'oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.moderatorler'],
   // 22.12.2026: Makam görevleri + kurum anketi; canlıda migration'la kurulmuş makam ajandası eklerine, il başkanlığı, GBY yetki, oda, baro, dünya masası, mahkeme ve dernek oylaması tablolarına dayanır.
@@ -599,7 +600,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Yılın Enleri ödül gecesi (aday gösterme › oylama › 31 Aralık canlı tören; rozet arena_odul'a) ve Siyasi Pusula (yeni oyuncuya 5 soru + en yakın 3 parti).
   'zz_20261222_yilin_enleri.sql', 'zz_20261222_siyasi_pusula.sql',
   // 22.12.2026: Siyaset Yarışması her cuma 20.30 (sy_tick'i yerinde yamalar; yarışma dosyalarından SONRA).
-  'zz_20261222_siyaset_yarismasi_cuma.sql', 'zz_20261222_siyaset_yarismasi_hep_cuma.sql'];
+  'zz_20261222_siyaset_yarismasi_cuma.sql', 'zz_20261222_siyaset_yarismasi_hep_cuma.sql',
+  // 22.12.2026: Belediyelere bakanlık yardımı (başvuru, karar, doğrudan gönderme). bk_tur_ad'ı yeniler: bakanlik_defteri'nden SONRA.
+  'zz_20261222_belediye_yardim.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
