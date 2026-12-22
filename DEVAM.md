@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-4 · DERNEK MERKEZİ (dernek_merkez) — YAYINDA (Ercan: "Hazırla yayına al")
+- **Ekran:** `gelistirici/www/dernek_merkezi.js` (`window.SO_DERNEK_MERKEZI`, `dm-` sınıfları). `dernek_vitrini.js` iki yer açar: dernek sayfasında `#dmKap` (`dmDernekCiz`), Dernekler ana sayfasında `#dmKok` (`dmKokCiz`). Bölümler: dernek sohbeti (`dernek:<id>`), yönetim odası (`dyk:<id>`), Gündem (toplantı + oylama), Yönetim kurulu (görev, ek yetki, 72 saatlik davet), Yayınlar (bülten/rapor/ödül), İmza kampanyaları, Aidat ve tanıtım, takip.
+- **Sunucu:** 21-22.12 gecesi başka bir oturumda canlıya kurulmuştu, kaynağı depoda yoktu → `sql/zz_20261222_dernek_merkez.sql`. **Onarım** (canlı migration `dernek_merkez_onarim_20261222`): `gorusme_kanal` sohbet kapısı işlevlerini tam metinle yeniden yazınca dernek kanalları düşmüştü; geri eklendi, sohbet nöbeti › Kurumlar'a dernek odaları geldi. `gorusme_kanal` yeniden çalıştırılırsa onarım da ARDINDAN çalıştırılmalı.
+- **Tek randevu sistemi:** `gorusme_*`. İkinci sistemin (`randevu_*`, kaydı yoktu) oyuncu işlevleri kapatıldı, `randevu` zamanlayıcı adımı durduruldu; tabloları duruyor. `randevu_muhataplar` hedef seçici olarak AÇIK.
+- **Düzeltme:** Dernekler sayfası üyelik sınırını 5 yazıyordu; sunucu 12. Ekran 12 yapıldı.
+- **Kural:** oyuncu işleminden sonra ekranı yenilemek için `yenidenCiz` kullanma (kesintisiz_ekran.js 4 sn erteler); modüldeki `tazele()` gibi yığının tepesini çağır.
+- **Test:** `test/dernek_merkezi_arayuz.js` (başkan/üye/yabancı, 390 ve 320 px) TAMAM; sunucu canlıda geri alınan işlemlerle uçtan uca denendi.
+- **Açık uç:** sunucuda ekranı olmayan dernek işlevleri var: üye daveti (`dernek_davet_*`), dernek ligi (`dernek_lig`), `dernek_karne`, `dernek_etkinlik_vitrin`; kaynakları depoda yok.
+
 ## 22.12.2026 — 2026.12.22-3 · RANDEVU VE ZİYARET (gorusme_*) — YAYINDA (Ercan: "Ekipler arası anlık sohbet ve ziyaret… planlı olsun… yayına al oyuna sok")
 - **İstek (Ercan):** MV'nin "esnaf ziyareti" tek tıkla havada kalmasın: gün/saat belirlensin, o saatte o ilde şirketi olanlar sohbete girip yazsın, karşılıklı talep/istek olsun. Vatandaş bakandan randevu istesin ("X sizinle 23 Aralık 21:00'da randevu talep ediyor"), o saatte ikisine özel 15 dakikalık sohbet açılsın. Dernek yönetimi/başkanı parti genel başkanıyla, parti yönetimi CB/CBY/bakanla görüşsün; sonunda iki taraf "görüştük" diye açıklasın.
 - **Üç tür (hepsi tek tablo `oyun.gorusme`, oda = sohbet kanalı `gr:<id>`):**

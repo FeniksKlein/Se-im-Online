@@ -9,6 +9,7 @@
 if (window.SO_DERNEK_VITRINI_V2) return;
 window.SO_DERNEK_VITRINI_V2 = true;
 
+var UYELIK_SINIR = 12;   // sunucu: dernek_katil (22.12.2026: 5 yazıyordu, sunucu 12)
 var S = { liste: null, akis: null, sekme: null, ara: "", alan: "tumu", yardim: null, yardimZaman: 0, yardimYukleniyor: false, detay: {}, dsekme: "akis", istek: 0, dIstek: 0 };
 try { var _s = sessionStorage.getItem("dv_sekme"); if (_s) S.sekme = _s; var _d = sessionStorage.getItem("dv_dsekme"); if (_d) S.dsekme = _d; } catch (_) {}
 
@@ -424,7 +425,7 @@ function kunyeHtml() {
     '<div class="pa-sag"><div class="pa-muhur">' + IK.dernek + '</div></div>' +
     '<div class="pa-ust"><small>Sivil toplum</small><b>' + (l.length ? sayi(l.length) + ' dernek ve vakıf' : 'Dernekler') + '</b>' +
     '<p>Üye ol, sesini yükselt, sahada iz bırak.</p>' + cta + '</div>' +
-    '<div class="pa-veri"><div><small>Üyeliğin</small><b>' + ben.length + ' / 5</b></div>' +
+    '<div class="pa-veri"><div><small>Üyeliğin</small><b>' + ben.length + ' / ' + UYELIK_SINIR + '</b></div>' +
     '<div><small>Protesto</small><b>' + (pr.canli.length + pr.yakin.length) + '</b></div>' +
     '<div><small>Açıklama</small><b>' + acik + '</b></div></div></section>';
 }
@@ -442,15 +443,15 @@ function kurCagri(metin) {
 }
 function benimHtml() {
   var ben = benimDernekler();
-  if (!ben.length) return '<div class="dv-liste"><div class="dv-bos"><b>Henüz bir derneğe üye değilsin</b>Görüşlerine yakın bir derneğe katıl ya da kendi derneğini kur. En fazla 5 derneğe üye olabilirsin.</div></div>' +
+  if (!ben.length) return '<div class="dv-liste"><div class="dv-bos"><b>Henüz bir derneğe üye değilsin</b>Görüşlerine yakın bir derneğe katıl ya da kendi derneğini kur. En fazla ' + UYELIK_SINIR + ' derneğe üye olabilirsin.</div></div>' +
     '<button type="button" class="dv-dugme tam" style="margin-top:12px" onclick="dvSekme(\'kesfet\')">' + IK.ara + 'Dernekleri keşfet</button>' + kurCagri("Kurucusu olarak başkan olursun; kayıtlı olduğun il merkez şube olur.");
   var bas = baskanligim();
-  return '<div class="dv-bas"><h2>Üyesi olduğun dernekler</h2><span>' + ben.length + ' / 5</span></div>' +
+  return '<div class="dv-bas"><h2>Üyesi olduğun dernekler</h2><span>' + ben.length + ' / ' + UYELIK_SINIR + '</span></div>' +
     '<div class="dv-liste dv-iki">' + ben.map(function (d) { return dernekSatir(d, "benim"); }).join("") + '</div>' +
-    '<p class="dv-not">' + (ben.length >= 5 ? 'Üyelik sınırına ulaştın. Yeni bir derneğe katılmak için birinden ayrılman gerekir.' : 'En fazla 5 derneğe üye olabilirsin; ' + (5 - ben.length) + ' hakkın kaldı.') +
+    '<p class="dv-not">' + (ben.length >= UYELIK_SINIR ? 'Üyelik sınırına ulaştın. Yeni bir derneğe katılmak için birinden ayrılman gerekir.' : 'En fazla ' + UYELIK_SINIR + ' derneğe üye olabilirsin; ' + (UYELIK_SINIR - ben.length) + ' hakkın kaldı.') +
     (bas ? '' : ' Bir oyuncu yalnız bir derneğin başkanı olabilir.') + '</p>' +
     haberlerHtml(ben) +
-    (ben.length < 5 ? kurCagri("Kurucusu olarak başkan olursun; kayıtlı olduğun il merkez şube olur.") : "");
+    (ben.length < UYELIK_SINIR ? kurCagri("Kurucusu olarak başkan olursun; kayıtlı olduğun il merkez şube olur.") : "");
 }
 // Üyesi olunan derneklerin son eylemleri (Sokak sekmesindeki akıştan süzülür; ek istek yok)
 function haberlerHtml(ben) {
@@ -525,8 +526,9 @@ function govdeHtml(s) { return s === "kesfet" ? kesfetHtml() : s === "sokak" ? s
 function kokMu() { try { return D.sekme === "dernek" && !D.yigin.length; } catch (_) { return true; } }
 function kokCiz() {
   var kok = kokMu(), s = aktifSekme();
-  iskelet(kok ? "Dernekler" : "Sivil toplum", '<div class="dv" data-dv="kok">' + kunyeHtml() + sekmelerHtml(s) + '<div id="dvGovde">' + govdeHtml(s) + '</div></div>', { geri: !kok });
+  iskelet(kok ? "Dernekler" : "Sivil toplum", '<div class="dv" data-dv="kok">' + kunyeHtml() + '<div id="dmKok"></div>' + sekmelerHtml(s) + '<div id="dvGovde">' + govdeHtml(s) + '</div></div>', { geri: !kok });
   temizle();
+  if (typeof window.dmKokCiz === "function") window.dmKokCiz();   // 22.12.2026 Dernek Merkezi
   if (s === "kesfet") suz();
   sayacBaslat();
   if (s === "yardim" && (!S.yardim || simdiMs() - S.yardimZaman > 60e3)) window.dvYardimYukle(false);
@@ -764,11 +766,12 @@ function baglarHtml(d) {
 function detayCiz(d) {
   var s = S.dsekme; if (DSEKME.indexOf(s) < 0 || (s === "kasa" && !Array.isArray(d.hareketler))) s = "akis";
   D._stk = d;
-  iskelet(esc(d.ad), '<div class="dv" data-dv="detay" data-id="' + nid(d.id) + '">' + detayKunye(d) + islemHtml(d) + masaHtml(d) + dSekmelerHtml(d, s) +
+  iskelet(esc(d.ad), '<div class="dv" data-dv="detay" data-id="' + nid(d.id) + '">' + detayKunye(d) + islemHtml(d) + '<div id="dmKap" data-id="' + nid(d.id) + '"></div>' + masaHtml(d) + dSekmelerHtml(d, s) +
     '<div id="dvDGovde">' + dGovdeHtml(d, s) + '</div>' + baglarHtml(d) +
     (d.rolum && !d.kapali && typeof stkAyril === "function" ? '<button type="button" class="dv-ayril" onclick="stkAyril(' + nid(d.id) + ')">' + IK.cikis + 'Dernekten ayrıl</button>' : '') + '</div>', { geri: true });
   temizle();
   sayacBaslat();
+  if (typeof window.dmDernekCiz === "function") window.dmDernekCiz(d);   // 22.12.2026 Dernek Merkezi
   var am = document.getElementById("dvAmac");          // gerçekten kesilmiyorsa "Devamını oku" gereksiz
   if (am && am.classList.contains("kisa") && am.scrollHeight <= am.clientHeight + 2) { am.classList.remove("kisa"); var ab = document.querySelector(".dv-amac-ac"); if (ab) ab.remove(); }
 }

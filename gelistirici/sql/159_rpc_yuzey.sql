@@ -436,6 +436,11 @@ declare
     -- 22.12.2026 Genel Başkanlık Makamı (sql/zz_20261222_genel_baskanlik_makami.sql); yalnız okur
     'gbm_panel', 'gbm_kadro', 'gbm_cv', 'gbm_medya',
     -- 22.12.2026 Randevu ve Ziyaret (sql/zz_20261222_gorusme.sql)
+    -- (aşağıda) ve Dernek Merkezi (sql/zz_20261222_dernek_merkez.sql)
+    'dernek_merkez', 'dernek_ozetim', 'dernek_yk_teklif_gonder', 'dernek_yk_teklif_yanit', 'dernek_yk_teklif_geri', 'dernek_yk_gorev_ver',
+    'dernek_yayin_yaz', 'dernek_yayin_oku', 'dernek_yayin_alkis', 'dernek_yayin_kaldir', 'dernek_yayinlar', 'dernek_takip_et', 'dernek_aidat_belirle', 'dernek_aidat_ode',
+    'dernek_vitrin_al', 'dernek_toplanti_ac', 'dernek_toplanti_katil', 'dernek_toplanti_iptal', 'dernek_oylama_ac', 'dernek_oylama_oy',
+    'dernek_imza_ac', 'dernek_imzala', 'dernek_imza_yanit', 'dernek_imza_kaldir', 'randevu_muhataplar',
     'gorusme_muhatap', 'gorusme_ekip', 'gorusme_muhataplar', 'gorusme_iste', 'gorusme_yanit', 'gorusme_karsi_yanit', 'gorusme_iptal',
     'gorusme_ziyaret_planla', 'gorusme_hatirlat', 'gorusme_gir', 'gorusme_talep_ilet', 'gorusme_talep_destek', 'gorusme_talep_yanit', 'gorusme_beyan',
     'gorusme_detay', 'gorusme_merkez', 'gorusme_ozet', 'gorusme_ziyaretler', 'gorusme_kapali_ayarla', 'mod_gorusme_kaldir',

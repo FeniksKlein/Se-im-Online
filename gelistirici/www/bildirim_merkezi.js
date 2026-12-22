@@ -69,6 +69,9 @@
     const yr = yolRota(t); if (yr) return yr;
     // 22.12.2026: Randevu ve Ziyaret bildirimleri (konu metnindeki kelimeler rotayı saptırmasın diye en başta)
     if (/randevu ve ziyaret ekran|randevu talebi:|gorusme daveti:|heyet gorusmesi talebi:|gorusme talebin|tarihli gorusme|gorusme kesinlesti|ziyaretin bitti|ziyaretindeki talebin|ziyareti iptal edildi|gorusme talebi kapandi|gorusmesi iptal oldu/.test(t)) return "randevu";
+    // 22.12.2026: Dernek Merkezi bildirimleri
+    if (/dernekler [›>] kampanyalar/.test(t)) return "dkampanya";
+    if (/dernekler ekranindan 72 saat|dernekler [›>] .{1,120}[›>] (gundem|yayinlar)|yonetim kurulu teklifini kabul|yonetim kurulundaki gorevin guncellendi|imza kampanyan? /.test(t)) return "dernek";
     if (/meclis arastirma/.test(t)) return "m_arastirma";
     // 27.10.2026: bakanlık masası bildirimleri
     if (/^bakanlik: /.test(t)) {
@@ -119,6 +122,8 @@
     kursu:   { ad: "Kürsü’ye git", ac: () => ekranAc(() => kursuEkrani("bildirim")), var: () => typeof kursuEkrani === "function" },
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
     randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },
+    dernek:  { ad: "Derneklere git", ac: () => sekmeAc("dernek"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.dernek === "function" },
+    dkampanya: { ad: "Kampanyalara git", ac: () => dernekKampanyalariAc(), var: () => typeof dernekKampanyalariAc === "function" },
     gmerkez: { ad: "Genel Merkez’e git", ac: () => genelMerkezAc(), var: () => typeof genelMerkezAc === "function" },
     aday:    { ad: "Aday Vitrini’ne git", ac: () => adayVitriniAc(), var: () => typeof adayVitriniAc === "function" },
     ilmasa:  { ad: "İl Başkanlığı Masası’na git", ac: () => ilBaskanligiGiris(), var: () => typeof ilBaskanligiGiris === "function" },

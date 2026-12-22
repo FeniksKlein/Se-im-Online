@@ -37,6 +37,9 @@ const KOSULLU = {
   'zz_20261222_otomatik_mesaj_imza.sql': ['oyun.moderatorler', 'oyun.mod_kayit', 'oyun.genel_anket', 'oyun.sohbet_sabit'],
   // 22.12.2026: Randevu ve Ziyaret; canlıda migration'la kurulmuş tablolara (valilik ataması, oda, işçi sendikası, şirket ortaklığı, dükkânlar…) dayanır.
   'zz_20261222_gorusme.sql': ['oyun.icisleri_atama', 'oyun.oda', 'oyun.oda_uye', 'oyun.baro', 'oyun.isen', 'oyun.isen_uye', 'oyun.sendika', 'oyun.sirket_ortaklari', 'oyun.sirket_il_subeleri', 'oyun.eko_isletmeler', 'oyun.meslek_dukkan', 'oyun.sn_isletme', 'oyun.makam_yardimci', 'oyun.parti_sozcu', 'oyun.ozel_mesaj_kapali', 'oyun.kidem_kaynak', 'oyun.zamanlayici_adim', 'oyun.ajans_haberleri'],
+  // 22.12.2026: Dernek Merkezi; canlıda kurulmuş kurum bilgisi, sohbet kapısı ve zamanlayıcıya dayanır.
+  'zz_20261222_dernek_merkez.sql': ['oyun.dernek_uyeler', 'oyun.dernek_hareket', 'oyun.kurum_sosyal', 'oyun.sohbet_sabit', 'oyun.zamanlayici_adim', 'oyun.kanal_okuma'],
+  'zz_20261222_dernek_merkez_onarim.sql': ['oyun.dernek_yk_gorev', 'oyun.gorusme', 'oyun.moderatorler'],
   'zz_20261222_gorusme_kanal.sql': ['oyun.gorusme', 'oyun.sohbet_grup', 'oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.moderatorler'],
   // 16.12.2026: Kıdem cezaları; canlıda migration'la kurulmuş disiplin/ceza tablolarına tetikleyici bağlar.
   'zz_20261216_kidem_dusus.sql': ['oyun.mod_kisit', 'oyun.adliye_davalar', 'oyun.masak', 'oyun.gk_disiplin', 'oyun.pdk_dosya', 'oyun.krediler'],
@@ -570,7 +573,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Randevu ve Ziyaret — planlı randevu (15 dk), heyet görüşmesi (30 dk), açık ziyaret (esnaf/halk/STK/teşkilat); oda = sohbet kanalı gr:<id>.
   'zz_20261222_gorusme.sql',
   // 22.12.2026: Görüşme odasının sohbet kapısı (kanal_*), moderatör görünürlüğü, makam ajandasından tek tık "esnaf ziyareti"nin kalkması.
-  'zz_20261222_gorusme_kanal.sql'];
+  'zz_20261222_gorusme_kanal.sql',
+  // 22.12.2026: Dernek Merkezi; sohbet kapısı yaması gorusme_kanal'dan SONRA çalışmalı.
+  'zz_20261222_dernek_merkez.sql', 'zz_20261222_dernek_merkez_onarim.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
