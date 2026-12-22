@@ -227,6 +227,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','genel_baskanlik.js'),'utf8')+'</script></body>');
 // 22.12.2026: Randevu ve Ziyaret (gorusme_*) — planlı randevu, heyet görüşmesi, açık ziyaret; oda sohbet ekranında (gr:<id>). sandikGundemHtml ve oyuncuKart'ı sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','randevu.js'),'utf8')+'</script></body>');
+// 22.12.2026: Şirket Masası (sirket_masasi, sirket_kapat_onizle, sirket_toplu) — bütün şirketler tek ekranda, toplu işlem, doğrudan şirket kapatma. sirketlerimMerkezi ve soMenuSirket'i sarar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','sirket_masasi.js'),'utf8')+'</script></body>');
 // 22.12.2026: Dernek Merkezi (dernek_merkez, dernek_ozetim…) — kurul görevleri, sohbet, gündem, yayınlar, imza kampanyası, aidat, tanıtım. dernek_vitrini.js #dmKap / #dmKok yerlerini çizer.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','dernek_merkezi.js'),'utf8')+'</script></body>');
 // 22.12.2026: Görev Masası + Anketler (kurum_anket_*, baro_ym_anket_ac; makam ajandasına gby, il_bsk, oda_bsk, baro_bsk, elci). sandikGundemHtml'i sarar; makam_kurumsal.js'in SO_DK'sini kullanır.

@@ -591,7 +591,7 @@
       var top='<div class="so-econ-metrics">'
         +'<div class="so-econ-metric"><strong>'+list.length+'</strong><span>Şirket / ortaklık</span></div>'
         +'<div class="so-econ-metric"><strong>'+list.filter(function(s){return Number(s.benim_pay)>=50;}).length+'</strong><span>Yönetim payım olan</span></div></div>';
-      var z=top+baslik("Şirket portföyüm","Şirketini seçerek kasa, sermaye, şube, üretim ve projeleri yönet.");
+      var z=top+(typeof window.sirketMasasiAc==="function"?'<button type="button" class="so-company" style="border-color:#7b61ff;background:rgba(123,97,255,.16)" onclick="sirketMasasiAc()"><b>Şirket Masası <span style="float:right;color:#a895ff">›</span></b><small>Bütün şirketlerin, şubelerin, yatırımların ve kartların tek ekranda</small><strong>Sıradaki işlerin · toplu işlem · şirket kapatma</strong></button>':"")+baslik("Şirket portföyüm","Şirketini seçerek kasa, sermaye, şube, üretim ve projeleri yönet.");
       if(!list.length)z+=bos("Henüz şirketin yok. Aşağıdan şirket kurabilirsin.");
       else z+='<input type="search" class="so-ara" aria-label="Şirketlerimde ara" placeholder="Şirket veya sektör ara…" oninput="soMenuSirketAra(this.value)" /><div id="so-sirket-liste">'+list.map(function(s){
         return '<button type="button" class="so-company" onclick="soMenuSirket('+Number(s.id)+')">'

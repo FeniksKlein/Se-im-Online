@@ -448,6 +448,8 @@ declare
     'gorusme_muhatap', 'gorusme_ekip', 'gorusme_muhataplar', 'gorusme_iste', 'gorusme_yanit', 'gorusme_karsi_yanit', 'gorusme_iptal',
     'gorusme_ziyaret_planla', 'gorusme_hatirlat', 'gorusme_gir', 'gorusme_talep_ilet', 'gorusme_talep_destek', 'gorusme_talep_yanit', 'gorusme_beyan',
     'gorusme_detay', 'gorusme_merkez', 'gorusme_ozet', 'gorusme_ziyaretler', 'gorusme_kapali_ayarla', 'mod_gorusme_kaldir',
+    -- 22.12.2026 Şirket Masası (sql/zz_20261222_sirket_masasi.sql)
+    'sirket_masasi', 'sirket_kapat_onizle', 'sirket_toplu',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@
