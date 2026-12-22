@@ -403,6 +403,8 @@ declare
     'gk_kapali_oturum_iste', 'gk_gg_ver', 'gk_gg_imza', 'gk_gg_liste', 'gk_gg_geri', 'gk_birlesim_ac', 'gk_soz_ver', 'gk_soz_reddet', 'gk_soz_sira',
     'gk_ek_sure', 'gk_sozu_kes', 'gk_ara_ver', 'gk_gundem_gec', 'gk_oylamaya_sun', 'gk_yoklama_iste', 'gk_zil', 'gk_disiplin', 'gk_acik_oturum',
     'gk_gundem_disi_sec', 'gk_olaganustu_cagir', 'gk_tutanak_kaldir',
+    -- 22.12.2026 Genel Kurul devam cetveli (sql/zz_20261222_gk_devam_cetveli.sql)
+    'gk_devam_cetveli',
     -- 27.11.2026 Komisyonlar, denetim yolları, dilekçe, halk buluşması, vekil karnesi (sql/zz_20261127_tbmm_denetim_vekil.sql)
     'komisyonlar', 'komisyon_katil', 'komisyon_ayril', 'komisyon_baskan_oy', 'komisyon_kanun', 'komisyon_oy', 'komisyon_rapor', 'komisyon_uye_cikar', 'komisyon_havale',
     'meclis_arastirmalar', 'meclis_arastirma_detay', 'meclis_arastirma_ver', 'meclis_arastirma_imza', 'meclis_arastirma_geri_cek', 'meclis_arastirma_oy',

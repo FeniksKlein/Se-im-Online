@@ -576,7 +576,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Görüşme odasının sohbet kapısı (kanal_*), moderatör görünürlüğü, makam ajandasından tek tık "esnaf ziyareti"nin kalkması.
   'zz_20261222_gorusme_kanal.sql',
   // 22.12.2026: Dernek Merkezi; sohbet kapısı yaması gorusme_kanal'dan SONRA çalışmalı.
-  'zz_20261222_dernek_merkez.sql', 'zz_20261222_dernek_merkez_onarim.sql', 'zz_20261222_mod_bas_gizli_2.sql'];
+  'zz_20261222_dernek_merkez.sql', 'zz_20261222_dernek_merkez_onarim.sql', 'zz_20261222_mod_bas_gizli_2.sql',
+  // 22.12.2026: Genel Kurul devam cetveli (yalnız okuma; tbmm_genel_kurul'dan SONRA).
+  'zz_20261222_gk_devam_cetveli.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -36,6 +36,7 @@ const shot = process.argv[2];
         { id: 2, z: iso(-29 * 60e3), tur: 'yoklama', m: 'Yoklama sonucu: 312 milletvekili hazır. Toplantı yeter sayısı 163.' },
         { id: 3, z: iso(-28 * 60e3), tur: 'gundem', m: 'Gündem dışı konuşmalar' },
         { id: 4, z: iso(-9 * 60e3), tur: 'konusma', ad: 'Ayşe Karadenizlioğlu Uzunsoyadlı', kad: 'ayse', il: 'Trabzon', kisa: 'CYP', renk: '#c62828', soz: 9, st: 'gundem_disi', v: { ilk: true, konu: 'Fındık fiyatları ve üreticinin borç yükü' }, m: 'Sayın Başkan, değerli milletvekilleri; fındık üreticisi bu yıl maliyetin altında satış yapmak zorunda kaldı. Taban fiyat açıklanmalı.' },
+        { id: 45, z: iso(-8.5 * 60e3), tur: 'konusma', ad: 'Ayşe Karadenizlioğlu Uzunsoyadlı', kad: 'ayse', il: 'Trabzon', kisa: 'CYP', renk: '#c62828', soz: 9, st: 'gundem_disi', m: 'Üreticinin borcu yapılandırılmalıdır.' },
         { id: 5, z: iso(-8 * 60e3), tur: 'laf', ad: 'Mehmet Yerinden', kad: 'mehmet', il: 'Konya', kisa: 'MBP', renk: '#ef8f00', m: 'Siz iktidardayken ne yaptınız?' },
         { id: 6, z: iso(-8 * 60e3), tur: 'tepki', m: '(CYP sıralarından alkışlar)' },
         { id: 7, z: iso(-2 * 60e3), tur: 'sistem', m: 'Kanun Teklifi teklifinin oylaması başladı; elektronik oylama 21.40\'e kadar açıktır.' }
@@ -66,7 +67,10 @@ const shot = process.argv[2];
         if (ad === 'gk_salon_harita') return H;
         if (ad === 'gk_oy') { ST.oy = a.p_oy; ST.surum++; return { tamam: true }; }
         if (ad === 'gk_birlesimler') return [{ id: 2, no: 2, tur: 'olagan', durum: 'kapandi', gun: '2026-12-02', acilis: iso(-86400e3), kapanis: iso(-82800e3), ozet: { konusma: 14, oylamalar: [{}], sure_dk: 62 } }];
-        if (ad === 'gk_tutanak_oku') return { birlesim: { id: 2, no: 2, tur: 'olagan', durum: 'kapandi', acilis: iso(-86400e3), kapanis: iso(-82800e3) }, satirlar: tut };
+        if (ad === 'gk_tutanak_oku') return { birlesim: { id: 2, no: 2, tur: 'olagan', durum: 'kapandi', acilis: iso(-86400e3), kapanis: iso(-82800e3), ozet: { konusma: 14, yoklama: 312, sure_dk: 62 } }, satirlar: tut };
+        if (ad === 'gk_devam_cetveli') return { birlesim: { id: 2, no: 2, tur: 'olagan', durum: 'kapandi', acilis: iso(-86400e3) }, yoklama_var: true, vekil: 488, hazir_sayi: 312, ben: true,
+          partiler: [{ kisa: 'CYP', renk: '#c62828', vekil: 248, hazir: 190 }, { kisa: 'MBP', renk: '#ef8f00', vekil: 141, hazir: 80 }, { kisa: 'Bağımsız', renk: '#8E97B5', vekil: 7, hazir: 2 }],
+          hazir: Array.from({ length: 40 }, (_, i) => ({ ad: 'Milletvekili Uzunsoyadlıoğlu ' + i, il: 'Kahramanmaraş', kisa: 'CYP' })) };
         if (ad === 'gk_gg_liste') return { yeter: 20, vekilim: true, grup: true, liste: [{ id: 1, no: 1, konu: 'Gençlerin işsizliği ve beyin göçü', gerekce: 'Gençlerimizin işsizlik oranı yükseliyor.', durum: 'imza', grup_adina: false, olusturma: iso(-3600e3), imza_bit: iso(40 * 3600e3), veren: kimlik('x', 'Önerge Sahibi Uzunadlı'), imza: 7, imzaladim: false, imzacilar: ['A', 'B'], benim: false }] };
         if (ad === 'tbmm_ozet') return { simdi: iso(0), vekil: true, yonetebilir: true, hukumet: false, birlesim: { id: 3, no: 3, durum: 'acik', tur: 'olagan', bitis: iso(29 * 60e3), kursu: 'Ayşe Karadenizlioğlu', salonda: 312, izleyici: 1840 }, sonraki: null, dolu: 488, gensoru_acik: false,
           sayilar: { komisyonlarim: 2, komisyon_gundem: 1, soru_bana: 0, soru_benim: 3, gg_imza: 1, arastirma: 1, dilekce_kom: 4, dilekce_bakanlik: null, hb_ilimde: 2, hb_canli: 1 } };
@@ -103,7 +107,8 @@ const shot = process.argv[2];
     });
     const et = (m) => gen + 'px · ' + m;
     const temizle = () => page.evaluate(() => { const m = document.getElementById('modal'); if (m) modalKapat(); });
-    const tikla = async (sel) => { await page.waitForSelector(sel); await page.$eval(sel, el => el.click()); };
+    const tikla = async (sel) => { await page.evaluate((sel) => { const el = document.querySelector(sel), p = el && el.closest('[id^="gkP-"]'); if (p && p.hidden) { const b = document.querySelector('#gkNav [data-sekme="' + p.id.slice(4) + '"]'); if (b) b.click(); } }, sel); await page.waitForSelector(sel); await page.$eval(sel, el => el.click()); };
+    const sekme = async (k) => { await page.waitForSelector('#gkNav [data-sekme="' + k + '"]'); await page.$eval('#gkNav [data-sekme="' + k + '"]', el => el.click()); await page.waitForFunction((k) => { const p = document.getElementById('gkP-' + k); return p && !p.hidden; }, k); };
     const cek = async (ad) => { if (!shot) return; fs.mkdirSync(shot, { recursive: true }); await page.waitForTimeout(600); const h = await page.evaluate(() => { const i = document.getElementById('icerik'); return i ? i.scrollHeight : 0; }); await page.setViewportSize({ width: gen, height: Math.min(5200, Math.max(640, h + 120)) }); await page.waitForTimeout(250); await page.screenshot({ path: path.join(shot, String(++no).padStart(2, '0') + '_' + ad + '_' + gen + '.png') }); await page.setViewportSize({ width: gen, height: gen === 320 ? 640 : 844 }); };
     const tasma = async () => page.evaluate(() => [...document.querySelectorAll('#icerik *, #modal *')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1 && getComputedStyle(el).position !== 'fixed' && !el.closest('.segment,.tm-seg,.gk-akis'); }).map(el => (el.className && el.className.baseVal != null ? el.className.baseVal : el.className) || el.tagName).slice(0, 6));
     const son = (ad) => page.evaluate((ad) => calls.filter(c => c.ad === ad).slice(-1)[0] || null, ad);
@@ -130,6 +135,58 @@ const shot = process.argv[2];
     assert.equal(yesil, 140, et('oylama görünümünde kabul sandalyeleri'));
     assert.deepEqual(await tasma(), [], et('salon taşma'));
     await cek('salon');
+    // 22.12.2026: sekmeler, resmî tutanak, okuma çubuğu, gündem kâğıdı, sıra kartı, çalışma düzeni
+    assert.deepEqual(await page.$$eval('#gkNav [data-sekme]', l => l.map(b => b.getAttribute('data-sekme'))), ['tutanak', 'oylama', 'gundem', 'siram', 'divan'], et('salon sekmeleri'));
+    assert.equal(await page.$eval('#gkP-tutanak', p => p.hidden), false, et('tutanak varsayılan sekme'));
+    assert.equal(await page.$eval('#gkP-divan', p => p.hidden), true, et('Divan sekmesi kapalı başlar'));
+    assert.match(await page.textContent('#gkAkis'), /GENEL KURUL TUTANAĞI[\s\S]*3'üncü Birleşim[\s\S]*Açılma saati[\s\S]*BAŞKAN: Meclis Başkanı Ben/, et('tutanak başlığı'));
+    assert.match(await page.textContent('#gkAkis'), /AYŞE KARADENİZLİOĞLU UZUNSOYADLI \(Devamla\) –/, et('konuşmanın devamı'));
+    assert.match(await page.textContent('#gkUyari'), /Elektronik oylama açık: Esnaf Kira Desteği/, et('oy uyarısı'));
+    assert.match(await page.textContent('#gkDuzenS'), /Genel Kurul çalışma düzeni/, et('çalışma düzeni şeridi'));
+    const b0 = await page.$eval('#gkAkis', a => parseFloat(getComputedStyle(a).fontSize));
+    await tikla('[data-oku="buyuk"]');
+    assert.ok(await page.$eval('#gkAkis', a => parseFloat(getComputedStyle(a).fontSize)) > b0, et('yazı büyür'));
+    await tikla('[data-oku="tema"]');
+    assert.ok(await page.$eval('#gkAkis', a => a.classList.contains('gece')), et('gece görünümü'));
+    await cek('tutanak_gece');
+    await tikla('[data-oku="tema"]'); await tikla('[data-oku="kucuk"]');
+    await tikla('[data-oku="sade"]');
+    assert.equal(await page.$eval('#gkAkis .gk-t.laf', el => getComputedStyle(el).display), 'none', et('sade görünümde sıra sözleri gizli'));
+    await tikla('[data-oku="sade"]');
+    await tikla('[data-oku="genis"]');
+    assert.equal(await page.$eval('.gk-sahne', el => getComputedStyle(el).display), 'none', et('geniş okuma'));
+    await cek('tutanak_genis');
+    await tikla('[data-oku="genis"]');
+    await tikla('[data-eylem="duzen"]');
+    await page.waitForSelector('.gk-kural li');
+    assert.equal(await page.$$eval('.gk-kural li', l => l.length), 6, et('çalışma düzeni maddeleri'));
+    assert.deepEqual(await tasma(), [], et('çalışma düzeni taşma'));
+    await cek('calisma_duzeni');
+    await tikla('#gkDzOk');
+    await page.waitForFunction(() => !document.querySelector('#gkDuzenS .gk-duzen'));
+    await sekme('oylama');
+    assert.equal(await page.$('#gkUyari .gk-uyari[data-sekme="oylama"]'), null, et('oylama sekmesinde oy uyarısı gizlenir'));
+    assert.deepEqual(await tasma(), [], et('oylama sekmesi taşma'));
+    await cek('sekme_oylama');
+    await sekme('gundem');
+    assert.match(await page.textContent('#gkGundem'), /GENEL KURUL GÜNDEMİ[\s\S]*GÖRÜŞÜLÜYOR[\s\S]*Söz sırası[\s\S]*Zeynep Çokuzunsoyadlıoğlu/, et('gündem kâğıdı'));
+    assert.deepEqual(await tasma(), [], et('gündem sekmesi taşma'));
+    await cek('sekme_gundem');
+    await sekme('siram');
+    await page.waitForFunction(() => /yoklama/.test(document.getElementById('gkSiram').textContent) && calls.some(c => c.ad === 'tbmm_vekil_karne'));
+    assert.match(await page.textContent('#gkSiram'), /TÜRKİYE BÜYÜK MİLLET MECLİSİ[\s\S]*Sayın Vekil 1002[\s\S]*İzmir Milletvekili[\s\S]*SIRA NO[\s\S]*Çalışma karnem[\s\S]*3\/3[\s\S]*Genel Kurul işlemleri[\s\S]*Tutanak arşivi/, et('sıra kartı'));
+    assert.deepEqual(await tasma(), [], et('sıram sekmesi taşma'));
+    await cek('sekme_siram');
+    await sekme('divan');
+    assert.deepEqual(await tasma(), [], et('divan sekmesi taşma'));
+    await cek('sekme_divan');
+    await tikla('[data-eylem="aciklama"]');
+    await page.waitForSelector('.gk-sab button');
+    await page.$eval('.gk-sab button', b => b.click());
+    assert.equal(await page.$eval('#gkBA', t => t.value), 'Sayın milletvekilleri, lütfen hatibi dinleyelim.', et('Başkanlık şablonu'));
+    assert.deepEqual(await tasma(), [], et('Başkanlık açıklaması taşma'));
+    await temizle();
+    await sekme('tutanak');
     // KABUL
     await tikla('[data-eylem="oy"][data-oy="kabul"]');
     await page.waitForFunction(() => calls.some(c => c.ad === 'gk_oy'));
@@ -180,6 +237,15 @@ const shot = process.argv[2];
     await page.fill('#gkMetin', 'Sayın Başkan değerli milletvekilleri fındık üreticisi zor durumda');
     await page.dispatchEvent('#gkMetin', 'input');
     assert.match(await page.textContent('#gkSay'), /8 \/ 150 kelime/, et('kelime sayacı'));
+    await tikla('[data-eylem="sablon"]');
+    await page.waitForSelector('.gk-sec[data-sb]');
+    assert.deepEqual(await tasma(), [], et('hitap şablonları taşma'));
+    await cek('hitap_sablonlari');
+    await page.$$eval('.gk-sec[data-sb]', l => l[l.length - 1].click());
+    await page.waitForFunction(() => /Genel Kurulu saygıyla selamlıyorum\.$/.test(document.getElementById('gkMetin').value));
+    assert.match(await page.textContent('#gkSay'), /15 \/ 150 kelime/, et('şablon kelime sayacına işler'));
+    await page.fill('#gkMetin', 'Sayın Başkan değerli milletvekilleri fındık üreticisi zor durumda');
+    await page.dispatchEvent('#gkMetin', 'input');
     await cek('konusma');
     await tikla('[data-eylem="konus"]');
     await page.waitForFunction(() => calls.some(c => c.ad === 'gk_konus'));
@@ -215,7 +281,32 @@ const shot = process.argv[2];
     await tikla('.gk-sec[data-id="2"]');
     await page.waitForSelector('#gkArsiv .gk-t');
     assert.match(await page.textContent('#gkArsiv'), /GENEL KURUL TUTANAĞI/, et('arşiv tutanağı'));
+    assert.deepEqual(await tasma(), [], et('arşiv tutanağı taşma'));
     await cek('tutanak');
+    await page.fill('#gkAra', 'fındık'); await page.dispatchEvent('#gkAra', 'input');
+    await page.waitForSelector('#gkArsiv mark');
+    assert.match(await page.textContent('#gkSuz'), /“fındık” · 1 satır/, et('tutanakta arama'));
+    await cek('tutanak_arama');
+    await tikla('#gkSuzT');
+    await page.waitForFunction(() => document.querySelectorAll('#gkArsiv .gk-t').length >= 7);
+    await tikla('#gkSa');
+    await page.waitForSelector('.gk-sec[data-kad="ayse"]');
+    assert.match(await page.textContent('.gk-sec[data-kad="ayse"]'), /1 konuşma/, et('söz alanlar'));
+    await tikla('.gk-sec[data-kad="ayse"]');
+    await page.waitForFunction(() => /Ayşe Karadenizlioğlu/.test(document.getElementById('gkSuz').textContent));
+    assert.equal(await page.$$eval('#gkArsiv .gk-t', l => l.length), 2, et('yalnız seçilen vekilin konuşmaları'));
+    await tikla('#gkSuzT');
+    await tikla('#gkIc');
+    await page.waitForSelector('.gk-sec[data-git]');
+    await cek('icindekiler');
+    await tikla('.gk-sec[data-git="3"]');
+    await tikla('#gkDv');
+    await page.waitForFunction(() => /Yoklamada hazır bulunanlar \(40\)/.test((document.getElementById('gkDvG') || {}).textContent || ''));
+    assert.deepEqual((await son('gk_devam_cetveli')).a, { p_birlesim: 2 }, et('devam cetveli çağrısı'));
+    assert.match(await page.textContent('#gkDvG'), /312[\s\S]*488[\s\S]*%64[\s\S]*CYP[\s\S]*190\/248/, et('devam cetveli'));
+    assert.deepEqual(await tasma(), [], et('devam cetveli taşma'));
+    await cek('devam_cetveli');
+    await temizle();
 
     // 2) Meclis sekmesi: canlı kart + Çalışmalar
     await page.evaluate(() => { meclisSekmeAc('calisma'); });
