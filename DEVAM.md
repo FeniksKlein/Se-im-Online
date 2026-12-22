@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-18 · ANKETLER EKRANI YENİLENDİ (Ercan: "anket dinamiği çok kötü diyorlar; şık, güzel, basit, net, anlaşılır olsun" — görsel onaylandı)
+- **Yalnız ekran** (`gelistirici/www/gorev_anket.js`, `an-` sınıfları); sunucu, kurallar ve verilmiş oylar değişmedi.
+- Üç sekme: **Açık** · **Sonuçlar** (biten + alınan kararlar) · **Yönetim** (karar bekleyenler, anket yetkisi, YM koltuğu, taban ücret; yetkisiz avukatta adı "Baro"). Karar bekleyen varsa Açık'ta sarı şerit.
+- "Oyumu gönder" seçenek işaretlenince çıkar; oy verince kart yerinden oynamaz, sonuç aynı kartta. Seçenek başına yalnız yüzde, altta toplam oy.
+- Anket açma: Evet/Hayır · Evet/Hayır/Kararsızım · Kendim yazacağım; süre düğmeleri; "Sonucu kim görsün?" varsayılanı Herkes.
+- Test: `gorev_anket_arayuz.js`.
+
 ## 22.12.2026 — 2026.12.22-17 · KURUM KARARI (anket sonucunu uygula / uygulanmasın) + AVUKATLIK TABAN ÜCRETİ — YAYINDA (Ercan: "tüm kurumlarda anket sonuçlanınca başkanına uygula / uygulama seçeneği gelsin… bir alt limit olsun")
 - **Sunucu CANLIDA:** `kurum_karar_1_tablo_taban_20261222`, `kurum_karar_2_islevler_20261222`, `kurum_karar_3_acilis_20261222` (zamanlayıcı adımı `kurum_karar` + Serkan Bilir'in 13 numaralı anketi `etki='avukat_taban'`). Canlıda geri alınan işlemle denendi.
 - **Kural:** karar parti → GB/vekili (il anketinde il başkanı da), baro → baro başkanı, dernek → dernek başkanı. Anket bitince 7 gün; en az 1 oy; yalnız en çok oyu alan seçenek, eşitlikte başkan seçer; karar değiştirilemez. Moderatör anketi kaldırırsa karar da düşer.

@@ -82,7 +82,7 @@ const shot = process.argv[2];
       const tasma = async (ad) => {
         const t = await page.evaluate(() => { const ic = document.querySelector('#modal .modal') || document.getElementById('icerik') || document.body; return Math.max(document.documentElement.scrollWidth - window.innerWidth, ic.scrollWidth - ic.clientWidth); });
         assert.ok(t <= 1, `${ad} ${w}px yatay taşma ${t}px`);
-        const kucuk = await page.evaluate(() => [...document.querySelectorAll('.ga-b, .ga-op, .ga-tab button, .ga-kisa button, .ga-sat button, .ga-g, .ga-tik')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 43.5).map(b => b.textContent.trim().slice(0, 40)));
+        const kucuk = await page.evaluate(() => [...document.querySelectorAll('.ga-b, .ga-op, .ga-tab button, .ga-kisa button, .ga-sat button, .ga-g, .ga-tik, .an-tab button, .an-ch button, .an-link, .an-alt button, .an-bant')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 43.5).map(b => b.textContent.trim().slice(0, 40)));
         assert.deepEqual(kucuk, [], `${ad} ${w}px 44 px'den kısa düğme`);
         const kucukYazi = await page.evaluate(() => [...document.querySelectorAll('.ga-f input[type=text], .ga-f select, .ga-f textarea')].filter(b => b.offsetParent && parseFloat(getComputedStyle(b).fontSize) < 16).length);
         assert.equal(kucukYazi, 0, `${ad} ${w}px 16 px'den küçük giriş alanı`);
@@ -125,36 +125,38 @@ const shot = process.argv[2];
       await page.click('#gaMasa [data-ga-rol="0"]'); await page.waitForSelector('#gaMasa [data-ga-git="ilanket"]');
       await page.click('#gaMasa [data-ga-git="ilanket"]'); await page.waitForSelector('#gaKime');
       assert.equal(await page.inputValue('#gaKime'), 'parti|il');
-      t = await page.locator('#modal').innerText(); assert.match(t, /yalnız ilinde yaşayan parti üyeleri/);
+      t = await page.locator('#modal').innerText(); assert.match(t, /Yalnız ilinde yaşayan üyeler/);
       await page.fill('#gaSoru', 'İl binamız hangi ilçede olsun?');
+      await page.waitForTimeout(shot ? 5000 : 0); await foto('4a_anket_ac_basit');
+      await page.click('[data-an-grup="tur"] [data-v="ozel"]');
       const sl = page.locator('#gaSecler input'); await sl.nth(0).fill('Menteşe'); await sl.nth(1).fill('Bodrum');
       await page.click('#gaSecEkle'); await page.locator('#gaSecler input').nth(2).fill('Fethiye');
-      await page.selectOption('#gaSure', '48'); 
-      await page.click('#gaGonder'); await page.waitForTimeout(100); assert.ok(!(await son('kurum_anket_ac')), 'sonuç görünürlüğü seçilmeden anket açılamaz');
-      assert.match(await page.locator('#gaYonetimKim').innerText(), /ilin başkanı/); await page.check('input[name=gaGizli][value="1"]');
+      await page.click('[data-an-grup="sure"] [data-v="48"]'); await page.click('[data-an-grup="gizli"] [data-v="1"]');
+      assert.match(await page.locator('#gaYonetimKim').innerText(), /ilin başkanı/);
       await tasma('anket_ac'); await foto('4_anket_ac');
       await page.click('#gaGonder'); await page.waitForFunction(() => calls.some(c => c.ad === 'kurum_anket_ac'));
       c = await son('kurum_anket_ac');
       assert.deepEqual([c.args.p_kurum, c.args.p_kapsam, c.args.p_saat, c.args.p_gizli], ['parti', 'il', 48, true]); assert.deepEqual(c.args.p_secenekler, ['Menteşe', 'Bodrum', 'Fethiye']);
 
       /* ---------- 2) Anketler ---------- */
-      await page.waitForSelector('#gaAnket .ga-hero');
+      const tab = async (k) => { await page.click(`.an-tab [data-an-tab="${k}"]`); await page.waitForSelector(`.an-tab [data-an-tab="${k}"][aria-selected=true]`); return page.locator('#gaAnket').innerText(); };
+      const varMi = (yer, l) => { for (const x of l) assert.ok(t.includes(x), `${w}: ${yer} sekmesinde "${x}" yok`); };
+      await page.waitForSelector('#gaAnket .an-tab'); await page.waitForTimeout(shot ? 4500 : 0);
       t = await page.locator('#gaAnket').innerText();
-      for (const x of ['Anketler', 'Anket aç', 'Oyunu bekleyenler', 'Yerel seçimde ittifak yapalım mı?', 'Bahar şenliği hangi ilde yapılsın?', 'Gökkuşağı Çevre ve Doğa Koruma Derneği', 'Oyumu kullan', 'Süren anketler',
-        'Muğla il anketi', 'senin oyun', 'Yüksek Mahkeme üye adayı', 'Sonuçlar anket bitince açıklanır', 'Anket açıldıktan sonra partiye katılanlar', 'Yüksek Mahkeme’de Baro koltuğu', 'Koltuk dolu', 'Aday anketi aç',
-        'Anket yetkisi', 'Selin Aksoy', 'Yetki ver', 'Geri al', 'Sonuçlananlar', 'Parti logosu yenilensin mi?', '84 · %70', 'Sonuç: herkese açık', 'Sonuç: yalnız yönetim', 'Bu anketin sonucunu yalnız yönetim görür'])
-        assert.ok(t.includes(x), `${w}: Anketler'de "${x}" yok`);
+      varMi('Açık', ['Yeni anket', '2 anket sonucu kararını bekliyor', 'Yerel seçimde ittifak yapalım mı?', 'Bahar şenliği hangi ilde yapılsın?', 'Gökkuşağı Çevre ve Doğa Koruma Derneği', 'Muğla üyeleri', 'Senin oyun',
+        'Yüksek Mahkeme adayı', 'Sonuç, anket bitince açıklanır', 'Anket açıldıktan sonra partiye katılanlar', 'saat kaldı', 'Oyun gizlidir']);
       assert.equal(await page.locator('#gaAnket [data-ga-kart].bekle').count(), 2);
       await tasma('anket'); await foto('5_anket');
-      // kurum kararı: baro taban ücreti uygulanır; dernekte eşitlik → başkan seçmeden uygulanamaz
-      for (const x of ['Kararını bekleyenler', 'Sonucu uygula', 'Uygulanmasın', 'Henüz belirlenmedi', 'Sonuç eşit çıktı']) assert.ok(t.includes(x), `${w}: "${x}" yok`);
+      t = await tab('biten'); varMi('Sonuçlar', ['Parti logosu yenilensin mi?', '%70', 'Sonucu yalnız yönetim görür', '120 oy']); await tasma('biten'); await foto('5a_sonuclar');
+      t = await tab('yonet'); varMi('Yönetim', ['Sonucu uygula', 'Uygulanmasın', 'Henüz belirlenmedi', 'Oylar eşit', 'Yüksek Mahkeme koltuğu', 'Alkım Sağlam', 'Aday anketi aç', 'Kimler anket açabilsin?', 'Selin Aksoy', 'Yetki ver', 'Geri al']);
+      await tasma('yonet'); await foto('5e_yonetim');
       await page.click('[data-ga-karar="kurum:13"] [data-ga-kver="1"]'); await page.waitForSelector('#evet'); await foto('5b_karar_onay'); await page.click('#evet');
       await page.waitForFunction(() => /En az 20.000 ₺/.test(document.getElementById('gaAnket').innerText));
       c = await son('kurum_karar_ver'); assert.deepEqual(c.args, { p_kaynak: 'kurum', p_id: 13, p_uygula: true, p_secenek: 2 });
       assert.ok(await page.locator('[data-ga-karar="dernek:77"] [data-ga-kver="1"]').isDisabled());
       await page.click('[data-ga-karar="dernek:77"] [data-ga-ksec="2"]'); await page.click('[data-ga-karar="dernek:77"] [data-ga-kver="1"]'); await page.waitForSelector('#evet'); await page.click('#evet');
       await page.waitForFunction(() => !document.querySelector('[data-ga-karar]')); c = await son('kurum_karar_ver'); assert.equal(c.args.p_secenek, 2);
-      t = await page.locator('#gaAnket').innerText(); assert.match(t, /Kurum kararları/); assert.match(t, /Uygulandı/); await tasma('karar');
+      t = await tab('biten'); assert.match(t, /Alınan kararlar/); assert.match(t, /Uygulandı/); await tasma('karar'); await tab('yonet');
       await page.locator('[data-ga-ana="taban"]').scrollIntoViewIfNeeded(); await foto('5c_kararlar');
       await page.click('[data-ga-ana="taban"]'); await page.waitForSelector('#gaTabanGonder'); await tasma('taban');
       await page.locator('[data-ga-tutar]').nth(0).fill('5000'); await page.locator('[data-ga-tutar]').nth(1).fill('20.000'); await page.click('#gaTabanGonder');
@@ -165,20 +167,22 @@ const shot = process.argv[2];
       // teklif penceresinde taban görünür
       await page.evaluate(() => avukatTeklifModal(9)); await page.fill('#hukFiyat', '1'); await page.waitForFunction(() => /Baro taban ücreti: en az 20.000/.test(document.getElementById('modal').innerText));
       await page.evaluate(() => modalKapat()); await page.waitForFunction(() => !document.getElementById('modal'));
-      // oy: seçmeden düğme kapalı; seç → oy ver
-      assert.ok(await page.locator('[data-ga-kart="kurum:1"] [data-ga-oy]').isDisabled());
+      // oy: seçmeden düğme görünmez; seç → gönder; oy sonrası kart yerinde kalır
+      await tab('acik'); assert.ok(!(await page.locator('[data-ga-kart="kurum:1"] [data-ga-oy]').isVisible()));
+      const sira = () => page.evaluate(() => [...document.querySelectorAll('#gaAnket [data-ga-kart]')].map(k => k.getAttribute('data-ga-kart'))), sira1 = await sira();
       await page.click('[data-ga-kart="kurum:1"] [data-ga-op="2"]');
-      assert.ok(!(await page.locator('[data-ga-kart="kurum:1"] [data-ga-oy]').isDisabled()));
+      assert.ok(await page.locator('[data-ga-kart="kurum:1"] [data-ga-oy]').isVisible()); await page.waitForTimeout(shot ? 4000 : 0); await foto('5f_secti');
       await page.click('[data-ga-kart="kurum:1"] [data-ga-oy]'); await page.waitForFunction(() => calls.some(c => c.ad === 'kurum_anket_oyla'));
       c = await son('kurum_anket_oyla'); assert.deepEqual([c.args.p_id, c.args.p_secenek], [1, 2]);
       await page.waitForFunction(() => !document.querySelector('[data-ga-kart="kurum:1"] [data-ga-oy]'));
-      assert.match(await page.locator('[data-ga-kart="kurum:1"]').innerText(), /senin oyun/);
+      assert.match(await page.locator('[data-ga-kart="kurum:1"]').innerText(), /Senin oyun/); assert.deepEqual(await sira(), sira1); await page.waitForTimeout(shot ? 4500 : 0); await foto('5g_oy_verdi');
       // dernek oylaması aynı listeden
       await page.click('[data-ga-kart="dernek:501"] [data-ga-op="1"]'); await page.click('[data-ga-kart="dernek:501"] [data-ga-oy]');
       await page.waitForFunction(() => calls.some(c => c.ad === 'dernek_oylama_oy')); c = await son('dernek_oylama_oy'); assert.deepEqual([c.args.p_id, c.args.p_secenek], [501, 1]);
-      await page.waitForFunction(() => !document.querySelector('#gaAnket .ga-k.bekle'));
+      await page.waitForFunction(() => !document.querySelector('#gaAnket .an-k.bekle'));
       await page.evaluate(() => document.getElementById('icerik').scrollTo(0, 99999)); await foto('6_anket_alt');
       // anket yetkisi
+      await tab('yonet');
       await page.click('[data-ga-yetki="gby1"]'); await page.waitForFunction(() => calls.some(c => c.ad === 'gby_yetki_ver'));
       c = await son('gby_yetki_ver'); assert.deepEqual([c.args.p_kad, c.args.p_yetki], ['gby1', 'anket']);
       await page.waitForFunction(() => document.querySelector('[data-ga-yetki="gby1"]').getAttribute('data-ga-var') === '1');
@@ -186,12 +190,11 @@ const shot = process.argv[2];
       // anket aç: hazır şablon + dernek
       await page.click('[data-ga-ana="ac"]'); await page.waitForSelector('#gaKime');
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#gaKime option')].map(o => o.value)), ['parti|uye', 'parti|yonetim', 'parti|il', 'baro|uye', 'dernek|90|uye', 'dernek|90|yk']);
-      await page.click('#gaHazir'); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#gaSecler input')].map(i => i.value)), ['Evet', 'Hayır', 'Kararsızım']);
-      await page.selectOption('#gaKime', 'dernek|90|yk');
-      assert.match(await page.locator('#gaYonetimKim').innerText(), /dernek başkanı ve yönetim kurulu/); await page.check('input[name=gaGizli][value="0"]');
+      await page.click('[data-an-grup="tur"] [data-v="ehk"]'); await page.selectOption('#gaKime', 'dernek|90|yk');
+      await page.click('[data-an-grup="gizli"] [data-v="1"]'); assert.match(await page.locator('#gaYonetimKim').innerText(), /dernek başkanı ve yönetim kurulu/); await page.click('[data-an-grup="gizli"] [data-v="0"]');
       await page.fill('#gaSoru', 'Yeni dönem bütçesi onaylansın mı?'); await tasma('anket_ac_dernek');
       await page.click('#gaGonder'); await page.waitForFunction(() => calls.some(c => c.ad === 'dernek_oylama_ac'));
-      c = await son('dernek_oylama_ac'); assert.deepEqual([c.args.p_dernek, c.args.p_kapsam, c.args.p_saat, c.args.p_gizli], [90, 'yk', 24, false]);
+      c = await son('dernek_oylama_ac'); assert.deepEqual([c.args.p_dernek, c.args.p_kapsam, c.args.p_saat, c.args.p_gizli], [90, 'yk', 24, false]); assert.deepEqual(c.args.p_secenekler, ['Evet', 'Hayır', 'Kararsızım']);
       await page.waitForFunction(() => !document.getElementById('modal'));
       // baro başkanı: Yüksek Mahkeme aday anketi
       await page.click('[data-ga-ana="ym"]'); await page.waitForSelector('#gaYmGonder');
@@ -202,6 +205,7 @@ const shot = process.argv[2];
       c = await son('baro_ym_anket_ac'); assert.deepEqual(c.args.p_adaylar, ['aday1', 'aday2']); assert.equal(c.args.p_saat, 12);
       await page.waitForFunction(() => !document.getElementById('modal'));
       // kendi anketini bitir
+      await tab('acik');
       await page.click('[data-ga-kart="kurum:2"] [data-ga-kapat]'); await page.waitForSelector('#evet'); await page.click('#evet');
       await page.waitForFunction(() => calls.some(c => c.ad === 'kurum_anket_kapat')); c = await son('kurum_anket_kapat'); assert.equal(c.args.p_id, 2);
 
