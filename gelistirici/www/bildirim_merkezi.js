@@ -43,7 +43,7 @@
   const GENEL_DAVET = /meydaninda|mitinge katilip|mitingi basladi|basin toplantisi|canli izle/;
   // Hissedar oylamaları süreli ama sık; "Sana özel"de kalır, Dikkat kartını doldurmaz.
   const HISSEDAR = /genel kuruluna onerge geldi/;
-  const ACIL = /saat icinde|gun icinde|karar ver|savunma|jurisine|istinafa basv|davada hakkinizda|davalidir|odenemedi|gecikmede|gecikme|yasal takip|haciz|icra takib|icra satis|girmezsen|gorevden alinacak|davet etti|davet ediyor|teklif etti|yanitla(?!nd)|yanitini .{0,40}ver|ruhsat merkezi|onayini bekliyor|onay bekliyor|yanitini bekliyor|iflas edebilir|zarar ediyor|mitingin basladi|teslim etmeniz/;
+  const ACIL = /saat icinde|gun icinde|karar ver|savunma|jurisine|istinafa basv|davada hakkinizda|davalidir|odenemedi|gecikmede|gecikme|yasal takip|haciz|icra takib|icra satis|girmezsen|gorevden alinacak|davet etti|davet ediyor|teklif etti|yanitla(?!nd)|yanitini .{0,40}ver|ruhsat merkezi|onayini bekliyor|onay bekliyor|yanitini bekliyor|iflas edebilir|zarar ediyor|mitingin basladi|teslim etmeniz|kriz masasi.{0,3}na cagirdi|kriz masasi basladi|kriz masasi \d+ dakika icinde/;
   const SEN = /(^|[\s"'(])(sen|seni|sana|senin|sizi|size|sizin|hakkinizda|partiniz|partinizin|partin|goreviniz|cezanizi|cezaniz|yetkiniz|sirketiniz|ittifakiniza|adayligin|kredin|kredini|hesabina|hesabin|cuzdan\w*|maasin|statun|payina|uyeligin|makamin|sirketin|paran|gorevin|teklifin|talebin|basvurun|basvurunu)(?=[\s.,;:!?)"'»]|$)|[a-z](din|dun|tin|tun|digin|dugun|tigin|tugun)(?=[\s.,;:!?)"'»]|$)/;
   const OZEL = /genel kurul|temettu|halka arz|bilanco|ihale|karari kesinlesti|mahkeme kararini|basarim|kredi|miting yetkisi|tahsil edildi|yeni siparis|paylasimina yanit verdi|cimer|spk|rekabet kurumu|affetti|cekilmen|kurucu davetine|genel baskansiz|kadrosunda .{0,20}bos|atayabilirsin|satis tamamlandi|ilan meydani/;
   const MECLIS = /grup karari|kanun teklifi|vergi kanunu|anayasa degisikligi|oylama|meclis|tbmm|veto|yasama|grup konusmasi|grup gunu|grup toplantisi|tuzuk|partimize katildi|partimizden ayrildi|birlesti|kurultay|on secim|grup baskanvekil|partisinin adi|genel baskani yeni|teskilatli/;
@@ -66,6 +66,8 @@
     return null;
   }
   function rotaBul(t) {
+    // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (belediye "kriz masası" bildirimleriyle karışmasın diye en başta)
+    if (/cumhurbaskanligi kriz masasi|kriz masan |topladigin kriz masasi/.test(t)) return "krizmasa";
     const yr = yolRota(t); if (yr) return yr;
     // 22.12.2026: Randevu ve Ziyaret bildirimleri (konu metnindeki kelimeler rotayı saptırmasın diye en başta)
     if (/randevu ve ziyaret ekran|randevu talebi:|gorusme daveti:|heyet gorusmesi talebi:|gorusme talebin|tarihli gorusme|gorusme kesinlesti|ziyaretin bitti|ziyaretindeki talebin|ziyareti iptal edildi|gorusme talebi kapandi|gorusmesi iptal oldu/.test(t)) return "randevu";
@@ -125,6 +127,7 @@
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
     randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },
     anket:   { ad: "Anketlere git", ac: () => anketlerAc(), var: () => typeof anketlerAc === "function" },
+    krizmasa:{ ad: "Kriz Masası’na git", ac: () => krizMasasiAc(), var: () => typeof krizMasasiAc === "function" },
     dernek:  { ad: "Derneklere git", ac: () => sekmeAc("dernek"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.dernek === "function" },
     dkampanya: { ad: "Kampanyalara git", ac: () => dernekKampanyalariAc(), var: () => typeof dernekKampanyalariAc === "function" },
     gmerkez: { ad: "Genel Merkez’e git", ac: () => genelMerkezAc(), var: () => typeof genelMerkezAc === "function" },

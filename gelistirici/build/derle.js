@@ -233,6 +233,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','dernek_merkezi.js'),'utf8')+'</script></body>');
 // 22.12.2026: Görev Masası + Anketler (kurum_anket_*, baro_ym_anket_ac; makam ajandasına gby, il_bsk, oda_bsk, baro_bsk, elci). sandikGundemHtml'i sarar; makam_kurumsal.js'in SO_DK'sini kullanır.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','gorev_anket.js'),'utf8')+'</script></body>');
+// 22.12.2026: Cumhurbaşkanlığı Kriz Masası (kriz_masasi_*, kriz_karar_*; oda = görüşme odası gr:<id>). Gündem kartı gorev_anket.js'in özetinden beslenir.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','kriz_masasi.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));

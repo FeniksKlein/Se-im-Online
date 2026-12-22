@@ -126,8 +126,11 @@
     return S.ozetIstek;
   }
   function gundemHtml() {
-    var o = S.ozet; if (!o || !(o.bekleyen > 0)) return '';
-    return '<button type="button" class="ga-g" data-ga-g="anket"><span class="ga-gi">' + IK.oy + '</span><span><b>' + (o.bekleyen === 1 ? 'Oyunu bekleyen bir anket var' : 'Oyunu bekleyen ' + o.bekleyen + ' anket var') +
+    var o = S.ozet, kz = ''; if (!o) return '';
+    // 22.12.2026: Cumhurbaşkanlığı Kriz Masası kartı (kriz_masasi.js çizer; veri aynı özetten gelir)
+    try { if (o.kriz && window.SO_KRIZ_MASASI) kz = window.SO_KRIZ_MASASI.gundemKart(o.kriz) || ''; } catch (_) {}
+    if (!(o.bekleyen > 0)) return kz;
+    return kz + '<button type="button" class="ga-g" data-ga-g="anket"><span class="ga-gi">' + IK.oy + '</span><span><b>' + (o.bekleyen === 1 ? 'Oyunu bekleyen bir anket var' : 'Oyunu bekleyen ' + o.bekleyen + ' anket var') +
       '</b><small>' + (o.ornek ? '“' + esc(o.ornek) + '”' : 'Derneğinin oylaması seni bekliyor') + '</small></span><span class="ga-go">Oy ver</span></button>';
   }
   function gundemTazele() {
@@ -457,7 +460,9 @@
   window.SO_GOREV_ANKET = {
     rolVar: function () { return !S.yok && !!(S.ozet && S.ozet.gorev); },
     bekleyen: function () { return (S.ozet && S.ozet.bekleyen) || 0; },
-    acik: function () { return !S.yok; }
+    acik: function () { return !S.yok; },
+    ozet: function () { return S.ozet; },
+    ozetAl: ozetAl
   };
 
   var acilisDeneme = 0;

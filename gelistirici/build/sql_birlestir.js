@@ -44,6 +44,7 @@ const KOSULLU = {
   'zz_20261222_sirket_masasi.sql': ['oyun.pazar_sirket', 'oyun.pazar_sektor', 'oyun.sirket_il_subeleri', 'oyun.sirket_merkezleri', 'oyun.sirket_konkordato', 'oyun.npc_stok', 'oyun.eko_urun_stok', 'oyun.eko_isletmeler', 'oyun.eko_arsalar', 'oyun.eko_yapilar', 'oyun.eko_bolumler', 'oyun.eko_projeler', 'oyun.yatirim_kredisi', 'oyun.genel_kurul', 'oyun.genel_kurul_oy', 'oyun.istihdam', 'oyun.meslek_dukkan', 'oyun.ortak_cari', 'oyun.banka_mevduat', 'oyun.sirket_denge_ayar'],
   'zz_20261222_gorusme_kanal.sql': ['oyun.gorusme', 'oyun.sohbet_grup', 'oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.moderatorler'],
   // 22.12.2026: Makam görevleri + kurum anketi; canlıda migration'la kurulmuş makam ajandası eklerine, il başkanlığı, GBY yetki, oda, baro, dünya masası, mahkeme ve dernek oylaması tablolarına dayanır.
+  'zz_20261222_kriz_masasi.sql': ['oyun.gorusme', 'oyun.gorusme_katilimci', 'oyun.kurum_anket', 'oyun.icisleri_atama', 'oyun.dunya_ulke', 'oyun.zamanlayici_adim'],
   'zz_20261222_makam_gorev_anket.sql': ['oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.il_baskanlik', 'oyun.parti_gby_yetki', 'oyun.parti_yetki_katalog', 'oyun.oda', 'oyun.oda_hareket', 'oyun.baro', 'oyun.baro_uyeleri', 'oyun.baro_mahkeme_sure', 'oyun.dunya_ulke', 'oyun.dunya_haber', 'oyun.mahkeme_uye', 'oyun.mahkeme_aday_riza', 'oyun.dernek_oylama', 'oyun.dernek_yk_gorev', 'oyun.kidem_kaynak', 'oyun.zamanlayici_adim', 'bakim.fonksiyon_yedek'],
   // 16.12.2026: Kıdem cezaları; canlıda migration'la kurulmuş disiplin/ceza tablolarına tetikleyici bağlar.
   'zz_20261216_kidem_dusus.sql': ['oyun.mod_kisit', 'oyun.adliye_davalar', 'oyun.masak', 'oyun.gk_disiplin', 'oyun.pdk_dosya', 'oyun.krediler'],
@@ -588,7 +589,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // Dernek oylamasını (dernek_merkez) okur; resmi_program_yap'ı yerinde yamalar: makam ajandası dosyalarından SONRA gelmeli.
   'zz_20261222_makam_gorev_anket.sql',
   // 22.12.2026: Şirket Masası — tek çağrıda şirket panosu, kapatma önizlemesi, toplu işlem, tasfiye kapısı, kuruluş koruması istisnası.
-  'zz_20261222_sirket_masasi.sql'];
+  'zz_20261222_sirket_masasi.sql',
+  // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (görüşme odası altyapısına tur = 'kriz') + moderatör anket listesi.
+  // gorusme_kapat / gorusme_tick / gorusme_merkez / gorusme_ozet / gorusme_beyan ve kurum_anket_ozet'i yerinde yamalar: ikisinden de SONRA gelmeli.
+  'zz_20261222_kriz_masasi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -324,6 +324,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         yv("sikayet") ? A("megafon", "Kürsü şikâyetleri", "Şikâyet edilen ve kaldırılan paylaşımlar", "kursu", (q.kursu || {}).sayi) : null,
         yv("sikayet") ? A("gazete", "Medya denetimi", "Gazete, kitap, pano, dernek, parti açıklaması", "medya", (q.medya || {}).sayi) : null,
         yv("sikayet") ? A("tv", "TV yayınları", "Canlı yayını kes, kanalı kapat", "tv", (q.medya || {}).canli ? "canlı" : 0) : null,
+        yv("sikayet") ? A("sikayet", "Anket denetimi", "Parti, baro ve dernek anketlerini oku, uygunsuz olanı kaldır", "anket") : null,
         typeof window.modPartiLogoEkrani === "function" ? A("kalkan", "Parti logoları", "Genel başkanların yüklediği logoları onayla / reddet", "partilogo", M.logo_sayi) : null,
         typeof window.modPartiSosyalEkrani === "function" ? A("megafon", "Sosyal medya hesapları", "Parti ve kurumların X / Instagram hesaplarını onayla / reddet", "partisosyal", M.sosyal_sayi) : null
       ]],
@@ -402,6 +403,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       if (a === "gunluk") return ekranAc(mmGunluk);
       if (a === "taleplerim") return ekranAc(mmTalepler);
       if (a === "kursu") return ekranAc(mmKursu);
+      if (a === "anket") return ekranAc(mmAnket);
       if (a === "tv") { MD.sekme = "tv"; return ekranAc(mmMedya); }
       if (a === "medya") { MD.sekme = (q.medya || {}).sayi ? "sikayet" : "akis"; return ekranAc(mmMedya); }
       if (a === "kisit") return ekranAc(mmKisitlar);
@@ -1710,6 +1712,42 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         try { await API.rpc("admin_akis_karar", { p_id: x.id, p_islem: b.dataset.k }); toast("Karar uygulandı."); mmKursu(); } catch (err) { hata(err); }
       });
       const tl2 = k.querySelector("[data-talep]"); if (tl2) tl2.onclick = () => talepAc(x.kad, { kanit: "Kürsü paylaşımı: " + String(x.metin || "").slice(0, 400) });
+    });
+  }
+
+  // 22.12.2026 · Anket denetimi: parti / baro anketlerini oku, uygunsuz olanı kaldır (sql/zz_20261222_kriz_masasi.sql · mod_kurum_anketler)
+  async function mmAnket() {
+    yukleniyor("Anket denetimi");
+    let v; try { v = await API.rpc("mod_kurum_anketler"); } catch (err) { hataSayfa("Anket denetimi", err); return; }
+    const l = (v && v.acik) || [], kl = (v && v.kaldirilan) || [];
+    const KAPSAM = { uye: "bütün üyeler", yonetim: "yönetim", il: "il teşkilatı", yk: "yönetim kurulu" };
+    const secenek = (x) => (x.secenekler || []).map(sc => `<div style="padding:5px 0;border-top:1px solid var(--line2);font-size:15px;overflow-wrap:anywhere">• ${esc(sc)}</div>`).join("");
+    sayfa("Anket denetimi", `<div class="mm-uyari sari">${IK.sikayet}<div>Partilerin, baronun ve derneklerin kendi içinde açtığı anketler. Hakaret, bölücülük, gerçek kişiyi hedef alma ya da oyun dışı içerik varsa anketi kaldır: anket herkesten gizlenir, oy verilemez; gerekçe anketi açana imzanla gider ve işlem denetim günlüğüne yazılır.</div></div>
+      <div class="mm-alt" style="margin:14px 0 6px;font-weight:700">Süren ve son 7 günde açılan anketler (${l.length})</div>
+      ${l.map((x, i) => `<div class="mm-kart" style="--c:#8b6cff" data-an="${i}">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><b style="font-size:16px;overflow-wrap:anywhere">${esc(x.kurum_ad || "")}${x.il ? " · " + esc(x.il) : ""}</b><span class="mm-etiket" style="--c:${x.bitti ? "#6b7385" : "#8b6cff"}">${x.kurum === "dernek" ? "Dernek · " : x.kurum === "baro" ? "Baro · " : "Parti · "}${x.bitti ? "bitti" : "sürüyor"}</span></div>
+        <div class="mm-alt">${esc(x.acan || "")}${x.acan_unvan ? " · " + esc(x.acan_unvan) : ""} · ${once(x.zaman)} · ${KAPSAM[x.kapsam] || x.kapsam}${x.tur === "ym_uye" ? " · Yüksek Mahkeme aday anketi" : ""} · ${x.oy} oy</div>
+        <div class="mm-baloncuk"><b>${esc(x.soru)}</b>${x.aciklama ? `<div style="margin-top:4px">${esc(x.aciklama)}</div>` : ""}<div style="margin-top:6px">${secenek(x)}</div></div>
+        <div class="mm-aksiyon"><button class="k" data-kaldir="1">Anketi kaldır</button><button data-dosya="${esc(x.acan || "")}">Açanın dosyası</button></div></div>`).join("") || bos("Açık anket yok", "Parti, baro ya da dernek anket açtığında burada görünür.")}
+      ${kl.length ? `<div class="mm-alt" style="margin:18px 0 6px;font-weight:700">Kaldırılan anketler · son 14 gün (${kl.length})</div>` + kl.map(x => `<div class="mm-kart" style="--c:#6b7385">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px;overflow-wrap:anywhere">${esc(x.kurum_ad || "")}</b><span class="mm-etiket" style="--c:#6b7385">Kaldırıldı</span></div>
+        <div class="mm-alt">Açan: ${esc(x.acan || "")} · ${once(x.zaman)}${x.kaldiran ? " · kaldıran: " + esc(x.kaldiran) : ""}</div>
+        <div class="mm-baloncuk"><b>${esc(x.soru)}</b></div></div>`).join("") : ""}`);
+    document.querySelectorAll(".mm-kart[data-an]").forEach(k => {
+      const x = l[+k.dataset.an];
+      k.querySelectorAll("[data-dosya]").forEach(b => b.onclick = () => { if (b.dataset.dosya) mmDosyaAc(b.dataset.dosya); });
+      k.querySelector("[data-kaldir]").onclick = () => {
+        const md = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">Anketi kaldır</h3><p class="mm-alt" style="margin:4px 0 8px">${esc(x.kurum_ad || "")} · “${esc(x.soru)}”</p>
+          <label class="mm-alan" for="mmAnG">Gerekçe (anketi açan görür)</label><textarea class="mm-girdi" id="mmAnG" maxlength="250" placeholder="Örn. Seçeneklerde hakaret içeren ifade var."></textarea>
+          <button class="mm-btn kirmizi" style="margin-top:10px" id="mmAnOk">Anketi kaldır</button><button class="mm-btn cizgi" style="margin-top:8px" id="mmAnVaz">Vazgeç</button>`);
+        $("#mmAnVaz", md).onclick = modalKapat;
+        $("#mmAnOk", md).onclick = async () => {
+          const g = $("#mmAnG", md).value.trim();
+          if (g.length < 5) { toast("Gerekçe en az 5 karakter olmalı.", true); return; }
+          const btn = $("#mmAnOk", md); btn.disabled = true;
+          try { await API.rpc(x.kurum === "dernek" ? "mod_dernek_oylama_kaldir" : "mod_kurum_anket_kaldir", { p_id: x.id, p_gerekce: g }); modalKapat(); toast("Anket kaldırıldı; açana bildirim gitti."); mmAnket(); } catch (err) { btn.disabled = false; hata(err); }
+        };
+      };
     });
   }
 

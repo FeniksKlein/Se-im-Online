@@ -466,6 +466,7 @@
     sirketMasa: function () { var f = g('sirketMasasiAc'); f ? f() : hata(); },
     anket: function () { var f = g('anketlerAc'); f ? f() : hata(); },
     gorevMasasi: function () { var f = g('gorevMasasiAc'); f ? f() : hata(); },
+    krizMasasi: function () { var f = g('krizMasasiAc'); f ? f() : hata(); },
     onur: function () { var f = g('destekciOnurAc'); f ? f() : hata(); },
     kariyer: function () { var f = g('kariyerKartiAc'); f ? f() : hata(); },
     adayVitrini: function () { var f = g('adayVitriniAc'); f ? f() : hata(); },
@@ -977,6 +978,7 @@
     if (g('randevuAc')) e('devlet', '#3fb8a6', 'Randevu ve Ziyaret', 'Bakandan, validen, vekilden randevu; kurum adına heyet görüşmesi; esnaf ve halk ziyaretleri', ['randevu'], 'randevu görüşme ziyaret heyet makam kabul esnaf ziyareti halk buluşması stk talep bakan vali belediye başkanı milletvekili cumhurbaşkanı genel başkan dernek görüştük', 'Devlet');
     if (g('anketlerAc')) e('parti', '#8b6cff', 'Anketler', 'Partinin, baronun ve derneğinin anketleri: oyunu kullan, anket aç, sonuçları gör', ['anket'], 'anket oylama görüş oy kullan parti içi anket baro anketi dernek oylaması yüksek mahkeme adayı anket aç sonuç genel başkan il başkanı', 'Parti');
     if (g('gorevMasasiAc')) e('devlet', '#e0ad45', 'Görev Masam', 'Makamının görevleri: genel başkan yardımcısı, il başkanı, vali ve belediye başkan yardımcısı, oda ve baro başkanı, büyükelçi', ['gorevMasasi'], 'görev masası makam görev program ajanda yardımcı il başkanı genel başkan yardımcısı cumhurbaşkanı yardımcısı vali yardımcısı belediye başkan yardımcısı ticaret odası başkanı baro başkanı büyükelçi konsolosluk rapor berat', 'Devlet');
+    if (g('krizMasasiAc')) e('devlet', '#e8283c', 'Kriz Masası', 'Cumhurbaşkanının acil toplantıları: çağrıldıysan katıl, kararları oku', ['krizMasasi'], 'kriz masası acil toplantı cumhurbaşkanı çağırdı katıl karar bakanlar valiler belediye başkanları toplantı odası imza şerh', 'Devlet');
     if (g('siyasetMuzesiAc')) e('devlet', '#d9b56a', 'Siyaset Müzesi', 'Cumhurbaşkanları, TBMM Başkanları, ilkler ve rekorlar', ['muze'], 'müze tarih onur galerisi cumhurbaşkanları tbmm başkanı ilk rekor kariyer kartı paylaş', 'Devlet');
     if (g('kariyerKartiAc')) e('ben', '#d9b56a', 'Kariyer kartım', 'Makamların, zaferlerin ve rozetlerin tek görselde; paylaş', ['kariyer'], 'kariyer kartı paylaş görsel instagram x twitter rozet zafer', 'Profilim');
     if (g('destekciOnurAc')) e('ben', '#e3c789', 'Destekçiler Onur Listesi', 'Oyunu destekleyenler: bu ayın duvarı, kurucu destekçiler', ['onur'], 'destekçi duvar onur listesi kurucu destekçi teşekkür bağış altın gümüş bronz', 'Profilim');
