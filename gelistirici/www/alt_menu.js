@@ -144,7 +144,8 @@
         ]],
         ['Makamların', [
           { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var s2 = g('sekmeAc'); if (s2) s2('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (_) { return false; } }, one: true },
-          { ad: 'Belediyem', alt: 'Şehir yönetimi, bütçe, binalar ve ihaleler', ik: 'bina', git: cagir('soMakamGit', 'bel'), gor: function () { return makamVar('bel') && var_('soMakamGit'); }, one: true },
+          { ad: 'Belediye Başkanlığı Makamı', alt: 'Şehir Ekonomi Masası, bütçe, binalar, krizler: bütün işler tek masada', ik: 'bina', git: function () { var f = g('belMakamAc') || function () { var s3 = g('soMakamGit'); if (s3) s3('bel'); }; f(); }, gor: function () { return makamVar('bel') && (var_('belMakamAc') || var_('soMakamGit')); }, one: true },
+          { ad: 'Milletvekili Makam Odası', alt: 'Çalışma masaları, kulis, seçim bölgen, halk buluşması takvimi', ik: 'kalkan', git: cagir('mvMakamAc'), gor: function () { return makamVar('mv') && var_('mvMakamAc'); }, one: true },
           { ad: 'Bakanlık masam', alt: 'İcraat, etkinlik, bütçe ve karne', ik: 'canta', git: cagir('bakanlikMasamAc'), gor: function () { return makamVar('bakan') && var_('bakanlikMasamAc'); }, one: true }
         ]],
         ['Devletin kurumları', [
@@ -164,6 +165,7 @@
             { ad: 'Hukuk büroları', ik: 'canta', git: cagir('hukukSiralamaAc'), gor: function () { return var_('hukukSiralamaAc'); } }
           ] },
           { kurum: { etiket: 'İL İDARESİ', r: ['#2fb37a', '#0f3a2a'] }, ad: 'Valilik', alt: 'Vali sınavı, vali havuzu, atamalar ve il emirleri', ik: 'vali', git: pa('valilik'), gor: function () { return var_('valilikEkrani'); }, alt_kartlar: [
+            { ad: 'Şehir ekonomisi', ik: 'grafik', git: cagir('sehirEkoVitrinAc'), gor: function () { return var_('sehirEkoVitrinAc'); } },
             { ad: 'CİMER başvurusu', ik: 'zarf', git: ekran('cimerEkrani'), gor: function () { return var_('cimerEkrani'); } },
             { ad: 'Halk Hareketleri', ik: 'miting', git: ekran('sokakHareketleriEkrani'), gor: function () { return var_('sokakHareketleriEkrani'); } }
           ] }
@@ -173,6 +175,7 @@
       meclis: { baslik: 'Meclis', alt: 'Genel Kurul, oylamalar, kanunlar ve milletvekilleri.', bolumler: [
         ['Öne çıkan', [
           { ad: 'Genel Kurul Salonu', alt: 'Canlı oturum: söz, oylama ve 600 sandalye', ik: 'salon', git: cagir('tbmmSalonAc'), gor: function () { return var_('tbmmSalonAc'); }, one: true },
+          { ad: 'Makam Odam', alt: 'Milletvekili çalışma masaları, kulis, seçim bölgen, ajanda', ik: 'kalkan', git: cagir('mvMakamAc'), gor: function () { return makamVar('mv') && var_('mvMakamAc'); }, one: true },
           { ad: 'Meclis', alt: 'Sandalyeler, başkanlık, gruplar, vekiller ve yasama', ik: 'meclis', git: sekme('meclis'), one: true }
         ]],
         ['Meclis bölümleri', [

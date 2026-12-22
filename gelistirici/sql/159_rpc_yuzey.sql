@@ -444,6 +444,10 @@ declare
     'gorusme_muhatap', 'gorusme_ekip', 'gorusme_muhataplar', 'gorusme_iste', 'gorusme_yanit', 'gorusme_karsi_yanit', 'gorusme_iptal',
     'gorusme_ziyaret_planla', 'gorusme_hatirlat', 'gorusme_gir', 'gorusme_talep_ilet', 'gorusme_talep_destek', 'gorusme_talep_yanit', 'gorusme_beyan',
     'gorusme_detay', 'gorusme_merkez', 'gorusme_ozet', 'gorusme_ziyaretler', 'gorusme_kapali_ayarla', 'mod_gorusme_kaldir',
+    -- 22.12.2026 Şehir Ekonomi Masası (sql/zz_20261222_sehir_ekonomi.sql) ve Milletvekili Makam Odası (sql/zz_20261222_mv_makam.sql)
+    'sehir_eko_masa', 'sehir_eko_baslat', 'sehir_eko_durdur', 'sehir_eko_talep_yanit', 'sehir_eko_vitrin', 'sehir_eko_katalog',
+    'mv_sehir_talep_ac', 'mv_sehir_talep_imza', 'mv_sehir_talep_geri_cek',
+    'mv_makam', 'mv_kulis_ara', 'mv_not_ekle', 'mv_not_isaret', 'mv_not_sil',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@

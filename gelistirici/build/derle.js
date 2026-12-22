@@ -229,6 +229,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','randevu.js'),'utf8')+'</script></body>');
 // 22.12.2026: Dernek Merkezi (dernek_merkez, dernek_ozetim…) — kurul görevleri, sohbet, gündem, yayınlar, imza kampanyası, aidat, tanıtım. dernek_vitrini.js #dmKap / #dmKok yerlerini çizer.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','dernek_merkezi.js'),'utf8')+'</script></body>');
+// 22.12.2026: Makam Odaları — Belediye Başkanlığı Makamı + Şehir Ekonomi Masası (sehir_eko_*), Şehir Ekonomisi vitrini, Milletvekili Makam Odası (mv_makam).
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','makam_odalari.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));

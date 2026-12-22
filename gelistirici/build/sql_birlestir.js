@@ -31,6 +31,8 @@ const KOSULLU = {
   // 22.12.2026: Genel Başkanlık Makamı (yalnız okur) ve GBY aday yetkisi; canlıda migration'la kurulmuş GBY yetki, il başkanlığı, disiplin kurulu ve aktif gün tablolarına dayanır.
   'zz_20261222_genel_baskanlik_makami.sql': ['oyun.parti_gby_yetki', 'oyun.il_baskanlik', 'oyun.il_baskanlik_ayar', 'oyun.pdk_dosya', 'oyun.pdk_uye', 'oyun.oyuncu_aktif_gun', 'oyun.parti_gecis', 'oyun.parti_sozcu', 'oyun.mv_parti_basvuru', 'oyun.parti_logo', 'oyun.parti_sosyal', 'oyun.kursu_takip'],
   'zz_20261222_gby_aday_yetkisi.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_gby_yetki', 'oyun.parti_aday_yontem'],
+  'zz_20261222_sehir_ekonomi.sql': ['oyun.il_ekonomi', 'oyun.belediye_karne_etki', 'oyun.belediye_karne_alan', 'oyun.belediye_sehir_hareket', 'oyun.zamanlayici_adim', 'oyun.gorusme', 'oyun.eko_isletmeler', 'oyun.sirket_il_subeleri', 'oyun.meslek_dukkan'],
+  'zz_20261222_mv_makam.sql': ['oyun.sehir_eko_talep', 'oyun.hb_bulusma', 'oyun.hb_soru', 'oyun.gorusme', 'oyun.gorusme_talep', 'oyun.gorusme_katilimci', 'oyun.gk_birlesim', 'oyun.bakan_soru', 'oyun.mv_devamsizlik_uyari', 'oyun.icisleri_atama'],
   // 22.12.2026: gizli baş moderatör; canlıda migration'la kurulmuş moderatör tablosuna ve mod_merkez / yk_oyuncu / basmod_talimat işlevlerine dayanır.
   'zz_20261222_mod_bas_gizli.sql': ['oyun.moderatorler', 'oyun.mod_kayit'],
   // 22.12.2026: otomatik sohbet mesajı imzası; canlıda kurulmuş sohbet, karşılama ve anket işlevlerini yamalar.
@@ -575,7 +577,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Görüşme odasının sohbet kapısı (kanal_*), moderatör görünürlüğü, makam ajandasından tek tık "esnaf ziyareti"nin kalkması.
   'zz_20261222_gorusme_kanal.sql',
   // 22.12.2026: Dernek Merkezi; sohbet kapısı yaması gorusme_kanal'dan SONRA çalışmalı.
-  'zz_20261222_dernek_merkez.sql', 'zz_20261222_dernek_merkez_onarim.sql'];
+  'zz_20261222_dernek_merkez.sql', 'zz_20261222_dernek_merkez_onarim.sql',
+  // 22.12.2026: Şehir Ekonomi Masası — belediye başkanının ekonomi politikaları/faaliyetleri; oyun.il_endeks'e işaretli yama (161'den SONRA),
+  // ardından Milletvekili Makam Odası (şehir talebi tablolarını okur; ekonomi dosyasından SONRA).
+  'zz_20261222_sehir_ekonomi.sql', 'zz_20261222_mv_makam.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

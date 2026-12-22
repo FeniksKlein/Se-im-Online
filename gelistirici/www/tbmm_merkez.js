@@ -514,6 +514,7 @@
   window.tbmmMerkezAc = function () { ekranAc(merkezEkrani); };
   window.tbmmGenelGorusmeAc = function () { ekranAc(ggEkrani); };
   window.tbmmHalkBulusmalariAc = function () { ekranAc(hbEkrani); };
+  window.tbmmHalkBulusmaAc = function (id) { ekranAc(function () { return hbDetay(id); }); }; // 22.12.2026: Makam Odası takip listesinden doğrudan buluşmaya
   window.tbmmVekilKarnesiAc = function (kad) { ekranAc(function () { return karneEkrani(kad); }); };
   window.tbmmMerkez = { git: git, ozet: ozetAl };
 

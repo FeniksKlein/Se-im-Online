@@ -83,7 +83,9 @@ async function yonetimEkrani(){
   if (bel) {
     h += `<div class="kart ynt-bolum"><div class="baslik" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">🏙️ ${e(bel.il_ad || "")} Belediyesi</h2><span class="rozet altin">Belediye başkanı</span></div>
       ${sehir ? `<div class="gosterge" style="margin-top:10px"><div><div class="ad">Belediye kasası</div><div class="deger" style="font-size:18px">${kasaYaz(sehir.kasa)}</div></div><div><div class="ad">Memnuniyet</div><div class="deger">${fmt(sehir.memnuniyet, 1)}</div></div><div><div class="ad">Gelişmişlik</div><div class="deger">${fmt(sehir.gelisim, 1)}</div></div></div>` : ""}
-      <button class="btn altin" onclick="D._belediyeSehirMod='ozet';ekranAc(belediyeSehirYonetimEkrani)">Şehir yönetimi: bütçe, binalar, ekonomi</button>
+      ${typeof belMakamAc === "function" ? `<button class="btn altin" onclick="belMakamAc()">Belediye Başkanlığı Makamı</button>
+      <button class="btn altin" onclick="sehirEkoAc('ozet')">Şehir Ekonomi Masası: politikalar ve faaliyetler</button>` : ""}
+      <button class="btn ${typeof belMakamAc === "function" ? "ikinci" : "altin"}" onclick="D._belediyeSehirMod='ozet';ekranAc(belediyeSehirYonetimEkrani)">Şehir yönetimi: bütçe, binalar, ekonomi</button>
       <button class="btn ikinci" onclick="ekranAc(belediyeEkrani)">Vergiler, sosyal yardımlar ve hizmetler</button>
       ${ihaleVar ? `<button class="btn ikinci" onclick="PZ.ihaleSekme='masa';ekranAc(ihaleEkrani)">Kamu ihalesi aç / yönet</button>` : ""}
       ${typeof belediyeHizmetIhaleEkrani === "function" ? `<button class="btn ikinci" onclick="ekranAc(belediyeHizmetIhaleEkrani)">Belediye hizmet ihaleleri</button>` : ""}
@@ -132,7 +134,8 @@ async function yonetimEkrani(){
   if (meclisMk.length) {
     h += `<div class="kart ynt-bolum"><div class="baslik" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">TBMM</h2><span class="rozet">${meclisMk.map(x => e(makamYaz(x))).join(" · ")}</span></div>
       <p class="alt" style="margin-top:6px">Kanun teklifi ver, oylamalara katıl, Meclis seçimlerini takip et.</p>
-      <button class="btn altin" onclick="sekmeAc('meclis')">Meclis'e git</button>
+      ${typeof mvMakamAc === "function" && meclisMk.some(x => x.tur === "mv") ? `<button class="btn altin" onclick="mvMakamAc()">Milletvekili Makam Odası</button>` : ""}
+      <button class="btn ${typeof mvMakamAc === "function" && meclisMk.some(x => x.tur === "mv") ? "ikinci" : "altin"}" onclick="sekmeAc('meclis')">Meclis'e git</button>
       ${typeof kanunTeklifEkrani === "function" ? `<button class="btn ikinci" onclick="ekranAc(()=>kanunTeklifEkrani())">Kanun teklifi ver</button>` : ""}
       ${typeof bakanSoruEkrani === "function" && !bakan ? `<button class="btn ikinci" onclick="ekranAc(bakanSoruEkrani)">Soru önergeleri</button>` : ""}</div>`;
   }
