@@ -597,7 +597,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // gorusme_kapat / gorusme_tick / gorusme_merkez / gorusme_ozet / gorusme_beyan ve kurum_anket_ozet'i yerinde yamalar: ikisinden de SONRA gelmeli.
   'zz_20261222_kriz_masasi.sql',
   // 22.12.2026: Yılın Enleri ödül gecesi (aday gösterme › oylama › 31 Aralık canlı tören; rozet arena_odul'a) ve Siyasi Pusula (yeni oyuncuya 5 soru + en yakın 3 parti).
-  'zz_20261222_yilin_enleri.sql', 'zz_20261222_siyasi_pusula.sql'];
+  'zz_20261222_yilin_enleri.sql', 'zz_20261222_siyasi_pusula.sql',
+  // 22.12.2026: Siyaset Yarışması her cuma 20.30 (sy_tick'i yerinde yamalar; yarışma dosyalarından SONRA).
+  'zz_20261222_siyaset_yarismasi_cuma.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

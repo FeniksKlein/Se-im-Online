@@ -132,9 +132,9 @@
         + (b.katildim ? '<div class="sy-not iyi"><b>Hazır ol.</b> Bu ekrandan ayrılma, bir şeye basmana gerek yok.</div>' : kayit) + sureKart(d) + "</section>";
     }
     var h = '<section class="kart sy-bas">' + (m === "lobi" ? '<div class="sy-rozet">Bekleme odası açık</div>' : "") + '<h2>Siyaset Yarışması</h2><div class="sy-odul">' + tl(y.havuz) + '</div><div class="kucuk">ödül havuzu' + (Number(y.devir) > 0 ? " · " + tl(y.devir) + " geçen haftadan devretti" : "") + "</div>"
-      + '<div class="sy-geri" id="syGeri">' + kalanYaz(e.bas - an()) + '</div><div class="kucuk">' + (m === "lobi" ? "Saat " + k(saat(e.bas)) + "'te başlıyor" : k(tarih(y.bas))) + " · " + Number(y.katilan || 0) + " kişi kayıtlı</div>";
+      + '<div class="sy-geri" id="syGeri">' + kalanYaz(e.bas - an()) + '</div><div class="kucuk">' + (m === "lobi" ? "Başlama saati " + k(saat(e.bas)) : k(tarih(y.bas))) + " · " + Number(y.katilan || 0) + " kişi kayıtlı</div>";
     if (m === "lobi") h += (b.katildim ? '<div class="sy-not iyi"><b>Kaydın tamam, odadasın.</b> Son 1 dakikada geri sayım başlar; sayım bitince sorular kendiliğinden önüne gelir.</div>' : kayit) + sureKart(d);
-    else h += (b.katildim ? '<div class="sy-not iyi"><b>Kaydın tamam.</b> Bekleme odası ' + k(saat(e.bas - LOBI_MS)) + "'da açılır, " + k(saat(e.bas - GERI_MS)) + "'te geri sayım başlar. Sorular kendiliğinden gelir.</div>" : kayit) + sureKart(d);
+    else h += (b.katildim ? '<div class="sy-not iyi"><b>Kaydın tamam.</b> Bekleme odasının açılışı: ' + k(saat(e.bas - LOBI_MS)) + " · geri sayım: " + k(saat(e.bas - GERI_MS)) + ". Sorular kendiliğinden gelir.</div>" : kayit) + sureKart(d);
     return h + "</section>" + kurallar(d) + sonYarisma(d.son, "Son yarışma") + yonetim(d.yonetim);
   }
   function soruHtml(e) {

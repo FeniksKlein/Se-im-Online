@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-11 · SİYASET YARIŞMASI HER CUMA 20.30 (Ercan: "cuma günü saat 20:30'a al, bundan sonra kalıcı olsun, pazar değil cuma")
+- `oyun.sy_ayar`: gun 7 → 5, saat 21:15 → 20:30. Planlı yarışma 27.12 21.15 → 25.12 20.30; kayıtlar duruyor, kayıtlılara bildirim gitti. Telefon hatırlatması 20.15, bekleme odası 20.25, geri sayım 20.29.
+- Saat ekleri ("'te", "'da") sabit yazılıydı; ekranda ve bildirimde ekten bağımsız metne çevrildi.
+- `sy_sonraki` kuralı DEĞİŞMEDİ: o gün ülke çapında seçim/ön seçim varsa yarışma sonraki boş güne kayar (08.01.2027 belediye ön seçimi → 11.01).
+- Sunucu canlıda (`siyaset_yarismasi_cuma_2030_20261222`); kaynak `sql/zz_20261222_siyaset_yarismasi_cuma.sql`.
+- **AÇIK UÇ:** kullanılmamış soru kolay 2, orta 3, zor 5; her gruptan 5 gerekir. 25.12 20.20'ye kadar 3 kolay + 2 orta eklenmezse yarışma bir hafta ertelenir.
+
 ## 22.12.2026 — 2026.12.22-10 · YILIN ENLERİ ÖDÜL GECESİ + SİYASİ PUSULA — YAYINDA (Ercan: "yeni gelen oyuncuları oyuna bağlayacak… etkinlikler… beni şaşırt, önce öner… oyunun karışıklığına karışmasın" › 8 öneriden "1 ve 8'i örnekle" › "Yayına al bunları, ama önce yılın enleri kategorilerini bana sun ben seçeceğim")
 - **Tasarım ilkesi (Ercan):** yeni menü YOK. Yılın Enleri = Gündem'de tek kart (#yeKartYer) + tek ekran; Siyasi Pusula = bir pencere + Profilim'de bir satır. İkisi de sunucu yoksa/etkinlik yoksa hiç görünmez.
 - **YILIN ENLERİ 2026 — takvim (TR):** aday gösterme 23.12 10.00 – 26.12 gece yarısı · oylama 27.12 10.00 – 30.12 gece yarısı · tören 31.12 **21.30**, dallar 2 dakikada bir açılır (son ödül 21.58) · kart 01.01 gece yarısına kadar "Sonuçlar". Tarihler `oyun.ye_etkinlik` satırında; tören başlamadan SQL ile değiştirilebilir (bayraklar: aday_bildirildi, finalist_tamam, oy_bildirildi, sonuc_hesap, toren_hatir, odul_tamam).
