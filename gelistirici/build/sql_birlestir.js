@@ -33,6 +33,8 @@ const KOSULLU = {
   'zz_20261222_gby_aday_yetkisi.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_gby_yetki', 'oyun.parti_aday_yontem'],
   // 22.12.2026: gizli baş moderatör; canlıda migration'la kurulmuş moderatör tablosuna ve mod_merkez / yk_oyuncu / basmod_talimat işlevlerine dayanır.
   'zz_20261222_mod_bas_gizli.sql': ['oyun.moderatorler', 'oyun.mod_kayit'],
+  // 22.12.2026: otomatik sohbet mesajı imzası; canlıda kurulmuş sohbet, karşılama ve anket işlevlerini yamalar.
+  'zz_20261222_otomatik_mesaj_imza.sql': ['oyun.moderatorler', 'oyun.mod_kayit', 'oyun.genel_anket', 'oyun.sohbet_sabit'],
   // 16.12.2026: Kıdem cezaları; canlıda migration'la kurulmuş disiplin/ceza tablolarına tetikleyici bağlar.
   'zz_20261216_kidem_dusus.sql': ['oyun.mod_kisit', 'oyun.adliye_davalar', 'oyun.masak', 'oyun.gk_disiplin', 'oyun.pdk_dosya', 'oyun.krediler'],
   // 11.12.2026: Yük kalkanı 2; canlıda migration'la kurulmuş yük nabzına (yuk_durum/yuk_gecmis) ve ilk kalkana (kalkan_yanit) dayanır.
@@ -559,7 +561,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Moderasyon Merkezi "ekip çevrimiçi" kutusu tıklanır — mod_merkez yanıtına 'ekip_liste' (kim çevrimiçi) eklenir.
   'zz_20261222_mod_ekip_cevrimici.sql',
   // 22.12.2026: Gizli baş moderatör — rutbe_gizli işaretli baş moderatörün rütbesi/yönetici yetkisi diğer moderatörlere gösterilmez (ekip_liste'den SONRA çalışmalı).
-  'zz_20261222_mod_bas_gizli.sql', 'zz_20261222_genel_baskanlik_makami.sql', 'zz_20261222_gby_aday_yetkisi.sql'];
+  'zz_20261222_mod_bas_gizli.sql', 'zz_20261222_genel_baskanlik_makami.sql', 'zz_20261222_gby_aday_yetkisi.sql',
+  // 22.12.2026: Otomatik sohbet mesajları moderatör koduyla değil "Otomatik Mesaj" imzasıyla görünür (sohbet işlevlerinden SONRA çalışmalı).
+  'zz_20261222_otomatik_mesaj_imza.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
