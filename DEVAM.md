@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 · PARTİ KURMA: KISALTMA ÇAKIŞMASI MESAJI + "@" (#3271) — YALNIZ SUNUCU, CANLIDA (`parti_kur_kisaltma_mesaji_20261222`, `kurucu_davet_ekle_at_isareti_20261222`)
+- `parti_kur_baslat` süren başvurulardaki ad/kısaltma çakışmasını Türkçe söyler (eskiden ham "duplicate key" hatası). Davet listesinde baştaki "@" ve boşluk atılır.
+
 ## 22.12.2026 · SERBEST KANUNLA ANAYASA KONUSU DEĞİŞTİRİLEMEZ (Ercan: "Olur") — YALNIZ SUNUCU, CANLIDA (`serbest_kanun_engel_20261222`)
 - **Olay:** 8303 sayılı serbest kanun (#2439) "vekil sayısı 300" diye geçti; tavsiye niteliğinde, sayı 600 kaldı. Sonuç metnine not eklendi.
 - **Kural:** `oyun.serbest_kanun_engel` vekil sayısı, baraj, CB görev süresi, hükümet sistemi ve anayasa maddesi içeren serbest teklifi durdurur, doğru türü söyler. Baraj gerçekte kanunla (2839 s.K. m.33) düzenlenir: "Seçim kanunu (baraj)" türü açık duruyor.
