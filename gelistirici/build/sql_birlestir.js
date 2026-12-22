@@ -622,7 +622,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261222_oneri_uc_kural.sql',
   'zz_20261222_serbest_kanun_engel.sql',
   'zz_20261222_parti_kur_mesaj.sql',
-  'zz_20261222_hizmet_ihalesi_bildirim.sql'];
+  'zz_20261222_hizmet_ihalesi_bildirim.sql',
+  'zz_20261222_kitap_rekabet_hiz.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

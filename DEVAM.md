@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 · SUNUCU ÇÖKMESİ (18.33 ve 20.32) + KİTAP YARIŞMASI HIZLANDIRMA — YALNIZ SUNUCU, CANLIDA (`kitap_rekabet_hiz_20261222`)
+- **Olay:** veritabanı 18.33'te ve 20.32'de ~70 sn dondu, çökme kurtarmasıyla kendiliğinden açıldı (veri kaybı görülmedi). 20.32'den hemen önce yanıtlar normaldi (ort. 56 ms): kademeli yük değil, ani donma; kök neden kesinleşmedi (bellek/altyapı olabilir).
+- **Ayrıca:** 20.22-20.24 yavaşlamasında `kitap_rekabet` (5-13 sn, kişi başı önbellek) yığıldı. Tek geçişli toplama: 1.594 → 255 ms, çıktı aynı.
+- **Kural:** canlıda ağır tarama/analiz sorguları akşam yoğun saatinde çalıştırılmamalı.
+
 ## 22.12.2026 · BELEDİYE HİZMET İHALESİ BİLDİRİMİ (#3278) — YALNIZ SUNUCU, CANLIDA (`hizmet_ihalesi_bildirim_20261222`)
 - Kazanma bildirimi yolu ve süreyi söyler (Ekonomi › Şirket Masası › Diğer › Belediye hizmet ihaleleri); kazanılan iş listenin en üstünde. Bütün destek talepleri yanıtlanıp kapatıldı.
 
