@@ -1040,7 +1040,7 @@
       ['Madde 7 – İl teşkilatı', 'İl başkanları tüzük ayarlarında belirtilen yöntemle göreve gelir. İl başkanı ilinde partiyi temsil eder, il yönetim kurulunu oluşturur ve genel merkeze karşı sorumludur.'],
       ['Madde 8 – Parti içi iletişim', 'Resmî duyurular parti duyuru kanalından yapılır. Parti adına açıklamayı Genel Başkan, yetkilendirdiği yardımcı ve Parti Sözcüsü yapar.'],
       ['Madde 9 – Mali işler', 'Parti kasası üyelerin emeğidir. Kasadan yapılan her harcama kasa defterine yazılır ve üyelerce görülebilir.'],
-      ['Madde 10 – Tüzük değişikliği', 'Tüzük, Genel Başkanın teklifi ve üyelerin oylamasıyla değişir. Evet oyları Hayır oylarından fazlaysa yeni tüzük yürürlüğe girer.']];
+      ['Madde 10 – Tüzük değişikliği', 'Tüzük, Genel Başkanın teklifi ve üyelerin oylamasıyla değişir. Son 3 günde oyuna girmiş üyelerin yarısından fazlası Evet derse yeni tüzük yürürlüğe girer.']];
     var l = tur === 'kisa' ? ortak.slice(0, 4) : tur === 'genis' ? ortak.concat(genis) : ortak.concat(genis.slice(3));
     if (tur === 'kisa') l.push(['Madde 5 – Tüzük değişikliği', genis[3][1]]);
     return l.map(function (x) { return x[0] + '\n' + x[1]; }).join('\n\n');
@@ -1055,7 +1055,7 @@
     if (a) {
       var kat = a.uye_sayisi ? Math.round(a.katilim / a.uye_sayisi * 100) : 0;
       h += '<div class="gbm-kutu" style="border-color:rgba(216,180,106,.45)"><div class="gbm-koltuk-no">Üye oylaması sürüyor</div><div style="font-size:16px;font-weight:800;color:var(--txt);margin-top:5px;line-height:1.3">' + esc(a.baslik) + '</div>' +
-        '<p class="gbm-kucuk" style="margin:4px 0 0">' + kalan(a.bit) + ' sonra kapanır · ' + a.katilim + '/' + a.uye_sayisi + ' üye oy verdi (%' + kat + ')</p><div class="gbm-cubuk"><i style="width:' + kat + '%"></i></div>' +
+        '<p class="gbm-kucuk" style="margin:4px 0 0">' + kalan(a.bit) + ' sonra kapanır · ' + a.katilim + '/' + a.uye_sayisi + ' aktif üye oy verdi (%' + kat + ')' + (a.gerekli ? ' · kabul için en az ' + a.gerekli + ' Evet gerekiyor' : '') + '</p><div class="gbm-cubuk"><i style="width:' + kat + '%"></i></div>' +
         '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:14.5px;min-height:28px">Teklif metnini oku</summary><div style="margin-top:8px">' + maddeler(a.metin).map(function (x) { return '<div class="gbm-madde">' + (x.b ? '<h4>' + esc(x.b) + '</h4>' : '') + '<p>' + esc(x.m) + '</p></div>'; }).join('') + '</div></details>' +
         (a.uygun ? '<div class="gbm-dugmeler"><button type="button" class="btn' + (a.benim_oy === 'evet' ? '' : ' ikinci') + '" data-gbm="oy:evet">Evet' + (a.benim_oy === 'evet' ? ' ✓' : '') + '</button><button type="button" class="btn ' + (a.benim_oy === 'hayir' ? 'tehlike' : 'ikinci') + '" data-gbm="oy:hayir">Hayır' + (a.benim_oy === 'hayir' ? ' ✓' : '') + '</button></div>'
           : '<p class="gbm-kucuk" style="margin:8px 0 0">' + (t.uyeyim ? 'Bu teklif açıldıktan sonra partiye katıldığın için bu oylamada oy hakkın yok.' : 'Oy yalnız parti üyelerine açık.') + '</p>') + '</div>';
@@ -1074,7 +1074,7 @@
       satir('belge', 'Kapsamlı tüzük', '10 madde: teşkilat, iletişim, mali işler dahil', 'taslak:genis') +
       (t.mevcut ? satir('dosya', 'Yürürlükteki metni düzenle', 'Mevcut tüzüğü açıp değiştir', 'taslak:mevcut') : '') +
       satir('dosya', 'Boş sayfadan yaz', 'Kendi metnin', 'taslak:bos') + '</div>' +
-      '<p class="gbm-kucuk" style="margin:0 2px">Taslak üzerinde istediğin değişikliği yaparsın. Oylama 24 saat sürer; Evet oyları Hayır oylarından fazlaysa yürürlüğe girer.</p>';
+      '<p class="gbm-kucuk" style="margin:0 2px">Taslak üzerinde istediğin değişikliği yaparsın. Oylama 24 saat sürer; son 3 günde oyuna girmiş üyelerin yarısından fazlası Evet derse yürürlüğe girer.</p>';
     if (t.gb_mi && a) h += '<p class="gbm-kucuk" style="margin:0 2px 12px">Süren oylama bitmeden yeni teklif sunulamaz.</p>';
     h += bas('Geçmiş oylamalar') + '<div class="gbm-kutu">' + ((t.gecmis || []).length ? t.gecmis.map(function (x) {
       var top = (x.evet || 0) + (x.hayir || 0), ev = top ? Math.round(x.evet / top * 100) : 0;

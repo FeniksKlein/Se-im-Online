@@ -2583,14 +2583,14 @@ async function partiTuzukEkrani(pid){
         : `<div class="bos">Partinin henüz üyelerce kabul edilmiş bir tüzüğü yok.</div>`}</div>
     ${a ? `<div class="olay oy"><div class="baslik"><b>${e(a.baslik)}</b><span class="rozet altin">Üye oylaması</span></div>
       <div style="white-space:pre-wrap;font-size:14px;line-height:1.5;margin-top:8px">${e(a.metin)}</div>
-      <div class="kucuk" style="margin-top:8px">Oylama ${tarihSaat(a.bit)} tarihine kadar açık · ${a.katilim}/${a.uye_sayisi} üye oy kullandı.</div>
+      <div class="kucuk" style="margin-top:8px">Oylama ${tarihSaat(a.bit)} tarihine kadar açık · ${a.katilim}/${a.uye_sayisi} aktif üye oy kullandı${a.gerekli?` · kabul için en az ${a.gerekli} Evet`:''}.</div>
       ${a.uygun ? `<div class="satir" style="margin-top:8px"><button class="btn yarim ${a.benim_oy==="evet"?"altin":"ikinci"}" onclick="tuzukOy(${pid},${a.id},'evet')">Evet</button><button class="btn yarim ${a.benim_oy==="hayir"?"tehlike":"ikinci"}" onclick="tuzukOy(${pid},${a.id},'hayir')">Hayır</button></div>` : `<div class="kucuk" style="margin-top:8px">Bu teklif açıldıktan sonra partiye katıldığın için bu oylamada oy hakkın yok.</div>`}</div>` : ""}
     ${t.gb_mi && !a ? `<button class="btn altin" onclick="tuzukTeklifModal(${pid})">Yeni tüzüğü üyelerin oyuna sun</button>` : ""}
     <div class="kart"><h2>Geçmiş oylamalar</h2>${t.gecmis.length ? t.gecmis.map(x=>`<div class="liste-satir"><div class="orta"><b>${e(x.baslik)}</b><div class="kucuk">${x.evet} Evet · ${x.hayir} Hayır · ${x.katilim} katılım · ${tarihSaat(x.sonuc_at)}</div></div><span class="rozet ${x.durum==="kabul"?"yesil":"kirmizi"}">${x.durum==="kabul"?"Kabul":"Ret"}</span></div>`).join("") : `<div class="bos">Henüz sonuçlanmış tüzük oylaması yok.</div>`}</div>`,{geri:true});
 }
 function tuzukTeklifModal(pid){
   const m=modal(`<h3 style="font-size:19px;font-weight:800">Tüzüğü oylamaya sun</h3>
-    <p class="alt">Teklif 24 saat açık kalır. Evet oyları Hayır oylarından fazlaysa tüzük yürürlüğe girer.</p>
+    <p class="alt">Teklif 24 saat açık kalır. Son 3 günde oyuna girmiş üyelerin yarısından fazlası Evet derse tüzük yürürlüğe girer.</p>
     <div class="alan"><label>Başlık</label><input id="ttbas" maxlength="100" placeholder="Örn. Demokratik Parti Tüzüğü"></div>
     <div class="alan"><label>Tüzük metni (en fazla 50.000 karakter)</label><textarea class="alanmetin" id="ttmetin" maxlength="50000" style="min-height:180px" placeholder="Partinin işleyişi, üyelerin hakları, yönetim ilkeleri…"></textarea></div>
     <div class="hata-metin" id="tthata"></div><button class="btn altin" id="ttok">24 saatlik oylamayı başlat</button>`);

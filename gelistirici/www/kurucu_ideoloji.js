@@ -144,10 +144,10 @@ async function ideolojiOylamaModal(pid){
   const m=modal('<h3>Parti ideolojileri</h3><p class="alt">Mevcut: '+e(ideolojiYaz(d.ideolojiler))+'</p>'+
     (t?'<div class="kart"><b>Son ideoloji teklifi</b><p class="alt">'+e(ideolojiYaz(t.ideolojiler))+'</p>'+
       '<div class="kucuk">Durum: '+e({acik:"Oylamada",kabul:"Kabul",red:"Reddedildi"}[t.durum]||t.durum)+
-      ' · EVET '+t.evet+' · HAYIR '+t.hayir+' · Kabul için '+t.gerekli+' EVET gerekli</div>'+
+      ' · EVET '+t.evet+' · HAYIR '+t.hayir+' · Kabul için '+t.gerekli+' EVET gerekli'+(t.aktif!=null?' (son 3 günde aktif '+t.aktif+' üye)':'')+'</div>'+
       (canVote?'<div class="satir"><button class="btn altin" data-ideoloji-oy="evet">Evet</button><button class="btn ikinci" data-ideoloji-oy="hayir">Hayır</button></div>':'')+'</div>':'')+
     (gb&&(!t||t.durum!=="acik"||new Date(t.bit).getTime()<=simdi())?
-      '<h3>Üyelere yeni ideoloji öner</h3><p class="alt">Teklif 48 saat oylamada kalır. Onay için teklif açıldığı andaki bütün üyelerin yarısından fazlasının EVET oyu gerekir.</p>'+
+      '<h3>Üyelere yeni ideoloji öner</h3><p class="alt">Teklif 48 saat oylamada kalır. Onay için son 3 günde oyuna girmiş üyelerin yarısından fazlasının EVET oyu gerekir. Oyuna girmeyen üyeler sayılmaz.</p>'+
       ideolojiSecimHtml(d.ideolojiler,"ideolojiOySec")+'<button class="btn altin" id="ideolojiTeklif">Oylamaya sun</button>':'')+
     '<button class="btn ikinci" id="ideolojiKapat">Kapat</button>');
   const secilen=ideolojiSecimBagla(m);

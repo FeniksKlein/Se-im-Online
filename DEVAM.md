@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-14 · PARTİ KARARLARINDA AKTİF ÜYE ÇOĞUNLUĞU (Ercan: "ideoloji değiştirmek ve bu tarz kararlar için aktif oyuncuların çoğunluğu aransın, pasifler sayım dışı kalsın (son 3 gün aktiflik)")
+- **Kural:** ideoloji, tüzük ve parti adı oylamasında Evet > son 3 günde oyuna girmiş (oylama açılırken üye olan) üyelerin yarısı. Pasif üye geri dönerse oy verir ve sayıma girer. Birleşme oylaması zaten böyleydi; olağanüstü kurultay imzası (%40) değişmedi.
+- Eskiden: ideoloji = bütün üyelerin çoğunluğu; tüzük = Evet > Hayır; ad = %15 katılım + Evet > Hayır. Değişiklikten önce açılmış ad oylaması eski kuralla biter (`parti_kimlik_degisim.aktif_kural=false`).
+- İdeoloji oylaması artık süresi dolunca kendiliğinden sonuçlanır ve üyelere bildirilir (`oyun.ideoloji_tick`, `parti_karar_tick` içinden 5 dakikada bir).
+- **Sunucu CANLIDA** (`parti_aktif_cogunluk_20261222`); kaynak `sql/zz_20261222_parti_aktif_cogunluk.sql`.
+
 ## 22.12.2026 — 2026.12.22-13 · BELEDİYE BAŞKANI BÜTÜN BAKANLARDAN ÖDENEK İSTER (Ercan: "tüm bakanlardan konusuna göre ödenek isteyebilsin")
 - -12'deki tek bakanlık kuralı kalktı. Başkan bakanlığı + konuyu seçer, kararı O bakan verir, para O bakanlığın kasasından çıkar. CB hepsini görür ve karar verebilir. Bakan yalnız kendi bakanlığını görür.
 - **Konu → bakanlık** (`oyun.by_konu_liste` kalıpları, `by_dagilim`): bakanlığın ADINDAN bulunur; bakanlık açılıp kapanınca/birleşince kendiliğinden uyar. Temel konunun bakanlığı kapalıysa Maliye; hiçbir konuya uymayan bakanlık 'genel'. Yeni konu = listeye satır.

@@ -605,7 +605,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Belediyelere bakanlık yardımı (başvuru, karar, doğrudan gönderme). bk_tur_ad'ı yeniler: bakanlik_defteri'nden SONRA.
   'zz_20261222_belediye_yardim.sql', 'zz_20261222_belediye_yardim_tum.sql',
   // 22.12.2026: Yarışmaya oyun içi canlı sorular (sy_hazirla'yı yeniden tanımlar; yarışma dosyalarından SONRA).
-  'zz_20261222_yarisma_oyun_ici.sql'];
+  'zz_20261222_yarisma_oyun_ici.sql',
+  // 22.12.2026: Parti kararları (ideoloji, tüzük, ad) son 3 günde aktif üyelerin çoğunluğuyla. Tüzük/kimlik/karar dosyalarından SONRA (yerinde yamalar).
+  'zz_20261222_parti_aktif_cogunluk.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -82,8 +82,7 @@
     var k = d.kural || {}, amb = (d.parti && d.parti.amblem) || '';
     var renk = String(d.renk || '#888888').toLowerCase();
     var m = modal('<h3 style="font-size:19px;font-weight:800">Parti adı ve rengini değiştir</h3>' +
-      (ozel ? '<div class="olay basvuru"><b>Oyun Yönetimi özel ad değiştirme hakkı tanıdı.</b><p class="alt">Yeni ad üye oylaması olmadan, hemen yürürlüğe girer. Hak bir kez kullanılır.</p></div>' : '<p class="alt">Öneri üyelerin oyuna sunulur. Oylama ' + (k.sure_saat || 48) + ' saat sürer; oy hakkı olanların en az %' + (k.yeter_yuzde || 15) +
-      '\'i katılmalı ve Evet oyları Hayır oylarından fazla olmalı. Üyelerin yarısından fazlası Evet derse değişiklik hemen yürürlüğe girer.</p>') +
+      (ozel ? '<div class="olay basvuru"><b>Oyun Yönetimi özel ad değiştirme hakkı tanıdı.</b><p class="alt">Yeni ad üye oylaması olmadan, hemen yürürlüğe girer. Hak bir kez kullanılır.</p></div>' : '<p class="alt">Öneri üyelerin oyuna sunulur. Oylama ' + (k.sure_saat || 48) + ' saat sürer; son 3 günde oyuna girmiş üyelerin yarısından fazlası Evet demeli. Çoğunluk sağlanınca değişiklik hemen yürürlüğe girer. Oyuna girmeyen üyeler sayılmaz.</p>') +
       '<div class="kucuk" style="margin-top:6px">Bugün</div>' + onizle(d.ad, d.kisa, d.renk, amb) +
       '<div class="par-ok">↓</div><div id="parYeni"></div>' +
       '<div class="par-alan"><label for="parAd">Yeni parti adı</label><input id="parAd" maxlength="40" value="' + x(d.ad) + '"></div>' +
@@ -135,7 +134,8 @@
       onizle(a.eski_ad, a.eski_kisa, a.eski_renk, amb) + '<div class="par-ok">↓</div>' + onizle(a.yeni_ad, a.yeni_kisa, a.yeni_renk, amb) +
       (a.gerekce ? '<p class="alt" style="white-space:pre-wrap;margin:6px 0">' + x(a.gerekce) + '</p>' : '') +
       '<div class="par-cubuk" aria-hidden="true"><i style="width:' + yuzde + '%"></i></div>' +
-      '<div class="kucuk">Katılım ' + a.katilim + ' / gereken en az ' + a.yeter + ' (oy hakkı olan ' + a.uye_sayisi + ' üye). Sonuç süre bitince açıklanır; üyelerin yarısından fazlası Evet derse hemen kabul edilir.</div>' +
+      (a.aktif_kural ? '<div class="kucuk">' + a.katilim + ' üye oy kullandı. Kabul için en az ' + a.yeter + ' Evet gerekiyor (son 3 günde aktif ' + a.uye_sayisi + ' üye). Çoğunluk sağlanınca hemen yürürlüğe girer.</div>' :
+      '<div class="kucuk">Katılım ' + a.katilim + ' / gereken en az ' + a.yeter + ' (oy hakkı olan ' + a.uye_sayisi + ' üye). Sonuç süre bitince açıklanır; üyelerin yarısından fazlası Evet derse hemen kabul edilir.</div>') +
       oy + (d.gb_mi ? '<button class="btn tehlike" type="button" data-par="geri" style="margin-top:10px">Öneriyi geri çek</button>' : '') + '</div>';
   }
 
