@@ -392,7 +392,8 @@
       h += '<section class="sm-hatira sm-gir" id="smS9"><span class="no serif" style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid #e3c789;color:#e3c789">X</span>'
         + '<h2 class="serif">Hatıra Köşesi</h2><p>Müzeden çıkmadan kendi kariyer kartını al: makamların, zaferlerin ve rozetlerin tek bir zarif görselde. X ve Instagram\'da paylaş.</p>'
         + '<button class="btn altin" onclick="kariyerKartiAc()">Kariyer kartımı oluştur</button>'
-        + (typeof window.destekciOnurAc === "function" ? '<button type="button" class="sm-onur" onclick="destekciOnurAc()">Destekçiler Onur Listesi ›</button>' : "") + "</section>";
+        + (typeof window.destekciOnurAc === "function" ? '<button type="button" class="sm-onur" onclick="destekciOnurAc()">Destekçiler Onur Listesi ›</button>' : "")
+        + (typeof window.yilinEnleriArsivAc === "function" ? '<button type="button" class="sm-onur" onclick="yilinEnleriArsivAc()">Yılın Enleri ödülleri ›</button>' : "") + "</section>";
       h += '<div class="sm-dip serif">Siyaset Müzesi Müdürlüğü · Koleksiyon 10 dakikada bir güncellenir.<br>Makam galerileri tarihtir; kapatılan hesaplar da kayıtta kalır. Rekor listelerinde yer almaz.</div>';
       h += "</div>";
       kap.innerHTML = h;

@@ -629,6 +629,7 @@ const YUK = window.YUK = (function(){
   ["sirket_masasi","sirket_kapat_onizle"].forEach(f => OKU.add(f)); // 22.12.2026: Şirket Masası — yalnız okuyan çağrılar
   ["kurum_anket_merkez","kurum_anket_ozet"].forEach(f => OKU.add(f)); // 22.12.2026: Anketler — yalnız okuyan çağrılar (STABLE)
   ["kriz_masasi_merkez","kriz_masasi_detay","kriz_masasi_adaylar","mod_kurum_anketler"].forEach(f => OKU.add(f)); // 22.12.2026: Kriz Masası + anket denetimi — yalnız okuyan çağrılar (STABLE)
+  ["yilin_enleri_durum","yilin_enleri_detay","yilin_enleri_ara","yilin_enleri_arsiv","pusula_durum"].forEach(f => OKU.add(f)); // 22.12.2026: Yılın Enleri + Siyasi Pusula — yalnız okuyan çağrılar
   const onb = new Map(), ucusta = new Map();
   let hataSay = 0, bekleSon = 0, nesil = 0, sonEtkilesim = 0;
   const sil = () => { onb.clear(); nesil++; };
@@ -2875,6 +2876,7 @@ async function benEkrani(){
       ${p.il_kilit ? `<p class="kucuk" style="margin-top:6px">${e(p.il_kilit)}</p>` : ilSerbest ? `<p class="kucuk" style="margin-top:6px">İlini ${ilSerbest} değiştirebilirsin.</p>` : ""}</div>
     <div class="kart"><button class="btn ikinci" onclick="gecmisSecimlerModal()">🗳️ Geçmiş seçimler <span aria-hidden="true">›</span></button></div>
     <div class="kart"><h2>Bilgi</h2>
+      <div class="liste-satir" onclick="typeof siyasiPusulaAc==='function'&&siyasiPusulaAc()" style="cursor:pointer"><div class="orta"><b>Siyasi pusulam</b><div class="kucuk" id="spProfilAlt">5 soruda çizgini ve sana en yakın partileri gör</div></div><span>›</span></div>
       <div class="liste-satir" onclick="vatandaslikModal()" style="cursor:pointer"><div class="orta"><b>Seçmen kartım</b><div class="kucuk">Oy, adaylık ve parti kurma şartları</div></div><span>›</span></div>
       <div class="liste-satir" onclick="typeof yonetimeYazEkrani==='function'&&ekranAc(yonetimeYazEkrani)" style="cursor:pointer"><div class="orta"><b>Yardım ve destek · Yönetime yaz</b><div class="kucuk">Soru, şikâyet, ihbar, itiraz, hata ve öneri; bir görevli seninle özel olarak ilgilenir</div></div><span>›</span></div>
       <div class="liste-satir" onclick="typeof davetEkrani==='function'&&ekranAc(davetEkrani)" style="cursor:pointer"><div class="orta"><b>Arkadaşını davet et, kazan</b><div class="kucuk">Davet kodun, davet ettiklerinin aktifliği ve ödüllerin</div></div><span>›</span></div>
@@ -2889,6 +2891,7 @@ async function benEkrani(){
     ${p.yonetici || (p.yetkiler && p.yetkiler.moderator) ? `<button class="btn altin" onclick="ekranAc(yoneticiEkrani)">${p.yonetici ? "Yönetici paneli" : "Moderatör paneli"}</button>` : ""}
     <button class="btn ikinci" onclick="cikisYap()">Çıkış yap</button>
     <button class="btn tehlike" onclick="hesapSil()">Hesabımı sil</button>`);
+  if (typeof spProfilTazele === "function") spProfilTazele(); // 22.12.2026: Siyasi pusulam satırının alt yazısı
 }
 function ilSecModal(){
   const p = D.durum.profil;

@@ -42,6 +42,9 @@ const KOSULLU = {
   'zz_20261222_dernek_merkez.sql': ['oyun.dernek_uyeler', 'oyun.dernek_hareket', 'oyun.kurum_sosyal', 'oyun.sohbet_sabit', 'oyun.zamanlayici_adim', 'oyun.kanal_okuma'],
   'zz_20261222_dernek_merkez_onarim.sql': ['oyun.dernek_yk_gorev', 'oyun.gorusme', 'oyun.moderatorler'],
   'zz_20261222_sirket_masasi.sql': ['oyun.pazar_sirket', 'oyun.pazar_sektor', 'oyun.sirket_il_subeleri', 'oyun.sirket_merkezleri', 'oyun.sirket_konkordato', 'oyun.npc_stok', 'oyun.eko_urun_stok', 'oyun.eko_isletmeler', 'oyun.eko_arsalar', 'oyun.eko_yapilar', 'oyun.eko_bolumler', 'oyun.eko_projeler', 'oyun.yatirim_kredisi', 'oyun.genel_kurul', 'oyun.genel_kurul_oy', 'oyun.istihdam', 'oyun.meslek_dukkan', 'oyun.ortak_cari', 'oyun.banka_mevduat', 'oyun.sirket_denge_ayar'],
+  // 22.12.2026: Yılın Enleri — canlıda migration'la kurulmuş Kürsü beğenileri, oyuncu gazeteleri/TV/kitap/dernek, avukat ruhsatı, şirket ortaklığı, arena ödülü, cihaz ve önbellek tablolarına dayanır.
+  'zz_20261222_yilin_enleri.sql': ['oyun.akis', 'oyun.akis_begeni', 'oyun.oyuncu_gazeteleri', 'oyun.tv_kanal', 'oyun.uc_kitap', 'oyun.dernekler', 'oyun.avukat_ruhsat', 'oyun.sirket_ortaklari', 'oyun.sirketler', 'oyun.arena_odul', 'oyun.oturumlar', 'oyun.hesap_onay', 'oyun.genel_onbellek', 'oyun.zamanlayici_adim', 'oyun.kazananlar'],
+  'zz_20261222_siyasi_pusula.sql': ['oyun.parti_kimlik'],
   'zz_20261222_gorusme_kanal.sql': ['oyun.gorusme', 'oyun.sohbet_grup', 'oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.moderatorler'],
   // 22.12.2026: Makam görevleri + kurum anketi; canlıda migration'la kurulmuş makam ajandası eklerine, il başkanlığı, GBY yetki, oda, baro, dünya masası, mahkeme ve dernek oylaması tablolarına dayanır.
   'zz_20261222_kriz_masasi.sql': ['oyun.gorusme', 'oyun.gorusme_katilimci', 'oyun.kurum_anket', 'oyun.icisleri_atama', 'oyun.dunya_ulke', 'oyun.zamanlayici_adim'],
@@ -592,7 +595,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261222_sirket_masasi.sql',
   // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (görüşme odası altyapısına tur = 'kriz') + moderatör anket listesi.
   // gorusme_kapat / gorusme_tick / gorusme_merkez / gorusme_ozet / gorusme_beyan ve kurum_anket_ozet'i yerinde yamalar: ikisinden de SONRA gelmeli.
-  'zz_20261222_kriz_masasi.sql'];
+  'zz_20261222_kriz_masasi.sql',
+  // 22.12.2026: Yılın Enleri ödül gecesi (aday gösterme › oylama › 31 Aralık canlı tören; rozet arena_odul'a) ve Siyasi Pusula (yeni oyuncuya 5 soru + en yakın 3 parti).
+  'zz_20261222_yilin_enleri.sql', 'zz_20261222_siyasi_pusula.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

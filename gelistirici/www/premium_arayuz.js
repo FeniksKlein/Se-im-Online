@@ -464,6 +464,8 @@
     muze: function () { var f = g('siyasetMuzesiAc'); f ? f() : hata(); },
     randevu: function () { var f = g('randevuAc'); f ? f() : hata(); },
     sirketMasa: function () { var f = g('sirketMasasiAc'); f ? f() : hata(); },
+    pusula: function () { var f = g('siyasiPusulaAc'); f ? f() : hata(); },
+    yilinEnleri: function () { var f = g('yilinEnleriAc'); f ? f() : hata(); },
     anket: function () { var f = g('anketlerAc'); f ? f() : hata(); },
     gorevMasasi: function () { var f = g('gorevMasasiAc'); f ? f() : hata(); },
     krizMasasi: function () { var f = g('krizMasasiAc'); f ? f() : hata(); },
@@ -975,6 +977,8 @@
     }
     if (g('sinemaSektoruAc')) e('tv', '#ffc857', 'Sinema ve Dizi', 'Yapım şirketi, sinema, cast ajansı, yayın platformu, aktörlük', ['sinema'], 'sinema film dizi yapım yapımcı aktör aktris oyuncu cast ajans platform abone gişe vizyon bilet salon', 'Sinema');
     if (g('sirketMasasiAc')) e('ekonomi', '#7b61ff', 'Şirket Masası', 'Bütün şirketlerin, şubelerin, yatırımların ve kartların tek ekranda; toplu işlem, şirket kapatma', ['sirketMasa'], 'şirket masası şirketlerim şirket yönet toplu işlem şirket kapat tasfiye şube kapat dükkan kapat kart kapat kredi kartı iptal yatırım sat altın sat hisse sat kâr payı çek', 'Ekonomi');
+    if (g('siyasiPusulaAc')) e('kimlik', '#3fd0b6', 'Siyasi Pusula', '5 soruda çizgini ve sana en yakın 3 partiyi gör', ['pusula'], 'siyasi pusula test çizgi ideoloji hangi parti bana uygun parti öner sağ sol merkez liberal muhafazakar sosyal demokrat', 'Profil');
+    if (g('yilinEnleriAc')) e('devlet', '#e7a92c', 'Yılın Enleri', 'Yılın siyasetçisi, gazetesi, belediye başkanı… aday göster, oy ver, töreni izle', ['yilinEnleri'], 'yılın enleri ödül töreni yılın siyasetçisi yılın gazetesi aday göster oy ver ödül gecesi 31 aralık kazananlar', 'Siyaset');
     if (g('randevuAc')) e('devlet', '#3fb8a6', 'Randevu ve Ziyaret', 'Bakandan, validen, vekilden randevu; kurum adına heyet görüşmesi; esnaf ve halk ziyaretleri', ['randevu'], 'randevu görüşme ziyaret heyet makam kabul esnaf ziyareti halk buluşması stk talep bakan vali belediye başkanı milletvekili cumhurbaşkanı genel başkan dernek görüştük', 'Devlet');
     if (g('anketlerAc')) e('parti', '#8b6cff', 'Anketler', 'Partinin, baronun ve derneğinin anketleri: oyunu kullan, anket aç, sonuçları gör', ['anket'], 'anket oylama görüş oy kullan parti içi anket baro anketi dernek oylaması yüksek mahkeme adayı anket aç sonuç genel başkan il başkanı', 'Parti');
     if (g('gorevMasasiAc')) e('devlet', '#e0ad45', 'Görev Masam', 'Makamının görevleri: genel başkan yardımcısı, il başkanı, vali ve belediye başkan yardımcısı, oda ve baro başkanı, büyükelçi', ['gorevMasasi'], 'görev masası makam görev program ajanda yardımcı il başkanı genel başkan yardımcısı cumhurbaşkanı yardımcısı vali yardımcısı belediye başkan yardımcısı ticaret odası başkanı baro başkanı büyükelçi konsolosluk rapor berat', 'Devlet');
