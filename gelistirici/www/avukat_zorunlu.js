@@ -144,8 +144,11 @@ adliyeHtml=async function(){
 window.adlDavaModal=async function(){
  let kurumlar=[];
  try { kurumlar=await RPC('adliye_kurum_listesi'); if(!Array.isArray(kurumlar))kurumlar=[]; } catch(_) { kurumlar=[]; }
- const partiler=(typeof ADL!=='undefined'&&ADL.partiler)||[];
- const gbPartiler=partiler.filter(x=>x.gb_miyim);
+ // 22.12.2026 (#3322): GB ve hukuk yetkili GBY parti adına dava açar; Adliye açılmadan (menüden) gelindiyse bilgi buradan alınır.
+ const partiHakki=x=>x.gb_miyim||x.hukuk_gby;
+ if(!((ADL&&ADL.partiler)||[]).some(partiHakki)){ try { const v=await RPC('adliye_durum'); if(v&&v.partiler)ADL={...ADL,...v}; } catch(_) {} }
+ const partiler=(ADL&&ADL.partiler)||[];
+ const gbPartiler=partiler.filter(partiHakki);
  const turler=Object.entries(typeof ADL_TURLER!=='undefined'?ADL_TURLER:{}).map(([k,v])=>'<option value="'+h(k)+'">'+h(v)+'</option>').join('')+'<option value="tazminat">Tazminat</option>';
  const m=modal('<p class="alt"><b>Davayı kendin açabilirsin.</b> Avukat tutmak isteğe bağlıdır; istersen dava açıldıktan sonra Baro veya dava dosyası üzerinden avukat tutabilirsin. Dava harcı uygulanır.</p>'
   +'<div class="alan"><label>Davalı türü</label><select id="hiHedefTur"><option value="oyuncu">Oyuncu</option><option value="parti">Siyasi parti</option>'
@@ -155,7 +158,7 @@ window.adlDavaModal=async function(){
   +'<div id="hiKurumKutu" style="display:none"><div class="alan"><label>Kurum ara</label><input id="hiKurumAra" placeholder="Kurum adı veya şehir"></div><div class="alan"><label>Davalı kurum</label><select id="hiKurum"></select></div></div>'
   +'<div class="alan"><label>Dava türü</label><select id="hiTur">'+turler+'</select></div><p class="kucuk" id="hiSuc"></p>'
   +'<div class="alan" id="hiTazKutu" style="display:none"><label>Talep edilen tazminat (₺)</label><input id="hiTaz" type="number" min="1000" max="1000000" step="1" placeholder="1000–1000000"></div>'
-  +'<div class="alan"><label>Davacı olarak</label><select id="hiDavaci"><option value="">Kendi adıma</option>'+gbPartiler.map(x=>'<option value="'+x.id+'">'+h(x.ad)+' adına (genel başkan olarak)</option>').join('')+'</select></div>'
+  +'<div class="alan"><label>Davacı olarak</label><select id="hiDavaci"><option value="">Kendi adıma</option>'+gbPartiler.map(x=>'<option value="'+x.id+'">'+h(x.ad)+' adına ('+(x.gb_miyim?'genel başkan':'hukuki işler yetkilisi')+' olarak)</option>').join('')+'</select></div>'
   +'<div class="alan"><label>İddia ve dava gerekçesi (20–5000 karakter)</label><textarea id="hiIddia" rows="5" maxlength="5000" '+TA+' placeholder="Olayı ve hangi oyun kuralının ihlal edildiğini açıkla"></textarea></div>'
   +'<div class="alan"><label>Deliller ve işlem kayıtları</label><textarea id="hiDelil" rows="4" maxlength="5000" '+TA+' placeholder="Oyun içi mesaj, işlem, tarih ve kanıtları belirt"></textarea></div>'
   +'<button class="btn altin" id="hiGonder">Davayı doğrudan aç</button>');

@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 — 2026.12.22-24 · PARTİ ADINA DAVA (#3322 DenizUlaş)
+- 20.12'deki #2940 düzeltmesi etkin OLMAYAN pencerelere yapılmıştı. `adlDavaModal` üç yerde tanımlı; geçerli olan `avukat_zorunlu.js`. Orada seçenek artık GB + `hukuk_gby`; `ADL` boşsa (menüden açılınca) `adliye_durum` çağrılır. Test: `dava_parti_adina_arayuz.js`.
+
 ## 22.12.2026 · SUNUCU ÇÖKMESİ (18.33 ve 20.32) + KİTAP YARIŞMASI HIZLANDIRMA — YALNIZ SUNUCU, CANLIDA (`kitap_rekabet_hiz_20261222`)
 - **Olay:** veritabanı 18.33'te ve 20.32'de ~70 sn dondu, çökme kurtarmasıyla kendiliğinden açıldı (veri kaybı görülmedi). 20.32'den hemen önce yanıtlar normaldi (ort. 56 ms): kademeli yük değil, ani donma; kök neden kesinleşmedi (bellek/altyapı olabilir).
 - **Ayrıca:** 20.22-20.24 yavaşlamasında `kitap_rekabet` (5-13 sn, kişi başı önbellek) yığıldı. Tek geçişli toplama: 1.594 → 255 ms, çıktı aynı.
