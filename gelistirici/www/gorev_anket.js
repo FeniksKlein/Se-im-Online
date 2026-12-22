@@ -227,6 +227,62 @@
       }).join('') : '<p class="ga-acik" style="margin:0">Henüz genel başkan yardımcın yok. Yardımcı atadığında ona anket açma yetkisi verebilirsin.</p>') +
       '<small class="ga-ip">Parti geneli anketi sen ve yetki verdiğin yardımcılar açar. İl başkanları yalnız kendi illerindeki üyelere anket açabilir.</small></div>';
   }
+  /* ---------------------------------------------------------------- 22.12.2026: kurum kararı (sql/zz_20261222_kurum_karar.sql)
+     Anket bitince kurumun başkanı sonucu uygular ya da uygulamaz; Baro'nun taban ücret anketi uygulanırsa sunucu alt sınırı kendisi işletir. */
+  function para(n) { return Number(n || 0).toLocaleString('tr-TR') + ' ₺'; }
+  function kararAl() { return rpc('kurum_karar_merkez').then(function (k) { S.karar = k || null; }, function () { S.karar = null; }); }
+  function enCoklar(b) { var e = Math.max.apply(null, b.sayim), l = []; b.sayim.forEach(function (c, i) { if (c === e) l.push(i + 1); }); return l; }
+  function kurumRenk(k) { return k === 'baro' ? 'baro' : k === 'dernek' ? 'dernek' : ''; }
+  function kararBekleyenHtml() {
+    var l = (S.karar && S.karar.bekleyen) || []; if (!l.length) return '';
+    return '<div class="ga-bas"><h3>Kararını bekleyenler</h3><small>' + l.length + ' sonuç</small></div>' + l.map(function (b) {
+      var kz = enCoklar(b), an_ = b.kaynak + ':' + b.id, esit = kz.length > 1, sec = esit ? (S.kararSec || {})[an_] || 0 : kz[0];
+      return '<div class="ga-k bekle" data-ga-karar="' + esc(an_) + '"><div class="ga-ku"><span class="ga-rz ' + kurumRenk(b.kurum) + '">' + esc(b.kurum_ad) + '</span><span class="ga-zmn">Son: ' + esc(ts(b.son)) + '</span></div>' +
+        '<h4 class="ga-soru">' + esc(b.soru) + '</h4>' + sonucHtml({ a: { secenekler: b.secenekler, sayim: b.sayim, bitti: true } }) +
+        (esit ? '<small class="ga-ip">Sonuç eşit çıktı. Uygulanacak seçeneği sen belirle:</small><div class="ga-ops">' + kz.map(function (n) {
+          return '<button type="button" class="ga-op" data-ga-ksec="' + n + '" aria-pressed="' + (sec === n) + '"><i></i><span>' + esc(b.secenekler[n - 1]) + '</span></button>'; }).join('') + '</div>' : '') +
+        '<small class="ga-ip">' + (b.etki === 'avukat_taban' ? 'Uygularsan yeni avukatlık teklifleri bu tutarın altında verilemez.' : 'Uygularsan sonuç kurumun resmî kararı olarak yayımlanır.') + ' İki durumda da ilgili üyelere bildirim gider; karar sonradan değiştirilemez.</small>' +
+        '<div class="ga-dug"><button type="button" class="ga-b altin" data-ga-kver="1"' + (sec ? '' : ' disabled') + '>Sonucu uygula</button><button type="button" class="ga-b iki" data-ga-kver="0">Uygulanmasın</button></div></div>';
+    }).join('');
+  }
+  function kararlarHtml(v) {
+    var k = S.karar; if (!k) return '';
+    var h = '', tb = k.taban || {}, l = k.kararlar || [];
+    if (v.baro) h += '<div class="ga-bas"><h3>Avukatlık taban ücreti</h3></div><div class="ga-k"><h4 class="ga-soru">' + (tb.tutar > 0 ? 'En az ' + para(tb.tutar) : 'Henüz belirlenmedi') + '</h4>' +
+      '<p class="ga-acik">' + (tb.tutar > 0 ? 'Avukatlar bu tutarın altında teklif veremez, müvekkiller altında karşı teklif sunamaz.' : 'Baro başkanı taban ücret anketinin sonucunu uyguladığında yürürlüğe girer.') + ' Baro görevlendirmeleri, bakanlık avukatlığı ve danışmanlık sözleşmeleri bu kuralın dışındadır.</p>' +
+      (tb.baskan ? '<button type="button" class="ga-b iki" data-ga-ana="taban" style="margin-top:12px">Taban ücret anketi aç</button><small class="ga-ip">Tutarlar ' + para(tb.en_az) + ' ile ' + para(tb.en_cok) + ' arasında olabilir.</small>' : '') + '</div>';
+    if (l.length) h += '<div class="ga-bas"><h3>Kurum kararları</h3><small>son iki ay</small></div>' + l.map(function (x) {
+      return '<div class="ga-k"><div class="ga-ku"><span class="ga-rz ' + kurumRenk(x.kurum) + '">' + esc(x.kurum_ad) + '</span><span class="ga-rz ' + (x.uygula ? 'yesil' : 'gri') + '">' + (x.uygula ? 'Uygulandı' : 'Uygulanmadı') + '</span></div>' +
+        '<h4 class="ga-soru">' + esc(x.soru) + '</h4>' + (x.uygula ? '<p class="ga-acik">Karar: <b>' + esc(x.secenek) + '</b></p>' : '') +
+        '<small class="ga-alt">' + esc((x.unvan ? x.unvan + ' ' : '') + (x.veren || '')) + ' · ' + esc(ts(x.zaman)) + '</small></div>'; }).join('');
+    return h;
+  }
+  function kararVer(kart, b) {
+    var p = kart.getAttribute('data-ga-karar').split(':'), uyg = b.getAttribute('data-ga-kver') === '1';
+    var x = ((S.karar && S.karar.bekleyen) || []).find(function (z) { return z.kaynak === p[0] && z.id === +p[1]; }); if (!x) return;
+    var kz = enCoklar(x), sec = kz.length > 1 ? (S.kararSec || {})[p.join(':')] : kz[0]; if (uyg && !sec) return;
+    onayla(uyg ? 'Sonuç uygulansın mı?' : 'Sonuç uygulanmasın mı?', uyg ? 'Karar: ' + x.secenekler[sec - 1] + '. Hemen yürürlüğe girer ve üyelere bildirilir.' : 'Anket sonucu uygulanmayacak ve üyelere bildirilecek.', uyg ? 'Uygula' : 'Uygulanmasın', !uyg).then(function (e) {
+      if (!e) return;
+      calistir(b, function () { return rpc('kurum_karar_ver', { p_kaynak: p[0], p_id: +p[1], p_uygula: uyg, p_secenek: uyg ? sec : null }); }, uyg ? 'Karar yürürlüğe girdi.' : 'Karar kaydedildi.')
+        .then(function (r) { S.karar = r; var kap = document.getElementById('gaAnket'); if (kap && S.merkez) anketCiz(kap, S.merkez); }).catch(function () {});
+    });
+  }
+  function tabanPencere() {
+    var tb = S.karar && S.karar.taban; if (!tb || !tb.baskan) return;
+    stil();
+    var sure = (S.merkez && S.merkez.ayar && S.merkez.ayar.sureler) || [12, 24, 48, 72];
+    var m = modal('<div class="ga-f"><h3 class="ga-h3">Taban ücret anketi</h3><p class="ga-p">Avukatların oylayacağı tutarları yaz (2–6 tutar). Her tutar ' + para(tb.en_az) + ' ile ' + para(tb.en_cok) + ' arasında olmalı.</p>' +
+      '<label>Tutarlar (₺)</label>' + [1, 2, 3, 4, 5, 6].map(function (i) { return '<input type="text" inputmode="numeric" class="ga-secenek" data-ga-tutar maxlength="9" autocomplete="off" aria-label="' + i + '. tutar" placeholder="' + i + '. tutar' + (i > 2 ? ' (isteğe bağlı)' : '') + '">'; }).join('') +
+      '<label for="gaTabanSure">Anket süresi</label><select id="gaTabanSure">' + sure.map(function (s) { return '<option value="' + s + '"' + (s === 48 ? ' selected' : '') + '>' + s + ' saat</option>'; }).join('') + '</select></div>' +
+      '<button type="button" class="ga-b altin" id="gaTabanGonder" style="margin-top:14px">Anketi aç</button><button type="button" class="btn ikinci" onclick="modalKapat()">Vazgeç</button>'), md = modalGovde(m);
+    md.querySelector('#gaTabanGonder').onclick = function () {
+      var l = [].map.call(md.querySelectorAll('[data-ga-tutar]'), function (i) { return +i.value.replace(/[^0-9]/g, ''); }).filter(Boolean);
+      if (l.length < 2) return tst('En az 2 tutar yaz.', true);
+      if (l.some(function (x) { return x < tb.en_az || x > tb.en_cok; })) return tst('Tutarlar ' + para(tb.en_az) + ' ile ' + para(tb.en_cok) + ' arasında olmalı.', true);
+      calistir(this, function () { return rpc('baro_taban_anket_ac', { p_tutarlar: l, p_saat: +md.querySelector('#gaTabanSure').value }); }, 'Anket açıldı; avukatlara bildirim gönderildi.')
+        .then(function (r) { modalKapat(); anketTazele(r); }).catch(function () {});
+    };
+  }
   function anketCiz(kap, v) {
     S.merkez = v;
     var l = hepsi(v), bek = l.filter(oyBekler), acik = l.filter(function (x) { return !x.a.bitti && !oyBekler(x); }), biten = l.filter(function (x) { return x.a.bitti; });
@@ -235,16 +291,17 @@
     var h = '<div class="ga-hero anket"><small class="ga-ust">Parti · Baro · Dernek</small><h2>Anketler</h2><p>Üyesi olduğun kurumlar sana soruyor, sen oyunla yön veriyorsun. Oy gizlidir: kimin hangi seçeneği işaretlediği görünmez, yalnız toplamlar görünür. Toplamları herkesin mi yoksa yalnız yönetimin mi göreceğini anketi açan belirler.</p>' +
       (ac.length ? '<div class="ga-dug"><button type="button" class="ga-b" data-ga-ana="ac">' + IK.arti + 'Anket aç</button></div>' : '') + '</div>';
     if (!uye) h += '<div class="ga-bos">Anketler bir partinin, baronun ya da derneğin üyelerine açılır. Bir partiye ya da derneğe katıldığında oradaki anketler burada görünür.</div>';
+    h += kararBekleyenHtml();
     h += '<div class="ga-bas"><h3>Oyunu bekleyenler</h3><small>' + bek.length + ' anket</small></div>' +
       (bek.length ? bek.map(kartHtml).join('') : '<div class="ga-bos">Şu an oyunu bekleyen bir anket yok.' + (ac.length ? ' İstersen yukarıdan yeni bir anket açabilirsin.' : '') + '</div>');
     if (acik.length) h += '<div class="ga-bas"><h3>Süren anketler</h3><small>oy kullandıkların ve izlediklerin</small></div>' + acik.map(kartHtml).join('');
-    h += ymHtml(v) + yetkiHtml(v);
+    h += ymHtml(v) + kararlarHtml(v) + yetkiHtml(v);
     if (biten.length) h += '<div class="ga-bas"><h3>Sonuçlananlar</h3><small>son iki hafta</small></div>' + biten.map(kartHtml).join('');
     kap.innerHTML = h;
   }
   function anketYukle() {
     var kap = document.getElementById('gaAnket'); if (!kap) return Promise.resolve();
-    return rpc('kurum_anket_merkez').then(function (v) { var k2 = document.getElementById('gaAnket'); if (k2) anketCiz(k2, v || {}); },
+    return Promise.all([rpc('kurum_anket_merkez'), kararAl()]).then(function (r) { var v = r[0], k2 = document.getElementById('gaAnket'); if (k2) anketCiz(k2, v || {}); },
       function (err) { if (yokMu(err)) S.yok = true; var k2 = document.getElementById('gaAnket'); if (k2) k2.innerHTML = '<div class="ga-bos">' + esc(hataYaz(err)) + '</div>'; });
   }
   function anketTazele(v) {
@@ -461,9 +518,15 @@
       var oy = kart.querySelector('[data-ga-oy]'); if (oy) oy.disabled = false; return;
     }
     if ((b = h.closest('[data-ga-oy]'))) { ev.preventDefault(); return oyVer(b.closest('[data-ga-kart]'), b); }
+    if ((b = h.closest('[data-ga-ksec]'))) {
+      ev.preventDefault(); var kk = b.closest('[data-ga-karar]'); S.kararSec = S.kararSec || {}; S.kararSec[kk.getAttribute('data-ga-karar')] = +b.getAttribute('data-ga-ksec');
+      kk.querySelectorAll('[data-ga-ksec]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      kk.querySelector('[data-ga-kver="1"]').disabled = false; return;
+    }
+    if ((b = h.closest('[data-ga-kver]'))) { ev.preventDefault(); return kararVer(b.closest('[data-ga-karar]'), b); }
     if ((b = h.closest('[data-ga-kapat]'))) { ev.preventDefault(); return kapat(b.closest('[data-ga-kart]'), b); }
     if ((b = h.closest('[data-ga-yetki]'))) { ev.preventDefault(); return yetkiDegis(b); }
-    if ((b = h.closest('[data-ga-ana]'))) { ev.preventDefault(); return b.getAttribute('data-ga-ana') === 'ym' ? ymPencere() : anketAcPencere(); }
+    if ((b = h.closest('[data-ga-ana]'))) { ev.preventDefault(); var ana = b.getAttribute('data-ga-ana'); return ana === 'ym' ? ymPencere() : ana === 'taban' ? tabanPencere() : anketAcPencere(); }
     if ((b = h.closest('[data-ga-rol]'))) { ev.preventDefault(); S.rol = +b.getAttribute('data-ga-rol'); if (S.panel) masaCiz(document.getElementById('gaMasa'), S.panel); return; }
     if ((b = h.closest('[data-ga-git2]'))) { ev.preventDefault(); var f = g('protokolEkrani'); if (f) ekranAc(f); return; }
     if ((b = h.closest('[data-ga-git]'))) {

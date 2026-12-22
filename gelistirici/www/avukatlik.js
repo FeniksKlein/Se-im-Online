@@ -254,9 +254,15 @@ adliyeDosya=async function(id){
   root.insertAdjacentElement('afterbegin',host.firstElementChild);
  }catch(err){console.warn('Hukuk paneli:',err.message);}
 };
+// 22.12.2026: Baro taban ücreti (avukat_taban_ucret); sunucu zaten reddeder, burada baştan gösterilir.
+window.avukatTabanGoster=async g=>{
+ try{const r=await RPC('avukat_taban_ucret'),t=Number(r&&r.tutar)||0;if(!t||!g||!g.isConnected)return;
+  g.min=t;if(g.value!==''&&Number(g.value)<t)g.value=t;
+  const p=document.createElement('p');p.className='kucuk';p.textContent='Baro taban ücreti: en az '+money(t);g.insertAdjacentElement('afterend',p);}catch(_){}
+};
 window.avukatTeklifModal=id=>{
  const m=modal('<p class="alt">Ücret serbest pazarlıkla belirlenir. Peşin ücret kabulde doğrudan cüzdanına aktarılır; tahsil edilen tazminat üzerinden başarı primi en fazla %25 olabilir (Avukatlık Kanunu m.164).</p><div class="alan"><label>Temsil edeceğin taraf</label><select id="hukTaraf">'+op('davaci','Davacı')+op('davali','Davalı')+'</select></div><div class="alan"><label>Peşin ücret (₺)</label><input id="hukFiyat" type="number" min="0" step="1" value="100000"></div><div class="alan"><label>Tahsil edilen tazminat üzerinden prim (%)</label><input id="hukPrim" type="number" min="0" max="25" step="1" value="0"></div><div class="alan"><label>Teklif mesajı</label><textarea id="hukAcik" maxlength="1500" rows="3" '+TA+'></textarea></div><button class="btn altin" id="hukTeklifGonder">Teklifi gönder</button>');
- adlFormBaslik(m,'Dava #'+id+' avukatlık teklifi');
+ adlFormBaslik(m,'Dava #'+id+' avukatlık teklifi');avukatTabanGoster(m.querySelector('#hukFiyat'));
  m.querySelector('#hukTeklifGonder').onclick=async()=>{
   try{await RPC('avukat_teklif_ver',{p_dava:id,p_taraf:m.querySelector('#hukTaraf').value,p_tutar:Number(m.querySelector('#hukFiyat').value),p_prim:Number(m.querySelector('#hukPrim').value),p_aciklama:m.querySelector('#hukAcik').value});modalKapat();toast('Avukatlık teklifi gönderildi.');await adliyeDosya(id);}catch(err){error(err);}
  };
@@ -278,7 +284,7 @@ window.avukatPrimTahsil=async id=>{try{const r=await RPC('avukat_prim_tahsil',{p
 window.avukatPazarlikKarar=async(id,kabul,dava)=>{try{await RPC('avukat_pazarlik_karar',{p_teklif:id,p_kabul:kabul});toast(kabul?'Karşı teklifi kabul ettin; müvekkil sözleşmeyi imzalayabilir.':'Karşı teklif reddedildi.');await adliyeDosya(dava);}catch(err){error(err);}};
 window.avukatKarsiTeklifModal=(id,dava)=>{
  const m=modal('<div class="alan"><label>Karşı teklif ücreti (₺)</label><input id="hukKarsiTutar" type="number" min="0" step="1"></div><div class="alan"><label>Başarı primi (%)</label><input id="hukKarsiPrim" type="number" min="0" max="25" step="1" value="0"></div><button class="btn altin" id="hukKarsiGonder">Karşı teklif gönder</button>');
- adlFormBaslik(m,'Avukatla ücret pazarlığı');
+ adlFormBaslik(m,'Avukatla ücret pazarlığı');avukatTabanGoster(m.querySelector('#hukKarsiTutar'));
  m.querySelector('#hukKarsiGonder').onclick=async()=>{try{await RPC('avukat_karsi_teklif',{p_teklif:id,p_tutar:Number(m.querySelector('#hukKarsiTutar').value),p_prim:Number(m.querySelector('#hukKarsiPrim').value)});modalKapat();toast('Karşı teklif avukata iletildi.');await adliyeDosya(dava);}catch(err){error(err);}};
 };
 })();

@@ -23,6 +23,9 @@ const shot = process.argv[2];
         const P1 = { id: 1, ad: 'Cumhuriyet Yolu Partisi', kisa: 'CYP', renk: '#c62828', amblem: 'a_yildiz' };
         const k = (v) => JSON.parse(JSON.stringify(v));
         window.calls = [];
+        window.KARAR = { taban: { tutar: 0, en_az: 10000, en_cok: 50000, baskan: true }, kararlar: [], bekleyen: [
+          { kaynak: 'kurum', id: 13, kurum: 'baro', kurum_ad: 'Türkiye Barosu', soru: 'Avukatlık teklifinde taban ücret ne olmalı?', secenekler: ['10.000 ₺', '20.000 ₺'], sayim: [3, 9], toplam: 12, son: S(9000), etki: 'avukat_taban' },
+          { kaynak: 'dernek', id: 77, kurum: 'dernek', kurum_ad: 'Gökkuşağı Çevre ve Doğa Koruma Derneği', soru: 'Hangi ilde şube açalım?', secenekler: ['İzmir', 'Muğla', 'Van'], sayim: [4, 4, 1], toplam: 9, son: S(9000), etki: null }] };
         const prog = (makam, hazirKod) => k(KATALOG[makam]).map(p => Object.assign(p, { hazir: p.kod === hazirKod ? S(600) : null }));
         window.ROLLER = [
           { makam: 'il_bsk', unvan: 'CYP Muğla İl Başkanı', il_id: 48, il: 'Muğla', bakanlik: '1', kasa: null, kasa_tl: null, programlar: prog('il_bsk', 'ib_rozet') },
@@ -54,6 +57,12 @@ const shot = process.argv[2];
           if (ad === 'kurum_anket_ozet') return { bekleyen: 2, kurum: 1, dernek: 1, ornek: 'Yerel seçimde ittifak yapalım mı?', gorev: true };
           if (ad === 'resmi_program_panel' || ad === 'resmi_program_yap' || ad === 'resmi_program_katil') return panel();
           if (ad === 'kurum_anket_merkez') return k(MERKEZ);
+          if (ad === 'kurum_karar_merkez') return k(KARAR);
+          if (ad === 'kurum_karar_ver') { const x = KARAR.bekleyen.find(z => z.id === a.p_id); KARAR.bekleyen = KARAR.bekleyen.filter(z => z !== x);
+            KARAR.kararlar.unshift({ id: x.id, kurum: x.kurum, kurum_ad: x.kurum_ad, soru: x.soru, uygula: a.p_uygula, secenek: a.p_uygula ? x.secenekler[a.p_secenek - 1] : null, veren: 'Ben Kendim', unvan: 'Türkiye Barosu Başkanı', zaman: S(0) });
+            if (x.etki && a.p_uygula) KARAR.taban.tutar = 20000; return k(KARAR); }
+          if (ad === 'baro_taban_anket_ac') return k(MERKEZ);
+          if (ad === 'avukat_taban_ucret') return { tutar: KARAR.taban.tutar };
           if (ad === 'kurum_anket_oyla') { const x = MERKEZ.acik.find(z => z.id === a.p_id); x.oyum = a.p_secenek; x.toplam++; x.sayim = [20, 15, 7].slice(0, x.secenekler.length); return k(MERKEZ); }
           if (ad === 'dernek_oylama_oy') { const x = MERKEZ.dernek[0].oylamalar[0]; x.oyum = a.p_secenek; x.toplam++; x.sayim = [4, 3, 1]; return { tamam: true }; }
           if (ad === 'kurum_anket_ac' || ad === 'baro_ym_anket_ac' || ad === 'kurum_anket_kapat') return k(MERKEZ);
@@ -135,8 +144,27 @@ const shot = process.argv[2];
         'Muğla il anketi', 'senin oyun', 'Yüksek Mahkeme üye adayı', 'Sonuçlar anket bitince açıklanır', 'Anket açıldıktan sonra partiye katılanlar', 'Yüksek Mahkeme’de Baro koltuğu', 'Koltuk dolu', 'Aday anketi aç',
         'Anket yetkisi', 'Selin Aksoy', 'Yetki ver', 'Geri al', 'Sonuçlananlar', 'Parti logosu yenilensin mi?', '84 · %70', 'Sonuç: herkese açık', 'Sonuç: yalnız yönetim', 'Bu anketin sonucunu yalnız yönetim görür'])
         assert.ok(t.includes(x), `${w}: Anketler'de "${x}" yok`);
-      assert.equal(await page.locator('#gaAnket .ga-k.bekle').count(), 2);
+      assert.equal(await page.locator('#gaAnket [data-ga-kart].bekle').count(), 2);
       await tasma('anket'); await foto('5_anket');
+      // kurum kararı: baro taban ücreti uygulanır; dernekte eşitlik → başkan seçmeden uygulanamaz
+      for (const x of ['Kararını bekleyenler', 'Sonucu uygula', 'Uygulanmasın', 'Henüz belirlenmedi', 'Sonuç eşit çıktı']) assert.ok(t.includes(x), `${w}: "${x}" yok`);
+      await page.click('[data-ga-karar="kurum:13"] [data-ga-kver="1"]'); await page.waitForSelector('#evet'); await foto('5b_karar_onay'); await page.click('#evet');
+      await page.waitForFunction(() => /En az 20.000 ₺/.test(document.getElementById('gaAnket').innerText));
+      c = await son('kurum_karar_ver'); assert.deepEqual(c.args, { p_kaynak: 'kurum', p_id: 13, p_uygula: true, p_secenek: 2 });
+      assert.ok(await page.locator('[data-ga-karar="dernek:77"] [data-ga-kver="1"]').isDisabled());
+      await page.click('[data-ga-karar="dernek:77"] [data-ga-ksec="2"]'); await page.click('[data-ga-karar="dernek:77"] [data-ga-kver="1"]'); await page.waitForSelector('#evet'); await page.click('#evet');
+      await page.waitForFunction(() => !document.querySelector('[data-ga-karar]')); c = await son('kurum_karar_ver'); assert.equal(c.args.p_secenek, 2);
+      t = await page.locator('#gaAnket').innerText(); assert.match(t, /Kurum kararları/); assert.match(t, /Uygulandı/); await tasma('karar');
+      await page.locator('[data-ga-ana="taban"]').scrollIntoViewIfNeeded(); await foto('5c_kararlar');
+      await page.click('[data-ga-ana="taban"]'); await page.waitForSelector('#gaTabanGonder'); await tasma('taban');
+      await page.locator('[data-ga-tutar]').nth(0).fill('5000'); await page.locator('[data-ga-tutar]').nth(1).fill('20.000'); await page.click('#gaTabanGonder');
+      assert.ok(!(await son('baro_taban_anket_ac')), 'alt sınırın altı gönderilmez');
+      await page.locator('[data-ga-tutar]').nth(0).fill('15000'); await foto('5d_taban'); await page.click('#gaTabanGonder');
+      await page.waitForFunction(() => calls.some(c => c.ad === 'baro_taban_anket_ac')); c = await son('baro_taban_anket_ac'); assert.deepEqual(c.args.p_tutarlar, [15000, 20000]);
+      await page.waitForFunction(() => !document.getElementById('modal'));
+      // teklif penceresinde taban görünür
+      await page.evaluate(() => avukatTeklifModal(9)); await page.fill('#hukFiyat', '1'); await page.waitForFunction(() => /Baro taban ücreti: en az 20.000/.test(document.getElementById('modal').innerText));
+      await page.evaluate(() => modalKapat()); await page.waitForFunction(() => !document.getElementById('modal'));
       // oy: seçmeden düğme kapalı; seç → oy ver
       assert.ok(await page.locator('[data-ga-kart="kurum:1"] [data-ga-oy]').isDisabled());
       await page.click('[data-ga-kart="kurum:1"] [data-ga-op="2"]');

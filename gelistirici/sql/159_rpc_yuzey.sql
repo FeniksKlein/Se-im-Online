@@ -461,6 +461,8 @@ declare
     'pusula_durum', 'pusula_kaydet', 'pusula_gec',
     -- 22.12.2026 Belediyelere bütçe aktarımı (sql/zz_20261222_belediye_yardim.sql)
     'belediye_yardim_panel', 'belediye_yardim_iste', 'belediye_yardim_geri_cek', 'belediye_yardim_karar', 'belediye_yardim_gonder',
+    -- 22.12.2026 Kurum kararı + avukatlık taban ücreti (sql/zz_20261222_kurum_karar.sql)
+    'kurum_karar_merkez', 'kurum_karar_ver', 'baro_taban_anket_ac', 'avukat_taban_ucret',
     'kalkan2_kapi'
   ];
 -- @@rpc_yuzey_izin_son@@

@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 · KURUM KARARI (anket sonucunu uygula / uygulanmasın) + AVUKATLIK TABAN ÜCRETİ — YARIM, YAYINDA DEĞİL (Ercan: "tüm kurumlarda anket sonuçlanınca başkanına uygula / uygulama seçeneği gelsin… bir alt limit olsun")
+- **Durum:** dal `kurum-karar`. Canlıda `kurum_karar_1_tablo_taban_20261222` ve `kurum_karar_2_islevler_20261222` kuruldu (karar verilmedikçe hiçbir şeyi değiştirmez). **KALAN:** (1) canlıda geri alınan deneme (Supabase onay sorusu yanıtsız kaldı); (2) zamanlayıcı satırı `kurum_karar` (kaynak SQL'deki insert); (3) Serkan Bilir'in süren anketi: `update oyun.kurum_anket set etki='avukat_taban' where id=13` — **25.12 13.14'ten önce**, yoksa sonuç yalnız yazılı karar olur; (4) SURUM + docs/www + main.
+- **Kural:** karar parti → GB/vekili (il anketinde il başkanı da), baro → baro başkanı, dernek → dernek başkanı. Anket bitince 7 gün; en az 1 oy; yalnız en çok oyu alan seçenek, eşitlikte başkan seçer; karar değiştirilemez. Moderatör anketi kaldırırsa karar da düşer.
+- **Taban ücret:** `oyun.kurum_karar_ayar` 10.000–50.000 ₺. Tetikleyici: avukat_teklifleri, avukat_pazarlik, hukuk_is_teklifleri. Muaf: baro görevlendirmesi, bakanlık avukatı, danışmanlık, önceden verilmiş teklif.
+- **Kaynak:** `sql/zz_20261222_kurum_karar.sql`, `gorev_anket.js`, `avukatlik.js`, `avukat_zorunlu.js`. Test: `gorev_anket_arayuz.js` TAMAM; SQL yerel PostgreSQL taklidinde TAMAM.
+
 ## 22.12.2026 — 2026.12.22-16 · YILIN ENLERİ'NE 4 DAL (Ercan: "yılın valisi, yılın partisi vs ekle")
 - Eklenen: **Vali** (bu yıl valilik yapmış), **Parti** (açık partiler; rozet genel başkana), **Şirket** (aktif; rozet en büyük ortağa), **İl Başkanı** (bu yıl yapmış). İlk ikisi Ercan'ın, son ikisi "vs" için Claude'un seçimi. Toplam 18 dal; tören 21.30, son ödül 22.06.
 - Açılma sırası: … avukat › şirket › iş insanı › il başkanı › vali › belediye › MV › bakan › muhalefet › genel başkan › parti › siyasetçi.

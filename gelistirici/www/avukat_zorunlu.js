@@ -244,7 +244,7 @@ window.hukukIsTeklifModal=id=>{
   +'<div class="alan"><label>Ücret (₺) — kabul edilirse emanete alınır, dilekçeyi sunduğunda sana geçer</label><input id="htTutar" type="number" min="0" step="1" value="10000"></div>'
   +(taz?'<div class="alan"><label>Tahsil edilen tazminattan başarı primi (%0–25)</label><input id="htPrim" type="number" min="0" max="25" step="1" value="0"></div>':'')
   +'<div class="alan"><label>Müvekkile notun</label><textarea id="htNot" rows="3" maxlength="1500" '+TA+'></textarea></div><button class="btn altin" id="htGonder">Teklifi gönder</button>');
- adlFormBaslik(m,'Hukuki iş #'+id+' · teklif');
+ adlFormBaslik(m,'Hukuki iş #'+id+' · teklif');if(window.avukatTabanGoster)avukatTabanGoster(m.querySelector('#htTutar'));
  m.querySelector('#htGonder').onclick=async()=>{
   try{await RPC('hukuk_is_teklif_ver',{p_is:id,p_tutar:Number(m.querySelector('#htTutar').value),p_prim:taz?Number(m.querySelector('#htPrim').value):0,p_aciklama:m.querySelector('#htNot').value});
    modalKapat();toast('Teklifin müvekkile iletildi.');yenile();}catch(err){error(err);}
