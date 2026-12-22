@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 22.12.2026 · BELEDİYE HİZMET İHALESİ BİLDİRİMİ (#3278) — YALNIZ SUNUCU, CANLIDA (`hizmet_ihalesi_bildirim_20261222`)
+- Kazanma bildirimi yolu ve süreyi söyler (Ekonomi › Şirket Masası › Diğer › Belediye hizmet ihaleleri); kazanılan iş listenin en üstünde. Bütün destek talepleri yanıtlanıp kapatıldı.
+
 ## 22.12.2026 — 2026.12.22-23 · MAKAM EKRANI "YÜKLENİYOR"DA KALIYORDU (#3275 Mehmetcikz)
 - **Neden:** `genel_baskanlik.js` SIFAT listesinde "Siyasi ve Hukuki İşlerden Sorumlu" → masa `hukuk`, ama `MASA` sözlüğünde `hukuk` yoktu; çizim hata verip duruyordu (bu görevdeki 8 GBY). `MASA.hukuk` eklendi.
 - **Önlem:** Makam, masa, kurmay ve disiplin ekranları `korumali()` ile sarıldı: hata olursa ekranda açık mesaj çıkar. `genel_baskanlik_gezinti.js` artık bütün sıfatları tek tek açar.
