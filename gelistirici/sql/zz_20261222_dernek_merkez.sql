@@ -598,7 +598,7 @@ create or replace function oyun.dernek_gorev_katalog() returns jsonb
 language sql immutable set search_path = '' as $$
   select jsonb_build_array(
     jsonb_build_object('kod', 'baskan_yrd', 'ad', 'Başkan Yardımcısı', 'sinir', 2, 'alanlar', to_jsonb(oyun.dernek_gorev_alanlar('baskan_yrd')),
-      'aciklama', 'Başkanın bütün yönetim işlerini yapabilir: aidat, yayın, randevu, toplantı, il başkanı atama.'),
+      'aciklama', 'Başkanın bütün yönetim işlerini yapabilir: aidat, yayın, imza kampanyası, toplantı, il başkanı atama.'),
     jsonb_build_object('kod', 'sekreter', 'ad', 'Genel Sekreter', 'sinir', 1, 'alanlar', to_jsonb(oyun.dernek_gorev_alanlar('sekreter')),
       'aciklama', 'Toplantı düzenler, üye oylaması açar, karar defterini tutar.'),
     jsonb_build_object('kod', 'sayman', 'ad', 'Sayman', 'sinir', 1, 'alanlar', to_jsonb(oyun.dernek_gorev_alanlar('sayman')),
@@ -606,7 +606,7 @@ language sql immutable set search_path = '' as $$
     jsonb_build_object('kod', 'basin', 'ad', 'Basın ve Yayın Sorumlusu', 'sinir', 1, 'alanlar', to_jsonb(oyun.dernek_gorev_alanlar('basin')),
       'aciklama', 'Bülten, rapor ve ödül yayımlar.'),
     jsonb_build_object('kod', 'protokol', 'ad', 'Dış İlişkiler ve Protokol Sorumlusu', 'sinir', 1, 'alanlar', to_jsonb(oyun.dernek_gorev_alanlar('protokol')),
-      'aciklama', 'Dernek adına makamlardan randevu ister, derneğe gelen randevuları yanıtlar, imza kampanyası başlatır.'),
+      'aciklama', 'Makamlara imza kampanyası başlatır, gelen yanıtları izler; derneğin makamlarla ilişkilerini yürütür.'),
     jsonb_build_object('kod', 'teskilat', 'ad', 'Teşkilat Sorumlusu', 'sinir', 1, 'alanlar', to_jsonb(oyun.dernek_gorev_alanlar('teskilat')),
       'aciklama', 'Şubelerle ilgilenir; il başkanlarını atar ve görevden alır.'),
     jsonb_build_object('kod', 'faaliyet', 'ad', 'Sosyal Faaliyetler Sorumlusu', 'sinir', 1, 'alanlar', '[]'::jsonb,
