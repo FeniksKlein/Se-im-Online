@@ -2848,3 +2848,7 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Sunucu: `gelistirici/sql/zz_20261220_destek_delil.sql` (canlıda `destek_delil_20261220`; canlı talep üzerinde denendi, geri alındı). Tablo `oyun.destek_ek`; RPC destek_ek_liste / _sayilar / _foto_hazirla / _foto_onayla / _kayit_ekle / _kaldir / _taleplerim. Ortak kopya fonksiyonu `oyun.delil_kayit_kopya`. Fotoğraflar aynı kovada `destek/<talep>/…`; depo koşulları iki tabloyu da kapsar.
 - Ekran: sohbet/özel mesaj/Kürsü menüsündeki düğme artık **"Delil olarak gönder"** ve herkese görünür; pencere açık davaları, açık destek taleplerini ve **"Yeni destek talebi aç ve gönder"**i sunar (yeni talep açılınca kayıt kendiliğinden eklenir: `destekBekleyenEkle`). Talep sohbetinde "Deliller" kartı (fotoğraf/para ekle, geri çek). Moderasyon Merkezi › Talep kutusu'nda delili olan talepte "📎 N delil — gör" (görüntüle, kaldır).
 - Sürüm 2026.12.20-2.
+
+## 22.12.2026 · Çoklu hesap menüsü temizliği (Ercan: "Çok eski hesaplar da var sürekli 10 bildirim olarak duruyor")
+- Bildirim sayısı (`mod_merkez › kuyruk.coklu`) ve ekrandaki "AYNI CİHAZ" listesi (`admin_supheler`) aynı kaynaktan: `oyun.coklu_acik_cihaz()`. Küme, son 7 günde cihazı kullanan 2+ açık hesap varsa ya da kısıtlı bir hesap inceleme bekliyorsa listelenir. Eski kümeler kendiliğinden düşer, hesap yeniden girerse geri gelir. Hesap/oturum silinmez. 10 → 3.
+- Zayıf iz kümeleri: son 7 gün, en yeni 20, altta. Liste 4,2 sn → 0,7 sn altı. İstemci değişmedi. SQL: `zz_20261222_coklu_hesap_temiz.sql` (canlıda).
