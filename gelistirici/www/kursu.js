@@ -93,6 +93,49 @@
       '<path d="M16 16v-3.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="10.4" r="2.7" fill="#fff"/>' +
       '<path d="M10.4 7.3a7.4 7.4 0 0 0 0 6.4M21.6 7.3a7.4 7.4 0 0 1 0 6.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
   }
+  /* ---------- 23.12.2026 (#3367): parti logosu ve bakanlık amblemi profil yerinde ----------
+     Logo herkeste aynı boydadır; makam farkını çerçeve gösterir (altın: Genel Başkan, gümüş: GBY/sözcü, sade: il teşkilatı). */
+  function partiKademe(gorev) {
+    var u = String(gorev || '');
+    if (/Genel Başkan Yardımcı|Sözcü/.test(u)) return 'gumus';
+    if (/Genel Başkan/.test(u)) return 'altin';
+    if (/İl Başkan|İl Yönetim/.test(u)) return 'sade';
+    return '';
+  }
+  // Kişisel paylaşımda yalnız bu partideki görev sayılır: unvan "CYP Genel Başkanı", "… Milletvekili · CYP Genel Başkan Yardımcısı"
+  function kisiPartiKademe(g) {
+    var p = g.parti, ks = p && p.kisa;
+    if (!ks || !g.unvan) return '';
+    var bolum = String(g.unvan).split(' · ').filter(function (x) { return x.indexOf(ks + ' ') === 0; })[0];
+    return bolum ? partiKademe(bolum) : '';
+  }
+  function partiLogoAv(p, kademe, boy) {
+    if (!p || !p.amblem || typeof amblemSvg !== 'function') return null;
+    var ic; try { ic = amblemSvg(p.amblem, partiRenk(p)); } catch (e) { return null; }
+    var ozel = String(p.amblem).indexOf('logo/') === 0, r = /^#[0-9a-f]{6}$/i.test(partiRenk(p)) ? partiRenk(p) : '#5b6894';
+    return '<span class="kr-plogo kr-pl-' + (kademe || 'sade') + (ozel ? ' kr-pl-ozel' : '') + '" role="img" aria-label="' + esc(p.ad || p.kisa) + ' logosu" style="width:' + boy + 'px;height:' + boy + 'px;background-color:' + r + '2e">' + ic + '</span>';
+  }
+  var BAK_EK = [
+    [/Kültür|Turizm|Gençlik|Spor/, ['#b4537e', '#35122a'], sv('<path d="M4 4.5c3 1.2 5.500 1.200 8.500 0v7c0 3.600-2 6-4.250 7C6 17.500 4 15.100 4 11.500z"/><path d="M6.300 9h1M9.400 9h1M6.700 12.600c1 .9 2.200.9 3.200 0"/><path d="M15.500 6.500c1.700.3 3.200 0 4.500-.6v6.300c0 3.200-1.700 5.300-3.700 6.200-1-.4-1.900-1.100-2.500-2"/>')],
+    [/Çevre|Şehircilik/, ['#3f9166', '#0f2c20'], sv('<path d="M5 19C4 10.500 9.500 4.500 20 4c.5 10-5 16-13 14.500"/><path d="M4 21c1.500-5.500 5-9 10-11"/>')],
+    [/Tarım|Orman/, ['#4c9a45', '#122a11'], sv('<path d="M12 21V10"/><path d="M12 10C12 6 9.200 3 4 3c0 5.100 3 7 8 7zM12 14c0-4 2.800-7 8-7 0 5.100-3 7-8 7z"/>')],
+    [/Aile|Sosyal|İnsan Hakları|Kadın/, ['#c2673f', '#381709'], sv('<circle cx="8" cy="8" r="3"/><circle cx="16.500" cy="9" r="2.500"/><path d="M2.500 20c.6-4 2.700-6 5.500-6s4.900 2 5.500 6M15 14.300c3.300-.5 5.700 1.500 6.500 5.200"/>')],
+    [/Enerji|Tabii/, ['#c39a1f', '#352806'], sv('<path d="M13 3 5 13.500h6L10 21l8.500-11h-6z"/>')]
+  ];
+  // Oyuna özel, sabit amblem: bakan değişse de aynı kalır (gerçek kurum amblemi kullanılmaz)
+  function bakanlikAv(kurum, boy) {
+    var s = null, i;
+    try { s = typeof window.bakanlikSimge === 'function' ? window.bakanlikSimge(kurum.kimlik) : null; } catch (e) {}
+    for (i = 0; !s && i < BAK_EK.length; i++) if (BAK_EK[i][0].test(kurum.ad)) s = { renk: BAK_EK[i][1], ikon: BAK_EK[i][2] };
+    if (!s) s = { renk: ['#4b5ea8', '#151c3d'], ikon: sv('<path d="M3 21h18M5 21V10M9.500 21V10M14.500 21V10M19 21V10M2.500 10 12 3l9.500 7z"/>') };
+    return '<span class="kr-bakav" role="img" aria-label="' + esc(kurum.ad) + ' amblemi" style="width:' + boy + 'px;height:' + boy + 'px;background-image:linear-gradient(150deg,' + s.renk[0] + ',' + s.renk[1] + ')">' + s.ikon + '</span>';
+  }
+  function gonderiAv(g, kurum, boy) {
+    if (!kurum) { var kd = kisiPartiKademe(g); return (kd && partiLogoAv(g.parti, kd, boy)) || av(g.kad, partiRenk(g.parti), boy); }
+    if (kurum.tur === 'bakanlik') return bakanlikAv(kurum, boy);
+    var l = kurum.tur === 'parti' && g.parti && String(g.parti.id) === String(kurum.kimlik) ? partiLogoAv(g.parti, partiKademe(kurum.rol), boy) : null;
+    return l || '<span class="kr-kurum-av' + (boy < 30 ? ' kr-kurum-mini' : '') + '" style="width:' + boy + 'px;height:' + boy + 'px">' + esc(String(kurum.ad || 'K').slice(0, 1).toLocaleUpperCase('tr-TR')) + '</span>';
+  }
   // Makam sahiplerine "makam nişanı"; Cumhurbaşkanına altın nişan
   function nisan(unvan) {
     if (!unvan) return '';
@@ -160,7 +203,7 @@
     if (!q) return '';
     var kurum = q.kurum && q.kurum.ad ? q.kurum : null;
     return '<div class="kr-alinti" data-kr="ac" data-id="' + q.id + '"><div class="kr-al-bas">' +
-      (kurum ? '<span class="kr-kurum-av kr-kurum-mini">' + esc(String(kurum.ad).slice(0, 1).toLocaleUpperCase('tr-TR')) + '</span>' : av(q.kad, partiRenk(q.parti), 20)) +
+      gonderiAv(q, kurum, 20) +
       '<b>' + esc(kurum ? kurum.ad : q.kad) + '</b>' + (kurum ? '<span class="kr-kurum-rozet">Kurumsal</span>' : nisan(q.unvan)) +
       '<span class="kr-sure">' + esc(ne(q.zaman)) + '</span></div>' +
       (kurum ? '<div class="kr-kurum-yetkili">' + esc(q.kad) + ' · ' + esc(kurum.rol || 'Yetkili') + '</div>' : '') +
@@ -189,7 +232,6 @@
       '<button type="button" class="kr-dm" ' + (uyum ? 'data-menu="' + g.id + '"' : 'data-kr="menu" data-id="' + g.id + '"') + ' aria-label="Seçenekler">' + I.menu + '</button></div>';
     var kurumMeta = kurum ? '<div class="kr-kurum-yetkili"><span data-kr="profil" data-kad="' + esc(g.kad) + '">' + esc(g.kad) +
       '</span> · ' + esc(kurum.rol || 'Yetkili') + '</div>' : altSatir(g);
-    var kurumAv = kurum ? '<span class="kr-kurum-av">' + esc(String(kurum.ad || 'K').slice(0, 1).toLocaleUpperCase('tr-TR')) + '</span>' : null;
     var avatarAt = kurum ? '' : ' ' + adAt;
     var yanitNot = g.yanit_kad ? '<div class="kr-yanitnot"><span data-kr="profil" data-kad="' + esc(g.yanit_kad) + '">@' + esc(g.yanit_kad) + '</span> kişisine yanıt</div>' : '';
     var metin = '<div class="kr-metin metin"' + (uyum ? ' data-konu="' + g.id + '"' : '') + '>' + metinHtml(g.metin, uyum) + '</div>';
@@ -206,11 +248,11 @@
     var kokAt = (odak || uyum) ? '' : ' data-kr="ac"';
     if (odak) {
       return '<article class="' + cls + '" data-id="' + g.id + '">' + ust +
-        '<div class="kr-odak-ust"><span class="kr-av"' + avatarAt + '>' + (kurumAv || av(g.kad, partiRenk(g.parti), 48)) + '</span><div class="kr-odak-kim">' + bas + kurumMeta + '</div></div>' +
+        '<div class="kr-odak-ust"><span class="kr-av"' + avatarAt + '>' + gonderiAv(g, kurum, 48) + '</span><div class="kr-odak-kim">' + bas + kurumMeta + '</div></div>' +
         yanitNot + metin + alintiHtml(g.alinti) + istat + eylemHtml(g, false) + '</article>';
     }
     return '<article class="' + cls + '" data-id="' + g.id + '"' + kokAt + '>' + ust +
-      '<div class="kr-g-ic"><span class="kr-av"' + avatarAt + '>' + (kurumAv || av(g.kad, partiRenk(g.parti), 44)) + '</span>' +
+      '<div class="kr-g-ic"><span class="kr-av"' + avatarAt + '>' + gonderiAv(g, kurum, 44) + '</span>' +
       '<div class="kr-g-g">' + bas + kurumMeta + yanitNot + metin + alintiHtml(g.alinti) + eylemHtml(g, uyum) + '</div></div></article>';
   }
   // Ekrandaki aynı gönderinin bütün kopyalarındaki sayaçları yerinde güncelle (bağlayıcılar korunur)
@@ -1235,6 +1277,13 @@
     '.kr-kurum-yetkili{font-size:12px;line-height:1.5;color:var(--txt2);margin:3px 0 5px}.kr-kurum-yetkili [data-kr]{font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}',
     '.kr-kurum-av{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#2c5484,#1a304d);color:#fff;font-size:22px;font-weight:800}',
     '.kr-kurum-mini{width:20px;height:20px;font-size:12px;flex-shrink:0}',
+    /* parti logosu ve bakanlık amblemi (#3367) */
+    '.kr-plogo{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;border-radius:12px;overflow:hidden;line-height:0}',
+    '.kr-plogo svg,.kr-av .kr-plogo svg{display:block;width:66%;height:66%;border-radius:0}.kr-pl-ozel svg,.kr-av .kr-pl-ozel svg{width:100%;height:100%}',
+    '.kr-pl-altin{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #e0b23c}.kr-pl-gumus{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #aeb9cb}.kr-pl-sade{box-shadow:0 0 0 1px rgba(255,255,255,.18)}',
+    '.kr-bakav{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;border-radius:50%;color:#fff;line-height:0;border:2px solid rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}',
+    '.kr-bakav svg,.kr-av .kr-bakav svg{display:block;width:62%;height:62%;border-radius:0}',
+    '.kr-al-bas .kr-plogo{border-radius:5px;box-shadow:none}.kr-al-bas .kr-bakav{border-width:1px}',
     /* yazma penceresi */
     '.kr-yaz-arka{position:fixed;inset:0;z-index:80;background:rgba(5,8,22,.6);display:flex;align-items:flex-end;justify-content:center;animation:krSol .2s ease-out}',
     '.kr-yaz{width:100%;max-width:620px;height:100%;max-height:100%;display:flex;flex-direction:column;background:var(--bg);animation:krYukari .28s cubic-bezier(.2,.9,.3,1)}',

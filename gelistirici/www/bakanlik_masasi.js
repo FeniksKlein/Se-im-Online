@@ -320,6 +320,8 @@
     calisma: sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.2A2.2 2.2 0 0 1 11.2 3h1.6A2.2 2.2 0 0 1 15 5.2V7M3 13h18M10.5 13v2h3v-2"/>')
   };
   var bakIkon = function (kod) { return BIK[kod] || IK.bina; };
+  // 23.12.2026: Kürsü'deki resmî bakanlık paylaşımları aynı simge ve rengi kullanır (kursu.js bakanlikAv).
+  window.bakanlikSimge = function (kod) { return BIK[kod] ? { ikon: BIK[kod], renk: renk(kod) } : null; };
   var IK2 = {
     ok: sv('<path d="m9 6 6 6-6 6"/>'),
     saat: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),

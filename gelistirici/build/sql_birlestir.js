@@ -629,7 +629,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: Başkanlık salonda yokken otomatik söz ve gündem akışı (gk_ilerlet yerinde yama; öncekinden SONRA).
   'zz_20261222_gk_baskanlik_yokken_akis.sql',
   // 22.12.2026: oyuncu şikâyetinde açıklama + son mesajlar; tek şikâyet hakkı hatası.
-  'zz_20261222_oyuncu_sikayeti_icerik.sql'];
+  'zz_20261222_oyuncu_sikayeti_icerik.sql',
+  // 22.12.2026: parti logosunda zorunlu değişim süresi (parti_logo'dan SONRA; parti_logo_durum yerinde yama).
+  'zz_20261222_parti_logo_zorunlu.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

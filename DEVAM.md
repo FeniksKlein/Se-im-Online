@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-1 · KÜRSÜ'DE PARTİ LOGOSU + BAKANLIK AMBLEMİ (#3367 justaperson; Ercan: "Tamam ekle yap cevapla kapat")
+- **Parti:** genel başkan, GBY, sözcü ve il başkanı paylaşınca (kişisel ya da parti adına) profil yerinde parti logosu; onaylı logo yoksa oyunun amblemi. Boy herkeste aynı (44 px, köşesi yuvarlak kare); makam çerçevede: altın = Genel Başkan/vekili, gümüş = GBY ve sözcü, sade = il teşkilatı. Kişisel paylaşımda unvan o partinin kısaltmasıyla başlamıyorsa (parti değiştirmiş) logo çıkmaz.
+- **Bakanlık:** yalnız bakanlık adına paylaşımda oyuna özel sabit amblem (simge/renk `bakanlik_masasi.js` → `window.bakanlikSimge`; sonradan kurulan bakanlıklar adına göre `kursu.js` BAK_EK, eşleşmezse bina). Bakanlık logosu yüklenmez, gerçek kurum amblemi kullanılmaz.
+- **Ek düzeltme:** TBMM, CB, belediye vb. kurumların harfli yuvarlağı ince şerit gibi eziliyordu; boyutu sabitlendi.
+- Yalnız ekran (`kursu.js`, `bakanlik_masasi.js`; docs/www index.html gömülü bloklar birebir). Test: `kursu_logo_arayuz.js`. Not: `kursu_arayuz.js` profil adımında (`.kr-p-kim`) bu değişiklikten önce de takılıyordu.
+
+## 23.12.2026 · PARTİ LOGOSU: ZORUNLU DEĞİŞİM SÜRESİ — YALNIZ SUNUCU, CANLIDA (`parti_logo_zorunlu_degisim_20261222`); **SQL'İ `zz_20261222_parti_logo_zorunlu.sql`**
+- CYP, DETP, TBP logolarında Atatürk/Türk bayrağı var; süre 23.12.2026 15.00. `oyun_yonetim.parti_logo_zorunlu` + cron `parti-logo-zorunlu` (5 dk): süre dolunca logo değişmemişse kaldırılır, parti hazır amblemine döner, GB'ye bildirim gider. Süre içinde 3 günlük bekleme uygulanmaz (`parti_logo_durum`).
+
 ## 22.12.2026 · OYUNCU ŞİKÂYETİ BOŞ GÖRÜNÜYOR (Ercan'ın ekran görüntüsü) — 2026.12.22-26 · SUNUCU CANLIDA (`oyuncu_sikayeti_icerik_20261222`), Ercan: "Yayınla"
 - **Hata 1:** oyuncu kartından yapılan şikâyet mesaja bağlı değil, açıklama istenmiyordu; masada kart boştu. **Hata 2:** UNIQUE (sikayetci, tur, kayit_id) + kayit_id=0 → herkes ömür boyu tek oyuncu şikâyeti gönderebiliyordu (184 kişi, 184 şikâyet).
 - **Çözüm:** `zz_20261222_oyuncu_sikayeti_icerik.sql` (açıklama sütunu, dizin, `sikayet_oyuncu_dosya`; şikâyet edenin adı ve özel mesajlar yalnız kurucuya) + ekran (açıklama zorunlu; masada "Gizle" yerine "1/7 gün sustur"). Test: `oyuncu_sikayeti_arayuz.js`.
