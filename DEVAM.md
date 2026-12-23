@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 · YILIN ENLERİ: FİNALİST SIRASINDA EŞİTLİK (Ercan: "Uygula")
+- 3. sırada eşit sayıda gösterilenlerin hepsi finale kalır, dal başına en çok 6 aday; eşitler 6'yı aşarsa ilk kez daha erken gösterilen girer. Kürsü dalı 5 kalır. CANLIDA: `yilin_enleri_finalist_esitlik_20261223` (`ye_finalist` yerinde yama), `gelistirici/sql/zz_20261223_yilin_enleri_finalist_esitlik.sql`. Ekran değişmedi, sürüm artırılmadı.
+- Sonraki pakette: başlıktaki "En çok gösterilen 3 isim finale kalır" yazısına eşitlik kuralı eklenebilir.
+
 ## 23.12.2026 — 2026.12.23-3 · YILIN ENLERİ: EŞİTLİKTE FİNAL OYLAMASI (Ercan: "kısa süreli final oylaması olsun bari eşitlik çıkınca")
 - **Kural:** oylama kapanınca birincilikte eşitlik çıkan dalda yalnız eşit kalanlar arasında tören günü 10.00–20.00 final oylaması (`fin_bas`/`fin_bit`; boşsa törenden 690 dk / 90 dk önce). Herkesin o dalda yeniden 1 oyu var; cihaz kuralı aynı. Final de eşit biterse: daha çok aday gösterilen, sonra finale önce giren. Eşitlik yoksa akış değişmez.
 - **Sunucu (CANLIDA; `yilin_enleri_final_oylamasi_20261223`, `gelistirici/sql/zz_20261223_yilin_enleri_final.sql`):** `ye_final_oy`, `ye_aday.final/final_oy`, `ye_etkinlik.final_var…`; `ye_sayim`, `ye_final_sayim`, RPC `yilin_enleri_final_oyla`; `ye_tick/ye_ortak/ye_engel/detay/durum` yamalı; evre `final`. Eski uygulama bu sürede "bekle" ekranını görür (bozulmaz).
