@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-6 · YÖNETİME YAZ HATALARI (Ercan: "destek taleplerini cevapla, hata bulursan düzelt")
+- **#3371 bildirim (ekran, `bildirim_merkezi.js`):** adında "Savunma" geçen şirketin bildirimleri "Adliye'ye git" gösteriyordu. Yeni rota `sirket` (Şirketlerime git); "Millî/Siber Savunma" artık Adliye'ye sayılmaz.
+- **#3371 makam yardımcısı (sunucu CANLIDA, `destek_duzeltmeleri_20261223`):** bakan/belediye/vali yardımcılığı siyasi geçmişe (`oyuncu_kart`, `milletvekili_ozgecmis`) ve makam plakası görünümüne (`m2_makamda`) eklendi.
+- **#3325 satış tavanı (sunucu CANLIDA):** haftalık tavan dolunca satış günlerce durabiliyor ama bildirim "yarın devam eder" diyordu, 3 günde bir gittiği için çoğu kez hiç gitmiyordu. Ayrı bildirim: `oyun.sd_hafta_tavan_bildir`, `sirket_denge_durum.hafta_bildirim`.
+- **#3329 (ekran, `ekonomi3.js`):** stok alıp satan 6 mağaza türünde fiyat/kalite/reklam/marka ayarı satışı etkilemiyor ve marka 10'da duruyordu. Şirket karnesinde bu ayarlar ve tahmin gizlendi, yerine "Bu mağaza nasıl kazanır?" kartı.
+- **Test:** `gelistirici/test/bildirim_rota_sirket.js`. (`bildirim_merkezi_arayuz.js` önceden beri "Tüm öğeler listeye taşınmalı"da takılıyor; bu değişiklikle ilgisiz.)
+
 ## 23.12.2026 — 2026.12.23-5 · KÜTÜPHANEM (Ercan: "satın aldığımız kitapların olduğu ve istediğimizde okuyabileceğimiz kütüphane")
 - **Ekran (`gelistirici/www/kitap_vitrini.js`):** Kitaplar › yeni sekme **Kütüphanem** (Vitrin'in yanında): kapaklı raf, arama, Hepsi/Okunacak/Bitirdiğim, "Kaldığın yerden devam et". Okuyucu: yazı boyu, gece rengi, yüzde, kaldığı yer (yalnız o cihazda, localStorage `kt_okuma_<oyuncu>`).
 - **Sunucu (`kutuphane_20261223`, `gelistirici/sql/zz_20261223_kutuphane.sql`; yalnız okur):** `kutuphanem()` (metinsiz liste, vitrinden kalkan kitaplar dahil) ve `kutuphane_oku(id)` (yalnız satın alan/yazar; yönetimin kaldırdığı kitap açılmaz). İşlevler sunucuda yoksa ekran vitrin verisiyle çalışır, yalnız vitrinden kalkanlar görünmez.

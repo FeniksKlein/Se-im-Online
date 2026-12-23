@@ -43,6 +43,7 @@ const KOSULLU = {
   'zz_20261222_dernek_merkez_onarim.sql': ['oyun.dernek_yk_gorev', 'oyun.gorusme', 'oyun.moderatorler'],
   'zz_20261222_sirket_masasi.sql': ['oyun.pazar_sirket', 'oyun.pazar_sektor', 'oyun.sirket_il_subeleri', 'oyun.sirket_merkezleri', 'oyun.sirket_konkordato', 'oyun.npc_stok', 'oyun.eko_urun_stok', 'oyun.eko_isletmeler', 'oyun.eko_arsalar', 'oyun.eko_yapilar', 'oyun.eko_bolumler', 'oyun.eko_projeler', 'oyun.yatirim_kredisi', 'oyun.genel_kurul', 'oyun.genel_kurul_oy', 'oyun.istihdam', 'oyun.meslek_dukkan', 'oyun.ortak_cari', 'oyun.banka_mevduat', 'oyun.sirket_denge_ayar'],
   // 22.12.2026: Yılın Enleri — canlıda migration'la kurulmuş Kürsü beğenileri, oyuncu gazeteleri/TV/kitap/dernek, avukat ruhsatı, şirket ortaklığı, arena ödülü, cihaz ve önbellek tablolarına dayanır.
+  'zz_20261223_destek_duzeltmeleri.sql': ['oyun.makam_yardimci', 'oyun.parti_gorev_gecmis', 'oyun.sirket_denge_durum'],
   'zz_20261223_kutuphane.sql': ['oyun.uc_kitap', 'oyun.uc_kitap_satis', 'oyun.mod_icerik_arsiv'],
   'zz_20261223_kanun_yaniltma_onlem.sql': ['oyun.kanunlar', 'oyun.duzenleme_tanim', 'oyun.duzenlemeler', 'oyun.eko_vergi_turleri', 'oyun.kararnameler'],
   'zz_20261223_yilin_enleri_finalist_esitlik.sql': ['oyun.ye_etkinlik', 'oyun.ye_aday', 'oyun.ye_dal'],
@@ -642,7 +643,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 23.12.2026: Kanun teklifinde yanıltma önlemi (resmî başlık, konu uyuşmazlığı, tavsiye notu). Bütün kanun teklifi dosyalarından SONRA (yerinde yamalar; en sonda).
   'zz_20261223_kanun_yaniltma_onlem.sql',
   // 23.12.2026: Kütüphanem — satın alınan kitaplar (yalnız okur; medya_denetimi'nden SONRA).
-  'zz_20261223_kutuphane.sql'];
+  'zz_20261223_kutuphane.sql',
+  // 23.12.2026: destek #3371, #3325 (yerinde yamalar; en sonda).
+  'zz_20261223_destek_duzeltmeleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

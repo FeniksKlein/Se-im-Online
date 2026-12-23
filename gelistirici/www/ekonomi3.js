@@ -206,6 +206,8 @@
     try { k = E3.karne = await API.rpc("sirket_karnesi", { p_sirket: id }); } catch (err) { return hata("Şirket karnesi", err); }
     const t = k.tahmin, bol = k.bolge || {}, gunler = k.gunler || [];
     const yon = !!k.yonetici_mi && k.aktif;
+    // 23.12.2026 (#3329): bu mağazalar stok alıp halka satar; fiyat/kalite/reklam/marka ayarı satışlarını etkilemez
+    const npcMag = ["oto_galeri", "akaryakit", "elektronik_magaza", "mobilya_magaza", "tekstil_magaza", "yapi_market"].includes(k.sektor);
     const dolu = t ? Math.min(100, n(t.talep) / Math.max(1, n(t.kapasite)) * 100) : 0;
     const acikKurul = (k.kurullar || []).filter(x => x.durum === "acik");
     const kapali = (k.kurullar || []).filter(x => x.durum !== "acik");
@@ -230,7 +232,12 @@
           ${sonGunler.map(g => `<tr><td>${gunAd(g.gun)}</td><td>${kisa(g.gelir)}</td><td>${kisa(g.gider)}</td><td>${kisa(g.vergi)}${n(g.tesvik) > 0 ? `<span class="kucuk" style="display:block;color:var(--good)">teşvik ${kisa(g.tesvik)}</span>` : ""}</td><td style="color:${renk(g.net)};font-weight:800">${isaretli(g.net)}</td></tr>`).join("")}</table></div>` : ""}
       </div>
 
-      ${t ? `<div class="kart"><h2>Bu haftanın tahmini</h2>
+      ${npcMag && yon ? `<div class="kart"><h2>Bu mağaza nasıl kazanır?</h2>
+        <p class="alt">Bu türdeki mağazalar stok alıp ilindeki halka satar. Kazancını stoğun, belirlediğin satış fiyatı ve ilindeki talep belirler; kalite, reklam bütçesi ve marka gücü satışını etkilemez, bu yüzden burada gösterilmez.</p>
+        ${typeof npcIsletmeEkrani === "function" ? `<button class="btn" onclick="ekranAc(()=>npcIsletmeEkrani(${+k.id}))">Stok ve satış fiyatı</button>` : ""}
+        ${typeof pazarDetayEkrani === "function" ? `<button class="btn ikinci" onclick="ekranAc(()=>pazarDetayEkrani(${+k.id}))">İl taşıma ve rakipler</button>` : ""}</div>` : ""}
+
+      ${t && !npcMag ? `<div class="kart"><h2>Bu haftanın tahmini</h2>
         <div class="e3-orta" style="color:${renk(t.net)}">${isaretli(t.net)} <span class="kucuk">/ hafta</span></div>
         <div class="kucuk">günde yaklaşık ${isaretli(t.gunluk_net)} · sermayenin %${fmt(n(t.getiri), 1)}'i</div>
         <div class="e3-etiket" style="margin-top:12px">Talep / kapasite</div>
@@ -247,7 +254,7 @@
         ${t.politika && t.politika !== "normal" ? `<div class="kv"><span>Bakanlık politikası</span><b>${t.politika === "tesvik" ? "Teşvik (+%15 talep)" : "Sıkı denetim"}</b></div>` : ""}
       </div>` : ""}
 
-      ${yon && t ? `<div class="kart"><h2>Kararların</h2>
+      ${yon && t && !npcMag ? `<div class="kart"><h2>Kararların</h2>
         <p class="alt">Fiyat ve kalite 10 dakikada bir değiştirilebilir; değişiklik bir sonraki günlük hesaba işler.${k.otopilot ? " Otopilot açık: fiyat ve kaliteyi her hafta otopilot seçer." : ""}</p>
         <div class="e3-etiket">Fiyat</div>
         <div class="e3-sec uc">${FIYAT.map(([v, a, s]) => `<button class="${+k.fiyat === v ? "secili" : ""}" onclick="e3Ayarla(${+k.id},'fiyat',${v})">${a}<small>${s}</small></button>`).join("")}</div>

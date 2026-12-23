@@ -96,7 +96,9 @@
     if (/^kursu:|paylasimina yanit verdi/.test(t)) return "kursu";
     if (/ilan meydani|ilanina .{0,40}teklif|ilani icin karsi teklif|ilani baska bir aliciya|ilani yayindan kalkti|ilaninin 30 gunluk|ilanin oyun yonetimi|^satis tamamlandi: |artik senin \(/.test(t)) return "ilan";
     if (/kriz masasi|yonetim ›|yonetim >|ruhsat merkezi/.test(t)) return "yonetim";
-    if (/adliye|dava|juri|istinaf|savunma|mahkeme/.test(t)) return "adliye";
+    // 23.12.2026 (#3371): şirket adındaki "Siber Savunma" ya da "Millî Savunma Bakanı" Adliye'ye yönlendiriyordu
+    if (/toptan satista|toptanci hali|satis tavanina ulasti|kar tavanina ulasti|haftalik kar tavani|gunun bilancosu|is ilanin|is basvuru|ise basvurdu|halka arz|npc alici|subesi acildi|yatirim kredisi #|sirketlerim ›|sirketlerim >/.test(t)) return "sirket";
+    if (/adliye|dava(?!r)|juri|istinaf|mahkeme/.test(t) || /savunma/.test(t.replace(/(milli|siber|sivil|hava|savunma sanayi\w*) savunma|savunma (bakan|sanayi|ve guvenlik|sistem|teknoloji)\w*/g, " "))) return "adliye";
     if (/kredi|taksit|vadesiz|banka/.test(t)) return "banka";
     if (/devlet > hukumet|devlet › hukumet/.test(t)) return "devlet";
     if (/meclis|tbmm|kanun teklifi|oylama gunu|anayasa degisikligi|grup karari/.test(t)) return "meclis";
@@ -137,6 +139,7 @@
     oda:     { ad: "Ticaret Odası’na git", ac: () => ekranAc(() => ticaretOdasiEkrani()), var: () => typeof ticaretOdasiEkrani === "function" },
     valilik: { ad: "Valiliğe git", ac: () => ekranAc(valilikEkrani), var: () => typeof valilikEkrani === "function" },
     gozalti: { ad: "Gözaltı ve Avukat", ac: () => ekranAc(gozaltiMerkeziEkrani), var: () => typeof gozaltiMerkeziEkrani === "function" },
+    sirket:  { ad: "Şirketlerime git", ac: () => { sekmeAc("ekonomi"); setTimeout(() => { try { soMenuSec("ekonomi", "sirketlerim"); } catch (_) {} }, 60); }, var: () => typeof soMenuSec === "function" && typeof EKRAN === "object" && EKRAN && typeof EKRAN.ekonomi === "function" },
     ilan:    { ad: "İlan Meydanı’na git", ac: () => ekranAc(ilanMeydaniEkrani), var: () => typeof ilanMeydaniEkrani === "function" },
     m_arastirma: { ad: "Meclis araştırmasına git", ac: () => window.tbmmMerkez.git("ar"), var: () => !!(window.tbmmMerkez && typeof window.tbmmMerkez.git === "function") },
     sandik:  { ad: "Sandık’a git", ac: () => window.sandikAc(), var: () => typeof window.sandikAc === "function" },
