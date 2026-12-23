@@ -66,7 +66,7 @@
       ["⚖️","Yüksek Mahkeme","Yargıçlar ve yargı yönetimi","soMenuSec('adliye','mahkeme')","mahkeme hakim"]
     ],
     ekonomi:[
-      ["🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket, hisse ve gazete ilanları","soMenuGit('ilanMeydaniEkrani')","ilan sahibinden satılık ev daire konut dükkan işyeri arsa tapu emlak gazete şirket hisse teklif pazarlık vitrin"],
+      ["🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket, gazete, TV ve dergi ilanları","soMenuGit('ilanMeydaniEkrani')","ilan sahibinden satılık ev daire konut dükkan işyeri arsa tapu emlak gazete tv televizyon kanalı dergi şirket hisse teklif pazarlık vitrin"],
       ["📝","İlan ver","Evini, dükkânını, şirketini ya da hisseni sat","ilanVerEkrani()","ilan ver sat satış satmak öne çıkar"],
       ["🔨","Müzayede Evi","Koleksiyon eserlerine pey ver, açık artırmayla al ve sat","soMenuGit('muzayedeEkrani')","müzayede açık artırma pey koleksiyon tablo sikke pul antika saat mücevher halı klasik otomobil eser"],
       ["🏛️","Ticaret Odası","İl odası ve Odalar Birliği: aidat, başkanlık seçimi, icraatlar","soMenuGit('ticaretOdasiEkrani')","ticaret odası oda odalar birliği aidat oda başkanı seçim şirket oyu fuar destek fonu"],
@@ -523,7 +523,7 @@
       eTile("➕","Şirket kur","Yeni şirket kuruluşu","soMenuGit('sirketKurulumFormuAc')",true),
       // 10.12.2026 (Ercan): Ticaret Odası ve Para gönder buradan kaldırıldı — üstteki Ticaret Odası kartında ve Mobil Şube'de var
       (typeof window.isciSendikaEkrani==="function"?eTile("✊","İşçi sendikaları","Zam, grev, miting, uzlaşma","soMenuGit('isciSendikaEkrani')"):""),
-      eTile("🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket, hisse ve gazete","soMenuGit('ilanMeydaniEkrani')"),
+      eTile("🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket, gazete, TV ve dergi","soMenuGit('ilanMeydaniEkrani')"),
       eTile("🔨","Müzayede Evi","Koleksiyon eserlerine pey ver","soMenuGit('muzayedeEkrani')"),
       eTile("🤝","Ortaklık işlemleri","Davetler, ortaklık, hisse devri","soMenuGit('ortaklikEkrani')"),
       eTile("📋","İhaleye katıl","Kamu ihalesine teklif ver","soMenuGit('ihaleEkrani')")

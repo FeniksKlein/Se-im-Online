@@ -630,6 +630,7 @@
         ${KX() ? KX().sayilar([[n(programlar.length), "planlı / süren"], [n(gecmis.length), "geçmiş program"], [tl(d.izleyici_ucret).replace(" ₺", "₺"), "izleyici başı reklam"]]) : ""}
         <div style="margin-top:10px">${kv("Sahibi", kisi(d.sahip))}${kv("Kuruluş", tarih(d.kurulus))}${kv("Sunucular", aktifSun.map(s => e(s.kad)).join(", ") || "—")}${kv("İzleyici başına reklam ücreti", tl(d.izleyici_ucret))}</div>
         ${canliP ? `<button class="btn canli" style="margin-top:10px" onclick="tvStudyoAc(${canliP.id})">Şu an yayında: ${e(canliP.baslik)}</button>` : ""}
+        ${d.satilik ? `<button class="btn ${d.benim ? "ikinci" : "altin"}" style="margin-top:8px" onclick="imAc(${Number(d.satilik.id)})">${d.benim ? "Satılık ilanını aç" : "Bu kanal satılık"} · ${tl(d.satilik.fiyat)}</button>` : d.benim && "satilik" in d ? `<button class="btn ikinci" style="margin-top:8px" onclick="ilanMedyaSat('tv',${d.id})">Kanalı satışa çıkar</button>` : ""}
         ${benSunucu ? `<button class="btn ikinci" style="margin-top:8px" onclick="tvSunucuAyril(${d.id})">Sunuculuktan ayrıl</button>` : ""}</section>
       ${KX() ? KX().sekmeler("tvk" + id, SEK, akt, "#E23A40") : ""}
       ${pano("akis", (programlar.length ? gunluAkis(programlar, false) : bos("Planlanmış ya da süren program yok.")) + (d.yayinciyim ? `<button class="btn ikinci" onclick="SO_KX.gec('tvk${id}','program')">Yeni program aç</button>` : ""))}

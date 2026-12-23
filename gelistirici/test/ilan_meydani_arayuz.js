@@ -12,6 +12,7 @@ const TARIFE = [
   { kod: 'ilan_hisse', ad: 'Şirket hissesi ilanı', tutar: 1000, gun: 30, aciklama: 'Şirket hissesi ilanı 30 gün yayında kalır.' },
   { kod: 'ilan_sirket', ad: 'Satılık şirket ilanı', tutar: 2000, gun: 30, aciklama: 'Şirketin tamamı için ilan 30 gün yayında kalır.' },
   { kod: 'ilan_gazete', ad: 'Satılık gazete ilanı', tutar: 1500, gun: 30, aciklama: 'Gazete ilanı 30 gün yayında kalır.' },
+  { kod: 'ilan_tv', ad: 'Satılık TV kanalı ilanı', tutar: 2000, gun: 30, aciklama: '' }, { kod: 'ilan_dergi', ad: 'Satılık dergi ilanı', tutar: 1000, gun: 30, aciklama: '' },
   { kod: 'vitrin', ad: 'Vitrin', tutar: 3000, gun: 3, aciklama: 'İlan Meydanı açılışındaki vitrinde fotoğraflı kart olarak görünür.' },
   { kod: 'ust_sira', ad: 'Üst sıra', tutar: 1500, gun: 3, aciklama: 'Kategori ve arama sonuçlarında ilanların en üstünde durur.' },
   { kod: 'acil', ad: 'Acil satılık', tutar: 750, gun: 7, aciklama: 'Kırmızı "Acil" etiketi alır, Acil ilanlar listesinde görünür.' },
@@ -48,11 +49,16 @@ L.push(oz({ id: 8, no: 1000008, kategori: 'gazete', varlik: 'gazete', baslik: 'T
 DETAY[8] = Object.assign({}, L[5], { aciklama: null, bilgi: [['Gazete', 'Tarafsız'], ['Abone', '109 kişi'], ['Geçen hafta', '70.090 tiraj, 1. sıra'], ['Kasa', 'Satıcı paylaşmadı']], mali: null, mali_goster: false, satici_bilgi: SATICI, favori: false, favori_sayisi: 0,
   teklifler: null, teklifim: null, benzer: [], alici_harc: 0, satici_harc_oran: 2, bant: null, paketler: null, cuzdan: 500000, yonetici: false });
 MEYDAN.kategoriler.gazete = 1; MEYDAN.toplam = 6;
+DETAY[9] = Object.assign({}, DETAY[8], { id: 9, no: 1000009, kategori: 'tv', varlik: 'tv', gorsel: 'tv', baslik: 'HKN TV satılık', fiyat: 480000, ozellik: 'HKN TV · 64 takipçi', bilgi: [['Kanal', 'HKN TV'], ['Seviye', 'Ana akım kanal'], ['Takipçi', '64 kişi']] });
+DETAY[10] = Object.assign({}, DETAY[8], { id: 10, no: 1000010, kategori: 'dergi', varlik: 'dergi', gorsel: 'dergi', baslik: 'Temaşa ve Şamata dergisi satılık', fiyat: 180000, ozellik: 'Temaşa ve Şamata · 9 sayı', bilgi: [['Dergi', 'Temaşa ve Şamata'], ['Yayımlanan sayı', '9']] });
+MEYDAN.kategoriler.tv = 1; MEYDAN.kategoriler.dergi = 1;
 const VARLIK = {
   tapular: [{ varlik: 'tapu', id: 13, tip: 'daire', kategori: 'konut', il: 'Batman', il_id: 72, alan_m2: 110, kira: 1980, alis: 165000, rayic: 165000, alt: 66000, ust: 660000, ilanda: false, baska_pazar: false }],
   bolumler: [{ varlik: 'bolum', id: 44, tip: 'dukkan', kategori: 'isyeri', il: 'İzmir', il_id: 35, alan_m2: 80, kira: 6000, proje: 'Yeşil Vadi Konutları', sira: 4, rayic: 980000, alt: 392000, ust: 3920000, kirada: true, ilanda: false, baska_pazar: false }],
   sirketler: [{ id: 77, ad: 'Deniz Lojistik', sektor: 'lojistik', sektor_ad: 'Lojistik', pay: 100, tam: true, banka: false, il: 'Ankara', kullanilabilir: 100, sirket_alt: 91000, sirket_ust: 546000, bant_acik: true, birim_alt: 910, birim_ust: 5460, ilanda_sirket: false, ilanda_hisse: false },
     { id: 203, ad: 'Örnek Bank', sektor: 'banka', sektor_ad: 'Banka', pay: 100, tam: true, banka: true, il: 'İstanbul', kullanilabilir: 100, sirket_alt: 1000, sirket_ust: 1e9, bant_acik: true, birim_alt: 10, birim_ust: 100, ilanda_sirket: false, ilanda_hisse: false }],
+  tvler: [{ id: 18, ad: 'HKN TV', kasa: 12000, takipci: 64, rayic: 488150, alt: 12000, ust: 1952600, engel: null, ilanda: false }],
+  dergiler: [{ id: 4, ad: 'Temaşa ve Şamata', sayi: 9, rayic: 185969, alt: 10000, ust: 743876, engel: null, ilanda: false }],
   gazeteler: [{ id: 30, ad: 'Tarafsız', kasa: 15101, abone: 109, rayic: 251170, alt: 15101, ust: 1004680, engel: null, ilanda: false }],
   aktif: 1, limit: 10, cuzdan: 184250, sirket_pazari: true, tarife: TARIFE };
 const HESAP = {
@@ -87,6 +93,9 @@ const HESAP = {
       if (ad === 'ilan_detay') { if (!DETAY[args.p_ilan]) throw new Error('İlan bulunamadı.'); return kopya(DETAY[args.p_ilan]); }
       if (ad === 'ilan_varliklarim') return kopya(VARLIK);
       if (ad === 'ilan_hesabim') return kopya(HESAP);
+      if (ad === 'tv_kanal_detay') return { id: 18, ad: 'HKN TV', slogan: null, sahip: { kad: 'hakankurt' }, kurulus: new Date().toISOString(), izleyici_ucret: 250, reklam_vergisi: 10, benim: !!window.tvSahip, yayinciyim: !!window.tvSahip, kasa: 12000, satilik: window.tvSat || null, sunucular: [], programlar: [], gecmis: [], bekleyen_reklam: [], hareketler: [] };
+      if (ad === 'tv_kanal_ek') return null;
+      if (ad === 'dergi_raf') return { kurulus_ucreti: 154319, benim: window.drSahip ? { id: 4, ad: 'Temaşa ve Şamata', kasa: 31650, toplam_satis: 60, satilik: null } : null, dergiler: [{ id: 4, ad: 'Temaşa ve Şamata', sahip: 'Orderkan', satilik: window.drSahip ? null : { id: 10, fiyat: 180000 } }], sayilar: [] };
       if (ad === 'gazete_detay') return { id: 30, ad: 'Tarafsız', slogan: '', sahip: 'kurtx', sahibim: !!window.gzSahip, satilik: window.gzSat || null, abonelik_ucret: 250, kasa: 15101, erisim: true, abone: 109, yazarlar: [], hareketler: [], yayinlar: [], tiraj: null };
       if (ad === 'ilan_ver') return { tamam: true, id: 4, no: 1000004, ucret: 3750 };
       if (ad === 'ilan_teklif_ver') return { tamam: true, teklif: 30, emanet: args.p_tutar * 1.02 };
@@ -210,6 +219,25 @@ const HESAP = {
   t = await metin(); assert.match(t, /Tarafsız gazetesi satılık/); assert.match(t, /gazete anında sana geçer/); assert.match(t, /köşe yazarları gazeteyle birlikte/); assert.doesNotMatch(t, /Şirket inceleme/);
   await yaz('18_gazete_detay');
   await page.evaluate(() => imKategori('gazete')); await bekle(400); t = await metin(); assert.match(t, /Satılık gazete/);
+
+  // 6c) TV kanalı ve karikatür dergisi
+  await page.evaluate(() => { D.yigin = []; window.tvSahip = true; ekranAc(() => tvKanalEkrani(18)); }); await bekle(500);
+  await page.getByRole('button', { name: 'Kanalı satışa çıkar' }).click(); await bekle(500);
+  t = await metin(); assert.match(t, /HKN TV · 64 takipçi/); assert.match(t, /Tahmini değer 488\.150 ₺/); assert.match(t, /Kasada şu an 12\.000 ₺/); assert.match(t, /Kasayı ilanda göster/); assert.match(t, /2\.000 ₺/); assert.doesNotMatch(t, /undefined|NaN/);
+  assert.equal(await page.inputValue('#ivBaslik'), 'HKN TV satılık'); await tasmaYok('tv formu'); await yaz('19_tv_form');
+  await page.evaluate(() => document.getElementById('ivBtn').click()); await bekle(500);
+  c = await sonCagri('ilan_ver'); assert.equal(c.args.p_veri.varlik, 'tv'); assert.equal(c.args.p_veri.id, 18);
+  await page.evaluate(() => { D.yigin = []; window.tvSahip = false; window.tvSat = { id: 9, fiyat: 480000 }; ekranAc(() => tvKanalEkrani(18)); }); await bekle(500); await yaz('20_tv_satilik');
+  await page.getByRole('button', { name: 'Bu kanal satılık · 480.000 ₺' }).click(); await bekle(500);
+  t = await metin(); assert.match(t, /kanal anında sana geçer/); assert.match(t, /Canlı yayın sürerken satış tamamlanmaz/); await yaz('21_tv_detay');
+  await page.evaluate(() => { D.yigin = []; window.drSahip = true; ekranAc(dergiRafEkrani); }); await bekle(500); await yaz('22_dergi_sahip');
+  await page.getByRole('button', { name: 'Dergiyi satışa çıkar' }).click(); await bekle(500);
+  t = await metin(); assert.match(t, /Temaşa ve Şamata · 9 sayı/); assert.match(t, /cüzdana çekilemez/); assert.doesNotMatch(t, /Kasayı ilanda göster|undefined|NaN/);
+  assert.equal(await page.inputValue('#ivBaslik'), 'Temaşa ve Şamata dergisi satılık');
+  await page.evaluate(() => { D.yigin = []; window.drSahip = false; ekranAc(dergiRafEkrani); }); await bekle(500);
+  await page.getByRole('button', { name: /Bu dergi satılık/ }).click(); await bekle(500); t = await metin(); assert.match(t, /dergi anında sana geçer/); await yaz('23_dergi_detay');
+  await page.evaluate(() => ilanVerEkrani()); await bekle(400); t = await metin(); assert.match(t, /64 takipçi · kasa 12\.000 ₺/); assert.match(t, /9 sayı/); await yaz('24_ilan_ver_medya');
+  await page.evaluate(() => { D.yigin = []; ekranAc(ilanMeydaniEkrani); }); await bekle(400); await yaz('25_ana');
 
   // 7) Hesabım
   await page.evaluate(() => ilanHesabimEkrani('gelen')); await bekle(400);

@@ -5,10 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-10 · TV KANALI VE DERGİ DE İLAN MEYDANI'NDA (Ercan: "Onları da koymayı ekle")
+- **Sunucu (CANLIDA `tv_dergi_ilan_20261223`, `gelistirici/sql/zz_20261223_tv_dergi_ilan.sql`; gazete_ilan'dan SONRA):** varlik/kategori `tv`, `dergi`; ilan 2.000 / 1.000 ₺. TV değeri = 250.000 + kasa + takipçi × 1.000 + son 30 gün reklam × 3; dergi = kuruluş bedeli + satış sayacı. Fiyat en çok 4 katı, satıcıdan %2. TV ilandayken `tv_kasa` çekme, `tv_odul_koy`, `tv_kutu_program_ac` kapalı (`ilan_tv_kasa_kilit`; tetikleyici değil, çünkü kanal sayfasını açmak da süren programları hesaplatıp kasadan düşebiliyor). Devirde planlı programların sunucusu yeni sahip olur.
+- **Hata düzeltildi:** `medya_devir_engel` canlı yayını `durum='planli'` diye arıyordu, süren program `canli` olduğu için denetim hiç çalışmıyordu.
+- **Ekran:** `ilan_meydani.js` `MEDYA` tablosu (yeni medya türü buraya eklenir), `ilanMedyaSat(tur, id)`; `tv_kanallari.js`, `karikatur_dergisi.js` düğmeleri.
+- **Test:** `test/tv_dergi_ilan_canli_sinama.sql` (canlıda, geri alınır), `ilan_meydani_arayuz.js`.
+
 ## 23.12.2026 — 2026.12.23-9 · GAZETE SATIŞI İLAN MEYDANI'NDA (Ercan: "Oyuncu gazetesini satmak istiyor ilana koyabilsin")
 - **Sunucu (CANLIDA `gazete_ilan_20261223`, `gelistirici/sql/zz_20261223_gazete_ilan.sql`; yerinde yamalar `yama_tek`):** `ilanlar.varlik/kategori = 'gazete'`. İlan 1.500 ₺ / 30 gün (`ilan_ayar.ilan_gazete`). Tahmini değer = kuruluş bedeli + kasa + 3 aylık abonelik; fiyat en az kasa (ve 10.000 ₺), en çok 4 katı. Satıcıdan %2 devir harcı. Alıcının gazetesi olmayacak, gazete kurma statüsü olacak (`ilan_gazete_alici`). İlandayken sahibi kasadan para çıkaramaz (`gazete_ilan_kasa` tetikleyicisi). Kasa, abone, yazı, tiraj, yazarlar birlikte geçer. `gazete_detay.satilik` = {id, fiyat}.
 - **Ekran:** `ilan_meydani.js` (kategori, form, çizim, `ilanGazeteSat`), `basin.js` ("Gazeteyi satışa çıkar" / "Bu gazete satılık"). Ayrıca İlan Meydanı'nda oyuncunun kendi işleminden sonra sayfa yenilenmiyordu (`kesintisiz_ekran.js` 4 sn erteliyordu); `yenile()` düzeltildi. Aynı durum `yenidenCiz()` çağıran başka ekranlarda da olabilir.
-- **Kişiye doğrudan devir (`medya_devir_*`, 2.12.2026):** sunucuda duruyor ama EKRANI YOK; SQL'i depoda da yoktu, `zz_20261202_medya_devir.sql` olarak alındı. TV ve dergi satışı istenirse aynı yolla ilana eklenebilir.
+- **Kişiye doğrudan devir (`medya_devir_*`, 2.12.2026):** sunucuda duruyor ama EKRANI YOK; SQL'i depoda da yoktu, `zz_20261202_medya_devir.sql` olarak alındı. (TV ve dergi ilanı -10'da eklendi.)
 - **Test:** canlıda geri alınan işlemle (hemen al, teklif, karşı teklif, kapatılan gazete, eski türler); `ilan_meydani_arayuz.js` TAMAM (testte dokunuş olmadığı için önceden takılıyordu, düzeltildi).
 
 ## 23.12.2026 — 2026.12.23-8 · DESTEKTEN GELEN 4 ÖNERİ (Ercan: "3 hariç hepsine tamam olur uygula")

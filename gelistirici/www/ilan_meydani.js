@@ -1,5 +1,5 @@
 /* Seçim Online — İlan Meydanı (25.10.2026)
-   Oyuncudan oyuncuya ilan pazarı: konut, işyeri, arsa, satılık şirket, şirket hissesi, gazete (23.12.2026).
+   Oyuncudan oyuncuya ilan pazarı: konut, işyeri, arsa, satılık şirket, şirket hissesi, gazete, TV kanalı, karikatür dergisi (23.12.2026).
    Kategoriler, vitrin, arama ve filtre, ilan detayı, teklif / karşı teklif / hemen al,
    Güvenli Ödeme (teklif tutarı bloke edilir), ilan ver, öne çıkar, ilanlarım ve teklifler.
    Para ve devir işlemleri yalnız sunucu fonksiyonlarıyla yapılır; bu dosya arayüzdür.
@@ -84,7 +84,18 @@
     sirket: { ad: "Satılık şirket", alt: "Devren satılık işletmeler", gorsel: "sirket" },
     hisse: { ad: "Şirket hissesi", alt: "Ortaklık payları", gorsel: "hisse" },
     gazete: { ad: "Satılık gazete", alt: "Abonesi ve yazarlarıyla gazeteler", gorsel: "gazete" },
+    tv: { ad: "Satılık TV kanalı", alt: "Takipçisi ve sunucularıyla kanallar", gorsel: "tv" },
+    dergi: { ad: "Satılık dergi", alt: "Karikatür dergileri", gorsel: "dergi" },
     muteahhit: { ad: "Müteahhitten sıfır", alt: "Yeni projelerden konut ve dükkân", gorsel: "daire" }
+  };
+  // 23.12.2026: medya kurumları (gazete, TV, dergi) aynı formu kullanır; fark yalnız metinlerdedir.
+  var MEDYA = {
+    gazete: { ad: "Gazete", liste: "gazeteler", kod: "ilan_gazete", bul: "gazete", kasa: true, ek: function (x) { return Number(x.abone || 0) + " abone"; }, son: /gazete/i, sonek: " gazetesi",
+      gecer: "Kasa, aboneler, yayımlanmış yazılar, tiraj geçmişi ve köşe yazarları gazeteyle birlikte alıcıya geçer.", sinir: "Bir oyuncunun en çok bir gazetesi olabilir. İlan yayındayken sahibi kasadan para çekemez; yazar ücretleri kasadan ödenmeye devam eder.", ipucu: "Gazetenin çizgisi, okurları, neden sattığın…" },
+    tv: { ad: "TV kanalı", liste: "tvler", kod: "ilan_tv", bul: "kanal", kasa: true, ek: function (x) { return Number(x.takipci || 0) + " takipçi"; }, son: /tv|kanal|televizyon/i, sonek: " TV kanalı",
+      gecer: "Kasa, takipçiler, kanal seviyesi, program geçmişi ve sunucular kanalla birlikte alıcıya geçer.", sinir: "Bir oyuncunun en çok bir kanalı olabilir. Canlı yayın sürerken satış tamamlanmaz. İlan yayındayken sahibi kasadan para çekemez; sunucu ücretleri kasadan ödenmeye devam eder.", ipucu: "Kanalın yayınları, izleyicisi, neden sattığın…" },
+    dergi: { ad: "Karikatür dergisi", liste: "dergiler", kod: "ilan_dergi", bul: "dergi", kasa: false, ek: function (x) { return Number(x.sayi || 0) + " sayı"; }, son: /dergi/i, sonek: " dergisi",
+      gecer: "Derginin adı, yayımlanmış sayıları ve bundan sonraki satışları alıcıya geçer. Derginin satış geliri cüzdana çekilemez; bu kural alıcı için de geçerlidir.", sinir: "Bir oyuncunun en çok bir dergisi olabilir.", ipucu: "Derginin çizgisi, okurları, neden sattığın…" }
   };
   var KAT_BASLIK = { tumu: "Tüm ilanlar", emlak: "Emlak ilanları", sirketler: "Şirket ilanları" };
   var katAd = function (k) { return (KAT[k] && KAT[k].ad) || KAT_BASLIK[k] || "İlanlar"; };
@@ -123,6 +134,14 @@
         '<rect x="46" y="12" width="30" height="67" fill="#DCE6F5"/><rect x="80" y="30" width="22" height="49" fill="#C6D1E6" opacity=".85"/>';
       for (var h = 0; h < 10; h++) s += '<rect x="49" y="' + (16 + h * 6) + '" width="24" height="3" fill="' + (((h + n) % 4) === 0 ? "#F6D88A" : "#5C7BAF") + '" opacity=".75"/>';
       for (var w = 0; w < 5; w++) s += '<rect x="24" y="' + (45 + w * 6) + '" width="16" height="2.5" fill="#4B6390" opacity=".7"/><rect x="84" y="' + (35 + w * 8) + '" width="14" height="3" fill="#4B6390" opacity=".7"/>';
+    } else if (tip === "tv") {
+      s += '<path d="M48 20L38 6M72 20l10-14" stroke="#D5DCEA" stroke-width="2.4" stroke-linecap="round"/><rect x="22" y="19" width="76" height="52" rx="6" fill="#1B2234"/><rect x="27" y="24" width="66" height="42" rx="3" fill="#7FA6D6"/>' +
+        '<path d="M27 58l18-16 13 10 14-15 21 20v6a3 3 0 0 1-3 3H30a3 3 0 0 1-3-3z" fill="#3D5F93"/><rect x="31" y="28" width="20" height="8" rx="2" fill="#E0343E"/><circle cx="36" cy="32" r="1.7" fill="#fff"/><rect x="40" y="31" width="8" height="2" rx="1" fill="#fff"/>' +
+        '<rect x="27" y="57" width="66" height="6" fill="#fff" opacity=".85"/><rect x="31" y="59" width="38" height="2" fill="#1B2234" opacity=".7"/><rect x="44" y="73" width="32" height="4" rx="2" fill="#D5DCEA" opacity=".8"/>';
+    } else if (tip === "dergi") {
+      s += '<rect x="42" y="14" width="46" height="64" rx="2" fill="#D9C9A6" transform="rotate(6 65 46)"/><rect x="34" y="12" width="48" height="66" rx="2" fill="#F7C948"/><rect x="38" y="16" width="40" height="10" rx="1" fill="#B3263B"/><rect x="42" y="19.5" width="32" height="3" rx="1.5" fill="#fff"/>' +
+        '<circle cx="54" cy="55" r="12" fill="#FBE3C6"/><circle cx="50" cy="53" r="1.6" fill="#1E2433"/><circle cx="58" cy="53" r="1.6" fill="#1E2433"/><path d="M48 58q6 7 12 0" stroke="#1E2433" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M42 50q12-16 24 0-6-4-12-4t-12 4z" fill="#5A3B22"/>' +
+        '<path d="M61 31h13a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4 4v-4h-2a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" fill="#fff"/><rect x="62" y="35" width="11" height="1.6" fill="#1E2433" opacity=".6"/><rect x="62" y="38.4" width="8" height="1.6" fill="#1E2433" opacity=".6"/>';
     } else if (tip === "gazete") {
       s += '<rect x="30" y="16" width="56" height="64" rx="2" fill="#C9CDD6" transform="rotate(5 58 48)"/><rect x="28" y="13" width="56" height="66" rx="2" fill="#F5F1E6"/>' +
         '<rect x="33" y="18" width="46" height="8" rx="1" fill="#1E2433"/><rect x="33" y="29" width="46" height="1.6" fill="#1E2433" opacity=".6"/>' +
@@ -326,7 +345,7 @@
       '<button type="button" onclick="ilanHesabimEkrani(\'giden\')">Tekliflerim' + (b.karsi ? '<i>' + Number(b.karsi) + '</i>' : (b.giden ? ' (' + Number(b.giden) + ')' : '')) + '</button>' +
       '<button type="button" onclick="ilanHesabimEkrani(\'favori\')">Favoriler' + ((b.favori || []).length ? ' (' + b.favori.length + ')' : '') + '</button></div>';
     h += '<h3 class="im-bas">Kategoriler <small>' + Number(k.toplam || 0) + ' ilan yayında</small></h3><div class="im-katlar">';
-    ["konut", "isyeri", "arsa", "sirket", "hisse", "gazete", "muteahhit"].forEach(function (kk) {
+    ["konut", "isyeri", "arsa", "sirket", "hisse", "gazete", "tv", "dergi", "muteahhit"].forEach(function (kk) {
       h += '<button type="button" class="im-kat" onclick="imKategori(\'' + kk + '\')"><span class="im-kf">' + gorsel(KAT[kk].gorsel, kk.length, 30) + '</span>' +
         '<span><b>' + KAT[kk].ad + '</b><small>' + Number(k[kk] || 0) + ' ilan</small></span></button>';
     });
@@ -342,7 +361,7 @@
     h += '<h3 class="im-bas">Son ilanlar <button type="button" onclick="imKategori(\'tumu\')">Tümü ›</button></h3>';
     h += (v.liste || []).length ? '<div class="im-liste">' + v.liste.slice(0, 10).map(satir).join("") + '</div>'
       : bos('Henüz ilan yok. İlk ilanı sen ver: evini, dükkânını, şirketini ya da hisseni satışa çıkar.', '<button class="btn" onclick="ilanVerEkrani()">İlan ver</button>');
-    h += '<p class="im-ipucu" style="margin-top:14px">İlan ücretleri ve öne çıkarma paketleri Hazine’ye gelir yazılır. Emlak satışlarında alıcı ve satıcıdan %2 tapu harcı, şirket devirlerinde satıcıdan damga vergisi, gazete satışlarında satıcıdan %2 devir harcı alınır.</p>';
+    h += '<p class="im-ipucu" style="margin-top:14px">İlan ücretleri ve öne çıkarma paketleri Hazine’ye gelir yazılır. Emlak satışlarında alıcı ve satıcıdan %2 tapu harcı, şirket devirlerinde satıcıdan damga vergisi, gazete, TV ve dergi satışlarında satıcıdan %2 devir harcı alınır.</p>';
     h += '</div>';
     ekran("İlan Meydanı", h);
   }
@@ -499,7 +518,7 @@
     // 27.10.2026: şirket / hisse alırken kâr oranları, sermaye, kasa ve ciro (oyuncu isteği)
     if ((v.varlik === "sirket" || v.varlik === "hisse") && yayinda && typeof sirketRaporuEkrani === "function")
       h += '<button type="button" class="btn ikinci" style="margin:0 0 12px" onclick="ekranAc(function(){return sirketRaporuEkrani(null,' + Number(v.id) + ')})">Şirket inceleme raporu · ciro, kâr marjı, sermaye, kasa</button>';
-    if (v.varlik === "gazete") h += '<p class="im-ipucu">Kasa, aboneler, yayımlanmış yazılar, tiraj geçmişi ve köşe yazarları gazeteyle birlikte alıcıya geçer. Bir oyuncunun en çok bir gazetesi olabilir. İlan yayındayken sahibi kasadan para çekemez; yazar ücretleri kasadan ödenmeye devam eder.</p>';
+    if (MEDYA[v.varlik]) h += '<p class="im-ipucu">' + MEDYA[v.varlik].gecer + ' ' + MEDYA[v.varlik].sinir + '</p>';
     if (v.aciklama) h += '<section class="im-kutu"><h4>Açıklama</h4><div class="im-aciklama">' + esc(v.aciklama) + '</div></section>';
     var sb = v.satici_bilgi || {};
     h += '<section class="im-kutu"><h4>Satıcı</h4><div class="im-satici"><span class="im-av">' + esc(String(sb.kad || "?").charAt(0).toLocaleUpperCase("tr-TR")) + '</span>' +
@@ -513,7 +532,7 @@
   }
   function guvenKutusu(v) {
     var harc = v.alici_harc ? ' Emlakta alıcıdan %2 tapu harcı alınır (' + tl(v.alici_harc) + ').' : '';
-    return '<div class="im-guven"><span aria-hidden="true">🛡️</span><span><b>Güvenli Ödeme.</b> Teklif verdiğinde tutar cüzdanından ayrılıp bloke edilir. Satıcı kabul ederse ' + (v.varlik === "gazete" ? "gazete" : "tapu ya da hisse") + ' anında sana geçer; reddederse veya 48 saatte yanıt gelmezse paran iade edilir.' + harc + '</span></div>';
+    return '<div class="im-guven"><span aria-hidden="true">🛡️</span><span><b>Güvenli Ödeme.</b> Teklif verdiğinde tutar cüzdanından ayrılıp bloke edilir. Satıcı kabul ederse ' + (MEDYA[v.varlik] ? MEDYA[v.varlik].bul : "tapu ya da hisse") + ' anında sana geçer; reddederse veya 48 saatte yanıt gelmezse paran iade edilir.' + harc + '</span></div>';
   }
   function aliciPaneli(v) {
     var h = '', t = v.teklifim;
@@ -683,7 +702,7 @@
       '<div class="alan"><label for="imDb">Başlık</label><input id="imDb" maxlength="70" value="' + esc(v.baslik) + '"></div>' +
       '<div class="alan"><label for="imDa">Açıklama</label><textarea id="imDa" maxlength="3000">' + esc(v.aciklama || "") + '</textarea></div>' +
       '<label class="im-anahtar"><input type="checkbox" id="imDp"' + (v.pazarlik ? " checked" : "") + '><span>Teklif kabul ediyorum<small>Kapatırsan alıcılar yalnız ilan fiyatından alabilir.</small></span></label>' +
-      (v.varlik === "sirket" || v.varlik === "hisse" || v.varlik === "gazete" ? '<label class="im-anahtar"><input type="checkbox" id="imDm"' + (v.mali_goster ? " checked" : "") + '><span>' + (v.varlik === "gazete" ? "Kasayı ilanda göster" : "Kasa ve sermayeyi ilanda göster") + '<small>Kapalıyken kasa alıcılardan gizli kalır.</small></span></label>' : '') +
+      (v.varlik === "sirket" || v.varlik === "hisse" || (MEDYA[v.varlik] && MEDYA[v.varlik].kasa) ? '<label class="im-anahtar"><input type="checkbox" id="imDm"' + (v.mali_goster ? " checked" : "") + '><span>' + (MEDYA[v.varlik] ? "Kasayı ilanda göster" : "Kasa ve sermayeyi ilanda göster") + '<small>Kapalıyken kasa alıcılardan gizli kalır.</small></span></label>' : '') +
       '<div class="im-dg"><button class="btn" onclick="imDuzenleKaydet(' + Number(id) + ',this)">Kaydet</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button></div>';
     imModal(h);
   };
@@ -719,8 +738,8 @@
     catch (err) { return ekran("İlan ver", '<div class="im">' + bos(esc(hata(err))) + '</div>'); }
     var hd = IV.hedef; IV.hedef = null;
     if (hd) {
-      var gz = (IV.v.gazeteler || []).filter(function (g) { return g.id === hd && !g.ilanda && !g.engel; })[0];
-      if (gz) return window.imVarlikSec("gazete", hd);
+      var gz = (IV.v[MEDYA[hd.tur].liste] || []).filter(function (g) { return g.id === hd.id && !g.ilanda && !g.engel; })[0];
+      if (gz) return window.imVarlikSec(hd.tur, hd.id);
     }
     return varlikSec();
   }
@@ -766,17 +785,18 @@
       h += '<p class="im-ipucu" style="padding:4px 0 12px">Ortağı olduğun bir şirket yok.</p>';
     }
     h += '</section>';
-    var gz = v.gazeteler || [];
-    if (gz.length) {
-      h += '<section class="im-kutu"><h4>Gazete · ilan ücreti ' + tl(ucret("ilan_gazete")) + '</h4>';
+    Object.keys(MEDYA).forEach(function (tur) {
+      var M = MEDYA[tur], gz = v[M.liste] || [];
+      if (!gz.length) return;
+      h += '<section class="im-kutu"><h4>' + M.ad + ' · ilan ücreti ' + tl(ucret(M.kod)) + '</h4>';
       gz.forEach(function (g) {
         var engel = g.ilanda ? "Zaten ilanda" : g.engel || "";
-        h += '<div class="im-varlik"><span class="im-vk2">' + gorsel("gazete", g.id, null) + '</span><span class="im-vo"><b>' + esc(g.ad) + '</b>' +
-          '<small>' + Number(g.abone || 0) + ' abone · kasa ' + tl(g.kasa) + '</small>' + (engel ? '<small style="color:var(--warn)">' + esc(engel) + '</small>' : '') + '</span>' +
-          '<span class="im-vd">' + (engel ? '' : '<button class="btn" onclick="imVarlikSec(\'gazete\',' + Number(g.id) + ')">Sat</button>') + '</span></div>';
+        h += '<div class="im-varlik"><span class="im-vk2">' + gorsel(tur, g.id, null) + '</span><span class="im-vo"><b>' + esc(g.ad) + '</b>' +
+          '<small>' + M.ek(g) + (M.kasa ? ' · kasa ' + tl(g.kasa) : '') + '</small>' + (engel ? '<small style="color:var(--warn)">' + esc(engel) + '</small>' : '') + '</span>' +
+          '<span class="im-vd">' + (engel ? '' : '<button class="btn" onclick="imVarlikSec(\'' + tur + '\',' + Number(g.id) + ')">Sat</button>') + '</span></div>';
       });
       h += '</section>';
-    }
+    });
     h += '</div>';
     ekran("İlan ver", h);
   }
@@ -784,7 +804,7 @@
     var v = IV.v || {}, x;
     if (varlik === "tapu") x = (v.tapular || []).filter(function (a) { return a.id === id; })[0];
     else if (varlik === "bolum") x = (v.bolumler || []).filter(function (a) { return a.id === id; })[0];
-    else if (varlik === "gazete") x = (v.gazeteler || []).filter(function (a) { return a.id === id; })[0];
+    else if (MEDYA[varlik]) x = (v[MEDYA[varlik].liste] || []).filter(function (a) { return a.id === id; })[0];
     else x = (v.sirketler || []).filter(function (a) { return a.id === id; })[0];
     if (!x) return;
     IV.secim = { varlik: varlik, x: x };
@@ -794,12 +814,12 @@
     IV.form = {
       baslik: varlik === "sirket" ? (x.ad + " — devren satılık").slice(0, 70)
         : varlik === "hisse" ? (x.ad + " — " + payYaz(pay) + " hisse").slice(0, 70)
-        : varlik === "gazete" ? (x.ad + (/gazete/i.test(x.ad) ? "" : " gazetesi") + " satılık").slice(0, 70)
+        : MEDYA[varlik] ? (x.ad + (MEDYA[varlik].son.test(x.ad) ? "" : MEDYA[varlik].sonek) + " satılık").slice(0, 70)
         : (x.il + " " + tipAd + ", " + x.alan_m2 + " m²").replace(/^./, function (c) { return c.toLocaleUpperCase("tr-TR"); }),
       aciklama: "", pay: pay, pazarlik: true, mali: false, fiyat: null
     };
     var b = bantHesap();
-    IV.form.fiyat = varlik === "tapu" || varlik === "bolum" || varlik === "gazete" ? Number(x.rayic) : Math.round((b.alt + Math.min(b.ust, b.alt * 3)) / 2 / 1000) * 1000 || b.alt;
+    IV.form.fiyat = varlik === "tapu" || varlik === "bolum" || MEDYA[varlik] ? Number(x.rayic) : Math.round((b.alt + Math.min(b.ust, b.alt * 3)) / 2 / 1000) * 1000 || b.alt;
     if (IV.form.fiyat < b.alt) IV.form.fiyat = b.alt;
     if (IV.form.fiyat > b.ust) IV.form.fiyat = b.ust;
     return ekranAc(ivAdim2);
@@ -807,7 +827,7 @@
   function bantHesap() {
     var s = IV.secim; if (!s) return { alt: 1000, ust: 1e9 };
     var x = s.x;
-    if (s.varlik === "tapu" || s.varlik === "bolum" || s.varlik === "gazete") return { alt: Number(x.alt), ust: Number(x.ust), rayic: Number(x.rayic) };
+    if (s.varlik === "tapu" || s.varlik === "bolum" || MEDYA[s.varlik]) return { alt: Number(x.alt), ust: Number(x.ust), rayic: Number(x.rayic) };
     if (s.varlik === "sirket") return { alt: Number(x.sirket_alt), ust: Number(x.sirket_ust) };
     var pay = Number(IV.form && IV.form.pay) || 0;
     if (!x.bant_acik) return { alt: 1000, ust: 1e9 };
@@ -816,20 +836,20 @@
   function ilanFormu() {
     var s = IV.secim, x = s.x, F = IV.form, b = bantHesap();
     var h = '<div class="im"><div class="im-form">';
-    var ust = s.varlik === "sirket" ? x.ad + " · şirketin tamamı" : s.varlik === "hisse" ? x.ad + " · hisse satışı" : s.varlik === "gazete" ? x.ad + " · " + Number(x.abone || 0) + " abone" : (x.tip === "daire" ? "Daire" : x.tip === "dukkan" ? "Dükkân" : "Arsa") + " · " + x.il + " · " + x.alan_m2 + " m²";
+    var ust = s.varlik === "sirket" ? x.ad + " · şirketin tamamı" : s.varlik === "hisse" ? x.ad + " · hisse satışı" : MEDYA[s.varlik] ? x.ad + " · " + MEDYA[s.varlik].ek(x) : (x.tip === "daire" ? "Daire" : x.tip === "dukkan" ? "Dükkân" : "Arsa") + " · " + x.il + " · " + x.alan_m2 + " m²";
     h += '<div class="im-varlik" style="border-top:0;padding-top:0"><span class="im-vk2">' + gorsel(s.varlik === "tapu" || s.varlik === "bolum" ? x.tip : s.varlik, x.id, F.pay) + '</span><span class="im-vo"><b>' + esc(ust) + '</b><small><button type="button" class="im-link" onclick="geriGit()">Başka varlık seç</button></small></span></div>';
     if (s.varlik === "hisse") {
       h += '<div class="alan"><label for="ivPay">Satılacak pay (%) · en fazla ' + payYaz(x.kullanilabilir) + '</label><input id="ivPay" inputmode="decimal" value="' + String(F.pay).replace(".", ",") + '" oninput="imIvPay(this.value)"></div>';
     }
     h += '<div class="alan"><label for="ivFiyat">Fiyat (₺)</label><input id="ivFiyat" inputmode="numeric" value="' + sayi(F.fiyat) + '" oninput="imIvAlan(\'fiyat\',this.value)"></div>';
     h += '<p class="im-ipucu" id="ivBant">' + bantMetni(b) + '</p>';
-    if (b.rayic) h += '<div class="im-cips" style="margin:-4px 0 12px"><button type="button" onclick="imIvFiyat(' + b.rayic + ')">Rayiç</button><button type="button" onclick="imIvFiyat(' + Math.round(b.rayic * 0.9) + ')">%10 altı</button><button type="button" onclick="imIvFiyat(' + Math.round(b.rayic * 1.2) + ')">%20 üstü</button></div>';
+    if (b.rayic) h += '<div class="im-cips" style="margin:-4px 0 12px"><button type="button" onclick="imIvFiyat(' + b.rayic + ')">' + (MEDYA[s.varlik] ? "Tahmini değer" : "Rayiç") + '</button><button type="button" onclick="imIvFiyat(' + Math.round(b.rayic * 0.9) + ')">%10 altı</button><button type="button" onclick="imIvFiyat(' + Math.round(b.rayic * 1.2) + ')">%20 üstü</button></div>';
     h += '<div class="alan"><label for="ivBaslik">İlan başlığı</label><input id="ivBaslik" maxlength="70" value="' + esc(F.baslik) + '" oninput="imIvAlan(\'baslik\',this.value)"></div>';
-    h += '<div class="alan"><label for="ivAciklama">Açıklama (isteğe bağlı)</label><textarea id="ivAciklama" maxlength="3000" placeholder="' + (s.varlik === "gazete" ? "Gazetenin çizgisi, okurları, neden sattığın…" : s.varlik === "sirket" || s.varlik === "hisse" ? "Şirketin işleri, müşterileri, neden sattığın…" : "Konumu, kira durumu, neden sattığın…") + '" oninput="imIvAlan(\'aciklama\',this.value)">' + esc(F.aciklama) + '</textarea></div>';
+    h += '<div class="alan"><label for="ivAciklama">Açıklama (isteğe bağlı)</label><textarea id="ivAciklama" maxlength="3000" placeholder="' + (MEDYA[s.varlik] ? MEDYA[s.varlik].ipucu : s.varlik === "sirket" || s.varlik === "hisse" ? "Şirketin işleri, müşterileri, neden sattığın…" : "Konumu, kira durumu, neden sattığın…") + '" oninput="imIvAlan(\'aciklama\',this.value)">' + esc(F.aciklama) + '</textarea></div>';
     h += '<label class="im-anahtar"><input type="checkbox"' + (F.pazarlik ? " checked" : "") + ' onchange="imIvAlan(\'pazarlik\',this.checked)"><span>Teklif kabul ediyorum<small>Alıcılar pazarlık yapabilir; teklif tutarı Güvenli Ödeme ile bloke edilir.</small></span></label>';
-    if (s.varlik === "gazete") h += '<p class="im-ipucu">Kasa (' + tl(x.kasa) + '), aboneler, yazılar ve köşe yazarları gazeteyle birlikte alıcıya geçer. Kasadaki parayı istiyorsan ilandan önce çek; ilan yayındayken kasadan para çekilemez.</p>';
-    if (s.varlik === "sirket" || s.varlik === "hisse" || s.varlik === "gazete") {
-      h += '<label class="im-anahtar"><input type="checkbox"' + (F.mali ? " checked" : "") + ' onchange="imIvAlan(\'mali\',this.checked)"><span>' + (s.varlik === "gazete" ? "Kasayı ilanda göster" : "Kasa ve sermayeyi ilanda göster") + '<small>Kapalı kalırsa kasa alıcılardan gizli kalır.</small></span></label>';
+    if (MEDYA[s.varlik]) h += '<p class="im-ipucu">' + MEDYA[s.varlik].gecer + (MEDYA[s.varlik].kasa ? ' Kasada şu an ' + tl(x.kasa) + ' var; bu parayı istiyorsan ilandan önce çek, ilan yayındayken kasadan para çekilemez.' : '') + '</p>';
+    if (s.varlik === "sirket" || s.varlik === "hisse" || (MEDYA[s.varlik] && MEDYA[s.varlik].kasa)) {
+      h += '<label class="im-anahtar"><input type="checkbox"' + (F.mali ? " checked" : "") + ' onchange="imIvAlan(\'mali\',this.checked)"><span>' + (MEDYA[s.varlik] ? "Kasayı ilanda göster" : "Kasa ve sermayeyi ilanda göster") + '<small>Kapalı kalırsa kasa alıcılardan gizli kalır.</small></span></label>';
     }
     h += '<h3 class="im-bas" style="margin-top:8px">Öne çıkar <small>isteğe bağlı</small></h3>';
     ((IV.v && IV.v.tarife) || IM.tarife || []).filter(function (a) { return ["vitrin", "ust_sira", "acil", "renkli"].indexOf(a.kod) >= 0; }).forEach(function (a) {
@@ -839,14 +859,14 @@
     });
     h += '<div class="im-toplam" id="ivToplam"></div><div class="im-hata" id="ivHata"></div>';
     h += '<button class="btn" id="ivBtn" onclick="imIlanYayinla(this)">Öde ve yayınla</button>';
-    h += '<p class="im-ipucu" style="margin-top:10px">' + (s.varlik === "tapu" || s.varlik === "bolum" ? "Satış olunca bedelden %2 tapu harcı düşülür; alıcı da %2 öder." : s.varlik === "gazete" ? "Satış olunca bedelden %2 devir harcı düşülür." : "Satış olunca bedelden damga vergisi düşülür.") + ' İlan ücreti iade edilmez.</p>';
+    h += '<p class="im-ipucu" style="margin-top:10px">' + (s.varlik === "tapu" || s.varlik === "bolum" ? "Satış olunca bedelden %2 tapu harcı düşülür; alıcı da %2 öder." : MEDYA[s.varlik] ? "Satış olunca bedelden %2 devir harcı düşülür." : "Satış olunca bedelden damga vergisi düşülür.") + ' İlan ücreti iade edilmez.</p>';
     h += '</div></div>';
-    IV.kodIlan = s.varlik === "gazete" ? "ilan_gazete" : s.varlik === "sirket" ? "ilan_sirket" : s.varlik === "hisse" ? "ilan_hisse" : "ilan_emlak";
+    IV.kodIlan = MEDYA[s.varlik] ? MEDYA[s.varlik].kod : s.varlik === "sirket" ? "ilan_sirket" : s.varlik === "hisse" ? "ilan_hisse" : "ilan_emlak";
     ekran("İlan ver", h);
     toplamCiz();
   }
   function bantMetni(b) {
-    return (b.rayic ? (IV.secim && IV.secim.varlik === "gazete" ? "Tahmini değer " : "İl rayici ") + tl(b.rayic) + ". " : "") + "Fiyat " + tl(b.alt) + " ile " + tl(b.ust) + " arasında olmalı" +
+    return (b.rayic ? (IV.secim && MEDYA[IV.secim.varlik] ? "Tahmini değer " : "İl rayici ") + tl(b.rayic) + ". " : "") + "Fiyat " + tl(b.alt) + " ile " + tl(b.ust) + " arasında olmalı" +
       (IV.secim && (IV.secim.varlik === "sirket" || IV.secim.varlik === "hisse") ? " (şirketin kasa ve sermayesine göre; bu aralığı yalnız sen görürsün)." : ".");
   }
   function toplamCiz() {
@@ -901,8 +921,9 @@
     } catch (_) {}
   };
   window.ilanVerEkrani = function () { IV.secim = null; IV.v = null; IV.form = null; return ekranAc(ivAdim1); };
-  // Gazete sayfasındaki "Gazeteyi satışa çıkar": varlık seçimi açılır, uygunsa doğrudan ilan formuna geçilir.
-  window.ilanGazeteSat = function (id) { IV.secim = null; IV.v = null; IV.form = null; IV.hedef = Number(id); return ekranAc(ivAdim1); };
+  // Gazete / TV / dergi sayfasındaki "satışa çıkar": varlık seçimi açılır, uygunsa doğrudan ilan formuna geçilir.
+  window.ilanMedyaSat = function (tur, id) { IV.secim = null; IV.v = null; IV.form = null; IV.hedef = { tur: tur, id: Number(id) }; return ekranAc(ivAdim1); };
+  window.ilanGazeteSat = function (id) { return window.ilanMedyaSat("gazete", id); };
 
   /* =====================================================================
      HESABIM: ilanlarım, gelen / verdiğim teklifler, favoriler

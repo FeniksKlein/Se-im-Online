@@ -103,7 +103,7 @@ window.dergiRafEkrani=async function(){
  drStil();yukleniyor('Karikatür Dergileri');
  var d;try{d=await API.rpc('dergi_raf');}catch(err){iskelet('Karikatür Dergileri','<div class="kart">'+drEsc(hataCevir(err.message))+'</div>',{geri:true});return;}
  var list=d.dergiler||[], sayilar=d.sayilar||[], benim=d.benim;
- var own=benim?'<div class="dr-kart"><h3>✒️ '+drEsc(benim.ad)+'</h3><p>Toplam dergi satışları: '+drEsc(drTL(benim.kasa))+' • Satılan sayı: '+Number(benim.toplam_satis||0)+'</p><p>🔒 Satış bedelleri dergi kayıtlarında tutulur; cüzdana çekilemez veya başka oyuncuya aktarılamaz.</p><button class="btn altin" onclick="dergiSayiEditor('+Number(benim.id)+')">Yeni sayı hazırla</button> <button class="btn ikinci" onclick="dergiKapat('+Number(benim.id)+')">Dergiyi kapat</button></div>'
+ var own=benim?'<div class="dr-kart"><h3>✒️ '+drEsc(benim.ad)+'</h3><p>Toplam dergi satışları: '+drEsc(drTL(benim.kasa))+' • Satılan sayı: '+Number(benim.toplam_satis||0)+'</p><p>🔒 Satış bedelleri dergi kayıtlarında tutulur; cüzdana çekilemez.</p><button class="btn altin" onclick="dergiSayiEditor('+Number(benim.id)+')">Yeni sayı hazırla</button> '+(benim.satilik?'<button class="btn ikinci" onclick="imAc('+Number(benim.satilik.id)+')">Satılık ilanını aç • '+drEsc(drTL(benim.satilik.fiyat))+'</button> ':'satilik' in benim?'<button class="btn ikinci" onclick="ilanMedyaSat(\'dergi\','+Number(benim.id)+')">Dergiyi satışa çıkar</button> ':'')+'<button class="btn ikinci" onclick="dergiKapat('+Number(benim.id)+')">Dergiyi kapat</button></div>'
  :'<div class="dr-kart"><h3>✒️ Kendi mizah dergini aç</h3><p>Kuruluş bedeli: '+drEsc(drTL(d.kurulus_ucreti))+'. Her sayıya 1-1.000 TL fiyat belirlersin. Sayıları yalnız satın alanlar okur.</p><button class="btn altin" onclick="dergiKurModal('+Number(d.kurulus_ucreti||0)+')">Karikatür dergisi kur</button></div>';
  var html='<div class="dr-hero"><h2>🎭 Karikatür Dergileri</h2><p>Çizim bilmeden hazır sahneler ve konuşma balonlarıyla siyasi mizah. En fazla 1.000 TL. Satın almadan sayfa içeriği görünmez.</p></div>'+drKisayol()+own;
  var alinmis=sayilar.filter(function(x){return x.satin_aldim;});
@@ -113,7 +113,7 @@ window.dergiRafEkrani=async function(){
  if(!list.length) html+='<div class="dr-kart"><p>Henüz dergi yok. İlk dergiyi sen kurabilirsin.</p></div>';
  list.forEach(function(g){
    var ss=sayilar.filter(function(s){return Number(s.dergi_id)===Number(g.id);});
-   html+='<section class="dr-kart"><h3>📕 '+drEsc(g.ad)+'</h3><p>'+drEsc(g.slogan||'Mizah dergisi')+' • Sahibi: '+drEsc(g.sahip)+' • '+ss.length+' sayı</p>';
+   html+='<section class="dr-kart"><h3>📕 '+drEsc(g.ad)+'</h3><p>'+drEsc(g.slogan||'Mizah dergisi')+' • Sahibi: '+drEsc(g.sahip)+' • '+ss.length+' sayı</p>'+(g.satilik&&!(benim&&Number(benim.id)===Number(g.id))?'<button class="btn altin" onclick="imAc('+Number(g.satilik.id)+')">Bu dergi satılık • '+drEsc(drTL(g.satilik.fiyat))+'</button>':'');
    html+=ss.length?'<div class="dr-sayilar">'+ss.map(function(s){
     return '<button class="dr-sayi" onclick="dergiSayiEkrani('+Number(s.id)+')"><span class="dr-kapak-min">'+drTemaIco(s.sablon)+'</span><b>'+drEsc(s.baslik)+'</b><small>'+Number(s.no)+'. sayı • '+drEsc(drTL(s.fiyat))+'</small><small>'+(s.sahibim?'✒️ Yayıncısın':s.satin_aldim?'✅ Satın alındı':'🔒 Satın al ve oku')+'</small></button>';
    }).join('')+'</div>':'<p>Henüz yayımlanmış sayı yok.</p>';
