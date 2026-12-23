@@ -457,7 +457,7 @@ declare
     'kriz_karar_yaz', 'kriz_karar_tutum', 'kriz_masasi_uzat', 'kriz_masasi_bitir', 'kriz_masasi_iptal',
     'mod_kurum_anketler', 'mod_dernek_oylama_kaldir',
     -- 22.12.2026 Yılın Enleri (sql/zz_20261222_yilin_enleri.sql) + Siyasi Pusula (sql/zz_20261222_siyasi_pusula.sql)
-    'yilin_enleri_durum', 'yilin_enleri_detay', 'yilin_enleri_ara', 'yilin_enleri_liste', 'yilin_enleri_oner', 'yilin_enleri_oyla', 'yilin_enleri_alkisla', 'yilin_enleri_arsiv',
+    'yilin_enleri_durum', 'yilin_enleri_detay', 'yilin_enleri_ara', 'yilin_enleri_liste', 'yilin_enleri_oner', 'yilin_enleri_oyla', 'yilin_enleri_final_oyla', 'yilin_enleri_alkisla', 'yilin_enleri_arsiv',
     'pusula_durum', 'pusula_kaydet', 'pusula_gec',
     -- 22.12.2026 Belediyelere bütçe aktarımı (sql/zz_20261222_belediye_yardim.sql)
     'belediye_yardim_panel', 'belediye_yardim_iste', 'belediye_yardim_geri_cek', 'belediye_yardim_karar', 'belediye_yardim_gonder',

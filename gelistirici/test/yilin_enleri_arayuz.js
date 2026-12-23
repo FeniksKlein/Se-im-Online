@@ -15,6 +15,7 @@ function sahte() {
     const e = W.__evre;
     if (e === 'aday') return { aday_bas: t - SA, aday_bit: t + 50 * SA, oy_bas: t + 60 * SA, oy_bit: t + 150 * SA, toren: t + 170 * SA };
     if (e === 'oy') return { aday_bas: t - 100 * SA, aday_bit: t - 20 * SA, oy_bas: t - 10 * SA, oy_bit: t + 80 * SA, toren: t + 100 * SA };
+    if (e === 'final') return { aday_bas: t - 200 * SA, aday_bit: t - 120 * SA, oy_bas: t - 110 * SA, oy_bit: t - 12 * SA, fin_bas: t - 2 * SA, fin_bit: t + 7 * SA, toren: t + 9 * SA };
     if (e === 'toren') return { aday_bas: t - 200 * SA, aday_bit: t - 120 * SA, oy_bas: t - 110 * SA, oy_bit: t - 22 * SA, toren: t - 290e3 };
     return { aday_bas: t - 300 * SA, aday_bit: t - 220 * SA, oy_bas: t - 210 * SA, oy_bit: t - 122 * SA, toren: t - 5 * SA };
   }
@@ -22,6 +23,7 @@ function sahte() {
     const z = zaman(t), o = { var: true, id: 1, yil: 2026, ad: 'Yılın Enleri 2026', simdi: iso(t), evre: W.__evre, dal_ara_sn: 120, dal_sayi: 18, oneri_dal: 17,
       oneri: Object.keys(W.__oneri).length, oy: Object.keys(W.__oy).length, oy_dal: W.__evre === 'aday' ? 0 : 18 };
     for (const k in z) o[k] = iso(z[k]);
+    o.final_var = W.__evre === 'final'; o.final_dal = o.final_var ? 2 : 0; o.final_oy = Object.keys(W.__fin || {}).length;
     o.toren_bit = iso(z.toren + 19 * 120e3); o.kapanis = iso(z.toren + 30 * SA);
     return o;
   }
@@ -35,12 +37,13 @@ function sahte() {
         adaylar = d[2] === 'kursu'
           ? [1, 2, 3, 4, 5].map(n => ({ id: 900 + n, ad: 'Paylaşan Oyuncu ' + n, alt: (31 - n) + ' beğeni', metin: 'Aziz milletimizin takdiriyle çıktığımız bu yolda sandıktan çıkan iradeye sonuna kadar sahip çıkacağız. Örnek uzun paylaşım metni ' + n + '.' }))
           : [1, 2, 3].map(n => ({ id: sira * 10 + n, ad: d[2] === 'oyuncu' ? ['Ahmet Karadenizlioğulları', 'Zeynep Ak', 'Mehmet Emin Yıldırım'][n - 1] : d[1].replace('Yılın ', '') + ' Adayı ' + n, alt: d[2] === 'oyuncu' ? ['CYP · İzmir', 'Bağımsız · Ankara', 'MBP · Kahramanmaraş'][n - 1] : 'Sahibi Deneme Oyuncu', metin: null }));
+        const fd = W.__evre === 'final' && (d[0] === 'kitap' || d[0] === 'vali'); if (fd) adaylar = adaylar.map((a, n) => n < 2 ? Object.assign(a, { final: true }) : a);
         if (acik) adaylar = adaylar.map((a, n) => Object.assign(a, { oy: [412, 300, 88, 20, 5][n], sonuc: n + 1 }));
       }
-      return { kod: d[0], sira, ad: d[1], aciklama: d[0] === 'kursu' ? 'Yılın en çok beğenilen 5 Kürsü paylaşımı arasından' : 'Bu dalın açıklaması: şartı taşıyanlar arasından', tur: d[2], kural: d[3], finalist: d[2] === 'kursu' ? 5 : 3,
+      return { final: W.__evre === 'final' && (d[0] === 'kitap' || d[0] === 'vali'), kod: d[0], sira, ad: d[1], aciklama: d[0] === 'kursu' ? 'Yılın en çok beğenilen 5 Kürsü paylaşımı arasından' : 'Bu dalın açıklaması: şartı taşıyanlar arasından', tur: d[2], kural: d[3], finalist: d[2] === 'kursu' ? 5 : 3,
         acik_at: iso(at), acik, alkis: acik ? 37 + (W.__alkis.includes(d[0]) ? 1 : 0) : 0, toplam: acik ? adaylar.reduce((s, a) => s + a.oy, 0) : null, adaylar };
     });
-    o.benim = { oneri: W.__oneri, oy: W.__oy, alkis: W.__alkis, engel: null };
+    o.benim = { oneri: W.__oneri, oy: W.__oy, final: W.__fin || {}, alkis: W.__alkis, engel: null };
     return o;
   }
   W.API_TEST = { oturum: async () => null, oturumDinle() {}, async rpc(fn, a) {
@@ -53,6 +56,7 @@ function sahte() {
       const l = T.filter(x => x.ad.toLowerCase().includes(q)); return { yaz: false, toplam: l.length, ofset: a.p_ofset, liste: l.slice(a.p_ofset, a.p_ofset + a.p_adet) }; }
     if (fn === 'yilin_enleri_oner') { W.__oneri[a.p_dal] = { hedef: a.p_hedef, ad: 'Ahmet Karadenizlioğulları' }; return { tamam: true, dal: a.p_dal, hedef: a.p_hedef, ad: 'Ahmet Karadenizlioğulları', alt: 'CYP · İzmir' }; }
     if (fn === 'yilin_enleri_oyla') { if (W.__oy[a.p_dal]) throw new Error('Bu dalda oyunu zaten kullandın.'); W.__oy[a.p_dal] = a.p_aday; return { tamam: true, dal: a.p_dal, aday: a.p_aday }; }
+    if (fn === 'yilin_enleri_final_oyla') { W.__fin = W.__fin || {}; W.__fin[a.p_dal] = a.p_aday; return { tamam: true, dal: a.p_dal, aday: a.p_aday }; }
     if (fn === 'yilin_enleri_alkisla') { if (!W.__alkis.includes(a.p_dal)) W.__alkis.push(a.p_dal); return { tamam: true, dal: a.p_dal, alkis: 38 }; }
     if (fn === 'yilin_enleri_arsiv') return { yillar: [{ yil: 2026, ad: 'Yılın Enleri 2026', toren: iso(t), oduller: [{ dal: 'Yılın Siyasetçisi', kod: 'siyasetci', tur: 'oyuncu', kazanan: 'Ahmet Karadenizlioğulları', alt: 'CYP · İzmir', oy: 412, toplam: 800, metin: null }] }] };
     if (fn === 'genel_anket_durum') return { var: false, simdi: iso(t) };
@@ -122,6 +126,16 @@ const kucuk = p => p.evaluate(() => [...document.querySelectorAll('#yeKap button
     await p.waitForSelector('#yeKap [data-ye-dal="siyasetci"] .ye-aday.ye-benim', { timeout: 5000 });
     assert.equal(await p.evaluate(() => document.querySelectorAll('#yeKap [data-ye-dal="siyasetci"] button.ye-aday').length), 0, gen + ': oy verdikten sonra hâlâ oy düğmesi var');
     assert.equal(await p.evaluate(() => /\d+ oy\b/.test(document.querySelector('#yeKap [data-ye-dal="siyasetci"]').textContent)), false, gen + ': törenden önce oy sayısı görünüyor');
+    // 2b) EŞİTLİK FİNALİ (23.12.2026): 2 dal eşit; yalnız eşit kalanlara oy, üstte
+    await ac('final');
+    assert.match(await p.textContent('#yeKartYer .ye-kart'), /FİNAL OYLAMASI.*2 dalda eşitlik/);
+    await p.evaluate(() => yilinEnleriAc()); await p.waitForFunction(() => document.querySelectorAll('#yeKap button.ye-aday').length === 4, null, { timeout: 8000 });
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#yeKap .ye-dal')].slice(0, 2).map(x => x.getAttribute('data-ye-dal'))), ['vali', 'kitap']);
+    assert.deepEqual(await tasma(p), [], gen + ': final ekranı taşıyor'); assert.deepEqual(await kucuk(p), [], gen + ': finalde küçük düğme');
+    await p.screenshot({ path: path.join(klasor, gen + '_4b_final.png') });
+    await p.click('#yeKap [data-ye-dal="vali"] button.ye-aday'); await p.waitForSelector('#evet'); await p.click('#evet');
+    await p.waitForSelector('#yeKap [data-ye-dal="vali"] .ye-benim', { timeout: 5000 });
+    assert.equal(await p.evaluate(() => window.__son.filter(x => x[0] === 'yilin_enleri_final_oyla').length), 1);
     // 3) CANLI TÖREN: 2 dal açık (290 sn), sıradaki zarfta geri sayım
     await ac('toren');
     assert.equal(await p.evaluate(() => !!document.querySelector('#yeKartYer .ye-kart.ye-canli')), true, gen + ': kart CANLI değil');

@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-3 · YILIN ENLERİ: EŞİTLİKTE FİNAL OYLAMASI (Ercan: "kısa süreli final oylaması olsun bari eşitlik çıkınca")
+- **Kural:** oylama kapanınca birincilikte eşitlik çıkan dalda yalnız eşit kalanlar arasında tören günü 10.00–20.00 final oylaması (`fin_bas`/`fin_bit`; boşsa törenden 690 dk / 90 dk önce). Herkesin o dalda yeniden 1 oyu var; cihaz kuralı aynı. Final de eşit biterse: daha çok aday gösterilen, sonra finale önce giren. Eşitlik yoksa akış değişmez.
+- **Sunucu (CANLIDA; `yilin_enleri_final_oylamasi_20261223`, `gelistirici/sql/zz_20261223_yilin_enleri_final.sql`):** `ye_final_oy`, `ye_aday.final/final_oy`, `ye_etkinlik.final_var…`; `ye_sayim`, `ye_final_sayim`, RPC `yilin_enleri_final_oyla`; `ye_tick/ye_ortak/ye_engel/detay/durum` yamalı; evre `final`. Eski uygulama bu sürede "bekle" ekranını görür (bozulmaz).
+- **Ekran (canlı paket 2026.12.23-3):** Gündem kartı "FİNAL OYLAMASI", eşit dallar üstte, törende final oyları yazar.
+- **Test:** canlıda geri alınan işlemle baştan sona (2-2-1 eşitlik › final › tören); `yilin_enleri_arayuz.js` 390/320 TAMAM.
+
 ## 23.12.2026 — 2026.12.23-2 · YILIN ENLERİ: BÜTÜN DALLARDA TAM LİSTE (Ercan: "diğer tüm adaylıklarda böyle bir listeleme olabilsin… kalanı göremiyoruz")
 - **Sunucu (CANLIDA; `yilin_enleri_tam_liste_20261223`, `gelistirici/sql/zz_20261223_yilin_enleri_tam_liste.sql`):** yeni RPC `yilin_enleri_liste(p_dal, p_q, p_ofset, p_adet)` → 50'şer sayfa + `toplam`. Sıra: son 7 günde girenler önce, içinde oyuncuya göre karışık ama sabit; kitaplar en çok satandan. `ye_makam_liste`'ye milletvekili ve il başkanı eklendi. Eski `yilin_enleri_ara` buna köprü (300 satır).
 - **Ekran (canlı paket 2026.12.23-2):** `yilin_enleri.js` aday penceresi yazmadan dolu açılır; "Toplam 4.536 aday", kaydırınca / "Devamını göster" ile sürer; arama ipucu dala göre ("Oyuncu ya da il adı yaz").

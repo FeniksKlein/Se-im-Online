@@ -118,6 +118,7 @@
     if (t < ms(o.aday_bit)) return "aday";
     if (t < ms(o.oy_bas)) return "ara";
     if (t < ms(o.oy_bit)) return o.evre === "ara" ? "ara" : "oy";
+    if (o.final_var && t >= ms(o.fin_bas) && t < ms(o.fin_bit) && o.evre !== "toren") return "final"; // 23.12.2026: birincilikte eşitlik › kısa final oylaması
     if (t < ms(o.toren)) return "bekle";
     if (t < ms(o.toren_bit)) return o.evre === "bekle" ? "bekle" : "toren";
     if (t < ms(o.kapanis)) return "bitti";
@@ -133,6 +134,8 @@
     else if (e === "aday") { rz = '<span class="ye-rz ye-mor">ADAY GÖSTER</span>'; alt = (Number(o.oneri) >= Number(o.oneri_dal) ? "Bütün dallarda aday gösterdin ✓" : Number(o.oneri) + " / " + Number(o.oneri_dal) + " dalda aday gösterdin") + " · kalan <span data-ye-sure=\"aday_bit\">" + kalan(ms(o.aday_bit) - an()) + "</span>"; }
     else if (e === "ara") { rz = '<span class="ye-rz">ADAYLAR BELİRLENİYOR</span>'; alt = "Oylama " + gunSaat(o.oy_bas) + "'da başlıyor"; }
     else if (e === "oy") { rz = '<span class="ye-rz ye-mor">OYLAMA</span>'; alt = (Number(o.oy_dal) > 0 && Number(o.oy) >= Number(o.oy_dal) ? "Bütün dallarda oy verdin ✓" : Number(o.oy) + " / " + Number(o.oy_dal || o.dal_sayi) + " dalda oy verdin") + " · kalan <span data-ye-sure=\"oy_bit\">" + kalan(ms(o.oy_bit) - an()) + "</span>"; }
+    else if (e === "final") { rz = '<span class="ye-rz ye-mor">FİNAL OYLAMASI</span>'; alt = (Number(o.final_oy) >= Number(o.final_dal) ? "Finalde oyunu verdin ✓" : Number(o.final_dal) + " dalda eşitlik çıktı, yeniden oy ver") + " · kalan <span data-ye-sure=\"fin_bit\">" + kalan(ms(o.fin_bit) - an()) + "</span>"; }
+    else if (e === "bekle" && o.final_var && an() < ms(o.fin_bas)) { rz = '<span class="ye-rz">EŞİTLİK ÇIKTI</span>'; alt = Number(o.final_dal) + " dalda final oylaması " + gunSaat(o.fin_bas) + "'da başlıyor"; }
     else if (e === "bekle") { rz = '<span class="ye-rz">ÖDÜL TÖRENİ</span>'; alt = "Tören " + gunSaat(o.toren) + "'da · <span data-ye-sure=\"toren\">" + kalan(ms(o.toren) - an()) + "</span>"; }
     else if (e === "toren") { canli = true; rz = '<span class="ye-rz ye-canli"><i></i>CANLI TÖREN</span>'; alt = "Ödüller açıklanıyor · " + aciklanan(o) + " / " + Number(o.dal_sayi) + " · töreni izle"; }
     else { rz = '<span class="ye-rz ye-yesil">SONUÇLAR</span>'; alt = "Kazananlar belli oldu · dokun, gör"; }
@@ -161,6 +164,17 @@
       return '<div class="ye-aday">' + ic + "</div>";
     }).join("");
   }
+  /* Eşitlik finali: yalnız eşit kalanlar; herkesin o dalda yeniden 1 oy hakkı var. */
+  function finalHtml(d, e) {
+    var oyum = ((S.d.benim && S.d.benim.final) || {})[d.kod], liste = (d.adaylar || []).filter(function (a) { return a.final; });
+    return '<p class="ye-bos" style="color:#ffe3a1">⚖️ Birincilik eşit bitti. ' + (e === "final" ? (oyum == null ? "Final için yeniden 1 oy hakkın var." : "Final oyun kaydedildi.") : an() < ms(S.d.fin_bas) ? "Final oylaması " + gunSaat(S.d.fin_bas) + "'da başlıyor." : "Final oylaması bitti; kazanan törende.") + "</p>"
+      + liste.map(function (a) {
+        var ic = '<span class="ye-ad"><b>' + k(a.ad) + "</b>" + (a.alt ? "<small>" + k(a.alt) + "</small>" : "") + (a.metin ? "<q>" + k(a.metin) + "</q>" : "") + "</span>";
+        if (oyum === a.id) return '<div class="ye-aday ye-benim">' + ic + '<span class="ye-oyrz">✓ Oyun</span></div>';
+        if (e === "final" && oyum == null && !(S.d.benim && S.d.benim.engel)) return '<button type="button" class="ye-aday" data-ye-oy="' + k(d.kod) + '" data-ye-aday="' + Number(a.id) + '">' + ic + '<span class="ye-oyrz">Oy ver</span></button>';
+        return '<div class="ye-aday">' + ic + "</div>";
+      }).join("");
+  }
   function sonucHtml(d) {
     var liste = d.adaylar || [], t = Number(d.toplam || 0), kz = liste[0], oyum = ((S.d.benim && S.d.benim.oy) || {})[d.kod];
     if (!kz) return '<p class="ye-bos">Bu dalda aday çıkmadı; ödül bu yıl verilmedi.</p>';
@@ -171,6 +185,7 @@
         var y = yuzde(Number(a.oy || 0), t);
         return '<div class="ye-cubuk' + (i === 0 ? " ye-bir" : "") + '"><div class="ye-sat"><span>' + k(a.ad) + (oyum === a.id ? " · ✓ oyun" : "") + "</span><span>%" + yz(y) + " · " + sayi(a.oy) + ' oy</span></div><div class="ye-bar"><u style="width:' + y + '%"></u></div></div>';
       }).join("")
+      + (d.final ? '<p class="ye-bos">⚖️ Eşitlik final oylamasıyla bozuldu: ' + liste.filter(function (a) { return a.final; }).map(function (a) { return k(a.ad) + " " + sayi(a.final_oy); }).join(" · ") + "</p>" : "")
       + '<button type="button" class="ye-alkis" data-ye-alkis="' + k(d.kod) + '"' + (alkisladim ? " disabled" : "") + ">👏 " + (alkisladim ? "Alkışladın" : "Alkışla") + " · " + sayi(d.alkis) + "</button>";
   }
   function dalHtml(d, e) {
@@ -187,7 +202,8 @@
       }
     }
     else if (e === "ara") h += d.adaylar ? adayHtml(d, e) : '<p class="ye-bos">Adaylar belirleniyor…</p>';
-    else if (e === "oy" || e === "bekle") h += adayHtml(d, e);
+    else if ((e === "final" || e === "bekle") && d.final) h += finalHtml(d, e);
+    else if (e === "oy" || e === "bekle" || e === "final") h += adayHtml(d, e);
     else {
       h += '<div class="ye-zarf">✉️ <span>Zarf <b data-ye-acik="' + k(d.acik_at) + '">' + (an() >= ms(d.acik_at) ? "açılıyor…" : kalan(ms(d.acik_at) - an())) + "</b> " + (an() >= ms(d.acik_at) ? "" : "sonra açılıyor") + "</span></div>"
         + ((d.adaylar || []).length ? '<p class="ye-bos">Adaylar: ' + d.adaylar.map(function (a) { return k(a.ad); }).join(" · ") + "</p>" : "");
@@ -199,13 +215,15 @@
     if (e === "yakinda") { metin = "Yılın en iyilerini oyuncular seçiyor. Önce aday göster, sonra oy ver; ödüller 31 Aralık gecesi canlı törenle açıklanacak."; sure = "Aday gösterme <span data-ye-sure=\"aday_bas\">" + kalan(ms(o.aday_bas) - an()) + "</span> sonra başlıyor"; }
     else if (e === "aday") { metin = "Her dalda <b>bir aday</b> göster. En çok gösterilen 3 isim finale kalır. Süre bitene kadar adayını değiştirebilirsin."; sure = "Aday gösterme için kalan: <span data-ye-sure=\"aday_bit\">" + kalan(ms(o.aday_bit) - an()) + "</span>"; }
     else if (e === "ara") { metin = "Aday gösterme bitti, finalistler belirleniyor."; sure = "Oylama " + gunSaat(o.oy_bas) + "'da başlıyor"; }
-    else if (e === "oy") { metin = "Her dalda <b>1 oy</b> hakkın var. Oy verdikten sonra değiştirilemez. Sonuçlar törene kadar gizli."; sure = "Oylama için kalan: <span data-ye-sure=\"oy_bit\">" + kalan(ms(o.oy_bit) - an()) + "</span>"; }
+    else if (e === "oy") { metin = "Her dalda <b>1 oy</b> hakkın var. Oy verdikten sonra değiştirilemez. Sonuçlar törene kadar gizli. Birincilik eşit biterse kısa bir final oylaması yapılır."; sure = "Oylama için kalan: <span data-ye-sure=\"oy_bit\">" + kalan(ms(o.oy_bit) - an()) + "</span>"; }
+    else if (e === "final") { metin = "<b>" + Number(o.final_dal) + " dalda</b> birincilik eşit bitti. Eşit kalanlar arasında yeniden <b>1 oy</b> hakkın var; en çok oyu alan ödülü kazanır."; sure = "Final oylaması için kalan: <span data-ye-sure=\"fin_bit\">" + kalan(ms(o.fin_bit) - an()) + "</span>"; }
+    else if (e === "bekle" && o.final_var && an() < ms(o.fin_bas)) { metin = "Oylama kapandı. <b>" + Number(o.final_dal) + " dalda</b> birincilik eşit bitti; kısa bir final oylaması yapılacak."; sure = "Final oylaması: <span data-ye-sure=\"fin_bas\">" + kalan(ms(o.fin_bas) - an()) + "</span>"; }
     else if (e === "bekle") { metin = "Oylama kapandı. Zarflar hazır; ödüller törende birer birer açıklanacak."; sure = "Törene kalan: <span data-ye-sure=\"toren\">" + kalan(ms(o.toren) - an()) + "</span>"; }
     else if (e === "toren") { metin = "Tören başladı! Ödüller " + Math.round(Number(o.dal_ara_sn || 120) / 60) + " dakikada bir açıklanıyor. Bu ekranda kal, kazananları alkışla."; var sn = (o.dallar || []).filter(function (d) { return !d.acik; }).sort(function (x, y) { return x.sira - y.sira; })[0];
       sure = '<span class="ye-rz ye-canli"><i></i>CANLI</span> ' + aciklanan(o) + " / " + Number(o.dal_sayi) + " ödül açıklandı"
         + (sn ? "<br>Sıradaki: " + k(sn.ad) + ' · <span data-ye-acik="' + k(sn.acik_at) + '">' + (an() >= ms(sn.acik_at) ? "açılıyor…" : kalan(ms(sn.acik_at) - an())) + "</span>" : ""); }
     else { metin = "Tören bitti. Kazananların rozetleri profillerine eklendi, adları Siyaset Müzesi'ne yazıldı."; sure = sayi(o.oy_veren) + " oyuncu oy kullandı"; }
-    var sira = { yakinda: 0, aday: 1, ara: 1.5, oy: 2, bekle: 2.5, toren: 3, bitti: 4 }[e];
+    var sira = { yakinda: 0, aday: 1, ara: 1.5, oy: 2, bekle: 2.5, final: 2.5, toren: 3, bitti: 4 }[e];
     function adim(no, ad, alt) { return '<div class="' + (sira === no ? "ye-simdi" : sira > no ? "ye-bitti" : "") + '"><b>' + ad + "</b>" + alt + "</div>"; }
     return '<div class="ye-hero">' + KUPA + "<h2>" + k(o.ad) + "</h2><p>" + metin + '</p><span class="ye-sure">' + sure + "</span>"
       + '<div class="ye-adim">' + adim(1, "1 · Aday göster", aralik(o.aday_bas, o.aday_bit)) + adim(2, "2 · Oy ver", aralik(o.oy_bas, o.oy_bit)) + adim(3, "3 · Tören", gunAy(o.toren) + " " + saat(o.toren)) + "</div></div>";
@@ -214,7 +232,7 @@
     var kap = el("yeKap"); if (!kap || !S.d) return;
     if (!S.d.var) { kap.innerHTML = '<div class="bos">Şu an süren bir Yılın Enleri etkinliği yok. Geçmiş ödüller Siyaset Müzesi\'nde.</div>' + (typeof window.yilinEnleriArsivAc === "function" ? '<button type="button" class="btn ikinci" data-ye-arsiv="1">Geçmiş ödüller</button>' : ""); return; }
     var e = evre(S.d), dallar = (S.d.dallar || []).slice(), h = heroHtml(e);
-    if (S.d.benim && S.d.benim.engel && (e === "aday" || e === "oy")) h += '<div class="ye-uyari">' + k(S.d.benim.engel) + "</div>";
+    if (S.d.benim && S.d.benim.engel && (e === "aday" || e === "oy" || e === "final")) h += '<div class="ye-uyari">' + k(S.d.benim.engel) + "</div>";
     if (e === "toren" || e === "bitti") {
       var acik = dallar.filter(function (d) { return d.acik; }).sort(function (a, b) { return b.sira - a.sira; });
       var kapali = dallar.filter(function (d) { return !d.acik; }).sort(function (a, b) { return a.sira - b.sira; });
@@ -222,7 +240,7 @@
       if (acik.length) h += '<div class="ye-ust2">Açıklanan ödüller</div>' + acik.map(function (d) { return dalHtml(d, e); }).join("");
       if (kapali.length) h += '<div class="ye-ust2">Sıradaki ödüller</div>' + kapali.map(function (d) { return dalHtml(d, e); }).join("");
     } else {
-      dallar.sort(function (a, b) { return b.sira - a.sira; });
+      dallar.sort(function (a, b) { return (e === "final" || e === "bekle" ? Number(!!b.final) - Number(!!a.final) : 0) || b.sira - a.sira; });
       h += dallar.map(function (d) { return dalHtml(d, e); }).join("");
     }
     h += '<p class="ye-dip">Katılım: en az 24 saatlik hesap; her cihazdan aynı dalda bir kişi. Ödül para değildir: kalıcı rozet ve Siyaset Müzesi kaydı.</p>';
@@ -297,12 +315,14 @@
   async function oyVer(kod, adayId) {
     var d = dalBul(kod); if (!d || S.gonder) return;
     var a = (d.adaylar || []).filter(function (x) { return x.id === adayId; })[0]; if (!a) return;
+    var fin = evre(S.d) === "final" && !!d.final;
     var evet = typeof onayla === "function" ? await onayla(k(d.ad), "Oyun: <b>" + k(a.ad) + "</b>. Oy verdikten sonra değiştirilemez.", "Evet, oyumu ver") : true;
     if (!evet) return;
     S.gonder = true;
     try {
-      await API.rpc("yilin_enleri_oyla", { p_dal: kod, p_aday: adayId });
-      if (S.d && S.d.benim) { S.d.benim.oy = S.d.benim.oy || {}; S.d.benim.oy[kod] = adayId; S.d.oy = Number(S.d.oy || 0) + 1; if (S.o) S.o.oy = S.d.oy; }
+      await API.rpc(fin ? "yilin_enleri_final_oyla" : "yilin_enleri_oyla", { p_dal: kod, p_aday: adayId });
+      if (fin && S.d && S.d.benim) { S.d.benim.final = S.d.benim.final || {}; S.d.benim.final[kod] = adayId; S.d.final_oy = Number(S.d.final_oy || 0) + 1; if (S.o) S.o.final_oy = S.d.final_oy; }
+      else if (S.d && S.d.benim) { S.d.benim.oy = S.d.benim.oy || {}; S.d.benim.oy[kod] = adayId; S.d.oy = Number(S.d.oy || 0) + 1; if (S.o) S.o.oy = S.d.oy; }
       if (typeof toast === "function") toast("Oyun kaydedildi.");
       ekranCiz(); kartTazele();
     } catch (err) { hata(err); ekranYenile(true); }
@@ -360,9 +380,10 @@
 
   /* Evre başına bir kez (cihazda) kısa hatırlatma penceresi: aday gösterme, oylama, tören. Hesabı 24 saatten yeni olana gösterilmez. */
   function pencereDene() {
-    var o = S.o, e = evre(o); if (e !== "aday" && e !== "oy" && e !== "toren") return;
+    var o = S.o, e = evre(o); if (e !== "aday" && e !== "oy" && e !== "final" && e !== "toren") return;
     if (e === "aday" && Number(o.oneri) > 0) return;
     if (e === "oy" && Number(o.oy) > 0) return;
+    if (e === "final" && Number(o.final_oy) > 0) return;
     try { var p = D.durum.profil; if (p && p.olusturma && Date.now() - ms(p.olusturma) < 864e5) return; } catch (_) {}
     var anahtar = "so_ye_" + o.id + "_" + e; if (yerel(anahtar)) return;
     if (typeof modal !== "function" || el("yeKap")) return;
@@ -370,6 +391,7 @@
     S.bekle = 0; yerel(anahtar, "1"); stil();
     var b = { aday: ["Aday gösterme başladı", "Yılın siyasetçisi, gazetesi, belediye başkanı… " + Number(o.oneri_dal) + " dalda adayını göster. En çok gösterilen 3 isim finale kalır.", "Aday göster"],
               oy: ["Oylama başladı", "Finalistler belli oldu. Her dalda 1 oy hakkın var; sonuçlar 31 Aralık gecesi canlı törenle açıklanacak.", "Oy ver"],
+              final: ["Eşitlik çıktı: final oylaması", Number(o.final_dal) + " dalda birincilik eşit bitti. Eşit kalanlar arasında yeniden 1 oy hakkın var; oylama " + gunSaat(o.fin_bit) + "'da kapanıyor.", "Final oyunu ver"],
               toren: ["Ödül töreni başladı", "Ödüller birer birer açıklanıyor. Töreni izle, kazananları alkışla.", "Töreni izle"] }[e];
     var m = modal('<div class="ye-hero" style="margin:0 0 4px">' + KUPA + "<h2>" + k(o.ad) + "</h2><p><b>" + b[0] + ".</b> " + b[1] + "</p></div>"
       + '<button type="button" class="btn" data-ye-ac="1">' + b[2] + '</button><button type="button" class="btn ikinci" id="yeSonra">Sonra</button>');
@@ -398,11 +420,11 @@
     document.querySelectorAll("[data-ye-acik]").forEach(function (x) { var a = ms(x.getAttribute("data-ye-acik")); x.textContent = t >= a ? "açılıyor…" : kalan(a - t); });
     var e = evre(o), kap = el("yeKap"), simdi = Date.now();
     // Saat bir evre sınırını geçtiyse (aday gösterme/oylama/tören başı-sonu) özet sunucudan tazelenir; herkes aynı saniyede sormasın diye 2–20 sn dağıtılır.
-    var z = 0; ["aday_bas", "aday_bit", "oy_bas", "oy_bit", "toren", "toren_bit", "kapanis"].forEach(function (a) { if (o[a] && t >= ms(o[a])) z++; });
+    var z = 0; ["aday_bas", "aday_bit", "oy_bas", "oy_bit", "fin_bas", "fin_bit", "toren", "toren_bit", "kapanis"].forEach(function (a) { if (o[a] && t >= ms(o[a])) z++; });
     if (S.z == null) S.z = z;
     else if (z !== S.z) {
       S.z = z;
-      setTimeout(function () { ozetAl(true).then(function () { kartTazele(); if (el("yeKap")) ekranYenile(true); else pencereDene(); }, function () {}); }, 2000 + Math.random() * (z === 5 ? 4000 : 18000));
+      setTimeout(function () { ozetAl(true).then(function () { kartTazele(); if (el("yeKap")) ekranYenile(true); else pencereDene(); }, function () {}); }, 2000 + Math.random() * (t >= ms(o.toren) && t < ms(o.toren) + 60000 ? 4000 : 18000));
     }
     if (S.kartEvre !== e) { S.kartEvre = e; kartTazele(); }
     if (!kap || !S.d) return;
