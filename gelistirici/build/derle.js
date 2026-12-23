@@ -220,8 +220,6 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_logo.js'),'utf8')+'</script></body>');
 // 21.12.2026: Parti sosyal medya hesapları (parti_sosyal_*) — X/Instagram, moderatör onaylı, parti sayfasında düğme.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','parti_sosyal.js'),'utf8')+'</script></body>');
-// 21.12.2026: Kurum sosyal medya hesapları (kurum_sosyal_*) — bakanlık, valilik, belediye, dernek, baro… sayfalarında; moderatör kuyruğu ortak (mod_sosyal_*).
-html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','kurum_sosyal.js'),'utf8')+'</script></body>');
 // 22.12.2026: Genel Başkanlık Makamı (gbm_*) — makam, görev masaları, kadro, özgeçmiş, kurmay heyeti, disiplin masası, tüzük.
 // partiDetay ve partiTuzukEkrani'nı EN DIŞTAN sarar: parti_sekmeler.js ve diğer parti modüllerinden SONRA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','genel_baskanlik.js'),'utf8')+'</script></body>');

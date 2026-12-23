@@ -144,10 +144,10 @@
 
   /* ---------- moderatör ---------- */
   var MD = { sekme: 'bekleyen' };
-  var RET = ['Hesap bu parti/kuruma ait görünmüyor (profilde adı yok).', 'Kişisel hesap; resmî hesap olmalı.', 'Hesap bulunamadı ya da kapalı.',
+  var RET = ['Hesap bu partiye ait görünmüyor (profilde adı yok).', 'Kişisel hesap; resmî hesap olmalı.', 'Hesap bulunamadı ya da kapalı.',
     'Hesapta bölücü / yasa dışı içerik var.', 'Hesapta hakaret ya da müstehcen içerik var.', 'Gerçek bir siyasi parti ya da kurumun hesabı ya da taklidi.'];
   var DURUM = { bekliyor: 'Bekliyor', kabul: 'Onaylandı', ret: 'Reddedildi', kaldirildi: 'Kaldırıldı', degisti: 'Yerine başkası geçti' };
-  // 21.12.2026 (2): moderatör kuyruğu parti + kurum hesaplarını birlikte gösterir (mod_sosyal_*; sql/zz_20261221_kurum_sosyal.sql).
+  // 23.12.2026: kurum hesapları kaldırıldı; kuyrukta yalnız parti hesapları var (sql/zz_20261223_kurum_sosyal_kapat.sql).
   window.modPartiSosyalSayi = function () { return rpc('mod_sosyal_sayi').catch(function () { return rpc('mod_parti_sosyal_sayi'); }).catch(function () { return 0; }); };
 
   function gerekceSor(baslik, aciklama, cb) {
@@ -177,7 +177,7 @@
       (x.mevcut && sek === 'bekleyen' ? '<p class="kucuk">Şu an sayfada: @' + esc(x.mevcut) + ' (onaylanırsa yerine bu geçer)</p>' : '') +
       (x.neden && sek !== 'bekleyen' ? '<p class="kucuk" style="overflow-wrap:anywhere">' + esc(x.neden) + '</p>' : '');
     if (sek === 'bekleyen') {
-      h += '<p class="kucuk">Önce hesabı aç: ' + (x.kaynak === 'kurum' ? 'kurumun' : 'partinin') + ' resmî hesabı mı, profilde adı geçiyor mu, uygunsuz paylaşım var mı?</p>' +
+      h += '<p class="kucuk">Önce hesabı aç: partinin resmî hesabı mı, profilde adı geçiyor mu, uygunsuz paylaşım var mı?</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn altin" style="flex:1;min-width:130px;margin:0" data-k="' + esc(x.kaynak || 'parti') + '" data-kabul="' + Number(x.id) + '">Onayla</button>' +
         '<button class="btn ikinci" style="flex:1;min-width:130px;margin:0" data-k="' + esc(x.kaynak || 'parti') + '" data-ret="' + Number(x.id) + '">Reddet</button></div>';
     } else if (sek === 'aktif') {
@@ -193,7 +193,7 @@
       var l = d.liste || [];
       var sk = [['bekleyen', 'Bekleyen' + (d.bekleyen_sayi ? ' (' + d.bekleyen_sayi + ')' : '')], ['aktif', 'Yayında'], ['gecmis', 'Geçmiş']];
       var govde = '<div class="ps-sekme" id="psSek">' + sk.map(function (s) { return '<button class="' + (MD.sekme === s[0] ? 'on' : '') + '" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-        (MD.sekme === 'bekleyen' ? '<p class="alt" style="margin:0 2px 10px">Partilerin ve kurumların (bakanlık, valilik, belediye, dernek, baro, gazete, TV…) eklediği X ve Instagram hesapları. Onaylanan hesap ilgili sayfada herkese görünür. Hesabı açıp gerçekten o parti ya da kuruma ait olduğunu ve uygunsuz içerik olmadığını kontrol et; ret gerekçesi hesabı ekleyen yetkiliye gider.</p>' : '') +
+        (MD.sekme === 'bekleyen' ? '<p class="alt" style="margin:0 2px 10px">Partilerin eklediği X ve Instagram hesapları. Onaylanan hesap parti sayfasında herkese görünür. Hesabı açıp gerçekten o partiye ait olduğunu ve uygunsuz içerik olmadığını kontrol et; ret gerekçesi hesabı ekleyen yetkiliye gider.</p>' : '') +
         (l.length ? l.map(satir).join('') : '<div class="kart">' + (MD.sekme === 'bekleyen' ? 'Onay bekleyen hesap yok.' : 'Kayıt yok.') + '</div>');
       if (typeof iskelet === 'function') iskelet('Sosyal medya hesapları', govde, { geri: true });
       var kok = document.getElementById('icerik') || document;
@@ -201,7 +201,7 @@
       kok.querySelectorAll('[data-kabul]').forEach(function (b) {
         b.onclick = function () { b.disabled = true;
           rpc('mod_sosyal_karar', { p_kaynak: b.getAttribute('data-k') || 'parti', p_id: Number(b.getAttribute('data-kabul')), p_kabul: true, p_neden: null })
-            .then(function () { tst('Hesap onaylandı; sayfada görünüyor.'); S.onbellek = {}; if (window.kurumSosyalTazele) window.kurumSosyalTazele(); modPartiSosyalEkrani(); },
+            .then(function () { tst('Hesap onaylandı; sayfada görünüyor.'); S.onbellek = {}; modPartiSosyalEkrani(); },
                   function (err) { b.disabled = false; tst(hataYaz(err), true); modPartiSosyalEkrani(); }); };
       });
       kok.querySelectorAll('[data-ret]').forEach(function (b) {
@@ -216,7 +216,7 @@
         b.onclick = function () {
           gerekceSor(b.getAttribute('data-ad') + ' hesabını kaldır', 'Hesap sayfadan kalkar; yetkiliye gerekçe gider.', function (v, dug) {
             rpc('mod_sosyal_kaldir', { p_kaynak: b.getAttribute('data-k') || 'parti', p_id: Number(b.getAttribute('data-kaldir')), p_neden: v })
-              .then(function () { modalKapat(); tst('Hesap kaldırıldı.'); S.onbellek = {}; if (window.kurumSosyalTazele) window.kurumSosyalTazele(); modPartiSosyalEkrani(); }, function (err) { dug.disabled = false; tst(hataYaz(err), true); });
+              .then(function () { modalKapat(); tst('Hesap kaldırıldı.'); S.onbellek = {}; modPartiSosyalEkrani(); }, function (err) { dug.disabled = false; tst(hataYaz(err), true); });
           });
         };
       });

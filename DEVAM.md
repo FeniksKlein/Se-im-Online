@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-7 · KURUM SOSYAL MEDYA HESAPLARI KALDIRILDI (Ercan: "siyasi partiler hariç hepsinden kaldır")
+- **Kural:** X/Instagram hesabı yalnız siyasi partilerde. Bakanlık, valilik, belediye, dernek, baro, oda, sendika, gazete, TV, CB, TBMM, Yüksek Mahkeme'ye hesap EKLENMEZ; yeniden önerme.
+- **Sunucu (`kurum_sosyal_kapat_20261223`, `gelistirici/sql/zz_20261223_kurum_sosyal_kapat.sql`):** yayındaki 6 kurum hesabı kalktı (kayıt `oyun.kurum_sosyal`'da `kaldirildi`), yeni başvuru ve moderatöre bildirim yok, `mod_sosyal_*` yalnız parti. İşlev adları eski uygulama için duruyor. `oyun.kurum_bilgi/kurumlarim` KALIR (Randevu, Dernek Merkezi kullanıyor).
+- **Ekran:** `kurum_sosyal.js` ve testi silindi; `parti_sosyal.js` moderatör yazıları yalnız partiye göre.
+
 ## 23.12.2026 — 2026.12.23-6 · YÖNETİME YAZ HATALARI (Ercan: "destek taleplerini cevapla, hata bulursan düzelt")
 - **#3371 bildirim (ekran, `bildirim_merkezi.js`):** adında "Savunma" geçen şirketin bildirimleri "Adliye'ye git" gösteriyordu. Yeni rota `sirket` (Şirketlerime git); "Millî/Siber Savunma" artık Adliye'ye sayılmaz.
 - **#3371 makam yardımcısı (sunucu CANLIDA, `destek_duzeltmeleri_20261223`):** bakan/belediye/vali yardımcılığı siyasi geçmişe (`oyuncu_kart`, `milletvekili_ozgecmis`) ve makam plakası görünümüne (`m2_makamda`) eklendi.

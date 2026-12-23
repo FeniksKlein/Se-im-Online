@@ -645,7 +645,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 23.12.2026: Kütüphanem — satın alınan kitaplar (yalnız okur; medya_denetimi'nden SONRA).
   'zz_20261223_kutuphane.sql',
   // 23.12.2026: destek #3371, #3325 (yerinde yamalar; en sonda).
-  'zz_20261223_destek_duzeltmeleri.sql'];
+  'zz_20261223_destek_duzeltmeleri.sql',
+  // 23.12.2026: Kurum sosyal medya hesapları kaldırıldı, yalnız partilerde (kurum_sosyal'dan SONRA).
+  'zz_20261223_kurum_sosyal_kapat.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
