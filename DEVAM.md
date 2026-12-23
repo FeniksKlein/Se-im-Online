@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 · SİYASİ PUSULA: MİLLİYETÇİLİK AYRI ÖLÇÜLÜYOR (Ercan: "partiler yanlış sonuç verdiğini söylüyor… hep partilerin güncel ideolojisinden alsın")
+- **Sorun:** 3 toplum sorusu tek eksendeydi; "Önce millî çıkar" diyen gelenekçi sayılıyor, Jön Parti (milliyetçi + Türk milliyetçisi + Kemalist) "Muhafazakâr merkez" çizgisinde çıkıyordu.
+- **Çözüm (CANLIDA; migration `siyasi_pusula_millet_ekseni_20261223`, `gelistirici/sql/zz_20261223_pusula_millet_ekseni.sql` = `migrations/20261223_pusula_millet_ekseni.sql`):** üç ölçü: ekonomi, gelenek, millet (`oyun.pusula_ideoloji.gelenek/millet`). `oyun.pusula_konum(cevaplar)` çizgiyi, `oyun.pusula_yakin` partileri verir. Yeni çizgiler: Milliyetçi merkez, Milliyetçi sağ, Milliyetçi muhafazakâr, Muhafazakâr halkçı. Eski `pusula_cizgi`/`pusula_partiler` artık kullanılmaz.
+- Parti yeri her açılışta `parti_kimlik.ideolojiler`den hesaplanır, kopyası tutulmaz. Sonuç kayıtlı cevaplardan yeniden hesaplanır (yeniden çözmek gerekmez; `pusula.cizgi` sütunu eski çözenlerde eski değerdedir, okunmaz).
+- **Yeni ideoloji eklenirse** `oyun.pusula_ideoloji`ye de satır ekle; soru sırası değişirse `pusula_konum`u güncelle. Ekran değişmedi, sürüm artırılmadı.
+- **Test:** 243 cevap diziliminin tamamı; Milliyetçi merkez 12/12'de Jön ilk 3'te, Muhafazakâr merkez/sağda hiç yok; ideoloji değişince sonuç anında değişiyor (geri alınan işlem).
+
 ## 23.12.2026 — 2026.12.23-1 · KÜRSÜ'DE PARTİ LOGOSU + BAKANLIK AMBLEMİ (#3367 justaperson; Ercan: "Tamam ekle yap cevapla kapat")
 - **Parti:** genel başkan, GBY, sözcü ve il başkanı paylaşınca (kişisel ya da parti adına) profil yerinde parti logosu; onaylı logo yoksa oyunun amblemi. Boy herkeste aynı (44 px, köşesi yuvarlak kare); makam çerçevede: altın = Genel Başkan/vekili, gümüş = GBY ve sözcü, sade = il teşkilatı. Kişisel paylaşımda unvan o partinin kısaltmasıyla başlamıyorsa (parti değiştirmiş) logo çıkmaz.
 - **Bakanlık:** yalnız bakanlık adına paylaşımda oyuna özel sabit amblem (simge/renk `bakanlik_masasi.js` → `window.bakanlikSimge`; sonradan kurulan bakanlıklar adına göre `kursu.js` BAK_EK, eşleşmezse bina). Bakanlık logosu yüklenmez, gerçek kurum amblemi kullanılmaz.

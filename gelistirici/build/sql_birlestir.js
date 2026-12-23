@@ -48,6 +48,7 @@ const KOSULLU = {
   'zz_20261222_belediye_yardim_tum.sql': ['oyun.belediye_yardim'],
   'zz_20261222_belediye_yardim.sql': ['oyun.makam_yardimci', 'oyun.zamanlayici_adim', 'oyun.bakanlik_kasa', 'oyun.belediye_sehir_hareket'],
   'zz_20261222_siyasi_pusula.sql': ['oyun.parti_kimlik'],
+  'zz_20261223_pusula_millet_ekseni.sql': ['oyun.pusula', 'oyun.pusula_ideoloji'],
   'zz_20261222_gorusme_kanal.sql': ['oyun.gorusme', 'oyun.sohbet_grup', 'oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.moderatorler'],
   // 22.12.2026: Makam görevleri + kurum anketi; canlıda migration'la kurulmuş makam ajandası eklerine, il başkanlığı, GBY yetki, oda, baro, dünya masası, mahkeme ve dernek oylaması tablolarına dayanır.
   'zz_20261222_anket_sonuc_gorunurluk.sql': ['oyun.kurum_anket', 'oyun.dernek_oylama', 'oyun.il_baskanlik'],
@@ -602,7 +603,7 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // gorusme_kapat / gorusme_tick / gorusme_merkez / gorusme_ozet / gorusme_beyan ve kurum_anket_ozet'i yerinde yamalar: ikisinden de SONRA gelmeli.
   'zz_20261222_kriz_masasi.sql',
   // 22.12.2026: Yılın Enleri ödül gecesi (aday gösterme › oylama › 31 Aralık canlı tören; rozet arena_odul'a) ve Siyasi Pusula (yeni oyuncuya 5 soru + en yakın 3 parti).
-  'zz_20261222_yilin_enleri.sql', 'zz_20261222_siyasi_pusula.sql',
+  'zz_20261222_yilin_enleri.sql', 'zz_20261222_siyasi_pusula.sql', 'zz_20261223_pusula_millet_ekseni.sql',
   // 22.12.2026: Siyaset Yarışması her cuma 20.30 (sy_tick'i yerinde yamalar; yarışma dosyalarından SONRA).
   'zz_20261222_siyaset_yarismasi_cuma.sql', 'zz_20261222_siyaset_yarismasi_hep_cuma.sql',
   // 22.12.2026: Belediyelere bakanlık yardımı (başvuru, karar, doğrudan gönderme). bk_tur_ad'ı yeniler: bakanlik_defteri'nden SONRA.
