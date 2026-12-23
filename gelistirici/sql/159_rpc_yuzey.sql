@@ -343,7 +343,7 @@ declare
     'stant_gonullu_ol', 'stant_ziyaret', 'stantlar', 'surum', 'tanitim_tamam', 'tarih_arsivi',
     'tcmb_baskan_ata', 'tcmb_baskan_gorevden_al', 'tcmb_teklif_yanit', 'tebrik_et', 'teskilat_ac2', 'teskilat_gorev_al',
     'teskilat_gorev_ver', 'teskilatlar', 'ticaret_gecmisim', 'topla', 'uc_etkinlik_iptal', 'uc_etkinlik_islem',
-    'uc_etkinlik_panel', 'uc_kitap_islem', 'uc_kitap_panel', 'kitap_rekabet', 'kitap_imza_islem', 'uc_medya_bagis', 'uc_medya_panel', 'uc_tarim_islem',
+    'uc_etkinlik_panel', 'uc_kitap_islem', 'uc_kitap_panel', 'kutuphanem', 'kutuphane_oku', 'kitap_rekabet', 'kitap_imza_islem', 'uc_medya_bagis', 'uc_medya_panel', 'uc_tarim_islem',
     'uc_tarim_panel', 'ulke_karnesi', 'uygulama_ayar', 'uzaktan_kontrol_ayarla', 'uzaktan_kontrol_ayarlari', 'uzaktan_kontrol_durum',
     'uzaktan_kontrol_yayin', 'vaat_hesapla', 'vaat_secenekleri', 'vaat_yaz', 'vaatlerim', 'vadeli_ac',
     'vadeli_boz', 'varlik_fonu_aktar', 'vatandaslik', 'vekalet_paneli', 'vergi_kanun_teklif', 'vergi_karnem',

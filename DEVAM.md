@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-5 · KÜTÜPHANEM (Ercan: "satın aldığımız kitapların olduğu ve istediğimizde okuyabileceğimiz kütüphane")
+- **Ekran (`gelistirici/www/kitap_vitrini.js`):** Kitaplar › yeni sekme **Kütüphanem** (Vitrin'in yanında): kapaklı raf, arama, Hepsi/Okunacak/Bitirdiğim, "Kaldığın yerden devam et". Okuyucu: yazı boyu, gece rengi, yüzde, kaldığı yer (yalnız o cihazda, localStorage `kt_okuma_<oyuncu>`).
+- **Sunucu (`kutuphane_20261223`, `gelistirici/sql/zz_20261223_kutuphane.sql`; yalnız okur):** `kutuphanem()` (metinsiz liste, vitrinden kalkan kitaplar dahil) ve `kutuphane_oku(id)` (yalnız satın alan/yazar; yönetimin kaldırdığı kitap açılmaz). İşlevler sunucuda yoksa ekran vitrin verisiyle çalışır, yalnız vitrinden kalkanlar görünmez.
+- **Test:** `gelistirici/test/kutuphane_arayuz.js` 390/320 TAMAM.
+
 ## 23.12.2026 — 2026.12.23-4 · KANUN TEKLİFİNDE YANILTMA ÖNLEMİ (Ercan: "yanıltmalı teklif verenler olmasın… önlem al", "İşle")
 - **Olay:** "Erken seçim." başlıklı kural kanunu (#2534, memoizmir) aslında servet vergisini ‰10 yapıyordu. Yönetim kararıyla gündemden kaldırıldı, ceza yok (formda servet vergisi ilk sırada ve o günkü oranı ‰10 hazır geliyordu). #2539'un başlığı "Damga Vergisi: %4 → %40" yapıldı.
 - **Sunucu (CANLIDA; `kanun_resmi_baslik_20261223`, `_b`, `kanun_yaniltma_onlem_20261223`; `gelistirici/sql/zz_20261223_kanun_yaniltma_onlem.sql`):** sonucu olan tekliflerde başlığı sistem yazar (`oyun.kanun_resmi_baslik`), oyuncunun başlığı gerekçede kalır; seçilen kural/vergi yazıda geçmiyorsa ya da değer değişmemişse teklif alınmaz (`kanun_konu_uyusmaz`, tetikleyici `kanun_onlem`); "erken seçim" başlığı gerçek önergeye yönlenir; gerekçenin başına sonuç ya da "tavsiye niteliğindedir" notu eklenir. Yeni kural eklenirse `kanun_konu_uyusmaz`'a kelimeleri de ekle (eklenmezse denetlenmez).
