@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 · YILIN ENLERİ: ADAY LİSTESİ TAM VE ADİL (Ercan: "Yayına al")
+- **Sorun:** belediye başkanı, vali, bakan ve genel başkan dallarında alfabetik ilk 25 kişi görünüyordu (97 başkanın 72'si gizli); adın altında başkanlık ili değil ikamet ili yazıyordu.
+- **Çözüm (CANLIDA; migration `yilin_enleri_aday_listesi_20261223`, `gelistirici/sql/zz_20261223_yilin_enleri_aday_listesi.sql`):** `oyun.ye_makam_liste(kural, oyuncu)`; `yilin_enleri_ara` ve `ye_hedef` yerinde yamalandı. Şartı taşıyan herkes listelenir, sıra oyuncuya göre karışık ama sabit, altta "MKP · Kars Belediye Başkanı" / "Eski …", il / bakanlık / parti adıyla arama. Ekran değişmedi, sürüm artırılmadı.
+- **Test:** 97 başkan, 156 vali, 29 bakan, 26 genel başkan listeleniyor (en çok 20 ms); iki oyuncuda sıra farklı; diğer dalların araması aynı.
+
 ## 23.12.2026 · SİYASİ PUSULA: MİLLİYETÇİLİK AYRI ÖLÇÜLÜYOR (Ercan: "partiler yanlış sonuç verdiğini söylüyor… hep partilerin güncel ideolojisinden alsın")
 - **Sorun:** 3 toplum sorusu tek eksendeydi; "Önce millî çıkar" diyen gelenekçi sayılıyor, Jön Parti (milliyetçi + Türk milliyetçisi + Kemalist) "Muhafazakâr merkez" çizgisinde çıkıyordu.
 - **Çözüm (CANLIDA; migration `siyasi_pusula_millet_ekseni_20261223`, `gelistirici/sql/zz_20261223_pusula_millet_ekseni.sql` = `migrations/20261223_pusula_millet_ekseni.sql`):** üç ölçü: ekonomi, gelenek, millet (`oyun.pusula_ideoloji.gelenek/millet`). `oyun.pusula_konum(cevaplar)` çizgiyi, `oyun.pusula_yakin` partileri verir. Yeni çizgiler: Milliyetçi merkez, Milliyetçi sağ, Milliyetçi muhafazakâr, Muhafazakâr halkçı. Eski `pusula_cizgi`/`pusula_partiler` artık kullanılmaz.
