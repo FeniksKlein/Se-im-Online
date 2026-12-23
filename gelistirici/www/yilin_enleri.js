@@ -80,6 +80,7 @@
       + ".ye-bos{font-size:14px;color:var(--mut,#98a4c4);margin:8px 0 0;line-height:1.45}"
       + ".ye-ara input{width:100%;min-width:0;box-sizing:border-box;min-height:50px;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;color-scheme:dark}"
       + ".ye-ara input::placeholder{color:var(--mut,#98a4c4)}.ye-ara label{display:block;font-size:15px;font-weight:700;margin:10px 0 6px}"
+      + ".ye-say{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mut,#98a4c4);min-height:20px}.ye-devam{min-height:48px;margin-top:10px}"
       + ".ye-liste{margin-top:6px;max-height:48vh;overflow:auto;-webkit-overflow-scrolling:touch}"
       + ".ye-ust2{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#98a4c4);margin:16px 2px 8px}"
       + ".ye-dip{font-size:13px;line-height:1.5;color:var(--mut,#98a4c4);text-align:center;margin:14px 6px}"
@@ -243,27 +244,45 @@
   /* ---------- aday gösterme penceresi ---------- */
   function adayPencere(kod) {
     var d = dalBul(kod); if (!d || typeof modal !== "function") return;
-    var oyuncu = d.tur === "oyuncu", ne = { oyuncu: "oyuncunun adını", gazete: "gazetenin adını", tv: "kanalın adını", kitap: "kitabın adını", dernek: "derneğin adını", parti: "partinin adını", sirket: "şirketin adını" }[d.tur] || "adını";
+    var makamIl = /^(bel|vali|mv|il_bsk)$/.test(d.kural), ne = { oyuncu: makamIl ? "oyuncu ya da il adı" : d.kural === "bakan" ? "oyuncu ya da bakanlık adı" : d.kural === "gb" ? "oyuncu ya da parti adı" : "oyuncunun adını", gazete: "gazetenin adını", tv: "kanalın adını", kitap: "kitabın adını", dernek: "derneğin adını", parti: "partinin adını", sirket: "şirketin adını" }[d.tur] || "adını";
     var m = modal('<div class="ye-ara"><h3 style="font-size:19px;font-weight:850;margin:0">' + k(d.ad) + '</h3><p class="alt" style="margin:4px 0 0">' + k(d.aciklama) + "</p>"
       + '<label for="yeAraKutu">Adayını ara</label><input id="yeAraKutu" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="' + k(ne.charAt(0).toUpperCase() + ne.slice(1)) + ' yaz">'
-      + '<div class="ye-liste" id="yeAraListe"><p class="ye-bos">' + (oyuncu ? "Aramak için en az 2 harf yaz." : "Yükleniyor…") + "</p></div>"
+      + '<p class="ye-say" id="yeAraSay" aria-live="polite"></p><div class="ye-liste" id="yeAraListe"><p class="ye-bos">' + "Yükleniyor…" + "</p></div>"
       + '<button type="button" class="btn ikinci" data-ye-kapat="1">Vazgeç</button></div>');
     var kutu = m.querySelector("#yeAraKutu"), liste = m.querySelector("#yeAraListe"), zam = null;
-    function ara() {
-      var q = String(kutu.value || "").trim(), no = ++S.araNo;
-      API.rpc("yilin_enleri_ara", { p_dal: kod, p_q: q }).then(function (v) {
-        if (no !== S.araNo || !liste.isConnected) return;
-        var l = (v && v.liste) || [];
-        if (v && v.yaz) { liste.innerHTML = '<p class="ye-bos">Aramak için en az 2 harf yaz.</p>'; return; }
-        liste.innerHTML = l.length ? l.map(function (a) {
-          return '<button type="button" class="ye-aday" data-ye-sec="' + k(a.hedef) + '"><span class="ye-ad"><b>' + k(a.ad) + "</b>" + (a.alt ? "<small>" + k(a.alt) + "</small>" : "") + '</span><span class="ye-oyrz">Seç</span></button>';
-        }).join("") : '<p class="ye-bos">Bu dalda “' + k(q) + "” ile eşleşen aday yok." + (oyuncu ? " Bu dalın şartını taşıyan oyuncular listelenir." : "") + "</p>";
-      }, function (err) { if (no === S.araNo && liste.isConnected) liste.innerHTML = '<p class="ye-bos">' + k(typeof hataCevir === "function" ? hataCevir(err.message) : err.message) + "</p>"; });
+    var say = m.querySelector("#yeAraSay"), q = "", hepsi = {}, gelen = 0, toplam = 0, yukleniyor = false;
+    /* 23.12.2026: her dalda TAM liste — 50'şer gelir, aşağı kaydırınca ya da düğmeyle devamı yüklenir. */
+    function satir(a) {
+      return '<button type="button" class="ye-aday" data-ye-sec="' + k(a.hedef) + '"><span class="ye-ad"><b>' + k(a.ad) + "</b>" + (a.alt ? "<small>" + k(a.alt) + "</small>" : "") + '</span><span class="ye-oyrz">Seç</span></button>';
     }
+    function getir(ilk) {
+      if (!ilk && (yukleniyor || gelen >= toplam)) return;
+      var no = ilk ? ++S.araNo : S.araNo; yukleniyor = true;
+      if (ilk) { q = String(kutu.value || "").trim(); }
+      API.rpc("yilin_enleri_liste", { p_dal: kod, p_q: q, p_ofset: ilk ? 0 : gelen, p_adet: 50 }).then(function (v) {
+        if (no !== S.araNo || !liste.isConnected) return;
+        yukleniyor = false;
+        var l = (v && v.liste) || [];
+        if (ilk) { hepsi = {}; gelen = 0; liste.innerHTML = ""; liste.scrollTop = 0; }
+        toplam = l.length ? Number(v.toplam || 0) : gelen; gelen += l.length;
+        var eski = liste.querySelector("[data-ye-devam]"); if (eski) eski.remove();
+        var yeni = l.filter(function (a) { if (hepsi["h" + a.hedef]) return false; hepsi["h" + a.hedef] = 1; return true; });
+        if (!gelen) { say.textContent = ""; liste.innerHTML = '<p class="ye-bos">' + (q ? "Bu dalda “" + k(q) + "” ile eşleşen aday yok. Bu dalın şartını taşıyanlar listelenir." : "Bu dalda henüz aday olabilecek kimse yok.") + "</p>"; return; }
+        liste.insertAdjacentHTML("beforeend", yeni.map(satir).join("") + (gelen < toplam ? '<button type="button" class="btn ikinci ye-devam" data-ye-devam="1">Devamını göster · ' + sayi(toplam - gelen) + " aday daha</button>" : ""));
+        say.textContent = (q ? "Bulunan: " : "Toplam ") + sayi(toplam) + (q ? "" : " aday") + (gelen < toplam ? " · aşağı kaydır, devamı gelir" : "");
+      }, function (err) {
+        if (no !== S.araNo || !liste.isConnected) return;
+        yukleniyor = false; var ileti = typeof hataCevir === "function" ? hataCevir(err.message) : err.message;
+        if (ilk) { say.textContent = ""; liste.innerHTML = '<p class="ye-bos">' + k(ileti) + "</p>"; } else hata(err);
+      });
+    }
+    function ara() { getir(true); }
+    liste.addEventListener("scroll", function () { if (liste.scrollHeight - liste.scrollTop - liste.clientHeight < 260) getir(false); }, { passive: true });
     kutu.addEventListener("input", function () { clearTimeout(zam); zam = setTimeout(ara, 380); });
     m.addEventListener("click", function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest("[data-ye-sec],[data-ye-kapat]") : null; if (!t) return;
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-ye-sec],[data-ye-kapat],[data-ye-devam]") : null; if (!t) return;
       if (t.hasAttribute("data-ye-kapat")) { modalKapat(); return; }
+      if (t.hasAttribute("data-ye-devam")) { getir(false); return; }
       if (S.gonder) return; S.gonder = true; t.disabled = true;
       API.rpc("yilin_enleri_oner", { p_dal: kod, p_hedef: t.getAttribute("data-ye-sec") }).then(function (v) {
         S.gonder = false;
@@ -272,7 +291,7 @@
         ekranCiz(); kartTazele();
       }, function (err) { S.gonder = false; t.disabled = false; hata(err); });
     });
-    if (!oyuncu || d.kural === "gb" || d.kural === "bel" || d.kural === "bakan" || d.kural === "vali") ara();
+    ara();
   }
 
   async function oyVer(kod, adayId) {

@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-2 · YILIN ENLERİ: BÜTÜN DALLARDA TAM LİSTE (Ercan: "diğer tüm adaylıklarda böyle bir listeleme olabilsin… kalanı göremiyoruz")
+- **Sunucu (CANLIDA; `yilin_enleri_tam_liste_20261223`, `gelistirici/sql/zz_20261223_yilin_enleri_tam_liste.sql`):** yeni RPC `yilin_enleri_liste(p_dal, p_q, p_ofset, p_adet)` → 50'şer sayfa + `toplam`. Sıra: son 7 günde girenler önce, içinde oyuncuya göre karışık ama sabit; kitaplar en çok satandan. `ye_makam_liste`'ye milletvekili ve il başkanı eklendi. Eski `yilin_enleri_ara` buna köprü (300 satır).
+- **Ekran (canlı paket 2026.12.23-2):** `yilin_enleri.js` aday penceresi yazmadan dolu açılır; "Toplam 4.536 aday", kaydırınca / "Devamını göster" ile sürer; arama ipucu dala göre ("Oyuncu ya da il adı yaz").
+- **Test:** canlıda 17 dal (en çok 23 ms, sayfalar çakışmıyor, listelenen herkes aday gösterilebiliyor); `yilin_enleri_arayuz.js` 390/320 TAMAM.
+
 ## 23.12.2026 · YILIN ENLERİ: ADAY LİSTESİ TAM VE ADİL (Ercan: "Yayına al")
 - **Sorun:** belediye başkanı, vali, bakan ve genel başkan dallarında alfabetik ilk 25 kişi görünüyordu (97 başkanın 72'si gizli); adın altında başkanlık ili değil ikamet ili yazıyordu.
 - **Çözüm (CANLIDA; migration `yilin_enleri_aday_listesi_20261223`, `gelistirici/sql/zz_20261223_yilin_enleri_aday_listesi.sql`):** `oyun.ye_makam_liste(kural, oyuncu)`; `yilin_enleri_ara` ve `ye_hedef` yerinde yamalandı. Şartı taşıyan herkes listelenir, sıra oyuncuya göre karışık ama sabit, altta "MKP · Kars Belediye Başkanı" / "Eski …", il / bakanlık / parti adıyla arama. Ekran değişmedi, sürüm artırılmadı.

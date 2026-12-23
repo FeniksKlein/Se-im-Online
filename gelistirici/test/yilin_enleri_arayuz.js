@@ -48,8 +48,9 @@ function sahte() {
     if (fn === 'durum') return { profil: { kad: 'ben', il_id: 34, olusturma: iso(t - 30 * 24 * SA), rehber: { karsilama: iso(t - 9e5) }, yetkiler: { liste: [] }, cuzdan: { para: 1e6 }, makamlar: [] }, okunmamis: {}, takvim: [], simdi: iso(t) };
     if (fn === 'yilin_enleri_durum') return ozet(t);
     if (fn === 'yilin_enleri_detay') return detay(t);
-    if (fn === 'yilin_enleri_ara') { const q = String(a.p_q || ''); if (q.length < 2 && a.p_dal === 'siyasetci') return { liste: [], yaz: true };
-      return { yaz: false, liste: [{ hedef: 'u1', ad: 'Ahmet Karadenizlioğulları', alt: 'CYP · İzmir' }, { hedef: 'u2', ad: 'Ahsen Demir', alt: 'Bağımsız · Afyonkarahisar' }] }; }
+    if (fn === 'yilin_enleri_liste') { const q = String(a.p_q || '').toLowerCase(), T = [];
+      for (let n = 1; n <= 120; n++) T.push(n === 1 ? { hedef: 'u1', ad: 'Ahmet Karadenizlioğulları', alt: 'CYP · Afyonkarahisar Belediye Başkanı' } : { hedef: 'u' + n, ad: 'Oyuncu ' + n, alt: 'Bağımsız · Kars' });
+      const l = T.filter(x => x.ad.toLowerCase().includes(q)); return { yaz: false, toplam: l.length, ofset: a.p_ofset, liste: l.slice(a.p_ofset, a.p_ofset + a.p_adet) }; }
     if (fn === 'yilin_enleri_oner') { W.__oneri[a.p_dal] = { hedef: a.p_hedef, ad: 'Ahmet Karadenizlioğulları' }; return { tamam: true, dal: a.p_dal, hedef: a.p_hedef, ad: 'Ahmet Karadenizlioğulları', alt: 'CYP · İzmir' }; }
     if (fn === 'yilin_enleri_oyla') { if (W.__oy[a.p_dal]) throw new Error('Bu dalda oyunu zaten kullandın.'); W.__oy[a.p_dal] = a.p_aday; return { tamam: true, dal: a.p_dal, aday: a.p_aday }; }
     if (fn === 'yilin_enleri_alkisla') { if (!W.__alkis.includes(a.p_dal)) W.__alkis.push(a.p_dal); return { tamam: true, dal: a.p_dal, alkis: 38 }; }
@@ -88,9 +89,17 @@ const kucuk = p => p.evaluate(() => [...document.querySelectorAll('#yeKap button
     await p.screenshot({ path: path.join(klasor, gen + '_2_aday.png') });
     await p.click('#yeKap [data-ye-dal="siyasetci"] [data-ye-oner]');
     await p.waitForSelector('#yeAraKutu');
+    // 23.12.2026: her dalda tam liste — yazmadan 50, kaydırınca ve düğmeyle devamı, sonunda 120
+    await p.waitForSelector('#yeAraListe [data-ye-sec]', { timeout: 5000 });
+    const adet = () => p.evaluate(() => document.querySelectorAll('#yeAraListe [data-ye-sec]').length);
+    assert.equal(await adet(), 50); assert.match(await p.textContent('#yeAraSay'), /Toplam 120 aday/);
+    await p.screenshot({ path: path.join(klasor, gen + '_3_tam.png') });
+    await p.evaluate(() => { const l = document.getElementById('yeAraListe'); l.scrollTop = l.scrollHeight; }); await p.waitForFunction(() => document.querySelectorAll('#yeAraListe [data-ye-sec]').length === 100, null, { timeout: 4000 });
+    await p.evaluate(() => document.querySelector('#yeAraListe [data-ye-devam]').click()); await p.waitForFunction(() => document.querySelectorAll('#yeAraListe [data-ye-sec]').length === 120, null, { timeout: 4000 });
+    assert.equal(await p.evaluate(() => !!document.querySelector('#yeAraListe [data-ye-devam]')), false);
     assert.equal(await p.evaluate(() => parseFloat(getComputedStyle(document.getElementById('yeAraKutu')).fontSize) >= 16), true, gen + ': arama kutusu 16 px altında');
     await p.fill('#yeAraKutu', 'ah');
-    await p.waitForSelector('#yeAraListe [data-ye-sec]', { timeout: 5000 });
+    await p.waitForFunction(() => document.querySelectorAll('#yeAraListe [data-ye-sec]').length === 1, null, { timeout: 5000 });
     await p.screenshot({ path: path.join(klasor, gen + '_3_ara.png') });
     assert.deepEqual(await kucuk(p), [], gen + ': arama penceresinde küçük düğme');
     await p.click('#yeAraListe [data-ye-sec="u1"]');

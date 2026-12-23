@@ -630,7 +630,7 @@ const YUK = window.YUK = (function(){
   ["sirket_masasi","sirket_kapat_onizle"].forEach(f => OKU.add(f)); // 22.12.2026: Şirket Masası — yalnız okuyan çağrılar
   ["kurum_anket_merkez","kurum_anket_ozet"].forEach(f => OKU.add(f)); // 22.12.2026: Anketler — yalnız okuyan çağrılar (STABLE)
   ["kriz_masasi_merkez","kriz_masasi_detay","kriz_masasi_adaylar","mod_kurum_anketler"].forEach(f => OKU.add(f)); // 22.12.2026: Kriz Masası + anket denetimi — yalnız okuyan çağrılar (STABLE)
-  ["yilin_enleri_durum","yilin_enleri_detay","yilin_enleri_ara","yilin_enleri_arsiv","pusula_durum"].forEach(f => OKU.add(f)); // 22.12.2026: Yılın Enleri + Siyasi Pusula — yalnız okuyan çağrılar
+  ["yilin_enleri_durum","yilin_enleri_detay","yilin_enleri_ara","yilin_enleri_liste","yilin_enleri_arsiv","pusula_durum"].forEach(f => OKU.add(f)); // 22.12.2026: Yılın Enleri + Siyasi Pusula — yalnız okuyan çağrılar
   const onb = new Map(), ucusta = new Map();
   let hataSay = 0, bekleSon = 0, nesil = 0, sonEtkilesim = 0;
   const sil = () => { onb.clear(); nesil++; };
