@@ -259,6 +259,7 @@ async function gazeteEkrani(id, veri) {
     basinForm('Gazeteye abone ol', `<p>${e(g.ad)} için cüzdanından ${tlYaz(g.abonelik_ucret)} ödenir. Abonelik bitişi işlemden sonra gösterilir.</p>`, 'Öde ve abone ol', 'gazete_abone_ol', () => ({ p_gazete: g.id }), r => gazeteEkrani(g.id, r));
   }, 'altin'));
   eylem.appendChild(basinDugme('Bu gazeteye bağış yap', () => aliciBagisModal('gazete',g.id,g.ad), 'ikinci'));
+  if (g.satilik && !g.sahibim) eylem.appendChild(basinDugme('Bu gazete satılık · ' + tlYaz(g.satilik.fiyat), () => imAc(Number(g.satilik.id)), 'altin'));
   if (g.sahibim || (g.yazarlar || []).some(y => y.benim)) eylem.appendChild(basinDugme('Yazı yayımla', () => gazeteYayinModal(g), 'altin'));
   if (g.sahibim) {
     const yon = $('#gazYonetim');
@@ -267,6 +268,7 @@ async function gazeteEkrani(id, veri) {
     yer.appendChild(basinDugme('Kasadan para çek', () => basinForm('Gazete geliri çek', `<p class="alt">Kasa: ${tlYaz(g.kasa)}</p>` + basinAlan('gazMiktar', 'Çekilecek tutar (₺)', 'type="number" min="100" step="1" required'), 'Cüzdanıma aktar', 'gazete_para_cek', m => ({ p_gazete: g.id, p_miktar: +$('#gazMiktar', m).value }), r => gazeteEkrani(g.id, r))));
     yer.appendChild(basinDugme('Slogan ve abonelik ayarları', () => basinForm('Gazete ayarları', basinAlan('gazSlogan', 'Slogan', 'maxlength="100"', g.slogan) + basinAlan('gazAbone', 'Aylık abonelik (₺) — ücretsiz için 0', 'type="number" min="0" step="1" required', g.abonelik_ucret), 'Kaydet', 'gazete_ayar', m => ({ p_gazete: g.id, p_slogan: $('#gazSlogan', m).value, p_abonelik: +$('#gazAbone', m).value }), r => gazeteEkrani(g.id, r))));
     yer.appendChild(basinDugme('Köşe yazarı işe al', () => basinForm('Yazarlık teklifi', basinAlan('gazKad', 'Oyuncunun kullanıcı adı', 'required maxlength="20"') + basinAlan('gazUcret', 'Yazı başına ücret (₺)', 'type="number" min="0" max="10000" step="1" required', 0), 'Teklif gönder', 'gazete_yazar_teklif', m => ({ p_gazete: g.id, p_kad: $('#gazKad', m).value.trim(), p_ucret: +$('#gazUcret', m).value }), r => gazeteEkrani(g.id, r))));
+    if ('satilik' in g) yer.appendChild(g.satilik ? basinDugme('Satılık ilanını aç · ' + tlYaz(g.satilik.fiyat), () => imAc(Number(g.satilik.id)), 'ikinci') : basinDugme('Gazeteyi satışa çıkar', () => ilanGazeteSat(g.id), 'ikinci'));
     for (const y of g.yazarlar || []) {
       const el = document.createElement('div'); el.className = 'basin-yazar';
       el.innerHTML = `<b>${e(y.kad)}</b><div class="kucuk">Yazı başına ${tlYaz(y.ucret)}</div>`;

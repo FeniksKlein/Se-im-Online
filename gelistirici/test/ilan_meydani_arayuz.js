@@ -11,6 +11,7 @@ const TARIFE = [
   { kod: 'ilan_emlak', ad: 'Emlak ilanı', tutar: 750, gun: 30, aciklama: 'Konut, işyeri ve arsa ilanı 30 gün yayında kalır.' },
   { kod: 'ilan_hisse', ad: 'Şirket hissesi ilanı', tutar: 1000, gun: 30, aciklama: 'Şirket hissesi ilanı 30 gün yayında kalır.' },
   { kod: 'ilan_sirket', ad: 'Satılık şirket ilanı', tutar: 2000, gun: 30, aciklama: 'Şirketin tamamı için ilan 30 gün yayında kalır.' },
+  { kod: 'ilan_gazete', ad: 'Satılık gazete ilanı', tutar: 1500, gun: 30, aciklama: 'Gazete ilanı 30 gün yayında kalır.' },
   { kod: 'vitrin', ad: 'Vitrin', tutar: 3000, gun: 3, aciklama: 'İlan Meydanı açılışındaki vitrinde fotoğraflı kart olarak görünür.' },
   { kod: 'ust_sira', ad: 'Üst sıra', tutar: 1500, gun: 3, aciklama: 'Kategori ve arama sonuçlarında ilanların en üstünde durur.' },
   { kod: 'acil', ad: 'Acil satılık', tutar: 750, gun: 7, aciklama: 'Kırmızı "Acil" etiketi alır, Acil ilanlar listesinde görünür.' },
@@ -43,11 +44,16 @@ const DETAY = {
       { id: 32, alici: 'Ece', tutar: 300000, karsi: 390000, durum: 'karsi', bitis: S(20), not: null, zaman: S(-20) }],
     teklifim: null, benzer: [], alici_harc: 0, satici_harc_oran: 1, bant: { alt: 91000, ust: 546000, rayic: null }, paketler: { vitrin: S(40), ust_sira: null, acil: null, renkli: null }, cuzdan: 184250, yonetici: false })
 };
+L.push(oz({ id: 8, no: 1000008, kategori: 'gazete', varlik: 'gazete', baslik: 'Tarafsız gazetesi satılık', fiyat: 300000, il: null, satici: 'kurtx', gorsel: 'gazete', ozellik: 'Tarafsız · 109 abone' }));
+DETAY[8] = Object.assign({}, L[5], { aciklama: null, bilgi: [['Gazete', 'Tarafsız'], ['Abone', '109 kişi'], ['Geçen hafta', '70.090 tiraj, 1. sıra'], ['Kasa', 'Satıcı paylaşmadı']], mali: null, mali_goster: false, satici_bilgi: SATICI, favori: false, favori_sayisi: 0,
+  teklifler: null, teklifim: null, benzer: [], alici_harc: 0, satici_harc_oran: 2, bant: null, paketler: null, cuzdan: 500000, yonetici: false });
+MEYDAN.kategoriler.gazete = 1; MEYDAN.toplam = 6;
 const VARLIK = {
   tapular: [{ varlik: 'tapu', id: 13, tip: 'daire', kategori: 'konut', il: 'Batman', il_id: 72, alan_m2: 110, kira: 1980, alis: 165000, rayic: 165000, alt: 66000, ust: 660000, ilanda: false, baska_pazar: false }],
   bolumler: [{ varlik: 'bolum', id: 44, tip: 'dukkan', kategori: 'isyeri', il: 'İzmir', il_id: 35, alan_m2: 80, kira: 6000, proje: 'Yeşil Vadi Konutları', sira: 4, rayic: 980000, alt: 392000, ust: 3920000, kirada: true, ilanda: false, baska_pazar: false }],
   sirketler: [{ id: 77, ad: 'Deniz Lojistik', sektor: 'lojistik', sektor_ad: 'Lojistik', pay: 100, tam: true, banka: false, il: 'Ankara', kullanilabilir: 100, sirket_alt: 91000, sirket_ust: 546000, bant_acik: true, birim_alt: 910, birim_ust: 5460, ilanda_sirket: false, ilanda_hisse: false },
     { id: 203, ad: 'Örnek Bank', sektor: 'banka', sektor_ad: 'Banka', pay: 100, tam: true, banka: true, il: 'İstanbul', kullanilabilir: 100, sirket_alt: 1000, sirket_ust: 1e9, bant_acik: true, birim_alt: 10, birim_ust: 100, ilanda_sirket: false, ilanda_hisse: false }],
+  gazeteler: [{ id: 30, ad: 'Tarafsız', kasa: 15101, abone: 109, rayic: 251170, alt: 15101, ust: 1004680, engel: null, ilanda: false }],
   aktif: 1, limit: 10, cuzdan: 184250, sirket_pazari: true, tarife: TARIFE };
 const HESAP = {
   ilanlar: [Object.assign({}, L[2], { teklif: 2, en_yuksek: 360000, favori_sayisi: 1, kapanis: null, paketler: {} }),
@@ -81,6 +87,7 @@ const HESAP = {
       if (ad === 'ilan_detay') { if (!DETAY[args.p_ilan]) throw new Error('İlan bulunamadı.'); return kopya(DETAY[args.p_ilan]); }
       if (ad === 'ilan_varliklarim') return kopya(VARLIK);
       if (ad === 'ilan_hesabim') return kopya(HESAP);
+      if (ad === 'gazete_detay') return { id: 30, ad: 'Tarafsız', slogan: '', sahip: 'kurtx', sahibim: !!window.gzSahip, satilik: window.gzSat || null, abonelik_ucret: 250, kasa: 15101, erisim: true, abone: 109, yazarlar: [], hareketler: [], yayinlar: [], tiraj: null };
       if (ad === 'ilan_ver') return { tamam: true, id: 4, no: 1000004, ucret: 3750 };
       if (ad === 'ilan_teklif_ver') return { tamam: true, teklif: 30, emanet: args.p_tutar * 1.02 };
       if (['ilan_hemen_al', 'ilan_teklif_yanit', 'ilan_karsi_yanit', 'ilan_teklif_geri_cek', 'ilan_favori', 'ilan_one_cikar', 'ilan_kaldir', 'ilan_duzenle', 'eko_emlak_islem'].indexOf(ad) >= 0) return { tamam: true };
@@ -88,6 +95,7 @@ const HESAP = {
       throw new Error('sahte: ' + ad);
     } };
     window.durumYenile = async () => {};
+    if (window.SO_KESINTISIZ) setInterval(() => { SO_KESINTISIZ.eylem = Date.now() + 1; SO_KESINTISIZ.oto = 0; }, 20); // testte dokunuş yok: çizimler oyuncu eylemi sayılsın
     D.durum = { profil: { il_id: 34, kad: 'Deniz', parti: null, makamlar: [], cuzdan: { para: 184250 } } }; D.sekme = 'ekonomi'; D.yigin = [];
   }, { MEYDAN, DETAY, VARLIK, HESAP });
   const yaz = async (ad) => {
@@ -114,7 +122,7 @@ const HESAP = {
 
   // 2) Kategori listesi ve filtre
   await page.evaluate(() => imKategori('konut')); await bekle(400);
-  t = await metin(); assert.match(t, /5 ilan/); assert.match(t, /Filtrele/); assert.match(t, /En ucuz/);
+  t = await metin(); assert.match(t, /6 ilan/); assert.match(t, /Filtrele/); assert.match(t, /En ucuz/);
   await yaz('02_liste');
   await page.evaluate(() => imFiltreAc()); await bekle();
   t = await modalMetin(); assert.match(t, /Filtrele/); assert.match(t, /Tüm Türkiye/);
@@ -187,6 +195,21 @@ const HESAP = {
   await page.evaluate(() => imVarlikSec('hisse', 77)); await bekle(300);
   await page.fill('#ivPay', '10'); await page.evaluate(() => imIvPay('10'));
   t = await metin(); assert.match(t, /9\.100 ₺ ile 54\.600 ₺/); assert.equal(await page.inputValue('#ivBaslik'), 'Deniz Lojistik — %10 hisse');
+
+  // 6b) Gazete: gazete sayfasından satışa çıkar; ilan detayı; alıcı için satılık düğmesi
+  await page.evaluate(() => { D.yigin = []; window.gzSahip = true; ekranAc(() => gazeteEkrani(30)); }); await bekle(400);
+  await page.getByRole('button', { name: 'Gazeteyi satışa çıkar' }).click(); await bekle(500);
+  t = await metin(); assert.match(t, /Tarafsız · 109 abone/); assert.match(t, /Tahmini değer 251\.170 ₺/); assert.match(t, /%2 devir harcı düşülür/); assert.match(t, /Kasayı ilanda göster/); assert.match(t, /1\.500 ₺/);
+  assert.equal(await page.inputValue('#ivBaslik'), 'Tarafsız gazetesi satılık'); assert.doesNotMatch(t, /undefined|NaN/);
+  await tasmaYok('gazete formu'); await yaz('15_gazete_form');
+  await page.evaluate(() => document.getElementById('ivBtn').click()); await bekle(500);
+  c = await sonCagri('ilan_ver'); assert.equal(c.args.p_veri.varlik, 'gazete'); assert.equal(c.args.p_veri.id, 30); assert.equal(c.args.p_veri.fiyat, 251170);
+  await page.evaluate(() => ilanVerEkrani()); await bekle(400); t = await metin(); assert.match(t, /109 abone · kasa 15\.101 ₺/); await yaz('16_ilan_ver_gazete');
+  await page.evaluate(() => { D.yigin = []; window.gzSahip = false; window.gzSat = { id: 8, fiyat: 300000 }; ekranAc(() => gazeteEkrani(30)); }); await bekle(400); await yaz('17_gazete_satilik');
+  await page.getByRole('button', { name: 'Bu gazete satılık · 300.000 ₺' }).click(); await bekle(500);
+  t = await metin(); assert.match(t, /Tarafsız gazetesi satılık/); assert.match(t, /gazete anında sana geçer/); assert.match(t, /köşe yazarları gazeteyle birlikte/); assert.doesNotMatch(t, /Şirket inceleme/);
+  await yaz('18_gazete_detay');
+  await page.evaluate(() => imKategori('gazete')); await bekle(400); t = await metin(); assert.match(t, /Satılık gazete/);
 
   // 7) Hesabım
   await page.evaluate(() => ilanHesabimEkrani('gelen')); await bekle(400);

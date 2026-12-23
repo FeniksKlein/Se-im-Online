@@ -277,6 +277,7 @@ declare
     'ihale_teklif_geri', 'ihale_yontem', 'ihaleler', 'il_bagis', 'il_bagis_durum', 'il_degistir',
     'il_detay', 'il_ruhsat_ayarla', 'il_tasinma_bilgisi', 'ilan_detay', 'ilan_duzenle', 'ilan_favori',
     'ilan_hemen_al', 'ilan_hesabim', 'ilan_kaldir', 'ilan_karsi_yanit', 'ilan_meydani', 'ilan_one_cikar',
+    'medya_devir_teklif', 'medya_devir_iptal', 'medya_devir_yanit', 'medya_devirlerim',
     'ilan_sirket_raporu', 'ilan_teklif_geri_cek', 'ilan_teklif_ver', 'ilan_teklif_yanit', 'ilan_varliklarim', 'ilan_ver',
     'ilk_adimlar', 'internet_banka_hesaplarim', 'istifa', 'ittifak_ayril', 'ittifak_bilgi', 'ittifak_davet',
     'ittifak_davet_yanit', 'ittifak_kur', 'ittifak_masasi', 'ittifak_ortak_aday_iptal', 'ittifak_ortak_aday_teklif', 'ittifak_ortak_aday_yanit',

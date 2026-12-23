@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.23-8', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.23-9', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -140274,6 +140274,442 @@ begin
 end $k$;
 $kosullu_govde$;
 end $kosullu_dis$;
+-- zz_20261202_medya_devir.sql (koşullu)
+do $kosullu_dis$
+begin
+  if to_regclass('oyun.tv_kanal') is null or to_regclass('oyun.oyuncu_gazeteleri') is null or to_regclass('oyun.karikatur_dergi') is null or to_regclass('oyun.ticaret_devir_kayit') is null or to_regclass('oyun.parti_kurum_bagis_guvenlik') is null then raise notice 'zz_20261202_medya_devir.sql atlandı: önkoşul tablo yok'; return; end if;
+  execute $kosullu_govde$
+-- 02.12.2026 · MEDYA DEVRİ (kişiye devir teklifi: medya_devir_*). Canlıda 2.12.2026'da kurulmuştu, depoya 23.12.2026'da alındı (zz_20261223_gazete_ilan.sql buna dayanır).
+-- medya_devir_20261202
+alter table oyun.ticaret_devir_kayit drop constraint if exists ticaret_devir_kayit_tur_check;
+alter table oyun.ticaret_devir_kayit add constraint ticaret_devir_kayit_tur_check
+  check (tur = any (array['mulk_devlet','sirket_tam','sirket_hisse','medya_tv','medya_gazete','medya_dergi']));
+
+create table if not exists oyun.medya_devir (
+  id bigserial primary key,
+  tur text not null check (tur in ('tv','gazete','dergi')),
+  kurum_id bigint not null,
+  ad text not null,
+  satici uuid not null references oyun.profiller(id),
+  alici uuid not null references oyun.profiller(id),
+  bedel numeric not null check (bedel >= 10000 and bedel <= 1000000000 and bedel = round(bedel)),
+  kasa_anlik numeric not null default 0,
+  durum text not null default 'bekliyor' check (durum in ('bekliyor','kabul','red','iptal','gecersiz','suresi_doldu')),
+  olusturma timestamptz not null,
+  bitis timestamptz not null,
+  sonuc timestamptz,
+  sonuc_not text
+);
+create unique index if not exists medya_devir_tek_bekleyen on oyun.medya_devir(tur, kurum_id) where durum = 'bekliyor';
+create index if not exists medya_devir_alici on oyun.medya_devir(alici, durum);
+create index if not exists medya_devir_satici on oyun.medya_devir(satici, durum);
+alter table oyun.medya_devir enable row level security;
+
+create or replace function oyun.medya_tur_ad(p_tur text) returns text language sql immutable set search_path to '' as $f$
+  select case p_tur when 'tv' then 'TV kanalı' when 'gazete' then 'Gazete' when 'dergi' then 'Karikatür dergisi' else p_tur end
+$f$;
+
+create or replace function oyun.medya_kurum(p_tur text, p_id bigint, out sahip uuid, out aktif boolean, out ad text, out kasa numeric)
+language plpgsql stable set search_path to '' as $f$
+begin
+  if p_tur = 'tv' then select k.sahip, k.aktif, k.ad, k.kasa into sahip, aktif, ad, kasa from oyun.tv_kanal k where k.id = p_id;
+  elsif p_tur = 'gazete' then select g.sahip, g.aktif, g.ad, g.kasa into sahip, aktif, ad, kasa from oyun.oyuncu_gazeteleri g where g.id = p_id;
+  elsif p_tur = 'dergi' then select d.sahip, d.aktif, d.ad, d.kasa into sahip, aktif, ad, kasa from oyun.karikatur_dergi d where d.id = p_id;
+  end if;
+  kasa := coalesce(kasa, 0);
+end $f$;
+
+create or replace function oyun.medya_devir_engel(p_tur text, p_id bigint, p_satici uuid, p_alici uuid)
+returns text language plpgsql stable set search_path to '' as $f$
+declare k record; t timestamptz := oyun.simdi();
+begin
+  select * into k from oyun.medya_kurum(p_tur, p_id);
+  if k.sahip is null then return 'Kurum bulunamadı.'; end if;
+  if k.sahip is distinct from p_satici then return 'Satıcı artık bu kurumun sahibi değil.'; end if;
+  if not coalesce(k.aktif, false) then return 'Kurum faal değil (kapatılmış).'; end if;
+  if exists (select 1 from oyun.profiller p where p.id = p_satici and p.yasakli) then return 'Satıcının hesabı şu an işlem yapamıyor.'; end if;
+  if p_alici is not null then
+    if p_alici = p_satici then return 'Kendine devir yapamazsın.'; end if;
+    if not exists (select 1 from oyun.profiller p where p.id = p_alici and not p.yasakli) then return 'Alıcının hesabı şu an işlem yapamıyor.'; end if;
+    if p_tur = 'tv' and exists (select 1 from oyun.tv_kanal x where x.sahip = p_alici and x.aktif) then return 'Alıcının zaten bir TV kanalı var. Bir oyuncu en fazla bir TV kanalına sahip olabilir.'; end if;
+    if p_tur = 'gazete' and exists (select 1 from oyun.oyuncu_gazeteleri x where x.sahip = p_alici and x.aktif) then return 'Alıcının zaten bir gazetesi var. Bir oyuncu en fazla bir gazeteye sahip olabilir.'; end if;
+    if p_tur = 'dergi' and exists (select 1 from oyun.karikatur_dergi x where x.sahip = p_alici and x.aktif) then return 'Alıcının zaten bir karikatür dergisi var. Bir oyuncu en fazla bir dergiye sahip olabilir.'; end if;
+    if oyun.iliskili(p_satici, p_alici) then return 'Aynı cihazdan ya da bağlantılı hesaplar arasında devir yapılamaz.'; end if;
+  end if;
+  if p_tur = 'tv' and exists (select 1 from oyun.tv_program pr where pr.kanal_id = p_id and pr.durum = 'planli'
+                               and pr.gercek_bas is not null and pr.gercek_bit is null) then
+    return 'Kanalda canlı yayın sürüyor. Yayın bitince devredebilirsin.'; end if;
+  if p_tur = 'gazete' and k.kasa > 0 and exists (select 1 from oyun.parti_kurum_bagis_guvenlik b where b.hedef_tur = 'gazete' and b.hedef_id = p_id
+             and p_satici in (b.islemi_yapan, b.genel_baskan)) then
+    return 'Bu gazeteye parti bağışı yönlendirildi ve kasasında para var; bu durumda gazete satılamaz.'; end if;
+  return null;
+end $f$;
+
+create or replace function oyun.medya_devir_sure_tick() returns void language sql security definer set search_path to '' as $f$
+  update oyun.medya_devir set durum = 'suresi_doldu', sonuc = oyun.simdi(), sonuc_not = 'Alıcı 48 saat içinde yanıt vermedi.'
+   where durum = 'bekliyor' and bitis <= oyun.simdi();
+$f$;
+
+create or replace function public.medya_devir_teklif(p_tur text, p_kurum bigint, p_alici text, p_bedel numeric)
+returns jsonb language plpgsql security definer set search_path to '' as $f$
+declare p oyun.profiller := oyun.profilim(); t timestamptz := oyun.simdi(); k record; a oyun.profiller; e text;
+        b numeric := round(coalesce(p_bedel, 0)); alt numeric; v_id bigint;
+begin
+  if p_tur not in ('tv','gazete','dergi') then raise exception 'Geçersiz kurum türü.'; end if;
+  perform oyun.medya_devir_sure_tick();
+  perform pg_advisory_xact_lock(99871, hashtext(p_tur || ':' || p_kurum::text));
+  select * into a from oyun.profiller x where lower(x.kad) = lower(btrim(coalesce(p_alici, '')));
+  if a.id is null then
+    if (select count(*) from oyun.profiller x where lower(x.ad_soyad) = lower(btrim(coalesce(p_alici, '')))) > 1 then
+      raise exception 'Bu adla birden fazla oyuncu var. Alıcının kullanıcı adını yaz.'; end if;
+    select * into a from oyun.profiller x where lower(x.ad_soyad) = lower(btrim(coalesce(p_alici, '')));
+  end if;
+  if a.id is null then raise exception 'Alıcı bulunamadı. Oyuncunun kullanıcı adını tam yaz.'; end if;
+  e := oyun.medya_devir_engel(p_tur, p_kurum, p.id, a.id);
+  if e is not null then raise exception '%', e; end if;
+  select * into k from oyun.medya_kurum(p_tur, p_kurum);
+  alt := greatest(10000, ceil(k.kasa));
+  if b <> coalesce(p_bedel, 0) or b < alt or b > 1000000000 then
+    raise exception 'Devir bedeli % ₺ ile 1 milyar ₺ arasında, kuruşsuz olmalı (alt sınır kurum kasasıdır, en az 10.000 ₺).', oyun.tl(alt); end if;
+  if exists (select 1 from oyun.medya_devir d where d.tur = p_tur and d.kurum_id = p_kurum and d.durum = 'bekliyor') then
+    raise exception 'Bu kurum için bekleyen bir devir teklifin var. Önce onu geri çek.'; end if;
+  if (select count(*) from oyun.medya_devir d where d.satici = p.id and d.durum = 'bekliyor') >= 5 then
+    raise exception 'Aynı anda en fazla 5 bekleyen devir teklifin olabilir.'; end if;
+  insert into oyun.medya_devir(tur, kurum_id, ad, satici, alici, bedel, kasa_anlik, olusturma, bitis)
+    values (p_tur, p_kurum, k.ad, p.id, a.id, b, k.kasa, t, t + interval '48 hours') returning id into v_id;
+  perform oyun.bildir(a.id, format('%s sana “%s” (%s) için %s ₺ devir teklifi gönderdi. Kurum kasası: %s ₺. 48 saat içinde Hayat › Medya Devirleri ekranından yanıtla.',
+    coalesce(p.ad_soyad, p.kad), k.ad, lower(oyun.medya_tur_ad(p_tur)), oyun.tl(b), oyun.tl(k.kasa)), t);
+  return jsonb_build_object('tamam', true, 'id', v_id, 'alici', coalesce(a.ad_soyad, a.kad), 'bedel', b, 'bitis', t + interval '48 hours');
+end $f$;
+
+create or replace function public.medya_devir_iptal(p_teklif bigint)
+returns jsonb language plpgsql security definer set search_path to '' as $f$
+declare p oyun.profiller := oyun.profilim(); d oyun.medya_devir; t timestamptz := oyun.simdi();
+begin
+  select * into d from oyun.medya_devir where id = p_teklif for update;
+  if d.id is null or d.satici <> p.id then raise exception 'Teklif bulunamadı.'; end if;
+  if d.durum <> 'bekliyor' then raise exception 'Bu teklif artık beklemede değil.'; end if;
+  update oyun.medya_devir set durum = 'iptal', sonuc = t, sonuc_not = 'Satıcı teklifi geri çekti.' where id = d.id;
+  perform oyun.bildir(d.alici, format('“%s” için sana gönderilen devir teklifi satıcı tarafından geri çekildi.', d.ad), t);
+  return jsonb_build_object('tamam', true);
+end $f$;
+
+create or replace function public.medya_devir_yanit(p_teklif bigint, p_kabul boolean)
+returns jsonb language plpgsql security definer set search_path to '' as $f$
+declare p oyun.profiller := oyun.profilim(); d oyun.medya_devir; t timestamptz := oyun.simdi(); k record; e text;
+        harc numeric; sk text; ak text;
+begin
+  select * into d from oyun.medya_devir where id = p_teklif for update;
+  if d.id is null or d.alici <> p.id then raise exception 'Teklif bulunamadı.'; end if;
+  if d.durum <> 'bekliyor' then raise exception 'Bu teklif artık beklemede değil.'; end if;
+  if d.bitis <= t then
+    update oyun.medya_devir set durum = 'suresi_doldu', sonuc = t, sonuc_not = 'Alıcı 48 saat içinde yanıt vermedi.' where id = d.id;
+    raise exception 'Teklifin süresi dolmuş.'; end if;
+  sk := (select coalesce(x.ad_soyad, x.kad) from oyun.profiller x where x.id = d.satici);
+  ak := coalesce(p.ad_soyad, p.kad);
+
+  if not coalesce(p_kabul, false) then
+    update oyun.medya_devir set durum = 'red', sonuc = t, sonuc_not = 'Alıcı reddetti.' where id = d.id;
+    perform oyun.bildir(d.satici, format('%s, “%s” için verdiğin %s ₺ devir teklifini reddetti.', ak, d.ad, oyun.tl(d.bedel)), t);
+    return jsonb_build_object('tamam', true, 'durum', 'red');
+  end if;
+
+  perform pg_advisory_xact_lock(99871, hashtext(d.tur || ':' || d.kurum_id::text));
+  if d.tur = 'tv' then perform 1 from oyun.tv_kanal where id = d.kurum_id for update;
+  elsif d.tur = 'gazete' then perform 1 from oyun.oyuncu_gazeteleri where id = d.kurum_id for update;
+  else perform 1 from oyun.karikatur_dergi where id = d.kurum_id for update; end if;
+
+  e := oyun.medya_devir_engel(d.tur, d.kurum_id, d.satici, d.alici);
+  select * into k from oyun.medya_kurum(d.tur, d.kurum_id);
+  if e is null and k.kasa < d.kasa_anlik then
+    e := format('Teklif verildikten sonra kurum kasası %s ₺''den %s ₺''ye düştü; teklif geçersiz sayıldı. Satıcı yeni teklif gönderebilir.',
+                oyun.tl(d.kasa_anlik), oyun.tl(k.kasa)); end if;
+  if e is not null then
+    update oyun.medya_devir set durum = 'gecersiz', sonuc = t, sonuc_not = e where id = d.id;
+    perform oyun.bildir(d.satici, format('“%s” devir teklifin geçersiz oldu: %s', d.ad, e), t);
+    return jsonb_build_object('tamam', false, 'durum', 'gecersiz', 'neden', e);
+  end if;
+
+  harc := round(d.bedel * 0.02);
+  perform oyun.para_islem(d.alici, -d.bedel, 'sirket', format('%s devralındı: %s', oyun.medya_tur_ad(d.tur), d.ad), t);
+  perform oyun.para_islem(d.satici, d.bedel - harc, 'sirket', format('%s devredildi: %s (%%2 devir harcı düşüldü)', oyun.medya_tur_ad(d.tur), d.ad), t, harc);
+  perform oyun.hazine_kaydet('diger_gelir', harc / oyun.pazar_tl_milyar(), 'Medya kurumu devir harcı');
+
+  if d.tur = 'tv' then
+    update oyun.tv_kanal set sahip = d.alici where id = d.kurum_id;
+    insert into oyun.tv_hareket(kanal_id, zaman, tutar, tur, aciklama) values (d.kurum_id, t, 0, 'devir', format('Kanal %s tarafından %s adlı oyuncuya devredildi', sk, ak));
+  elsif d.tur = 'gazete' then
+    update oyun.oyuncu_gazeteleri set sahip = d.alici where id = d.kurum_id;
+    insert into oyun.gazete_hareket(gazete_id, zaman, tutar, tur, aciklama) values (d.kurum_id, t, 0, 'devir', format('Gazete %s tarafından %s adlı oyuncuya devredildi', sk, ak));
+  else
+    update oyun.karikatur_dergi set sahip = d.alici where id = d.kurum_id;
+  end if;
+
+  update oyun.medya_devir set durum = 'kabul', sonuc = t, sonuc_not = 'Devir tamamlandı.' where id = d.id;
+  insert into oyun.ticaret_devir_kayit(tur, varlik_id, satici, alici, bedel, pay, zaman, aciklama)
+    values ('medya_' || d.tur, d.kurum_id, d.satici, d.alici, d.bedel, 100, t,
+            format('%s “%s” %s ₺ bedelle devredildi', oyun.medya_tur_ad(d.tur), d.ad, oyun.tl(d.bedel)));
+  perform oyun.masak_cift_kontrol(d.satici, d.alici, d.bedel);
+  perform oyun.olay('basin', format('Medyada el değiştirme: %s “%s”, %s tarafından %s adlı oyuncuya devredildi.', lower(oyun.medya_tur_ad(d.tur)), d.ad, sk, ak), null, null, t);
+  perform oyun.bildir(d.satici, format('Devir tamamlandı: “%s” %s ₺ bedelle %s adlı oyuncuya geçti. Hesabına %s ₺ yattı (%%2 devir harcı: %s ₺).',
+    d.ad, oyun.tl(d.bedel), ak, oyun.tl(d.bedel - harc), oyun.tl(harc)), t);
+  perform oyun.bildir(d.alici, format('Hayırlı olsun! “%s” artık senin. Kasa (%s ₺), aboneler, takipçiler ve yazar/sunucu sözleşmeleri sana geçti.', d.ad, oyun.tl(k.kasa)), t);
+  return jsonb_build_object('tamam', true, 'durum', 'kabul', 'tur', d.tur, 'kurum', d.kurum_id, 'ad', d.ad, 'bedel', d.bedel);
+end $f$;
+
+create or replace function public.medya_devirlerim()
+returns jsonb language plpgsql security definer set search_path to '' as $f$
+declare p oyun.profiller := oyun.profilim(); t timestamptz := oyun.simdi();
+begin
+  perform oyun.medya_devir_sure_tick();
+  return jsonb_build_object(
+    'kurumlar', coalesce((select jsonb_agg(jsonb_build_object('tur', x.tur, 'tur_ad', oyun.medya_tur_ad(x.tur), 'id', x.id, 'ad', x.ad, 'kasa', x.kasa,
+          'alt', greatest(10000, ceil(x.kasa)), 'engel', oyun.medya_devir_engel(x.tur, x.id, p.id, null),
+          'bekleyen', exists (select 1 from oyun.medya_devir d where d.tur = x.tur and d.kurum_id = x.id and d.durum = 'bekliyor')) order by x.tur)
+      from (select 'tv' tur, id, ad, kasa from oyun.tv_kanal where sahip = p.id and aktif
+            union all select 'gazete', id, ad, kasa from oyun.oyuncu_gazeteleri where sahip = p.id and aktif
+            union all select 'dergi', id, ad, kasa from oyun.karikatur_dergi where sahip = p.id and aktif) x), '[]'::jsonb),
+    'gelen', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 'tur', d.tur, 'tur_ad', oyun.medya_tur_ad(d.tur), 'ad', d.ad, 'bedel', d.bedel,
+          'kasa_anlik', d.kasa_anlik, 'kasa', (select k.kasa from oyun.medya_kurum(d.tur, d.kurum_id) k),
+          'satici', (select coalesce(x.ad_soyad, x.kad) from oyun.profiller x where x.id = d.satici), 'bitis', d.bitis) order by d.olusturma desc)
+      from oyun.medya_devir d where d.alici = p.id and d.durum = 'bekliyor'), '[]'::jsonb),
+    'giden', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 'tur', d.tur, 'tur_ad', oyun.medya_tur_ad(d.tur), 'ad', d.ad, 'bedel', d.bedel,
+          'alici', (select coalesce(x.ad_soyad, x.kad) from oyun.profiller x where x.id = d.alici), 'durum', d.durum, 'not', d.sonuc_not,
+          'bitis', d.bitis, 'sonuc', d.sonuc) order by d.olusturma desc)
+      from (select * from oyun.medya_devir where satici = p.id and (durum = 'bekliyor' or sonuc > t - interval '7 days') order by olusturma desc limit 20) d), '[]'::jsonb),
+    'harc_oran', 2, 'sure_saat', 48);
+end $f$;
+
+revoke all on function public.medya_devir_teklif(text,bigint,text,numeric), public.medya_devir_iptal(bigint),
+  public.medya_devir_yanit(bigint,boolean), public.medya_devirlerim() from public, anon;
+grant execute on function public.medya_devir_teklif(text,bigint,text,numeric), public.medya_devir_iptal(bigint),
+  public.medya_devir_yanit(bigint,boolean), public.medya_devirlerim() to authenticated;
+
+-- medya_devir_dergi_kasa_20261202
+create or replace function oyun.medya_kurum(p_tur text, p_id bigint, out sahip uuid, out aktif boolean, out ad text, out kasa numeric)
+language plpgsql stable set search_path to '' as $f$
+begin
+  if p_tur = 'tv' then select k.sahip, k.aktif, k.ad, k.kasa into sahip, aktif, ad, kasa from oyun.tv_kanal k where k.id = p_id;
+  elsif p_tur = 'gazete' then select g.sahip, g.aktif, g.ad, g.kasa into sahip, aktif, ad, kasa from oyun.oyuncu_gazeteleri g where g.id = p_id;
+  elsif p_tur = 'dergi' then
+    -- Dergi "kasası" cüzdana çekilemeyen satış sayacıdır; devirde para sayılmaz (kilitli gelir nakde çevrilemesin).
+    select d.sahip, d.aktif, d.ad, 0::numeric into sahip, aktif, ad, kasa from oyun.karikatur_dergi d where d.id = p_id;
+  end if;
+  kasa := coalesce(kasa, 0);
+end $f$;
+
+-- medya_devir_bildirim_metni_20261202
+do $$
+declare d text := pg_get_functiondef('public.medya_devir_teklif(text,bigint,text,numeric)'::regprocedure);
+begin
+  if position('Hayat › Medya Devirleri ekranından yanıtla' in d) = 0 then raise exception 'metin bulunamadı'; end if;
+  execute replace(d, 'Hayat › Medya Devirleri ekranından yanıtla', 'Menü › Medya Devirleri ekranından (ya da TV, gazete, dergi ekranlarındaki karttan) yanıtla');
+end $$;
+$kosullu_govde$;
+end $kosullu_dis$;
+-- zz_20261223_gazete_ilan.sql (koşullu)
+do $kosullu_dis$
+begin
+  if to_regclass('oyun.medya_devir') is null or to_regclass('oyun.ilanlar') is null or to_regclass('oyun.gazete_tiraj') is null or to_regclass('oyun.mod_kurum_kapatma') is null then raise notice 'zz_20261223_gazete_ilan.sql atlandı: önkoşul tablo yok'; return; end if;
+  execute $kosullu_govde$
+-- =====================================================================
+--  23.12.2026 · GAZETE SATIŞI İLAN MEYDANI'NDA
+--  Ercan: "Oyuncu oyundaki gazetesini satmak istiyor ilana koyabilsin"
+--  139_ilan_meydani.sql ve zz_20261202_medya_devir.sql'den SONRA; yerinde yamalar oyun.yama_tek (zz_20261223_oneriler.sql) ile.
+--  - varlik = kategori = 'gazete'; ilan 1.500 ₺, 30 gün. Hemen al, teklif, karşı teklif, vitrin aynen çalışır.
+--  - Rayiç = kuruluş bedeli + kasa + 3 aylık abonelik geliri. Fiyat: en az kasadaki para (en az 10.000 ₺), en çok rayicin 4 katı.
+--  - Harç: yalnız satıcıdan %2 (medya devriyle aynı), Hazine'ye.
+--  - Alıcı: başka gazetesi olmayacak, gazete kurma statüsü olacak, gazetesi yönetimce son 7 günde kapatılmamış olacak.
+--  - İlan yayındayken sahibi kasadan para çıkaramaz (alıcı boşaltılmış kasa almasın); yazar ücretleri ve kesintiler sürer.
+--  - Kasa, aboneler, yazılar, tiraj geçmişi ve köşe yazarları gazeteyle birlikte geçer.
+--  Oyuncu verisini değiştirmez. Tekrar çalıştırmak güvenlidir.
+-- =====================================================================
+alter table oyun.ilanlar drop constraint if exists ilanlar_kategori_check;
+alter table oyun.ilanlar add constraint ilanlar_kategori_check check (kategori in ('konut','isyeri','arsa','sirket','hisse','gazete'));
+alter table oyun.ilanlar drop constraint if exists ilanlar_varlik_check;
+alter table oyun.ilanlar add constraint ilanlar_varlik_check check (varlik in ('tapu','bolum','sirket','hisse','gazete'));
+
+insert into oyun.ilan_ayar(kod, ad, tutar, gun, aciklama, sira)
+values ('ilan_gazete', 'Satılık gazete ilanı', 1500, 30, 'Gazete ilanı 30 gün yayında kalır.', 4)
+on conflict (kod) do nothing;
+
+-- Alıcının gazete alma hakkı (alıcının kendi çağrısında; hata metni ona hitap eder).
+create or replace function oyun.ilan_gazete_alici(p_alici uuid)
+returns void language plpgsql stable set search_path = '' as $$
+declare z timestamptz;
+begin
+  if exists (select 1 from oyun.oyuncu_gazeteleri g where g.sahip = p_alici and g.aktif) then
+    raise exception 'Zaten bir gazeten var. Bir oyuncunun en çok bir gazetesi olabilir; yenisini almak için önce kendininkini sat.'; end if;
+  perform oyun.statu_kontrol(p_alici, 'gazete_statu', 'Gazete satın almak');
+  select max(k.zaman) into z from oyun.mod_kurum_kapatma k where k.sahip = p_alici and k.kurum_tur = 'gazete';
+  if z is not null and z > oyun.simdi() - interval '7 days' then
+    raise exception 'Önceki gazeten oyun yönetimi kararıyla kapatıldı; % tarihine kadar gazete alamazsın.',
+      to_char((z + interval '7 days') at time zone 'Europe/Istanbul', 'DD.MM.YYYY HH24:MI'); end if;
+end $$;
+revoke all on function oyun.ilan_gazete_alici(uuid) from public, anon, authenticated;
+
+-- İlan yayındayken sahibinin kasadan para çıkarması.
+create or replace function oyun.tg_gazete_ilan_kasa()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() = old.sahip and new.sahip = old.sahip and exists (
+       select 1 from oyun.ilanlar i where i.varlik = 'gazete' and i.varlik_id = old.id and i.satici = old.sahip
+          and i.durum = 'yayinda' and i.bitis > oyun.simdi()) then
+    raise exception 'Gazeten İlan Meydanı’nda satılıkken kasasından para çıkaramazsın. Önce ilanı kaldır.';
+  end if;
+  return new;
+end $$;
+revoke all on function oyun.tg_gazete_ilan_kasa() from public, anon, authenticated;
+drop trigger if exists gazete_ilan_kasa on oyun.oyuncu_gazeteleri;
+create trigger gazete_ilan_kasa before update of kasa on oyun.oyuncu_gazeteleri
+  for each row when (new.kasa < old.kasa) execute function oyun.tg_gazete_ilan_kasa();
+
+do $yama$
+begin
+  perform oyun.yama_tek('oyun.ilan_bant(text,bigint,numeric)'::regprocedure, 'gazete',
+    array[$a$  elsif oyun.bant_acik() then$a$],
+    array[$b$  elsif p_varlik = 'gazete' then
+    select round(oyun.gazete_kur_ucreti() + g.kasa + 3 * g.abonelik_ucret *
+             (select count(*) from oyun.gazete_abonelik ab where ab.gazete_id = g.id and ab.bitis > oyun.simdi())),
+           greatest(10000, ceil(g.kasa))
+      into rayic, alt from oyun.oyuncu_gazeteleri g where g.id = p_id;
+    ust := round(rayic * 4);
+  elsif oyun.bant_acik() then$b$], array[1]);
+
+  perform oyun.yama_tek('oyun.ilan_tip_ad(text)'::regprocedure, 'gazete',
+    array[$a$when 'hisse' then 'Şirket hissesi'$a$], array[$b$when 'hisse' then 'Şirket hissesi' when 'gazete' then 'Gazete'$b$], array[1]);
+
+  perform oyun.yama_tek('oyun.ilan_varlik_temizle(text,bigint)'::regprocedure, 'gazete',
+    array[$a$(p_varlik in ('tapu','bolum') and$a$], array[$b$(p_varlik in ('tapu','bolum','gazete') and$b$], array[1]);
+
+  perform oyun.yama_tek('oyun.ilan_gecerli(bigint)'::regprocedure, 'gazete',
+    array[$a$  elsif i.varlik = 'sirket' then$a$],
+    array[$b$  elsif i.varlik = 'gazete' then
+    return exists (select 1 from oyun.oyuncu_gazeteleri g where g.id = i.varlik_id and g.sahip = i.satici and g.aktif);
+  elsif i.varlik = 'sirket' then$b$], array[1]);
+
+  perform oyun.yama_tek('oyun.ilan_ozet(bigint,uuid)'::regprocedure, 'gazete',
+    array[$a$  elsif i.varlik = 'sirket' then$a$],
+    array[$b$  elsif i.varlik = 'gazete' then
+    v_gorsel := 'gazete';
+    select concat_ws(' · ', g.ad, (select count(*) from oyun.gazete_abonelik ab where ab.gazete_id = g.id and ab.bitis > v_t) || ' abone')
+      into v_oz from oyun.oyuncu_gazeteleri g where g.id = i.varlik_id;
+  elsif i.varlik = 'sirket' then$b$], array[1]);
+
+  perform oyun.yama_tek('public.ilan_ver(jsonb)'::regprocedure, 'gazete',
+    array[$a$v_varlik not in ('tapu','bolum','sirket','hisse')$a$,
+          $a$  else
+    if not oyun.uzaktan_modul_acik('sirket_pazari') then$a$,
+          $a$when v_varlik = 'hisse' then 'ilan_hisse'$a$,
+          $a$v_mali and v_varlik in ('sirket','hisse')$a$],
+    array[$b$v_varlik not in ('tapu','bolum','sirket','hisse','gazete')$b$,
+          $b$  elsif v_varlik = 'gazete' then
+    perform pg_advisory_xact_lock(99871, hashtext('gazete:' || v_id::text));
+    perform 1 from oyun.oyuncu_gazeteleri g where g.id = v_id and g.sahip = p.id and g.aktif for update;
+    if not found then raise exception 'Bu gazete sana ait değil ya da kapalı.'; end if;
+    if exists (select 1 from oyun.medya_devir d where d.tur = 'gazete' and d.kurum_id = v_id and d.durum = 'bekliyor' and d.bitis > v_t) then
+      raise exception 'Bu gazete için bekleyen bir devir teklifin var. Önce onu geri çek.'; end if;
+    if oyun.medya_devir_engel('gazete', v_id, p.id, null) is not null then
+      raise exception '%', oyun.medya_devir_engel('gazete', v_id, p.id, null); end if;
+    v_kategori := 'gazete'; v_pay := null;
+  else
+    if not oyun.uzaktan_modul_acik('sirket_pazari') then$b$,
+          $b$when v_varlik = 'hisse' then 'ilan_hisse' when v_varlik = 'gazete' then 'ilan_gazete'$b$,
+          $b$v_mali and v_varlik in ('sirket','hisse','gazete')$b$], array[1,1,1,1]);
+
+  perform oyun.yama_tek('public.ilan_duzenle(bigint,jsonb)'::regprocedure, 'gazete',
+    array[$a$i.varlik in ('sirket','hisse') then$a$], array[$b$i.varlik in ('sirket','hisse','gazete') then$b$], array[1]);
+
+  perform oyun.yama_tek('public.ilan_teklif_ver(bigint,numeric,text)'::regprocedure, 'gazete',
+    array[$a$  if oyun.iliskili(i.satici, p.id) then$a$],
+    array[$b$  if i.varlik = 'gazete' then perform oyun.ilan_gazete_alici(p.id); end if;
+  if oyun.iliskili(i.satici, p.id) then$b$], array[1]);
+
+  perform oyun.yama_tek('public.ilan_hemen_al(bigint,numeric)'::regprocedure, 'gazete',
+    array[$a$  return oyun.ilan_devret($a$],
+    array[$b$  if i.varlik = 'gazete' and i.satici <> p.id then perform oyun.ilan_gazete_alici(p.id); end if;
+  return oyun.ilan_devret($b$], array[1]);
+
+  perform oyun.yama_tek('oyun.ilan_devret(bigint,uuid,numeric,numeric,bigint)'::regprocedure, 'gazete',
+    array[$a$v_harc_s := v_harc_a;$a$,
+          $a$  else
+    if not oyun.uzaktan_modul_acik('sirket_pazari') then$a$,
+          $a$then ' (satıcı %2 tapu harcı düşüldü)'$a$,
+          $a$  elsif i.varlik = 'hisse' then
+    if v_pay = i.pay then$a$],
+    array[$b$v_harc_s := case when i.varlik = 'gazete' then round(p_bedel * 0.02) else v_harc_a end;$b$,
+          $b$  elsif i.varlik = 'gazete' then
+    perform pg_advisory_xact_lock(99871, hashtext('gazete:' || i.varlik_id::text));
+    perform 1 from oyun.oyuncu_gazeteleri g where g.id = i.varlik_id for update;
+    if oyun.medya_devir_engel('gazete', i.varlik_id, i.satici, p_alici) is not null then
+      raise exception '%', oyun.medya_devir_engel('gazete', i.varlik_id, i.satici, p_alici); end if;
+    if (select g.kasa from oyun.oyuncu_gazeteleri g where g.id = i.varlik_id) > p_bedel then
+      raise exception 'Gazetenin kasasındaki para bu bedeli geçti; satış yapılamadı. Satıcının ilan fiyatını yükseltmesi gerekiyor.'; end if;
+  else
+    if not oyun.uzaktan_modul_acik('sirket_pazari') then$b$,
+          $b$then case when i.varlik = 'gazete' then ' (%2 devir harcı düşüldü)' else ' (satıcı %2 tapu harcı düşüldü)' end$b$,
+          $b$  elsif i.varlik = 'gazete' then
+    update oyun.oyuncu_gazeteleri set sahip = p_alici where id = i.varlik_id;
+    insert into oyun.gazete_hareket(gazete_id, zaman, tutar, tur, aciklama)
+      values (i.varlik_id, v_t, 0, 'devir', format('Gazete %s tarafından %s adlı oyuncuya satıldı', v_satici_kad, v_alici_kad));
+    insert into oyun.ticaret_devir_kayit(tur, varlik_id, satici, alici, bedel, pay, zaman, aciklama)
+      select 'medya_gazete', g.id, i.satici, p_alici, p_bedel, 100, v_t,
+             format('İlan Meydanı #%s: %s gazetesi satıldı', oyun.ilan_no(i.id), g.ad) from oyun.oyuncu_gazeteleri g where g.id = i.varlik_id;
+    perform oyun.olay('basin', format('Basında el değiştirme: “%s” gazetesinin yeni sahibi %s oldu.', g.ad, oyun.kad(p_alici)), null, null, v_t)
+       from oyun.oyuncu_gazeteleri g where g.id = i.varlik_id;
+  elsif i.varlik = 'hisse' then
+    if v_pay = i.pay then$b$], array[1,1,1,1]);
+
+  perform oyun.yama_tek('public.ilan_detay(bigint)'::regprocedure, 'gazete',
+    array[$a$  else
+    select * into s from oyun.sirketler where id = i.varlik_id;$a$,
+          $a$when i.varlik in ('tapu','bolum') then 2 else v_damga end$a$],
+    array[$b$  elsif i.varlik = 'gazete' then
+    select jsonb_build_array(
+        jsonb_build_array('Gazete', g.ad),
+        jsonb_build_array('Kuruluş', oyun.ilan_tarih(g.kurulus)),
+        jsonb_build_array('Abone', (select count(*) from oyun.gazete_abonelik ab where ab.gazete_id = g.id and ab.bitis > v_t) || ' kişi'),
+        jsonb_build_array('Aylık abonelik', case when g.abonelik_ucret > 0 then oyun.tl(g.abonelik_ucret) || ' ₺' else 'Ücretsiz' end),
+        jsonb_build_array('Geçen hafta', coalesce((select case when tj.tiraj > 0 then oyun.tl(tj.tiraj) || ' tiraj' || coalesce(', ' || tj.sira || '. sıra', '') end
+           from oyun.gazete_tiraj tj where tj.gazete_id = g.id order by tj.hafta desc limit 1), 'Tiraj yok')),
+        jsonb_build_array('Haftalık birincilik', (select count(*) from oyun.gazete_tiraj tj where tj.gazete_id = g.id and tj.sira = 1 and tj.tiraj > 0) || ' kez'),
+        jsonb_build_array('Yayımlanan yazı', (select count(*) from oyun.gazete_yayinlari gy where gy.gazete_id = g.id)::text),
+        jsonb_build_array('Köşe yazarı', (select count(*) from oyun.gazete_yazarlar yz where yz.gazete_id = g.id and yz.aktif) || ' kişi'),
+        jsonb_build_array('Kasa', case when i.mali_goster or v_benim or p.yonetici then oyun.tl(g.kasa) || ' ₺' else 'Satıcı paylaşmadı' end))
+      into v_bilgi from oyun.oyuncu_gazeteleri g where g.id = i.varlik_id;
+  else
+    select * into s from oyun.sirketler where id = i.varlik_id;$b$,
+          $b$when i.varlik in ('tapu','bolum','gazete') then 2 else v_damga end$b$], array[1,1]);
+
+  perform oyun.yama_tek('public.ilan_meydani(jsonb)'::regprocedure, 'gazete',
+    array[$a$array['konut','isyeri','arsa','sirket','hisse']$a$,
+          $a$      'acil',   count(*) filter$a$,
+          $a$s.id = i.varlik_id and s.ad ilike v_desen))$a$],
+    array[$b$array['konut','isyeri','arsa','sirket','hisse','gazete']$b$,
+          $b$      'gazete', count(*) filter (where i.kategori = 'gazete'),
+      'acil',   count(*) filter$b$,
+          $b$s.id = i.varlik_id and s.ad ilike v_desen)
+            or exists (select 1 from oyun.oyuncu_gazeteleri gz where i.varlik = 'gazete' and gz.id = i.varlik_id and gz.ad ilike v_desen))$b$], array[1,1,1]);
+
+  perform oyun.yama_tek('public.ilan_varliklarim()'::regprocedure, 'gazete',
+    array[$a$    'aktif', (select count(*)$a$],
+    array[$b$    'gazeteler', coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'ad', g.ad, 'kasa', round(g.kasa),
+        'abone', (select count(*) from oyun.gazete_abonelik ab where ab.gazete_id = g.id and ab.bitis > v_t),
+        'rayic', b.rayic, 'alt', b.alt, 'ust', b.ust, 'engel', oyun.medya_devir_engel('gazete', g.id, p.id, null),
+        'ilanda', exists (select 1 from oyun.ilanlar i where i.varlik = 'gazete' and i.varlik_id = g.id and i.durum = 'yayinda')))
+      from oyun.oyuncu_gazeteleri g cross join lateral oyun.ilan_bant('gazete', g.id, null) b
+      where g.sahip = p.id and g.aktif), '[]'::jsonb),
+    'aktif', (select count(*)$b$], array[1]);
+
+  -- Gazete sayfası: satılıksa ilan numarası ve fiyatı herkese görünür.
+  perform oyun.yama_tek('public.gazete_detay(bigint)'::regprocedure, 'gazete_satilik',
+    array[$a$    'sahibim', g.sahip = p.id,$a$],
+    array[$b$    'sahibim', g.sahip = p.id,
+    'satilik', (select jsonb_build_object('id', i.id, 'fiyat', i.fiyat) /*gazete_satilik*/ from oyun.ilanlar i
+                 where i.varlik = 'gazete' and i.varlik_id = g.id and i.satici = g.sahip and i.durum = 'yayinda' and i.bitis > t),$b$], array[1]);
+end $yama$;
+$kosullu_govde$;
+end $kosullu_dis$;
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
@@ -140716,6 +141152,7 @@ declare
     'ihale_teklif_geri', 'ihale_yontem', 'ihaleler', 'il_bagis', 'il_bagis_durum', 'il_degistir',
     'il_detay', 'il_ruhsat_ayarla', 'il_tasinma_bilgisi', 'ilan_detay', 'ilan_duzenle', 'ilan_favori',
     'ilan_hemen_al', 'ilan_hesabim', 'ilan_kaldir', 'ilan_karsi_yanit', 'ilan_meydani', 'ilan_one_cikar',
+    'medya_devir_teklif', 'medya_devir_iptal', 'medya_devir_yanit', 'medya_devirlerim',
     'ilan_sirket_raporu', 'ilan_teklif_geri_cek', 'ilan_teklif_ver', 'ilan_teklif_yanit', 'ilan_varliklarim', 'ilan_ver',
     'ilk_adimlar', 'internet_banka_hesaplarim', 'istifa', 'ittifak_ayril', 'ittifak_bilgi', 'ittifak_davet',
     'ittifak_davet_yanit', 'ittifak_kur', 'ittifak_masasi', 'ittifak_ortak_aday_iptal', 'ittifak_ortak_aday_teklif', 'ittifak_ortak_aday_yanit',
