@@ -43,6 +43,7 @@ const KOSULLU = {
   'zz_20261222_dernek_merkez_onarim.sql': ['oyun.dernek_yk_gorev', 'oyun.gorusme', 'oyun.moderatorler'],
   'zz_20261222_sirket_masasi.sql': ['oyun.pazar_sirket', 'oyun.pazar_sektor', 'oyun.sirket_il_subeleri', 'oyun.sirket_merkezleri', 'oyun.sirket_konkordato', 'oyun.npc_stok', 'oyun.eko_urun_stok', 'oyun.eko_isletmeler', 'oyun.eko_arsalar', 'oyun.eko_yapilar', 'oyun.eko_bolumler', 'oyun.eko_projeler', 'oyun.yatirim_kredisi', 'oyun.genel_kurul', 'oyun.genel_kurul_oy', 'oyun.istihdam', 'oyun.meslek_dukkan', 'oyun.ortak_cari', 'oyun.banka_mevduat', 'oyun.sirket_denge_ayar'],
   // 22.12.2026: Yılın Enleri — canlıda migration'la kurulmuş Kürsü beğenileri, oyuncu gazeteleri/TV/kitap/dernek, avukat ruhsatı, şirket ortaklığı, arena ödülü, cihaz ve önbellek tablolarına dayanır.
+  'zz_20261223_kanun_yaniltma_onlem.sql': ['oyun.kanunlar', 'oyun.duzenleme_tanim', 'oyun.duzenlemeler', 'oyun.eko_vergi_turleri', 'oyun.kararnameler'],
   'zz_20261223_yilin_enleri_finalist_esitlik.sql': ['oyun.ye_etkinlik', 'oyun.ye_aday', 'oyun.ye_dal'],
   'zz_20261223_yilin_enleri_final.sql': ['oyun.ye_etkinlik', 'oyun.ye_aday', 'oyun.ye_dal'],
   'zz_20261223_yilin_enleri_tam_liste.sql': ['oyun.ye_dal', 'oyun.icisleri_atama', 'oyun.bakanliklar', 'oyun.kazananlar', 'oyun.il_baskanlik', 'oyun.sirket_ortaklari', 'oyun.avukat_ruhsat'],
@@ -636,7 +637,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 22.12.2026: oyuncu şikâyetinde açıklama + son mesajlar; tek şikâyet hakkı hatası.
   'zz_20261222_oyuncu_sikayeti_icerik.sql',
   // 22.12.2026: parti logosunda zorunlu değişim süresi (parti_logo'dan SONRA; parti_logo_durum yerinde yama).
-  'zz_20261222_parti_logo_zorunlu.sql'];
+  'zz_20261222_parti_logo_zorunlu.sql',
+  // 23.12.2026: Kanun teklifinde yanıltma önlemi (resmî başlık, konu uyuşmazlığı, tavsiye notu). Bütün kanun teklifi dosyalarından SONRA (yerinde yamalar; en sonda).
+  'zz_20261223_kanun_yaniltma_onlem.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

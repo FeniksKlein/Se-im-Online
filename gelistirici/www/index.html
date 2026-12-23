@@ -2419,7 +2419,7 @@ async function kanunTeklifEkrani(tur0, kod0){
       <div class="hata-metin" id="khata"></div>
       <button class="btn altin" id="kver">Teklifi Meclis Başkanlığına sun</button>
       <p class="kucuk" id="ksure" style="margin-top:8px"></p></div>`, { geri: true, sekmesiz: true });
-  const acik = { serbest: "Serbest kanun: metniyle Resmî Gazete'de yayımlanır.",
+  const acik = { serbest: "Serbest kanun: Meclis'in görüşünü bildirir, kabul edilirse metniyle Resmî Gazete'de yayımlanır.",
     vergi: "Gelir vergisi oranını doğrudan kanunla belirler. Vergi düşerse oyuncuların net geliri ve memnuniyeti artar ama hazine geliri azalır; yükselirse tersi olur.",
     borc_affi: "Oyuncuların açık banka kredi borçlarının seçilen yüzdesini siler. Borçlular rahatlar, büyüme ve memnuniyet artar; hazine maliyeti ve enflasyon baskısı doğar.",
     duzenleme: "Kural kanunu: oyuncuların cüzdanına dokunan bir kuralı (servet vergisi, oy cezası, hoş geldin hibesi…) belirler. Kanunla düzenlenen konuda cumhurbaşkanı artık kararname çıkaramaz.",
@@ -2465,6 +2465,7 @@ async function kanunTeklifEkrani(tur0, kod0){
       : tur === "iptal" ? `<div class="alan"><label>İptal edilecek karar</label><select id="pkarar">${kararlar.map(k => `<option value="${k.id}">${k.no} sayılı: ${e(k.baslik)}</option>`).join("") || `<option value="">Yürürlükte karar yok</option>`}</select></div>`
       : tur === "duzenleme" ? (kanunluk.length ? kuralSec(kanunluk, "dkod", kod0) : `<p class="kucuk">Bütün kurallar anayasaya bağlanmış; önce anayasa değişikliği gerekir.</p>`)
       : tur === "anayasa" ? `<div class="alan"><label>Değişecek madde</label><select id="amadde"><option value="duzenleme">Bir kuralı anayasaya bağla</option><option value="serbest_birak">Bir kuralı anayasadan çıkar</option><option value="secim_baraji">Seçim barajı</option><option value="cb_gorev_suresi">Cumhurbaşkanı görev süresi</option><option value="milletvekili_sayisi">Milletvekili sayısı</option><option value="yerel_yetki">Yerel yönetim yetkileri</option><option value="erken_secim_esigi">Erken seçim Meclis eşiği</option><option value="kararname_sinir">Cumhurbaşkanının kararname yetkisi</option><option value="vergi_tavani">Gelir vergisinin anayasal tavanı</option></select></div><div id="aparam"></div>` : "";
+    if (tur === "serbest") $("#kparam").innerHTML = `<div id="kserbestuyari" role="note" style="margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--acc2);font-size:15px;line-height:1.5"><b>Bu teklif tavsiye niteliğindedir.</b><br>Meclis'ten geçse bile oyunun kurallarına ve ekonomisine işlenmez; Resmî Gazete'de yayımlanır ve haber olur. Oyunda gerçekten değişiklik istiyorsan yukarıdaki "Teklifin türü" kutusundan uygun türü seç.</div>`;
     if (tur === "duzenleme") kuralBaglaForm("dkod", kanunluk);
     if (tur === "anayasa") { $("#amadde").onchange = anayasaForm; anayasaForm(); }
     if (tur === "vergi") { let z=null; const i=$("#pvergi"); const yaz=()=>{clearTimeout(z);z=setTimeout(async()=>{try{$("#pveretki").innerHTML=etkiOzet(await API.rpc("politika_onizle",{p_kod:"vergi",p_deger:+i.value}));}catch(err){$("#pveretki").textContent=hataCevir(err.message);}},250)}; i.oninput=yaz; yaz(); }
@@ -2483,6 +2484,9 @@ async function kanunTeklifEkrani(tur0, kod0){
     if (tur === "anayasa") { const mad = $("#amadde").value;
       veri = mad === "duzenleme" ? { madde: mad, kod: $("#akod").value, deger: +$("#akod_deger").value }
         : mad === "serbest_birak" ? { madde: mad, kod: ($("#akod2") || {}).value } : { madde: mad, deger: +$("#adeger").value }; }
+    if (tur === "serbest" && !await onayla("Tavsiye niteliğinde teklif", "Bu teklif Meclis'ten geçse bile <b>oyuna işlenmez</b>; kuralları ve ekonomiyi değiştirmez. Yalnızca Resmî Gazete'de yayımlanır ve haber olur. Yine de sunulsun mu?", "Anladım, teklifi sun")) return;
+    if (tur === "duzenleme") { const kr = kanunluk.find(x => x.kod === veri.kod);
+      if (kr && !await onayla("Teklifini kontrol et", `Kabul edilirse uygulanacak tek değişiklik:<br><b>${e(kr.ad)}: ${e(kr.yazi)} → ${e(kuralYaz(kr.birim, veri.deger))}</b><br>Başka bir sonucu olmaz. Sunulsun mu?`, "Doğru, teklifi sun")) return; }
     try {
       const r = tur === "vergi"
         ? await API.rpc("vergi_kanun_teklif",{p_oran:+$("#pvergi").value,p_baslik:$("#kbaslik").value,p_metin:$("#kgerekce").value})

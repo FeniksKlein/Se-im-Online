@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-4 · KANUN TEKLİFİNDE YANILTMA ÖNLEMİ (Ercan: "yanıltmalı teklif verenler olmasın… önlem al", "İşle")
+- **Olay:** "Erken seçim." başlıklı kural kanunu (#2534, memoizmir) aslında servet vergisini ‰10 yapıyordu. Yönetim kararıyla gündemden kaldırıldı, ceza yok (formda servet vergisi ilk sırada ve o günkü oranı ‰10 hazır geliyordu). #2539'un başlığı "Damga Vergisi: %4 → %40" yapıldı.
+- **Sunucu (CANLIDA; `kanun_resmi_baslik_20261223`, `_b`, `kanun_yaniltma_onlem_20261223`; `gelistirici/sql/zz_20261223_kanun_yaniltma_onlem.sql`):** sonucu olan tekliflerde başlığı sistem yazar (`oyun.kanun_resmi_baslik`), oyuncunun başlığı gerekçede kalır; seçilen kural/vergi yazıda geçmiyorsa ya da değer değişmemişse teklif alınmaz (`kanun_konu_uyusmaz`, tetikleyici `kanun_onlem`); "erken seçim" başlığı gerçek önergeye yönlenir; gerekçenin başına sonuç ya da "tavsiye niteliğindedir" notu eklenir. Yeni kural eklenirse `kanun_konu_uyusmaz`'a kelimeleri de ekle (eklenmezse denetlenmez).
+- **Ekran (canlı paket 2026.12.23-4):** serbest teklifte görünür uyarı kutusu + sunmadan önce "oyuna işlenmez, tavsiye niteliğindedir" onayı; kural kanununda sunmadan önce "eski → yeni değer" onayı. Test: `gelistirici/test/kanun_teklif_uyari_arayuz.js`.
+
 ## 23.12.2026 · YILIN ENLERİ: FİNALİST SIRASINDA EŞİTLİK (Ercan: "Uygula")
 - 3. sırada eşit sayıda gösterilenlerin hepsi finale kalır, dal başına en çok 6 aday; eşitler 6'yı aşarsa ilk kez daha erken gösterilen girer. Kürsü dalı 5 kalır. CANLIDA: `yilin_enleri_finalist_esitlik_20261223` (`ye_finalist` yerinde yama), `gelistirici/sql/zz_20261223_yilin_enleri_finalist_esitlik.sql`. Ekran değişmedi, sürüm artırılmadı.
 - Sonraki pakette: başlıktaki "En çok gösterilen 3 isim finale kalır" yazısına eşitlik kuralı eklenebilir.
