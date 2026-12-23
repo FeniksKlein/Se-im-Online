@@ -233,6 +233,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','gorev_anket.js'),'utf8')+'</script></body>');
 // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (kriz_masasi_*, kriz_karar_*; oda = görüşme odası gr:<id>). Gündem kartı gorev_anket.js'in özetinden beslenir.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','kriz_masasi.js'),'utf8')+'</script></body>');
+// 23.12.2026: İl Başkanları Toplantısı (parti_toplanti_*; oda = görüşme odası gr:<id>).
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','il_toplanti.js'),'utf8')+'</script></body>');
 // 22.12.2026: Yılın Enleri ödül gecesi (yilin_enleri_*) — Gündem'de tek kart (#yeKartYer), aday gösterme › oylama › canlı tören. sandikGundemHtml'i sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yilin_enleri.js'),'utf8')+'</script></body>');
 // 22.12.2026: Siyasi Pusula (pusula_*) — yeni oyuncuya 5 soruluk çizgi testi + en yakın 3 parti; Profilim › Siyasi pusulam.

@@ -207,6 +207,8 @@
         ['Parti içi', [
           { ad: 'Genel Merkez', alt: 'Partinin binası, inşaat fonu, bağışçılar', ik: 'bina', git: pa('genelMerkez'), gor: function () { return partili() && var_('genelMerkezAc'); } },
           { ad: 'İl Başkanlığı Masası', alt: 'İl örgütü: kurul, karar, miting, il kongresi', ik: 'il', git: pa('ilMasasi'), gor: function () { return partili() && var_('ilBaskanligiGiris'); } },
+          // 23.12.2026: genel başkan il başkanlarını toplantıya çağırır (il_toplanti.js)
+          { ad: 'İl Başkanları Toplantısı', alt: genelBaskan() ? 'İl başkanlarını toplantıya çağır' : 'Genel başkanın çağırdığı toplantılar', ik: 'takvim', git: cagir('ilToplantiAc'), gor: function () { return partili() && var_('ilToplantiAc') && (genelBaskan() || (!!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.rolVar())); } },
           { ad: 'İl başkanlıkları', alt: '81 ildeki teşkilatın durumu', ik: 'harita', git: cagir('ilBaskanliklariAc'), gor: function () { return partili() && var_('ilBaskanliklariAc'); } },
           { ad: 'Grup toplantıları', alt: 'Partinin haftalık duyuruları', ik: 'ajans', git: function () { ekran('grupToplantiEkrani', pid)(); }, gor: function () { return partili() && var_('grupToplantiEkrani'); } },
           { ad: 'Disiplin kurulu', alt: 'Disiplin oylamaları ve kararlar', ik: 'terazi', git: function () { ekran('partiDisiplinEkrani', pid)(); }, gor: function () { return partili() && var_('partiDisiplinEkrani'); } },

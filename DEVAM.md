@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 23.12.2026 — 2026.12.23-8 · DESTEKTEN GELEN 4 ÖNERİ (Ercan: "3 hariç hepsine tamam olur uygula")
+Sunucu CANLIDA (`oneriler_1..4_*_20261223`), tek dosya: `sql/zz_20261223_oneriler.sql`. Yerinde yamalar `oyun.yama_tek` ile (metin tam eşleşmezse iptal).
+- **Valiler Kurulu kanalı (`valiler`):** üyeler kendiliğinden: görevdeki valiler, İçişleri Bakanı, CB ve yardımcıları (`oyun.valiler_kurulu_uye`). Üye olmayan satırı görmez; mesajları 30 günlük temizlikten muaf; moderatör dizininde var.
+- **İl Başkanları Toplantısı (`il_toplanti.js`, `parti_toplanti_*`):** görüşme odası altyapısı, `gorusme.tur='parti'`. Yalnız `partiler.gb` toplar; aynı anda 1, günde 2; 30/45/60/90 dk; en erken 10 dk, en geç 7 gün. GB değişirse planlı toplantı düşer. Menü: Parti › Parti içi.
+- **Satılmayan daire kirası (`oyun.eko_bolum_kira_tick`, saatte bir bakar, günde bir öder):** proje bittikten 3 gün sonra; ilin rayiç haftalık kirasının yarısı / 7 (oyuncunun yazdığı fiyata bağlı DEĞİL); şirket başına 10 bölüm, bölüm başına 30 gün; vergisi kesilir. Bildirim yalnız ilk ödemede.
+- **Dava tekrar engeli:** yalnız aynı konuda (`oyun.dava_ayni_konu`: ortak kelime oranı ≥ 0,5; çok kısa metinde tür aynıysa). Aynı davalıya 7 günde en çok 3 dava.
+- Test: `test/il_toplanti_arayuz.js`. Öneri 3 (valilik logosu) yapılmadı.
+
 ## 23.12.2026 — 2026.12.23-7 · KURUM SOSYAL MEDYA HESAPLARI KALDIRILDI (Ercan: "siyasi partiler hariç hepsinden kaldır")
 - **Kural:** X/Instagram hesabı yalnız siyasi partilerde. Bakanlık, valilik, belediye, dernek, baro, oda, sendika, gazete, TV, CB, TBMM, Yüksek Mahkeme'ye hesap EKLENMEZ; yeniden önerme.
 - **Sunucu (`kurum_sosyal_kapat_20261223`, `gelistirici/sql/zz_20261223_kurum_sosyal_kapat.sql`):** yayındaki 6 kurum hesabı kalktı (kayıt `oyun.kurum_sosyal`'da `kaldirildi`), yeni başvuru ve moderatöre bildirim yok, `mod_sosyal_*` yalnız parti. İşlev adları eski uygulama için duruyor. `oyun.kurum_bilgi/kurumlarim` KALIR (Randevu, Dernek Merkezi kullanıyor).

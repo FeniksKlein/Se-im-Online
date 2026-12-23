@@ -66,6 +66,8 @@
     return null;
   }
   function rotaBul(t) {
+    // 23.12.2026: İl Başkanları Toplantısı (konu metni rotayı saptırmasın diye en başta)
+    if (/^il baskanlari toplantisi/.test(t)) return "iltoplanti";
     // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (belediye "kriz masası" bildirimleriyle karışmasın diye en başta)
     if (/cumhurbaskanligi kriz masasi|kriz masan |topladigin kriz masasi/.test(t)) return "krizmasa";
     const yr = yolRota(t); if (yr) return yr;
@@ -129,6 +131,7 @@
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
     randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },
     anket:   { ad: "Anketlere git", ac: () => anketlerAc(), var: () => typeof anketlerAc === "function" },
+    iltoplanti:{ ad: "Toplantı ekranına git", ac: () => ilToplantiAc(), var: () => typeof ilToplantiAc === "function" },
     krizmasa:{ ad: "Kriz Masası’na git", ac: () => krizMasasiAc(), var: () => typeof krizMasasiAc === "function" },
     dernek:  { ad: "Derneklere git", ac: () => sekmeAc("dernek"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.dernek === "function" },
     dkampanya: { ad: "Kampanyalara git", ac: () => dernekKampanyalariAc(), var: () => typeof dernekKampanyalariAc === "function" },

@@ -59,6 +59,7 @@ const KOSULLU = {
   'zz_20261222_gorusme_kanal.sql': ['oyun.gorusme', 'oyun.sohbet_grup', 'oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.moderatorler'],
   // 22.12.2026: Makam görevleri + kurum anketi; canlıda migration'la kurulmuş makam ajandası eklerine, il başkanlığı, GBY yetki, oda, baro, dünya masası, mahkeme ve dernek oylaması tablolarına dayanır.
   'zz_20261222_anket_sonuc_gorunurluk.sql': ['oyun.kurum_anket', 'oyun.dernek_oylama', 'oyun.il_baskanlik'],
+  'zz_20261223_oneriler.sql': ['oyun.gorusme', 'oyun.gorusme_katilimci', 'oyun.kriz_cagri', 'oyun.il_baskanlik', 'oyun.icisleri_atama', 'oyun.eko_bolumler', 'oyun.eko_yapilar', 'oyun.sirket_kasa_kaynak', 'oyun.adliye_davalar', 'oyun.zamanlayici_adim'],
   'zz_20261222_kriz_masasi.sql': ['oyun.gorusme', 'oyun.gorusme_katilimci', 'oyun.kurum_anket', 'oyun.icisleri_atama', 'oyun.dunya_ulke', 'oyun.zamanlayici_adim'],
   'zz_20261222_kurum_karar.sql': ['oyun.kurum_anket', 'oyun.dernek_oylama', 'oyun.avukat_teklifleri', 'oyun.avukat_pazarlik', 'oyun.hukuk_is_teklifleri', 'oyun.il_baskanlik', 'oyun.zamanlayici_adim'],
   'zz_20261222_makam_gorev_anket.sql': ['oyun.resmi_kabul_davetleri', 'oyun.makam_yardimci', 'oyun.il_baskanlik', 'oyun.parti_gby_yetki', 'oyun.parti_yetki_katalog', 'oyun.oda', 'oyun.oda_hareket', 'oyun.baro', 'oyun.baro_uyeleri', 'oyun.baro_mahkeme_sure', 'oyun.dunya_ulke', 'oyun.dunya_haber', 'oyun.mahkeme_uye', 'oyun.mahkeme_aday_riza', 'oyun.dernek_oylama', 'oyun.dernek_yk_gorev', 'oyun.kidem_kaynak', 'oyun.zamanlayici_adim', 'bakim.fonksiyon_yedek'],
@@ -647,7 +648,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 23.12.2026: destek #3371, #3325 (yerinde yamalar; en sonda).
   'zz_20261223_destek_duzeltmeleri.sql',
   // 23.12.2026: Kurum sosyal medya hesapları kaldırıldı, yalnız partilerde (kurum_sosyal'dan SONRA).
-  'zz_20261223_kurum_sosyal_kapat.sql'];
+  'zz_20261223_kurum_sosyal_kapat.sql',
+  // 23.12.2026: destekten gelen 4 öneri: valiler kanalı, il başkanları toplantısı, satılmayan daire kirası, dava konusu (yerinde yamalar; en sonda).
+  'zz_20261223_oneriler.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

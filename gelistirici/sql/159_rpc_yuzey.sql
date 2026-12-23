@@ -453,6 +453,7 @@ declare
     -- 22.12.2026 Görev Masası + Anketler (sql/zz_20261222_makam_gorev_anket.sql)
     'kurum_anket_merkez', 'kurum_anket_ozet', 'kurum_anket_ac', 'kurum_anket_oyla', 'kurum_anket_kapat', 'baro_ym_anket_ac', 'mod_kurum_anket_kaldir',
     -- 22.12.2026 Cumhurbaşkanlığı Kriz Masası + moderatör anket denetimi (sql/zz_20261222_kriz_masasi.sql)
+    'parti_toplanti_merkez', 'parti_toplanti_kur', 'parti_toplanti_bitir', -- 23.12.2026 zz_20261223_oneriler.sql
     'kriz_masasi_merkez', 'kriz_masasi_adaylar', 'kriz_masasi_kur', 'kriz_masasi_detay', 'kriz_masasi_yanit', 'kriz_masasi_gir',
     'kriz_karar_yaz', 'kriz_karar_tutum', 'kriz_masasi_uzat', 'kriz_masasi_bitir', 'kriz_masasi_iptal',
     'mod_kurum_anketler', 'mod_dernek_oylama_kaldir',
