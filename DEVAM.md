@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — DESTEK KUTUSU TEMİZLİĞİ (akşam: #3521, #3522, #3524, #3526, #3527, #3529, #3532, #3533; yalnız sunucu)
+- **#3522 temettü:** kasada kâr varken "Dağıtılabilir: 0" deyip nedenini söylemiyordu. Kâr `eko_ortak_gunluk_hak`'a ayrılmışsa artık neden ve yol yazılır (Şirketlerim › Vergiler ve Günlük Kâr Payı). Hesap değişmedi.
+- **#3533 A.Ş. dönüşümü:** hata metnindeki "200.000s ₺" yazımı düzeltildi.
+- **Sunucu CANLIDA** `temettu_as_mesaj_20261224`, `gelistirici/sql/zz_20261224_temettu_as_mesaj.sql`.
+- Milletvekili avukatlığı hata değildir: Avukatlık Kanunu m.12 izin verir (vali, elçi, CB, Yüksek Mahkeme üyesi zaten yapamaz).
+
 ## 24.12.2026 — 2026.12.24-8 · 27 ARALIK MİLLETVEKİLİ ARA SEÇİMİ + ARA SEÇİMDE PARTİ ÖN SEÇİMİ (Ercan'ın Instagram takvimi)
 - **Takvim (TR):** başvuru 25.12 00.00–23.59 · parti ön seçimi 26.12 08.00–22.00, sonuç 22.30 · genel başkan son sıralama 27.12 06.00 · oylama 27.12 08.00–22.00, sonuç 22.30 · göreve başlama 28.12 00.00. %7 baraj, D'Hondt.
 - **Kendiliğinden açılır:** `oyun.ara_mv_plan` satırı; 24 Aralık seçimi `tamam` olunca (gece 00.00) `ara_mv_tick` → `ara_mv_plan_ac` açar. Boş koltuklar o andan sonra canlı sayılır, 27.12 06.00'da kesinleşir. Hata olursa `oyun.tick_hata` 'ara_mv_plan_ac #…'.
