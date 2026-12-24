@@ -204,6 +204,8 @@ window.sirketTekSirketEkrani=async function(id,tab){
      '<p class="sm-note">Alış, üretim, stok fiyatı, satış ve sektör kararları bu şirkete aittir; başka şirketin kasası kullanılmaz.</p>'+
      kv('İşletme türü',company?.tur||s.sektor)+
      (error?'<p>'+safe(error)+'</p>':'')+
+     // 24.12.2026: mağazanın halka satış tavanı (ticaret_duzeni.js doldurur; Destek #3472, #3325).
+     (store&&manager?'<div id="sm_tavan" data-sirket="'+id+'" aria-live="polite"></div>':'')+
      '<h3>Mevcut stok</h3>'+
      (stock.length?stock.map((x,k)=>item('<b>'+safe(urunAd(x.urun))+'</b>'+kv('Adet',x.adet)+kv('Alış/üretim birim maliyeti',money(x.maliyet))+
        '<div class="alan"><label>Satış fiyatı (₺)</label><input id="sm_fiyat_'+k+'" type="number" step="1" min="1" value="'+Number(x.fiyat||0)+'"></div>'+
@@ -274,6 +276,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
      action('İhaleler','ekranAc(ihaleEkrani)'));
   }
   iskelet(s.ad,html,{geri:true});
+  if(get('sm_tavan')&&typeof window.magazaTavanYukle==='function')Promise.resolve().then(()=>window.magazaTavanYukle(id));
   if(get('sm_satis_rehber')&&typeof window.fabrikaSatisRehberiYukle==='function')Promise.resolve().then(()=>window.fabrikaSatisRehberiYukle(id));
   if(tab==='insaat'&&s.sektor==='insaat'&&manager&&get('sm_yapi_teklif')){
    Promise.resolve().then(()=>window.sirketMerkezInsaatTeklif(id));

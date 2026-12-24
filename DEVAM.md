@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-3 · DESTEK MASASI DÜZELTMELERİ (Ercan: "talepleri oku, hataları düzelt, yayına al")
+- **#3472 mağaza satışı durdu:** haftalık satış tavanı bildirimi hiç gitmiyordu (`sd_perakende_adet` satışı tavanın hemen altında kestiği için `sd_hafta >= sd_w` oluşmuyordu). Artık %95'te gider (`eko_ticaret_tick` yaması `hafta_esik_20261224`). Yeni `magaza_satis_tavani(sirket)` (yalnız okur; 159 listesinde ve `kalkan2_okuma`'da) + Şirketlerim › mağaza › Mal, stok ekranında "Halka satış tavanı" kartı (`ticaret_duzeni.js` `magazaTavanYukle`, yer: `#sm_tavan`).
+- **#3459 avukat teklifi sayısı:** Baro › Avukat bekleyen davalar'daki "N bekleyen teklif" iki tarafın toplamıydı. `baro_durum_asil` → `teklif_davaci`, `teklif_davali`; kurum davalı da `davali_bos` sayılır (`baro_taraf_20261224`). Ekran: `baro.js`.
+- **#3465 "Kasa eriyor":** `ekonomi_pazar.js` uyarısı kâr eden şirkette de çıkıyordu (kasa < sermayenin %25'i); artık yalnız haftalık tahmin zarardaysa. `ajans_hesapla` "zarar ediyor" bildirimi de yalnız zararda (`ajans_zarar_20261224`).
+- **#3467 kredi ara ödemesi:** hata yok (ara ödeme taksiti değiştirmez, kredi erken biter); `sirket_finansman.js`'e "Bu taksitle borcun biteceği süre" satırı ve açıklama eklendi.
+- **Sunucu CANLIDA** `destek_duzeltmeleri_20261224`, `gelistirici/sql/zz_20261224_destek_duzeltmeleri.sql`. **Test:** `magaza_tavan_arayuz.js`. (`baro_arayuz.js` ve `ekonomi_pazar_arayuz.js` bu değişiklikten önce de kırıktı: eski başlıkları arıyorlar.)
+- **Bilgi:** "Market Zinciri" (sektör `market`) stoklu mağaza DEĞİL, pazar şirketi (fiyat/kalite/reklam). Stoklu olanlar: `ticaret` (market/fast-food/kahve mağazası) ve 6 NPC mağaza türü. Destekte yanlış yanıtlanmıştı (#3451, #3457).
+
 ## 24.12.2026 — 2026.12.24-2 · DESTEK TALEPLERİNDE "CEVAP YOK, KAPANDI" (Ercan: "Destek taleplerinde bug varmış")
 - **Bulgu:** "Yanıtla" talebi kapatmıyor (kayıtlarla doğrulandı). Sorunlar: boş kutuyla "Yanıtla ve kapat" cevapsız kapatıyordu; "Yanıtsız kapat" kutudaki yazıyı atıyordu; yanıtlanan talep görevlinin listesinden kaybolduğu için kapandı sanılıyordu; kapalı talepte cevap olduğu belli değildi; yanıt bildiriminin düğmesi cevaptaki kelimeye göre Banka/Meclis/Adliye'ye götürüyordu.
 - **Sunucu (CANLIDA `destek_kapanma_20261224`, `gelistirici/sql/zz_20261224_destek_kapanma.sql`):** `mod_kutu('yanitlandi')` + `yanitlanan` sayısı; portal yanıtı talep sohbetine de yazılır.

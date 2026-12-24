@@ -17,6 +17,23 @@ const kv=(k,v)=>'<div class="kv"><span>'+h(k)+'</span><b>'+h(v)+'</b></div>';
 const dugme=(t,js,cl)=>'<button type="button" class="btn '+(cl||"ikinci")+'" style="width:100%;min-height:46px;margin:6px 0;white-space:normal" onclick="'+js+'">'+h(t)+'</button>';
 const kart=(b,ic)=>'<section class="kart" style="margin:10px 0"><h3 style="margin-top:0">'+h(b)+'</h3>'+ic+'</section>';
 
+/* ---------- Mağaza: halka satış tavanı (24.12.2026 · Destek #3472, #3325) ---------- */
+window.magazaTavanYukle=async function(id){
+  const yer=document.getElementById("sm_tavan");if(!yer)return;
+  let d;
+  try{d=await API.rpc("magaza_satis_tavani",{p_sirket:Number(id)});}catch(err){return;}
+  if(!d||!d.var||!document.getElementById("sm_tavan"))return;
+  const hy=Math.min(100,n(d.hafta_dolan)/Math.max(1,n(d.haftalik))*100),gy=Math.min(100,n(d.bugun_dolan)/Math.max(1,n(d.gunluk))*100);
+  const cubuk=(y)=>'<div style="height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 8px"><i style="display:block;height:100%;width:'+y.toFixed(1)+'%;background:'+(y>=95?"#e5574f":y>=75?"#e0a43a":"#34c98a")+'"></i></div>';
+  yer.innerHTML=kart("Halka satış tavanı",
+    '<p class="alt">Mağazanın halka (NPC) satışı sermayesine bağlı bir tavanla sınırlıdır. Tavan dolunca satış durur; hata değildir, stoğun yerinde kalır.</p>'+
+    kv("Son 7 gün",tl(d.hafta_dolan)+" / "+tl(d.haftalik)+" · %"+Math.floor(hy))+cubuk(hy)+
+    kv("Bugün",tl(d.bugun_dolan)+" / "+tl(d.gunluk)+" · %"+Math.floor(gy))+cubuk(gy)+
+    (hy>=95?'<p class="kucuk" style="color:#e0a43a"><b>7 günlük tavan doldu:</b> halka satış durdu ya da çok yavaşladı. Eski satışlar 7 gününü doldurdukça yer açılır'+(d.ilk_acilma?' (ilk açılma: '+h(tarih(d.ilk_acilma))+')':'')+'. Sermayeyi artırırsan tavan yükselir.</p>'
+     :gy>=95?'<p class="kucuk" style="color:#e0a43a"><b>Bugünkü pay doldu:</b> halka satış gece yarısından sonra devam eder.</p>'
+     :'<p class="kucuk">Tavan sermaye arttıkça ve kuruluş dönemi ilerledikçe yükselir.</p>'));
+};
+
 /* ---------- Fabrika: Nereye satarım? ---------- */
 window.fabrikaSatisRehberiYukle=async function(id){
   const yer=document.getElementById("sm_satis_rehber");if(!yer)return;

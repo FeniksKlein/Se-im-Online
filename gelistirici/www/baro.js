@@ -131,7 +131,7 @@ function davalarHtml(d){
  let z=islerHtml(d)+'<div class="kart"><h3>🔎 Avukat bekleyen davalar ('+(d.bekleyen_davalar||[]).length+')</h3><p class="alt">Açık davalarda vekili olmayan taraflar. Dosyayı açıp ilgili tarafa ücret teklifi verebilirsin.'+(ben.calisabilir===false&&ben.engel?' <b style="color:var(--warn)">'+h(ben.engel)+'</b>':'')+'</p>'
   +(d.bekleyen_davalar||[]).map(x=>'<div class="liste-satir"><div class="orta"><b>Dosya #'+x.id+' · '+h(TURLER[x.tur]||x.tur)+'</b><div class="kucuk">'+h(x.davaci||'—')+' → '+h(x.davali||'—')+'</div>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">'+(x.davaci_bos?'<span class="rozet">Davacı vekili aranıyor</span>':'')+(x.davali_bos?'<span class="rozet">Davalı vekili aranıyor</span>':'')
-   +(x.adli_yardim?'<span class="rozet sari">Adli yardım talebi</span>':'')+(x.teklif?'<span class="rozet">'+x.teklif+' bekleyen teklif</span>':'')+(x.taraf_miyim?'<span class="rozet kirmizi">Tarafısın</span>':'')+'</div>'
+   +(x.adli_yardim?'<span class="rozet sari">Adli yardım talebi</span>':'')+(x.teklif?('teklif_davaci' in x?'<span class="rozet">Bekleyen teklif: davacıya '+Number(x.teklif_davaci)+' · davalıya '+Number(x.teklif_davali)+'</span>':'<span class="rozet">'+x.teklif+' bekleyen teklif</span>'):'')+(x.taraf_miyim?'<span class="rozet kirmizi">Tarafısın</span>':'')+'</div>'
    +'<div class="kucuk">Savunma süresi: '+h(stamp(x.savunma_son))+'</div></div><button class="btn ikinci" style="width:auto" onclick="ekranAc(()=>adliyeDosya('+x.id+'))">Dosyayı aç</button></div>').join('')
   +(!(d.bekleyen_davalar||[]).length?'<p class="alt">Şu an avukat bekleyen açık dava yok.</p>':'')+'</div>';
  const adli=d.adli_yardim||[];

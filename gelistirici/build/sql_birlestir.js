@@ -659,7 +659,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 24.12.2026: Yönetim panelinde ad soyadla oyuncu arama (mod_bas_gizli'den SONRA; yerinde yama).
   'zz_20261224_yonetim_arama_ad_soyad.sql',
   // 24.12.2026: destek talebi — yanıtlanan sekmesi, portal yanıtı sohbete işlenir (destek_atama'dan SONRA; yerinde yama).
-  'zz_20261224_destek_kapanma.sql'];
+  'zz_20261224_destek_kapanma.sql',
+  // 24.12.2026: destek masası düzeltmeleri — haftalık tavan bildirimi + mağaza tavan göstergesi, baro teklif sayısı (yerinde yama).
+  'zz_20261224_destek_duzeltmeleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

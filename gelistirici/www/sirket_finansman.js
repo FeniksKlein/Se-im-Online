@@ -91,9 +91,9 @@
       return '<div class="kart" style="margin:10px 0;background:var(--panel2)"><b>#' + x.id + " · " + k(x.amac) + "</b>"
         + kv("Durum", (x.durum === "gecikmede" ? '<span style="color:var(--bad)">' : "") + k(DURUM[x.durum] || x.durum) + (x.durum === "gecikmede" ? "</span>" : ""))
         + kv("Kalan borç", "<b>" + tl(x.kalan) + "</b>") + (Number(x.gecikmis) > 0 ? kv("Gecikmiş taksit", tl(x.gecikmis)) : "")
-        + kv("Günlük taksit", tl(x.taksit)) + kv("Vade", x.odenen_gun + " / " + x.vade + " gün") + kv("Yıllık faiz", yuzde(x.oran))
+        + kv("Günlük taksit", tl(x.taksit)) + kv("Vade", x.odenen_gun + " / " + x.vade + " gün") + (Number(x.taksit) > 0 && Number(x.kalan) > 0 ? kv("Bu taksitle borcun biteceği süre", "yaklaşık " + Math.ceil(Number(x.kalan) / Number(x.taksit)) + " gün") : "") + kv("Yıllık faiz", yuzde(x.oran))
         + (x.erken_kapama ? kv("Bugün tamamını kapatırsan", "<b>" + tl(x.erken_kapama.tutar) + "</b>" + (Number(x.erken_kapama.indirim) > 0 ? ' <span class="kucuk">(' + tl(x.erken_kapama.indirim) + " faiz indirimi)</span>" : "")) : "") /* YK_ERKEN_20261215 */
-        + (v.yonetici ? '<button class="btn ikinci" onclick="yatirimKredisiOde(' + x.id + "," + Number(id) + ')">Erken / gecikmiş ödeme yap</button>' : "") + "</div>";
+        + (v.yonetici ? '<button class="btn ikinci" onclick="yatirimKredisiOde(' + x.id + "," + Number(id) + ')">Erken / gecikmiş ödeme yap</button><p class="kucuk" style="margin-top:6px">Ara ödeme günlük taksiti değiştirmez; kalan borç azaldığı için kredi daha erken biter.</p>' : "") + "</div>";
     }).join("");
     window._ikPanel = v;
     return h + "</section>";

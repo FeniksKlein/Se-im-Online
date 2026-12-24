@@ -152,7 +152,7 @@ async function pazarDetayEkrani(id){
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${PZ_IKON.sirket}</span><div style="min-width:0"><h2>${e(d.ad)}</h2>
         <p class="alt">${e(d.sektor_ad)} · ${e(d.il)} · ${d.hafta ? fmt(d.hafta) + ". gün" : "yeni açıldı"}</p></div></div>
         ${d.aktif ? `<div class="pz-grid"><span><small>Şirket kasası</small><b>${pzTL(d.kasa)}</b></span><span><small>Sermaye</small><b>${pzTL(d.sermaye)}</b></span><span><small>Marka</small><b>${fmt(d.marka)} / 100</b></span></div>
-        <p class="pz-not">Sonraki günlük hesap: ${tarihSaat(d.sonraki)}${d.kasa < d.sermaye * 0.25 ? ' · <b style="color:var(--al2)">Kasa eriyor, iflas riski var.</b>' : ""}</p>` : `<p class="alt" style="margin-top:8px"><span class="rozet kirmizi">İflas etti</span> Kasası tükendiği için faaliyet durdu.</p>`}</div>
+        <p class="pz-not">Sonraki günlük hesap: ${tarihSaat(d.sonraki)}${d.kasa < d.sermaye * 0.25 && Number(t.net) < 0 ? ' · <b style="color:var(--al2)">Kasa eriyor, iflas riski var.</b>' : ""}</p>` : `<p class="alt" style="margin-top:8px"><span class="rozet kirmizi">İflas etti</span> Kasası tükendiği için faaliyet durdu.</p>`}</div>
       ${d.aktif && dn ? pazarYonetimKart(d, dn) : ""}
       ${d.aktif ? `<div class="kart"><h2>Bu haftanın tahmini</h2><p class="alt">Bugünkü ayarlarınla ve rakiplerinle hesaplanır. Gerçek sonuç %10 oynayabilir.</p>
         <div class="pz-net" style="color:${pzRenk(t.net)}">${pzIsaret(t.net)}</div><div class="kucuk">net / hafta · sermayenin %${fmt(t.getiri, 1)}'i</div>
