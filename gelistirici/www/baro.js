@@ -14,7 +14,7 @@ const error=err=>toast(typeof hataCevir==='function'?hataCevir(err.message):err.
 const temiz=x=>String(x??'').replace(/['"\\<>&`]/g,'');
 const TA='style="width:100%;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line2);outline:none;font-size:16px;resize:vertical"';
 const TURLER={hakaret:'Hakaret',iftira:'İftira',rusvet:'Rüşvet',yolsuzluk:'Yolsuzluk',usulsuzluk:'Usulsüz işlem',dolandiricilik:'Dolandırıcılık',diger:'Diğer',tazminat:'Tazminat davası'};
-const CEZA={ret:'Şikâyet reddedildi',uyari:'Uyarma',kinama:'Kınama',isten_yasak_3:'3 gün işten yasaklama',isten_yasak_7:'7 gün işten yasaklama'};
+const CEZA={ret:'Ceza verilmedi',uyari:'Uyarma',kinama:'Kınama',isten_yasak_3:'3 gün işten yasaklama',isten_yasak_7:'7 gün işten yasaklama'};
 const KASA_TUR={ruhsat_payi:'Ruhsat harcı payı',giris:'Giriş keseneği',aidat:'Aidat',adli_yardim:'Adli yardım ücreti'};
 let SEKME='pano', SON=null;
 function yenile(){if(typeof yenidenCiz==='function')yenidenCiz();else baroEkrani();}
@@ -209,22 +209,49 @@ window.baroOyVer=async(id,ad)=>{
 
 function disiplinHtml(d){
  const l=d.disiplin||[];
- return '<div class="kart"><h3>⚖️ Disiplin kurulu</h3><p class="alt">Müvekkiller ve dosya tarafları avukatı dava dosyasından baroya şikâyet eder. Başkan uyarma, kınama ya da 3/7 gün işten yasaklama verebilir; işten yasaklanan avukatın açık dosyalardaki vekâleti biter. Başkan kendisi hakkındaki şikâyete karar veremez. Kararlar bütün üyelere açıktır.</p>'
+ return '<div class="kart"><h3>⚖️ Disiplin kurulu</h3><p class="alt">Müvekkiller ve dosya tarafları avukatı dava dosyasından baroya şikâyet eder. Başkan da kanıt göstererek kendiliğinden soruşturma açabilir (24 saatte en çok 3); avukatın 24 saat savunma hakkı vardır ve bu soruşturmada en ağır ceza 3 gün işten yasaklamadır. Başkan uyarma, kınama ya da 3/7 gün işten yasaklama verebilir; işten yasaklanan avukatın açık dosyalardaki vekâleti biter. Başkan kendisi hakkındaki şikâyete karar veremez. Kararlar bütün üyelere açıktır.</p>'
+  +(d.baskanim?'<button class="btn altin" onclick="baroSorusturmaModal()">Kendiliğinden soruşturma aç</button>':'')
   +l.map(x=>'<div class="liste-satir"><div class="orta"><b>Av. '+h(x.avukat)+'</b> <span class="rozet'+(x.durum==='bekliyor'?' sari':x.ceza&&x.ceza!=='ret'?' kirmizi':'')+'">'+h(x.durum==='bekliyor'?'İnceleniyor':CEZA[x.ceza]||x.ceza)+'</span>'
-   +'<div class="kucuk">Dosya #'+h(x.dava||'—')+' · '+h(stamp(x.zaman))+(x.sikayetci?' · Şikâyetçi: '+h(x.sikayetci):'')+'</div>'
-   +(x.metin?'<p class="kucuk" style="white-space:pre-wrap">Şikâyet: '+h(x.metin)+'</p>':'')
+   +'<div class="kucuk">'+(x.resen?'Baronun kendiliğinden soruşturması':'Dosya #'+h(x.dava||'—'))+' · '+h(stamp(x.zaman))+(x.sikayetci?(x.resen?' · Açan: ':' · Şikâyetçi: ')+h(x.sikayetci):'')+'</div>'
+   +(x.metin?'<p class="kucuk" style="white-space:pre-wrap">'+(x.resen?'Konu: ':'Şikâyet: ')+h(x.metin)+'</p>':'')
+   +(x.kanit?'<p class="kucuk" style="white-space:pre-wrap">Kanıt: '+h(x.kanit)+'</p>':'')
+   +(x.savunma?'<p class="kucuk" style="white-space:pre-wrap">Savunma: '+h(x.savunma)+'</p>':'')
+   +(x.savunma_bekleniyor?'<p class="kucuk" style="color:var(--warn)">Savunma bekleniyor · son: '+h(stamp(x.savunma_son))+'</p>':'')
    +(x.karar_gerekce?'<p class="kucuk">Gerekçe: '+h(x.karar_gerekce)+'</p>':'')
    +(x.bitis?'<p class="kucuk">Yasak bitişi: '+h(stamp(x.bitis))+'</p>':'')+'</div>'
-   +(x.karar_verebilirim?'<button class="btn altin" style="width:auto" onclick="baroDisiplinModal('+x.id+')">Karar ver</button>':'')+'</div>').join('')
+   +(x.karar_verebilirim?'<button class="btn altin" style="width:auto" onclick="baroDisiplinModal('+x.id+')">Karar ver</button>':'')
+   +(x.savunma_verebilirim?'<button class="btn altin" style="width:auto" onclick="baroSavunmaModal('+x.id+')">Savunma ver</button>':'')+'</div>').join('')
   +(!l.length?'<p class="alt">Disiplin kaydı yok.</p>':'')+'</div>';
 }
 window.baroDisiplinModal=id=>{
  const x=((SON||{}).disiplin||[]).find(k=>k.id===id);if(!x)return;
- const m=modal('<p class="alt">Av. '+h(x.avukat)+' · Dosya #'+h(x.dava||'—')+'</p><p class="alt" style="white-space:pre-wrap">'+h(x.metin||'')+'</p>'
-  +'<div class="alan"><label>Karar</label><select id="baroDisCeza">'+Object.entries(CEZA).map(([k,v])=>'<option value="'+k+'">'+h(v)+'</option>').join('')+'</select></div>'
+ const m=modal('<p class="alt">Av. '+h(x.avukat)+' · '+(x.resen?'Kendiliğinden soruşturma':'Dosya #'+h(x.dava||'—'))+'</p><p class="alt" style="white-space:pre-wrap">'+h(x.metin||'')+'</p>'
+  +(x.resen?'<p class="alt" style="white-space:pre-wrap"><b>Kanıt:</b> '+h(x.kanit||'')+'</p><p class="alt" style="white-space:pre-wrap"><b>Savunma:</b> '+h(x.savunma||'Süresinde savunma verilmedi.')+'</p>':'')
+  +'<div class="alan"><label>Karar</label><select id="baroDisCeza">'+Object.entries(CEZA).filter(([k])=>!(x.resen&&k==='isten_yasak_7')).map(([k,v])=>'<option value="'+k+'">'+h(v)+'</option>').join('')+'</select></div>'
   +'<div class="alan"><label>Gerekçe (20–3000 karakter, üyelere açık)</label><textarea id="baroDisGerekce" rows="4" maxlength="3000" '+TA+'></textarea></div><button class="btn altin" id="baroDisGonder">Kararı açıkla</button>');
  adlFormBaslik(m,'Disiplin kararı');
  m.querySelector('#baroDisGonder').onclick=async()=>{try{await RPC('baro_sikayet_karar',{p_sikayet:id,p_ceza:m.querySelector('#baroDisCeza').value,p_gerekce:m.querySelector('#baroDisGerekce').value});modalKapat();toast('Disiplin kararı açıklandı.');yenile();}catch(err){error(err);}};
+};
+
+window.baroSorusturmaModal=()=>{
+ const l=((SON||{}).levha||[]).filter(u=>!u.baskan).sort((a,b)=>String(a.kad).localeCompare(String(b.kad),'tr'));
+ if(!l.length){toast('Levhada soruşturma açılabilecek avukat yok.',true);return;}
+ const m=modal('<p class="alt">Avukata bildirim gider ve 24 saat savunma hakkı tanınır. Savunma gelince ya da süre dolunca karar verirsin. Konuyu ve kanıtı avukat görür.</p>'
+  +'<div class="alan"><label>Avukat</label><select id="baroSorAvukat" style="width:100%;font-size:16px"><option value="">Seç…</option>'+l.map(u=>'<option value="'+h(u.id)+'">Av. '+h(u.kad)+' · Sicil '+h(u.sicil)+'</option>').join('')+'</select></div>'
+  +'<div class="alan"><label>Soruşturma konusu (30–4000 karakter)</label><textarea id="baroSorMetin" rows="4" maxlength="4000" '+TA+'></textarea></div>'
+  +'<div class="alan"><label>Kanıt: ne, nerede, ne zaman? (20–2000 karakter)</label><textarea id="baroSorKanit" rows="4" maxlength="2000" '+TA+'></textarea></div><button class="btn altin" id="baroSorGonder">Soruşturmayı aç</button>');
+ adlFormBaslik(m,'Kendiliğinden soruşturma');
+ const b=m.querySelector('#baroSorGonder');
+ b.onclick=async()=>{const a=m.querySelector('#baroSorAvukat').value;if(!a){toast('Önce avukatı seç.',true);return;}b.disabled=true;
+  try{await RPC('baro_sorusturma_ac',{p_avukat:a,p_metin:m.querySelector('#baroSorMetin').value,p_kanit:m.querySelector('#baroSorKanit').value});modalKapat();toast('Soruşturma açıldı; avukata savunma için 24 saat verildi.');yenile();}catch(err){b.disabled=false;error(err);}};
+};
+window.baroSavunmaModal=id=>{
+ const x=((SON||{}).disiplin||[]).find(k=>k.id===id);if(!x)return;
+ const m=modal('<p class="alt" style="white-space:pre-wrap"><b>Konu:</b> '+h(x.metin||'')+'</p><p class="alt" style="white-space:pre-wrap"><b>Kanıt:</b> '+h(x.kanit||'')+'</p>'
+  +'<div class="alan"><label>Savunman (20–3000 karakter, bir kez verilir)</label><textarea id="baroSavMetin" rows="5" maxlength="3000" '+TA+'></textarea></div><button class="btn altin" id="baroSavGonder">Savunmamı gönder</button>');
+ adlFormBaslik(m,'Disiplin savunması');
+ const b=m.querySelector('#baroSavGonder');
+ b.onclick=async()=>{b.disabled=true;try{await RPC('baro_savunma_ver',{p_id:id,p_metin:m.querySelector('#baroSavMetin').value});modalKapat();toast('Savunman baroya iletildi.');yenile();}catch(err){b.disabled=false;error(err);}};
 };
 
 function hesapHtml(d){

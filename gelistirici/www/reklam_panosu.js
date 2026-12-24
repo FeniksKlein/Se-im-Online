@@ -1257,8 +1257,9 @@
           (t.fiyat && t.fiyat.sezon ? '<p class="rp-not uyari">🗳️ Seçim sezonu: fiyatlar ' + String(t.fiyat.sezon_carpan).replace('.', ',') + ' kat.</p>' : '') +
           (t.fiyat && t.fiyat.dolu > 0 ? '<p class="rp-not">Panoların ' + t.fiyat.dolu + '/' + t.fiyat.slot + '’i dolu; doluluk fiyatı artırır.</p>' : '') +
           (siyasi && t.yasak_uyari ? '<p class="rp-not">Oy verme saatlerinde siyasi reklamlar gösterilmez, süre işlemeye devam eder.</p>' : '') +
+          (t.aday_hakki ? '<p class="rp-not">Bu ilde adaysın: işlettiğin panolardan birini kendi adına hazırladığın afişle kiralayabilirsin. Kira cüzdanından çıkar ve belediyeye gider, sana dönmez.</p>' : '') +
           (t.neden ? '<p class="rp-not uyari">' + esc(t.neden) + '</p>' : '');
-        if (btn) { btn.disabled = !!t.sira_dolu; btn.textContent = 'Öde ve yayınla · ' + tl(t.toplam); }
+        if (btn) { btn.disabled = !!t.sira_dolu || !!(t.aday_hakki && S.afis.sahip_tur !== 'oyuncu'); btn.textContent = 'Öde ve yayınla · ' + tl(t.toplam); }
       } catch (err) { if (no === S.istek && el) el.innerHTML = '<p class="rp-not uyari">' + esc(typeof hataCevir === 'function' ? hataCevir(err.message) : err.message) + '</p>'; }
     }
     md.addEventListener('change', function (ev) {

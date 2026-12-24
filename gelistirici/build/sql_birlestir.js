@@ -675,7 +675,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 24.12.2026: 27 Aralık milletvekili ara seçimi — parti ön seçimi ve planlı açılış (bütün ara_mv dosyalarından SONRA).
   'zz_20261224_ara_mv_onsecim.sql',
   // 24.12.2026: destek #3522/#3533 — temettü ve A.Ş. dönüşümü hata metinleri (yerinde yama).
-  'zz_20261224_temettu_as_mesaj.sql'];
+  'zz_20261224_temettu_as_mesaj.sql',
+  // 24.12.2026: baro resen soruşturma, gazete yazısını geri çekme, aday olan pano işletmecisine tek pano (yerinde yama).
+  'zz_20261224_uc_oneri_baro_gazete_pano.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-9 · DESTEKTEN ÜÇ ÖNERİ YAYINDA (Ercan: "Hepsini yap")
+- **Baro kendiliğinden (resen) soruşturma (#3532):** yalnız baro başkanı, `baro_sorusturma_ac(avukat, konu, kanit)`; 24 saatte en çok 3 (baro geneli), avukat başına tek süren soruşturma. Avukat `baro_savunma_ver` ile bir kez savunur (24 saat). Savunma gelmeden ya da süre dolmadan karar verilemez; bu yolda en ağır ceza 3 gün işten yasaklama. Tablo `baro_disiplin` (+resen, kanit, savunma, savunma_son, savunma_at).
+- **Gazete sahibi yazıyı geri çeker (#3529):** `gazete_yazi_geri_cek(yayin)`. Yerinde "Yayından kaldırıldı" notu kalır, eski metin `mod_icerik_arsiv`'de moderatöre açık. Ücret ve günlük yayın hakkı iade edilmez.
+- **Aday olan pano işletmecisi (#3526):** kendi işlettiği (ya da ortağı olduğu şirketin) il panosunda, o ilde MV/belediye adayıysa, kendi adına afişle ve cüzdanından aynı anda tek pano. Fiyat resmî tarife, kiranın tamamı belediyeye (`pano_yayin.aday_hakki`; `devir_isletme` dolu yazılır ki kira işletmeciye devredilmesin). Aday olmayan işletmeciye teklif ekranı nedenini baştan söyler.
+- **Sunucu CANLIDA** `uc_oneri_1_baro_20261224`, `_2_gazete_`, `_3_pano_`; kaynak `gelistirici/sql/zz_20261224_uc_oneri_baro_gazete_pano.sql`. Geri alınan denemeyle sınandı. Test: `gelistirici/test/uc_oneri_20261224_arayuz.js`.
+- Not: `test/baro_arayuz.js` eski ekrana göre kaldığı için geçmiyor (bu değişiklikten bağımsız).
+
 ## 24.12.2026 — DESTEK KUTUSU TEMİZLİĞİ (akşam: #3521, #3522, #3524, #3526, #3527, #3529, #3532, #3533; yalnız sunucu)
 - **#3522 temettü:** kasada kâr varken "Dağıtılabilir: 0" deyip nedenini söylemiyordu. Kâr `eko_ortak_gunluk_hak`'a ayrılmışsa artık neden ve yol yazılır (Şirketlerim › Vergiler ve Günlük Kâr Payı). Hesap değişmedi.
 - **#3533 A.Ş. dönüşümü:** hata metnindeki "200.000s ₺" yazımı düzeltildi.
