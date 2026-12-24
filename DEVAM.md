@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — "İFLAS RİSKİ" ROZETİ (DenizUlaş, yalnız sunucu)
+- #3465'te kırmızı "Kasa eriyor" yazısı düzelmişti ama Yönetim kartındaki rozet sunucudan (`pazar_danisman`) geldiği için kalmıştı. Artık rozet de yalnız kasa < sermayenin %25'i VE haftalık tahmin zarardaysa çıkar. Kazanç hesabı değişmedi.
+- **CANLIDA** `iflas_riski_karda_20261224`.
+
 ## 24.12.2026 — 2026.12.24-10 · GAZETE VE TV KANALI ADI DEĞİŞTİRME (#3534)
 - Yalnız sahibi, `medya_ad_degistir(tur, id, ad)`: cüzdandan 50.000 ₺ (Hazine'ye), 7 günde bir. Gerçek yayın/marka adı, küfür, link, kullanılan ad ve yönetimin kaldırdığı ad reddedilir (`oyun.medya_ad_hata`). Aktif pano ve paylaşımlardaki ad da güncellenir; geçmiş `oyun.medya_ad_gecmis`.
 - Ekran: gazete sahibi eylemleri (`basin.js` `medyaAdForm`), kanalın Kasa sekmesi (`tv_kanallari.js` `tvAdDegis`). Mevcut kuruluşların eski adlarına dokunulmadı; kuruluş ekranının ad kuralı değişmedi.
