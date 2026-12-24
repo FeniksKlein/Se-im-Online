@@ -3140,3 +3140,11 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 ## 22.12.2026 · Çoklu hesap menüsü temizliği (Ercan: "Çok eski hesaplar da var sürekli 10 bildirim olarak duruyor")
 - Bildirim sayısı (`mod_merkez › kuyruk.coklu`) ve ekrandaki "AYNI CİHAZ" listesi (`admin_supheler`) aynı kaynaktan: `oyun.coklu_acik_cihaz()`. Küme, son 7 günde cihazı kullanan 2+ açık hesap varsa ya da kısıtlı bir hesap inceleme bekliyorsa listelenir. Eski kümeler kendiliğinden düşer, hesap yeniden girerse geri gelir. Hesap/oturum silinmez. 10 → 3.
 - Zayıf iz kümeleri: son 7 gün, en yeni 20, altta. Liste 4,2 sn → 0,7 sn altı. İstemci değişmedi. SQL: `zz_20261222_coklu_hesap_temiz.sql` (canlıda).
+
+## 24.12.2026 · 2026.12.24-6 — Milletvekili ara seçimi de canlı seçim gecesi yayınında
+- İstek (Ercan): "Tüm ara seçimlerde normal genel seçimdeki gibi oy açıklama ekranı olsun."
+- Belediye ara/tekrar seçimleri zaten canlı yayındaydı. `mv_ara` için sayım hazırlanıyordu ama `secim_yayini` "Seçim bulunamadı" dediğinden eski ekran açılıyordu.
+- Sunucu (`zz_20261224_ara_mv_canli_yayin.sql`, canlıya uygulandı): `secim_yayini`, `secim_yayini_tekrar`, `secim_yayini_yaris`, `secim_yayini_kesin`, `secim_gecesi_aktif` artık `mv_ara` kabul eder; istemciye tur `mv` + `ara_neden: mv_ara` gider; il sandalyesi ve toplam `ara_mv_il`'den.
+- İstemci (`secim_yayini.js`): `araMv(y)`; başlık "Milletvekili Ara Seçimi", "Ara seçim sandalyeleri", çoğunluk/iktidar cümleleri ara seçimde yok.
+- Deneme: canlıda geri alınan kuru çalıştırma (400280: sayım, 16 parti, 84 sandık, 285 sandalye); `ARA=1 secim_yayini_arayuz.js` 390/320 geçti.
+- Kapsam dışı: parti kurultayı seçimleri (normali de canlı yayında değil).

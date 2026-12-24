@@ -212,7 +212,10 @@
   }
   const ekDen = (ad) => ek(ad, "an", "en");
   const ekDe = (ad) => ek(ad, "a", "e");
+  // 24.12.2026 (Ercan): milletvekili ara seçimi de canlı yayında. Sunucu tur'u "mv" bildirir, ara_neden "mv_ara" olur.
+  const araMv = (y) => !!y && y.tur === "mv" && y.ara_neden === "mv_ara";
   function yarisAd(y, uzun) {
+    if (araMv(y)) return uzun ? "Milletvekili Ara Seçimi" : "Milletvekili ara seçimi";
     const a = { cb: uzun ? "Cumhurbaşkanlığı Seçimi" : "Cumhurbaşkanlığı", mv: uzun ? "Milletvekili Genel Seçimi" : "Milletvekili", cb2: uzun ? "Cumhurbaşkanlığı 2. Tur" : "2. tur", bel: uzun ? "Belediye Başkanlığı Seçimleri" : "Belediye" }[y.tur] || "Seçim";
     return (y.ara && uzun ? (belMi(y) ? "Tekrar " : "Erken ") : "") + a;   // 12.12.2026: Seçim sekmesiyle aynı ad ("Erken")
   }
@@ -373,7 +376,7 @@
         out.push({ m: `Resmî sonuç açıklandı: ${kz.length} ilde belediye başkanı seçildi.${L && L.il ? ` En çok belediyeyi ${L.sad} kazandı: ${L.il} il.` : ""}${benim ? ` ${ekDe(ilad(benim.il_id) || "İlin")} başkan ${benim.kad}.` : ""}`, o: 10 });
       } else if (y.tur === "mv") {
         const u = [...(k.ulusal || [])].sort((a, b) => (b.sandalye || 0) - (a.sandalye || 0));
-        if (u[0]) out.push({ m: `Resmî sonuç açıklandı: ${u[0].ad || u[0].kisa} ${u[0].sandalye} sandalyeyle birinci parti. Meclis'te ${k.dolu || 0} sandalye doldu.`, o: 10 });
+        if (u[0]) out.push({ m: `Resmî sonuç açıklandı: ${u[0].ad || u[0].kisa} ${u[0].sandalye} sandalyeyle birinci parti. ${araMv(y) ? "Ara seçimde" : "Meclis'te"} ${k.dolu || 0} sandalye doldu.`, o: 10 });
       } else if (k.kazanan) out.push({ m: `Resmî sonuç açıklandı: Türkiye'nin yeni Cumhurbaşkanı ${k.kazanan.kad}.`, o: 10 });
       else if (k.ikinci_tur && L && S) out.push({ m: `Resmî sonuç: hiçbir aday %50'yi geçemedi. ${L.sad} ile ${S.sad} ikinci turda yarışacak.`, o: 10 });
       return out;
@@ -632,8 +635,8 @@
     const ks = y.kesin_sonuc;
     if (!ks) {
       const svg = typeof meclisSvg === "function" ? meclisSvg([], +y.sandalye_toplam || 600) : "";
-      k.innerHTML = `<section class="yy-kart"><div class="yy-kb"><h3>Meclis aritmetiği</h3><span>Resmî sonuçla</span></div>
-        <div style="opacity:.55">${svg}</div><p class="kucuk" style="margin-top:6px">Sandalyeler il il D'Hondt usulüyle dağıtılır; Meclis'in yeni dağılımı saat ${dakikali(zaman(y.sonuc_at))}'te resmî sonuçla burada belirir.</p></section>`;
+      k.innerHTML = `<section class="yy-kart"><div class="yy-kb"><h3>${araMv(y) ? "Ara seçim sandalyeleri" : "Meclis aritmetiği"}</h3><span>Resmî sonuçla</span></div>
+        <div style="opacity:.55">${svg}</div><p class="kucuk" style="margin-top:6px">Sandalyeler il il D'Hondt usulüyle dağıtılır; ${araMv(y) ? `bu ara seçimde dağıtılacak ${sayi(+y.sandalye_toplam || 0)} sandalyenin partilere dağılımı` : "Meclis'in yeni dağılımı"} saat ${dakikali(zaman(y.sonuc_at))}'te resmî sonuçla burada belirir.</p></section>`;
       return;
     }
     const u = [...(ks.ulusal || [])].filter((p) => p.sandalye > 0).sort((a, b) => b.sandalye - a.sandalye);
@@ -641,8 +644,8 @@
     const dolu = +ks.dolu || 0, cog = Math.floor(dolu / 2) + 1;
     const svg = typeof meclisSvg === "function" ? meclisSvg(koltuk, dolu + (+ks.bos || 0)) : "";
     const b = u[0];
-    k.innerHTML = `<section class="yy-kart"><div class="yy-kb"><h3>TBMM'nin yeni aritmetiği</h3><span>${sayi(dolu)} sandalye doldu</span></div>${svg}
-      ${b ? `<div class="yy-fark" style="margin-top:8px"><b>${esc(b.ad || b.kisa)}</b> ${b.sandalye} sandalye · ${b.sandalye >= cog ? "tek başına çoğunluk" : `çoğunluk için ${cog} gerekli`}</div>` : ""}
+    k.innerHTML = `<section class="yy-kart"><div class="yy-kb"><h3>${araMv(y) ? "Ara seçimde kazanılan sandalyeler" : "TBMM'nin yeni aritmetiği"}</h3><span>${sayi(dolu)} sandalye doldu</span></div>${svg}
+      ${b ? `<div class="yy-fark" style="margin-top:8px"><b>${esc(b.ad || b.kisa)}</b> ${b.sandalye} sandalye${araMv(y) ? " · ara seçimin birincisi" : " · " + (b.sandalye >= cog ? "tek başına çoğunluk" : `çoğunluk için ${cog} gerekli`)}</div>` : ""}
       ${u.map((p) => `<div class="yy-mini"><b><span class="yy-nok" style="background:${esc(renkOk(p.renk))}"></span>${esc(p.ad || p.kisa)}</b><span>${p.sandalye} sandalye</span></div>`).join("")}
       ${ks.bagimsiz_sandalye ? `<div class="yy-mini"><b><span class="yy-nok" style="background:#8E97B5"></span>Bağımsızlar</b><span>${ks.bagimsiz_sandalye} sandalye</span></div>` : ""}</section>`;
   }
@@ -681,7 +684,7 @@
       if (y.durum === "kesin" && y.kesin_sonuc) {
         const ks = y.kesin_sonuc;
         if (belMi(y)) { parca.push(`BELEDİYELER: ${(ks.kazananlar || []).length} İLDE BAŞKAN SEÇİLDİ${L && L.il ? ` · ${L.sad} ${L.il} il` : ""}`); }
-        else if (y.tur === "mv") { const b = [...(ks.ulusal || [])].sort((a, b2) => b2.sandalye - a.sandalye)[0]; if (b) parca.push(`MECLİS: ${b.kisa || b.ad} ${b.sandalye} sandalye`); }
+        else if (y.tur === "mv") { const b = [...(ks.ulusal || [])].sort((a, b2) => b2.sandalye - a.sandalye)[0]; if (b) parca.push(`${araMv(y) ? "ARA SEÇİM" : "MECLİS"}: ${b.kisa || b.ad} ${b.sandalye} sandalye`); }
         else if (ks.kazanan) parca.push(`CUMHURBAŞKANI SEÇİLDİ: ${ks.kazanan.kad}`);
         else if (ks.ikinci_tur && l[1]) parca.push(`İKİNCİ TUR: ${L.sad} — ${l[1].sad}`);
       } else if (y.toplam_sandik) {
@@ -883,9 +886,9 @@
       const u = [...(ks.ulusal || [])].sort((a, b) => (b.sandalye || 0) - (a.sandalye || 0)), b = u[0];
       if (!b) return "";
       const cog = Math.floor((+ks.dolu || 0) / 2) + 1;
-      return `<div class="yy-evre yy-kazanan">${konfeti(renkOk(b.renk))}<div class="yy-unvan">MİLLETVEKİLİ GENEL SEÇİMİ · RESMÎ SONUÇ</div>
+      return `<div class="yy-evre yy-kazanan">${konfeti(renkOk(b.renk))}<div class="yy-unvan">${araMv(y) ? "MİLLETVEKİLİ ARA SEÇİMİ" : "MİLLETVEKİLİ GENEL SEÇİMİ"} · RESMÎ SONUÇ</div>
         <div style="margin:12px auto 6px;width:72px">${typeof amblemKutu === "function" ? amblemKutu({ renk: renkOk(b.renk), amblem: ((sl.find((x) => x.k === "p" + b.parti_id) || {}).amblem) }, 72) : ""}</div>
-        <h2>${esc(b.ad || b.kisa)}</h2><p>${b.sandalye} sandalye · %${yz(b.yuzde)} · ${b.sandalye >= cog ? "tek başına iktidar" : `çoğunluk için ${cog} sandalye gerekiyor`}</p></div>`;
+        <h2>${esc(b.ad || b.kisa)}</h2><p>${b.sandalye} sandalye · %${yz(b.yuzde)} · ${araMv(y) ? "ara seçimin birinci partisi" : b.sandalye >= cog ? "tek başına iktidar" : `çoğunluk için ${cog} sandalye gerekiyor`}</p></div>`;
     }
     if (ks.kazanan) {
       const x = sl.find((q) => q.k === ks.kazanan.k) || {};
@@ -1147,7 +1150,7 @@
       if (!canli.length) return eskiEkUst(ek);
       const ilk = canli[0];
       return `<div class="yy-gbanner" role="button" tabindex="0" onclick="ekranAc(()=>secimEkrani(${+ilk.secim_id}))"><div class="ust"><span class="yy-canli">CANLI</span><b>Seçim gecesi</b><span class="kucuk">Sandıklar açılıyor</span></div>
-        ${canli.map((c) => `<div class="yy-mini"><b>${c.tur === "mv" ? "Milletvekili" : c.tur === "cb2" ? "Cumhurbaşkanlığı 2. tur" : c.tur === "bel" ? "Belediye" : "Cumhurbaşkanlığı"}</b><span>%${yz(+c.yuzde || 0)} sandık${c.onde ? " · " + (c.onde === "başa baş" ? "başa baş" : esc(c.onde)) : ""}</span>
+        ${canli.map((c) => `<div class="yy-mini"><b>${c.tur === "mv" ? (c.ara_neden === "mv_ara" ? "Milletvekili ara seçimi" : "Milletvekili") : c.tur === "cb2" ? "Cumhurbaşkanlığı 2. tur" : c.tur === "bel" ? "Belediye" : "Cumhurbaşkanlığı"}</b><span>%${yz(+c.yuzde || 0)} sandık${c.onde ? " · " + (c.onde === "başa baş" ? "başa baş" : esc(c.onde)) : ""}</span>
           <div class="yy-ilerle"><i style="width:${Math.min(100, +c.yuzde || 0)}%"></i></div></div>`).join("")}
         <span class="git">Canlı yayını izle ›</span></div>`;
     };

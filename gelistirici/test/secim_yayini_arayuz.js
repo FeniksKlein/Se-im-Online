@@ -8,6 +8,8 @@ const fs = require('fs'), path = require('path'), assert = require('assert/stric
 const KOK = process.env.KOK_DIZIN || path.join(__dirname, '../dist');
 const YEDEK = path.join(__dirname, '../../docs');
 const shot = process.argv[2] || null;
+// ARA=1: milletvekili yarışı "milletvekili ara seçimi" olarak gelir (24.12.2026); ara seçime özgü yazılar denetlenir.
+const ARA = process.env.ARA === '1';
 
 // Bu geceki gerçek seçime benzeyen dağılım: CB 23 oy / 17 il, MV 15 oy / 9 il
 const CB_IL = { 1: 1, 2: 1, 6: 1, 7: 1, 14: 1, 21: 1, 23: 1, 27: 1, 28: 1, 35: 1, 42: 1, 43: 1, 44: 1, 62: 1, 77: 1, 16: 2, 34: 6 };
@@ -32,6 +34,7 @@ const IL_AD = { 1: 'Adana', 2: 'Adıyaman', 6: 'Ankara', 7: 'Antalya', 14: 'Bolu
     await page.waitForFunction(() => window.SO_SECIM_YAYINI_V1 && typeof iskelet === 'function' && window.SO_YAYIN);
     await page.waitForTimeout(400);
 
+    await page.evaluate((a) => { window.ARA_MV = a; }, ARA);
     await page.evaluate(({ CB_IL, MV_IL, IL_AD }) => {
       // ---- sahte sunucu: sandıklar, saat ve resmî sonuç test tarafından yönetilir
       const T = window.T = { gecen: -40, sure: 1620, kesin: false, eskiSunucu: false, calls: [], cbKazanan: true };
@@ -74,7 +77,7 @@ const IL_AD = { 1: 'Adana', 2: 'Adıyaman', 6: 'Ankara', 7: 'Antalya', 14: 'Bolu
         }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
         const durum = T.kesin ? 'kesin' : T.gecen < 0 ? 'once' : T.gecen < T.sure ? 'sayim' : 'tamam';
         const r = {
-          secim_id: sid, tur: cb ? 'cb' : 'mv', ara: true, donem: 'erken', durum, mod: 'canli',
+          secim_id: sid, tur: cb ? 'cb' : 'mv', ara_neden: !cb && window.ARA_MV ? 'mv_ara' : null, ara: true, donem: 'erken', durum, mod: 'canli',
           oy_bas: new Date(bas - 14 * 3600e3 - 120e3).toISOString(), oy_bit: new Date(bas - 120e3).toISOString(),
           sonuc_at: new Date(bas + (T.sure + 60) * 1000).toISOString(), goreve_bas: new Date(bas + 2 * 3600e3).toISOString(),
           baslangic: new Date(bas).toISOString(), bitis: new Date(bas + T.sure * 1000).toISOString(), sure_sn: T.sure, gecen_sn: T.gecen,
@@ -148,7 +151,7 @@ const IL_AD = { 1: 'Adana', 2: 'Adıyaman', 6: 'Ankara', 7: 'Antalya', 14: 'Bolu
     const g = await page.evaluate(() => {
       SO_YAYIN.aktif = [{ secim_id: CB, tur: 'cb', yuzde: 34.8, onde: 'Ercan %50,0', acilan_sandik: 8, toplam_sandik: 23 }];
       const kart = olayKarti(D.durum.takvim[0]);
-      const ust = gundemEkUst({ canli: [{ secim_id: CB, tur: 'cb', yuzde: 34.8, onde: 'Ercan %50,0' }, { secim_id: MV, tur: 'mv', yuzde: 20, onde: 'başa baş' }] });
+      const ust = gundemEkUst({ canli: [{ secim_id: CB, tur: 'cb', yuzde: 34.8, onde: 'Ercan %50,0' }, { secim_id: MV, tur: 'mv', ara_neden: window.ARA_MV ? 'mv_ara' : null, yuzde: 20, onde: 'başa baş' }] });
       const bos = gundemEkUst({ canli: [] });
       return { kart, ust, bos };
     });
@@ -220,7 +223,8 @@ const IL_AD = { 1: 'Adana', 2: 'Adıyaman', 6: 'Ankara', 7: 'Antalya', 14: 'Bolu
     // MV sekmesi: Meclis aritmetiği
     await page.evaluate(() => document.querySelector(`#yySekmeler button[data-sid="${MV}"]`).click()); await page.waitForTimeout(500);
     s = await durum(); temiz(s.metin, 'mv-kesin');
-    for (const k of ["TBMM'nin yeni aritmetiği", 'Cumhuriyetçi Yol Partisi', '12 sandalye', 'tek başına çoğunluk', 'İttifaklar', 'Bağımsızlar', 'Partiler'])
+    if (ARA) { for (const k of ['tek başına', 'çoğunluk için', 'GENEL SEÇİMİ', 'Erken Milletvekili']) assert.ok(!s.metin.includes(k), 'Ara seçimde olmamalı: ' + k); }
+    for (const k of ARA ? ['Ara seçimde kazanılan sandalyeler', 'MİLLETVEKİLİ ARA SEÇİMİ', 'Cumhuriyetçi Yol Partisi', '12 sandalye', 'ara seçimin birinci'] : ["TBMM'nin yeni aritmetiği", 'Cumhuriyetçi Yol Partisi', '12 sandalye', 'tek başına çoğunluk', 'İttifaklar', 'Bağımsızlar', 'Partiler'])
       assert.ok(s.metin.includes(k), 'MV kesin: ' + k);
     assert.ok(await page.evaluate(() => document.querySelectorAll('#yyMeclis circle').length >= 300));
     await tamFoto('y05_meclis');
