@@ -112,6 +112,16 @@ const shot = process.argv[2];
     assert.match(await page.textContent('#icerik'), /bağımsız aday/, et('bağımsız notu'));
     assert.match(await page.textContent('#icerik .as-il'), /15\.136 ₺/, et('ücret'));
     assert.deepEqual(await tasma(), [], et('bağımsız taşma'));
+    // 3b) Belediye başkanı başvururken görev kaybı uyarısı görür (Destek #3565)
+    const uyariMetni = await page.evaluate(async () => {
+      const eski = window.onayla, m = D.durum.profil.makamlar; let gelen = '';
+      D.durum.profil.makamlar = [{ tur: 'bel', il_id: 33 }];
+      onayla = window.onayla = async (b, x, d) => { gelen = x + '|' + d; return false; };
+      try { await araSecimBasvur(20); } finally { onayla = window.onayla = eski; D.durum.profil.makamlar = m; }
+      return gelen;
+    });
+    assert.match(uyariMetni, /belediye başkanlığın<\/b> sona erer/, et('görev kaybı uyarısı'));
+    assert.match(uyariMetni, /Biliyorum, başvur/, et('uyarılı düğme'));
     // 4) Vekil ve engelli
     await page.evaluate(() => { ST.parti = { id: 2, kisa: 'MBP', ad: 'Milliyetçi Birlik Partisi', renk: '#ef8f00' }; ST.vekil = true; }); await ac();
     assert.match(await page.textContent('#icerik'), /Milletvekilisin; ara seçimde aday olamazsın/, et('vekil notu'));

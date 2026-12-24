@@ -685,7 +685,11 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 24.12.2026 Genel Başkanlık makamı görevleri (zz_20261222_makam_gorev_anket'ten SONRA; yerinde yama).
   'zz_20261224_gb_makam_gorev.sql',
   // 24.12.2026 milletvekili ara seçiminde ittifak tablosu ve ittifak kilidi (165 ve 07'den SONRA).
-  'zz_20261224_ara_ittifak_baraj.sql'];
+  'zz_20261224_ara_ittifak_baraj.sql',
+  // 25.12.2026 parti birleşmesi yerel ara seçimlerde kilitlenmez (Destek #3560).
+  'zz_20261225_parti_birlesme_yerel_ara_secim.sql',
+  // 25.12.2026 ara seçime başvuran makam sahibine görev kaybı uyarısı (Destek #3565; zz_20261224_ara_mv_onsecim'den SONRA; yerinde yama).
+  'zz_20261225_ara_mv_gorev_uyari.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

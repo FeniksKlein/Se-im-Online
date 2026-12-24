@@ -1308,10 +1308,12 @@ async function cbBagimsizImzaVer(id,onSecimId){
 }
 async function bagimsizAdayOl(sid,tur,ucret){
   const ad = {mv_on:"milletvekili",bel_on:"belediye başkanı",cb_on:"Cumhurbaşkanı"}[tur];
+  const dusen = gorevCakisma({mv_on:"mv",bel_on:"bel",cb_on:"cb"}[tur]);
   const gercekci=tur==="cb_on"&&(await API.rpc("cb_bagimsiz_kampanyalar",{p_on_secim:sid})).gercekci;
   const metin=gercekci
     ? "Bağımsız Cumhurbaşkanı adaylığı için 50.000 TL teminat yatıracak, 72 saat içinde en az seçmenlerin %3'ünün imzasını (asgari 10) toplayacaksın. İmza toplama, adaylık başvurusu kapansa da sürer; en geç seçim sandığı açılmadan 6 saat önce biter. İmza hedefi tamamlanınca adaylığın kesinleşecek ve teminatın iade edilecek."
-    : `Herhangi bir partiye bağlı olmadan ${e(ad)} adayı olacaksın. Ön seçime girmezsin; doğrudan asıl seçim pusulasına eklenirsin. Başvuru harcı: <b>${tlYaz(ucret)}</b>.`;
+    : `Herhangi bir partiye bağlı olmadan ${e(ad)} adayı olacaksın. Ön seçime girmezsin; doğrudan asıl seçim pusulasına eklenirsin. Başvuru harcı: <b>${tlYaz(ucret)}</b>.`
+      + (dusen.length ? `<br><br><b style="color:var(--gold2)">Dikkat:</b> Kimse aynı anda iki görev taşıyamaz. Seçimi kazanırsan ${dusen.join(" ve ")} sona erer.` : "");
   if(!await onayla("Bağımsız adaylık",metin,gercekci?"İmza kampanyası aç":"Bağımsız aday ol"))return;
   try{
     await islem(()=>API.rpc("bagimsiz_aday_ol",{p_on_secim:sid}),gercekci?"İmza kampanyan açıldı.":"Bağımsız adaylığın kaydedildi.");
@@ -2836,8 +2838,10 @@ function ekIstifaButonlari(p){
 function gorevCakisma(yeni){
   const p = D.durum.profil, roller = p.makamlar.map(m => m.tur).concat(p.gb ? ["gb"] : [], p.gby ? ["gby"] : []);
   const uyumlu = (a, b) => (a === b && (a === "gb" || a === "gby")) || [["mv","gby"],["gby","mv"],["gb","cb"],["cb","gb"],["gb","mv"],["mv","gb"]].some(c => c[0] === a && c[1] === b);
-  const AD = { mv: "milletvekilliğin", bel: "belediye başkanlığın", cb: "cumhurbaşkanlığın", bakan: "bakanlığın", Vali: "valiliğin", gb: "genel başkanlığın", gby: "genel başkan yardımcılığın" };
-  return roller.filter(r => !uyumlu(r, yeni)).map(r => AD[r]);
+  const AD = { mv: "milletvekilliğin", bel: "belediye başkanlığın", cb: "cumhurbaşkanlığın", bakan: "bakanlığın", Vali: "valiliğin", gb: "genel başkanlığın", gby: "genel başkan yardımcılığın",
+    cb_yardimcisi: "Cumhurbaşkanı Yardımcılığın", hukumet_sozcu: "Hükümet Sözcülüğün", cb_sozcu: "Cumhurbaşkanlığı Sözcülüğün", elci: "büyükelçiliğin",
+    tbmm: "TBMM Başkanlığın", bskv: "Meclis Başkanvekilliğin", grup_bskv: "grup başkanvekilliğin" };
+  return [...new Set(roller.filter(r => !uyumlu(r, yeni)).map(r => AD[r]).filter(Boolean))];
 }
 async function gbyIstifa(){
   if (!await onayla("Yardımcılıktan istifa", "Genel başkan yardımcılığı görevinden ayrılacaksın. Genel başkana bildirim gider.", "İstifa et", true)) return;

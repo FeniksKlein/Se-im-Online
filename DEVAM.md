@@ -3218,3 +3218,10 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Sandığı açılmamış ara seçim adaylıkları yeni partiye taşınır (`parti_birlesme_aday_tasi`); aynı ilde yeni partinin kesin adayı varsa o kalır.
 - Ek hata: oylaması açık/onaylanmış birleşme 7 gün kuralıyla düşüyordu; düzeltildi.
 - SQL: `zz_20261225_parti_birlesme_yerel_ara_secim.sql` (canlıda, geri alınan denemeyle sınandı). İstemci değişmedi.
+
+## 25.12.2026 · 2026.12.25-2 — Ara seçime başvuran makam sahibine görev kaybı uyarısı (Destek #3565)
+- Hata: olağan adaylıkta "seçilirsen şu görevin biter" uyarısı vardı, milletvekili ara seçimi başvurusunda ve bağımsız adaylıkta yoktu. 24 Aralık ara seçiminde 9 belediye başkanı bilmeden belediyesini bıraktı.
+- Sunucu (`zz_20261225_ara_mv_gorev_uyari.sql`, canlıda, geri alınan denemeyle sınandı): `ara_mv_basvur` makam sahibine hemen bildirim yazar; eski sürümlerde de çalışır.
+- İstemci: `ara_secim.js` ve `bagimsizAdayOl` onay penceresinde uyarı; `gorevCakisma` artık CB yardımcılığı, sözcülük, büyükelçilik ve Meclis görevlerinin adını da biliyor (önceden "undefined" yazıyordu).
+- Kural değişmedi: seçilen kişi eski görevini bırakır, geri verilmez.
+- Test: `ara_secim_arayuz.js` 3b, `sandik_ara_secim_arayuz.js`.

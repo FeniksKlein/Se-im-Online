@@ -330,7 +330,10 @@
     var metin = '<b>' + esc(il.ad) + '</b> milletvekilliği için ' + (b.parti ? '<b>' + esc(b.parti.kisa) + '</b> aday adayı' : '<b>bağımsız aday</b>') + ' olarak başvuracaksın. ' +
       (Number(il.ucret) > 0 ? 'Başvuru ücreti <b>' + para(il.ucret) + '</b>; iade edilmez. ' : 'Başvuru ücretsiz. ') +
       'Yalnız bir ilden başvurabilirsin. ' + (!b.parti ? '' : d.onsecim && d.onsecim.yontem === 'onsecim' ? 'Sıralamayı parti üyeleri ön seçimde oylar.' : 'Sıralamayı Genel Başkan yapar.');
-    var tamam = typeof onayla === 'function' ? await onayla('Ara seçim başvurusu', metin, 'Başvur') : true;
+    // 25.12.2026 (Destek #3565): makamı olan oyuncu, seçilirse o görevin biteceğini başvurmadan önce görsün.
+    var dusen = []; try { dusen = typeof gorevCakisma === 'function' ? gorevCakisma('mv') : []; } catch (_) {}
+    if (dusen.length) metin += '<br><br><b style="color:var(--gold2)">Dikkat:</b> Kimse aynı anda iki görev taşıyamaz. Seçilirsen <b>' + esc(dusen.join(' ve ')) + '</b> sona erer ve geri verilmez. Vazgeçersen başvuru süresi bitene kadar başvurunu geri çekebilirsin.';
+    var tamam = typeof onayla === 'function' ? await onayla('Ara seçim başvurusu', metin, dusen.length ? 'Biliyorum, başvur' : 'Başvur') : true;
     if (!tamam) return;
     try { S.d = await rpc('ara_mv_basvur', { p_il: ilId }); S.at = Date.now(); bildir('Başvurun alındı: ' + il.ad); ciz(); try { if (typeof durumYenile === 'function') durumYenile(); } catch (_) {} }
     catch (err) { bildir(hataYaz(err), true); }
