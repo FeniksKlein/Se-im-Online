@@ -450,6 +450,7 @@
     vali_yrd: { ad: 'Vali Yardımcılığı', tanim: 'Vali adına kurumları denetler, muhtarları dinler, okul ve çarşı ziyareti yapar, valiye il raporu sunarsın.', kisa: [['Valilik', 'valilik'], ['CİMER başvuruları', 'cimer'], ['Randevu ve Ziyaret', 'randevu']] },
     bel_yrd: { ad: 'Belediye Başkan Yardımcılığı', tanim: 'Başkan adına sahaya çıkar, şantiye ve pazar denetler, sosyal yardımları ulaştırır, başkana rapor sunarsın.', kisa: [['CİMER başvuruları', 'cimer'], ['Randevu ve Ziyaret', 'randevu']] },
     mv: { ad: 'Milletvekilliği', tanim: 'Seçim bölgendeki buluşma, dostluk grubu ve teşekkür programların.', kisa: [['Meclis', 'meclis'], ['Randevu ve Ziyaret', 'randevu']] },
+    gb: { ad: 'Genel Başkanlık', tanim: 'Partini toplar, illerde teşkilatla buluşur, sahaya çıkar, genel merkezde kabul yapar ve emek verene onur beratı verirsin.', kisa: [['Genel Başkanlık Makamı', 'gbm'], ['Parti kadrosu', 'kadro'], ['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
     gby: { ad: 'Genel Başkan Yardımcılığı', tanim: 'İllerde teşkilatla toplanır, siyaset akademisi düzenler, sahayı Genel Başkana raporlar, emek verene berat verirsin.', kisa: [['Parti makamım', 'gbm'], ['Parti kadrosu', 'kadro'], ['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
     il_bsk: { ad: 'İl Başkanlığı', tanim: 'İlinin danışma meclisini toplar, mahalle ve esnaf ziyareti yapar, yeni üyeye rozet takar, genel merkeze rapor sunarsın. İlindeki üyelere anket de açabilirsin.', kisa: [['İl başkanlığı masası', 'ilmasa'], ['İlimdeki üyeler', 'kadro'], ['İl anketi aç', 'ilanket'], ['Teşkilat ziyareti planla', 'randevu'], ['Anketler', 'anket'], ['Parti makamım', 'gbm']] },
     oda_bsk: { ad: 'Ticaret Odası Başkanlığı', tanim: 'İş dünyasını bir araya getirir, üye işyerlerini ve sanayi bölgesini gezer, talepleri vali ve belediye başkanına iletirsin.', kisa: [['Ticaret Odası', 'oda'], ['Randevu ve Ziyaret', 'randevu']] },
@@ -485,7 +486,7 @@
     if (S.rol >= roller.length) S.rol = 0;
     var m = roller[S.rol], h;
     if (!roller.length) {
-      h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>Şu an bir makamın yok</h2><p>Bir makama seçildiğinde ya da atandığında (milletvekili, belediye başkanı, il başkanı, genel başkan yardımcısı, oda ya da baro başkanı, büyükelçi, yardımcılıklar…) o makamın görevleri burada görünür.</p></div>';
+      h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>Şu an bir makamın yok</h2><p>Bir makama seçildiğinde ya da atandığında (milletvekili, belediye başkanı, il başkanı, genel başkan ve yardımcısı, oda ya da baro başkanı, büyükelçi, yardımcılıklar…) o makamın görevleri burada görünür.</p></div>';
     } else {
       h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>' + esc(roller.length === 1 ? m.unvan : roller.length + ' makamın var') + '</h2>' +
         '<p>Makamının sana verdiği işler tek ekranda. Her görevin bir bekleme süresi var; “Düzenlenebilir” yazanları şimdi yapabilirsin. Yaptığın her iş resmî kayda geçer.</p>' +

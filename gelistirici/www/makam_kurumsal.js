@@ -54,9 +54,9 @@
   };
   var ik = function (kat) { return KAT_IK[kat] || KAT_IK.Program; };
   var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', cb_yardimcisi: 'Cumhurbaşkanı Yardımcılığı', vali: 'Valilik', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı', bakan_yrd: 'Bakan Yardımcılığı', bel_yrd: 'Belediye Başkan Yardımcılığı', vali_yrd: 'Vali Yardımcılığı', asgari_kom: 'Asgari Ücret Tespit Komisyonu',
-    gby: 'Genel Başkan Yardımcılığı', il_bsk: 'İl Başkanlığı', oda_bsk: 'Ticaret Odası Başkanlığı', baro_bsk: 'Baro Başkanlığı', elci: 'Büyükelçilik' }; // 22.12.2026: parti, oda, baro, büyükelçilik
+    gb: 'Genel Başkanlık', gby: 'Genel Başkan Yardımcılığı', il_bsk: 'İl Başkanlığı', oda_bsk: 'Ticaret Odası Başkanlığı', baro_bsk: 'Baro Başkanlığı', elci: 'Büyükelçilik' }; // 22.12.2026: parti, oda, baro, büyükelçilik
   // 22.12.2026: devlet makamı olmayanların beratında "Türkiye Cumhuriyeti" yazmaz; katılımı bir kitleye özel programlar "herkese açık" demez
-  var SIVIL = { gby: 1, il_bsk: 1, oda_bsk: 1, baro_bsk: 1 };
+  var SIVIL = { gb: 1, gby: 1, il_bsk: 1, oda_bsk: 1, baro_bsk: 1 };
   var KITLE_AD = { parti: 'parti üyelerine açık; ', parti_il: 'ildeki parti üyelerine açık; ', baro: 'baroya kayıtlı avukatlara açık; ' };
   var ETKI_AD = { buyume: 'Büyüme', enflasyon: 'Enflasyon', issizlik: 'İşsizlik', memnuniyet: 'Ülke memnuniyeti', gelisim: 'İl gelişimi', hazine: 'Hazine' };
 

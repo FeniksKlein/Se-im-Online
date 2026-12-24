@@ -9,6 +9,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - #3465'te kırmızı "Kasa eriyor" yazısı düzelmişti ama Yönetim kartındaki rozet sunucudan (`pazar_danisman`) geldiği için kalmıştı. Artık rozet de yalnız kasa < sermayenin %25'i VE haftalık tahmin zarardaysa çıkar. Kazanç hesabı değişmedi.
 - **CANLIDA** `iflas_riski_karda_20261224`.
 
+## 24.12.2026 — 2026.12.24-11 · GENEL BAŞKANLIK MAKAMI GÖREVLERİ (oyuncu bildirimi)
+- **Hata:** 22.12'deki makam ajandasında (`oyun.rp_makamlar`) yardımcı (gby) ve il başkanı vardı, genel başkanın kendisi unutulmuştu; 17 partinin genel başkanı Görev Masası'nda parti görevi göremiyordu.
+- **Çözüm:** `gb` makamı + 5 görev: genişletilmiş parti toplantısı, il teşkilatı buluşması, saha çalışması, genel merkezde kabul, Genel Başkanlık Onur Beratı. Makam `partiler.gb`'den okunur; genel başkan değişince kendiliğinden geçer.
+- Sunucu: `gelistirici/sql/zz_20261224_gb_makam_gorev.sql` (canlıda `gb_makam_gorev_20261224`). Ekran: `gorev_anket.js`, `makam_kurumsal.js` (yalnız ad ve kısayol).
+
 ## 24.12.2026 — 2026.12.24-10 · GAZETE VE TV KANALI ADI DEĞİŞTİRME (#3534)
 - Yalnız sahibi, `medya_ad_degistir(tur, id, ad)`: cüzdandan 50.000 ₺ (Hazine'ye), 7 günde bir. Gerçek yayın/marka adı, küfür, link, kullanılan ad ve yönetimin kaldırdığı ad reddedilir (`oyun.medya_ad_hata`). Aktif pano ve paylaşımlardaki ad da güncellenir; geçmiş `oyun.medya_ad_gecmis`.
 - Ekran: gazete sahibi eylemleri (`basin.js` `medyaAdForm`), kanalın Kasa sekmesi (`tv_kanallari.js` `tvAdDegis`). Mevcut kuruluşların eski adlarına dokunulmadı; kuruluş ekranının ad kuralı değişmedi.
