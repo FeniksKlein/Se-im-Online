@@ -683,7 +683,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 24.12.2026 "İflas riski" rozeti yalnız zarardaki şirkette.
   'zz_20261224_iflas_riski_karda.sql',
   // 24.12.2026 Genel Başkanlık makamı görevleri (zz_20261222_makam_gorev_anket'ten SONRA; yerinde yama).
-  'zz_20261224_gb_makam_gorev.sql'];
+  'zz_20261224_gb_makam_gorev.sql',
+  // 24.12.2026 milletvekili ara seçiminde ittifak tablosu ve ittifak kilidi (165 ve 07'den SONRA).
+  'zz_20261224_ara_ittifak_baraj.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -89,7 +89,7 @@
 .yy-satir.lider .yy-pay b{color:#fff}
 .yy-satir.lider::before{content:"";position:absolute;left:-14px;top:10px;bottom:12px;width:3px;border-radius:2px;background:var(--lr,var(--ink2))}
 .yy-cip{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:800;letter-spacing:.4px;white-space:nowrap;line-height:1.5}
-.yy-cip.onde{background:var(--al);color:#fff}.yy-cip.kaz{background:var(--good);color:#06291a}.yy-cip.tur{background:var(--warn);color:#2b1d02}.yy-cip.alt{background:var(--panel3);color:var(--txt2)}
+.yy-cip.onde{background:var(--al);color:#fff}.yy-cip.kaz{background:var(--good);color:#06291a}.yy-cip.tur{background:var(--warn);color:#2b1d02}.yy-cip.alt{background:var(--panel3);color:var(--txt2)}.yy-cip.itt{background:transparent;color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
 .yy-artis{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;color:var(--good);opacity:0}
 .yy-artis.goster{animation:yyArtis 2.6s ease-out}
 @keyframes yyArtis{0%{opacity:0;transform:translateY(4px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
@@ -296,6 +296,24 @@
     liste.sort((a, b) => b.il - a.il || b.oy - a.oy || (a.bagimsiz ? 1 : 0) - (b.bagimsiz ? 1 : 0) || String(a.ad).localeCompare(String(b.ad), "tr"));
     return liste;
   }
+  // Baraj (24.12.2026): parti tek başına altında kalsa da ittifakının toplam oyu barajı geçiyorsa sandalye alır.
+  // Sunucudaki kural da budur (_sonuc_mv / _sonuc_mv_ara). Karşılaştırma yuvarlanmamış oyla yapılır.
+  const barajGecer = (oy, y) => +y.sayilan_oy > 0 && oy * 100 >= +y.baraj * +y.sayilan_oy;
+  function ittifaki(y, x) {
+    return x.bagimsiz ? null : (y.ittifaklar || []).find((i) => (i.partiler || []).includes(x.kisa)) || null;
+  }
+  // "kendi": tek başına geçiyor · "ittifak": ittifakıyla geçiyor · "alti": geçemiyor · null: baraj yok, sayım yok ya da bağımsız
+  function barajHali(y, x) {
+    if (y.tur !== "mv" || x.bagimsiz || !+y.baraj || !(+y.sayilan_oy > 0)) return null;
+    if (barajGecer(x.oy, y)) return "kendi";
+    const i = ittifaki(y, x);
+    return i && x.oy > 0 && barajGecer(+i.oy || 0, y) ? "ittifak" : "alti";
+  }
+  // Barajın hemen altındaki oran "%7,0" görünüp yanıltmasın: %6,99 yazılır
+  function barajYuzde(oy, y) {
+    const p = pay(oy, y.sayilan_oy);
+    return +y.baraj && !barajGecer(oy, y) && Math.round(p * 10) / 10 >= +y.baraj ? yz(Math.floor(p * 100) / 100, 2) : yz(p);
+  }
   function secenekler(y) {
     if (belMi(y)) return belPartiler(y);
     const rk = renkler(y);
@@ -439,9 +457,11 @@
     }
     if (y.tur === "mv" && y.baraj) {
       sl.filter((x) => !x.bagimsiz && x.oy > 0).forEach((x) => {
-        const o = (pl.find((q) => q.k === x.k) || {}).yuzde;
-        if (o != null && o < y.baraj && x.yuzde >= y.baraj && y.sayilan_oy >= 4) out.push({ m: `${x.sad} şu an barajın üzerinde: %${yz(x.yuzde)}.`, o: 5 });
-        if (o != null && o >= y.baraj && x.yuzde < y.baraj && y.sayilan_oy >= 4) out.push({ m: `${x.sad} %${yz(x.yuzde)} ile baraj altına düştü; sandalye için %${yz(y.baraj, 0)} gerekiyor.`, o: 5 });
+        const eskiX = pl.find((q) => q.k === x.k), o = eskiX ? barajHali(p, eskiX) : null, h = barajHali(y, x);
+        if (!o || !h || o === h || y.sayilan_oy < 4) return;
+        if (h === "kendi") out.push({ m: `${x.sad} şu an barajın üzerinde: %${yz(x.yuzde)}.`, o: 5 });
+        else if (h === "ittifak") out.push({ m: `${x.sad} %${barajYuzde(x.oy, y)} oyla ${ittifaki(y, x).ad} sayesinde barajı geçiyor.`, o: 5 });
+        else out.push({ m: `${x.sad} %${barajYuzde(x.oy, y)} ile baraj altına düştü; sandalye için %${yz(y.baraj, 0)} gerekiyor.`, o: 5 });
       });
     }
     if (!out.length) {
@@ -595,7 +615,9 @@
         else if (kesin.ikinci_tur && i < 2) cip = `<span class="yy-cip tur">2. TUR</span>`;
       } else if (lider) cip = `<span class="yy-cip onde">ÖNDE</span>`;
       const resmi = y.tur === "mv" && kesin ? (kesin.ulusal || []).find((q) => "p" + q.parti_id === x.k) : null;
-      if (y.tur === "mv" && !x.bagimsiz && (kesin ? resmi && resmi.gecti === false : y.baraj && y.sayilan_oy > 0 && x.yuzde < y.baraj)) cip += `<span class="yy-cip alt">baraj altı</span>`;
+      const hal = barajHali(y, x);
+      if (y.tur === "mv" && !x.bagimsiz && (kesin ? resmi && resmi.gecti === false : hal === "alti")) cip += `<span class="yy-cip alt">baraj altı</span>`;
+      else if (hal === "ittifak" && (!kesin || resmi)) cip += `<span class="yy-cip itt">ittifakla ${kesin ? "geçti" : "geçiyor"}</span>`;
       if (y.tur === "mv" && kesin) {
         const u = (kesin.ulusal || []).find((q) => "p" + q.parti_id === x.k);
         if (u && u.sandalye) cip = `<span class="yy-cip kaz">${u.sandalye} sandalye</span>`;
@@ -666,9 +688,9 @@
     const k = document.getElementById("yyIttifak");
     const it = (y.ittifaklar || []).filter((i) => (i.partiler || []).length);
     if (y.tur !== "mv" || !it.length) { k.innerHTML = ""; return; }
-    k.innerHTML = `<section class="yy-kart"><div class="yy-kb"><h3>İttifaklar</h3><span>Üye partilerin oyları</span></div>
-      ${[...it].sort((a, b) => b.oy - a.oy).map((i) => `<div class="yy-mini"><b>${esc(i.ad)}</b><span>%${yz(pay(i.oy, y.sayilan_oy))} · ${sayi(i.oy)} oy</span>
-        <div class="yy-ilerle"><i style="width:${Math.min(100, pay(i.oy, y.sayilan_oy))}%;background:var(--ink2)"></i></div><small class="kucuk" style="grid-column:1/-1">${esc((i.partiler || []).join(" + "))}</small></div>`).join("")}</section>`;
+    k.innerHTML = `<section class="yy-kart"><div class="yy-kb"><h3>İttifaklar</h3><span>${+y.baraj ? `Toplam oyu %${yz(y.baraj, 0)} olan geçer` : "Üye partilerin oyları"}</span></div>
+      ${[...it].sort((a, b) => b.oy - a.oy).map((i) => `<div class="yy-mini"><b>${esc(i.ad)}</b><span>%${barajYuzde(+i.oy || 0, y)} · ${sayi(i.oy)} oy</span>
+        <div class="yy-ilerle"><i style="width:${Math.min(100, pay(i.oy, y.sayilan_oy))}%;background:var(--ink2)"></i></div><small class="kucuk" style="grid-column:1/-1">${esc((i.partiler || []).join(" + "))}${+y.baraj && y.sayilan_oy > 0 ? (barajGecer(+i.oy || 0, y) ? ` <span class="yy-cip itt">barajı ${y.kesin_sonuc ? "geçti" : "geçiyor"}</span>` : ` <span class="yy-cip alt">baraj altı</span>`) : ""}</small></div>`).join("")}</section>`;
   }
   function yorumCiz() {
     const k = document.getElementById("yyYorum");

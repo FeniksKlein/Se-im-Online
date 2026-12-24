@@ -3200,3 +3200,9 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - İstemci (`secim_yayini.js`): `araMv(y)`; başlık "Milletvekili Ara Seçimi", "Ara seçim sandalyeleri", çoğunluk/iktidar cümleleri ara seçimde yok.
 - Deneme: canlıda geri alınan kuru çalıştırma (400280: sayım, 16 parti, 84 sandık, 285 sandalye); `ARA=1 secim_yayini_arayuz.js` 390/320 geçti.
 - Kapsam dışı: parti kurultayı seçimleri (normali de canlı yayında değil).
+
+## 24.12.2026 · 2026.12.24-12 — Ara seçimde ittifak: baraj yazısı, İttifaklar kartı, ittifak kilidi
+- Hesap (`_sonuc_mv_ara`) ittifak barajını zaten uyguluyordu (HÜR %2,06 ile ATA İttifakı'ndan 5 vekil). Sayım ekranı yalnız partinin kendi oyuna bakıp "baraj altı" yazıyordu.
+- Sunucu (`zz_20261224_ara_ittifak_baraj.sql`): `secim_ittifak_anlik_yaz` ve `ittifak_kilit` artık `mv_ara`yı da kapsar.
+- İstemci (`secim_yayini.js`): `barajHali` → "ittifakla geçiyor/geçti"; ittifak kartında baraj durumu; baraj altı oran yuvarlanıp "%7,0" görünmez (17/243 → %6,99).
+- 24 Aralık sonucu değişmedi.

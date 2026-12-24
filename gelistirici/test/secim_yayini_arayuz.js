@@ -220,6 +220,21 @@ const IL_AD = { 1: 'Adana', 2: 'Adıyaman', 6: 'Ankara', 7: 'Antalya', 14: 'Bolu
     assert.ok(await page.evaluate(() => document.querySelectorAll('.yy-konfeti i').length > 10), 'Konfeti');
     assert.ok(!s.yatay, 'Yatay taşma (kesin)');
     await tamFoto('y04_kazanan');
+    // 24.12.2026: sayımda ittifakıyla barajı geçen parti "baraj altı" görünmez; barajın bir oy altı %7,0 yazılmaz
+    await page.evaluate(() => { window.gercekApi = API; const asil = API.rpc; API = { rpc: async (ad, args) => {
+      const v = await asil(ad, args); if (ad !== 'secim_yayini') return v;
+      const y = v.yarislar.find((q) => q.tur === 'mv'), oy = [198, 9, 8, 5]; // toplam 243: 17 oy = %6,996
+      delete y.kesin_sonuc; y.durum = 'tamam'; y.sayilan_oy = y.toplam_oy = 243; y.secenekler.forEach((x, i) => { x.oy = oy[i]; });
+      y.bagimsizlar[0].oy = 23; y.ittifaklar = [{ ad: 'Büyük İttifak', partiler: ['CYP', 'MKP'], oy: 203 }, { ad: 'Küçük İttifak', partiler: ['ABP', 'YDP'], oy: 17 }];
+      return v; } }; });
+    await page.evaluate(() => document.querySelector(`#yySekmeler button[data-sid="${MV}"]`).click()); await yenile(1700);
+    const bj = await page.evaluate(() => ({ l: Object.fromEntries([...document.querySelectorAll('#yyListe .yy-satir')].map((x) => [x.dataset.k, x.querySelector('.yy-cipler').textContent])), i: document.getElementById('yyIttifak').innerText.replace(/\s+/g, ' ') }));
+    assert.match(bj.l.p4, /ittifakla geçiyor/); assert.doesNotMatch(bj.l.p4, /baraj altı/); assert.equal(bj.l.p2, 'baraj altı'); assert.equal(bj.l.p3, 'baraj altı'); assert.equal(bj.l.bag, '');
+    assert.match(bj.i, /Büyük İttifak.*barajı geçiyor.*Küçük İttifak %6,99 · 17 oy.*baraj altı/);
+    s = await durum(); temiz(s.metin, 'ittifak-baraj'); assert.ok(!s.yatay, 'Yatay taşma (ittifak barajı)');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#yyListe .ad')].every((x) => x.scrollWidth <= x.clientWidth + 1)), 'Parti kısa adı sıkışmamalı');
+    await tamFoto('y04b_ittifak');
+    await page.evaluate(() => { API = window.gercekApi; }); await yenile(1700, { kesin: true });
     // MV sekmesi: Meclis aritmetiği
     await page.evaluate(() => document.querySelector(`#yySekmeler button[data-sid="${MV}"]`).click()); await page.waitForTimeout(500);
     s = await durum(); temiz(s.metin, 'mv-kesin');
