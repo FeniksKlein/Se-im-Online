@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — DESTEK KUTUSU TEMİZLİĞİ (#3508, #3511, #3517)
+- **#3511 il ayrıntısı açılmıyor:** `il_detay` adaylarında `mv_ara` türü vardı, `index.html` `TUR` tablosunda yoktu; `TUR[t].ad` hatası pencereyi "Yükleniyor"da bırakıyordu (30 il). Sunucu eski uygulamaya `tur:'mv'` + `ara_tur:'mv_ara'` döner; ekran `ara_tur`a bakar ve bilinmeyen türde kırılmaz.
+- **#3517 iş ilanı görünmüyor:** `istihdam_panel` ilanları en yüksek maaşlı 80 ile sınırlıydı → 500. Ekrana "Şirket ya da şehir ara" kutusu.
+- **#3508 otomatik üretim ekranı bulunamıyor:** Şirketim › Mal ve faaliyet (fabrika) içine "Otomatik üretimi aç / değiştir" düğmesi.
+- **Sunucu CANLIDA** `destek_duzeltmeleri_20261224b`. **Ekran değişiklikleri depoda, sonraki sürümle çıkar** (SURUM artırılmadı).
+
 ## 24.12.2026 — DESTEK #3503: YAYINEVİNDE YÖNETİCİ (CEO) KİTAP BASAMIYORDU (yalnız sunucu)
 - **Hata:** kitap yayımlama, yeni baskı, ret ve imza günü yalnız %50+ paya bakıyordu; genel kurulun atadığı yönetici yetkisizdi. Büyük ortak oyuna girmeyince (Cengizler Medya, kadirklci %51,5) yayınevi kilitleniyordu.
 - **Düzeltme:** `uc_kitap_islem`, `kitap_imza_islem`, `uc_kitap_panel`, `kitap_rekabet_asil`, `kitap_yayinevi_bildir` artık `oyun.sirket_yonetici_mi` kuralını kullanır (yardımcı: `oyun.yayinevlerim(u)`). Paylar ve %50+ ortağın yetkisi değişmedi.

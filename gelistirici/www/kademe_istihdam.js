@@ -226,7 +226,7 @@
     if (bas.length) h += `<section class="kart"><h2>Başvurularım</h2>${bas.map(b => `<div class="ki-satir"><div class="ki-orta"><b>${esc(b.sirket)}</b><span>${({ bekliyor: "Şirketin kararı bekleniyor", kabul: "Kabul edildi", ret: "Kabul edilmedi", geri: "Geri çektin", kapandi: "Kapandı" })[b.durum] || esc(b.durum)} · ${tarih(b.zaman)}</span></div>
       ${b.durum === "bekliyor" ? `<button type="button" class="btn ikinci" data-geri="${Number(b.id)}">Geri çek</button>` : ""}</div>`).join("")}</section>`;
     const il = d.ilanlar || [];
-    h += `<section class="kart"><h2>İş ilanları <span class="kucuk">${il.length}</span></h2>${il.length ? il.map(x => `<div class="ki-satir"><div class="ki-orta"><b>${esc(x.sirket)} ${x.odeme_guvenli ? '<span class="ki-etiket">Ödeme güvenli</span>' : ""}</b>
+    h += `<section class="kart"><h2>İş ilanları <span class="kucuk">${il.length}</span></h2>${il.length > 12 ? `<div class="ki-form"><label for="kiIlanAra">Şirket ya da şehir ara</label><input id="kiIlanAra" type="search" autocomplete="off" placeholder="Şirket adı, sektör ya da il"></div><p class="alt" id="kiIlanYok" hidden>Aramana uyan açık ilan yok.</p>` : ""}${il.length ? il.map(x => `<div class="ki-satir" data-ilan-ara="${esc([x.sirket, x.sektor, x.il].filter(Boolean).join(" ").toLocaleLowerCase("tr"))}"><div class="ki-orta"><b>${esc(x.sirket)} ${x.odeme_guvenli ? '<span class="ki-etiket">Ödeme güvenli</span>' : ""}</b>
         <span>${esc(x.sektor)}${x.il ? " · " + esc(x.il) : ""} · ${x.dolu}/${x.kontenjan} kişi</span>${x.aciklama ? `<span>${esc(x.aciklama)}</span>` : ""}</div>
         <div style="text-align:right"><b style="display:block;white-space:nowrap">${tl(x.maas)}</b><button type="button" class="btn altin" data-basvur="${Number(x.id)}" ${d.is ? "disabled" : ""}>Başvur</button></div></div>`).join("")
       : '<p class="alt">Şu an açık iş ilanı yok. Şirketler ilan verdikçe burada görünür.</p>'}
@@ -236,6 +236,13 @@
       <button type="button" class="btn ikinci" data-personel="${Number(s.id)}">Yönet</button></div>`).join("")}</section>`;
     iskelet("İş Hayatı", h, { geri: true });
     isDugmeler(d, () => window.istihdamEkrani());
+    // 24.12.2026 (Destek #3517): ilanlar en yüksek 80 maaşla sınırlıydı; artık hepsi gelir, arama ile bulunur.
+    const ara = document.getElementById("kiIlanAra");
+    if (ara) ara.oninput = () => {
+      const q = ara.value.trim().toLocaleLowerCase("tr"); let n = 0;
+      document.querySelectorAll("[data-ilan-ara]").forEach(s => { const g = !q || s.dataset.ilanAra.includes(q); s.style.display = g ? "" : "none"; if (g) n++; });
+      const yok = document.getElementById("kiIlanYok"); if (yok) yok.hidden = n > 0;
+    };
     document.querySelectorAll("[data-geri]").forEach(b => b.onclick = async () => { b.disabled = true; try { isCiz(await rpc("istihdam_basvuru_geri", { p_basvuru: Number(b.dataset.geri) })); } catch (err) { uyar(err); b.disabled = false; } });
     document.querySelectorAll("[data-personel]").forEach(b => b.onclick = () => { const sid = Number(b.dataset.personel); ekranAc(() => window.personelEkrani(sid)); });
     document.querySelectorAll("[data-basvur]").forEach(b => b.onclick = () => {

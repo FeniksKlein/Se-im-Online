@@ -217,7 +217,9 @@ window.sirketTekSirketEkrani=async function(id,tab){
       '<div class="alan"><label>Ürün</label><select id="sm_urun">'+products.map(p=>'<option value="'+safe(p.kod)+'">'+safe(p.ad)+' · birim '+money(Number(p.maliyet)*(Number(company?.il_endeks?.aktif!==false&&company?.il_endeks?.uretim)||1))+' · '+Number(p.dakika)+' dk</option>').join('')+'</select></div>'+
       '<p class="sm-note">Süre dolunca ürünler stoğa geçer. Birim maliyete '+safe(company?.il_ad||'ilin')+' üretim çarpanı dahildir. Ayrıntılı üretim ekranı: Üretim ve Ticaret.</p>'+
       '<div class="alan"><label>Üretilecek adet</label><input id="sm_adet" type="number" min="1" step="1" value="10"></div>'+
-      action('Üretim emri ver','sirketMerkezTicaretYap('+id+',\'uret\')','altin'):'')+
+      action('Üretim emri ver','sirketMerkezTicaretYap('+id+',\'uret\')','altin')+
+      // 24.12.2026 (Destek #3508): otomatik üretim ayarı şirket ekranından açılmıyordu; Üretim ve Ticaret › Üretim sekmesine götürür.
+      (typeof window.ticaretMerkezEkrani==='function'?action('⚙️ Otomatik üretimi aç / değiştir','ekranAc(function(){return ticaretMerkezEkrani(\'uretim\')})'):''):'')+
      // 06.12.2026: tek uzun açılır liste yerine türe göre ayrılmış, satıcıları ucuzdan pahalıya gösteren ekran (tedarik_secici.js).
      (store&&manager?'<h3>Mal satın al / Toptan tedarik</h3>'+
       (vendors.length?'<p class="sm-note">'+vendors.length+' satıcı teklifi var. Ürünler türüne göre ayrılır; her ürünün satıcıları en ucuzdan başlayarak sıralanır.</p>'+

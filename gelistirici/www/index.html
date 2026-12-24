@@ -807,6 +807,7 @@ const IKON = {
 const TUR = {
   mv_on:    { ad: "Milletvekili Ön Seçimi", kisa: "Vekil ön seçimi", aday: "Milletvekili aday adayı ol" },
   mv:       { ad: "Genel Seçim", kisa: "Genel seçim" },
+  mv_ara:   { ad: "Milletvekili Ara Seçimi", kisa: "Ara seçim" },
   cb_on:    { ad: "Cumhurbaşkanı Aday Ön Seçimi", kisa: "CB ön seçimi", aday: "Cumhurbaşkanı aday adayı ol" },
   cb:       { ad: "Cumhurbaşkanlığı Seçimi", kisa: "Cumhurbaşkanlığı" },
   cb2:      { ad: "Cumhurbaşkanlığı 2. Tur", kisa: "CB 2. tur" },
@@ -1530,7 +1531,7 @@ async function ilDetay(id){
   let d; try { d = await API.rpc("il_detay", { p_il: id }); } catch (err) { m.querySelector(".modal").innerHTML = `<div class="bos">${e(hataCevir(err.message))}</div>`; return; }
   const p = D.durum && D.durum.profil;
   const grup = {};
-  d.adaylar.forEach(a => (grup[a.tur] = grup[a.tur] || []).push(a));
+  d.adaylar.forEach(a => { const t = a.ara_tur || a.tur; (grup[t] = grup[t] || []).push(a); });   // 24.12.2026 Destek #3511: bilinmeyen seçim türü pencereyi "Yükleniyor"da bırakıyordu
   m.querySelector(".modal").innerHTML = `<div class="tutamak"></div>
     <h3 style="font-size:22px;font-weight:900">${e(d.ad)} ${d.benim_ilim ? `<span class="rozet altin">Senin ilin</span>` : ""}</h3>
     <div class="alt">${d.mv} milletvekili · ${d.oyuncu} oyuncu</div>
@@ -1546,7 +1547,7 @@ async function ilDetay(id){
         : `<div class="kucuk" style="margin-top:8px">Şu an bu ilde oyunculara işleyen belediye hizmeti yok.</div>`}
 </div>
     <div class="kart"><h2>Milletvekilleri (${d.vekiller.length}/${d.mv})</h2>${d.vekiller.map(v => `<div class="liste-satir" onclick="oyuncuKart('${e(v.kad)}')" style="cursor:pointer"><div class="orta"><b>${e(v.kad)}</b></div>${partiRozet(v.parti, true)}${v.kaynak === "yedek" ? ` <span class="rozet">yedek</span>` : ""}</div>`).join("") || `<div class="alt">Bu ilden Meclis'te vekil yok.</div>`}</div>
-    ${Object.entries(grup).map(([t, l]) => `<div class="kart"><h2>${TUR[t].ad} adayları</h2>${l.map(a => `<div class="liste-satir"><div class="orta"><b>${a.sira ? a.sira + ". " : ""}${e(a.kad)}</b> ${itibarCip(a.itibar)}${a.vaat ? `<div class="vaat">“${e(a.vaat)}”</div>` : ""}${vaatHtml(a.vaatler)}</div><span style="color:${e(a.renk)};font-weight:700">${e(a.kisa)}</span></div>`).join("")}</div>`).join("")}
+    ${Object.entries(grup).map(([t, l]) => `<div class="kart"><h2>${(TUR[t] || { ad: "Seçim" }).ad} adayları</h2>${l.map(a => `<div class="liste-satir"><div class="orta"><b>${a.sira ? a.sira + ". " : ""}${e(a.kad)}</b> ${itibarCip(a.itibar)}${a.vaat ? `<div class="vaat">“${e(a.vaat)}”</div>` : ""}${vaatHtml(a.vaatler)}</div><span style="color:${e(a.renk)};font-weight:700">${e(a.kisa)}</span></div>`).join("")}</div>`).join("")}
     ${d.partiler.length ? `<div class="kart"><h2>Partilerin üye sayısı</h2>${d.partiler.map(x => `<div class="kv"><span class="k">${partiRozet(x)}</span><span class="v">${x.uye}</span></div>`).join("")}</div>` : ""}
     ${p && !d.benim_ilim ? `<button class="btn ikinci" onclick="ilDegistir(${d.id}, ${d.tasinma == null ? "null" : d.tasinma})">Bu ile taşın${d.tasinma != null ? ` (${fmt(d.tasinma)} ₺)` : ""}</button>` : ""}
     ${typeof belediyeKarneModal==="function"?`<button class="btn ikinci" onclick="belediyeKarneModal(${d.id})">Belediye karnesi</button>`:""}
