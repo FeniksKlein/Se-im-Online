@@ -177,6 +177,15 @@ const shot = process.argv[2];
       await page.evaluate(() => { D.yigin = []; ekranAc(sirketlerimMerkezi); }); await page.waitForSelector('#smzKap .smz-ozet');
       await page.evaluate(() => soMenuSirket(2)); await page.waitForSelector('#smzSirket .smz-oneri');
       t = await metin('#smzSirket'); assert.match(t, /Satacak malın kalmadı/);
+
+      // 9) Birikmiş günlük kâr payı "Kâr çek" düğmesinden doğrudan çekilir (Destek #3539)
+      await page.evaluate(() => { SIRKETLER.push({ id: 9, ad: 'Bozkır Holding', sektor: 'sanayi', sektor_ad: 'Sanayi', il: 'Şanlıurfa', pay: 40, tek_ortak: false, halka_acik: false, yonetici: true, kasa: 1678080, sermaye: 355000, kurulus: new Date(Date.now() - 30 * 864e5).toISOString(), durum: 'basabas', haftalik_net: 0, gunluk_net: 0, dagitilabilir: null, gunluk_hak: 1217601, kar_kasada: false, kredi_borc: 0, calisan: 0, subeler: [] }); smzYeniSirket; D.yigin = []; });
+      await page.evaluate(() => { const d = Date.now; Date.now = () => d() + 36e5; ekranAc(sirketlerimMerkezi); });
+      await page.waitForFunction(() => /1\.217\.601/.test(document.getElementById('smzKap') ? document.getElementById('smzKap').textContent : ''));
+      await page.evaluate(() => smzKarCek(9)); await page.waitForSelector('#smzGunT');
+      assert.equal(await page.inputValue('#smzGunT'), '1217601'); await tasma('gunluk_kar'); await foto('9_gunluk_kar');
+      await page.click('#smzGunB'); await page.waitForFunction(() => calls.some(c => c.ad === 'eko_gunluk_kar_cek'));
+      c = await son('eko_gunluk_kar_cek'); assert.deepEqual(c.args, { p_sirket: 9, p_tutar: 1217601 });
       await page.close();
     }
     assert.deepEqual(hatalar, [], 'sayfa hatası: ' + hatalar.join(' || '));

@@ -120,7 +120,8 @@
       if (s.durum === 'zararda') out.push({ o: 2, r: 'kirmizi', ad: s.ad, alt: 'Haftada yaklaşık ' + tl(-n(s.haftalik_net)) + ' zarar ediyor.', d: 'Ne yapmalı?', f: 'smzSirketAc(' + id + ')' });
       var zs = (s.subeler || []).filter(function (b) { return b.net != null && n(b.net) < 0 && gun(b.acilis) >= OLGUN_GUN; });
       if (zs.length && s.yonetici) out.push({ o: 3, r: 'sari', ad: s.ad, alt: zs.length === 1 ? zs[0].il + ' şubesi zarar ediyor.' : zs.length + ' şube zarar ediyor (' + zs.slice(0, 3).map(function (b) { return b.il; }).join(', ') + (zs.length > 3 ? '…' : '') + ').', d: 'Şubeler', f: 'smzSegAc(\'sube\')' });
-      if (n(s.pay) >= 50 && n(s.dagitilabilir) >= 10000) out.push({ o: 5, r: 'yesil', ad: s.ad, alt: tl(s.dagitilabilir) + ' dağıtılabilir kâr kasada bekliyor.', d: 'Kâr çek', f: 'smzKarCek(' + id + ')' });
+      if (n(s.gunluk_hak) >= 10000) out.push({ o: 5, r: 'yesil', ad: s.ad, alt: tl(s.gunluk_hak) + ' günlük kâr payın kasada seni bekliyor.', d: 'Kâr çek', f: 'smzKarCek(' + id + ')' });
+      else if (n(s.pay) >= 50 && n(s.dagitilabilir) >= 10000) out.push({ o: 5, r: 'yesil', ad: s.ad, alt: tl(s.dagitilabilir) + ' dağıtılabilir kâr kasada bekliyor.', d: 'Kâr çek', f: 'smzKarCek(' + id + ')' });
     });
     (onergeler || []).forEach(function (o) {
       out.push({ o: 4, r: '', ad: o.sirket, alt: 'Oyunu bekleyen önerge: ' + o.baslik, d: 'Oy ver', f: 'smzKarne(' + n(o.sirket_id) + ')' });
@@ -327,6 +328,7 @@
     if (s.durum === 'konkordato') return ['Şirketin kasası ekside ve konkordatoda. ' + (s.konkordato_bitis ? tarih(s.konkordato_bitis) + ' tarihine kadar' : 'Süre dolmadan') + ' kasayı artıya çıkarmazsan şirket iflas eder.', 'Kasaya para koy', 'smzBolum(' + id + ',\'para\')'];
     if (s.durum === 'stok' && yetkili) return ['Satacak malın kalmadı; satış duruyor. Mal alırsan şirket yeniden kazanmaya başlar.', 'Mal al', 'smzBolum(' + id + ',\'faaliyet\')'];
     if (s.durum === 'zararda') return ['Şirket haftada yaklaşık ' + tl(-n(s.haftalik_net)) + ' zarar ediyor. Fiyat, kalite ve reklam ayarını gözden geçir; danışman en kazançlı ayarı gösterir.' + ((s.subeler || []).some(function (b) { return n(b.net) < 0 && gun(b.acilis) >= OLGUN_GUN; }) ? ' Zarar eden şubeleri kapatmak da kasayı rahatlatır.' : ''), 'Ayarları aç', 'smzBolum(' + id + ',\'faaliyet\')'];
+    if (n(s.gunluk_hak) >= 10000) return [tl(s.gunluk_hak) + ' günlük kâr payın kasada seni bekliyor. İstediğin zaman cüzdanına çekebilirsin.', 'Kâr çek', 'smzKarCek(' + id + ')'];
     if (n(s.pay) >= 50 && n(s.dagitilabilir) >= 10000) return [tl(s.dagitilabilir) + ' dağıtılabilir kâr kasada bekliyor. İstersen kâr payı olarak cüzdanına çekebilirsin; istersen şube açıp büyüyebilirsin.', 'Kâr payını çek', 'smzKarCek(' + id + ')'];
     if (s.durum === 'karda') return ['Şirket kârda, acil bir iş yok. Büyümek istersen yeni şube açabilir ya da kasaya sermaye koyabilirsin.', 'Şubeleri aç', 'smzBolum(' + id + ',\'sube\')'];
     return ['Acil bir durum görünmüyor. Gelir ve giderleri finans raporundan izleyebilirsin.', 'Finans raporu', 'smzBolum(' + id + ',\'finans\')'];
@@ -383,7 +385,33 @@
   window.smzYeniSirket = function () { S.veriT = 0; var f = g('sirketKurulumFormuAc') || g('sirketTumTurKur'); if (!f) return tst('Şirket kurma ekranı açılamadı.', true); f(); };
 
   /* ---------------------------------------------------------------- KÂR ÇEK */
+  // 25.12.2026 (Destek #3539): günlük kâr payı hakkı biriken ortak, parayı doğrudan buradan cüzdanına çeker.
+  // Önceden burada yalnız "Dağıtılabilir kâr yok" yazıyor, günlük kâr payı ekranına yol gösterilmiyordu.
+  window.smzGunlukKarCek = function (id) {
+    var s = sirket(id); if (!s) return;
+    stil();
+    var hak = Math.floor(n(s.gunluk_hak)), toplu = n(s.pay) >= 50 && Math.floor(n(s.dagitilabilir)) >= 1;
+    var m = modal('<div class="smz-m smz-f"><h3>Kâr payını çek</h3><p>' + esc(s.ad) + ' kasasında sana ayrılmış <b>' + tl(hak) + '</b> günlük kâr payı birikti. Bu para yalnız senindir; kâr payı vergisi varsa kesilir, kalanı cüzdanına geçer.</p>' +
+      '<label for="smzGunT" style="margin-top:14px">Çekilecek tutar (₺)</label><input id="smzGunT" type="number" inputmode="numeric" min="100" max="' + hak + '" step="1" value="' + hak + '">' +
+      '<button type="button" class="smz-b" id="smzGunB">Cüzdanıma çek</button>' +
+      (toplu ? '<button type="button" class="smz-b iki" onclick="modalKapat();smzKarToplu(' + n(id) + ')">Ortaklara toplu kâr dağıt</button>' : '') +
+      '<button type="button" class="smz-b iki" onclick="modalKapat()">Vazgeç</button></div>');
+    var md = modalGovde(m), b = md.querySelector('#smzGunB');
+    b.onclick = function () {
+      var t = Math.floor(n(md.querySelector('#smzGunT').value));
+      if (!(t >= 100) || t > hak) return tst('100 ile ' + hak.toLocaleString('tr-TR') + ' arasında tutar gir.', true);
+      b.disabled = true;
+      rpc('eko_gunluk_kar_cek', { p_sirket: n(id), p_tutar: t }).then(function (r) {
+        modalKapat(); tst(tl(r && r.net != null ? r.net : t) + ' cüzdanına geçti.' + (r && n(r.stopaj) > 0 ? ' Vergi kesintisi ' + tl(r.stopaj) + '.' : '')); return tazele();
+      }).catch(function (err) { b.disabled = false; tst(hataYaz(err), true); });
+    };
+    return m;
+  };
   window.smzKarCek = function (id) {
+    var s = sirket(id); if (!s) return;
+    return n(s.gunluk_hak) >= 100 ? window.smzGunlukKarCek(id) : window.smzKarToplu(id);
+  };
+  window.smzKarToplu = function (id) {
     var s = sirket(id); if (!s) return;
     stil();
     if (n(s.pay) < 50) {

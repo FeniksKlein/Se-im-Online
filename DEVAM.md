@@ -3225,3 +3225,9 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - İstemci: `ara_secim.js` ve `bagimsizAdayOl` onay penceresinde uyarı; `gorevCakisma` artık CB yardımcılığı, sözcülük, büyükelçilik ve Meclis görevlerinin adını da biliyor (önceden "undefined" yazıyordu).
 - Kural değişmedi: seçilen kişi eski görevini bırakır, geri verilmez.
 - Test: `ara_secim_arayuz.js` 3b, `sandik_ara_secim_arayuz.js`.
+
+## 25.12.2026 · 2026.12.25-3 — Şirket Masası: birikmiş günlük kâr payı "Kâr çek"ten çekilir (Destek #3539)
+- Hata: Şirket Masası'ndaki "Kâr çek" yalnız toplu dağıtılabilir kâra bakıyordu. Kasadaki kâr ortakların günlük hakkına ayrılmışsa "Dağıtılabilir kâr yok" diyor, günlük kâr payı ekranına yönlendirmiyordu (98 ortaklıkta toplam ~6,9 milyon ₺ çekilmeyi bekliyordu).
+- Sunucu (`zz_20261225_masa_gunluk_hak.sql`, canlıda): `oyun.sm_gunluk_hak`; `sirket_masasi` her şirkette `gunluk_hak` döndürür.
+- İstemci (`sirket_masasi.js`): `smzKarCek` hak varsa `smzGunlukKarCek` penceresini açar (`eko_gunluk_kar_cek`), toplu dağıtım `smzKarToplu`'ya ayrıldı; masada ve şirket önerisinde "günlük kâr payın bekliyor" satırı.
+- Para, vergi ve hak hesabı değişmedi. Test: `sirket_masasi_arayuz.js` 9.
