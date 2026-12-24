@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-4 · ERCAN'IN ONAYLADIĞI ÜÇ ÖNERİ ("Üçünü de yap yayına al")
+- **Kredi ara ödemesinde faiz indirimi:** `yatirim_kredisi_ode` — ara ödeme (≥1.000 ₺) kredinin o oranda erken kapatılması sayılır: işlememiş faiz silinir (%1 ücret dahil, tam kapatma formülüyle aynı), `anapara/toplam/taksit/kalan` aynı oranda küçülür, vade değişmez (böylece `yatirim_erken_kapama` tutarlı kalır). Gecikmiş taksit indirimsiz. Ekran: `sirket_finansman.js` (açıklama, istem metni, sonuç bildirimi).
+- **Yüksek Mahkeme dosya ödeneği (#3448):** `oyun.adliye_karar_oy` üzerinde `yargic_dosya_odenek` tetikleyicisi (dört oy işlevini de kapsar). Dosya başına bir kez, üyenin ilk oyunda; `mahkeme_ayar.dosya_odenek` (2.000 ₺) ve `dosya_odenek_gunluk` (10). Defter: `oyun.yargic_odenek`. Para Hazine'den (`mevzuat` kalemi). Ekran değişikliği yok; ilk ödemede üyeye bir kez bildirim.
+- **Ara seçimde ülke geneli dağılım (#3473):** ZATEN VARDI (sonuç ekranı `sonucHtml` mv dalı + vitrin kartı; `secim_detay` mv_ara için `tur:'mv'` döner). Yalnız başlık düzeltildi: ara seçimde "Ara seçim geneli · N il", "çoğunluk için X gerekli" yerine oy yüzdesi (`index.html`).
+- **Sunucu CANLIDA** `kredi_ara_odeme_yargi_odenek_20261224`, `gelistirici/sql/zz_20261224_kredi_ara_odeme_yargi_odenek.sql`. **DİKKAT:** canlıda geri alınan deneme çalıştırması (kredi #515 üzerinde ara ödeme + tam kapatma; yargı ödeneği tavanı) henüz ÇALIŞTIRILAMADI — yapılacak.
+- **İlke S → İlke Sağbili:** ad, kendi sildiği eski hesabında (Silinmis_630EC9) duruyordu; o kaydın adı "Silinmiş Hesap 630EC9" yapıldı (ad_soyad_gecmis'e işlendi).
+
 ## 24.12.2026 — 2026.12.24-3 · DESTEK MASASI DÜZELTMELERİ (Ercan: "talepleri oku, hataları düzelt, yayına al")
 - **#3472 mağaza satışı durdu:** haftalık satış tavanı bildirimi hiç gitmiyordu (`sd_perakende_adet` satışı tavanın hemen altında kestiği için `sd_hafta >= sd_w` oluşmuyordu). Artık %95'te gider (`eko_ticaret_tick` yaması `hafta_esik_20261224`). Yeni `magaza_satis_tavani(sirket)` (yalnız okur; 159 listesinde ve `kalkan2_okuma`'da) + Şirketlerim › mağaza › Mal, stok ekranında "Halka satış tavanı" kartı (`ticaret_duzeni.js` `magazaTavanYukle`, yer: `#sm_tavan`).
 - **#3459 avukat teklifi sayısı:** Baro › Avukat bekleyen davalar'daki "N bekleyen teklif" iki tarafın toplamıydı. `baro_durum_asil` → `teklif_davaci`, `teklif_davali`; kurum davalı da `davali_bos` sayılır (`baro_taraf_20261224`). Ekran: `baro.js`.

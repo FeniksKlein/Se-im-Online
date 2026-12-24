@@ -1440,10 +1440,13 @@ function sonucHtml(s){
     const birinci = ulusal[0];
     const koltuk = [...ulusal.filter(p => p.sandalye > 0).map(p => ({ renk: p.renk, n: p.sandalye })), ...(r.bagimsiz_sandalye ? [{ renk: "#8e8e93", n: r.bagimsiz_sandalye }] : [])];
     const cogunluk = Math.floor((r.dolu || 0) / 2) + 1;
+    // 24.12.2026 (Destek #3473): ara seçimde başlık ve "çoğunluk" yazısı genel seçim gibi çıkıyordu
+    const araS = !!r.ara || s.ara_neden === "mv_ara", araIl = Object.keys(r.iller || {}).length;
     return `<section class="sonuc-sahne">
-        <div class="baslik-satir"><h2>Türkiye geneli</h2><span class="kucuk">${fmt(r.toplam)} geçerli oy · baraj %${r.baraj}</span></div>
+        <div class="baslik-satir"><h2>${araS ? "Ara seçim geneli" : "Türkiye geneli"}</h2><span class="kucuk">${araS ? araIl + " il · " : ""}${fmt(r.toplam)} geçerli oy · baraj %${r.baraj}</span></div>
+        ${araS ? `<p class="kucuk" style="margin:2px 0 8px">Ara seçim yapılan bütün illerde kullanılan oyların partilere dağılımı. Kendi ilinin sonucu aşağıda.</p>` : ""}
         ${birinci ? `<div class="kazanan-bant">${amblemKutu(birinci, 44)}<div><div class="kucuk">Birinci parti</div><b style="font-family:var(--disp);font-size:22px">${e(birinci.ad || birinci.kisa)}</b>
-          <div class="kucuk">${birinci.sandalye} sandalye · ${birinci.sandalye >= cogunluk ? "tek başına çoğunluk" : `çoğunluk için ${cogunluk} gerekli`}</div></div></div>` : ""}
+          <div class="kucuk">${birinci.sandalye} sandalye · ${araS ? "oyların %" + String(+birinci.yuzde).replace(".", ",") + "'i" : birinci.sandalye >= cogunluk ? "tek başına çoğunluk" : `çoğunluk için ${cogunluk} gerekli`}</div></div></div>` : ""}
         <div class="dagilim" aria-label="Sandalye dağılımı">${koltuk.map((k, i) => `<i style="flex:${k.n};background:${e(k.renk)};animation-delay:${(i * .12).toFixed(2)}s"></i>`).join("")}${r.bos ? `<i style="flex:${r.bos};background:transparent"></i>` : ""}</div>
         <div class="kucuk">${r.dolu} sandalye doldu${r.bos ? `, ${r.bos} boş kaldı` : ""}.</div>
         ${meclisSvg(koltuk, (r.dolu || 0) + (r.bos || 0))}

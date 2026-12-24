@@ -93,7 +93,7 @@
         + kv("Kalan borç", "<b>" + tl(x.kalan) + "</b>") + (Number(x.gecikmis) > 0 ? kv("Gecikmiş taksit", tl(x.gecikmis)) : "")
         + kv("Günlük taksit", tl(x.taksit)) + kv("Vade", x.odenen_gun + " / " + x.vade + " gün") + (Number(x.taksit) > 0 && Number(x.kalan) > 0 ? kv("Bu taksitle borcun biteceği süre", "yaklaşık " + Math.ceil(Number(x.kalan) / Number(x.taksit)) + " gün") : "") + kv("Yıllık faiz", yuzde(x.oran))
         + (x.erken_kapama ? kv("Bugün tamamını kapatırsan", "<b>" + tl(x.erken_kapama.tutar) + "</b>" + (Number(x.erken_kapama.indirim) > 0 ? ' <span class="kucuk">(' + tl(x.erken_kapama.indirim) + " faiz indirimi)</span>" : "")) : "") /* YK_ERKEN_20261215 */
-        + (v.yonetici ? '<button class="btn ikinci" onclick="yatirimKredisiOde(' + x.id + "," + Number(id) + ')">Erken / gecikmiş ödeme yap</button><p class="kucuk" style="margin-top:6px">Ara ödeme günlük taksiti değiştirmez; kalan borç azaldığı için kredi daha erken biter.</p>' : "") + "</div>";
+        + (v.yonetici ? '<button class="btn ikinci" onclick="yatirimKredisiOde(' + x.id + "," + Number(id) + ')">Erken / gecikmiş ödeme yap</button><p class="kucuk" style="margin-top:6px">Ara ödeme (en az 1.000 ₺): ödediğin kısmın henüz işlememiş faizi silinir, günlük taksit aynı oranda düşer, vade değişmez. %1 erken ödeme ücreti dahildir.</p>' : "") + "</div>";
     }).join("");
     window._ikPanel = v;
     return h + "</section>";
@@ -120,11 +120,11 @@
   };
   window.yatirimKredisiOde = async function (kid, sid) {
     var kr = ((window._ikPanel || {}).krediler || []).find(function (x) { return Number(x.id) === Number(kid); }), ek = kr && kr.erken_kapama;
-    var raw = prompt("Şirket kasasından ödenecek tutar." + (ek ? "\n\nBoş bırakırsan kredi bugün tamamen kapanır: " + tl(ek.tutar) + " ödersin. Kalan günlerin işlememiş faizi düşülür, %1 erken ödeme ücreti dahildir." : "\n\nBoş bırakılırsa kalan borcun tamamı ödenir."), "");
+    var raw = prompt("Şirket kasasından ödenecek tutar." + (ek ? "\n\nBoş bırakırsan kredi bugün tamamen kapanır: " + tl(ek.tutar) + " ödersin. Kalan günlerin işlememiş faizi düşülür, %1 erken ödeme ücreti dahildir." : "\n\nBoş bırakılırsa kalan borcun tamamı ödenir.") + "\n\nAra ödeme (en az 1.000 ₺): ödediğin kısmın işlememiş faizi silinir ve günlük taksit düşer.", "");
     if (raw === null) return;
     raw = String(raw).replace(/\./g, "").trim();
     if (raw && !/^\d+$/.test(raw)) { toast("Geçerli bir tutar gir.", true); return; }
-    try { var r = await API.rpc("yatirim_kredisi_ode", { p_kredi: kid, p_tutar: raw ? Number(raw) : null }); toast(r.kapandi ? "Kredi kapandı." + (Number(r.indirim) > 0 ? " " + tl(r.indirim) + " faiz indirimi uygulandı." : "") : "Ödeme yapıldı. Kalan: " + tl(r.kalan)); await window.sirketTekSirketEkrani(Number(sid), "para"); }
+    try { var r = await API.rpc("yatirim_kredisi_ode", { p_kredi: kid, p_tutar: raw ? Number(raw) : null }); toast(r.kapandi ? "Kredi kapandı." + (Number(r.indirim) > 0 ? " " + tl(r.indirim) + " faiz indirimi uygulandı." : "") : "Ödeme yapıldı." + (Number(r.indirim) > 0 ? " " + tl(r.indirim) + " faiz indirimi uygulandı; yeni günlük taksit " + tl(r.taksit) + "." : "") + " Kalan: " + tl(r.kalan)); await window.sirketTekSirketEkrani(Number(sid), "para"); }
     catch (e) { hata(e); }
   };
 
