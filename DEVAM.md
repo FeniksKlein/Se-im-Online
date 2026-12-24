@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-5 · ANKET DENETİMİ BOŞ KARTLAR (Ercan: "Anket denetimi bozuk")
+- **Hata:** kartların içi açıldıktan 1 sn sonra silinip "şimdi" yazıyordu. `index.html`'deki saniyelik geri sayım bütün `[data-an]` öğelerinin metnini yeniden yazar; `mmAnket` kartı `data-an`'ı sıra numarası için kullanmıştı.
+- **Düzeltme (yalnız ekran):** kart `data-anket-sira` kullanır; geri sayım zaman damgası olmayan değeri atlar. **Kural:** `data-an` yalnız ms zaman damgası içindir.
+- **Test:** `kriz_masasi_arayuz.js` artık sayaç işledikten sonra bakar.
+
 ## 24.12.2026 — 2026.12.24-4 · ERCAN'IN ONAYLADIĞI ÜÇ ÖNERİ ("Üçünü de yap yayına al")
 - **Kredi ara ödemesinde faiz indirimi:** `yatirim_kredisi_ode` — ara ödeme (≥1.000 ₺) kredinin o oranda erken kapatılması sayılır: işlememiş faiz silinir (%1 ücret dahil, tam kapatma formülüyle aynı), `anapara/toplam/taksit/kalan` aynı oranda küçülür, vade değişmez (böylece `yatirim_erken_kapama` tutarlı kalır). Gecikmiş taksit indirimsiz. Ekran: `sirket_finansman.js` (açıklama, istem metni, sonuç bildirimi).
 - **Yüksek Mahkeme dosya ödeneği (#3448):** `oyun.adliye_karar_oy` üzerinde `yargic_dosya_odenek` tetikleyicisi (dört oy işlevini de kapsar). Dosya başına bir kez, üyenin ilk oyunda; `mahkeme_ayar.dosya_odenek` (2.000 ₺) ve `dosya_odenek_gunluk` (10). Defter: `oyun.yargic_odenek`. Para Hazine'den (`mevzuat` kalemi). Ekran değişikliği yok; ilk ödemede üyeye bir kez bildirim.

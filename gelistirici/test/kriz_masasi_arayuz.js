@@ -239,23 +239,24 @@ const shot = process.argv[2];
       await p.evaluate(() => { API = window.API_TEST; D.durum = __R.durum; yoneticiEkrani(); });
       await p.waitForSelector('[data-ac="anket"]');
       assert.match(await p.locator('[data-ac="anket"]').innerText(), /Anket denetimi/);
-      await p.click('[data-ac="anket"]'); await p.waitForSelector('.mm-kart[data-an]');
+      await p.click('[data-ac="anket"]'); await p.waitForSelector('.mm-kart[data-anket-sira]');
+      await p.waitForTimeout(2300); // saniyelik geri sayım kartların içini silmemeli
       let t = await p.locator('#icerik').innerText();
       assert.equal(await p.locator('.ust h1').innerText(), 'Anket denetimi');
       for (const x of ['CYP', 'Yerel seçimde ittifak yapalım mı?', 'Evet, ittifak yapalım', 'gbOyuncu', '41 oy', 'HDP · Muğla', 'il teşkilatı', 'Gökkuşağı Çevre ve Doğa Koruma Derneği', 'yönetim kurulu', 'Anketi kaldır', 'Açanın dosyası', 'Kaldırılan anketler', 'kaldıran: halilmutlu'])
         assert.ok(t.includes(x), `mod ${w}: anket denetiminde "${x}" yok`);
-      assert.equal(await p.locator('.mm-kart[data-an]').count(), 3);
+      assert.equal(await p.locator('.mm-kart[data-anket-sira]').count(), 3);
       const tas = await p.evaluate(() => { const ww = document.documentElement.clientWidth; return [...document.querySelectorAll('#icerik *')].filter(x => x.getBoundingClientRect().right > ww + 1).slice(0, 3).map(x => x.className + '|' + x.tagName); });
       assert.deepEqual(tas, [], `mod ${w}px taşma`);
       if (shot) { await p.waitForTimeout(300); await p.screenshot({ path: path.join(shot, `${w}_9_mod_anket.png`) }); }
-      await p.locator('.mm-kart[data-an="1"] [data-kaldir]').click(); await p.waitForSelector('#mmAnOk');
+      await p.locator('.mm-kart[data-anket-sira="1"] [data-kaldir]').click(); await p.waitForSelector('#mmAnOk');
       await p.click('#mmAnOk'); assert.equal(await p.evaluate(() => __son.some(x => x[0] === 'mod_kurum_anket_kaldir')), false, 'gerekçesiz kaldırılamaz');
       await p.fill('#mmAnG', 'Soru metni hakaret içeriyor.');
       if (shot) { await p.waitForTimeout(300); await p.screenshot({ path: path.join(shot, `${w}_9b_mod_anket_kaldir.png`) }); }
       await p.click('#mmAnOk'); await p.waitForFunction(() => __son.some(x => x[0] === 'mod_kurum_anket_kaldir'));
       let c = await p.evaluate(() => __son.filter(x => x[0] === 'mod_kurum_anket_kaldir').pop()); assert.deepEqual(c[1], { p_id: 22, p_gerekce: 'Soru metni hakaret içeriyor.' });
-      await p.waitForFunction(() => !document.getElementById('modal')); await p.waitForSelector('.mm-kart[data-an="2"] [data-kaldir]');
-      await p.locator('.mm-kart[data-an="2"] [data-kaldir]').click(); await p.waitForSelector('#mmAnOk'); await p.fill('#mmAnG', 'Oyun dışı içerik.'); await p.click('#mmAnOk');
+      await p.waitForFunction(() => !document.getElementById('modal')); await p.waitForSelector('.mm-kart[data-anket-sira="2"] [data-kaldir]');
+      await p.locator('.mm-kart[data-anket-sira="2"] [data-kaldir]').click(); await p.waitForSelector('#mmAnOk'); await p.fill('#mmAnG', 'Oyun dışı içerik.'); await p.click('#mmAnOk');
       await p.waitForFunction(() => __son.some(x => x[0] === 'mod_dernek_oylama_kaldir'));
       c = await p.evaluate(() => __son.filter(x => x[0] === 'mod_dernek_oylama_kaldir').pop()); assert.deepEqual(c[1], { p_id: 5, p_gerekce: 'Oyun dışı içerik.' });
       await p.close();
