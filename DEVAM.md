@@ -3231,3 +3231,9 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Sunucu (`zz_20261225_masa_gunluk_hak.sql`, canlıda): `oyun.sm_gunluk_hak`; `sirket_masasi` her şirkette `gunluk_hak` döndürür.
 - İstemci (`sirket_masasi.js`): `smzKarCek` hak varsa `smzGunlukKarCek` penceresini açar (`eko_gunluk_kar_cek`), toplu dağıtım `smzKarToplu`'ya ayrıldı; masada ve şirket önerisinde "günlük kâr payın bekliyor" satırı.
 - Para, vergi ve hak hesabı değişmedi. Test: `sirket_masasi_arayuz.js` 9.
+
+## 25.12.2026 · Valiye üç yeni yetki (2026.12.25-4, Destek #3547/#3551, Ercan onayı)
+- **Okul tatili** (`okul_tatil`): yarın için, ilde 7 günde bir. Son 72 saatte afet/kriz varsa memnuniyet +1; yoksa +0,2 ve gelişim -0,3. Hafta sonu ve resmî tatile verilemez.
+- **Halktan haber** (`halk_coz`): `oyun.vyt_halk_tick` (zamanlayıcı adımı `vali_halk`, 10 dk; 09–21 arası, turda en çok 8 il). İlde aynı anda 1 açık, 20 saat ara, 48 saat süre; kaçarsa memnuniyet -0,3. Karneye işlemez. Metinler `vyt_halk_tur`, ayarlar `vyt_ayar.p`.
+- **Belediye ihaleleri** (`ihale_rapor`): vali yalnız görür; süre bitince ihale başına bir rapor yazar (haber + başkana bildirim; "incelenmesi istendi" ise İçişleri'ne de). İhaleye müdahale yok.
+- SQL `zz_20261225_vali_uc_oneri.sql` (canlı migration `vali_uc_oneri_20261225`), ekran `vali_yetkileri.js`, test `vali_yetkileri_arayuz.js`.

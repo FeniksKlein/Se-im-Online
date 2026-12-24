@@ -82,7 +82,41 @@
     else h += '<button class="btn" onclick="vytTesvik()">Teşvik ili ilan et</button>';
     return kart("Teşvik ili", h);
   }
-  function yetkiHtml(y) { Y = y; stil(); return yasakBolum(y) + etkinlikBolum(y) + projeBolum(y) + festivalBolum(y) + tesvikBolum(y); }
+  /* ---------- 25.12.2026: halk bildirimi, okul tatili, belediye ihaleleri ---------- */
+  function halkBolum(y) {
+    var q = y.halk, h = '<p class="vyt-p">Halktan yol, su, okul gibi konularda haber gelir. Çözdükçe ilinde memnuniyet artar; 48 saat yanıtsız kalan bildirim memnuniyeti biraz düşürür.</p>';
+    if (!q) return kart("Halktan haber", h + not("Şu an bekleyen bildirim yok. Yenisi gelince sana bildirim düşer."));
+    h += "<b>" + k(q.baslik) + '</b><p class="vyt-p">' + k(q.metin) + '</p><p class="kucuk">Son yanıt: ' + zaman(q.son) + " · Ödenekte " + mly(y.kasa) + " var</p>";
+    return kart("Halktan haber <span class=\"kucuk\">1</span>", h + (q.secenekler || []).map(function (s, i) {
+      return satir("<b>" + k(s.ad) + '</b><span class="kucuk">' + (Number(s.maliyet) > 0 ? milyon(s.maliyet) : "Ücretsiz") + " · memnuniyet +" + ondalik(s.mem) + (Number(s.gel) > 0 ? ", gelişim +" + ondalik(s.gel) : "") + "</span>",
+        '<button class="btn ikinci" onclick="vytHalkCoz(' + i + ')">Seç</button>');
+    }).join(""));
+  }
+  function ondalik(x) { return (Number(x) || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 }); }
+  function milyon(x) { return Math.round((Number(x) || 0) * 1000).toLocaleString("tr-TR") + " milyon ₺"; }
+  function gunAd(g) { return new Date(g + "T12:00:00+03:00").toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", weekday: "long" }); }
+  function tatilNot(q) { return not("<b>Okullar tatil: " + gunAd(q.gun) + "</b><br>" + k(q.neden) + ". " + k(q.gerekce)); }
+  function tatilBolum(y) {
+    var bugun = new Date(y.simdi).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+    var h = '<p class="vyt-p">Kar, sel gibi durumlarda okulları yarın için bir gün tatil edebilirsin. Haftada bir hakkın var. İlinde gerçekten afet ya da kriz varsa halk memnun olur; yoksa dersler aksar ve gelişim biraz düşer.</p>';
+    if (y.tatil) h += tatilNot(y.tatil);
+    else if (y.tatil_izin && y.tatil_izin > bugun) h += not("Yeni okul tatili " + gunAd(y.tatil_izin) + " gününden itibaren ilan edilebilir.");
+    else h += (y.tatil_dayanak ? not("İlinde yaşanan olay: <b>" + k(y.tatil_dayanak) + "</b>. Tatil kararı haklı sayılır.") : "") + '<button class="btn" onclick="vytTatil()">Yarın okulları tatil et</button>';
+    return kart("Okul tatili", h);
+  }
+  var IH_DURUM = { tamamlandi: "Tamamlandı", teklif_yok: "Teklif gelmedi", iptal: "İptal edildi", basarisiz: "Teslim edilmedi" };
+  var IH_RAPOR = { uygun: "Usule uygun", eksik: "Eksik bulundu", supheli: "İncelenmesi istendi" };
+  function ihaleBolum(y) {
+    return kart("Belediye ihaleleri", '<p class="vyt-p">İlindeki belediyenin son 30 günde açtığı hizmet ihaleleri. İhaleye karışamazsın; bitince rapor yazabilirsin. Rapor haber olur ve belediye başkanına gider.</p>'
+      + ((y.ihaleler || []).map(function (i) {
+        return satir("<b>" + k(i.baslik) + '</b><span class="kucuk">Bütçe ' + Number(i.butce).toLocaleString("tr-TR") + " ₺ · " + i.teklif + " teklif · " + (i.acik ? "teklif süresi " + zaman(i.teklif_bit) + " tarihinde bitiyor" : (IH_DURUM[i.durum] || "Sürüyor")) + "</span>"
+          + (i.kazanan ? '<span class="kucuk">Kazanan: ' + k(i.kazanan) + (i.sahip ? " (" + k(i.sahip) + ")" : "") + " · " + Number(i.tutar).toLocaleString("tr-TR") + " ₺" + (i.en_dusuk != null ? " · en düşük teklif " + Number(i.en_dusuk).toLocaleString("tr-TR") + " ₺" : "") + "</span>" : "")
+          + (i.baskan_ortak ? '<span class="kucuk"><b>Dikkat: ihaleyi açan başkan bu şirketin ortağı.</b></span>' : "")
+          + (i.rapor ? '<span class="kucuk">Raporun: <b>' + (IH_RAPOR[i.rapor.sonuc] || "") + "</b> · " + k(i.rapor.metin) + "</span>" : ""),
+          !i.acik && !i.rapor ? '<button class="btn ikinci" onclick="vytIhaleRapor(' + i.id + ')">Rapor yaz</button>' : "");
+      }).join("") || '<div class="bos" style="padding:10px 0">Son 30 günde ihale açılmadı.</div>'));
+  }
+  function yetkiHtml(y) { Y = y; stil(); return (y.ihaleler ? halkBolum(y) + tatilBolum(y) : "") + yasakBolum(y) + etkinlikBolum(y) + projeBolum(y) + festivalBolum(y) + tesvikBolum(y) + (y.ihaleler ? ihaleBolum(y) : ""); }
 
   /* ---------- herkes: İlim sekmesi ---------- */
   function ilHtml(y) {
@@ -91,11 +125,13 @@
     if (y.yasak) h += '<div class="vyt-not u"><b>Toplantı ve gösteri yasağı</b> · ' + zaman(y.yasak.bit) + " tarihine kadar<br>" + k(y.yasak.gerekce) + (y.yasak.dava ? "<br>Adliye'de itiraz edildi (dosya #" + y.yasak.dava + ")." : "") + "</div>"
       + (y.yasak.itiraz ? '<button class="btn ikinci" onclick="vytItiraz(' + y.yasak.id + ')">Adliye\'de itiraz et</button>' : "");
     else h += not("İlde yürürlükte toplantı yasağı yok.");
+    if (y.tatil) h += tatilNot(y.tatil);
     if (y.festival) h += not("<b>Festival: " + k(y.festival.ad) + "</b><br>" + zaman(y.festival.bas) + " – " + zaman(y.festival.bit) + "<br>Festival boyunca ildeki sinema ve konserlere ilgi artar.");
     if (y.tesvik) h += not("<b>Teşvik ili: " + k(y.tesvik.ad) + "</b><br>" + zaman(y.tesvik.bas) + " – " + zaman(y.tesvik.bit) + "<br>Bu ilde kuruluş bedeli %" + Math.round(y.tesvik.oran * 100) + " indirimli.");
     if (y.proje) h += "<b>Süren yatırım: " + k(y.proje.ad) + '</b><div class="vyt-cubuk"><i style="width:' + Math.round(y.proje.odenen * 100 / y.proje.taksit) + '%"></i></div><p class="vyt-p">' + y.proje.odenen + " / " + y.proje.taksit + " hakediş" + (y.proje.durum === "durdu" ? " · durdu" : "") + "</p>";
     h += (y.biten || []).map(function (q) { return satir("<b>" + k(q.ad) + '</b><span class="kucuk">tamamlandı · ' + zaman(q.bitis) + "</span>"); }).join("");
     h += (y.yasak_gecmis || []).map(function (g) { return satir("<b>Toplantı yasağı</b> · " + (DURUM[g.durum] || g.durum) + '<span class="kucuk">' + zaman(g.bas) + " – " + zaman(g.bit) + (g.hukuka_aykiri ? " · hukuka aykırı bulundu" : "") + "</span>"); }).join("");
+    h += (y.halk_son || []).map(function (q) { return satir("<b>" + k(q.baslik) + '</b><span class="kucuk">' + (q.durum === "cozuldu" ? "Valilik kararı: " + k(q.karar || "") : "Yanıtsız kaldı") + " · " + zaman(q.zaman) + "</span>"); }).join("");
     return kart(k(y.il_ad) + " · valilik kararları", h);
   }
   /* ---------- Bakan / CB: Yasaklar sekmesi ---------- */
@@ -108,6 +144,22 @@
   window.SO_VYT = { yetkiHtml: yetkiHtml, ilHtml: ilHtml, yasaklarHtml: yasaklarHtml };
 
   /* ---------- işlemler ---------- */
+  window.vytHalkCoz = function (i) {
+    var q = Y.halk, s = q && (q.secenekler || [])[i]; if (!s) return;
+    onayla(k(s.ad), Number(s.maliyet) > 0 ? milyon(s.maliyet) + " valilik ödeneğinden ödenir." : "Bu karar ödenek harcamaz.", "Kararı ver").then(function (e) { if (e) yap("halk_coz", { bildirim: q.id, secim: s.kod }, "Karar verildi."); });
+  };
+  window.vytTatil = function () {
+    var ay = Number(new Date(new Date(Y.simdi).getTime() + 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }).slice(5, 7)), l = [];
+    if (ay >= 11 || ay <= 3) l.push(["kar", "Yoğun kar yağışı"], ["don", "Buzlanma ve don"]);
+    if (ay >= 5 && ay <= 9) l.push(["sicak", "Aşırı sıcak"]);
+    l.push(["sel", "Sel ve şiddetli yağış"], ["firtina", "Fırtına"], ["deprem", "Deprem sonrası güvenlik"], ["salgin", "Salgın hastalık"]);
+    form("Okulları tatil et", "Yarın bir gün için geçerlidir ve haber olur. Karar geri alınmaz.", '<label for="vytN">Neden</label>' + sec("vytN", l) + '<label for="vytG">Açıklama (en az 20 karakter, herkes görür)</label><textarea id="vytG" maxlength="400"></textarea>', "Tatil ilan et",
+      function () { var g = el("vytG").value.trim(); if (g.length < 20) return toast("Açıklama en az 20 karakter olmalı.", true); yap("okul_tatil", { neden: el("vytN").value, gerekce: g }, "Okullar yarın tatil."); });
+  };
+  window.vytIhaleRapor = function (id) {
+    form("İhale raporu", "Her ihale için bir rapor yazılır; sonradan değişmez. Ceza değildir. “İncelenmesi istendi” seçersen İçişleri Bakanı da haber alır.", '<label for="vytS">Sonuç</label>' + sec("vytS", [["uygun", "Usule uygun"], ["eksik", "Eksik bulundu"], ["supheli", "İncelenmesini istiyorum"]]) + '<label for="vytG">Rapor (en az 40 karakter, herkes görür)</label><textarea id="vytG" maxlength="800"></textarea>', "Raporu yayımla",
+      function () { var g = el("vytG").value.trim(); if (g.length < 40) return toast("Rapor en az 40 karakter olmalı.", true); yap("ihale_rapor", { ihale: id, sonuc: el("vytS").value, metin: g }, "Rapor yayımlandı."); });
+  };
   window.vytYasakKoy = function () {
     var p = Y.p;
     form("Toplantı ve gösteri yasağı", "Yasak hemen başlar ve bütün partilere, derneklere, sendikalara uygulanır. Her 24 saat için ilde memnuniyet " + sy(p.yasak_mem) + " düşer.",

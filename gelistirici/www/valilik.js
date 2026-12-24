@@ -554,7 +554,7 @@
     const valiler = d.valiler || [], adaylar = d.adaylar || [];
     if (window._vlSecIl == null && d.gorevim) window._vlSecIl = Number(d.gorevim.il_id);
     const SEK = [].concat(d.gorevim ? [["gorev", "Görevler", masa && (masa.acik || []).length ? String(masa.acik.length) : ""], ["makam", "Makamım"]] : [])
-      .concat(yt && yt.vali ? [["yetki", "Yetkiler", (yt.etkinlikler || []).length ? String(yt.etkinlikler.length) : ""]] : [])
+      .concat(yt && yt.vali ? [["yetki", "Yetkiler", (yt.etkinlikler || []).length + (yt.halk ? 1 : 0) ? String((yt.etkinlikler || []).length + (yt.halk ? 1 : 0)) : ""]] : [])
       .concat(yt && yt.bakan ? [["yasaklar", "Yasaklar", (yt.yasaklar || []).length ? String(yt.yasaklar.length) : ""]] : [])
       .concat(bv ? [["butce", "Bütçe", bv.acik ? "1" : ""]] : [])
       .concat(bk ? [["odenek", "Ödenekler", (bk.bekleyen || []).length ? String(bk.bekleyen.length) : ""]] : [])

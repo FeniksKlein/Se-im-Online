@@ -30,6 +30,9 @@ const KOK = path.join(__dirname, '../dist'), klasor = process.argv[2] || '/tmp/v
         kasa: 0.42, yasak_hak: 2, secim_engel: false, festival: null, sektor_acik: false, festival_izin: null, tesvik_izin: null,
         etkinlikler: [{ id: 1, tur: 'miting', baslik: 'Büyük Kocaeli Buluşması ve Halk Mitingi', zaman: s(30), kim: 'Deniz Aksoy', kaydirildi: false, kaydirilabilir: true }, { id: 2, tur: 'konser', baslik: 'Ece Yıldız konseri', zaman: s(8), kim: 'Ece Yıldız', kaydirildi: false, kaydirilabilir: false }],
         projeler: [{ tur: 'yol', ad: 'İl yolu ve köprü onarımı', taksit: 3, tutar: 0.08, mem: 0.6, gel: 1.2 }] });
+      Object.assign(YT, { tatil: vali ? null : { gun: s(24).slice(0, 10), neden: 'Yoğun kar yağışı', gerekce: 'Servisler çalışamıyor.' }, halk_son: [{ baslik: 'Köy yolu kapandı', durum: 'cozuldu', karar: 'Geçici onarım yaptır', zaman: s(-30) }] });
+      if (vali) Object.assign(YT, { halk: { id: 77, baslik: 'Köylerde içme suyu kesik', metin: 'Birkaç köyde iki gündür su akmıyor. Halk tanker bekliyor.', son: s(40), secenekler: [{ kod: 'boru', ad: 'Arızalı hattı yenile', maliyet: 0.025, mem: 0.5, gel: 0.1 }, { kod: 'incele', ad: 'Teknik ekiple yerinde incele', maliyet: 0, mem: 0.1, gel: 0 }] }, tatil_izin: null, tatil_dayanak: 'Yoğun kar yağışı',
+        ihaleler: [{ id: 51, baslik: 'Asfalt ve yol bakım çalışmaları', butce: 100000, durum: 'tamamlandi', teklif_bit: s(-50), acik: false, teklif: 3, en_dusuk: 60000, kazanan: 'Uzunsoyadlıoğlu İnşaat Taahhüt Sanayi', tutar: 72000, sahip: 'Deniz Aksoy', baskan_ortak: true, rapor: null }, { id: 52, baslik: 'Park bakımı', butce: 20000, durum: 'acik', teklif_bit: s(5), acik: true, teklif: 1, kazanan: null, rapor: null }] });
       if (bakan) YT.yasaklar = [{ id: 4, il: 'Kocaeli', vali: 'Akif Uzunsoyadlıoğlu', gerekce: yasak.gerekce, bas: s(-3), bit: s(45), dava: 286 }];
       API = { rpc: async (ad, a) => {
         calls.push({ ad, a });
@@ -61,13 +64,18 @@ const KOK = path.join(__dirname, '../dist'), klasor = process.argv[2] || '/tmp/v
       await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'etkinlik_kaydir')); assert.equal((await son('etkinlik_kaydir')).a.p_veri.dakika, 60);
       await page.evaluate(() => vytFestival()); await page.fill('#vytAd', 'Körfez Günleri'); await page.click('#vytTamam'); await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'festival'));
       await page.evaluate(() => vytTesvik()); await tasma('tesvik_form'); await page.click('#vytTamam'); await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'tesvik'));
+      await gor('Halktan haber'); await gor('Okul tatili'); await gor('Belediye ihaleleri'); await gor('ihaleyi açan başkan bu şirketin ortağı');
+      await page.evaluate(() => { window.onayla = onayla = async () => true; vytHalkCoz(1); }); await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'halk_coz')); assert.deepEqual((await son('halk_coz')).a.p_veri, { bildirim: 77, secim: 'incele' });
+      await page.evaluate(() => vytTatil()); await page.fill('#vytG', 'Kar yağışı nedeniyle servisler çalışamıyor.'); await tasma('tatil_form'); await page.click('#vytTamam'); await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'okul_tatil'));
+      await page.evaluate(() => vytIhaleRapor(51)); await page.selectOption('#vytS', 'supheli'); await page.fill('#vytG', 'En düşük teklif seçilmemiş; gerekçesi açıklanmalıdır, inceleme istiyorum.'); await tasma('rapor_form'); await page.click('#vytTamam');
+      await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'ihale_rapor')); assert.equal((await son('ihale_rapor')).a.p_veri.sonuc, 'supheli');
       await page.evaluate(() => SO_KX.gec('vl', 'il')); await gor('valilik kararları');
     } else if (rol === 'bakan') {
       await page.evaluate(() => SO_KX.gec('vl', 'yasaklar')); await gor('Yürürlükteki toplantı yasakları'); await tasma('yasaklar');
       await page.evaluate(() => vytYasakKaldir(4, 1)); await page.fill('#vytG', 'Yasak ölçüsüz bulunmuştur.'); await page.click('#vytTamam');
       await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'yasak_kaldir')); assert.equal((await son('yasak_kaldir')).a.p_veri.yasak, 4);
     } else {
-      await page.evaluate(() => SO_KX.gec('vl', 'il')); await gor('Toplantı ve gösteri yasağı'); await gor("Adliye'de itiraz et"); await gor('Körfez Günleri'); await gor('Teşvik ili'); await tasma('il');
+      await page.evaluate(() => SO_KX.gec('vl', 'il')); await gor('Toplantı ve gösteri yasağı'); await gor("Adliye'de itiraz et"); await gor('Körfez Günleri'); await gor('Teşvik ili'); await gor('Okullar tatil'); await gor('Köy yolu kapandı'); await tasma('il');
       assert.equal(await page.evaluate(() => !!document.querySelector('[onclick*="vytYasakKoy"]')), false, 'yurttaşta vali düğmesi olmamalı');
       await page.evaluate(() => vytItiraz(4)); await page.fill('#vytG', 'Yasak ölçüsüzdür; ilde somut bir tehlike gösterilmemiştir.'); await tasma('itiraz_form'); await page.click('#vytTamam');
       await page.waitForFunction(() => calls.some(c => c.ad === 'vali_yetki' && c.a.p_islem === 'yasak_itiraz'));

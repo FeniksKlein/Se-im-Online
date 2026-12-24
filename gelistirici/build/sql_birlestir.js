@@ -691,7 +691,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 25.12.2026 ara seçime başvuran makam sahibine görev kaybı uyarısı (Destek #3565; zz_20261224_ara_mv_onsecim'den SONRA; yerinde yama).
   'zz_20261225_ara_mv_gorev_uyari.sql',
   // 25.12.2026 Şirket Masası'nda birikmiş günlük kâr payı (Destek #3539; yerinde yama).
-  'zz_20261225_masa_gunluk_hak.sql'];
+  'zz_20261225_masa_gunluk_hak.sql',
+  // 25.12.2026 valiye okul tatili, halk bildirimleri ve belediye ihale raporu (Destek #3547/#3551; zz_20261217_vali_yrd_yetki_devri'den SONRA; yerinde yama).
+  'zz_20261225_vali_uc_oneri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
