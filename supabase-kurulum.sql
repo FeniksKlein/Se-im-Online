@@ -142047,6 +142047,11 @@ select oyun.yama_tek('public.tv_kanal_detay(bigint)'::regprocedure, '''ad_degis'
 revoke all on function oyun.medya_ad_hata(text, bigint, text), oyun.medya_ad_bilgi(text, bigint) from public, anon, authenticated;
 revoke all on function public.medya_ad_degistir(text, bigint, text) from public, anon;
 grant execute on function public.medya_ad_degistir(text, bigint, text) to authenticated, service_role;
+-- 24.12.2026 (DenizUlaş): "İflas riski" rozeti kâr eden şirkette de çıkıyordu (yalnız kasa < sermayenin %25'ine bakıyordu).
+-- Artık yalnız haftalık tahmin zarardayken çıkar. CANLIDA: iflas_riski_karda_20261224.
+select oyun.yama_tek('public.pazar_danisman(bigint)'::regprocedure, 'iflas_riski_karda',
+  array[$a$when s.kasa < s.sermaye * 0.25 then 'iflas_riski'$a$],
+  array[$b$when s.kasa < s.sermaye * 0.25 and (h->>'net')::numeric < 0 /*iflas_riski_karda*/ then 'iflas_riski'$b$], array[1]);
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
