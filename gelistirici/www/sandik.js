@@ -321,7 +321,9 @@
     css();
     if (!document.getElementById('snKok') && typeof yukleniyor === 'function') yukleniyor('Sandık');
     try {
-      await Promise.all([typeof durumYenile === 'function' ? durumYenile() : null, ozetGetir()]);
+      await Promise.all([typeof durumYenile === 'function' ? durumYenile() : null, ozetGetir(),
+        // Ara seçim takvimi; gecikirse Sandık beklemez
+        fn('araSecimVeri') ? Promise.race([window.araSecimVeri(), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {}) : null]);
     } catch (err) {
       if (!durum()) return iskelet('Sandık', '<div class="kart"><div class="bos">' + esc(hataYaz(err)) + '</div></div>', { geri: true });
     }
@@ -351,7 +353,8 @@
     }
     if (acikDiger.length) h += '<div class="bolum-bas"><h2>Açık sandıklar</h2></div>' + acikDiger.map(acikDigerKarti).join('');
     if (basvuruHtml) h += '<div class="bolum-bas"><h2>Adaylık ve başvurular</h2></div>' + basvuruHtml;
-    h += '<div class="bolum-bas"><h2>Seçim takvimi</h2></div>' + takvimBolumu(L);
+    var araHtml = ''; try { if (fn('araSecimSandikHtml')) araHtml = window.araSecimSandikHtml() || ''; } catch (_) {}
+    h += '<div class="bolum-bas"><h2>Seçim takvimi</h2></div>' + araHtml + takvimBolumu(L);
     var son = sonucBolumu(L);
     if (son) h += '<div class="bolum-bas"><h2>Sayım ve sonuçlar</h2></div>' + son;
     h += '<div class="bolum-bas"><h2>Bilmen gerekenler</h2></div>' + bilgiBolumu(p);

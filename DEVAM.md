@@ -3206,3 +3206,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Sunucu (`zz_20261224_ara_ittifak_baraj.sql`): `secim_ittifak_anlik_yaz` ve `ittifak_kilit` artık `mv_ara`yı da kapsar.
 - İstemci (`secim_yayini.js`): `barajHali` → "ittifakla geçiyor/geçti"; ittifak kartında baraj durumu; baraj altı oran yuvarlanıp "%7,0" görünmez (17/243 → %6,99).
 - 24 Aralık sonucu değişmedi.
+
+## 25.12.2026 · 2026.12.25-1 — Sandık ekranında ara seçim takvimi
+- Oyuncu bildirimi (Destek #3548): planlanan ara seçim, başvurusu açılana kadar Sandık'ta görünmüyordu; parti ön seçimi günleri de yazmıyordu.
+- İstemci: `ara_secim.js` → `araSecimVeri`, `araSecimSandikHtml`; `sandik.js` "Seçim takvimi" bölümünün başına kartı koyar. Veri 2,5 sn'de gelmezse Sandık beklemeden açılır. Sunucu değişmedi (`ara_mv_durum`).
+- Test: `sandik_ara_secim_arayuz.js` (plan, başvuru, yok, yavaş sunucu, eski sunucu; 390/320 px), `sandik_arayuz.js`, `ara_secim_arayuz.js`.

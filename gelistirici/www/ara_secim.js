@@ -307,6 +307,22 @@
   };
   window.araSecimAc = function () { ac(window.araSecimEkrani); };
 
+  // 25.12.2026: Sandık ekranı ara seçimin bütün takvimini (ön seçim dahil) planlandığı andan itibaren gösterir.
+  window.araSecimVeri = function () { return yukle(false); };
+  window.araSecimSandikHtml = function () {
+    var d = S.d, tk = null, baslik = 'Milletvekili Ara Seçimi', alt = '';
+    if (!d) return '';
+    if (d.plan) { tk = Object.assign({ asama: '' }, d.plan); alt = 'Başvurular ' + zaman(d.plan.basvuru_bas) + '’de açılıyor. Milletvekili olmayan herkes aday olabilir.'; }
+    else if (d.var && d.secim && d.secim.asama !== 'bitti') {
+      tk = d.secim;
+      alt = (d.iller || []).length + ' ilde ' + Number(d.toplam_bos) + ' boş sandalye.' + (d.secim.asama === 'basvuru' ? ' Milletvekili olmayan herkes, oturduğu ile bakılmadan aday olabilir.' : '');
+    }
+    if (!tk) return '';
+    css();
+    return '<section class="as-ust" id="snAraSecim"><h2>' + baslik + '</h2><p>' + esc(alt) + '</p>' + takvimHtml(tk) +
+      '<button type="button" class="sn-btn ikinci" onclick="araSecimAc()">' + (tk.asama === 'basvuru' ? 'Boş illeri gör ve başvur' : 'Ara seçim ekranını aç') + '</button></section>';
+  };
+
   window.araSecimBasvur = async function (ilId) {
     var d = S.d; if (!d || !d.var) return;
     var il = (d.iller || []).filter(function (x) { return x.il_id === ilId; })[0]; if (!il) return;
