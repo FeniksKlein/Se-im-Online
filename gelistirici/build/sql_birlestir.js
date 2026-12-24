@@ -657,7 +657,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 23.12.2026: Gazete satışı İlan Meydanı'nda (medya devri kurallarına ve oneriler.sql'deki yama_tek'e dayanır; en sonda).
   'zz_20261202_medya_devir.sql', 'zz_20261223_gazete_ilan.sql', 'zz_20261223_tv_dergi_ilan.sql',
   // 24.12.2026: Yönetim panelinde ad soyadla oyuncu arama (mod_bas_gizli'den SONRA; yerinde yama).
-  'zz_20261224_yonetim_arama_ad_soyad.sql'];
+  'zz_20261224_yonetim_arama_ad_soyad.sql',
+  // 24.12.2026: destek talebi — yanıtlanan sekmesi, portal yanıtı sohbete işlenir (destek_atama'dan SONRA; yerinde yama).
+  'zz_20261224_destek_kapanma.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

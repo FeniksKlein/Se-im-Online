@@ -943,8 +943,8 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       k.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { ta.value = SABLON[+b.dataset.s][1]; ta.focus(); });
       k.querySelectorAll("[data-y]").forEach(b => b.onclick = async () => {
         const kapat = b.dataset.y === "1", m = ta.value.trim();
-        if (!m && !kapat) { toast("Yanıt yaz.", true); return; }
-        try { await API.rpc("mod_destek_yanitla", { p_id: d.id, p_metin: m || null, p_kapat: kapat }); toast(kapat ? "Yanıtlandı ve kapatıldı." : "Yanıt gönderildi."); mmDestek(tum); }
+        if (!m) { toast("Yanıt yaz.", true); return; }
+        try { await API.rpc("mod_destek_yanitla", { p_id: d.id, p_metin: m, p_kapat: kapat }); toast(kapat ? "Yanıtlandı ve kapatıldı." : "Yanıt gönderildi."); mmDestek(tum); }
         catch (err) { hata(err); }
       });
     });
@@ -1644,15 +1644,15 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
   /* =====================================================================
      10) TALEP KUTUSU (Yönetime Yaz) · KÜRSÜ ŞİKÂYETLERİ · KISITLAR VE YETKİLER  (20.11.2026)
      ===================================================================== */
-  const KT = { tum: false };
+  const KT = { sekme: "acik" };   // acik (yanıt bekleyen) | yanitlandi | tum
   const KDURUM = { yeni: ["yanıt bekliyor", "#e0a43a"], yanitlandi: ["yanıtlandı", "#34c98a"], kapali: ["kapalı", "#98a4c4"] };
   async function mmKutu() {
     yukleniyor("Talep kutusu");
-    let r; try { r = await API.rpc("mod_kutu", { p_durum: KT.tum ? "tum" : "acik" }); } catch (err) { hataSayfa("Talep kutusu", err); return; }
+    let r; try { r = await API.rpc("mod_kutu", { p_durum: KT.sekme }); } catch (err) { hataSayfa("Talep kutusu", err); return; }
     const l = r.talepler || [];
-    sayfa("Talep kutusu", `<div class="mm-uyari yesil">${IK.destek}<div>Oyuncuların <b>Yönetime Yaz</b> ile açtığı talepler çevrimiçi bir görevliye otomatik atanır; 30 dakika yanıt verilmezse başka görevliye geçer. Herkes bütün talepleri görür; bir talebi <b>Üstlen</b> ile alabilirsin. İş bitince <b>Kapat</b>. Yanıtın oyuncuya görev kodunla gider; adın görünmez.</div></div>
+    sayfa("Talep kutusu", `<div class="mm-uyari yesil">${IK.destek}<div>Oyuncuların <b>Yönetime Yaz</b> ile açtığı talepler çevrimiçi bir görevliye otomatik atanır; 30 dakika yanıt verilmezse başka görevliye geçer. Herkes bütün talepleri görür; bir talebi <b>Üstlen</b> ile alabilirsin. <b>Yanıtla</b> talebi kapatmaz: talep <b>Yanıtlanan</b> sekmesine geçer, oyuncu karşılık yazarsa buraya geri döner. İş bitince <b>Kapat</b>. Yanıtın oyuncuya görev kodunla gider; adın görünmez.</div></div>
       ${r.bana_atanan ? `<div class="mm-uyari sari">${IK.destek}<div>Sana atanmış <b>${r.bana_atanan}</b> talep yanıt bekliyor (en üstte).</div></div>` : ""}
-      <div class="mm-filtre"><button class="${KT.tum ? "" : "on"}" data-t="0">Yanıt bekleyen</button><button class="${KT.tum ? "on" : ""}" data-t="1">Son 30 gün</button></div>
+      <div class="mm-filtre" style="flex-wrap:wrap;overflow:visible"><button class="${KT.sekme === "acik" ? "on" : ""}" data-t="acik">Yanıt bekleyen</button>${"yanitlanan" in r ? `<button class="${KT.sekme === "yanitlandi" ? "on" : ""}" data-t="yanitlandi">Yanıtlanan${r.yanitlanan ? ` (${r.yanitlanan})` : ""}</button>` : ""}<button class="${KT.sekme === "tum" ? "on" : ""}" data-t="tum">Son 30 gün</button></div>
       ${l.map((d, i) => `<div class="mm-kart ${d.durum === "yeni" && dkGecti(d.son_hareket) > 240 ? "vurgu" : ""}" data-i="${i}" style="--c:#9a7bff">
         <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><b style="font-size:16px">#${d.id} · ${esc(d.kad)}</b><span class="mm-etiket" style="--c:${(KDURUM[d.durum] || KDURUM.yeni)[1]}">${(KDURUM[d.durum] || KDURUM.yeni)[0]}</span></div>
         ${d.durum !== "kapali" && "atanan_kod" in d ? `<div class="mm-alt" style="margin-top:2px">${d.bana_atandi ? `<b style="color:#34c98a">Sana atandı</b>` : d.atanan_kod ? `Görevli: <b>${esc(d.atanan_kod)}</b>` : `<b style="color:#e0a43a">Henüz görevli atanmadı</b>`}</div>` : ""}
@@ -1662,8 +1662,8 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
           <div class="mm-iki"><button class="mm-btn mor" data-y="0">Yanıtla</button><button class="mm-btn" data-y="1">Yanıtla ve kapat</button></div>
           <div class="mm-iki" style="margin-top:6px">${"atanan_kod" in d && !d.bana_atandi ? `<button class="mm-btn" data-ustlen="1">Üstlen</button>` : ""}<button class="mm-btn cizgi" data-kapat="1">Yanıtsız kapat</button></div>` : ""}
         <div data-ek-yer="${d.id}"></div><div class="mm-aksiyon">${d.hedef ? `<button data-dosya="${esc(d.hedef)}">Şikâyet edilenin dosyası</button>` : ""}<button data-dosya="${esc(d.kad)}">Yazanın dosyası</button>${d.durum !== "kapali" ? `<button data-devret="1">Başka masaya devret</button>` : ""}</div>
-      </div>`).join("") || bos(KT.tum ? "Son 30 günde talep yok" : "Yanıt bekleyen talep yok", "Oyuncular Ben › Yönetime yaz ekranından yazdığında burada görünür.")}`);
-    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { KT.tum = b.dataset.t === "1"; mmKutu(); });
+      </div>`).join("") || bos(KT.sekme === "tum" ? "Son 30 günde talep yok" : KT.sekme === "yanitlandi" ? "Yanıtlanmış açık talep yok" : "Yanıt bekleyen talep yok", "Oyuncular Ben › Yönetime yaz ekranından yazdığında burada görünür.")}`);
+    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { KT.sekme = b.dataset.t; mmKutu(); });
     /* 20.12.2026: oyuncunun talebe eklediği deliller (adliye_delil.js · destek_ek_*) */
     if (typeof window.destekEkGoster === "function" && l.length) API.rpc("destek_ek_sayilar", { p_talepler: l.map(x => x.id) }).then(say => { document.querySelectorAll("[data-ek-yer]").forEach(y => { const n = say && say[y.dataset.ekYer]; if (n) { y.innerHTML = `<button class="mm-btn mor" style="margin-top:8px">📎 ${n} delil — gör</button>`; y.firstChild.onclick = () => window.destekEkGoster(+y.dataset.ekYer); } }); }).catch(() => {});
     document.querySelectorAll(".mm-kart[data-i]").forEach(k => {
@@ -1671,14 +1671,19 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       k.querySelectorAll("[data-dosya]").forEach(b => b.onclick = () => mmDosyaAc(b.dataset.dosya));
       k.querySelectorAll("[data-y]").forEach(b => b.onclick = async () => {
         const kapat = b.dataset.y === "1", m = ta.value.trim();
-        if (!m && !kapat) { toast("Yanıt yaz.", true); return; }
-        try { await API.rpc("mod_kutu_yanitla", { p_id: d.id, p_metin: m || null, p_kapat: kapat }); toast(kapat ? "Yanıtlandı ve kapatıldı." : "Yanıt gönderildi."); mmKutu(); }
+        // 24.12.2026: kutu boşken "Yanıtla ve kapat" talebi cevapsız kapatıp "Yanıtlandı" diyordu
+        if (!m) { toast(kapat ? "Önce yanıtını yaz. Cevap vermeden kapatmak için Yanıtsız kapat'ı kullan." : "Yanıt yaz.", true); return; }
+        try { await API.rpc("mod_kutu_yanitla", { p_id: d.id, p_metin: m, p_kapat: kapat }); toast(kapat ? "Yanıtlandı ve kapatıldı." : "Yanıt gönderildi. Talep açık kaldı, Yanıtlanan sekmesinde."); mmKutu(); }
         catch (err) { hata(err); }
       });
       const us = k.querySelector("[data-ustlen]");
       if (us) us.onclick = async () => { try { await API.rpc("mod_kutu_ustlen", { p_id: d.id }); toast("Talep sende."); mmKutu(); } catch (err) { hata(err); } };
       const kp = k.querySelector("[data-kapat]");
-      if (kp) kp.onclick = async () => { try { await API.rpc("mod_kutu_yanitla", { p_id: d.id, p_metin: null, p_kapat: true }); toast("Talep kapatıldı."); mmKutu(); } catch (err) { hata(err); } };
+      if (kp) kp.onclick = async () => {
+        if (ta && ta.value.trim()) { toast("Kutuda gönderilmemiş yanıtın var. Göndermek için Yanıtla ve kapat'a bas ya da yazıyı sil.", true); return; }
+        const son = (d.mesajlar || []).slice(-1)[0];
+        if (!(son && son.gorevli) && !await onayla("Yanıtsız kapat", `#${d.id} · ${esc(d.kad)} cevap alamadan talebi kapanacak.`, "Yanıtsız kapat", true)) return;
+        try { await API.rpc("mod_kutu_yanitla", { p_id: d.id, p_metin: null, p_kapat: true }); toast("Talep kapatıldı."); mmKutu(); } catch (err) { hata(err); } };
       const dv = k.querySelector("[data-devret]");
       if (dv) dv.onclick = () => {
         const secenek = (r.masalar || []).filter(x => x.kod !== d.masa).concat(d.masa !== "kurucu" ? [{ kod: "kurucu", ad: "Yönetime devret (kurucu ve baş moderatörler)" }] : []);

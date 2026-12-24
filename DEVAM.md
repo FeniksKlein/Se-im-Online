@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-2 · DESTEK TALEPLERİNDE "CEVAP YOK, KAPANDI" (Ercan: "Destek taleplerinde bug varmış")
+- **Bulgu:** "Yanıtla" talebi kapatmıyor (kayıtlarla doğrulandı). Sorunlar: boş kutuyla "Yanıtla ve kapat" cevapsız kapatıyordu; "Yanıtsız kapat" kutudaki yazıyı atıyordu; yanıtlanan talep görevlinin listesinden kaybolduğu için kapandı sanılıyordu; kapalı talepte cevap olduğu belli değildi; yanıt bildiriminin düğmesi cevaptaki kelimeye göre Banka/Meclis/Adliye'ye götürüyordu.
+- **Sunucu (`destek_kapanma_20261224`, `gelistirici/sql/zz_20261224_destek_kapanma.sql`):** `mod_kutu('yanitlandi')` + `yanitlanan` sayısı; portal yanıtı talep sohbetine de yazılır.
+- **Ekran:** `mod_merkezi.js`, `yonetime_yaz.js`, `bildirim_merkezi.js` (rota `destek`). **Test:** `destek_sohbet_arayuz.js`.
+
 ## 24.12.2026 — 2026.12.24-1 · YÖNETİM PANELİNDE AD SOYADLA ARAMA (Ercan: "ad soyad ile oyuncu bulamıyorum")
 - **Sunucu (CANLIDA `yonetim_arama_ad_soyad_20261224`, `gelistirici/sql/zz_20261224_yonetim_arama_ad_soyad.sql`):** `yk_oyuncular` yalnız `kad`a bakıyordu; artık `oyun.arama_katla` ile `ad_soyad`da da arar, tam/baştan eşleşme önce gelir, sonuca `ad_soyad` eklendi.
 - **Ekran:** `mod_merkezi.js` (sonuçta ad soyad + @kullanıcı adı; Enter tek eşleşmeyi açar), `yonetici_kontrol.js` (oyuncular, kısıtlar).

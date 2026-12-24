@@ -145,8 +145,28 @@ const shot = process.argv[2];
     await cek('kutu');
     await page.click('.mm-kart[data-i="1"] [data-ustlen]'); await page.waitForTimeout(500);
     assert.deepEqual((await son('mod_kutu_ustlen')).a, { p_id: 43 });
-    await page.click('.mm-kart[data-i="0"] [data-kapat]'); await page.waitForTimeout(500);
+    // 24.12.2026: boş "Yanıtla ve kapat" gönderilmez; yazı varken "Yanıtsız kapat" yazıyı atmaz; cevapsız kapatma onay ister
+    const say = () => page.evaluate(() => calls.filter(c => c.ad === 'mod_kutu_yanitla').length), once = await say();
+    await page.click('.mm-kart[data-i="0"] [data-y="1"]'); await page.waitForTimeout(200);
+    await page.fill('.mm-kart[data-i="0"] textarea', 'Yarım kalan yanıt');
+    await page.click('.mm-kart[data-i="0"] [data-kapat]'); await page.waitForTimeout(200);
+    assert.equal(await say(), once, et('cevapsız kapanmadı'));
+    await page.fill('.mm-kart[data-i="0"] textarea', '');
+    await page.click('.mm-kart[data-i="0"] [data-kapat]'); await page.waitForTimeout(300);
+    assert.equal(await say(), once, et('onay bekliyor'));
+    await page.click('#evet'); await page.waitForTimeout(500);
     assert.deepEqual((await son('mod_kutu_yanitla')).a, { p_id: 42, p_metin: null, p_kapat: true });
+    await page.evaluate(() => { const k = KUTU; window.KUTU = () => Object.assign(k(), { yanitlanan: 4 }); ekranAc(mmKutu); }); await page.waitForTimeout(500);
+    await page.click('[data-t="yanitlandi"]'); await page.waitForTimeout(500);
+    assert.deepEqual((await son('mod_kutu')).a, { p_durum: 'yanitlandi' });
+    t = await tasma(); assert.ok(t.sayfa <= t.ekran + 1 && t.tasan.length === 0, et('sekme taşma: ' + JSON.stringify(t)));
+    await cek('kutu_sekme');
+    // Yanıtlanıp kapatılan talep: cevap belli ve okunmadı noktası var; bildirim talebe götürür
+    await page.evaluate(() => { const x = T.find(q => q.id === 30); x.okundu = false; x.son_hareket = new Date().toISOString(); ekranAc(yonetimeYazEkrani); }); await page.waitForTimeout(500);
+    assert.ok(/Yanıtlandı · kapandı/.test(await metin('[data-ac="30"]')) && await page.$('[data-ac="30"] .yy-nokta'), et('kapalı talepte cevap işareti'));
+    await cek('kapali_yanitli');
+    for (const m of ['Talebine yanıt geldi (#30, Oyun Yöneticisi G-02): Bankadan kredi çekip dava açabilirsin.', 'Destek yanıtı (talep #30): Meclis oylaması (Meclis › Kanunlar)', 'Talebin #30 kapatıldı (Oyun Yöneticisi G-02).'])
+      assert.equal(await page.evaluate(x => bmKategori(x).rota, m), 'destek', m);
     await page.close();
   }
   await browser.close();

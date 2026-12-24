@@ -59,9 +59,14 @@
 
   function sonMesaj(t) { const l = t.mesajlar || []; return l.length ? l[l.length - 1] : null; }
 
+  // 24.12.2026: yanıtlanıp kapatılan talepte cevap olduğu belli olmuyordu (yalnız "Kapandı" yazıyordu)
+  const cevapVar = (t) => (t.mesajlar || []).some(m => m.gorevli);
+  const durumu = (t) => t.durum === "kapali" && cevapVar(t) ? ["Yanıtlandı · kapandı", "#34c98a"] : DURUM[t.durum] || DURUM.yeni;
+  const okunmadi = (t) => !t.okundu && (t.durum === "yanitlandi" || (t.durum === "kapali" && cevapVar(t) && Date.now() - new Date(t.son_hareket || t.zaman) < 3 * 864e5));
+
   function talepSatir(t) {
-    const d = DURUM[t.durum] || DURUM.yeni, son = sonMesaj(t);
-    const yeniYanit = t.durum === "yanitlandi" && !t.okundu;
+    const d = durumu(t), son = sonMesaj(t);
+    const yeniYanit = okunmadi(t);
     const gorevli = t.durum !== "kapali" ? (t.gorevli_ad ? `<span class="yy-gorevli">Görevli: ${esc(t.gorevli_ad)}</span>` : (t.durum === "yeni" && "gorevli_ad" in t ? `<span class="yy-gorevli" style="color:#e0a43a">Görevli atanıyor…</span>` : "")) : "";
     return `<button type="button" class="yy-satir" data-ac="${t.id}">
       <span class="yy-ust"><b style="font-size:16px">${yeniYanit ? `<span class="yy-nokta"></span>` : ""}#${t.id} · ${esc(t.konu_ad)}</b><span class="yy-etiket" style="--c:${d[1]}">${d[0]}</span></span>
@@ -116,7 +121,7 @@
 
   /* ---------------- Talep sohbeti ---------------- */
   function gorevliKutu(t) {
-    if (t.durum === "kapali") return `<div class="yy-gorevli-kutu bekle"><span class="yy-kalkan">✓</span><div>Bu talep kapatıldı. Yeni bir sorunun varsa yeni talep açabilirsin.</div></div>`;
+    if (t.durum === "kapali") return `<div class="yy-gorevli-kutu bekle"><span class="yy-kalkan">✓</span><div>${cevapVar(t) ? "Talebin yanıtlandı ve kapatıldı; görevlinin cevabı aşağıda. Yeni bir sorunun varsa yeni talep açabilirsin." : "Bu talep yanıt yazılmadan kapatıldı. Sorunun sürüyorsa yeni talep açabilirsin."}</div></div>`;
     if (t.gorevli_ad) return `<div class="yy-gorevli-kutu"><span class="yy-kalkan">⛨</span><div><b>${esc(t.gorevli_ad)}</b><br><span class="kucuk">Talebinle bu görevli ilgileniyor.</span></div></div>`;
     if ("gorevli_ad" in t) return `<div class="yy-gorevli-kutu bekle"><span class="yy-kalkan">…</span><div><b>Görevli atanıyor</b><br><span class="kucuk">Çevrimiçi bir oyun yöneticisi talebini üstlenecek. Yanıt gelince bildirim alırsın.</span></div></div>`;
     return "";
@@ -143,7 +148,7 @@
       if (!t) { iskelet("Talep", `<div class="bos">Talep bulunamadı.</div>`, { geri: true }); return; }
     }
     YY.sohbet = id;
-    const d = DURUM[t.durum] || DURUM.yeni;
+    const d = durumu(t);
     iskelet(`Talep #${t.id}`, `<div id="yySohbet" data-id="${t.id}">
       <div class="kart yy-baslik"><div class="yy-ust"><b style="font-size:16px">${esc(t.konu_ad)}</b><span class="yy-etiket" id="yyDurum" style="--c:${d[1]}">${d[0]}</span></div>
         <div id="yyGorevli">${gorevliKutu(t)}</div></div>
@@ -156,19 +161,19 @@
     const kaydir = () => { const a = ic.querySelector("#yyAkis"); if (a && a.lastElementChild) a.lastElementChild.scrollIntoView({ block: "end" }); };
     { const ek = ic.querySelector("#yyEkKok"); if (ek && typeof window.destekEkPanel === "function") window.destekEkPanel(ek, t.id); }
     kaydir();
-    if (t.durum === "yanitlandi" && !t.okundu) API.rpc("yonetime_yaz_okundu").catch(() => {});
+    if (okunmadi(t)) API.rpc("yonetime_yaz_okundu").catch(() => {});
     let son = imza(t);
     const guncelle = (yeni) => {
       if (!yeni || !document.getElementById("yySohbet")) return;
       const s2 = imza(yeni); if (s2 === son) return;
       const kapandi = yeni.durum === "kapali" && t.durum !== "kapali";
       son = s2; t = yeni;
-      const dd = DURUM[t.durum] || DURUM.yeni, de = ic.querySelector("#yyDurum");
+      const dd = durumu(t), de = ic.querySelector("#yyDurum");
       if (de) { de.textContent = dd[0]; de.style.setProperty("--c", dd[1]); }
       const gk = ic.querySelector("#yyGorevli"); if (gk) gk.innerHTML = gorevliKutu(t);
       const a = ic.querySelector("#yyAkis"); if (a) a.innerHTML = akisHtml(t);
       if (kapandi) { const ya = ic.querySelector("#yyYazAlan"); if (ya) ya.innerHTML = ""; }
-      if (t.durum === "yanitlandi" && !t.okundu) API.rpc("yonetime_yaz_okundu").catch(() => {});
+      if (okunmadi(t)) API.rpc("yonetime_yaz_okundu").catch(() => {});
       kaydir();
     };
     const b = ic.querySelector("#yyYGonder");

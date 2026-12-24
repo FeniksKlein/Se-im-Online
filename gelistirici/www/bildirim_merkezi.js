@@ -66,6 +66,8 @@
     return null;
   }
   function rotaBul(t) {
+    // 24.12.2026: destek yanıtı bildirimi, cevabın içindeki kelimeye göre Banka/Meclis/Adliye'ye götürüyordu (en başta kalmalı)
+    if (/^(destek yaniti \(talep #|talebine yanit geldi|destek talebin #|talebin #\d|oyun yonetiminden (mesaj|uyari) \()/.test(t)) return "destek";
     // 23.12.2026: İl Başkanları Toplantısı (konu metni rotayı saptırmasın diye en başta)
     if (/^il baskanlari toplantisi/.test(t)) return "iltoplanti";
     // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (belediye "kriz masası" bildirimleriyle karışmasın diye en başta)
@@ -124,6 +126,7 @@
   window.bmKategori = kategori;
 
   const ROTA = {
+    destek:  { ad: "Talebimi aç", ac: () => ekranAc(yonetimeYazEkrani), var: () => typeof yonetimeYazEkrani === "function" },
     yonetim: { ad: "Yönetime git", ac: () => sekmeAc("yonetim"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.yonetim === "function" },
     adliye:  { ad: "Adliye'ye git", ac: () => sekmeAc("adliye"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.adliye === "function" },
     banka:   { ad: "Bankaya git", ac: () => ekranAc(bankaEkrani), var: () => typeof bankaEkrani === "function" },
