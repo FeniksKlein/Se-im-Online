@@ -456,13 +456,24 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       try {
         const r = await API.rpc("yk_oyuncular", { p_ara: v, p_filtre: "hepsi", p_sirala: "ad", p_limit: 8, p_offset: 0 });
         if (inp.value.trim() !== v) return;
-        kutu.innerHTML = (r.liste || []).length ? `<div class="mm-kart" style="padding:4px 12px">${r.liste.map(o => `<div class="mm-satir" data-kad="${esc(o.kad)}"><span class="mm-nokta ${o.son_gorulme && dkGecti(o.son_gorulme) < 15 ? "on" : ""}"></span><div class="orta"><b>${esc(o.kad)}</b><div class="kucuk">${esc(o.il || "")}${o.parti ? " · " + esc(o.parti.kisa) : ""}${o.makam ? " · " + esc(o.makam) : ""}</div></div>${o.yasakli ? `<span class="mm-etiket" style="--c:#e5574f">engelli</span>` : o.susturma_bitis ? `<span class="mm-etiket" style="--c:#e0a43a">susturulmuş</span>` : (o.yonetici || o.moderator) ? `<span class="mm-etiket" style="--c:#d9b45b">yönetim</span>` : ""}${IK.ok}</div>`).join("")}</div>`
+        kutu.innerHTML = (r.liste || []).length ? `<div class="mm-kart" style="padding:4px 12px">${r.liste.map(o => `<div class="mm-satir" data-kad="${esc(o.kad)}"><span class="mm-nokta ${o.son_gorulme && dkGecti(o.son_gorulme) < 15 ? "on" : ""}"></span><div class="orta"><b>${esc(o.ad_soyad || o.kad)}</b><div class="kucuk">${o.ad_soyad ? "@" + esc(o.kad) + " · " : ""}${esc(o.il || "")}${o.parti ? " · " + esc(o.parti.kisa) : ""}${o.makam ? " · " + esc(o.makam) : ""}</div></div>${o.yasakli ? `<span class="mm-etiket" style="--c:#e5574f">engelli</span>` : o.susturma_bitis ? `<span class="mm-etiket" style="--c:#e0a43a">susturulmuş</span>` : (o.yonetici || o.moderator) ? `<span class="mm-etiket" style="--c:#d9b45b">yönetim</span>` : ""}${IK.ok}</div>`).join("")}</div>`
           : `<div class="mm-alt" style="padding:6px 4px">“${esc(v)}” ile eşleşen oyuncu yok.</div>`;
         kutu.querySelectorAll("[data-kad]").forEach(x => x.onclick = () => mmDosyaAc(x.dataset.kad));
       } catch (err) { kutu.innerHTML = `<div class="mm-alt">${esc(hc(err.message))}</div>`; }
     };
     inp.oninput = () => { clearTimeout(zam); zam = setTimeout(ara, 280); };
-    inp.onkeydown = (ev) => { if (ev.key === "Enter") { const v = inp.value.trim(); if (v) mmDosyaAc(v); } };
+    // 24.12.2026: klavyedeki "Ara" ad soyadla da çalışır; tek eşleşme (ya da tam kullanıcı adı) dosyayı açar, birden çoksa liste kalır.
+    inp.onkeydown = async (ev) => {
+      if (ev.key !== "Enter") return;
+      const v = inp.value.trim().replace(/^@+/, ""); if (!v) return;
+      clearTimeout(zam);
+      try {
+        const r = await API.rpc("yk_oyuncular", { p_ara: v, p_filtre: "hepsi", p_sirala: "ad", p_limit: 8, p_offset: 0 });
+        const l = r.liste || [], tam = l.find(o => String(o.kad).toLocaleLowerCase("tr") === v.toLocaleLowerCase("tr"));
+        if (tam || l.length === 1) return mmDosyaAc((tam || l[0]).kad);
+        son = ""; ara();
+      } catch (err) { hata(err); }
+    };
   }
 
   /* =====================================================================
@@ -1623,7 +1634,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     inp.oninput = () => { clearTimeout(zam); zam = setTimeout(async () => {
       const v = inp.value.trim(); if (v.length < 2) { kutu.innerHTML = ""; return; }
       try { const r = await API.rpc("yk_oyuncular", { p_ara: v, p_filtre: "hepsi", p_sirala: "ad", p_limit: 5, p_offset: 0 });
-        kutu.innerHTML = `<div class="mm-filtre" style="padding-top:6px">${(r.liste || []).filter(o => !o.yonetici).map(o => `<button data-k="${esc(o.kad)}">${esc(o.kad)}${o.moderator ? " · mod" : ""}</button>`).join("")}</div>`;
+        kutu.innerHTML = `<div class="mm-filtre" style="padding-top:6px">${(r.liste || []).filter(o => !o.yonetici).map(o => `<button data-k="${esc(o.kad)}">${o.ad_soyad ? esc(o.ad_soyad) + " · @" : ""}${esc(o.kad)}${o.moderator ? " · mod" : ""}</button>`).join("")}</div>`;
         kutu.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { inp.value = b.dataset.k; kutu.innerHTML = ""; });
       } catch (_) {}
     }, 280); };

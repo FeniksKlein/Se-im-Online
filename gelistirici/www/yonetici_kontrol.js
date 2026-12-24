@@ -304,12 +304,12 @@
     const r = await rpc("yk_oyuncular", { p_ara: s.ara || null, p_filtre: s.filtre, p_sirala: s.sirala, p_limit: 40, p_offset: s.offset });
     const FILTRE = [["hepsi","Hepsi"],["cevrimici","Çevrimiçi"],["makamli","Makamlı"],["engelli","Engelli"],["susturulmus","Susturulmuş"],["yeni","Yeni"],["yonetim","Yönetim"]];
     const SIRA = [["son_gorulme","Son görülme"],["para","Para"],["kidem","Kıdem"],["yeni","Yeni katılan"],["ad","Ada göre"]];
-    ic.innerHTML = `<div class="kart"><div class="km-satir"><input class="km-girdi" id="kmOAra" placeholder="Kullanıcı adı ara" value="${e(s.ara)}" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn yarim km-kucukbtn" style="width:auto;margin:0" id="kmOBul">Ara</button></div>
+    ic.innerHTML = `<div class="kart"><div class="km-satir"><input class="km-girdi" id="kmOAra" placeholder="Kullanıcı adı ya da ad soyad" value="${e(s.ara)}" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn yarim km-kucukbtn" style="width:auto;margin:0" id="kmOBul">Ara</button></div>
       <div class="km-satir" style="margin-top:8px">${sec("kmOFiltre", FILTRE, s.filtre)}${sec("kmOSira", SIRA, s.sirala)}</div>
       <div class="kucuk" style="margin-top:8px">${fmt(r.toplam)} oyuncu</div>
       ${r.liste.map(x => `<div class="liste-satir" data-oy="${e(x.kad)}" style="cursor:pointer">
         <div class="orta"><b>${e(x.kad)} ${x.yonetici ? `<span class="rozet altin">yönetici</span>` : x.moderator ? `<span class="rozet altin">moderatör</span>` : ""} ${x.yasakli ? `<span class="rozet kirmizi">${x.engel_bitis ? "engelli" : "kapalı"}</span>` : ""}${x.susturma_bitis ? ` <span class="rozet sari">susturuldu</span>` : ""}</b>
-        <div class="kucuk">${e(x.il || "—")} · ${x.parti ? e(x.parti.kisa) : "bağımsız"} · ${tl(x.para)} · kıdem ${fmt(x.kidem || 0, 1)}${x.makam ? " · " + e(x.makam) + (x.makam_say > 1 ? ` +${x.makam_say - 1}` : "") : ""}</div>
+        <div class="kucuk">${x.ad_soyad ? e(x.ad_soyad) + " · " : ""}${e(x.il || "—")} · ${x.parti ? e(x.parti.kisa) : "bağımsız"} · ${tl(x.para)} · kıdem ${fmt(x.kidem || 0, 1)}${x.makam ? " · " + e(x.makam) + (x.makam_say > 1 ? ` +${x.makam_say - 1}` : "") : ""}</div>
         <div class="kucuk">son görülme ${ts(x.son_gorulme)}</div></div><span style="color:var(--mut)">›</span></div>`).join("") || `<div class="bos">Oyuncu bulunamadı.</div>`}
       ${r.toplam > 40 ? `<div class="km-izgara"><button class="btn ikinci" id="kmOOnce" ${s.offset <= 0 ? "disabled" : ""}>← Önceki</button><button class="btn ikinci" id="kmOSonra" ${s.offset + 40 >= r.toplam ? "disabled" : ""}>Sonraki →</button></div>` : ""}</div>`;
     const yenile = () => { s.ara = $("#kmOAra").value.trim(); s.filtre = $("#kmOFiltre").value; s.sirala = $("#kmOSira").value; kmCiz(); };
@@ -399,7 +399,7 @@
     };
     $("#ksAra").oninput = () => { clearTimeout(z); const q = $("#ksAra").value.trim(); if (q.length < 2) { $("#ksOneri").innerHTML = ""; return; }
       z = setTimeout(async () => { try { const r = await rpc("yk_oyuncular", { p_ara: q, p_filtre: "hepsi", p_sirala: "ad", p_limit: 6, p_offset: 0 });
-        $("#ksOneri").innerHTML = (r.liste || []).map(x => `<button class="ks-cip" data-ks-sec="${e(x.kad)}" style="margin-top:8px">${e(x.kad)}${x.yasakli ? " · engelli" : x.susturma_bitis ? " · susturulmuş" : ""}</button>`).join(" ");
+        $("#ksOneri").innerHTML = (r.liste || []).map(x => `<button class="ks-cip" data-ks-sec="${e(x.kad)}" style="margin-top:8px">${x.ad_soyad ? e(x.ad_soyad) + " · @" : ""}${e(x.kad)}${x.yasakli ? " · engelli" : x.susturma_bitis ? " · susturulmuş" : ""}</button>`).join(" ");
         $("#ksOneri").querySelectorAll("[data-ks-sec]").forEach(b => b.onclick = () => getir(b.dataset.ksSec)); } catch (_) {} }, 250); };
     $("#ksBul").onclick = () => getir($("#ksAra").value);
     $("#ksAra").onkeydown = (ev) => { if (ev.key === "Enter") getir($("#ksAra").value); };

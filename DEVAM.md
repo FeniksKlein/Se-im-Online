@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-1 · YÖNETİM PANELİNDE AD SOYADLA ARAMA (Ercan: "ad soyad ile oyuncu bulamıyorum")
+- **Sunucu (CANLIDA `yonetim_arama_ad_soyad_20261224`, `gelistirici/sql/zz_20261224_yonetim_arama_ad_soyad.sql`):** `yk_oyuncular` yalnız `kad`a bakıyordu; artık `oyun.arama_katla` ile `ad_soyad`da da arar, tam/baştan eşleşme önce gelir, sonuca `ad_soyad` eklendi.
+- **Ekran:** `mod_merkezi.js` (sonuçta ad soyad + @kullanıcı adı; Enter tek eşleşmeyi açar), `yonetici_kontrol.js` (oyuncular, kısıtlar).
+- **Aynı eksik hâlâ var:** `icisleri_oyuncu_ara`, `icisleri_kisi_ara` (İçişleri ekranı) ve `yp_oyuncu_ara` (web yönetim portalı) yalnız `kad`a bakıyor.
+
 ## 23.12.2026 — 2026.12.23-10 · TV KANALI VE DERGİ DE İLAN MEYDANI'NDA (Ercan: "Onları da koymayı ekle")
 - **Sunucu (CANLIDA `tv_dergi_ilan_20261223`, `gelistirici/sql/zz_20261223_tv_dergi_ilan.sql`; gazete_ilan'dan SONRA):** varlik/kategori `tv`, `dergi`; ilan 2.000 / 1.000 ₺. TV değeri = 250.000 + kasa + takipçi × 1.000 + son 30 gün reklam × 3; dergi = kuruluş bedeli + satış sayacı. Fiyat en çok 4 katı, satıcıdan %2. TV ilandayken `tv_kasa` çekme, `tv_odul_koy`, `tv_kutu_program_ac` kapalı (`ilan_tv_kasa_kilit`; tetikleyici değil, çünkü kanal sayfasını açmak da süren programları hesaplatıp kasadan düşebiliyor). Devirde planlı programların sunucusu yeni sahip olur.
 - **Hata düzeltildi:** `medya_devir_engel` canlı yayını `durum='planli'` diye arıyordu, süren program `canli` olduğu için denetim hiç çalışmıyordu.
