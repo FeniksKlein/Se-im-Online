@@ -677,7 +677,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 24.12.2026: destek #3522/#3533 — temettü ve A.Ş. dönüşümü hata metinleri (yerinde yama).
   'zz_20261224_temettu_as_mesaj.sql',
   // 24.12.2026: baro resen soruşturma, gazete yazısını geri çekme, aday olan pano işletmecisine tek pano (yerinde yama).
-  'zz_20261224_uc_oneri_baro_gazete_pano.sql'];
+  'zz_20261224_uc_oneri_baro_gazete_pano.sql',
+  // 24.12.2026 gazete ve TV kanalı adı değiştirme (gazete_detay ve tv_kanal_detay'ın son halinden sonra).
+  'zz_20261224_medya_ad_degistir.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

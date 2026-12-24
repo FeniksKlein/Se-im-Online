@@ -27,6 +27,15 @@ function basinForm(baslik, alanlar, dugme, ad, args, sonra) {
   };
   return m;
 }
+// 24.12.2026 — Gazete ve TV kanalı adı değiştirme (medya_ad_degistir). Tüm kurallar sunucuda.
+function medyaAdForm(tur, k, sonra) {
+  const a = k.ad_degis || {}, ne = tur === 'tv' ? 'Kanalın' : 'Gazetenin';
+  if (a.bekleme) return modal(`<h3>${ne} adını değiştir</h3><p>Ad 7 günde bir değiştirilebilir. Yeniden değiştirebileceğin tarih: <b>${e(tarihSaat(a.bekleme))}</b></p><button class="btn ikinci" onclick="modalKapat()">Tamam</button>`);
+  return basinForm(ne + ' adını değiştir',
+    `<p class="alt">Şimdiki ad: <b>${e(k.ad)}</b></p><p class="alt">Cüzdanından <b>${tlYaz(a.harc)}</b> harç alınır. Ad 7 günde bir değişir. Gerçek gazete, kanal ve marka adları ile uygunsuz ifadeler kullanılamaz.</p>`
+    + basinAlan('medyaYeniAd', 'Yeni ad', `required minlength="${tur === 'tv' ? 3 : 4}" maxlength="40" autocomplete="off"`),
+    'Adı değiştir · ' + tlYaz(a.harc), 'medya_ad_degistir', m => ({ p_tur: tur, p_id: k.id, p_ad: $('#medyaYeniAd', m).value.trim() }), sonra);
+}
 // 05.11.2026 — Basın Meydanı 2.0: künye, canlı tiraj yarışı, gazete büfesi (kâğıt ön sayfalar).
 const BS_AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 let bsTabloTam = false;
@@ -272,6 +281,7 @@ async function gazeteEkrani(id, veri) {
     yon.innerHTML = `<section class="kart"><h2>Gazete kasası</h2><b>${tlYaz(g.kasa)}</b><p class="kucuk">Abonelik gelirleri kasaya eklenir; yazar ücretleri buradan ödenir.</p><div id="gazSahipEylem"></div><details><summary>Son kasa hareketleri</summary>${(g.hareketler || []).map(h => `<div class="liste-satir"><div class="orta">${e(h.aciklama)}<div class="kucuk">${e(tarihSaat(h.zaman))}</div></div><b>${tlYaz(h.tutar)}</b></div>`).join('') || '<p class="kucuk">Henüz hareket yok.</p>'}</details></section><section class="kart"><h2>Köşe yazarları</h2><p class="alt">Oyuncu kullanıcı adıyla teklif gönder. Kabul eden yazar burada görünür ve yazı başına ücret alır.</p><div id="gazYazarlar"></div></section>`;
     const yer = $('#gazSahipEylem');
     yer.appendChild(basinDugme('Kasadan para çek', () => basinForm('Gazete geliri çek', `<p class="alt">Kasa: ${tlYaz(g.kasa)}</p>` + basinAlan('gazMiktar', 'Çekilecek tutar (₺)', 'type="number" min="100" step="1" required'), 'Cüzdanıma aktar', 'gazete_para_cek', m => ({ p_gazete: g.id, p_miktar: +$('#gazMiktar', m).value }), r => gazeteEkrani(g.id, r))));
+    if (g.ad_degis) yer.appendChild(basinDugme('Gazetenin adını değiştir', () => medyaAdForm('gazete', g, r => gazeteEkrani(g.id))));
     yer.appendChild(basinDugme('Slogan ve abonelik ayarları', () => basinForm('Gazete ayarları', basinAlan('gazSlogan', 'Slogan', 'maxlength="100"', g.slogan) + basinAlan('gazAbone', 'Aylık abonelik (₺) — ücretsiz için 0', 'type="number" min="0" step="1" required', g.abonelik_ucret), 'Kaydet', 'gazete_ayar', m => ({ p_gazete: g.id, p_slogan: $('#gazSlogan', m).value, p_abonelik: +$('#gazAbone', m).value }), r => gazeteEkrani(g.id, r))));
     yer.appendChild(basinDugme('Köşe yazarı işe al', () => basinForm('Yazarlık teklifi', basinAlan('gazKad', 'Oyuncunun kullanıcı adı', 'required maxlength="20"') + basinAlan('gazUcret', 'Yazı başına ücret (₺)', 'type="number" min="0" max="10000" step="1" required', 0), 'Teklif gönder', 'gazete_yazar_teklif', m => ({ p_gazete: g.id, p_kad: $('#gazKad', m).value.trim(), p_ucret: +$('#gazUcret', m).value }), r => gazeteEkrani(g.id, r))));
     if ('satilik' in g) yer.appendChild(g.satilik ? basinDugme('Satılık ilanını aç · ' + tlYaz(g.satilik.fiyat), () => imAc(Number(g.satilik.id)), 'ikinci') : basinDugme('Gazeteyi satışa çıkar', () => ilanGazeteSat(g.id), 'ikinci'));

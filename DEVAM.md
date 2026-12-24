@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-10 · GAZETE VE TV KANALI ADI DEĞİŞTİRME (#3534)
+- Yalnız sahibi, `medya_ad_degistir(tur, id, ad)`: cüzdandan 50.000 ₺ (Hazine'ye), 7 günde bir. Gerçek yayın/marka adı, küfür, link, kullanılan ad ve yönetimin kaldırdığı ad reddedilir (`oyun.medya_ad_hata`). Aktif pano ve paylaşımlardaki ad da güncellenir; geçmiş `oyun.medya_ad_gecmis`.
+- Ekran: gazete sahibi eylemleri (`basin.js` `medyaAdForm`), kanalın Kasa sekmesi (`tv_kanallari.js` `tvAdDegis`). Mevcut kuruluşların eski adlarına dokunulmadı; kuruluş ekranının ad kuralı değişmedi.
+- **Sunucu CANLIDA** `medya_ad_degistir_20261224`. Test: `gelistirici/test/medya_ad_arayuz.js`.
+
 ## 24.12.2026 — 2026.12.24-9 · DESTEKTEN ÜÇ ÖNERİ YAYINDA (Ercan: "Hepsini yap")
 - **Baro kendiliğinden (resen) soruşturma (#3532):** yalnız baro başkanı, `baro_sorusturma_ac(avukat, konu, kanit)`; 24 saatte en çok 3 (baro geneli), avukat başına tek süren soruşturma. Avukat `baro_savunma_ver` ile bir kez savunur (24 saat). Savunma gelmeden ya da süre dolmadan karar verilemez; bu yolda en ağır ceza 3 gün işten yasaklama. Tablo `baro_disiplin` (+resen, kanit, savunma, savunma_son, savunma_at).
 - **Gazete sahibi yazıyı geri çeker (#3529):** `gazete_yazi_geri_cek(yayin)`. Yerinde "Yayından kaldırıldı" notu kalır, eski metin `mod_icerik_arsiv`'de moderatöre açık. Ücret ve günlük yayın hakkı iade edilmez.
@@ -16,7 +21,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **#3522 temettü:** kasada kâr varken "Dağıtılabilir: 0" deyip nedenini söylemiyordu. Kâr `eko_ortak_gunluk_hak`'a ayrılmışsa artık neden ve yol yazılır (Şirketlerim › Vergiler ve Günlük Kâr Payı). Hesap değişmedi.
 - **#3533 A.Ş. dönüşümü:** hata metnindeki "200.000s ₺" yazımı düzeltildi.
 - **Sunucu CANLIDA** `temettu_as_mesaj_20261224`, `gelistirici/sql/zz_20261224_temettu_as_mesaj.sql`.
-- Milletvekili avukatlığı hata değildir: Avukatlık Kanunu m.12 izin verir (vali, elçi, CB, Yüksek Mahkeme üyesi zaten yapamaz).
+- **DÜZELTME (m.12 notu yanlıştı):** Avukatlık Kanunu m.43'e göre milletvekili, görevi süresince avukatlık yapamaz. Oyunda henüz engel YOK (`oyun.avukat_gorev_engeli` yalnız Yüksek Mahkeme üyesi, CB, vali, elçi). Kural değişikliği Ercan'ın kararını bekliyor.
 
 ## 24.12.2026 — 2026.12.24-8 · 27 ARALIK MİLLETVEKİLİ ARA SEÇİMİ + ARA SEÇİMDE PARTİ ÖN SEÇİMİ (Ercan'ın Instagram takvimi)
 - **Takvim (TR):** başvuru 25.12 00.00–23.59 · parti ön seçimi 26.12 08.00–22.00, sonuç 22.30 · genel başkan son sıralama 27.12 06.00 · oylama 27.12 08.00–22.00, sonuç 22.30 · göreve başlama 28.12 00.00. %7 baraj, D'Hondt.

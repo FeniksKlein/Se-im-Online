@@ -417,6 +417,8 @@ declare
     'hb_yanitla', 'hb_puanla', 'hb_kaldir', 'hb_soru_kaldir', 'tbmm_vekil_karne', 'tbmm_meclis_siralama', 'tbmm_ozet',
     -- 03.12.2026 Şirket adı değiştirme (sql/zz_20261203_sirket_ad_degistir.sql)
     'sirket_ad_bilgi', 'sirket_ad_degistir',
+    -- 24.12.2026 Gazete/TV adı değiştirme (sql/zz_20261224_medya_ad_degistir.sql)
+    'medya_ad_degistir',
     -- 03.12.2026 Valilik görev masası ve İl Koordinasyon Kurulu (sql/zz_20261203_vali_gorevleri.sql)
     'vali_masa', 'vali_gorev_tamamla', 'vali_kurul_ac', 'vali_kurul_davetlerim', 'vali_kurul_katil', 'vali_karneler',
     -- 11.12.2026 Yük kalkanı 2 (sql/zz_20261211_kalkan2_altyapi.sql): PostgREST ön-istek kancası. HER istekte, isteğin

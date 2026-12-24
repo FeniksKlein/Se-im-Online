@@ -599,7 +599,8 @@
         <p class="alt">Reklamverenler programlarına bütçeli reklam verir; sen onaylarsın. Program bitince izleyici sayısı × birim ücret kadar (en çok bütçe) kazanırsın; %${d.reklam_vergisi} reklam vergisi kesilir.</p>
         <div class="alan"><label for="tvUcret">İzleyici başına reklam ücreti (₺, 50 – 2.000)</label><input id="tvUcret" type="number" inputmode="numeric" min="50" max="2000" step="10" data-ilk="${Number(d.izleyici_ucret)}" placeholder="${Number(d.izleyici_ucret)}"></div>
         <div class="alan"><label for="tvSlogan">Slogan</label><input id="tvSlogan" maxlength="120" placeholder="${e(d.slogan || "Slogan yaz")}"></div>
-        <button class="btn ikinci" onclick="tvAyar(${d.id})">Kaydet</button></section>` : "";
+        <button class="btn ikinci" onclick="tvAyar(${d.id})">Kaydet</button></section>
+      ${d.ad_degis ? `<section class="kart"><h2>Kanal adı</h2><div class="kv"><span>Şimdiki ad</span><b>${e(d.ad)}</b></div><button class="btn ikinci" id="tvAdBtn" onclick="tvAdDegis(${d.id})">Kanalın adını değiştir</button></section>` : ""}` : "";
     const sunucuHtml = d.benim ? `<section class="kart"><h2>Sunucular</h2>
         <p class="alt">Bir oyuncuya günlük ücretle sunuculuk teklif et. Kabul ederse ücreti her gün kanal kasasından ödenir; kasa yetmezse sözleşme sona erer.</p>
         ${sunucular.map(s => `<div class="tv-satir">${kisi(s)} <span class="kucuk">${s.durum === "aktif" ? "sunucu · " + tarih(s.bas) + " tarihinden beri" : "teklif bekliyor"} · günlük ${tl(s.gunluk_ucret)}${s.durum === "aktif" ? " · toplam " + tl(s.toplam) : ""}</span>
@@ -664,6 +665,10 @@
     if (!uv && !sv) return toast("Değiştirmek istediğin alanı doldur.", true);
     u.value = ""; s.value = "";
     return kanalCalis(id, () => rpc("tv_kanal_ayar", { p_kanal: id, p_slogan: sv || null, p_izleyici_ucret: uv ? Number(uv) : null }), "Kaydedildi.");
+  };
+  window.tvAdDegis = async id => {
+    try { const d = await rpc("tv_kanal_detay", { p_kanal: id }); medyaAdForm("tv", d, () => { ozetSifirla(); return window.tvKanalEkrani(id); }); }
+    catch (err) { toast(hataCevir(err.message), true); }
   };
   window.tvReklamKarar = (rid, onay, kanal) => kanalCalis(kanal, () => rpc("tv_reklam_karar", { p_reklam: rid, p_onay: onay }), onay ? "Reklam onaylandı." : "Reklam reddedildi, bütçe iade edildi.");
   window.tvSunucuTeklif = id => {
