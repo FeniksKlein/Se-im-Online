@@ -27,10 +27,10 @@
   var ac = function (fn) { if (typeof ekranAc === 'function') ekranAc(fn); else fn(); };
   var rpc = function (ad, arg) { return API.rpc(ad, arg || {}); };
 
-  var S = { d: null, at: 0, istek: null, sira: {} };
+  var S = { d: null, at: 0, istek: null, sira: {}, on: [] };
 
   var ASAMA = {
-    yakinda: ['Başvurular yakında', 'altin'], basvuru: ['Başvuru açık', 'altin'], sira: ['Genel başkanlar sıralıyor', ''],
+    yakinda: ['Başvurular yakında', 'altin'], basvuru: ['Başvuru açık', 'altin'], onsecim: ['Parti ön seçimleri', 'altin'], sira: ['Genel başkanlar sıralıyor', ''],
     kesin: ['Listeler kesinleşti', 'yesil'], oy: ['Sandık açık', 'kirmizi'], sayim: ['Sayım sürüyor', ''], bitti: ['Sonuçlandı', '']
   };
 
@@ -79,12 +79,26 @@
   }
 
   /* ---------- Gündem kartı ---------- */
+  function onAcik(d) { var o = d.onsecim; return !!(o && o.yontem === 'onsecim' && o.acik && !o.engel && !o.oyum); }
+  // Sıradaki ara seçim (önceki bitince sunucu kendiliğinden açar)
+  function planGiris(pl) {
+    return '<button type="button" class="as-giris" onclick="araSecimAc()"><div style="flex:1;min-width:0"><b>Yeni Milletvekili Ara Seçimi</b><small>Başvurular ' + esc(zaman(pl.basvuru_bas)) + ' · Oylama ' + esc(zaman(pl.oy_bas)) + '</small></div><span class="as-ok">›</span></button>';
+  }
+  function planHtml(pl) {
+    if (!pl) return '';
+    return '<section class="as-ust"><h2>Sıradaki ara seçim</h2><p>Boş kalan milletvekillikleri için yeniden seçim yapılacak. Milletvekili olmayan herkes aday olabilir.</p>' +
+      takvimHtml(Object.assign({ asama: '' }, pl)) + '</section>';
+  }
   function girisIc() {
     var d = S.d;
-    if (!d || !d.var) return '';
+    if (!d) return '';
+    if (d.plan) return planGiris(d.plan);
+    if (!d.var) return '';
     var s = d.secim, a = ASAMA[s.asama] || ['', ''], alt = '';
     if (s.asama === 'yakinda') alt = d.toplam_bos + ' boş sandalye · başvuru ' + zaman(s.basvuru_bas) + '’de açılıyor';
     else if (s.asama === 'basvuru') alt = d.toplam_bos + ' boş sandalye · il seç, başvur · son ' + zaman(s.basvuru_bit);
+    else if (s.asama === 'onsecim') alt = onAcik(d) ? 'Partinin aday sırası için oy ver · son ' + zaman(s.onsecim_bit)
+      : simdiMs() < new Date(s.onsecim_bas).getTime() ? 'Üyelerin oylaması ' + zaman(s.onsecim_bas) + '’de başlıyor' : 'Ön seçim sonucu ' + zaman(s.onsecim_sonuc) + '’de';
     else if (s.asama === 'sira') alt = (d.gb ? 'Partinin aday sıralamasını yap · son ' : 'Genel başkanlar sıralama yapıyor · son ') + zaman(s.sira_bit);
     else if (s.asama === 'kesin') alt = 'Aday listeleri belli · sandık ' + zaman(s.oy_bas) + '’de açılıyor';
     else if (s.asama === 'oy') alt = d.ben && d.ben.oy_il ? 'İlinde sandık açık · ' + saat(s.oy_bit) + '’e kadar oyunu kullan' : 'Sandıklar ' + saat(s.oy_bit) + '’e kadar açık';
@@ -107,21 +121,25 @@
     var satir = function (ad, deger, kod) { return '<div' + (kod.indexOf(s.asama) >= 0 ? ' class="simdi"' : '') + '><span>' + ad + '</span><span>' + esc(deger) + '</span></div>'; };
     return '<div class="as-takvim">' +
       satir('Başvuru (il seçerek)', zaman(s.basvuru_bas) + ' – ' + saat(s.basvuru_bit), ['yakinda', 'basvuru']) +
-      satir('Genel başkanların sıralaması', zaman(s.basvuru_bit) + ' – ' + zaman(s.sira_bit), ['sira']) +
+      (s.onsecim_bas ? satir('Parti ön seçimi (üyeler oy verir)', zaman(s.onsecim_bas) + ' – ' + saat(s.onsecim_bit), ['onsecim']) +
+        satir('Ön seçim sonucu', zaman(s.onsecim_sonuc), []) + satir('Genel başkanların son sıralaması', zaman(s.sira_bit) + '’ya kadar', ['sira'])
+        : satir('Genel başkanların sıralaması', zaman(s.basvuru_bit) + ' – ' + zaman(s.sira_bit), ['sira'])) +
       satir('Oylama', zaman(s.oy_bas) + ' – ' + saat(s.oy_bit), ['kesin', 'oy']) +
       satir('Sonuç', zaman(s.sonuc_at), ['sayim']) +
       satir('Göreve başlama', zaman(s.goreve_bas), ['bitti']) + '</div>';
   }
 
   function benHtml(d) {
-    var s = d.secim, b = d.ben || {}, bv = b.basvuru, h = '';
+    var s = d.secim, b = d.ben || {}, bv = b.basvuru, h = '', onlu = !!(d.onsecim && d.onsecim.yontem === 'onsecim');
     if (bv && bv.durum === 'aktif') {
       var kim = bv.parti ? esc(bv.parti.kisa) + ' aday adayı' : 'Bağımsız aday';
       h += '<div class="as-not iyi"><b>Başvurun alındı: ' + esc(bv.il_ad) + ' · ' + kim + '</b><br>' +
         (bv.listede ? (bv.liste_sira ? 'Listede ' + bv.liste_sira + '. sıradasın.' : 'Adaylığın kesinleşti.')
+          : bv.parti && onlu ? (d.onsecim.sonuclar ? 'Ön seçim sonuçlandı' + (bv.sira ? '; listede ' + bv.sira + '. sıradasın.' : '.') + ' Listeler ' + esc(zaman(s.sira_bit)) + '’de kesinleşir.'
+              : 'Sıralamayı parti üyeleri ön seçimde belirleyecek (' + esc(zaman(s.onsecim_bas)) + ' – ' + esc(saat(s.onsecim_bit)) + ').')
           : bv.parti ? (s.asama === 'basvuru' ? 'Başvurular kapanınca sıralamayı Genel Başkan yapacak.' : 'Sıralamayı Genel Başkan yapıyor; listeler ' + zaman(s.sira_bit) + '’de kesinleşir.')
           : 'Adaylığın ' + zaman(s.sira_bit) + '’de kesinleşir.') + '</div>';
-      if (!s.kesin && (s.asama === 'basvuru' || s.asama === 'sira'))
+      if (!s.kesin && (s.asama === 'basvuru' || s.asama === 'onsecim' || s.asama === 'sira'))
         h += '<button type="button" class="btn ikinci" onclick="araSecimGeriCek()">Başvuruyu geri çek</button>';
     } else if (bv && bv.durum === 'dustu') {
       h += '<div class="as-not uyari"><b>Adaylığın düştü.</b> ' + esc(bv.neden || '') + '</div>';
@@ -131,7 +149,7 @@
       h += '<div class="as-not uyari"><b>Şu an aday olamazsın.</b> ' + esc(b.engel) + '</div>';
     } else if (s.asama === 'basvuru') {
       h += '<div class="as-not">Aşağıdaki listeden boş sandalyesi olan bir il seçip başvurabilirsin. Oturduğun il önemli değil. ' +
-        (b.parti ? 'Başvurun <b>' + esc(b.parti.kisa) + '</b> Genel Başkanının önüne düşer.' : 'Partin olmadığı için <b>bağımsız aday</b> olursun.') + '</div>';
+        (b.parti ? 'Başvurun <b>' + esc(b.parti.kisa) + '</b> ' + (onlu ? 'ön seçimine girer; sırayı parti üyeleri oylar.' : 'Genel Başkanının önüne düşer.') : 'Partin olmadığı için <b>bağımsız aday</b> olursun.') + '</div>';
     } else if (s.asama === 'yakinda') {
       h += '<div class="as-not">Başvurular ' + esc(zaman(s.basvuru_bas)) + '’de açılacak. Milletvekili olmayan herkes, oturduğu ile bakılmaksızın boş sandalyesi olan bir ilden aday olabilir.</div>';
     }
@@ -156,6 +174,51 @@
       (l || '<div class="bos">Boş sandalye yok.</div>') + '</div>';
   }
 
+  /* ---------- parti ön seçimi ---------- */
+  function onHtml(d) {
+    var s = d.secim, o = d.onsecim;
+    if (!s.onsecim_bas || !o || s.asama === 'yakinda' || s.asama === 'basvuru' || s.kesin && !o.sonuclar) return '';
+    var bas = '<div class="kart"><h2>Parti ön seçimi</h2>';
+    if (o.yontem !== 'onsecim') return s.asama === 'onsecim' ? bas + '<div class="as-not">Partin adaylarını Genel Başkan ataması ile belirliyor; üye oylaması yapılmıyor.</div></div>' : '';
+    if (o.sonuclar) {
+      return bas + (o.sonuclar.length ? '<div class="alt">Üyelerin oylarıyla çıkan sıra. Son sözü listeler kesinleşene kadar Genel Başkan söyler.</div>' + o.sonuclar.map(function (il) {
+        return '<div class="as-sira"><h3>' + esc(il.ad) + '</h3>' + (il.adaylar || []).map(function (x) {
+          return '<div class="as-aday"><div class="no">' + Number(x.sira) + '</div><div class="o"><b>' + esc(x.ad) + '</b><div>' + Number(x.oy) + ' oy</div></div></div>'; }).join('') + '</div>';
+      }).join('') : '<div class="bos">Partinin aday adayı yoktu.</div>') + '</div>';
+    }
+    if (o.engel) return bas + '<div class="as-not">' + esc(o.engel) + '</div></div>';
+    var ad = (o.adaylar || []);
+    if (o.oyum) {
+      var sec = ad.filter(function (x) { return o.oyum.indexOf(x.id) >= 0; }).map(function (x) { return esc(x.ad); }).join(', ');
+      return bas + '<div class="as-not iyi"><b>Oyun alındı.</b> ' + (sec ? 'Seçtiklerin: ' + sec + '. ' : '') + 'Sonuç ' + esc(zaman(s.onsecim_sonuc)) + '’de.</div></div>';
+    }
+    if (!o.acik) return bas + '<div class="as-not">' + (simdiMs() < new Date(s.onsecim_bas).getTime() ? esc(o.il_ad) + ' listesinde ' + ad.length + ' aday adayı var. Sandık ' + esc(zaman(s.onsecim_bas)) + '’de açılacak.' : 'Sandık kapandı. Sonuç ' + esc(zaman(s.onsecim_sonuc)) + '’de.') + '</div></div>';
+    S.on = S.on.filter(function (id) { return ad.some(function (x) { return x.id === id; }); });
+    var kac = o.en_az === o.en_cok ? o.en_az + ' aday seç' : 'en az ' + o.en_az + ', en fazla ' + o.en_cok + ' aday seç';
+    return bas + '<div class="as-not">' + esc(o.il_ad) + ' listesinden <b>' + kac + '</b>. En çok oy alan listenin başına geçer. Oyun sonradan değişmez. Son: ' + esc(zaman(s.onsecim_bit)) + '.</div>' +
+      ad.map(function (x) {
+        var v = S.on.indexOf(x.id) >= 0;
+        return '<div class="as-aday"><div class="no">' + (v ? '✓' : '') + '</div><div class="o"><b>' + esc(x.ad) + '</b></div><button type="button" class="cik" aria-pressed="' + v + '" onclick="araSecimOnSec(' + Number(x.id) + ')">' + (v ? 'Çıkar' : 'Seç') + '</button></div>';
+      }).join('') +
+      '<button type="button" class="btn altin" style="margin-top:10px" ' + (S.on.length < o.en_az || S.on.length > o.en_cok ? 'disabled' : '') + ' onclick="araSecimOnOy()">Oyumu ver (' + S.on.length + ' aday)</button></div>';
+  }
+  window.araSecimOnSec = function (id) {
+    var o = S.d && S.d.onsecim; if (!o) return;
+    var i = S.on.indexOf(id);
+    if (i >= 0) S.on.splice(i, 1);
+    else if (S.on.length >= o.en_cok) { bildir('En fazla ' + o.en_cok + ' aday seçebilirsin.', true); return; }
+    else S.on.push(id);
+    var y = window.scrollY; ciz(); try { window.scrollTo(0, y); } catch (_) {}
+  };
+  window.araSecimOnOy = async function () {
+    var o = S.d && S.d.onsecim; if (!o) return;
+    var ad = (o.adaylar || []).filter(function (x) { return S.on.indexOf(x.id) >= 0; }).map(function (x) { return esc(x.ad); }).join(', ');
+    var tamam = typeof onayla === 'function' ? await onayla('Ön seçim oyu', 'Oy vereceklerin: <b>' + ad + '</b>. Oyun sonradan değiştirilemez.', 'Oy ver') : true;
+    if (!tamam) return;
+    try { S.d = await rpc('ara_mv_on_oy', { p_ids: S.on.slice() }); S.at = Date.now(); S.on = []; bildir('Oyun alındı.'); ciz(); }
+    catch (err) { bildir(hataYaz(err), true); }
+  };
+
   function siraDurum(il) {
     if (!S.sira[il.il_id]) {
       var karar = !!il.karar, ic = [], dis = [];
@@ -171,7 +234,8 @@
     if (s.kesin) return '';
     if (!(g.iller || []).length) return bas + '<div class="as-not">Partine henüz başvuru yok. Başvurular geldikçe burada il il görünür.</div></div>';
     var not = g.acik
-      ? '<div class="as-not iyi">Sıralama açık. Her il için sırayı belirleyip <b>Sıralamayı kaydet</b>’e bas. Listeden çıkardığın aday seçime giremez. Son: ' + esc(zaman(s.sira_bit)) + '. Sıralama yapmadığın illerde başvuranlar başvuru sırasıyla listeye girer.</div>'
+      ? '<div class="as-not iyi">Sıralama açık. Her il için sırayı belirleyip <b>Sıralamayı kaydet</b>’e bas. Listeden çıkardığın aday seçime giremez. Son: ' + esc(zaman(s.sira_bit)) + '. ' + (g.yontem === 'onsecim' ? 'Değiştirmediğin illerde ön seçim sırası geçerli olur.' : 'Sıralama yapmadığın illerde başvuranlar başvuru sırasıyla listeye girer.') + '</div>'
+      : g.yontem === 'onsecim' ? '<div class="as-not">Partinde sırayı üyeler ön seçimle belirliyor. Sonuç ' + esc(zaman(s.onsecim_sonuc)) + '’de çıkınca ' + esc(zaman(s.sira_bit)) + '’ya kadar sırayı değiştirebilirsin. Şimdilik gelen başvuruları görebilirsin.</div>'
       : '<div class="as-not">Sıralama, başvurular kapanınca (' + esc(zaman(s.basvuru_bit)) + ') açılır. Şimdilik gelen başvuruları görebilirsin.</div>';
     var iller = g.iller.map(function (il) {
       var st = siraDurum(il), harita = {}; (il.basvurular || []).forEach(function (x) { harita[x.id] = x; });
@@ -183,7 +247,7 @@
             '<button type="button" aria-label="Aşağı" ' + (n === st.ic.length ? 'disabled' : '') + ' onclick="araSecimSira(' + il.il_id + ',' + id + ',\'asagi\')">↓</button>' +
             '<button type="button" class="cik" onclick="araSecimSira(' + il.il_id + ',' + id + ',\'cikar\')">Çıkar</button>';
         return '<div class="as-aday' + (disari ? ' disari' : '') + '"><div class="no">' + (disari ? '–' : n) + '</div><div class="o"><b>' + esc(x.ad || x.kad) + '</b><div>' +
-          (x.il_ad ? 'Oturduğu il: ' + esc(x.il_ad) + ' · ' : '') + 'başvuru ' + esc(zaman(x.basvuru_at)) + '</div></div>' + (dug ? '<div class="dug">' + dug + '</div>' : '') + '</div>';
+          (x.il_ad ? 'Oturduğu il: ' + esc(x.il_ad) + ' · ' : '') + (x.on_oy != null ? 'ön seçimde ' + Number(x.on_oy) + ' oy · ' : '') + 'başvuru ' + esc(zaman(x.basvuru_at)) + '</div></div>' + (dug ? '<div class="dug">' + dug + '</div>' : '') + '</div>';
       };
       var ic = st.ic.map(function (id, i) { return satir(id, i + 1, false); }).join('');
       var dis = st.dis.map(function (id) { return satir(id, 0, true); }).join('');
@@ -213,7 +277,8 @@
     return '<details class="kart"><summary style="cursor:pointer;font-weight:800;font-size:17px">Ara seçim kuralları</summary><div class="as-not">' +
       '• Yalnız milletvekilliği boşalan illerde seçim yapılır; bu illerde oturanlar oy kullanır. Ara seçim ilan edildikten sonra ile taşınanlar oy kullanamaz.<br>' +
       '• Milletvekili olmayan herkes aday olabilir; adayın o ilde oturması gerekmez. Bir oyuncu tek ilden başvurur.<br>' +
-      '• Parti üyelerinin başvurusu Genel Başkana gider; sırayı o belirler, listeye almadığı aday seçime giremez. Partisizler bağımsız aday olur.<br>' +
+      (s.onsecim_bas ? '• Aday yöntemi ön seçim olan partide sırayı, o ilde oturan parti üyeleri ' + esc(zaman(s.onsecim_bas)) + ' – ' + esc(saat(s.onsecim_bit)) + ' arasında oylar; en geç oylamadan 24 saat önce üye olmak gerekir. Aday yöntemi atama olan partide sırayı Genel Başkan belirler. Genel başkanlar ' + esc(zaman(s.sira_bit)) + '’ya kadar sırayı değiştirebilir. Partisizler bağımsız aday olur.<br>' :
+      '• Parti üyelerinin başvurusu Genel Başkana gider; sırayı o belirler, listeye almadığı aday seçime giremez. Partisizler bağımsız aday olur.<br>') +
       '• Başvuru ücreti genel seçimdeki milletvekili aday adaylığı ücretiyle aynıdır ve iade edilmez.<br>' +
       '• Ara seçimde kullanılan oyların %' + esc(s.baraj) + '’sini (ittifakıyla birlikte) geçen partiler sandalye alır; sandalyeler il içinde D’Hondt usulüyle dağıtılır.<br>' +
       '• Seçilenler ' + esc(zaman(s.goreve_bas)) + '’de göreve başlar; mevcut milletvekilleri, Meclis görevleri ve hükümet değişmez.</div></details>';
@@ -222,6 +287,7 @@
   function ciz() {
     css();
     var d = S.d;
+    if (d && !d.var && d.plan) { iskelet('Ara Seçim', planHtml(d.plan), { geri: true }); return; }
     if (!d || !d.var) {
       iskelet('Ara Seçim', '<div class="kart"><div class="bos">' + esc((d && d.hata) || 'Şu anda süren bir milletvekili ara seçimi yok.') + '</div></div>', { geri: true });
       return;
@@ -230,12 +296,12 @@
     var ust = '<section class="as-ust"><h2>Milletvekili Ara Seçimi</h2><span class="rozet ' + a[1] + '">' + esc(a[0]) + '</span>' +
       '<p>' + (d.iller || []).length + ' ilde ' + Number(d.toplam_bos) + ' boş sandalye için seçim yapılıyor.</p>' + takvimHtml(s) + '</section>';
     var sonuc = s.asama === 'bitti' ? '<div class="kart"><button type="button" class="btn altin" onclick="ekranAc(function(){secimEkrani(' + Number(s.id) + ')})">Sonuçları gör</button></div>' : '';
-    iskelet('Ara Seçim', ust + sonuc + benHtml(d) + gbHtml(d) + (s.kesin ? listelerHtml(d) : '') + illerHtml(d) + kuralHtml(d), { geri: true });
+    iskelet('Ara Seçim', ust + sonuc + planHtml(d.plan) + benHtml(d) + onHtml(d) + gbHtml(d) + (s.kesin ? listelerHtml(d) : '') + illerHtml(d) + kuralHtml(d), { geri: true });
   }
 
   window.araSecimEkrani = async function () {
     try { if (typeof yukleniyor === 'function') yukleniyor('Ara Seçim'); } catch (_) {}
-    S.sira = {};
+    S.sira = {}; S.on = [];
     await yukle(true);
     ciz();
   };
@@ -247,7 +313,7 @@
     var b = d.ben || {};
     var metin = '<b>' + esc(il.ad) + '</b> milletvekilliği için ' + (b.parti ? '<b>' + esc(b.parti.kisa) + '</b> aday adayı' : '<b>bağımsız aday</b>') + ' olarak başvuracaksın. ' +
       (Number(il.ucret) > 0 ? 'Başvuru ücreti <b>' + para(il.ucret) + '</b>; iade edilmez. ' : 'Başvuru ücretsiz. ') +
-      'Yalnız bir ilden başvurabilirsin. ' + (b.parti ? 'Sıralamayı Genel Başkan yapar; listeye alınmazsan seçime giremezsin.' : '');
+      'Yalnız bir ilden başvurabilirsin. ' + (!b.parti ? '' : d.onsecim && d.onsecim.yontem === 'onsecim' ? 'Sıralamayı parti üyeleri ön seçimde oylar.' : 'Sıralamayı Genel Başkan yapar.');
     var tamam = typeof onayla === 'function' ? await onayla('Ara seçim başvurusu', metin, 'Başvur') : true;
     if (!tamam) return;
     try { S.d = await rpc('ara_mv_basvur', { p_il: ilId }); S.at = Date.now(); bildir('Başvurun alındı: ' + il.ad); ciz(); try { if (typeof durumYenile === 'function') durumYenile(); } catch (_) {} }

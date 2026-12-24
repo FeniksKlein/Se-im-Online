@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-8 · 27 ARALIK MİLLETVEKİLİ ARA SEÇİMİ + ARA SEÇİMDE PARTİ ÖN SEÇİMİ (Ercan'ın Instagram takvimi)
+- **Takvim (TR):** başvuru 25.12 00.00–23.59 · parti ön seçimi 26.12 08.00–22.00, sonuç 22.30 · genel başkan son sıralama 27.12 06.00 · oylama 27.12 08.00–22.00, sonuç 22.30 · göreve başlama 28.12 00.00. %7 baraj, D'Hondt.
+- **Kendiliğinden açılır:** `oyun.ara_mv_plan` satırı; 24 Aralık seçimi `tamam` olunca (gece 00.00) `ara_mv_tick` → `ara_mv_plan_ac` açar. Boş koltuklar o andan sonra canlı sayılır, 27.12 06.00'da kesinleşir. Hata olursa `oyun.tick_hata` 'ara_mv_plan_ac #…'.
+- **Ön seçim:** yöntemi `onsecim` olan partide (AYP, CYP, MBP) o ilde oturan üyeler sırayı oylar (`public.ara_mv_on_oy`, tablo `ara_mv_on_oy`); en az 2, en çok 5 aday (listede az aday varsa daha az). Kurallar genel seçim ön seçimiyle aynı (`oy_engeli`). Eşitlikte başkalarının oyu, sonra başvuru sırası. Genel başkan 06.00'ya kadar değiştirebilir. `atama` partisinde GB başvurular kapanınca sıralar. Yöntem başvuru kapanınca sabitlenir (`ara_mv_yontem`).
+- `ara_mv_secim.onsecim_*` boşsa eski usul (ön seçimsiz) aynen çalışır.
+- **Duyuru:** 24.12 18.57'de tek telefon bildirimi + oyun içi tam metin gönderildi (yayın 3951).
+- **Sınandı:** bütün akış `ayarlar.test_simdi` ile geri alınan işlemde (74 il, 285 koltuk; akşam sonuçlarıyla azalır). Sunucu CANLIDA `ara_mv_onsecim_20261224`.
+
 ## 24.12.2026 — 2026.12.24-7 · İKİ ÖNERİ YAYINDA (Ercan: "Yayına al")
 - **Tarafı kalmayan dava düşer (#3516):** `oyun.dava_taraf_yok_tick` (zamanlayıcı `dava_taraf_yok`, 10 dk). Davacı ya da davalı silinmişse veya 24 saati aşkın kalıcı engelliyse karar verilmemiş dava düşer, harç iade. Süreli engelde sürer; parti/bakanlık davacıysa sürer; tazminat davası davalı yalnız engelliyse sürer (hesap silinmişse düşer). İstinaftaki ve bozmadan dönen dosyalara dokunmaz.
 - **Projeden alınan daireye kira (#3508):** `oyun.daire_kira_tick` (zamanlayıcı `daire_kira`, saatlik). Aynı ildeki belediye dairesiyle aynı: `daire_haftalik_kira(il)` = rayiç × %1,2, %8 vergi Hazine'ye. Oyuncu başına en eski 10 daire. `eko_bolumler.kira_sonraki/kira_toplam`; sahip değişince 7 gün baştan. Geriye dönük ödeme yok.
