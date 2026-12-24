@@ -665,7 +665,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 24.12.2026: kredi ara ödemesinde faiz indirimi + Yüksek Mahkeme dosya ödeneği (yatirim_kredisi_ode'nin son hâli burada).
   'zz_20261224_kredi_ara_odeme_yargi_odenek.sql',
   // 24.12.2026: milletvekili ara seçimi de seçim gecesi canlı yayınında (yerinde yama; 165 ve sonraki yayın dosyalarından SONRA).
-  'zz_20261224_ara_mv_canli_yayin.sql'];
+  'zz_20261224_ara_mv_canli_yayin.sql',
+  // 24.12.2026: destek #3503 — atanmış yönetici (CEO) yayınevinde kitap basabilir (bütün kitap dosyalarından SONRA; yerinde yama).
+  'zz_20261224_yayinevi_yonetici.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

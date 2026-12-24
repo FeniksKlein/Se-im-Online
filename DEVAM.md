@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — DESTEK #3503: YAYINEVİNDE YÖNETİCİ (CEO) KİTAP BASAMIYORDU (yalnız sunucu)
+- **Hata:** kitap yayımlama, yeni baskı, ret ve imza günü yalnız %50+ paya bakıyordu; genel kurulun atadığı yönetici yetkisizdi. Büyük ortak oyuna girmeyince (Cengizler Medya, kadirklci %51,5) yayınevi kilitleniyordu.
+- **Düzeltme:** `uc_kitap_islem`, `kitap_imza_islem`, `uc_kitap_panel`, `kitap_rekabet_asil`, `kitap_yayinevi_bildir` artık `oyun.sirket_yonetici_mi` kuralını kullanır (yardımcı: `oyun.yayinevlerim(u)`). Paylar ve %50+ ortağın yetkisi değişmedi.
+- **Kural:** şirket yetkisi soran yeni kodda elle `pay >= 50` yazma, `oyun.sirket_yonetici_mi` kullan.
+- **Sunucu CANLIDA** `yayinevi_yonetici_20261224`, `gelistirici/sql/zz_20261224_yayinevi_yonetici.sql`. Geri alınan denemeyle sınandı.
+
 ## 24.12.2026 — 2026.12.24-5 · ANKET DENETİMİ BOŞ KARTLAR (Ercan: "Anket denetimi bozuk")
 - **Hata:** kartların içi açıldıktan 1 sn sonra silinip "şimdi" yazıyordu. `index.html`'deki saniyelik geri sayım bütün `[data-an]` öğelerinin metnini yeniden yazar; `mmAnket` kartı `data-an`'ı sıra numarası için kullanmıştı.
 - **Düzeltme (yalnız ekran):** kart `data-anket-sira` kullanır; geri sayım zaman damgası olmayan değeri atlar. **Kural:** `data-an` yalnız ms zaman damgası içindir.
