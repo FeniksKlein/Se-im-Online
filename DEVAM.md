@@ -3211,3 +3211,10 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Oyuncu bildirimi (Destek #3548): planlanan ara seçim, başvurusu açılana kadar Sandık'ta görünmüyordu; parti ön seçimi günleri de yazmıyordu.
 - İstemci: `ara_secim.js` → `araSecimVeri`, `araSecimSandikHtml`; `sandik.js` "Seçim takvimi" bölümünün başına kartı koyar. Veri 2,5 sn'de gelmezse Sandık beklemeden açılır. Sunucu değişmedi (`ara_mv_durum`).
 - Test: `sandik_ara_secim_arayuz.js` (plan, başvuru, yok, yavaş sunucu, eski sunucu; 390/320 px), `sandik_arayuz.js`, `ara_secim_arayuz.js`.
+
+## 25.12.2026 · Parti birleşmesi yerel ara seçimlerde kilitlenmiyor (Destek #3560)
+- Hata: `parti_birlesme_kilit` herhangi bir ildeki belediye ara seçiminde bütün partileri kilitliyordu; ara seçimler ardı ardına geldiği için kilit hiç açılmıyordu.
+- Artık teklif/kabul/oylama yalnız ülke genelindeki seçim sürecinde kilitli. Onaylanan birleşme, yalnız kapanacak partinin adayı o an sandıktaysa (`parti_birlesme_uygulama_kilit`) sonuca kadar bekler, sonra kendiliğinden uygulanır.
+- Sandığı açılmamış ara seçim adaylıkları yeni partiye taşınır (`parti_birlesme_aday_tasi`); aynı ilde yeni partinin kesin adayı varsa o kalır.
+- Ek hata: oylaması açık/onaylanmış birleşme 7 gün kuralıyla düşüyordu; düzeltildi.
+- SQL: `zz_20261225_parti_birlesme_yerel_ara_secim.sql` (canlıda, geri alınan denemeyle sınandı). İstemci değişmedi.
