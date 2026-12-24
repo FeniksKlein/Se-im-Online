@@ -154,9 +154,9 @@ function body(){
   for(const x of d.benim_subelerim||[])html+=box("🛍️ "+x.magaza+" · "+x.yapi,"İl: "+(typeof ilAd==="function"?safe(ilAd(x.il)):x.il)+" · Haftalık kira "+para(x.kira)+" · Toplam şube kârı "+para(x.toplam_gelir)+"<br>Sonraki kira: "+when(x.sonraki_kira)+" · Son gelir: "+when(x.son_gelir),btn("Günlük geliri işle","eaCollect("+x.id+")"));
  }
  if(tab==="benim"){
-  html+=box("Tapularım ve kiralarım","Satın alınan daireler ve dükkânlar burada görünür. Dükkânını haftalık kira karşılığı diğer oyuncuların mağazalarına verebilirsin.");
+  html+=box("Tapularım ve kiralarım","Satın alınan daireler ve dükkânlar burada görünür. Daireler her hafta kendiliğinden kira getirir (en çok 10 daire). Dükkânını haftalık kira karşılığı diğer oyuncuların mağazalarına verebilirsin.");
   if(!(d.benim_mulklerim||[]).length)html+=box("Henüz tapun yok","Satılık Daire ve Dükkân bölümünden satın alabilirsin.");
-  for(const x of d.benim_mulklerim||[])html+=box((x.tur==="daire"?"🏠 Daire":"🏬 Dükkân")+" #"+x.id,"Proje: "+safe(x.yapi)+" · "+x.m2+" m² · "+(x.kirada?"Kirada":x.kira?"Kiralık ilan: "+para(x.kira)+"/hafta":"Henüz kiraya verilmedi"),x.tur==="dukkan"&&!x.kirada?btn("Haftalık kira belirle","eaSetRent("+x.id+","+Number(x.kira||1000)+")"):"");
+  for(const x of d.benim_mulklerim||[])html+=box((x.tur==="daire"?"🏠 Daire":"🏬 Dükkân")+" #"+x.id,"Proje: "+safe(x.yapi)+" · "+x.m2+" m² · "+(Number(x.haftalik)>0?"Haftalık kira "+para(x.haftalik)+" (%8 vergi düşülür), kendiliğinden yatar"+(x.sonraki_kira?" · Sıradaki "+new Date(x.sonraki_kira).toLocaleDateString("tr-TR",{day:"numeric",month:"long"}):"")+(Number(x.toplam_kira)>0?" · Toplam gelir "+para(x.toplam_kira):""):x.kirada?"Kirada":x.kira?"Kiralık ilan: "+para(x.kira)+"/hafta":"Henüz kiraya verilmedi"),x.tur==="dukkan"&&!x.kirada?btn("Haftalık kira belirle","eaSetRent("+x.id+","+Number(x.kira||1000)+")"):"");
   if(EA.eskiler.length){
    html+=box("Önceden edinilmiş tapular","Eski dönemde alınan gayrimenkuller korunur. Bu tapulardan yeni satış ya da devir yapılamaz.");
    for(const x of EA.eskiler) html+=box("📜 "+safe(x.tip)+" #"+Number(x.id),safe(x.il)+" · Eski alış: "+para(x.alis)+" · Haftalık kira: "+para(x.haftalik));

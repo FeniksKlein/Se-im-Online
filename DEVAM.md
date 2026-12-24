@@ -5,11 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 24.12.2026 — 2026.12.24-7 · İKİ ÖNERİ YAYINDA (Ercan: "Yayına al")
+- **Tarafı kalmayan dava düşer (#3516):** `oyun.dava_taraf_yok_tick` (zamanlayıcı `dava_taraf_yok`, 10 dk). Davacı ya da davalı silinmişse veya 24 saati aşkın kalıcı engelliyse karar verilmemiş dava düşer, harç iade. Süreli engelde sürer; parti/bakanlık davacıysa sürer; tazminat davası davalı yalnız engelliyse sürer (hesap silinmişse düşer). İstinaftaki ve bozmadan dönen dosyalara dokunmaz.
+- **Projeden alınan daireye kira (#3508):** `oyun.daire_kira_tick` (zamanlayıcı `daire_kira`, saatlik). Aynı ildeki belediye dairesiyle aynı: `daire_haftalik_kira(il)` = rayiç × %1,2, %8 vergi Hazine'ye. Oyuncu başına en eski 10 daire. `eko_bolumler.kira_sonraki/kira_toplam`; sahip değişince 7 gün baştan. Geriye dönük ödeme yok.
+- **Ekran (canlı paket):** Tapularım'da daire kirası; ayrıca aşağıdaki destek temizliğinin ekran değişiklikleri (il ayrıntısı, iş ilanı arama, otomatik üretim düğmesi).
+
 ## 24.12.2026 — DESTEK KUTUSU TEMİZLİĞİ (#3508, #3511, #3517)
 - **#3511 il ayrıntısı açılmıyor:** `il_detay` adaylarında `mv_ara` türü vardı, `index.html` `TUR` tablosunda yoktu; `TUR[t].ad` hatası pencereyi "Yükleniyor"da bırakıyordu (30 il). Sunucu eski uygulamaya `tur:'mv'` + `ara_tur:'mv_ara'` döner; ekran `ara_tur`a bakar ve bilinmeyen türde kırılmaz.
 - **#3517 iş ilanı görünmüyor:** `istihdam_panel` ilanları en yüksek maaşlı 80 ile sınırlıydı → 500. Ekrana "Şirket ya da şehir ara" kutusu.
 - **#3508 otomatik üretim ekranı bulunamıyor:** Şirketim › Mal ve faaliyet (fabrika) içine "Otomatik üretimi aç / değiştir" düğmesi.
-- **Sunucu CANLIDA** `destek_duzeltmeleri_20261224b`. **Ekran değişiklikleri depoda, sonraki sürümle çıkar** (SURUM artırılmadı).
+- **Sunucu CANLIDA** `destek_duzeltmeleri_20261224b`. Ekran değişiklikleri 2026.12.24-7 ile çıktı.
 
 ## 24.12.2026 — DESTEK #3503: YAYINEVİNDE YÖNETİCİ (CEO) KİTAP BASAMIYORDU (yalnız sunucu)
 - **Hata:** kitap yayımlama, yeni baskı, ret ve imza günü yalnız %50+ paya bakıyordu; genel kurulun atadığı yönetici yetkisizdi. Büyük ortak oyuna girmeyince (Cengizler Medya, kadirklci %51,5) yayınevi kilitleniyordu.

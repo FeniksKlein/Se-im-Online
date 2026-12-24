@@ -669,7 +669,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 24.12.2026: destek #3503 — atanmış yönetici (CEO) yayınevinde kitap basabilir (bütün kitap dosyalarından SONRA; yerinde yama).
   'zz_20261224_yayinevi_yonetici.sql',
   // 24.12.2026: destek #3511 (il ayrıntısı ara seçim adayı) ve #3517 (iş ilanı listesi sınırı); yerinde yama.
-  'zz_20261224_destek_duzeltmeleri_b.sql'];
+  'zz_20261224_destek_duzeltmeleri_b.sql',
+  // 24.12.2026: tarafı kalmayan dava düşer (#3516) + projeden alınan daireye haftalık kira (#3508).
+  'zz_20261224_dava_taraf_daire_kira.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
