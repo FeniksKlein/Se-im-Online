@@ -152,6 +152,8 @@
     var o = S.ozet, kz = ''; if (!o) return '';
     // 22.12.2026: Cumhurbaşkanlığı Kriz Masası kartı (kriz_masasi.js çizer; veri aynı özetten gelir)
     try { if (o.kriz && window.SO_KRIZ_MASASI) kz = window.SO_KRIZ_MASASI.gundemKart(o.kriz) || ''; } catch (_) {}
+    // 25.12.2026: Masandaki Dosya (makam_dosya.js)
+    if (o.dosya && ms(o.dosya.bitis) > an()) kz += '<button type="button" class="ga-g" data-ga-g="masa"><span class="ga-gi">' + IK.masa + '</span><span><b>Masanda bir dosya var</b><small>“' + esc(o.dosya.baslik) + '” · ' + esc(kalan(ms(o.dosya.bitis) - an())) + ' kaldı</small></span><span class="ga-go">Karar ver</span></button>';
     if (!(o.bekleyen > 0)) return kz;
     return kz + '<button type="button" class="ga-g" data-ga-g="anket"><span class="ga-gi">' + IK.oy + '</span><span><b>' + (o.bekleyen === 1 ? 'Oyunu bekleyen bir anket var' : 'Oyunu bekleyen ' + o.bekleyen + ' anket var') +
       '</b><small>' + (o.ornek ? '“' + esc(o.ornek) + '”' : 'Derneğinin oylaması seni bekliyor') + '</small></span><span class="ga-go">Oy ver</span></button>';
@@ -454,7 +456,19 @@
     gby: { ad: 'Genel Başkan Yardımcılığı', tanim: 'İllerde teşkilatla toplanır, siyaset akademisi düzenler, sahayı Genel Başkana raporlar, emek verene berat verirsin.', kisa: [['Parti makamım', 'gbm'], ['Parti kadrosu', 'kadro'], ['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
     il_bsk: { ad: 'İl Başkanlığı', tanim: 'İlinin danışma meclisini toplar, mahalle ve esnaf ziyareti yapar, yeni üyeye rozet takar, genel merkeze rapor sunarsın. İlindeki üyelere anket de açabilirsin.', kisa: [['İl başkanlığı masası', 'ilmasa'], ['İlimdeki üyeler', 'kadro'], ['İl anketi aç', 'ilanket'], ['Teşkilat ziyareti planla', 'randevu'], ['Anketler', 'anket'], ['Parti makamım', 'gbm']] },
     oda_bsk: { ad: 'Ticaret Odası Başkanlığı', tanim: 'İş dünyasını bir araya getirir, üye işyerlerini ve sanayi bölgesini gezer, talepleri vali ve belediye başkanına iletirsin.', kisa: [['Ticaret Odası', 'oda'], ['Randevu ve Ziyaret', 'randevu']] },
-    baro_bsk: { ad: 'Baro Başkanlığı', tanim: 'Avukatlara seminer ve cübbe töreni düzenler, vatandaşa hukuk danışma günü açar, cezaevlerini inceler; Yüksek Mahkeme adayını avukatların oyuyla belirlersin.', kisa: [['Baro', 'baro'], ['Yüksek Mahkeme adayı anketi', 'ymanket'], ['Baro anketi aç', 'baroanket'], ['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] }
+    baro_bsk: { ad: 'Baro Başkanlığı', tanim: 'Avukatlara seminer ve cübbe töreni düzenler, vatandaşa hukuk danışma günü açar, cezaevlerini inceler; Yüksek Mahkeme adayını avukatların oyuyla belirlersin.', kisa: [['Baro', 'baro'], ['Yüksek Mahkeme adayı anketi', 'ymanket'], ['Baro anketi aç', 'baroanket'], ['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
+    // 25.12.2026: daha önce görevi olmayan makamlar
+    bskv: { ad: 'TBMM Başkanvekilliği', tanim: 'Oturumun düzenini korur, grupları uzlaştırır, Meclis Başkanına yardımcı olursun.', kisa: [['Meclis', 'meclis'], ['Randevu ve Ziyaret', 'randevu']] },
+    grup_bskv: { ad: 'Grup Başkanvekilliği', tanim: 'Partinin Meclis çalışmasını yönetir, vekilleri toplar, öteki gruplarla uzlaşma ararsın.', kisa: [['Meclis', 'meclis'], ['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
+    ym_uye: { ad: 'Yüksek Mahkeme Üyeliği', tanim: 'Dosyalarını hazırlar, içtihat çalışması yapar, yargıyı halka ve gençlere anlatırsın.', kisa: [['Randevu ve Ziyaret', 'randevu']] },
+    tcmb_bsk: { ad: 'Merkez Bankası Başkanlığı', tanim: 'Fiyat istikrarını korur, rezervi yönetir, piyasaya yol gösterirsin.', kisa: [['Randevu ve Ziyaret', 'randevu']] },
+    cb_sozcu: { ad: 'Cumhurbaşkanlığı Sözcülüğü', tanim: 'Cumhurbaşkanının sözünü halka taşır, soruları cevaplar, basını bilgilendirirsin.', kisa: [['Randevu ve Ziyaret', 'randevu']] },
+    hk_sozcu: { ad: 'Hükûmet Sözcülüğü', tanim: 'Bakanların çalışmalarını açıklar, yanlış bilgiyi düzeltir, basını bilgilendirirsin.', kisa: [['Randevu ve Ziyaret', 'randevu']] },
+    parti_sozcu: { ad: 'Parti Sözcülüğü', tanim: 'Partinin görüşünü açıklar, eleştirilere cevap verir, basınla ilişkiyi yürütürsün.', kisa: [['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
+    kol_bsk: { ad: 'Parti Kolu Başkanlığı', tanim: 'Kolunu toplar, kampüs ve mahalle çalışması yapar, Genel Başkana rapor sunarsın.', kisa: [['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
+    pdk_uye: { ad: 'Disiplin Kurulu Üyeliği', tanim: 'Dosyaları inceler, tarafları uzlaştırır, tüzüğü üyelere anlatırsın.', kisa: [['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
+    dernek_bsk: { ad: 'Dernek Başkanlığı', tanim: 'Gönüllüleri toplar, yardım ve eğitim çalışması yapar, derneğini kurumlara tanıtırsın.', kisa: [['Anketler', 'anket'], ['Randevu ve Ziyaret', 'randevu']] },
+    sendika_bsk: { ad: 'Sendika Başkanlığı', tanim: 'İşyerlerini ziyaret eder, çalışanın hakkını anlatır, işverenle masaya oturursun.', kisa: [['Randevu ve Ziyaret', 'randevu']] }
   };
   var GIT = {
     yonetim: { v: function () { try { return typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (e) { return false; } }, a: function () { sekmeAc('yonetim'); } },
@@ -486,11 +500,11 @@
     if (S.rol >= roller.length) S.rol = 0;
     var m = roller[S.rol], h;
     if (!roller.length) {
-      h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>Şu an bir makamın yok</h2><p>Bir makama seçildiğinde ya da atandığında (milletvekili, belediye başkanı, il başkanı, genel başkan ve yardımcısı, oda ya da baro başkanı, büyükelçi, yardımcılıklar…) o makamın görevleri burada görünür.</p></div>';
+      h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>Şu an bir makamın yok</h2><p>Bir makama seçildiğinde ya da atandığında (milletvekili, belediye başkanı, il başkanı, kol başkanı, dernek ya da sendika başkanı, sözcü, büyükelçi…) o makamın görevleri burada görünür.</p></div>';
     } else {
       h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>' + esc(roller.length === 1 ? m.unvan : roller.length + ' makamın var') + '</h2>' +
         '<p>Makamının sana verdiği işler tek ekranda. Her görevin bir bekleme süresi var; “Düzenlenebilir” yazanları şimdi yapabilirsin. Yaptığın her iş resmî kayda geçer.</p>' +
-        '<div class="ga-kpi"><div><b>' + hazir + '</b><small>hazır görev</small></div><div><b>' + acik.length + '</b><small>açık program</small></div><div><b>' + bek + '</b><small>oy bekleyen anket</small></div></div></div>';
+        '<div class="ga-kpi"><div><b>' + hazir + '</b><small>hazır görev</small></div><div><b>' + acik.length + '</b><small>açık program</small></div><div><b>' + bek + '</b><small>oy bekleyen anket</small></div></div></div><div class="mdYer"></div>';
       if (roller.length > 1) h += '<div class="ga-tab">' + roller.map(function (r, i) { return '<button type="button" class="' + (i === S.rol ? 'aktif' : '') + '" data-ga-rol="' + i + '">' + esc(r.unvan || '') + '</button>'; }).join('') + '</div>';
       var bilgi = ROL[m.makam] || { ad: 'Makam', tanim: '', kisa: [['Randevu ve Ziyaret', 'randevu']] };
       var kisa = (m.makam === 'vali' ? [['Valilik › Makamım', 'valilik'], ['Randevu ve Ziyaret', 'randevu']] : bilgi.kisa).filter(function (k) { return GIT[k[1]] && GIT[k[1]].v(); });
@@ -513,6 +527,7 @@
     h += '<div class="ga-bas"><h3>Anketler</h3><small>' + (bek ? bek + ' oy bekliyor' : '') + '</small></div><button type="button" class="ga-b' + (bek ? '' : ' iki') + '" data-ga-git="anket">' + IK.oy + (bek ? 'Oyunu kullan' : 'Anketleri aç') + '</button>';
     kap.innerHTML = h;
     try { if (window.SO_DK && SO_DK.tazele) SO_DK.tazele(kap); } catch (_) {}
+    try { if (window.makamDosyaYukle) window.makamDosyaYukle(); } catch (_) {}
   }
   function masaYukle(hazir) {
     var kap = document.getElementById('gaMasa'); if (!kap) return Promise.resolve();
@@ -532,7 +547,7 @@
   /* ---------------------------------------------------------------- tıklamalar */
   document.addEventListener('click', function (ev) {
     var h = ev.target && ev.target.closest ? ev.target : null; if (!h) return;
-    var gk = h.closest('[data-ga-g]'); if (gk) { ev.preventDefault(); window.anketlerAc(); return; }
+    var gk = h.closest('[data-ga-g]'); if (gk) { ev.preventDefault(); if (gk.getAttribute('data-ga-g') === 'masa') window.gorevMasasiAc(); else window.anketlerAc(); return; }
     var kok = h.closest('#gaAnket,#gaMasa'); if (!kok) return;
     var b;
     if ((b = h.closest('[data-an-tab]'))) { ev.preventDefault(); S.sekme = b.getAttribute('data-an-tab'); S.sira = null; if (S.merkez) anketCiz(document.getElementById('gaAnket'), S.merkez); var ic = document.getElementById('icerik'); if (ic) ic.scrollTop = 0; return; }

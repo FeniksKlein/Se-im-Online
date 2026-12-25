@@ -220,6 +220,7 @@
 
     var govde = DM.sekme === 'savunma' ? savunmaHtml() : DM.sekme === 'haberler' ? haberHtml(25) : DM.sekme === 'nasil' ? nasilHtml() : DM.sekme === 'anlasma' ? anlasmaHtml() : DM.sekme === 'elci' ? elciHtml() : ulkeHtml();
     iskelet('Dünya Masası', '<div class="dm">' + kunye + yon + (faz2() ? elciKutu() + elciPano() : '') + yetkiKutu + sek + govde + '</div>', { geri: true });
+    if (v0elci()) try { window.makamDosyaYukle && window.makamDosyaYukle(); } catch (_) {}
   }
 
   function elciPano() {
@@ -285,6 +286,7 @@
       '<p class="dm-not" style="margin-top:8px">Dışişleri Bakanı imzalar → "…Onaylanmasının Uygun Bulunduğuna Dair Kanun" Meclis\'e gelir → vekiller oylar → Cumhurbaşkanı onaylar ya da veto eder. Meclis reddederse o ülkeyle ilişki 4, güven 3 puan düşer.</p></section>';
   }
 
+  function v0elci() { return !!((DM.v || {}).benim_elci); }
   function elciKutu() {
     var v = DM.v || {}, h = '';
     (v.elci_tekliflerim || []).forEach(function (t) {
@@ -301,7 +303,7 @@
         var bt = bitis(son[tur], saat);
         return '<div class="dm-tat"><div class="dm-orta"><b>' + ad + '</b><small>' + acik + (bt ? ' <span class="orta">Yeniden: ' + esc(tarih(bt)) + '</span>' : '') + '</small></div><button class="dm-btn" ' + (bt ? 'disabled' : '') + ' onclick="dunyaElciIs(\'' + tur + '\')">Yap</button></div>';
       };
-      h += '<section class="dm-kutu"><h3><span>' + esc((u.bayrak || '') + ' ' + (u.ad || b.ulke)) + ' Büyükelçiliğim</span><small>' + esc(tarih(b.bas).split(' ').slice(0, 2).join(' ')) + '\'dan beri</small></h3>' +
+      h += '<section class="dm-kutu"><h3><span>' + esc((u.bayrak || '') + ' ' + (u.ad || b.ulke)) + ' Büyükelçiliğim</span><small>' + esc(tarih(b.bas).split(' ').slice(0, 2).join(' ')) + '\'dan beri</small></h3><div class="mdYer"></div>' +
         is('elci_kultur', 'Türk kültür haftası', 'İlişki +1,5, güven +0,5. Dışişleri kasasından 0,1 milyar ₺. Günde bir.', 24) +
         is('elci_ticaret', 'Ticaret heyeti ağırla', 'Ticaret +3, ilişki +0,5. Dışişleri kasasından 0,15 milyar ₺. İki günde bir.', 48) +
         is('elci_rapor', 'Durum raporu gönder', 'Cumhurbaşkanı ve Dışişleri Bakanına rapor; güven +1. Günde bir.', 24) +

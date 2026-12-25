@@ -96,6 +96,7 @@ const shot = process.argv[2];
       await page.evaluate(() => { D.sekme = 'devlet'; D.yigin = []; gorevMasasiAc(); });
       await page.waitForSelector('#gaMasa .ga-hero');
       await page.waitForSelector('#gaMasa .dk-prog');
+      await page.evaluate(() => document.querySelectorAll('#gaMasa .dk-bekleyen').forEach(d => { d.open = true; })); // 25.12.2026: bekleyen görevler katlı
       let t = await page.locator('#gaMasa').innerText();
       for (const x of ['2 makamın var', 'hazır görev', 'açık program', 'oy bekleyen anket', 'CYP Muğla İl Başkanı', 'İl başkanlığı masası', 'İl anketi aç', 'İl danışma meclisi', 'Mahalle ve ev ziyaretleri',
         'Genel merkeze il raporu', 'Teşkilat Emek Beratı', 'Yeni üye rozet töreni', 'Katılabileceğin programlar', 'Siyaset akademisi semineri', 'parti üyelerine açık', 'Oyunu kullan'])

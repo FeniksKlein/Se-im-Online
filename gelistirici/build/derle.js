@@ -237,6 +237,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','il_toplanti.js'),'utf8')+'</script></body>');
 // 22.12.2026: Yılın Enleri ödül gecesi (yilin_enleri_*) — Gündem'de tek kart (#yeKartYer), aday gösterme › oylama › canlı tören. sandikGundemHtml'i sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','yilin_enleri.js'),'utf8')+'</script></body>');
+// 25.12.2026: Masandaki Dosya (makam_dosyam, makam_dosya_cevap) — Görev Masası ve Dünya Masası › Büyükelçiliğim.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','makam_dosya.js'),'utf8')+'</script></body>');
 // 22.12.2026: Siyasi Pusula (pusula_*) — yeni oyuncuya 5 soruluk çizgi testi + en yakın 3 parti; Profilim › Siyasi pusulam.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','pusula.js'),'utf8')+'</script></body>');
 // 22.12.2026: Belediyelere bütçe aktarımı (belediye_yardim_*) — vergi payı bilgisi, başkanın başvurusu, bakanın kararı. bakanlik_masasi.js #byMasaYer yerini doldurur.

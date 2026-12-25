@@ -5,6 +5,17 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 25.12.2026 — 2026.12.25-5 · MAKAM GÖREVLERİ + YILIN ENLERİ DÜZELTMESİ (Ercan: "Yayınla")
+- **MAKAM GÖREVLERİ — `zz_20261225_makam_gorevleri.sql` + `makam_dosya.js` (Ercan 25.12: "oyundaki tüm makamlara yeni bir sürü görevler… kabineye hazineye para getirecek görevler… en basit makama dahi").** Elçilik Dosyası'nın yerine geçti (#2942, #3072, #3485).
+  - **Gelir icraatları:** 44 yeni icraat, adı "Gelir: …", kodu `gel_<bakanlık>_<kod>`; her bakanlığa Hazine'ye para getiren iş. Haftalık kuramsal tavan ~164 milyar ₺.
+  - **152 yeni görev, 27 makam** (`resmi_program_tur`, sira ≥ 200). İlk kez görevi olanlar (`oyun.ek_makamlar`): bskv, grup_bskv, ym_uye, tcmb_bsk, cb_sozcu, hk_sozcu, parti_sozcu, kol_bsk, pdk_uye (yalnız asil), dernek_bsk, sendika_bsk. `ek.sessiz`: Akış'a, protokole ve Resmî Gazete'ye düşmez. `ek.bel_gelir`: belediye kasasına ilin günlük gelirinin katı, 60 günlük tavan. Hazine geliri getiren görev makam el değiştirse de süresi dolmadan yinelenemez (`rp_hazine_gelir`).
+  - **Masandaki Dosya:** makam sahibine günde en çok bir olay (86 olay, üçer yol; son 36 saatte girene, 09–21). Kıdem ve cüzdan parası YOK. Hazine etkisi bütün oyunda günde en çok 6 milyar ₺ (`makam_dosya_ayar.hazine_gunluk_tavan`). SQL kapalı kurar, canlıda AÇIK (`update oyun.makam_dosya_ayar set acik=true`; kapatmak: `false`). Bildirimi telefona da gider (kişi başına günde bir).
+  - **Ekran:** Görev Masası önce yapılabilir görevleri gösterir, bekleyenler katlanır; Bakanlık Masası'nda "Hazine'ye gelir getirenler" başlığı en üstte.
+  - İçerik `gelistirici/icerik/`; SQL'i `python3 gelistirici/build/makam_gorev_uret.py` üretir, elle düzenlenmez. Test `test/makam_dosya_arayuz.js`.
+- **Yılın Enleri (`zz_20261225_yilin_enleri_yasakli.sql`):** oylama ile tören arasında yasaklanan aday ödül almaz; dal açıklanmadan hemen önce sona düşer, ödül sıradakine geçer. Oy sayıları değişmez.
+- **Canlı migration:** `yilin_enleri_yasakli_20261225`, `makam_gorevleri_20261225`; değişen işlevlerin eski hâli `bakim.fonksiyon_yedek`'te ('makam_gorevleri oncesi 25.12.2026').
+- **Yayınlanmayan gece paketi** (Sandık Kâhini, engelli makamı, halk alışverişi, siyasi duruş/plaka, hızlandırma, aday hatırlatması, borsa düğmeleri): Ercan'ın onayı yok, depoda değil.
+
 ## 24.12.2026 — "İFLAS RİSKİ" ROZETİ (DenizUlaş, yalnız sunucu)
 - #3465'te kırmızı "Kasa eriyor" yazısı düzelmişti ama Yönetim kartındaki rozet sunucudan (`pazar_danisman`) geldiği için kalmıştı. Artık rozet de yalnız kasa < sermayenin %25'i VE haftalık tahmin zarardaysa çıkar. Kazanç hesabı değişmedi.
 - **CANLIDA** `iflas_riski_karda_20261224`.

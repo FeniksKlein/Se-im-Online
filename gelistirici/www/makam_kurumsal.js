@@ -54,9 +54,12 @@
   };
   var ik = function (kat) { return KAT_IK[kat] || KAT_IK.Program; };
   var MAKAM_AD = { cb: 'Cumhurbaşkanlığı', cb_yardimcisi: 'Cumhurbaşkanı Yardımcılığı', vali: 'Valilik', bakan: 'Bakanlık', tbmm: 'TBMM Başkanlığı', mv: 'Milletvekilliği', bel: 'Belediye Başkanlığı', bakan_yrd: 'Bakan Yardımcılığı', bel_yrd: 'Belediye Başkan Yardımcılığı', vali_yrd: 'Vali Yardımcılığı', asgari_kom: 'Asgari Ücret Tespit Komisyonu',
-    gb: 'Genel Başkanlık', gby: 'Genel Başkan Yardımcılığı', il_bsk: 'İl Başkanlığı', oda_bsk: 'Ticaret Odası Başkanlığı', baro_bsk: 'Baro Başkanlığı', elci: 'Büyükelçilik' }; // 22.12.2026: parti, oda, baro, büyükelçilik
+    gb: 'Genel Başkanlık', gby: 'Genel Başkan Yardımcılığı', il_bsk: 'İl Başkanlığı', oda_bsk: 'Ticaret Odası Başkanlığı', baro_bsk: 'Baro Başkanlığı', elci: 'Büyükelçilik',
+    bskv: 'TBMM Başkanvekilliği', grup_bskv: 'Grup Başkanvekilliği', ym_uye: 'Yüksek Mahkeme Üyeliği', tcmb_bsk: 'Merkez Bankası Başkanlığı', cb_sozcu: 'Cumhurbaşkanlığı Sözcülüğü', hk_sozcu: 'Hükûmet Sözcülüğü',
+    parti_sozcu: 'Parti Sözcülüğü', kol_bsk: 'Parti Kolu Başkanlığı', pdk_uye: 'Disiplin Kurulu Üyeliği', dernek_bsk: 'Dernek Başkanlığı', sendika_bsk: 'Sendika Başkanlığı' }; // 25.12.2026: son 11 makam
+  // 22.12.2026: parti, oda, baro, büyükelçilik
   // 22.12.2026: devlet makamı olmayanların beratında "Türkiye Cumhuriyeti" yazmaz; katılımı bir kitleye özel programlar "herkese açık" demez
-  var SIVIL = { gb: 1, gby: 1, il_bsk: 1, oda_bsk: 1, baro_bsk: 1 };
+  var SIVIL = { gb: 1, gby: 1, il_bsk: 1, oda_bsk: 1, baro_bsk: 1, parti_sozcu: 1, kol_bsk: 1, pdk_uye: 1, dernek_bsk: 1, sendika_bsk: 1 };
   var KITLE_AD = { parti: 'parti üyelerine açık; ', parti_il: 'ildeki parti üyelerine açık; ', baro: 'baroya kayıtlı avukatlara açık; ' };
   var ETKI_AD = { buyume: 'Büyüme', enflasyon: 'Enflasyon', issizlik: 'İşsizlik', memnuniyet: 'Ülke memnuniyeti', gelisim: 'İl gelişimi', hazine: 'Hazine' };
 
@@ -93,13 +96,18 @@
     var kay = { hazine: 'Hazine', bakanlik: 'bakanlık kasası', belediye: 'belediye kasası' }[pr.kaynak] || '';
     return sayi(pr.maliyet, pr.maliyet < 1 ? 3 : 1) + ' milyar ₺ · ' + kay;
   }
+  // 25.12.2026: para getiren görev kartta belli olsun
+  function gelirYaz(pr) {
+    var hz = Number(pr.etki && pr.etki.hazine) || 0, bg = pr.ek && Number(pr.ek.bel_gelir) || 0;
+    return hz > 0 ? '<span class="dk-gelir">Hazine’ye +' + hz.toLocaleString('tr-TR') + ' milyar ₺</span>' : bg > 0 ? '<span class="dk-gelir">Belediye kasasına ' + sayi(bg, 1) + ' günlük gelir</span>' : '';
+  }
   function programKart(m, pr) {
     var hazir = !pr.hazir || new Date(pr.hazir).getTime() <= simdiMs();
     var para = pr.kaynak === 'yok' || !pr.maliyet || m.kasa == null || Number(m.kasa) >= Number(pr.maliyet);
     return '<button type="button" class="dk-prog' + (hazir ? '' : ' bekle') + '" data-dk-prog="' + esc(pr.kod) + '" data-dk-makam="' + esc(m.makam) + '">' +
       '<span class="dk-prog-ik k-' + esc(pr.kategori) + '">' + ik(pr.kategori) + '</span>' +
       '<span class="dk-prog-g"><small>' + esc(pr.kategori) + '</small><b>' + esc(pr.ad) + '</b><em>' + esc(pr.aciklama) + '</em>' +
-      '<span class="dk-prog-alt"><span>' + esc(maliyetYaz(pr)) + '</span>' +
+      gelirYaz(pr) + '<span class="dk-prog-alt"><span>' + esc(maliyetYaz(pr)) + '</span>' +
       (hazir ? (para ? '<i class="ok">Düzenlenebilir</i>' : '<i class="kotu">Kasa yetersiz</i>') : '<i>' + esc(kalanYaz(pr.hazir)) + ' sonra</i>') + '</span></span></button>';
   }
   // 17.12.2026: secenek.suz(program) → yalnız süzgeçten geçen programlar; secenek.baslik → üst satır yazısı
@@ -110,11 +118,15 @@
     return ls.map(function (m) {
       var gruplar = {}, progs = (m.programlar || []).filter(function (p) { return !secenek.suz || secenek.suz(p); });
       if (!progs.length) return '';
-      progs.forEach(function (p) { (gruplar[p.kategori] = gruplar[p.kategori] || []).push(p); });
+      // 25.12.2026: görev sayısı arttı; önce şimdi yapılabilenler, bekleme süresindekiler tek satırda katlanır
+      var bekler = progs.filter(function (p) { return p.hazir && new Date(p.hazir).getTime() > simdiMs(); }).sort(function (a, b) { return new Date(a.hazir) - new Date(b.hazir); });
+      progs.forEach(function (p) { if (bekler.indexOf(p) < 0) (gruplar[p.kategori] = gruplar[p.kategori] || []).push(p); });
       return '<section class="dk-ajanda" data-dk="ajanda"><header class="dk-bolum"><span class="dk-muhur kucuk">' + MUHUR + '</span><div><small>' + esc(secenek.baslik || ((MAKAM_AD[m.makam] || '') + ' · makam ajandası')) + '</small><b>' + esc(m.unvan || '') + '</b></div>' +
         (m.kasa != null ? '<span class="dk-kasa"><small>' + (m.makam === 'cb' ? 'Hazine' : 'Kasa') + '</small>' + sayi(m.kasa, m.makam === 'bel' ? 3 : 1) + ' milyar ₺</span>' : '') + '</header>' +
         '<p class="dk-not">' + esc(secenek.not || 'Tören, ziyaret, kabul ve nişan programları kayda geçer; Resmî Gazete ve protokol akışında yayımlanır. Açık törenlere oyuncular katılıp kıdem kazanır.') + '</p>' +
         Object.keys(gruplar).map(function (g) { return '<div class="dk-grup"><h4>' + esc(g) + '</h4><div class="dk-proglar">' + gruplar[g].map(function (p) { return programKart(m, p); }).join('') + '</div></div>'; }).join('') +
+        (bekler.length === progs.length ? '<p class="dk-not">Şimdilik bütün görevlerini yaptın. İlk görev ' + esc(kalanYaz(bekler[0].hazir)) + ' sonra yeniden açılır.</p>' : '') +
+        (bekler.length ? '<details class="dk-bekleyen"><summary>Bekleme süresindeki ' + bekler.length + ' görev</summary><div class="dk-proglar">' + bekler.map(function (p) { return programKart(m, p); }).join('') + '</div></details>' : '') +
         '</section>';
     }).join('');
   }
@@ -128,7 +140,7 @@
       '<small>' + esc(x.unvan || '') + ' ' + '<a class="bag" href="#" onclick="oyuncuKart(\'' + esc(x.kad) + '\');return false">' + esc(x.kad) + '</a>' +
       (x.hedef ? ' → <a class="bag" href="#" onclick="oyuncuKart(\'' + esc(x.hedef) + '\');return false">' + esc(x.hedef) + '</a>' : '') + '</small>' +
       (x.metin ? '<q>' + esc(x.metin) + '</q>' : '') +
-      '<span class="dk-akis-alt">' + esc(saatYaz(x.zaman)) + (x.katilimci ? ' · ' + x.katilimci + ' katılımcı' : '') + (x.acik ? ' · <i>' + (x.makam === 'tbmm' ? 'herkese açık, dinleyici locasından izlenir; ' : x.makam === 'baro_bsk' && x.kod !== 'br_danisma' ? KITLE_AD.baro : (x.makam === 'gby' || x.makam === 'il_bsk') ? (x.il ? KITLE_AD.parti_il : KITLE_AD.parti) : 'herkese açık tören; ') + 'katılım ' + esc(kalanYaz(x.katilim_bit)) + ' daha açık</i>' : '') + '</span></div>' +
+      '<span class="dk-akis-alt">' + esc(saatYaz(x.zaman)) + (x.katilimci ? ' · ' + x.katilimci + ' katılımcı' : '') + (x.acik ? ' · <i>' + (x.makam === 'tbmm' ? 'herkese açık, dinleyici locasından izlenir; ' : x.makam === 'baro_bsk' && x.kod !== 'br_danisma' ? KITLE_AD.baro : (x.makam === 'gby' || x.makam === 'il_bsk' || x.makam === 'kol_bsk' || x.makam === 'parti_sozcu' || x.makam === 'pdk_uye') ? (x.il ? KITLE_AD.parti_il : KITLE_AD.parti) : 'herkese açık tören; ') + 'katılım ' + esc(kalanYaz(x.katilim_bit)) + ' daha açık</i>' : '') + '</span></div>' +
       (acik ? (x.katildim ? '<span class="dk-katildi">' + (x.makam === 'tbmm' ? 'İzledin' : 'Katıldın') + '</span>' : (yerel ? '<button type="button" class="dk-katil" data-dk-katil="' + Number(x.id) + '">' + (x.makam === 'tbmm' ? 'İzleyici olarak katıl' : 'Davetli olarak katıl') + '</button>' : '')) : '') + '</div>';
   }
   function protokolHtml(v, sinir) {
@@ -435,6 +447,8 @@
     '.dk-prog{display:flex;gap:11px;width:100%;padding:11px;border-radius:13px;border:1px solid rgba(217,178,91,.18);background:rgba(8,12,30,.45);color:var(--txt);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,background .2s}',
     '.dk-prog:active{transform:scale(.99);background:rgba(217,178,91,.08)}.dk-prog.bekle{opacity:.62}',
     '.dk-prog-ik{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#1b1607;background:linear-gradient(135deg,' + G2 + ',#b8913f);box-shadow:0 6px 14px -8px rgba(217,178,91,.9)}.dk-prog-ik svg{width:21px;height:21px}',
+    '.dk-gelir{display:inline-block;align-self:flex-start;justify-self:start;margin-top:7px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:800;line-height:1.35;background:rgba(52,201,138,.18);color:#7fe0b3}',
+    '.dk-bekleyen{margin-top:14px}.dk-bekleyen summary{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:13px;border:1px solid rgba(255,255,255,.14);font-size:15px;font-weight:750;cursor:pointer}.dk-bekleyen[open] summary{margin-bottom:10px}',
     '.dk-prog-ik.k-Diplomasi,.dk-akis-ik.k-Diplomasi{background:linear-gradient(135deg,#9fd0ff,#4f86d9);color:#0b1a33}',
     '.dk-prog-ik.k-Nişan,.dk-akis-ik.k-Nişan{background:linear-gradient(135deg,#ffd9de,#c43d55);color:#2b0710}',
     '.dk-prog-ik.k-Kabul,.dk-akis-ik.k-Kabul{background:linear-gradient(135deg,#d7ccff,#7d63e8);color:#150b38}',

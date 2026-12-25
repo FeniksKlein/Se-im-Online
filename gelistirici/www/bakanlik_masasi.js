@@ -802,7 +802,10 @@
     if ((v.politikalar || []).length) h += '<div class="bmv-bas" id="bmvPolitika"><h3>Politikalar</h3><span>Kalıcı ayar · Resmî Gazete</span></div><div class="bmv-pol">' + (typeof politikaKartlari === "function" ? politikaKartlari(v.politikalar) : "") + '</div>' +
       '<p class="bmv-not" style="margin-top:0">Bu ayarlar oyuncuların cüzdanına doğrudan yansır. Yeni değeri yazınca bütçeye etkisi hemen hesaplanır.</p>';
     if (!ls.length) return h + '<div class="bmv-liste" style="margin-top:12px"><div class="bmv-bos">Bu bakanlığın icraatı yok.</div></div>';
-    if (hazir.length) h += '<div class="bmv-bas"><h3>Uygulanabilir</h3><span>' + hazir.length + ' icraat</span></div>' + hazir.map(function (i) { return icraatKart(i, v); }).join("");
+    // 25.12.2026: Hazine'ye para getiren icraatlar kendi başlığında, en üstte
+    var gelir = hazir.filter(function (i) { return Number(i.etki && i.etki.hazine) > 0; }), diger = hazir.filter(function (i) { return gelir.indexOf(i) < 0; });
+    if (gelir.length) h += '<div class="bmv-bas"><h3>Hazine’ye gelir getirenler</h3><span>' + gelir.length + ' icraat</span></div>' + gelir.map(function (i) { return icraatKart(i, v); }).join("");
+    if (diger.length) h += '<div class="bmv-bas"><h3>' + (gelir.length ? 'Diğer uygulanabilir icraatlar' : 'Uygulanabilir') + '</h3><span>' + diger.length + ' icraat</span></div>' + diger.map(function (i) { return icraatKart(i, v); }).join("");
     if (yur.length) h += '<div class="bmv-bas"><h3>Yürürlükte</h3><span>' + yur.length + '</span></div><div class="bmv-liste">' + yur.map(function (i) { return kisaIcraat(i, true); }).join("") + '</div>';
     if (bek.length) h += '<div class="bmv-bas"><h3>Bekleme süresinde</h3><span>' + bek.length + '</span></div><div class="bmv-liste">' + bek.map(function (i) { return kisaIcraat(i, false); }).join("") + '</div>';
     return h + '<p class="bmv-not">İcraat bedeli bakanlık kasasından düşer, etkisi hemen işler. Her icraat bekleme süresi dolunca yeniden uygulanabilir.</p>';
