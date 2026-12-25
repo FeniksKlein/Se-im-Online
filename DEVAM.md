@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 25.12.2026 — 2026.12.25-6 · ARA SEÇİMDE MİLLETVEKİLİ ADAYLIK TEKLİFİ (Ercan: "GB ya da GBY teklif etsin, kabul ederse aday olsun… Yayına al")
+- **Kural:** GB / GB vekili / seçim ya da teşkilat yetkili GBY, başvurmamış ve milletvekili olmayan üyesine boş sandalyesi olan ilden adaylık teklif eder. Kabul → ücretsiz aday; ret → aday olmaz, aynı ilden yeniden teklif edilemez. Süre: başvuru açılışından `sira_bit`e (oy günü 06.00) kadar.
+- **Sınırlar:** ilde bekleyen teklif ≤ boş sandalye; üye başına seçimde en çok 3 teklif; pasif üyeye gönderilmez.
+- **Ön seçimli parti:** sandık açılmadan kabul eden ön seçime girer; sonra kabul eden `ara_mv_basvuru.on_disi=true`, pusulaya girmez, sıranın altına eklenir.
+- **SQL** `zz_20261225_ara_mv_teklif.sql` (canlı migration `ara_mv_teklif_20261225` + `ara_mv_teklif_baglanti_20261225`; eski işlevler `bakim.fonksiyon_yedek`'te). Tablo `oyun.ara_mv_teklif`.
+- **Ekran** `ara_secim.js` ("Üyeye adaylık teklif et", "Sana adaylık teklifi var"). Gelen teklif Bildirimler'deki davet kartında da çıkar (kimlik 950000000000 + id), eski sürümler de yanıtlar. Test `ara_secim_arayuz.js` 6b.
+
 ## 25.12.2026 — 2026.12.25-5 · MAKAM GÖREVLERİ + YILIN ENLERİ DÜZELTMESİ (Ercan: "Yayınla")
 - **MAKAM GÖREVLERİ — `zz_20261225_makam_gorevleri.sql` + `makam_dosya.js` (Ercan 25.12: "oyundaki tüm makamlara yeni bir sürü görevler… kabineye hazineye para getirecek görevler… en basit makama dahi").** Elçilik Dosyası'nın yerine geçti (#2942, #3072, #3485).
   - **Gelir icraatları:** 44 yeni icraat, adı "Gelir: …", kodu `gel_<bakanlık>_<kod>`; her bakanlığa Hazine'ye para getiren iş. Haftalık kuramsal tavan ~164 milyar ₺.

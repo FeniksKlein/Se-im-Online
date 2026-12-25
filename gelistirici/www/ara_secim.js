@@ -27,7 +27,7 @@
   var ac = function (fn) { if (typeof ekranAc === 'function') ekranAc(fn); else fn(); };
   var rpc = function (ad, arg) { return API.rpc(ad, arg || {}); };
 
-  var S = { d: null, at: 0, istek: null, sira: {}, on: [] };
+  var S = { d: null, at: 0, istek: null, sira: {}, on: [], tk: { il: 0, ara: '', no: 0 } };
 
   var ASAMA = {
     yakinda: ['Başvurular yakında', 'altin'], basvuru: ['Başvuru açık', 'altin'], onsecim: ['Parti ön seçimleri', 'altin'], sira: ['Genel başkanlar sıralıyor', ''],
@@ -64,6 +64,9 @@
       '.as-aday button{flex:none;width:44px;height:44px;border-radius:11px;border:1px solid var(--line2,rgba(164,184,255,.22));background:transparent;color:inherit;font-size:18px;font-weight:800;cursor:pointer}',
       '.as-aday button.cik{width:auto;padding:0 10px;font-size:13.5px}',
       '.as-aday button[disabled]{opacity:.3}',
+      '.as-tk label{display:block;font-size:15px;font-weight:700;margin:12px 0 6px}',
+      '.as-tk select,.as-tk input{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line2,rgba(164,184,255,.22));background:#141a33;color:#eef1f8;color-scheme:dark;font:inherit;font-size:16px}',
+      '.as-tk option{background:#141a33;color:#eef1f8}.as-tk .as-aday button.cik{min-height:46px;padding:0 14px}',
       '.as-liste-parti{margin-top:8px;font-size:14.5px;line-height:1.5}'
     ].join('');
     document.head.appendChild(s);
@@ -94,6 +97,8 @@
     if (!d) return '';
     if (d.plan) return planGiris(d.plan);
     if (!d.var) return '';
+    var gt = (d.ben && d.ben.teklifler) || [];
+    if (gt.length) return '<button type="button" class="as-giris" onclick="araSecimAc()"><div style="flex:1;min-width:0"><b>Sana milletvekili adaylığı teklif edildi</b><small>' + esc(gt[0].il_ad) + ' · ' + esc(gt[0].parti.kisa) + ' · dokun, kabul et ya da reddet · son ' + esc(zaman(gt[0].son_tarih)) + '</small></div><span class="as-ok">›</span></button>';
     var s = d.secim, a = ASAMA[s.asama] || ['', ''], alt = '';
     if (s.asama === 'yakinda') alt = d.toplam_bos + ' boş sandalye · başvuru ' + zaman(s.basvuru_bas) + '’de açılıyor';
     else if (s.asama === 'basvuru') alt = d.toplam_bos + ' boş sandalye · il seç, başvur · son ' + zaman(s.basvuru_bit);
@@ -135,6 +140,7 @@
       var kim = bv.parti ? esc(bv.parti.kisa) + ' aday adayı' : 'Bağımsız aday';
       h += '<div class="as-not iyi"><b>Başvurun alındı: ' + esc(bv.il_ad) + ' · ' + kim + '</b><br>' +
         (bv.listede ? (bv.liste_sira ? 'Listede ' + bv.liste_sira + '. sıradasın.' : 'Adaylığın kesinleşti.')
+          : bv.on_disi ? 'Teklifi ön seçim başladıktan sonra kabul ettin; ön seçim sırasının altına eklenirsin. Genel Başkan sırayı ' + esc(zaman(s.sira_bit)) + '’ya kadar değiştirebilir.'
           : bv.parti && onlu ? (d.onsecim.sonuclar ? 'Ön seçim sonuçlandı' + (bv.sira ? '; listede ' + bv.sira + '. sıradasın.' : '.') + ' Listeler ' + esc(zaman(s.sira_bit)) + '’de kesinleşir.'
               : 'Sıralamayı parti üyeleri ön seçimde belirleyecek (' + esc(zaman(s.onsecim_bas)) + ' – ' + esc(saat(s.onsecim_bit)) + ').')
           : bv.parti ? (s.asama === 'basvuru' ? 'Başvurular kapanınca sıralamayı Genel Başkan yapacak.' : 'Sıralamayı Genel Başkan yapıyor; listeler ' + zaman(s.sira_bit) + '’de kesinleşir.')
@@ -173,6 +179,77 @@
     return '<div class="kart"><h2>Boş sandalyeler</h2><div class="alt">' + (d.iller || []).length + ' ilde toplam ' + Number(d.toplam_bos) + ' sandalye</div>' +
       (l || '<div class="bos">Boş sandalye yok.</div>') + '</div>';
   }
+
+  /* ---------- adaylık teklifi (25.12.2026) ---------- */
+  function gelenTeklifHtml(d) {
+    var l = (d.ben && d.ben.teklifler) || [];
+    if (!l.length) return '';
+    return '<div class="kart as-tk"><h2>Sana adaylık teklifi var</h2>' + l.map(function (x) {
+      return '<div class="as-not iyi"><b>' + esc(x.il_ad) + ' milletvekili adaylığı · ' + esc(x.parti.kisa) + '</b><br>' + esc(x.unvan) + ' ' + esc(x.gonderen) + ' teklif etti. O ilde yaşaman gerekmez, ücret ödemezsin. Kabul etmezsen aday olmazsın. Son yanıt: ' + esc(zaman(x.son_tarih)) + '.' +
+        (x.gorev ? '<br><b>Dikkat:</b> Seçilirsen ' + esc(x.gorev) + ' sona erer ve geri verilmez.' : '') + '</div>' +
+        '<button type="button" class="btn altin" style="margin-top:10px" onclick="araSecimTeklifYanit(' + Number(x.id) + ',true)">Kabul et, aday ol</button>' +
+        '<button type="button" class="btn ikinci" onclick="araSecimTeklifYanit(' + Number(x.id) + ',false)">Reddet</button>';
+    }).join('') + '</div>';
+  }
+  var TK_DURUM = { bekliyor: 'yanıt bekleniyor', kabul: 'kabul etti', ret: 'reddetti', gecersiz: 'geçersiz' };
+  function teklifMasaHtml(d) {
+    var m = d.gb && d.gb.teklif; if (!m || (!m.acik && !(m.liste || []).length)) return '';
+    var h = '<div class="kart as-tk"><h2>Üyeye adaylık teklif et</h2>';
+    if (m.acik) {
+      var il = d.iller || [];
+      if (!il.some(function (x) { return x.il_id === S.tk.il; })) S.tk.il = 0;
+      h += '<div class="as-not">Başvurmamış bir üyeni milletvekili adayı yapmak için teklif gönder. Kabul ederse aday olur, etmezse olmaz. Son: ' + esc(zaman(m.son)) + '.</div>' +
+        '<label for="as-tk-il">1. İl seç</label><select id="as-tk-il" onchange="araSecimTeklifIl(this.value)"><option value="0">Boş sandalyesi olan il</option>' +
+        il.map(function (x) { return '<option value="' + Number(x.il_id) + '"' + (x.il_id === S.tk.il ? ' selected' : '') + '>' + esc(x.ad) + ' · ' + Number(x.bos) + ' boş</option>'; }).join('') + '</select>' +
+        '<div id="as-tk-uye"' + (S.tk.il ? '' : ' hidden') + '><label for="as-tk-ara">2. Üye seç</label><input id="as-tk-ara" type="search" autocomplete="off" placeholder="Üye adı ara" value="' + esc(S.tk.ara) + '" oninput="araSecimTeklifAra(this.value)"><div id="as-tk-liste" aria-live="polite"></div></div>';
+    }
+    if ((m.liste || []).length) h += '<div class="alt" style="margin-top:14px">Gönderdiğin teklifler</div>' + m.liste.map(function (x) {
+      return '<div class="as-aday' + (x.durum === 'bekliyor' || x.durum === 'kabul' ? '' : ' disari') + '"><div class="o"><b>' + esc(x.ad) + '</b><div>' + esc(x.il_ad) + ' · ' + esc(TK_DURUM[x.durum] || x.durum) + '</div></div>' +
+        (x.durum === 'bekliyor' && m.acik ? '<button type="button" class="cik" onclick="araSecimTeklifGeri(' + Number(x.id) + ')">Geri al</button>' : '') + '</div>';
+    }).join('');
+    return h + '</div>';
+  }
+  function teklifUyeler() {
+    var y = document.getElementById('as-tk-liste'); if (!y || !S.tk.il) return;
+    var no = ++S.tk.no; y.innerHTML = '<div class="alt" style="padding:12px 0">Üyeler yükleniyor…</div>';
+    rpc('ara_mv_teklif_adaylar', { p_il: S.tk.il, p_ara: S.tk.ara || null }).then(function (l) {
+      var k = document.getElementById('as-tk-liste'); if (no !== S.tk.no || !k) return;
+      S.tk.liste = l || [];
+      k.innerHTML = S.tk.liste.map(function (x, i) {
+        return '<div class="as-aday' + (x.engel ? ' disari' : '') + '"><div class="o"><b>' + esc(x.ad) + '</b><div>' + (x.engel ? esc(x.engel) : 'Oturduğu il: ' + esc(x.il_ad || '–')) + '</div></div>' +
+          (x.engel ? '' : '<button type="button" class="cik" onclick="araSecimTeklifEt(' + i + ')">Teklif et</button>') + '</div>';
+      }).join('') + (S.tk.liste.length >= 40 ? '<div class="alt">İlk 40 üye gösteriliyor; diğerleri için adını ara.</div>' : '') ||
+        '<div class="bos">' + (S.tk.ara ? 'Bu adla uygun üye bulunamadı.' : 'Teklif gönderilebilecek üye yok.') + ' Milletvekilleri, başvurusu olanlar ve uzun süredir girmeyenler listelenmez.</div>';
+    }).catch(function (err) { var k = document.getElementById('as-tk-liste'); if (no === S.tk.no && k) k.innerHTML = '<div class="as-not uyari">' + esc(hataYaz(err)) + '</div>'; });
+  }
+  window.araSecimTeklifIl = function (v) {
+    S.tk.il = Number(v) || 0; var u = document.getElementById('as-tk-uye'); if (u) u.hidden = !S.tk.il; teklifUyeler();
+  };
+  var tkBekle = 0;
+  window.araSecimTeklifAra = function (v) { S.tk.ara = String(v || '').trim(); clearTimeout(tkBekle); tkBekle = setTimeout(teklifUyeler, 350); };
+  function yerindeCiz() { var y = window.scrollY; ciz(); try { window.scrollTo(0, y); } catch (_) {} }
+  window.araSecimTeklifEt = async function (i) {
+    var x = (S.tk.liste || [])[i], ilId = S.tk.il, il = ((S.d && S.d.iller) || []).filter(function (z) { return z.il_id === ilId; })[0]; if (!x || !il) return;
+    var tamam = typeof onayla === 'function' ? await onayla('Adaylık teklifi', '<b>' + esc(x.ad) + '</b> adlı üyene <b>' + esc(il.ad) + '</b> milletvekili adaylığı teklif edeceksin. Kabul ederse aday olur.', 'Teklif gönder') : true;
+    if (!tamam) return;
+    try { S.d = await rpc('ara_mv_teklif_et', { p_il: ilId, p_kad: x.kad }); S.at = Date.now(); S.tk.ara = ''; bildir('Teklif gönderildi: ' + x.ad); yerindeCiz(); }
+    catch (err) { bildir(hataYaz(err), true); }
+  };
+  window.araSecimTeklifGeri = async function (id) {
+    var tamam = typeof onayla === 'function' ? await onayla('Teklifi geri al', 'Yanıt bekleyen bu adaylık teklifini geri alacaksın.', 'Geri al', true) : true;
+    if (!tamam) return;
+    try { S.d = await rpc('ara_mv_teklif_geri', { p_id: id }); S.at = Date.now(); bildir('Teklif geri alındı.'); yerindeCiz(); }
+    catch (err) { bildir(hataYaz(err), true); }
+  };
+  window.araSecimTeklifYanit = async function (id, kabul) {
+    var x = ((S.d && S.d.ben && S.d.ben.teklifler) || []).filter(function (z) { return z.id === id; })[0]; if (!x) return;
+    var metin = kabul ? '<b>' + esc(x.il_ad) + '</b> ilinde <b>' + esc(x.parti.kisa) + '</b> milletvekili adayı olacaksın.' + (x.gorev ? '<br><br><b style="color:var(--gold2)">Dikkat:</b> Seçilirsen <b>' + esc(x.gorev) + '</b> sona erer ve geri verilmez.' : '')
+      : 'Teklifi reddedersen aday olmazsın.';
+    var tamam = typeof onayla === 'function' ? await onayla(kabul ? 'Teklifi kabul et' : 'Teklifi reddet', metin, kabul ? 'Kabul et' : 'Reddet', !kabul) : true;
+    if (!tamam) return;
+    try { S.d = await rpc('ara_mv_teklif_yanit', { p_id: id, p_kabul: !!kabul }); S.at = Date.now(); bildir(kabul ? 'Aday oldun: ' + x.il_ad : 'Teklifi reddettin.'); ciz(); }
+    catch (err) { bildir(hataYaz(err), true); }
+  };
 
   /* ---------- parti ön seçimi ---------- */
   function onHtml(d) {
@@ -279,6 +356,7 @@
       '• Milletvekili olmayan herkes aday olabilir; adayın o ilde oturması gerekmez. Bir oyuncu tek ilden başvurur.<br>' +
       (s.onsecim_bas ? '• Aday yöntemi ön seçim olan partide sırayı, o ilde oturan parti üyeleri ' + esc(zaman(s.onsecim_bas)) + ' – ' + esc(saat(s.onsecim_bit)) + ' arasında oylar; en geç oylamadan 24 saat önce üye olmak gerekir. Aday yöntemi atama olan partide sırayı Genel Başkan belirler. Genel başkanlar ' + esc(zaman(s.sira_bit)) + '’ya kadar sırayı değiştirebilir. Partisizler bağımsız aday olur.<br>' :
       '• Parti üyelerinin başvurusu Genel Başkana gider; sırayı o belirler, listeye almadığı aday seçime giremez. Partisizler bağımsız aday olur.<br>') +
+      '• Genel Başkan ya da seçim/teşkilat yetkili yardımcısı, başvurmamış bir üyeye ' + esc(zaman(s.sira_bit)) + '’ya kadar adaylık teklif edebilir; üye kabul ederse ücretsiz aday olur, etmezse olmaz.' + (s.onsecim_bas ? ' Ön seçim başladıktan sonra kabul eden, ön seçim sırasının altına eklenir.' : '') + '<br>' +
       '• Başvuru ücreti genel seçimdeki milletvekili aday adaylığı ücretiyle aynıdır ve iade edilmez.<br>' +
       '• Ara seçimde kullanılan oyların %' + esc(s.baraj) + '’sini (ittifakıyla birlikte) geçen partiler sandalye alır; sandalyeler il içinde D’Hondt usulüyle dağıtılır.<br>' +
       '• Seçilenler ' + esc(zaman(s.goreve_bas)) + '’de göreve başlar; mevcut milletvekilleri, Meclis görevleri ve hükümet değişmez.</div></details>';
@@ -296,7 +374,8 @@
     var ust = '<section class="as-ust"><h2>Milletvekili Ara Seçimi</h2><span class="rozet ' + a[1] + '">' + esc(a[0]) + '</span>' +
       '<p>' + (d.iller || []).length + ' ilde ' + Number(d.toplam_bos) + ' boş sandalye için seçim yapılıyor.</p>' + takvimHtml(s) + '</section>';
     var sonuc = s.asama === 'bitti' ? '<div class="kart"><button type="button" class="btn altin" onclick="ekranAc(function(){secimEkrani(' + Number(s.id) + ')})">Sonuçları gör</button></div>' : '';
-    iskelet('Ara Seçim', ust + sonuc + planHtml(d.plan) + benHtml(d) + onHtml(d) + gbHtml(d) + (s.kesin ? listelerHtml(d) : '') + illerHtml(d) + kuralHtml(d), { geri: true });
+    iskelet('Ara Seçim', ust + sonuc + planHtml(d.plan) + gelenTeklifHtml(d) + benHtml(d) + onHtml(d) + teklifMasaHtml(d) + gbHtml(d) + (s.kesin ? listelerHtml(d) : '') + illerHtml(d) + kuralHtml(d), { geri: true });
+    if (S.tk.il) teklifUyeler();
   }
 
   window.araSecimEkrani = async function () {

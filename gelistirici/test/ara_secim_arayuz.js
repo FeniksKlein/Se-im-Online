@@ -37,8 +37,8 @@ const shot = process.argv[2];
         return { var: true,
           secim: { id: 113103, asama: a, kesin, basvuru_bas: iso(t[0] * SA), basvuru_bit: iso(t[1] * SA), sira_bit: iso(t[2] * SA), oy_bas: iso(t[3] * SA), oy_bit: iso(t[4] * SA), sonuc_at: iso((t[4] + .5) * SA), goreve_bas: iso((t[4] + 2) * SA), baraj: 7 },
           iller: iller(), toplam_bos: 23,
-          ben: { il_id: 48, parti: ST.parti, vekil: ST.vekil, engel: ST.engel, oy_il: false, basvuru: ST.basvuru },
-          gb: ST.gb ? { parti: MBP, acik: a === 'sira', iller: [{ il_id: 20, ad: 'Denizli', bos: 4, karar: !!ST.karar[20],
+          ben: { il_id: 48, parti: ST.parti, vekil: ST.vekil, engel: ST.engel, oy_il: false, basvuru: ST.basvuru, teklifler: ST.gelen || [] },
+          gb: ST.gb ? { parti: MBP, teklif: { acik: ['basvuru', 'onsecim', 'sira'].includes(a) && !!ST.tk, son: iso(9 * SA), liste: ST.tk || [] }, acik: a === 'sira', iller: [{ il_id: 20, ad: 'Denizli', bos: 4, karar: !!ST.karar[20],
             basvurular: basv.map(x => Object.assign({}, x, { sira: ST.karar[20] ? (ST.sira[20].indexOf(x.id) >= 0 ? ST.sira[20].indexOf(x.id) + 1 : null) : null }))
               .sort((x, y) => (x.sira == null) - (y.sira == null) || (x.sira || 0) - (y.sira || 0)) }] } : null,
           listeler: kesin ? [{ il_id: 20, ad: 'Denizli', sandalye: 4, partiler: [Object.assign({}, MBP, { liste: [{ sira: 1, kad: 'kültigin', ad: 'Kültigin Kopuz' }, { sira: 2, kad: 'MuratBaşkan', ad: 'Murat Öner' }] })], bagimsizlar: [{ kad: 'Berat_Bozkurt', ad: 'Berat Bozkurt' }] },
@@ -49,6 +49,10 @@ const shot = process.argv[2];
         if (ad === 'ara_mv_durum') return durum();
         if (ad === 'ara_mv_basvur') { if (a.p_il === 34) throw new Error('Cüzdanında yeterli para yok (15.136 ₺ gerekli, cüzdanında 2.842 ₺ var).');
           ST.basvuru = { id: 9, il_id: a.p_il, il_ad: 'Denizli', parti: ST.parti, durum: 'aktif', neden: null, sira: null, basvuru_at: iso(0), ucret: 0, listede: false, liste_sira: null }; return durum(); }
+        if (ad === 'ara_mv_teklif_adaylar') { if (a.p_ara) window.sonAra = a.p_ara; return [{ kad: 'uye1', ad: 'Abdurrahman Gazi Çok Uzun Soyadlıoğulları', il_ad: 'Kahramanmaraş', engel: null }, { kad: 'uye2', ad: 'Veli Kaya', il_ad: 'Kars', engel: 'Hesabın en az 3 günlük olmalı.' }].filter(x => !a.p_ara || x.ad.includes(a.p_ara)); }
+        if (ad === 'ara_mv_teklif_et') { ST.tk.unshift({ id: 71, il_id: a.p_il, il_ad: 'Denizli', ad: 'Abdurrahman Gazi Çok Uzun Soyadlıoğulları', durum: 'bekliyor', zaman: iso(0) }); return durum(); }
+        if (ad === 'ara_mv_teklif_geri') { ST.tk = ST.tk.filter(x => x.id !== a.p_id); return durum(); }
+        if (ad === 'ara_mv_teklif_yanit') { ST.gelen = []; if (a.p_kabul) ST.basvuru = { id: 9, il_id: 20, il_ad: 'Denizli', parti: ST.parti, durum: 'aktif', on_disi: false, basvuru_at: iso(0) }; return durum(); }
         if (ad === 'ara_mv_geri_cek') { ST.basvuru = null; return durum(); }
         if (ad === 'ara_mv_sirala') { ST.karar[a.p_il] = true; ST.sira[a.p_il] = a.p_ids.slice(); return durum(); }
         if (ad === 'durum') return { profil: D.durum.profil, takvim: [], simdi: iso(0), ulke: {}, okunmamis: { bildirim: 0, ozel: 0 }, cb: null, cb_karar: null };
@@ -153,6 +157,34 @@ const shot = process.argv[2];
     await page.click('#icerik .as-aday.disari button.cik');   // listeye geri al
     await page.waitForFunction(() => document.querySelectorAll('#icerik .as-aday.disari').length === 0);
     await cek('siralama-kayit');
+
+    // 6b) Adaylık teklifi (25.12.2026): genel başkan gönderir / geri alır, üye kabul ya da reddeder
+    await page.evaluate(() => { ST.tk = [{ id: 70, il_id: 3, il_ad: 'Afyonkarahisar', ad: 'Ret Eden', durum: 'ret', zaman: new Date().toISOString() }]; }); await ac();
+    assert.equal(await page.isVisible('#as-tk-uye'), false, et('il seçilmeden üye listesi yok'));
+    await page.selectOption('#as-tk-il', '20'); await page.waitForSelector('#as-tk-liste .as-aday');
+    assert.equal(await page.$$eval('#as-tk-liste button', l => l.length), 1, et('engelli üyeye teklif düğmesi yok'));
+    const tkTasma = () => page.evaluate(() => [...document.querySelectorAll('.as-tk *')].filter(el => { const q = el.getBoundingClientRect(); return q.width > 0 && q.right > innerWidth + 1; }).map(el => el.className || el.tagName));
+    assert.deepEqual(await tkTasma(), [], et('teklif masası taşma'));
+    await cek('teklif-masasi');
+    await page.fill('#as-tk-ara', 'Abdur'); await page.waitForFunction(() => window.sonAra === 'Abdur' && document.querySelectorAll('#as-tk-liste .as-aday').length === 1);
+    await page.click('#as-tk-liste button'); await page.waitForSelector('#modal #evet'); await page.click('#modal #evet');
+    await page.waitForFunction(() => /yanıt bekleniyor/.test(document.getElementById('icerik').textContent));
+    assert.deepEqual(await page.evaluate(() => calls.filter(c => c.ad === 'ara_mv_teklif_et').map(c => c.a)), [{ p_il: 20, p_kad: 'uye1' }], et('teklif çağrısı'));
+    await cek('teklif-gonderildi');
+    await page.click('text=Geri al'); await page.waitForSelector('#modal #evet'); await page.click('#modal #evet');
+    await page.waitForFunction(() => !/yanıt bekleniyor/.test(document.getElementById('icerik').textContent));
+    const gelen = [{ id: 72, il_id: 20, il_ad: 'Denizli', parti: { id: 2, kisa: 'MBP', renk: '#ef8f00' }, gonderen: 'Furkan Uzunsoyadlıoğlu', unvan: 'Genel Başkan', son_tarih: new Date(Date.now() + 36e5).toISOString(), gorev: 'Uşak belediye başkanlığın' }];
+    for (const kabul of [false, true]) {
+      await page.evaluate((g) => { ST.gb = false; ST.vekil = false; ST.basvuru = null; ST.gelen = g; }, gelen); await ac();
+      assert.match(await page.textContent('#icerik'), /Sana adaylık teklifi var.*Uşak belediye başkanlığın sona erer/s, et('gelen teklif'));
+      assert.deepEqual(await tkTasma(), [], et('gelen teklif taşma'));
+      if (kabul) { await cek('gelen-teklif'); await page.evaluate(() => gundemEkrani()); await page.waitForFunction(() => /adaylığı teklif edildi/.test((document.getElementById('as-giris-yer') || {}).textContent || '')); await ac(); }
+      await page.click(kabul ? 'text=Kabul et, aday ol' : '.as-tk >> text=Reddet'); await page.waitForSelector('#modal #evet'); await page.click('#modal #evet');
+      await page.waitForFunction(() => !/Sana adaylık teklifi var/.test(document.getElementById('icerik').textContent));
+      assert.equal(/Başvurun alındı: Denizli/.test(await page.textContent('#icerik')), kabul, et('yanıt sonucu ' + kabul));
+    }
+    assert.deepEqual(await page.evaluate(() => calls.filter(c => c.ad === 'ara_mv_teklif_yanit').map(c => c.a)), [{ p_id: 72, p_kabul: false }, { p_id: 72, p_kabul: true }], et('yanıt çağrıları'));
+    await page.evaluate(() => { ST.tk = null; ST.basvuru = null; ST.gelen = []; });
 
     // 7) Kesin listeler
     await page.evaluate(() => { ST.asama = 'kesin'; ST.gb = false; ST.vekil = false; }); await ac();
