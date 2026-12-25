@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 25.12.2026 — 2026.12.25-7 · KALICI KURAL: BÜTÜN SEÇİMLERDE ADAYLIK TEKLİFİ (Ercan: "her genel seçimde, ara genel seçimde, belediye başkanlığı seçiminde kalıcı hale getir")
+- **Kural:** Parti, başvurmamış üyesini ancak teklifle aday yapar; kabul → aday, ret → aday değil. Genel, erken, belediye ve belediye ara seçimi `oyun.aday_teklif`; milletvekili ara seçimi `oyun.ara_mv_teklif` (2026.12.25-6). Başvurmuş üye eskisi gibi doğrudan listeye alınır/sıralanır.
+- **Süre:** başvuru açılışı → oy günü 06.00 (`mv_tamamlama_kapanis`; belediyede de aynı). Dönem: `aday_teklif_asama` (bas / oylama / tamamlama).
+- **Ön seçimli parti:** sandıktan önce kabul → ön seçime girer; oylama sürerken kabul → `durum='kabul', yerlesti=false`, `sonuclandir` sonunda `aday_teklif_bekleyenleri_yerlestir` boş yere ekler; sonuçtan sonra kabul → listenin sonuna.
+- **Eski atama:** `parti_aday_ata` ve `_liste_tamamla_ata` başvurmamış üyeyi artık doğrudan eklemez, `_aday_teklif_esitle` ile teklif açar (eski sürümlerde de böyle). Belediyede ikamet şartı yok.
+- **Sınırlar:** ilde bekleyen teklif ≤ boş yer (belediye 1), üye başına seçimde 3 teklif, aynı ilden ret sonrası yok, pasif üyeye yok; görevdeki belediye başkanına milletvekilliği teklif edilemez.
+- **SQL** `zz_20261225_aday_teklif_kalici.sql` (canlı migration `aday_teklif_kalici_20261225`, `aday_teklif_kalici_baglanti_20261225`; eski işlevler `bakim.fonksiyon_yedek`'te). **Ekran** `aday_teklif.js` (Partiler › Adaylık teklifleri). Bildirim kartı kimliği 960000000000 + id. Test `aday_teklif_arayuz.js`.
+
 ## 25.12.2026 — 2026.12.25-6 · ARA SEÇİMDE MİLLETVEKİLİ ADAYLIK TEKLİFİ (Ercan: "GB ya da GBY teklif etsin, kabul ederse aday olsun… Yayına al")
 - **Kural:** GB / GB vekili / seçim ya da teşkilat yetkili GBY, başvurmamış ve milletvekili olmayan üyesine boş sandalyesi olan ilden adaylık teklif eder. Kabul → ücretsiz aday; ret → aday olmaz, aynı ilden yeniden teklif edilemez. Süre: başvuru açılışından `sira_bit`e (oy günü 06.00) kadar.
 - **Sınırlar:** ilde bekleyen teklif ≤ boş sandalye; üye başına seçimde en çok 3 teklif; pasif üyeye gönderilmez.

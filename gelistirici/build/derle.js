@@ -164,6 +164,8 @@ for (const m of ['tbmm_salon.js','tbmm_merkez.js'])
   html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 // 02.12.2026: Milletvekili ara seçimi — Gündem kartı, il seçerek başvuru, genel başkan sıralama masası, kesin listeler (ara_mv_*). sandik.js'ten SONRA (sandikGundemHtml'i sarar).
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','ara_secim.js'),'utf8')+'</script></body>');
+// 25.12.2026: Adaylık teklifleri (aday_teklif_*) — Partiler ve Aday belirleme ekranındaki düğme; aday_belirleme.js'ten SONRA.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','aday_teklif.js'),'utf8')+'</script></body>');
 // 02.12.2026: Hükümet Sözcüsü (hukumet_sozcu_*) — hukumetHtml'i sarar, kartı Kabine'nin üstüne koyar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','hukumet_sozcu.js'),'utf8')+'</script></body>');
 // 03.12.2026: Cumhurbaşkanlığı Sözcüsü (cb_sozcu_*) — hukumet_sozcu.js'ten SONRA; kartı Hükümet Sözcüsü kartının üstüne koyar.

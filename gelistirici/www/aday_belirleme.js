@@ -56,6 +56,8 @@
   var gmv = function (p) { return (p && p.gercek_mv) || (p && p.mv); };
   var tmAcik = function (p) { return !!(p && p.tamamlama_mv && p.tamamlama_mv.yetkili); };
 
+  var teklifDugme = function (p) { return typeof window.adayTeklifDugme === 'function' ? window.adayTeklifDugme(p) : ''; };
+
   /* ------------------------------------------------ Partiler kartı */
   function kartHtml(p) {
     if (!p || !p.parti) return '';
@@ -66,12 +68,12 @@
       return '<div class="kart ab-kart">' + ust +
         (!p.belirlendi ? '<div class="ab-uyari">Genel Başkan olarak partinin aday belirleme yöntemini henüz seçmedin. Seçmezsen adaylar ön seçimle belirlenir.</div>' : '') +
         (tmAcik(p) ? '<div class="ab-uyari"><b>Liste tamamlama açık</b> · ' + esc(zaman(p.tamamlama_mv.son)) + "'e kadar. İllerde boş kalan milletvekili sıralarına parti üyelerini ekleyebilirsin.</div>" : '') +
-        '<button class="btn altin" onclick="adayBelirlemeAc()">' + (tmAcik(p) ? 'Listeleri tamamla' : (p.belirlendi ? 'Aday belirleme ve listeler' : 'Yöntemi seç')) + '</button></div>';
+        '<button class="btn altin" onclick="adayBelirlemeAc()">' + (tmAcik(p) ? 'Listeleri tamamla' : (p.belirlendi ? 'Aday belirleme ve listeler' : 'Yöntemi seç')) + '</button>' + teklifDugme(p) + '</div>';
     }
     return '<div class="kart ab-kart">' + ust +
       '<p class="alt">' + (p.mv === 'atama' || p.bel === 'atama'
         ? 'Genel Başkan ataması olan seçimde üye oylaması yapılmaz. Aday adaylığına başvurabilirsin; listeye alınıp alınmayacağını Genel Başkan belirler.'
-        : 'Ön seçimde partinin ildeki üyeleri oy verir; milletvekili listesi en çok oydan en aza sıralanır.') + '</p></div>';
+        : 'Ön seçimde partinin ildeki üyeleri oy verir; milletvekili listesi en çok oydan en aza sıralanır.') + '</p>' + teklifDugme(p) + '</div>';
   }
 
   function partilerKartiEkle() {
@@ -131,9 +133,10 @@
       '<button class="btn altin" id="abKaydet">Yöntemi kaydet</button></div>' +
       '<div class="kart"><h3 style="font-size:17px;font-weight:800">Takvim</h3>' + donemHtml(p.secim_mv, 'Milletvekili') + donemHtml(p.secim_bel, 'Belediye başkanlığı') +
       '<p class="kucuk" style="margin-top:8px">Sıra her zaman: önce adaylık başvurusu, sonra ön seçim (ya da Genel Başkan ataması), sonra genel seçim. Atama, başvurular açıldığı andan ön seçim süresi bitene kadar yapılır; süre bitince liste kesinleşir.</p></div>' +
+      (p.teklif_acik ? '<div class="kart ab-kart"><h3>Adaylık teklifi</h3><p>Başvurmamış bir üyen ancak teklifini kabul ederse aday olur. Aşağıdaki listelere eklediğin böyle üyelere de teklif kendiliğinden gider.</p>' + teklifDugme(p) + '</div>' : '') +
       (tmAcik(p) ? '<div class="kart ab-kart"><h3>Liste tamamlama</h3><p>' + esc(p.tamamlama_mv.aciklama) + '</p><p class="kucuk">Son: ' + esc(zaman(p.tamamlama_mv.son)) + '. İl listesinde ön seçimle (ya da atamayla) kesinleşen sıralar kilitlidir; yeni adaylar onların arkasına eklenir. Belediye başkanı, vali, il teşkilatı görevlisi, oda/baro/sendika başkanı ve hâkim olan üyeler eklenemez.</p></div>' : '') +
       ((p.mv === 'atama' || p.bel === 'atama')
-        ? '<div class="kart"><h3 style="font-size:17px;font-weight:800">İl il adaylar</h3><p class="alt">Milletvekili listesine partinin hangi ilde yaşarsa yaşasın bir üyesini koyabilirsin (ikamet şartı yok; bir kişi yalnız bir ilden aday olur). Belediye başkanı adayı yalnız o ilde kayıtlı üyelerden seçilir. Milletvekili listesi en fazla ilin sandalye sayısı kadar olur; sandalyeler seçimde D\'Hondt usulüyle bu sıraya göre dağıtılır.</p>' +
+        ? '<div class="kart"><h3 style="font-size:17px;font-weight:800">İl il adaylar</h3><p class="alt">Milletvekili listesine partinin hangi ilde yaşarsa yaşasın bir üyesini koyabilirsin (ikamet şartı yok; bir kişi yalnız bir ilden aday olur). Başvurmamış üyeye adaylık teklifi gider; kabul edince aday olur. Belediye başkanlığı için başka ildeki üyene Adaylık teklifleri ekranından teklif gönderebilirsin. Milletvekili listesi en fazla ilin sandalye sayısı kadar olur; sandalyeler seçimde D\'Hondt usulüyle bu sıraya göre dağıtılır.</p>' +
           (iller || '<div class="bos">Partinin üyesi olan il yok.</div>') + '</div>'
         : '');
     var b = document.getElementById('abKaydet');
@@ -180,7 +183,7 @@
     function yenile() {
       var ol = m.querySelector('#abListe');
       ol.innerHTML = secili.length ? secili.map(function (k, i) {
-        return '<li data-cv-kad="' + esc(k) + '"><b style="min-width:26px">' + (i + 1) + '.</b><span>' + esc(k) + (uyeBilgi[k] && uyeBilgi[k].basvurdu ? ' <small>(başvurdu)</small>' : '') + disEtiket(uyeBilgi[k]) + '</span>' +
+        return '<li data-cv-kad="' + esc(k) + '"><b style="min-width:26px">' + (i + 1) + '.</b><span>' + esc(k) + (uyeBilgi[k] && uyeBilgi[k].basvurdu ? ' <small>(başvurdu)</small>' : uyeBilgi[k] && uyeBilgi[k].teklif ? ' <small>(teklif gönderildi, yanıt bekleniyor)</small>' : '') + disEtiket(uyeBilgi[k]) + '</span>' +
           (v.tur === 'mv' ? '<button data-y="' + i + '" aria-label="Yukarı">↑</button><button data-a="' + i + '" aria-label="Aşağı">↓</button>' : '') +
           '<button data-s="' + i + '" aria-label="Listeden çıkar">✕</button></li>';
       }).join('') : '<li><span class="kucuk">Henüz aday yok. Aşağıdan üyeye dokun.</span></li>';
@@ -224,7 +227,7 @@
     k.onclick = function () {
       k.disabled = true; m.querySelector('#abLHata').textContent = '';
       API.rpc('parti_aday_ata', { p_tur: v.tur, p_il: v.il_id, p_kadlar: secili }).then(function () {
-        toast(secili.length ? 'Aday listesi kaydedildi.' : 'Liste boşaltıldı.'); modalKapat(); C.at = 0;
+        toast(secili.length ? 'Kaydedildi. Listede başvurmamış üye varsa ona adaylık teklifi gitti; kabul edince aday olur.' : 'Liste boşaltıldı.'); modalKapat(); C.at = 0;
         if (typeof yenidenCiz === 'function') yenidenCiz();
       }).catch(function (err) { m.querySelector('#abLHata').textContent = hata(err); k.disabled = false; });
     };
@@ -296,7 +299,7 @@
     k.onclick = function () {
       k.disabled = true; m.querySelector('#abTHata').textContent = '';
       API.rpc('parti_aday_ata', { p_tur: 'mv', p_il: v.il_id, p_kadlar: secili }).then(function () {
-        toast(secili.length ? 'Liste tamamlandı: ' + secili.length + ' aday eklendi.' : 'Eklenen adaylar çıkarıldı.'); modalKapat(); C.at = 0;
+        toast(secili.length ? 'Kaydedildi. Listede başvurmamış üye varsa ona adaylık teklifi gitti; kabul edince listeye girer.' : 'Eklenen adaylar çıkarıldı.'); modalKapat(); C.at = 0;
         if (typeof yenidenCiz === 'function') yenidenCiz();
       }).catch(function (err) { m.querySelector('#abTHata').textContent = hata(err); k.disabled = false; });
     };

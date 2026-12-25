@@ -630,6 +630,7 @@ const YUK = window.YUK = (function(){
   ["sirket_masasi","sirket_kapat_onizle"].forEach(f => OKU.add(f)); // 22.12.2026: Şirket Masası — yalnız okuyan çağrılar
   ["kurum_anket_merkez","kurum_anket_ozet"].forEach(f => OKU.add(f)); // 22.12.2026: Anketler — yalnız okuyan çağrılar (STABLE)
   ["kriz_masasi_merkez","kriz_masasi_detay","kriz_masasi_adaylar","mod_kurum_anketler"].forEach(f => OKU.add(f)); // 22.12.2026: Kriz Masası + anket denetimi — yalnız okuyan çağrılar (STABLE)
+  ["aday_teklif_durum","aday_teklif_uyeler"].forEach(f => OKU.add(f)); // 25.12.2026: adaylık teklifleri (STABLE)
   OKU.add("ara_mv_teklif_adaylar"); // 25.12.2026: ara seçimde teklif gönderilecek üye listesi (STABLE)
   ["yilin_enleri_durum","yilin_enleri_detay","yilin_enleri_ara","yilin_enleri_liste","yilin_enleri_arsiv","pusula_durum"].forEach(f => OKU.add(f)); // 22.12.2026: Yılın Enleri + Siyasi Pusula — yalnız okuyan çağrılar
   const onb = new Map(), ucusta = new Map();
@@ -3260,7 +3261,7 @@ async function bildirimEkrani(){
   D._haklar = haklar;
   const yayinTurAd = { cb: "Ulusa sesleniş", bakan: "Bakanlık açıklaması", parti: "Parti genelgesi", vekil: "Milletvekili mesajı", belediye: "Belediye duyurusu", aday: "Seçim propagandası" };
   iskelet("Bildirimler", `
-    ${(makamDavetleri.gelen || []).length ? `<div class="kart"><h2>Resmî makam davetlerin (${makamDavetleri.gelen.length})</h2><p class="alt">Makam görüşmesi yalnızca sen kabul edersen gerçekleşir. Yanıt vermezsen davet 72 saat sonunda geçersiz olur.</p>
+    ${(makamDavetleri.gelen || []).length ? `<div class="kart"><h2>Davet ve tekliflerin (${makamDavetleri.gelen.length})</h2><p class="alt">Görüşme, görev ya da adaylık yalnızca sen kabul edersen gerçekleşir. Yanıt vermezsen süresi dolunca geçersiz olur.</p>
       ${makamDavetleri.gelen.map(t => `<div class="liste-satir" style="display:block"><b>${e(t.unvan)} · ${e(t.gonderen)}</b><div class="kucuk">${e(t.metin || "Makamda görüşme daveti")} · ${zamanKisa(t.zaman)}</div>${/_yrd_ata$/.test(t.kod || "") && vekilMiyim() ? `<div class="kucuk" style="color:#ff8a7a;margin-top:6px">⚠️ Milletvekili olduğun için bu yardımcılık görevini kabul edemezsin (Anayasa m.82: milletvekili kamu görevi alamaz). Kabul etmek için önce milletvekilliğinden ayrılman gerekir.</div>` : ""}<div class="satir" style="gap:8px;margin-top:9px">
         <button class="btn altin" style="flex:1" onclick="resmiKabulYanit(${Number(t.id)},true,${/_yrd_ata$/.test(t.kod || "") ? 1 : 0})">Kabul et</button>
         <button class="btn ikinci" style="flex:1" onclick="resmiKabulYanit(${Number(t.id)},false)">Reddet</button>
@@ -3298,10 +3299,12 @@ async function resmiKabulYanit(id, kabul, yrd) {
     try { await durumYenile(); } catch (_) {}
     if (vekilMiyim()) { await onayla("Görev kabul edilemez", "Milletvekili olduğun için bakan, belediye başkanı ya da vali yardımcılığı görevini kabul edemezsin (Anayasa m.82: milletvekili kamu görevi alamaz). Bu görevi almak istiyorsan önce milletvekilliğinden ayrılman gerekir.", "Tamam"); return; }
   }
-  if (!await onayla("Makam görüşmesi", kabul ? "Kabul edersen davet protokole kaydedilir; görev teklifiyse göreve hemen başlarsın." : "Bu makam davetini reddetmek istiyor musun?", kabul ? "Kabul et" : "Reddet")) return;
+  const adaylik = Number(id) > 900000000000; // belediye / milletvekili adaylık teklifi
+  if (adaylik) { if (!await onayla("Adaylık teklifi", kabul ? "Teklifi kabul edip aday olacaksın." : "Teklifi reddedersen aday olmazsın.", kabul ? "Kabul et" : "Reddet")) return; }
+  else if (!await onayla("Makam görüşmesi", kabul ? "Kabul edersen davet protokole kaydedilir; görev teklifiyse göreve hemen başlarsın." : "Bu makam davetini reddetmek istiyor musun?", kabul ? "Kabul et" : "Reddet")) return;
   try {
     const yanit = await API.rpc("resmi_kabul_yanit", { p_id: Number(id), p_kabul: !!kabul });
-    toast(yanit.durum === "kabul" ? "Kabul ettin. Resmî kayda geçti." : yanit.durum === "ret" ? "Daveti reddettin. Makam sahibine bilgi verildi." : "Davetin süresi dolmuş.");
+    toast(adaylik && yanit.durum !== "suresi_doldu" ? (yanit.durum === "kabul" ? "Teklifi kabul ettin." : "Teklifi reddettin.") : yanit.durum === "kabul" ? "Kabul ettin. Resmî kayda geçti." : yanit.durum === "ret" ? "Daveti reddettin. Makam sahibine bilgi verildi." : "Davetin süresi dolmuş.");
     bildirimEkrani();
   } catch (err) { toast(hataCevir(err.message), true); }
 }

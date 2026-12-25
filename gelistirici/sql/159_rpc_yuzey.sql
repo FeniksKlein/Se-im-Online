@@ -141,6 +141,7 @@ declare
   izin text[] := array[
     -- 02.12.2026 milletvekili ara seçimi — kalıcı usul (sql/zz_20261202_ara_mv_secim.sql)
     'ara_mv_durum', 'ara_mv_basvur', 'ara_mv_geri_cek', 'ara_mv_sirala', 'ara_mv_on_oy', 'ara_mv_teklif_adaylar', 'ara_mv_teklif_et', 'ara_mv_teklif_geri', 'ara_mv_teklif_yanit',
+    'aday_teklif_durum', 'aday_teklif_uyeler', 'aday_teklif_et', 'aday_teklif_geri', 'aday_teklif_yanit', -- 25.12.2026 bütün seçimlerde adaylık teklifi
     'cb_aday_tekliflerim', 'cb_aday_teklif_cevap', 'mahkeme_aday_ol', 'mahkeme_aday_listesi', 'baro_mahkeme_ata', 'ysk_itiraz_dosyalari', 'ysk_secim_itiraz_ac', 'ysk_secim_itiraz_karar',
     'bakan_fezleke_listesi', 'bakan_fezleke_karar',
     'yarisma_durum', 'yarisma_katil', 'yarisma_soru', 'yarisma_cevap', 'yarisma_sonuc', 'yarisma_yonet', -- 09.12.2026: Siyaset Yarışması
