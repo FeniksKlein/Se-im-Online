@@ -3288,3 +3288,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **NPC kâr sınırı**: `sirket_insaat_portfoyu` artık `npc_sinir` (sınır, kalan, ilk açılış) ve satılmamış her bölümde `npc_net` (maliyet, vergi, kesinti, kasaya girecek) döndürür. Hesap `eko_konut_npc_tick` ile aynıdır; orada kural değişirse `oyun.konut_npc_net` de değişmeli. Kazanç dengesi değişmedi.
 - SQL `zz_20261226_elciler_kurulu_konut_net.sql` (canlıda, geri alınan denemeyle sınandı). Ekran: `sohbet_tasarim.js`, `index.html`, `mod_merkezi.js`, `sirket_tek_merkez.js`. Test: `insaat_npc_sinir_arayuz.js`.
 - Bilinen: `sohbet_tasarim_arayuz.js` 6. adım (eski Genel Kurul görünümü) bu değişiklikten önce de geçmiyordu.
+
+## 26.12.2026 · 2026.12.26-5 — Dernek seçiminde aday adı görünmüyordu; eşit payda şirket kontrolü (Destek #3583/#3690, #3685)
+- **Dernek seçimi** (`toplum_ek.js` `sosDernekPanel`): "Oy ver" düğmesi satırın tamamını kapladığı için aday adının genişliği 0'dı; oy verenler adları göremiyordu. 25 Aralık'taki sunucu değişikliği (`sos_dernek_durum`'a `ad`) bunu düzeltmemişti. Artık ad soyad görünür, oy verilen aday "Oyun bu adayda" yazar. Test: `dernek_secim_arayuz.js`.
+- **Eşit pay** (`zz_20261226_esit_pay_kontrol.sql`, canlıda; geri alınan denemeyle sınandı): `oyun.sirket_sahibi` en büyük pay eşitse hesap numarasına göre seçiyordu; şimdi yönetici (CEO) eşit ortaklardan biriyse o, değilse eski sıra. 6 şirkette kontrol yöneticiye geçti (321, 543, 551, 580, 735, 1411). Şirket hakkı uyarısı hakkı dolu ortağın adını yazar.
+- Bilinen: eşit paylı şirkette genel kurulla yönetici değişince şirket hakkı yeniden sınanmaz.

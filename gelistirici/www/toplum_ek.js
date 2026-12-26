@@ -133,9 +133,9 @@ async function sosDernekPanel(id){
   h+='<h3 style="margin:12px 0 6px">'+(tur==="baskan"?"Başkan adayları":"Yönetim kurulu adayları")+'</h3>';
   const adaylar=(s.adaylar||[]).filter(a=>a.gorev===tur);
   for(const a of adaylar){
-   h+='<div class="liste-satir"><div class="orta"><b>'+e(a.kad)+'</b>'+(s.durum==="bitti"?'<div class="kucuk">'+a.oy+' oy</div>':'')+'</div>'+
+   h+='<div class="liste-satir"><div class="orta"><b style="white-space:normal;overflow-wrap:anywhere">'+e(a.ad||a.kad)+'</b>'+((s.oylarim||{})[tur]===a.user_id?'<div class="kucuk">✓ Oyun bu adayda</div>':'')+(s.durum==="bitti"?'<div class="kucuk">'+a.oy+' oy</div>':'')+'</div>'+
     (s.durum==="acik"&&d.rolum&&s.oy_hakkim&&Date.now()>=new Date(s.aday_bit).getTime()&&Date.now()<new Date(s.oy_bit).getTime()?
-    '<button class="btn ikinci" onclick="sosDernekIslem(\'sos_dernek_oyla\',{p_secim:'+s.id+',p_gorev:\''+tur+'\',p_aday:\''+a.user_id+'\'},'+id+')">Oy ver</button>':'')+'</div>';
+    '<button class="btn ikinci" style="width:auto;flex:0 0 auto;margin:0;padding:11px 16px" onclick="sosDernekIslem(\'sos_dernek_oyla\',{p_secim:'+s.id+',p_gorev:\''+tur+'\',p_aday:\''+a.user_id+'\'},'+id+')">Oy ver</button>':'')+'</div>';
   }
   if(!adaylar.length)h+='<p class="alt">Henüz aday yok.</p>';
  }
