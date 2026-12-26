@@ -80,7 +80,7 @@ const shot = process.argv[2];
       await page.evaluate(() => { D.sekme = 'ekonomi'; D.yigin = []; sirketMasasiAc(); });
       await page.waitForSelector('#smzKap .smz-ozet');
       let t = await metin('#smzKap');
-      for (const x of ['Toplam kasa', '547.800 ₺', 'Günlük tahmini net', '+5.542 ₺', '2 / 4', 'Sıradaki işlerin', 'Satacak mal kalmadı', 'Haftada yaklaşık 11.800 ₺ zarar', 'Eskişehir şubesi zarar ediyor', '180.000 ₺ dağıtılabilir kâr', 'Oyunu bekleyen önerge', 'Kârda', 'Stok yok', 'Zararda', 'payın %30', 'Toplu işlem', '+ Yeni şirket kur', 'Ortaklık ve davetler'])
+      for (const x of ['Toplam kasa', '547.800 ₺', 'Payına düşen günlük net', '+6.185 ₺', '2 / 4', 'Sıradaki işlerin', 'Satacak mal kalmadı', 'Haftada yaklaşık 11.800 ₺ zarar', 'Eskişehir şubesi zarar ediyor', '180.000 ₺ dağıtılabilir kâr', 'Oyunu bekleyen önerge', 'Kârda', 'Stok yok', 'Zararda', 'payın %30', 'Toplu işlem', '+ Yeni şirket kur', 'Ortaklık ve davetler'])
         assert.ok(t.includes(x), `${w}: masada "${x}" yok`);
       assert.ok(!t.includes('Kahramanmaraş şubesi zarar'), 'kuruluş dönemindeki şube zararda sayılmamalı');
       await tasma('masa'); await foto('1_masa');

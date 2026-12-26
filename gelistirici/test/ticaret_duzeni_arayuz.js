@@ -18,10 +18,10 @@ function sahte() {
       alicilar: [{ id: 1, ad: 'Çok Uzun Adlı Bir Elektronik Mağazası Anonim Şirketi', il: 'Manisa', tur: 'elektronik', sahip: 'Oğuzhan', ayni_il: true }, { id: 2, ad: 'Gross Erciyes', il: 'Kayseri', tur: 'market', sahip: 'Muss', ayni_il: false }],
       alici_sayisi: 68, son_duyuru: null, duyuru_hakki: true, sonraki_duyuru: null };
     if (fn === 'fabrika_magazalara_duyur') return { alici: 42, sonraki: iso(simdi + 864e5) };
-    if (fn === 'elektronik_yerli_saticilar') return { sistem_alis: 11225.06, tavan: 12347.57, yonetici: true, saticilar: [
-      { fabrika: 323, ad: 'NiğTech', il: 'Niğde', sahip: 'tetik51', urun: 'powerbank', urun_ad: 'Powerbank', adet: 10, fiyat: 850, esdeger: 0.1223, birim: 6950.12, asgari: 9, uygun: true },
+    if (fn === 'elektronik_yerli_saticilar') return { sistem_alis: 11225.06, tavan: 12347.57, yonetici: true, hedefler: [{ kod: 'elektronik', ad: 'Elektronik ürün', alis: 11225.06, tavan: 12347.57 }, { kod: 'tek_laptop', ad: 'Dizüstü bilgisayar', alis: 26000, tavan: 28600 }, { kod: 'tek_ev_aleti', ad: 'Küçük ev aleti', alis: 2000, tavan: 2200 }], saticilar: [
+      { fabrika: 323, ad: 'NiğTech', il: 'Niğde', sahip: 'tetik51', urun: 'powerbank', urun_ad: 'Powerbank', adet: 10, fiyat: 850, esdeger: 0.1223, esdegerler: { elektronik: 0.1223, tek_laptop: 0.0523, tek_ev_aleti: 0.6667 }, birim: 6950.12, asgari: 9, uygun: true },
       { fabrika: 400, ad: 'Pahalı Tekno', il: 'İzmir', sahip: 'x', urun: 'telefon', urun_ad: 'Akıllı telefon', adet: 3, fiyat: 24000, esdeger: 1.4532, birim: 16515, asgari: 1, uygun: false }] };
-    if (fn === 'elektronik_yerli_tedarik') return { alinan: 9, elektronik_stok: 1, tutar: 7650, birim: 7650, sistem: 11225 };
+    if (fn === 'elektronik_yerli_tedarik_hedef') return { alinan: 9, elektronik_stok: 1, tutar: 7650, birim: 7650, sistem: 11225 };
     if (fn === 'piyasa_durum') return { saat: iso(simdi), cuzdan: 50000, makro: {}, islemler: [], varliklar: [
       { kod: 'ALTIN', ad: 'Gram Altın / TL', sinif: 'altin', fiyat: 5824.85, onceki: 5820, degisim: 0.08, komisyon_orani: 1.5, banka_alis: 5912.22, carsi: { fiyat: 5880.1, dukkan: 'Niziplioğlu Kuyumculuk', il: 'Şanlıurfa', sayi: 5 }, miktar: 2, maliyet: 9000, deger: 11649.7, gecmis: [5800, 5824] },
       { kod: 'TEKNO', ad: 'Teknoloji Hisseleri', sinif: 'hisse', fiyat: 204.5, onceki: 204.1, degisim: 0.2, komisyon_orani: 0.3, banka_alis: 205.1, carsi: null, miktar: 0, maliyet: 0, deger: 0, gecmis: [] }] };
@@ -65,14 +65,16 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     // 3) Elektronik Mağazası yerli tedarik
     await p.evaluate(() => ekranAc(() => elektronikYerliEkrani(77))); await p.waitForTimeout(400);
     t = await p.locator('#app').innerText();
-    assert.match(t, /NiğTech/); assert.match(t, /sistemden ucuz/); assert.match(t, /Bu fiyattan alınamaz/); assert.match(t, /En az 9 adet/);
+    assert.match(t, /NiğTech/); assert.match(t, /sistemden ucuz/); assert.match(t, /Bu fiyattan alınamaz/); assert.match(t, /satın alırken seçip/);
     assert.equal(await p.locator('button:has-text("Bu üründen satın al")').count(), 1);
     await p.click('button:has-text("Bu üründen satın al")'); await p.waitForSelector('#eyAdet');
     await p.fill('#eyAdet', '9'); await p.waitForTimeout(100);
     assert.match(await p.locator('#eyOnizleme').innerText(), /1 Elektronik ürün/);
     await p.screenshot({ path: `${klasor}/${gen}_yerli_modal.png` });
-    await p.click('#eyOk'); await p.waitForFunction(() => __son.some(x => x[0] === 'elektronik_yerli_tedarik'), null, { timeout: 4000 });
-    assert.deepEqual(await p.evaluate(() => __son.find(x => x[0] === 'elektronik_yerli_tedarik')[1]), { p_magaza: 77, p_fabrika: 323, p_urun: 'powerbank', p_adet: 9 });
+    assert.equal(await p.locator('#eyHedef option[value=tek_laptop]').getAttribute('disabled') !== null, true, 'stok yetmeyen seçenek kapalı olmalı');
+    await p.selectOption('#eyHedef', 'tek_ev_aleti'); assert.match(await p.locator('#eyOnizleme').innerText(), /6 Küçük ev aleti/);
+    await p.click('#eyOk'); await p.waitForFunction(() => __son.some(x => x[0] === 'elektronik_yerli_tedarik_hedef'), null, { timeout: 4000 });
+    assert.deepEqual(await p.evaluate(() => __son.find(x => x[0] === 'elektronik_yerli_tedarik_hedef')[1]), { p_magaza: 77, p_fabrika: 323, p_urun: 'powerbank', p_adet: 9, p_hedef: 'tek_ev_aleti' });
     assert.equal(await tasma('#app .kart'), 0, gen + ' yerli taşma'); await p.screenshot({ path: `${klasor}/${gen}_yerli.png`, fullPage: true });
 
     // 4) Borsa: banka makası ve çarşı

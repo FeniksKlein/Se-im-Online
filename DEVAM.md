@@ -3370,3 +3370,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **#3753 ad değiştirme hakkı**: mağaza ekranı yalnız kullanıcı adını soruyordu, sunucu ad soyada da izin veriyordu. Artık seçilir (`adDegisModal`).
 - **Kitap baskı açığı (#3754)**: 100 ₺'den bastırıp fiyatı 2.000 ₺ yapmak mümkündü. `uc_kitap.baski_fiyat`: baskısı duran kitabın fiyatı basıldığı fiyatı aşamaz; stok bitince serbest. Eldeki kitaplar bugünkü fiyatla başladı. Geçmiş kazanç Ercan'ın kararını bekliyor.
 - SQL `zz_20261226_kapali_sirket_pano.sql`, `zz_20261226_kitap_baski_fiyat.sql` (canlıda, geri alınan denemeyle sınandı). Test: `magaza_ad_degis_arayuz.js`.
+
+## 27.12.2026 · Yerli üreticide ürün seçimi ve "Payına düşen günlük net" (HAZIR, CANLIDA DEĞİL; Ercan onayı bekliyor)
+- **Şirket masası:** üstteki "Günlük tahmini net" şirketlerin tam kârını topluyordu; artık oyuncunun payı kadar toplanır (CELAL: 374.214 → 125.496 ₺). Ekran `sirket_masasi.js`.
+- **Yerli üretici:** satın alırken malın mağazada hangi ürün olacağı seçilir. Yeni RPC `elektronik_yerli_tedarik_hedef`; `elektronik_yerli_saticilar` çıktısına `hedefler` ve `esdegerler` eklendi. Eski RPC durur. SQL `zz_20261227_yerli_urun_secimi.sql` (geri alınan denemeyle sınandı). Ekran `ticaret_duzeni.js`.
+- **Sıra:** önce SQL canlıya, sonra `SURUM` artırılıp ekran paketi. Testler: `ticaret_duzeni_arayuz.js`, `sirket_masasi_arayuz.js` TAMAM.

@@ -82,7 +82,7 @@ window.elektronikYerliEkrani=async function(magaza){
   catch(err){iskelet("Yerli üreticiden al",kart("Açılamadı",'<p class="alt">'+h(hataYaz(err))+'</p>'),{geri:true});return;}
   const d=ES.veri,liste=d.saticilar||[];
   let html=kart("🇹🇷 Oyuncu teknoloji fabrikalarından stok al",
-    '<p class="alt">Fabrikaların ürettiği telefon, kulaklık, konsol gibi ürünler mağazanda "Elektronik ürün" stoğuna çevrilir. Çeviri perakende değere göredir: 1 Elektronik ürün = 13.900 ₺ değerinde mal.</p>'+
+    '<p class="alt">Fabrikaların ürettiği telefon, kulaklık, konsol gibi ürünler mağazanda seçtiğin ürüne çevrilir: Elektronik ürün, telefon, televizyon, bilgisayar ya da küçük ev aleti. Seçimi satın alırken yaparsın; çeviri değere göredir, mal değeri kaybolmaz.</p>'+
     kv("Sistem toptancısından 1 Elektronik ürün",tl(d.sistem_alis))+
     kv("Yerli üreticiye ödenebilecek en yüksek",tl(d.tavan)+" / Elektronik ürün")+
     '<p class="kucuk">Ucuz olan satıcılar en üstte. "Elektronik ürün başına" maliyet sistem fiyatından düşükse mağazan daha çok kâr eder.</p>');
@@ -95,7 +95,7 @@ window.elektronikYerliEkrani=async function(magaza){
       kv("Toptan fiyat",tl(x.fiyat)+" / adet")+
       kv("1 adet kaç Elektronik ürün eder",n(x.esdeger).toLocaleString("tr-TR",{maximumFractionDigits:3}))+
       kv("Elektronik ürün başına maliyet",tl(x.birim)+(x.uygun?(ucuz?" · sistemden ucuz":" · sistemden biraz pahalı"):" · tavanın üstünde"))+
-      (n(x.asgari)>1?'<p class="kucuk">En az '+n(x.asgari)+' adet almalısın (1 Elektronik ürün karşılığı).</p>':'')+
+      '<p class="kucuk">Mağazanda hangi ürün olacağını ve kaç adedin 1 tane ettiğini satın alırken seçip görürsün.</p>'+
       (!x.uygun?'<p class="kucuk">Bu fiyattan alınamaz; fabrika fiyatını düşürürse alabilirsin.</p>':
         d.yonetici?dugme("Bu üründen satın al","elektronikYerliAl("+i+")","altin"):'<p class="kucuk">Satın almayı yalnız şirket yöneticisi yapabilir.</p>'));
   });
@@ -103,22 +103,36 @@ window.elektronikYerliEkrani=async function(magaza){
 };
 window.elektronikYerliAl=function(i){
   const d=ES.veri,x=d&&d.saticilar&&d.saticilar[i];if(!x)return;
-  const es=n(x.esdeger),asg=Math.max(1,n(x.asgari)),ust=Math.min(500,n(x.adet));
+  const ust=Math.min(500,n(x.adet));
+  // 27.12.2026: alınan malın mağazada hangi ürün olacağını oyuncu seçer; yetmeyen adette o seçenek kapalıdır.
+  const hedefler=(d.hedefler&&d.hedefler.length&&x.esdegerler?d.hedefler:[{kod:"elektronik",ad:"Elektronik ürün",alis:d.sistem_alis,tavan:d.tavan}])
+    .map(t=>{const o=n(x.esdegerler?x.esdegerler[t.kod]:x.esdeger);return {...t,es:o,asg:o>0?Math.max(1,Math.ceil(1/o-1e-9)):Infinity};});
+  const dogal={telefon:"tek_telefon",premium_telefon:"tek_telefon",bilgisayar:"tek_laptop",ekran:"tek_tv",akilli_ev:"tek_ev_aleti"}[x.urun];
+  let hd=hedefler.find(t=>t.kod===dogal&&t.asg<=ust)||hedefler.find(t=>t.kod==="elektronik"&&t.asg<=ust)||hedefler.find(t=>t.asg<=ust);
+  if(!hd){mesaj("Fabrikadaki stok bir ürüne bile yetmiyor.",true);return;}
+  let es=hd.es,asg=hd.asg;
   const hesap=a=>{const birim=Math.floor(a*es+1e-9);if(birim<1)return null;const kullan=Math.min(a,Math.ceil(birim/es-1e-9));return {birim,kullan,tutar:Math.round(n(x.fiyat)*kullan)};};
-  const m=modal('<h3>'+h(x.urun_ad)+' · '+h(x.ad)+'</h3><p class="alt">Para mağaza kasasından fabrikaya geçer; ürün mağazanda Elektronik ürün stoğu olur.</p>'+
-    '<div class="alan"><label for="eyAdet">Adet ('+asg+'–'+ust+')</label><input id="eyAdet" type="number" inputmode="numeric" min="'+asg+'" max="'+ust+'" step="1" value="'+Math.min(ust,Math.max(asg,Math.ceil(asg*3)))+'" style="font-size:16px;width:100%;box-sizing:border-box"></div>'+
+  const m=modal('<h3>'+h(x.urun_ad)+' · '+h(x.ad)+'</h3><p class="alt">Para mağaza kasasından fabrikaya geçer; aldığın mal mağazanda seçtiğin ürünün stoğuna girer.</p>'+
+    '<div class="alan"><label for="eyHedef">Mağazanda hangi ürün olsun?</label><select id="eyHedef" style="font-size:16px;width:100%;box-sizing:border-box;min-height:46px">'+
+    hedefler.map(t=>'<option value="'+h(t.kod)+'"'+(t.kod===hd.kod?' selected':'')+(t.asg>ust?' disabled':'')+'>'+h(t.ad)+(t.asg>ust?' · stok yetmiyor':t.asg>1?' · '+t.asg+' adet = 1 tane':' · 1 adet = '+Math.floor(t.es+1e-9)+' tane')+'</option>').join('')+'</select></div>'+
+    '<div class="alan"><label for="eyAdet" id="eyAdetYazi">Kaç '+h(x.urun_ad)+' alacaksın? ('+asg+'–'+ust+')</label><input id="eyAdet" type="number" inputmode="numeric" min="'+asg+'" max="'+ust+'" step="1" value="'+Math.min(ust,Math.max(asg,Math.ceil(asg*3)))+'" style="font-size:16px;width:100%;box-sizing:border-box"></div>'+
     '<div id="eyOnizleme" aria-live="polite"></div>'+
     '<button class="btn altin" id="eyOk" style="width:100%;min-height:46px">Satın al</button><button class="btn ikinci" style="width:100%;min-height:46px" onclick="modalKapat()">Vazgeç</button>');
   const inp=m.querySelector("#eyAdet"),on=m.querySelector("#eyOnizleme");
   const yaz=()=>{const a=Math.floor(n(inp.value)),r=hesap(a);
-    on.innerHTML=r?kv("Mağazana girecek stok",r.birim+" Elektronik ürün")+kv("Kullanılacak adet",r.kullan+" adet")+kv("Ödenecek",tl(r.tutar)):'<p class="kucuk">En az '+asg+' adet gir.</p>';};
+    on.innerHTML=r?kv("Mağazana girecek stok",r.birim+" "+hd.ad)+kv("Kullanılacak "+x.urun_ad,r.kullan+" adet")+kv("Ödenecek",tl(r.tutar))+kv("1 "+hd.ad+" sana kaça gelir",tl(r.tutar/r.birim))+kv("Sistem toptancısında 1 "+hd.ad,tl(hd.alis))+(r.tutar/r.birim>n(hd.tavan)?'<p class="kucuk">Bu fiyat sistem toptancısından çok pahalı; fabrika fiyatı düşürmeden alınamaz.</p>':''):'<p class="kucuk">En az '+asg+' adet gir.</p>';};
   inp.oninput=yaz;yaz();
+  m.querySelector("#eyHedef").onchange=function(){
+    hd=hedefler.find(t=>t.kod===this.value)||hd;es=hd.es;asg=hd.asg;
+    m.querySelector("#eyAdetYazi").textContent="Kaç "+x.urun_ad+" alacaksın? ("+asg+"–"+ust+")";
+    inp.min=asg;if(Math.floor(n(inp.value))<asg)inp.value=asg;yaz();
+  };
   m.querySelector("#eyOk").onclick=async function(){
     const a=Math.floor(n(inp.value));
     if(!Number.isSafeInteger(a)||a<asg||a>ust){mesaj("Adet "+asg+" ile "+ust+" arasında olmalı.",true);return;}
     this.disabled=true;
-    try{const r=await API.rpc("elektronik_yerli_tedarik",{p_magaza:ES.magaza,p_fabrika:Number(x.fabrika),p_urun:String(x.urun),p_adet:a});
-      modalKapat();mesaj(n(r.alinan)+" adet alındı · mağazana "+n(r.elektronik_stok)+" Elektronik ürün girdi · "+tl(r.tutar));
+    try{const r=await API.rpc("elektronik_yerli_tedarik_hedef",{p_magaza:ES.magaza,p_fabrika:Number(x.fabrika),p_urun:String(x.urun),p_adet:a,p_hedef:hd.kod});
+      modalKapat();mesaj(n(r.alinan)+" adet alındı · mağazana "+n(r.elektronik_stok)+" "+hd.ad+" girdi · "+tl(r.tutar));
       window.elektronikYerliEkrani(ES.magaza);}
     catch(err){mesaj(hataYaz(err),true);this.disabled=false;}
   };
