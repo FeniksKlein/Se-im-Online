@@ -22,7 +22,7 @@ const KOK = path.join(__dirname, '../dist'), shot = process.argv[2]; if (shot) f
     if (tur === 'soyad') { assert.match(await p.textContent('#mgAdOnay'), /Ad soyad/); await p.fill('#mgYeniAd', 'Kerem'); await p.$eval('#mgAdOnay', x => x.click()); assert.ok(!(await p.evaluate(() => calls.some(x => x.ad === 'ad_soyad_belirle')))); }
     await p.fill('#mgYeniAd', tur === 'soyad' ? 'Kerem  Yılmaz' : 'yeni_ad');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'taşma');
-    if (shot) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(shot, gen + '_' + tur + '.png') }); }
+    if (shot) { await p.evaluate(() => document.querySelectorAll('[id^=acilis],[class^=acilis]').forEach(x => x.remove())); await p.waitForTimeout(3500); await p.screenshot({ path: path.join(shot, gen + '_' + tur + '.png') }); }
     await p.$eval('#mgAdOnay', x => x.click()); await p.waitForTimeout(100);
     const c = await p.evaluate(() => calls.filter(x => x.ad === 'ad_soyad_belirle' || x.ad === 'kad_degistir'));
     assert.deepEqual(c, [tur === 'soyad' ? { ad: 'ad_soyad_belirle', a: { p_ad_soyad: 'Kerem Yılmaz' } } : { ad: 'kad_degistir', a: { p_yeni: 'yeni_ad' } }]);
