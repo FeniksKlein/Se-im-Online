@@ -11,6 +11,11 @@ fs.rmSync(hedef, { recursive: true, force: true });
 fs.mkdirSync(hedef, { recursive: true });
 const dosyalar = fs.readdirSync(kaynak).filter(f => /\.js$/.test(f));
 for (const f of dosyalar) fs.copyFileSync(path.join(kaynak, f), path.join(hedef, f));
+// 26.12.2026: açılış ekranı görselleri (acilis_ekrani.js) — telefonda internetsiz de açılsın
+const acilis = path.join(kaynak, 'acilis');
+for (const ad of ['meclis', 'kursu', 'muhur', 'sandik']) for (const t of ['dik', 'genis'])
+  if (!fs.existsSync(path.join(acilis, `${ad}-${t}.webp`))) throw new Error('Açılış görseli eksik: ' + ad + '-' + t);
+fs.cpSync(acilis, path.join(hedef, 'acilis'), { recursive: true });
 let html = fs.readFileSync(path.join(kok, 'gelistirici/dist/index.html'), 'utf8');
 const surum = fs.readFileSync(path.join(kok, 'gelistirici/SURUM'), 'utf8').trim();
 const cdn = /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\/dist\/umd\/supabase\.min\.js"><\/script>/;

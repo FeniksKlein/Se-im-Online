@@ -248,6 +248,9 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 // 26.12.2026: Resmî hesaplar (hesap_x, hesap_tiktok, hesap_instagram) — Gündem'de "Bizi takip et" şeridi (#rhSerit), Hesabım'da kart. sandikGundemHtml'i sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','resmi_hesaplar.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
+// 26.12.2026: Açılış ekranı (dört görselden rastgele biri, en az 2 sn) — <body>'nin EN BAŞINDA; oyun arkasında yüklenir. Görseller docs/acilis/.
+if (!html.includes('\n<body>\n')) throw new Error('acilis_ekrani: <body> bulunamadı');
+html=html.replace('\n<body>\n',()=>'\n<body>\n<script>'+fs.readFileSync(path.join(kok,'www','acilis_ekrani.js'),'utf8')+'</script>\n');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
 fs.mkdirSync(path.join(kok,'dist'),{recursive:true});
