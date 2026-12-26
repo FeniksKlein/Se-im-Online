@@ -3271,3 +3271,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **Halktan haber** (`halk_coz`): `oyun.vyt_halk_tick` (zamanlayıcı adımı `vali_halk`, 10 dk; 09–21 arası, turda en çok 8 il). İlde aynı anda 1 açık, 20 saat ara, 48 saat süre; kaçarsa memnuniyet -0,3. Karneye işlemez. Metinler `vyt_halk_tur`, ayarlar `vyt_ayar.p`.
 - **Belediye ihaleleri** (`ihale_rapor`): vali yalnız görür; süre bitince ihale başına bir rapor yazar (haber + başkana bildirim; "incelenmesi istendi" ise İçişleri'ne de). İhaleye müdahale yok.
 - SQL `zz_20261225_vali_uc_oneri.sql` (canlı migration `vali_uc_oneri_20261225`), ekran `vali_yetkileri.js`, test `vali_yetkileri_arayuz.js`.
+
+## 26.12.2026 · Mali İşler yardımcısı reklam panosunu parti kasasından ödeyebiliyor (Destek #3691)
+- Hata: `oyun.pano_odeme_yetki` partide yalnız genel başkanı ve vekilini tanıyordu; "Mali işler" yetkisi (`parti_gby_yetki.mali`) olan yardımcı yalnız kendi cüzdanından ödeyebiliyordu.
+- Sunucu (`zz_20261226_pano_mali_yetki.sql`, canlıda; geri alınan denemeyle sınandı): `pano_odeme_yetki` ve `pano_kaynaklar` artık `gby_yetkili(..., 'mali')` kabul eder. Günlük harcama sınırı ve harcama kaydı (`parti_harcama_yetki_tg`) işler; yetkisiz yardımcı ödeyemez.
+- İstemci: `reklam_panosu.js` yalnız açıklama yazısı değişti; sürüm yükseltilmedi, bir sonraki canlı paketle telefonlara gider.
