@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.26-14', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.26-15', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -145330,6 +145330,65 @@ begin
     else raise exception 'Yama yeri bulunamadı: %', y->>0; end if;
   end loop;
 end $yama$;
+-- 27.12.2026 · Elektronik Mağazası: yerli üreticiden alınan malın hangi rafa gireceğini mağaza seçer (oyuncu isteği)
+-- Çeviri perakende değere göredir (değer korunur). Fiyat tavanı seçilen ürünün sistem toptan fiyatının %110'u.
+-- Eski elektronik_yerli_tedarik aynen durur (eski uygulamalar) ve 'elektronik' rafına alır.
+create or replace function oyun.tek_esdeger_hedef(p_urun text, p_hedef text) returns numeric
+ language sql stable set search_path to '' as $f$
+  select round(k.onerilen_satis / nullif((select satis_ref from oyun.npc_urun_katalog where kod = p_hedef and sektor = 'elektronik_magaza'), 0), 4)
+    from oyun.eko_urun_katalog k where k.kod = p_urun and k.grup = 'teknoloji' and k.aktif
+$f$;
+
+do $yama$
+declare f text; y jsonb;
+begin
+  -- 1) Hedefli tedarik: canlıdaki işlevden türetilir.
+  select pg_get_functiondef('public.elektronik_yerli_tedarik(bigint,bigint,text,integer)'::regprocedure) into strict f;
+  if position('elektronik_yerli_tedarik_hedef' in f) = 0 then
+    for y in select * from jsonb_array_elements(jsonb_build_array(
+      jsonb_build_array($a$FUNCTION public.elektronik_yerli_tedarik(p_magaza bigint, p_fabrika bigint, p_urun text, p_adet integer)$a$,
+                        $a$FUNCTION public.elektronik_yerli_tedarik_hedef(p_magaza bigint, p_fabrika bigint, p_urun text, p_adet integer, p_hedef text)$a$),
+      jsonb_build_array($a$v_sahip uuid;
+begin$a$, $a$v_sahip uuid; hd oyun.npc_urun_katalog;
+begin$a$),
+      jsonb_build_array($a$  if p_adet is null or p_adet < 1$a$, $a$  select * into hd from oyun.npc_urun_katalog where kod = p_hedef and sektor = 'elektronik_magaza';
+  if hd.kod is null then raise exception 'Mağazanda hangi ürün olacağını seç.'; end if;
+  hd.ad := replace(hd.ad, ' (adet)', '');
+  if p_adet is null or p_adet < 1$a$),
+      jsonb_build_array($a$v_es := oyun.tek_esdeger(p_urun);$a$, $a$v_es := oyun.tek_esdeger_hedef(p_urun, hd.kod);$a$),
+      jsonb_build_array($a$almalısın (1 Elektronik ürün stoğu karşılığı).', ceil(1 / v_es)::int;$a$, $a$almalısın (1 % karşılığı).', ceil(1 / v_es)::int, hd.ad;$a$),
+      jsonb_build_array($a$v_sistem := oyun.npc_piyasa_fiyati('elektronik', ps.il_id, 'alis');$a$, $a$v_sistem := oyun.npc_piyasa_fiyati(hd.kod, ps.il_id, 'alis');$a$),
+      jsonb_build_array($a$alım yapılamaz: Elektronik ürün başına % ₺$a$, $a$alım yapılamaz: % başına % ₺$a$),
+      jsonb_build_array($a$      oyun.tl(round(v_tutar / v_birim)), oyun.tl(round(v_sistem));$a$, $a$      hd.ad, oyun.tl(round(v_tutar / v_birim)), oyun.tl(round(v_sistem));$a$),
+      jsonb_build_array($a$values (s.id, 'elektronik', v_birim, round(v_tutar / v_birim, 2), oyun.npc_piyasa_fiyati('elektronik', ps.il_id, 'satis'))$a$,
+                        $a$values (s.id, hd.kod, v_birim, round(v_tutar / v_birim, 2), oyun.npc_piyasa_fiyati(hd.kod, ps.il_id, 'satis'))$a$),
+      jsonb_build_array($a$values (s.id, 'elektronik', v_birim, v_tutar, v_tutar, 'alim')$a$, $a$values (s.id, hd.kod, v_birim, v_tutar, v_tutar, 'alim')$a$),
+      jsonb_build_array($a$'elektronik_stok', v_birim,$a$, $a$'elektronik_stok', v_birim, 'hedef', hd.kod, 'hedef_ad', hd.ad,$a$)))
+    loop
+      if position(y->>0 in f) = 0 then raise exception 'Yama yeri bulunamadı: %', y->>0; end if;
+      f := replace(f, y->>0, y->>1);
+    end loop;
+    execute f;
+  end if;
+
+  -- 2) Satıcı listesine seçilebilecek ürünler ve her biri için çeviri oranı eklenir (alanlar yalnız eklenir).
+  select pg_get_functiondef('public.elektronik_yerli_saticilar(bigint)'::regprocedure) into strict f;
+  if position('esdegerler' in f) = 0 then
+    for y in select * from jsonb_array_elements(jsonb_build_array(
+      jsonb_build_array($a$    'yonetici', oyun.sirket_yonetici_mi(p_magaza, u),$a$, $a$    'yonetici', oyun.sirket_yonetici_mi(p_magaza, u),
+    'hedefler', (select jsonb_agg(jsonb_build_object('kod', q.kod, 'ad', replace(q.ad, ' (adet)', ''), 'alis', q.al, 'tavan', round(q.al * 1.10, 2)) order by q.kod <> 'elektronik', q.ad)
+                   from (select c.kod, c.ad, oyun.npc_piyasa_fiyati(c.kod, ps.il_id, 'alis') al from oyun.npc_urun_katalog c where c.sektor = 'elektronik_magaza') q),$a$),
+      jsonb_build_array($a$oyun.tek_esdeger(x.urun) esdeger,$a$, $a$oyun.tek_esdeger(x.urun) esdeger,
+              (select jsonb_object_agg(c.kod, oyun.tek_esdeger_hedef(x.urun, c.kod)) from oyun.npc_urun_katalog c where c.sektor = 'elektronik_magaza') esdegerler,$a$)))
+    loop
+      if position(y->>0 in f) = 0 then raise exception 'Yama yeri bulunamadı: %', y->>0; end if;
+      f := replace(f, y->>0, y->>1);
+    end loop;
+    execute f;
+  end if;
+end $yama$;
+revoke all on function public.elektronik_yerli_tedarik_hedef(bigint, bigint, text, integer, text) from public, anon;
+grant execute on function public.elektronik_yerli_tedarik_hedef(bigint, bigint, text, integer, text) to authenticated, service_role;
 -- 26.12.2026 (Destek #3749): kapanan şirketin pano geliri şirket kasasında takılı kalıyordu.
 -- 1) Kapalı şirkete gelen pano parası (kira, teklif iadesi) ortaklara payı oranında ödenir.
 -- 2) Tek ortaklı şirket kapanınca sürmekte olan pano işletme hakkı ortağın kendisine geçer (Panolarım'da görünür, fiyatını değiştirebilir).
@@ -145787,6 +145846,7 @@ declare
     'isen_panel', 'isen_detay', 'isen_kur', 'isen_katil', 'isen_ayril', 'isen_bagis', 'isen_baskan_islem', 'isen_aday_ol', 'isen_aday_cekil', 'isen_oy_ver', 'isen_tis_ac', 'isen_tis_isveren', 'isen_tis_arabulucu', 'isen_tis_sendika', 'isen_grev_oy', 'isen_grev_ertele', 'isen_eylem_ac', 'isen_eylem_katil', 'isen_eylem_mudahale', 'isen_uzlasma_talep', 'isen_uzlasma_hukumet', 'isen_uzlasma_sendika', 'isen_yonetim_kapat', 'isen_borc_ode',
     'masak_liste', 'masak_dosya_ac', 'masak_mali_dosya', 'masak_ayar_kaydet', 'masak_ustlen', 'masak_geri_al', 'masak_riskli', 'masak_para_izi', 'masak_aglar',
     'masak_incele_ac', 'masak_incele_liste', 'masak_incele_akis', 'masak_incele_detay', 'masak_incele_not', 'masak_incele_mesaj', 'masak_incele_dondur', 'masak_incele_karar', 'masak_incele_kapat', 'masak_incele_yeniden_ac', 'masak_incele_durum', -- 02.12.2026: MASAK oyuncu incelemesi
+    'elektronik_yerli_saticilar', 'elektronik_yerli_tedarik', 'elektronik_yerli_tedarik_hedef', 'fabrika_satis_rehberi', 'fabrika_magazalara_duyur', -- 27.12.2026: listede eksikti
     'eko_toptanci_ozet', -- 03.12.2026: fabrika Toptancı Hali özeti
     'bakanlik_hukuk_panel', 'bakanlik_avukat_adaylari', 'bakanlik_avukat_teklif', 'bakanlik_avukat_yanit', 'bakanlik_avukat_teklif_geri', 'bakanlik_avukat_maas', 'bakanlik_avukat_gorevden_al', 'bakanlik_avukat_istifa', 'bakanlik_dava_avukat_ata', 'uyap_portal', -- 03.12.2026: Bakanlık hukuk müşavirliği + UYAP
     'hukuk_danismanlik_kurumlarim', 'hukuk_danismanlik_talep', 'hukuk_danismanlik_talepler', -- 04.12.2026: kurum bürodan danışmanlık teklifi ister
