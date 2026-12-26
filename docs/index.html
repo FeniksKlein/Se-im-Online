@@ -10901,7 +10901,7 @@ async function ajansMerkezEkrani(){
     iskelet("Reklam ve anket", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${AJ_IKON}</span><div><h2>Kampanyanı gerçek oyunculara ulaştır</h2>
         <p class="alt">Reklam, seçtiğin ildeki oyuncuların Gündem ekranında "Sponsorlu" kart olarak çıkar. Anket ise o ildeki oyunculara "Bugün seçim olsa hangi partiye oy verirdin?" diye sorar; sonuç yalnız sana gelir.</p></div></div>
-        <p class="pz-not">Bu ajansları oyuncular kurar ve işletir. Parti adına genel başkan parti kasasından, adaylar kendi cebinden öder. ${+v.yasak_saat === 0 ? "Oy verme sürerken" : `Seçimde sandık açılmadan ${fmt(v.yasak_saat == null ? 24 : v.yasak_saat)} saat önce başlayıp oy verme bitene kadar`} anket sonucu yayımlanamaz.</p></div>
+        <p class="pz-not">Bu ajansları oyuncular kurar ve işletir. Parti adına genel başkan ya da Mali İşler yetkisi olan yardımcısı parti kasasından, adaylar kendi cebinden öder. ${+v.yasak_saat === 0 ? "Oy verme sürerken" : `Seçimde sandık açılmadan ${fmt(v.yasak_saat == null ? 24 : v.yasak_saat)} saat önce başlayıp oy verme bitene kadar`} anket sonucu yayımlanamaz.</p></div>
       <div class="alan"><label>Hedef: ${e(v.il)} · reklam alanı ${fmt(v.reklam_dolu)}/${fmt(v.reklam_sinir)} dolu</label>${ajIlSecim(v.il_id, "ajansIlSec")}</div>
       ${(v.ajanslar || []).map(a => `<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${e(a.ad)}</b>
           <div class="kucuk">${e(a.sahip)} · ${AJ_FIYAT[a.fiyat]} fiyat · kalite ${AJ_KALITE[a.kalite].toLocaleLowerCase("tr")}${a.puan ? ` · ${fmt(a.puan, 1)}/5 puan` : ""} · ${fmt(a.is_sayisi)} iş</div></div>
