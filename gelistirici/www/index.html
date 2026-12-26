@@ -2699,7 +2699,7 @@ async function partiDetay(id){
       ${[1,2,3,4,5,6].map(i => { const g = p.gby.find(x => x.sira === i); return `<div class="kv"><span class="k" data-gby-sira="${i}">GB Yardımcısı ${i}</span><span class="v">${g ? `<a class="bag" href="#" onclick="oyuncuKart('${e(g.kad)}');return false">${e(g.kad)}</a>` : "—"}</span></div>`; }).join("")}
       ${gbyim ? `<button class="btn ikinci" onclick="gbyModal(${p.id})">Yardımcıları ata</button><button class="btn ikinci" onclick="gbyGorevModal(${p.id})">Yardımcılara görev ver</button><button class="btn ikinci" onclick="partiAdModal(${p.id})">Parti adını değiştir</button><button class="btn altin" onclick="ucretModal(${p.id})">Adaylık ücretlerini değiştir</button><button class="btn tehlike" onclick="makamIstifa('gb')">Genel başkanlıktan istifa et</button>` : ""}
       ${p.uyesiyim && ben.gby ? `<button class="btn tehlike" onclick="gbyIstifa()">Yardımcılıktan istifa et</button>` : ""}<button class="btn ikinci" onclick="ekranAc(()=>partiTuzukEkrani(${p.id}))">Parti tüzüğü ve üye oylamaları</button></div>
-    ${p.uyesiyim ? `<button class="btn tehlike" style="margin:0 0 12px" onclick="partidenAyril()">Partiden ayrıl</button>` : `<button class="btn" style="margin:0 0 12px" onclick="partiyeKatil(${p.id})">Partiye katıl</button>`}
+    ${p.uyesiyim ? `<button class="btn tehlike" style="margin:0 0 12px" onclick="partidenAyril()">${gbyim ? "Genel başkanlığı bırak ve partiden ayrıl" : "Partiden ayrıl"}</button>` : `<button class="btn" style="margin:0 0 12px" onclick="partiyeKatil(${p.id})">Partiye katıl</button>`}
     <div class="kart"><h2>Parti içi yaşam</h2><button class="btn ikinci" onclick="ekranAc(()=>grupToplantiEkrani(${p.id}))">Grup toplantıları / Konuşmalar</button><button class="btn ikinci" onclick="ekranAc(()=>partiDisiplinEkrani(${p.id}))">MYK ve Disiplin Kurulu</button>${p.uyesiyim ? `<button class="btn ikinci" onclick="ekranAc(partiSirkulerEkrani)">📨 Sirkülerler</button>` : ""}</div>${p.uyesiyim ? `<div id="partiMitingKart"></div>` : ""}<div id="teskilatKart"></div>
     <div id="kasaKart"></div>
     <div id="ittifakKart"></div>
@@ -2801,7 +2801,7 @@ async function ittifakDavetModal(pid){
 }
 async function ittifakYanit(iid, kabul, pid){ try { await API.rpc("ittifak_davet_yanit", { p_ittifak: iid, p_kabul: kabul }); toast(kabul ? "İttifaka katıldınız." : "Davet reddedildi."); ittifakKartCiz(pid); } catch (err) { toast(hataCevir(err.message), true); } }
 async function ittifakAyril(pid){
-  if (!await onayla("İttifaktan ayrıl", "Partin ittifaktan çıkacak. Cumhurbaşkanlığında ortağın adayını destekleme kararın varsa düşer.", "Ayrıl", true)) return;
+  if (!await onayla("İttifaktan ayrıl", "Partin ittifaktan çıkacak. Cumhurbaşkanlığında ortağın adayını destekleme kararın varsa düşer.", "İttifaktan ayrıl", true)) return;
   try { await API.rpc("ittifak_ayril"); toast("İttifaktan ayrıldınız."); ittifakKartCiz(pid); } catch (err) { toast(hataCevir(err.message), true); }
 }
 async function partiyeKatil(id){
@@ -2813,7 +2813,12 @@ async function partiyeKatil(id){
   try { await islem(() => API.rpc("partiye_katil", { p_parti: id }), "Partiye katıldın."); try { await durumYenile(); } catch (_) {} yenidenCiz(); } catch (_) {}
 }
 async function partidenAyril(){
-  if (!await onayla("Partiden ayrıl", "Sonuçlanmamış tüm adaylıkların düşer. Genel başkan veya yardımcısıysan görevin biter. Seçilmiş makamın varsa bağımsız olarak devam eder.", "Ayrıl", true)) return;
+  // Genel başkan bu düğmeyi "İttifaktan ayrıl" sanabiliyor (Destek #3773): uyarı ve düğme yazısı farklıdır.
+  const gbyim = !!(D.durum && D.durum.profil && D.durum.profil.gb);
+  if (!await onayla(gbyim ? "Genel başkanlığı bırakıyorsun!" : "Partiden ayrıl",
+    gbyim ? "Bu düğme ittifaktan değil, PARTİDEN çıkarır. Genel başkanlığın hemen biter, yerine vekil geçer ve olağanüstü kurultay açılır. Sonuçlanmamış adaylıkların da düşer. Yalnız ittifaktan çıkmak istiyorsan vazgeç; İttifak kartındaki \"İttifaktan ayrıl\" düğmesini kullan."
+      : "Sonuçlanmamış tüm adaylıkların düşer. Genel başkan yardımcısıysan görevin biter. Seçilmiş makamın varsa bağımsız olarak devam eder.",
+    gbyim ? "Genel başkanlığı bırak ve partiden çık" : "Partiden ayrıl", true)) return;
   try { await islem(() => API.rpc("partiden_ayril"), "Partiden ayrıldın."); try { await durumYenile(); } catch (_) {} yenidenCiz(); } catch (_) {}
 }
 async function gbyModal(pid){

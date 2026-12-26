@@ -3387,3 +3387,7 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Fezlekeden açılan davada (`mvf_dava_ac`) davacı olarak fezlekeyi yazan üye görünüyordu (#619 halilmutlu, #538 DipLoMat). Yeni sütun `adliye_davalar.kamu`; ekranlarda "Kamu (Cumhuriyet Başsavcılığı)" yazar, `adliye_dava_geri_cek` kabul etmez.
 - `davaci` sütunu yazan üyeyi tutmaya devam eder: `dava_heyeti` onu bu sayede heyetten çıkarır, oy veremez. Bu sütunu boşaltma.
 - SQL `zz_20261227_kamu_davasi_davaci.sql` (canlı migration `kamu_davasi_davaci_20261227`; geri alınan denemeyle sınandı). Ekran değişikliği yok, SURUM artmadı.
+
+## 27.12.2026 · 2026.12.27-1 — Yanlışlıkla "Partiden ayrıl" (Destek #3773, Ercan: "Düzelt")
+- TÜİP genel başkanı Orhan ittifaktan çıkmak isterken "Partiden ayrıl"a basmış; vekil atanmış, olağanüstü kurultay açılmıştı. Bir kezlik veri işlemiyle genel başkanlık, üyelik tarihi, geçici Antalya il başkanlığı, wtfÇARMAN'ın yardımcılığı ve 7 yetkisi geri verildi; kurultay 443984 iptal.
+- Ekran (`index.html`): genel başkanda düğme "Genel başkanlığı bırak ve partiden ayrıl" yazar, onay penceresi bunun ittifaktan çıkmak olmadığını söyler. İttifak onay düğmesi "İttifaktan ayrıl" oldu.
