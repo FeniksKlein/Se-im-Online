@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.25-7', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.26-1', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -143819,6 +143819,13 @@ revoke all on function oyun.aday_teklif_acik(uuid, oyun.partiler, timestamptz) f
 
 select oyun._aday_teklif_yama(exists (select 1 from pg_tables where schemaname = 'bakim' and tablename = 'fonksiyon_yedek'));
 drop function oyun._aday_teklif_yama(boolean);
+-- 26.12.2026 (Ercan): oyunun resmî X, TikTok ve Instagram hesapları. Ekran: www/resmi_hesaplar.js.
+-- Var olan değer ezilmez; Yönetici Paneli › Uygulama ayarları'ndan değiştirilir.
+insert into oyun.uygulama_ayar (anahtar, deger, aciklama, herkese_acik) values
+  ('hesap_x', '"secimonlinetr"'::jsonb, 'Yalnız hesap adı (bağlantı değil). Boş bırakılırsa düğme gizlenir.', true),
+  ('hesap_tiktok', '"secimsimulasyonuonline"'::jsonb, 'Yalnız hesap adı (bağlantı değil). Boş bırakılırsa düğme gizlenir.', true),
+  ('hesap_instagram', '"secimsimulasyonu"'::jsonb, 'Yalnız hesap adı (bağlantı değil). Boş bırakılırsa düğme gizlenir.', true)
+on conflict (anahtar) do nothing;
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
