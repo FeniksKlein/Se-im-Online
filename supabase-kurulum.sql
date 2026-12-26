@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.26-12', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.26-13', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -145330,6 +145330,62 @@ begin
     else raise exception 'Yama yeri bulunamadı: %', y->>0; end if;
   end loop;
 end $yama$;
+-- 26.12.2026 (Destek #3749): kapanan şirketin pano geliri şirket kasasında takılı kalıyordu.
+-- 1) Kapalı şirkete gelen pano parası (kira, teklif iadesi) ortaklara payı oranında ödenir.
+-- 2) Tek ortaklı şirket kapanınca sürmekte olan pano işletme hakkı ortağın kendisine geçer (Panolarım'da görünür, fiyatını değiştirebilir).
+do $y$
+declare d text := pg_get_functiondef((select p.oid from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'oyun' and p.proname = 'pano_odeme'));
+  eski text := '  elsif p_tur = ''sirket'' then
+';
+begin
+  if position('KAPALI_SIRKET' in d) > 0 then return; end if;
+  if (length(d) - length(replace(d, eski, ''))) / length(eski) <> 1 then raise exception 'pano_odeme yama yeri bulunamadı'; end if;
+  execute replace(d, eski, '  elsif p_tur = ''sirket'' and p_tutar > 0 and exists (select 1 from oyun.sirketler s where s.id = p_id and not s.aktif)
+        and exists (select 1 from oyun.sirket_ortaklari o where o.sirket_id = p_id and o.pay > 0) then /*KAPALI_SIRKET*/
+    perform oyun.para_islem(o.user_id, round(p_tutar * o.pay / (select sum(z.pay) from oyun.sirket_ortaklari z where z.sirket_id = p_id), 2), ''sirket'',
+              p_aciklama || '' (kapanan şirketindeki payın)'', t)
+      from oyun.sirket_ortaklari o where o.sirket_id = p_id and round(p_tutar * o.pay / (select sum(z.pay) from oyun.sirket_ortaklari z where z.sirket_id = p_id), 2) > 0;
+' || eski);
+end $y$;
+
+create or replace function oyun.tg_kapanan_sirket_pano() returns trigger language plpgsql security definer set search_path = '' as $f$
+declare u uuid; n int;
+begin
+  if old.aktif and not new.aktif then
+    select o.user_id into u from oyun.sirket_ortaklari o where o.sirket_id = new.id and o.pay >= 100 limit 1;
+    if u is not null then
+      update oyun.pano_isletme set isletmeci_tur = 'oyuncu', isletmeci_id = null, isletmeci_user = u, isletmeci_ad = oyun.kad(u)
+       where isletmeci_tur = 'sirket' and isletmeci_id = new.id and durum = 'aktif' and bit > oyun.simdi();
+      get diagnostics n = row_count;
+      if n > 0 then perform oyun.bildir(u, format('%s kapandığı için pano işletme hakkın sana geçti. Panolarım ekranında görünür; kira geliri cüzdanına yatar.', new.ad), oyun.simdi()); end if;
+    end if;
+  end if;
+  return null;
+end $f$;
+revoke all on function oyun.tg_kapanan_sirket_pano() from public, anon, authenticated;
+drop trigger if exists kapanan_sirket_pano_tg on oyun.sirketler;
+create trigger kapanan_sirket_pano_tg after update of aktif on oyun.sirketler for each row execute function oyun.tg_kapanan_sirket_pano();
+-- 26.12.2026 (Destek #3754 incelemesi): kitap 100 ₺'den bastırılıp (baskı gideri fiyatın %40'ı) sonra fiyatı 2.000 ₺'ye çıkarılabiliyordu.
+-- Kural: baskısı duran kitabın fiyatı, basıldığı fiyatın üstüne çıkamaz. Stok bitince yeni fiyat serbesttir; yeni baskı o fiyattan ödenir.
+alter table oyun.uc_kitap add column if not exists baski_fiyat numeric;
+-- Eldeki kitaplar bugünkü fiyatlarıyla başlar (geçmişe dönük değişiklik yok).
+update oyun.uc_kitap set baski_fiyat = fiyat where durum = 'yayinda' and stok > 0 and baski_fiyat is null;
+do $y$
+declare d text := pg_get_functiondef('public.uc_kitap_islem(text,bigint,jsonb)'::regprocedure); y jsonb; eski text;
+begin
+  for y in select * from jsonb_array_elements(jsonb_build_array(
+    jsonb_build_array('    if k.durum=''yayinda'' and price=k.fiyat then', '    if k.durum = ''yayinda'' and k.stok > 0 and price > k.fiyat and price > coalesce(k.baski_fiyat, k.fiyat) then /*BASKI_FIYAT*/
+      raise exception ''Bu kitabın elde kalan baskısı % ₺ fiyattan basıldı; stok bitmeden bunun üstüne çıkamazsın. Stok bitince yeni fiyatı belirleyebilirsin, yeni baskı o fiyattan yapılır.'', oyun.tl(coalesce(k.baski_fiyat, k.fiyat));
+    end if;
+    if k.durum=''yayinda'' and price=k.fiyat then'),
+    jsonb_build_array('    update oyun.uc_kitap set stok=stok+qty,durum=''yayinda'',', '    update oyun.uc_kitap set baski_fiyat = case when stok > 0 then least(coalesce(baski_fiyat, price), price) else price end, stok=stok+qty,durum=''yayinda'','))) loop
+    eski := y->>0;
+    if position(y->>1 in d) > 0 then continue; end if;
+    if (length(d) - length(replace(d, eski, ''))) / length(eski) <> 1 then raise exception 'yama yeri bulunamadı: %', left(eski, 80); end if;
+    d := replace(d, eski, y->>1);
+  end loop;
+  execute d;
+end $y$;
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
