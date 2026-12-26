@@ -41774,7 +41774,7 @@ try { if (typeof EKRAN !== "undefined" && EKRAN) EKRAN.dernek = function () { re
         '<div class="rp-alan"><label>Ödeme</label>' +
         (kasaOk ? '<button type="button" class="rp-radyo' + (S.odeme === 'kasa' ? ' aktif' : '') + '" data-ode="kasa"><b>' + esc(k.ad) + ' kasası</b><small>Bakiye ' + tl(k.kasa) + '</small></button>' : '') +
         '<button type="button" class="rp-radyo' + (S.odeme === 'oyuncu' ? ' aktif' : '') + '" data-ode="oyuncu"><b>Kendi cüzdanım</b><small>Bakiye ' + tl(ben.kasa) + '</small></button>' +
-        (S.afis.sahip_tur !== 'oyuncu' && k && !k.odeme ? '<p class="rp-not">' + esc(k.ad) + ' kasasından ödemeyi yalnız yetkili (genel başkan, başkan, şirket yöneticisi) yapabilir.</p>' : '') + '</div>' +
+        (S.afis.sahip_tur !== 'oyuncu' && k && !k.odeme ? '<p class="rp-not">' + esc(k.ad) + ' kasasından ödemeyi yalnız yetkili (partide genel başkan ya da Mali İşler yetkisi olan yardımcısı, dernekte başkan, şirkette yönetici) yapabilir.</p>' : '') + '</div>' +
         '<div id="rpTeklif" class="rp-teklif"><div class="rp-not">Fiyat hesaplanıyor…</div></div>' +
         '<button class="btn rp-btn-sicak" id="rpKiraOde" disabled>Öde ve yayınla</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>';
       document.getElementById('rpKiraIc').innerHTML = h;
