@@ -3359,3 +3359,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - 4 yeni ürün (`npc_urun_katalog`): `tek_ev_aleti`, `tek_laptop`, `tek_telefon`, `tek_tv`. Kodlar `elektronik`ten sonra sıralanmalı (`npc_sube_ilk_stok_esitle` ilk ürünü alfabetik seçer). Oyuncu fabrikalarından yerli tedarik `elektronik` ürününde kalır.
 - Günlük kâr sınırı aynı; yalnız Elektronik Mağazasında bir önceki günün boş kalan hakkı ertesi güne eklenir, birikmez; kuruluş günü devir yok. Rafta satış sırası rastgele. Satış kayıtlarında ürün kodu yerine adı yazar.
 - SQL `zz_20261226_elektronik_magaza_cesit.sql` (canlı migration `elektronik_magaza_cesit_20261226`; geri alınan bir günlük denemeyle sınandı). Ekran değişikliği yok.
+
+## 26.12.2026 · Stoklu mağazalarda atlanan satış turları (Ercan: "tamam")
+- **Hata:** `npc_isletme_tick` hem cron'da 15 dakikada bir çalışıyor hem içeride tam 15 dakika arıyordu; saniyelik oynama yüzünden günde 96 yerine ~54 tur işliyordu (6 stoklu mağaza türünün hepsi).
+- **Düzeltme:** iç eşik 10 dakika; tur başına personel/enerji gideri × 0,5625 (54/96), günlük gider aynı kalır. Günlük kâr sınırı aynı. **Kural:** cron aralığıyla aynı süreyi içeride eşik yapma, pay bırak.
+- SQL `zz_20261226_npc_tur_atlama.sql` (canlı migration `npc_tur_atlama_20261226`).
