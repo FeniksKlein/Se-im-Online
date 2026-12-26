@@ -426,7 +426,7 @@
       <div class="kart">${kalicilar.map(p => `<div class="mg-satir"><span class="mg-ikon" ${p.hak !== "reklamsiz" ? 'style="color:#F2C94C;background:rgba(242,201,76,.14)"' : ""}>${ikon(p)}</span><div class="orta"><b>${e(p.ad)}</b>${p.etiket && p.etiket !== "Kalıcı" ? ` <span class="mg-etiket" style="font-size:11px;padding:2px 7px;background:#F2C94C;color:#1a1530">${e(p.etiket)}</span>` : ""}<div class="kucuk">${e(p.aciklama || "")}</div>${ek(p)}</div>${fiyatDugme(p)}</div>`).join("")}</div>` : "";
     const hizmetListe = hizmetler.length || adHak ? `<div class="bolum-bas"><h2>Hizmetler</h2><span class="kucuk">Kullandıkça biter</span></div>
       <div class="kart">${hizmetler.map(p => `<div class="mg-satir"><span class="mg-ikon">${SVG.kalem}</span><div class="orta"><b>${e(p.ad)}</b><div class="kucuk">${e(p.aciklama || "")}</div></div>${fiyatDugme(p)}</div>`).join("")}
-      ${adHak ? `<div class="mg-satir"><div class="orta"><b>${adHak} ad değiştirme hakkın var</b><div class="kucuk">Şimdiki adın: ${e((D.durum && D.durum.profil && D.durum.profil.kad) || "")}</div></div><button type="button" class="btn altin mg-fiyat" id="mgAdDegis">Kullan</button></div>` : ""}</div>` : "";
+      ${adHak ? `<div class="mg-satir"><div class="orta"><b>${adHak} ad değiştirme hakkın var</b><div class="kucuk">Kullanıcı adını ya da ad soyadını değiştir</div></div><button type="button" class="btn altin mg-fiyat" id="mgAdDegis">Kullan</button></div>` : ""}</div>` : "";
     const yonetici = D.durum && D.durum.profil && D.durum.profil.yonetici ? `<div class="kart" id="mgSatis"><h2>Satış özeti · son 30 gün</h2><div class="kucuk">Yükleniyor…</div></div>` : "";
     const m2Ek = typeof window.M2_MAGAZA === "function" ? (function () { try { return window.M2_MAGAZA(d, fiyatDugme) || ""; } catch (_) { return ""; } })() : "";
     iskelet("Mağaza", `<div class="mg-store"><div id="mgEkran"></div>${durumNot}${kartDurum}${vitrinBas}${vitrinKart}${paraListe}${kaliciListe}${hizmetListe}${m2Ek}
@@ -469,25 +469,39 @@
       toast("Partin kurumsal kimliğine kavuştu."); if (document.querySelector("#mgEkran")) magazaCiz();
     } catch (err) { hata(err); if (b) b.disabled = false; }
   }
-  /* ---------- Kullanıcı adı değiştirme ---------- */
+  /* ---------- Ad değiştirme: kullanıcı adı ya da ad soyad (26.12.2026, Destek #3753: ekran yalnız kullanıcı adını soruyordu) ---------- */
   function adDegisModal() {
-    const m = modal(`<h3>Kullanıcı adını değiştir</h3>
-      <p class="alt">Yeni adın 3-20 karakter olmalı; yalnızca harf, rakam ve _ kullanılabilir. Değişiklik herkese duyurulur ve bir hakkını harcar. Aday olduğun bir seçim sürerken ad değiştirilemez.</p>
-      <div class="alan"><label for="mgYeniAd" style="font-size:15px">Yeni kullanıcı adı</label>
-      <input id="mgYeniAd" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Yeni adını yaz" style="width:100%;min-width:0;box-sizing:border-box;font-size:16px"></div>
-      <button type="button" class="btn altin" id="mgAdOnay" style="min-height:48px">Adımı değiştir</button>`);
-    const b = m.querySelector("#mgAdOnay");
+    const pr = (D.durum && D.durum.profil) || {};
+    const TUR = {
+      kad: { et: "Yeni kullanıcı adı", simdi: pr.kad, uz: 20, yer: "Yeni adını yaz", not: "3-20 karakter; yalnızca harf, rakam ve _ kullanılabilir.", buton: "Kullanıcı adımı değiştir" },
+      soyad: { et: "Yeni ad soyad", simdi: pr.ad_soyad, uz: 40, yer: "Örn. Deniz Yıldırım", not: "Ad ve soyad olarak yaz. Gerçek siyasetçi ya da ünlü adı kullanılamaz.", buton: "Ad soyadımı değiştir" }
+    };
+    const m = modal(`<h3>Adını değiştir</h3>
+      <p class="alt">Bir hak ile yalnız birini değiştirebilirsin. Değişiklik herkese duyurulur. Aday olduğun bir seçim sürerken ad değiştirilemez.</p>
+      <div class="alan"><label for="mgAdTur" style="font-size:15px">Neyi değiştireceksin?</label><select id="mgAdTur"><option value="kad">Kullanıcı adım</option><option value="soyad">Ad soyadım</option></select></div>
+      <div class="alan"><label for="mgYeniAd" id="mgAdEt" style="font-size:15px"></label>
+      <input id="mgYeniAd" autocomplete="off" autocapitalize="words" spellcheck="false" style="width:100%;min-width:0;box-sizing:border-box;font-size:16px"></div>
+      <p class="kucuk" id="mgAdNot" style="overflow-wrap:anywhere"></p>
+      <button type="button" class="btn altin" id="mgAdOnay" style="min-height:48px"></button>`);
+    const b = m.querySelector("#mgAdOnay"), sec = m.querySelector("#mgAdTur"), g = m.querySelector("#mgYeniAd");
+    const ciz = () => {
+      const t = TUR[sec.value]; m.querySelector("#mgAdEt").textContent = t.et; g.maxLength = t.uz; g.placeholder = t.yer; g.value = "";
+      m.querySelector("#mgAdNot").textContent = (t.simdi ? "Şimdiki: " + t.simdi + ". " : "") + t.not; b.textContent = t.buton;
+    };
+    sec.onchange = ciz; ciz();
     b.onclick = async () => {
-      const y = m.querySelector("#mgYeniAd").value.trim();
-      if (!/^[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]{3,20}$/.test(y)) { toast("Ad 3-20 karakter olmalı; harf, rakam ve _ kullanılabilir.", true); return; }
+      const y = g.value.trim().replace(/\s+/g, " "), kadMi = sec.value === "kad";
+      if (kadMi && !/^[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]{3,20}$/.test(y)) { toast("Ad 3-20 karakter olmalı; harf, rakam ve _ kullanılabilir.", true); return; }
+      if (!kadMi && !/^\S{2,}( \S{2,})+$/.test(y)) { toast("Adını ve soyadını yaz.", true); return; }
       b.disabled = true;
       try {
-        const r = await API.rpc("kad_degistir", { p_yeni: y });
-        modalKapat(); toast(`Yeni adın: ${r.kad}. Oyun yenileniyor…`);
+        const r = kadMi ? await API.rpc("kad_degistir", { p_yeni: y }) : await API.rpc("ad_soyad_belirle", { p_ad_soyad: y });
+        modalKapat(); toast(`Yeni adın: ${(r && (kadMi ? r.kad : r.ad_soyad)) || y}. Oyun yenileniyor…`);
         setTimeout(() => { try { location.reload(); } catch (_) {} }, 1200);
       } catch (err) { hata(err); b.disabled = false; }
     };
   }
+  M.adDegisModal = adDegisModal;
 
   const iz = (d) => d ? JSON.stringify([d.para, d.kart && d.kart.bitis, d.haklar, d.jetonlar, (d.paketler || []).map(p => p.alinabilir),
     d.m2 ? [d.m2.jeton, d.m2.destek, d.m2.plaka, d.m2.yillik_bitis, d.m2.parti && d.m2.parti.gm_katki, d.m2.parti && d.m2.parti.sahne, d.m2.parti && d.m2.parti.bagisci_bitis, d.m2.mazbata_sayi, d.m2.kongre] : null]) : "";

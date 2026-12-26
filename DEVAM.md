@@ -3364,3 +3364,9 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **Hata:** `npc_isletme_tick` hem cron'da 15 dakikada bir çalışıyor hem içeride tam 15 dakika arıyordu; saniyelik oynama yüzünden günde 96 yerine ~54 tur işliyordu (6 stoklu mağaza türünün hepsi).
 - **Düzeltme:** iç eşik 10 dakika; tur başına personel/enerji gideri × 0,5625 (54/96), günlük gider aynı kalır. Günlük kâr sınırı aynı. **Kural:** cron aralığıyla aynı süreyi içeride eşik yapma, pay bırak.
 - SQL `zz_20261226_npc_tur_atlama.sql` (canlı migration `npc_tur_atlama_20261226`).
+
+## 26.12.2026 · 2026.12.26-13 — Destek turu düzeltmeleri
+- **#3749 kapanan şirketin panosu**: gelir kapalı şirketin kasasında kalıyordu. `pano_odeme` kapalı şirkete gelen parayı ortaklara payı oranında öder; tek ortaklı şirket kapanınca pano hakkı ortağa geçer (`kapanan_sirket_pano_tg`). 4 şirkette kalan 124.764 ₺ sahiplerine ödendi, 3 pano hakkı geçti.
+- **#3753 ad değiştirme hakkı**: mağaza ekranı yalnız kullanıcı adını soruyordu, sunucu ad soyada da izin veriyordu. Artık seçilir (`adDegisModal`).
+- **Kitap baskı açığı (#3754)**: 100 ₺'den bastırıp fiyatı 2.000 ₺ yapmak mümkündü. `uc_kitap.baski_fiyat`: baskısı duran kitabın fiyatı basıldığı fiyatı aşamaz; stok bitince serbest. Eldeki kitaplar bugünkü fiyatla başladı. Geçmiş kazanç Ercan'ın kararını bekliyor.
+- SQL `zz_20261226_kapali_sirket_pano.sql`, `zz_20261226_kitap_baski_fiyat.sql` (canlıda, geri alınan denemeyle sınandı). Test: `magaza_ad_degis_arayuz.js`.

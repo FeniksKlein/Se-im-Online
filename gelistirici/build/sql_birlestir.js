@@ -737,7 +737,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026 Elektronik Mağazası ürün çeşidi ve kâr hakkı devri (npc_isletme_tick'i yazan dosyalardan SONRA; yerinde yama).
   'zz_20261226_elektronik_magaza_cesit.sql',
   // 26.12.2026 stoklu mağazalarda atlanan satış turları (elektronik_magaza_cesit'ten SONRA; yerinde yama).
-  'zz_20261226_npc_tur_atlama.sql'];
+  'zz_20261226_npc_tur_atlama.sql',
+  // 26.12.2026: kapanan şirketin pano geliri ortağa (Destek #3749); kitap baskı fiyatı açığı (Destek #3754)
+  'zz_20261226_kapali_sirket_pano.sql',
+  'zz_20261226_kitap_baski_fiyat.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
