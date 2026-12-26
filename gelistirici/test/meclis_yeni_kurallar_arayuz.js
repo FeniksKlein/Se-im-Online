@@ -25,7 +25,10 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     });
     await p.waitForFunction(() => /1\.500 milyon/.test(document.querySelector('#pkbilgi').textContent));
     assert.equal(await p.inputValue('#pktutar'), '1500');
-    await p.evaluate(() => { const m = document.getElementById('modal'); if (m && m.classList.contains('acik')) modalKapat(); document.querySelector('#pkbilgi').scrollIntoView({ block: 'center' }); });
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => { if (document.getElementById('modal')) modalKapat(); const r = document.getElementById('rhKatman'); if (r) r.remove(); document.querySelector('#pkbilgi').scrollIntoView({ block: 'center' }); });
+    await p.waitForTimeout(400);
+    assert.ok(await p.evaluate(() => { const r = document.querySelector('#pkbilgi').getBoundingClientRect(); const u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!u && (u.id === 'pkbilgi' || !!u.closest('#pkbilgi')); }), gen + ': form görünmüyor');
     await p.screenshot({ path: path.join(klasor, gen + '_il.png') });
     await p.selectOption('#pkil', '6'); await p.waitForFunction(() => /60 günlük/.test(document.querySelector('#pkbilgi').textContent));
     assert.equal(await p.locator('#pktutar').isDisabled(), true);
