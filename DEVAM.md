@@ -3282,3 +3282,9 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Hata: `oyun.pano_odeme_yetki` partide yalnız genel başkanı ve vekilini tanıyordu; "Mali işler" yetkisi (`parti_gby_yetki.mali`) olan yardımcı yalnız kendi cüzdanından ödeyebiliyordu.
 - Sunucu (`zz_20261226_pano_mali_yetki.sql`, canlıda; geri alınan denemeyle sınandı): `pano_odeme_yetki` ve `pano_kaynaklar` artık `gby_yetkili(..., 'mali')` kabul eder. Günlük harcama sınırı ve harcama kaydı (`parti_harcama_yetki_tg`) işler; yetkisiz yardımcı ödeyemez.
 - İstemci: `reklam_panosu.js` yalnız açıklama yazısı değişti; sürüm yükseltilmedi, bir sonraki canlı paketle telefonlara gider.
+
+## 26.12.2026 · 2026.12.26-4 — Büyükelçiler Kurulu sohbeti ve konut satışında kasaya girecek para (Destek #3692, #3681; Ercan onayı)
+- **Büyükelçiler Kurulu** (kanal `elciler`): üyeler `oyun.elciler_kurulu_uye` (görevdeki büyükelçiler, Dışişleri Bakanı, CB ve yardımcıları); görev bitince kendiliğinden kapanır, üye olmayana görünmez. Valiler Kurulu düzeniyle aynı; moderatör dizininde de var, mesajları süreyle silinmez.
+- **NPC kâr sınırı**: `sirket_insaat_portfoyu` artık `npc_sinir` (sınır, kalan, ilk açılış) ve satılmamış her bölümde `npc_net` (maliyet, vergi, kesinti, kasaya girecek) döndürür. Hesap `eko_konut_npc_tick` ile aynıdır; orada kural değişirse `oyun.konut_npc_net` de değişmeli. Kazanç dengesi değişmedi.
+- SQL `zz_20261226_elciler_kurulu_konut_net.sql` (canlıda, geri alınan denemeyle sınandı). Ekran: `sohbet_tasarim.js`, `index.html`, `mod_merkezi.js`, `sirket_tek_merkez.js`. Test: `insaat_npc_sinir_arayuz.js`.
+- Bilinen: `sohbet_tasarim_arayuz.js` 6. adım (eski Genel Kurul görünümü) bu değişiklikten önce de geçmiyordu.

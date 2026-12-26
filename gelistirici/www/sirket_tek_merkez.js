@@ -19,6 +19,22 @@ const pages=[['genel','Özet'],['para','Kasa / Sermaye'],['faaliyet','Mal / Faal
 function header(s){return '<div class="kart"><h2>'+safe(s.ad)+'</h2><p class="alt">'+safe(s.sektor)+' · Hissen %'+safe(s.benim_pay)+'</p>'+
   kv('Şirket kasası',money(s.kasa))+kv('Kayıtlı sermaye',money(s.sermaye))+
   '<button class="btn ikinci" onclick="ekranAc(sirketlerimMerkezi)">← Şirketlerime dön</button></div>';}
+/* 26.12.2026 (Destek #3681): haftalık NPC kâr sınırı ve satıştan kasaya girecek para satıştan ÖNCE görünür. Hesap sunucuda (oyun.konut_npc_net). */
+function npcSinirHtml(s){
+ if(!s)return '';
+ const kalan=Number(s.kalan)||0,dolu=kalan<1000,z=s.acilis&&s.acilis.zaman?new Date(s.acilis.zaman).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+ return '<div class="kart" data-npc-sinir style="margin:10px 0"><b>NPC alıcılardan haftalık kâr sınırı</b>'+
+  kv('Son 7 günün sınırı',money(Math.round(s.tavan)))+kv('Kalan',money(Math.round(kalan)))+
+  '<p class="sm-note"'+(dolu?' style="color:#ffb86b"':'')+'>'+(dolu?'Sınır doldu. NPC alıcılar almaya devam eder ama satıştan şirkete yalnız maliyet kadar para kalır; üstündeki kâr kesilir.':'Kârın bu tutara kadarı şirkete kalır, fazlası kesilir.')+
+  (z?' '+z+' itibarıyla '+money(Math.round(s.acilis.tutar))+' yer açılır.':'')+' Oyunculara satışta bu sınır yoktur.</p></div>';
+}
+function npcNetHtml(b){
+ const n=b.npc_net;if(b.satildi||!n||b.npc_asiyor)return '';
+ if(n.zarar)return '<p class="sm-note" style="color:#ff8a8a">Bu fiyat maliyeti ('+money(Math.round(n.maliyet))+') ve vergiyi karşılamıyor; NPC alıcı gelmez.</p>';
+ return '<div data-npc-net>'+kv('Maliyeti',money(Math.round(n.maliyet)))+kv('NPC alırsa vergi','− '+money(Math.round(n.vergi)))+
+  (Number(n.kesinti)>0?kv('Kâr sınırı kesintisi','− '+money(Math.round(n.kesinti))):'')+kv('Kasaya girecek',money(Math.round(n.net)))+
+  (Number(n.kesinti)>0?'<p class="sm-note" style="color:#ffb86b">Şimdi satılırsa kârın bir kısmı kesilir. Beklemek istersen fiyatı '+money(b.npc_tavan)+' üstüne çıkar; NPC alıcı gelmez, yer açılınca yeniden düşürürsün.</p>':'')+'</div>';
+}
 function shortDate(x){return x?new Date(x).toLocaleString('tr-TR'):'—';}
 function sectionHeader(title,body){return '<div class="kart"><h3>'+safe(title)+'</h3>'+body+'</div>';}
 function openCompany(id,tab){return window.sirketTekSirketEkrani(Number(id),tab||'genel');}
@@ -158,7 +174,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
       kv('Şirket kasası',money(s.kasa))+
       kv('İnşaata hazır arsa',lands.length)+kv('Toplam proje',projects.length)+
       kv('Devam eden proje',projects.filter(p=>!p.tamamlandi).length)+
-      (error?'<p class="alt">'+safe(error)+'</p>':'')+
+      (error?'<p class="alt">'+safe(error)+'</p>':'')+npcSinirHtml(cp?.npc_sinir)+
       (manager?action('Belediyeden yeni arsa al','sirketArsaPazari('+id+','+Number(locations?.merkez?.il_id||34)+')','altin'):'')+
       '<h3>Şirkete ait boş arsalar</h3>'+
       (lands.length?lands.map(a=>item('<b>'+safe(a.il)+' · Arsa #'+Number(a.id)+'</b>'+
@@ -176,7 +192,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
         kv('Bitiş',shortDate(p.bitis))+kv('Satılan bölüm',p.satilan+' / '+(Number(p.daire)+Number(p.dukkan)))+
         '<details><summary>Bağımsız bölümleri ve satış fiyatlarını göster</summary>'+
         (p.bolumler||[]).map(b=>item('<b>'+safe(b.tur)+' #'+b.sira+'</b>'+
-          kv('Durum',b.satildi?'Satıldı':'Satılık')+kv('Fiyat',money(b.fiyat))+
+          kv('Durum',b.satildi?'Satıldı':'Satılık')+kv('Fiyat',money(b.fiyat))+npcNetHtml(b)+
           (!b.satildi&&b.npc_tavan!=null&&Number(b.npc_tavan)>0?
            kv('NPC alıcı en fazla',money(b.npc_tavan))+
            (b.npc_asiyor

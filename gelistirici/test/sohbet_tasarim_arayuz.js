@@ -33,8 +33,8 @@ const shot = process.argv[2];
           { id: 102, kad: 'Ekin', metin: 'Herkes katılsın.', zaman: S(-19), parti: P1, unvan: 'Milletvekili (Ankara)', benim: false },
           { id: 103, kad: 'Mert', metin: 'Katılıyorum!', zaman: S(-10), parti: P2, unvan: null, benim: false },
           { id: 104, kad: 'Deniz', metin: 'Ben de geliyorum.', zaman: S(-5), parti: P1, unvan: null, benim: true }];
-        const kanallar = ['genel', 'il', 'belediye', 'parti', 'yonetim', 'ittifak', 'meclis', 'grup', 'divan', 'kabine'].map((k, i) => ({
-          kanal: k, baslik: { genel: 'Türkiye Meydanı', il: 'İzmir Kahvesi', belediye: 'İzmir Belediye Meclisi', parti: 'Deneme Partisi', meclis: 'TBMM Genel Kurulu' }[k] || k,
+        const kanallar = ['genel', 'il', 'belediye', 'parti', 'yonetim', 'ittifak', 'meclis', 'grup', 'divan', 'kabine', 'elciler'].map((k, i) => ({
+          kanal: k, baslik: { genel: 'Türkiye Meydanı', il: 'İzmir Kahvesi', belediye: 'İzmir Belediye Meclisi', parti: 'Deneme Partisi', meclis: 'TBMM Genel Kurulu', elciler: 'Büyükelçiler Kurulu' }[k] || k,
           kilit: ['yonetim', 'ittifak', 'grup', 'divan', 'kabine'].includes(k) ? 'Görev gelince açılır.' : null,
           yazabilir: k !== 'meclis' && k !== 'belediye', okunmamis: k === 'genel' ? 3 : k === 'parti' ? 1 : 0,
           son: ['genel', 'il', 'parti'].includes(k) ? { kad: 'Ekin', metin: 'Merhaba arkadaşlar', zaman: S(-5) } : null,

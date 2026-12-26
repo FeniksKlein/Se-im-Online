@@ -705,7 +705,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026 oyunun resmî X, TikTok ve Instagram hesapları (yalnız uygulama ayarı).
   'zz_20261226_resmi_hesaplar.sql',
   // 26.12.2026 Mali İşler yetkili genel başkan yardımcısı panoyu parti kasasından öder (Destek #3691; pano ve parti yetki dosyalarından SONRA; yerinde yama).
-  'zz_20261226_pano_mali_yetki.sql'];
+  'zz_20261226_pano_mali_yetki.sql',
+  // 26.12.2026 Büyükelçiler Kurulu sohbeti; inşaatta NPC kâr sınırı ve kasaya girecek para (Destek #3692/#3681; zz_20261223_oneriler'den SONRA; yerinde yama).
+  'zz_20261226_elciler_kurulu_konut_net.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

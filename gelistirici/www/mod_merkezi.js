@@ -788,7 +788,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     NB.resmi = !!r.resmi_yetki; NB.tum = !!r.tum_yetki; NB.kanal = kanal;
     if (!NB.kanallar.length) NB.kanallar = [["genel", "Genel"], ["meclis", "Meclis"]];
     KN.kanal = kanal; KN.ad = baslik; KN.liste = r.mesajlar || []; KN.eski = false; KN.bitti = KN.liste.length < 80;
-    const kapali = !!(KN.liste[0] && KN.liste[0].grup) || /^(parti|duyuru|yonetim|ittifak|kabine|valiler|belediye|og|grup|divan)(:|$)/.test(kanal);
+    const kapali = !!(KN.liste[0] && KN.liste[0].grup) || /^(parti|duyuru|yonetim|ittifak|kabine|valiler|elciler|belediye|og|grup|divan)(:|$)/.test(kanal);
     sayfa(baslik, `
       <div class="mm-filtre"><button id="mmNbI" class="${NB.isaretli ? "on" : ""}">Yalnız işaretliler</button><button id="mmNbY">Yenile</button></div>
       ${NB.resmi && (!kapali || NB.tum) ? `<button class="mm-btn yesil" id="mmNbR" style="margin:0 0 10px">${IK.kalkan}Bu kanala yönetim adına yaz</button>` : ""}

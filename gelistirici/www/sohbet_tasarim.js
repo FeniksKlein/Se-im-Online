@@ -140,15 +140,16 @@
     divan: ['#ffcf3a', sv('<path d="M4 20h16M6 20v-8h12v8M9 12V8h6v4M12 8V4"/>')],
     kabine: ['#4cc3ff', sv('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>')],
     valiler: ['#5ad1a8', sv('<path d="M4 21V9l8-5 8 5v12"/><path d="M2 21h20M9 21v-5h6v5M9 11h.01M12 11h.01M15 11h.01"/>')],
+    elciler: ['#6fb7ff', sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>')],
     duyuru: ['#f2b630', sv('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3.5 3.5 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>')],
     yardim: ['#34c98a', sv('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.8 2.3c-.8.5-1.3 1-1.3 2"/><path d="M12 16.9v.1"/>')]
   };
   var KANAL_ALT = { genel: 'Tüm oyuncular', il: 'Senin ilindeki oyuncular', vilayet: 'Valisi olduğun ilin kahvesi · okuyup yazabilirsin', belediye: 'Herkes izler; belediye başkanı ve ilin vekilleri konuşur',
     parti: 'Yalnızca parti üyeleri görür', duyuru: 'Yalnızca parti üyeleri görür · Genel başkan, yardımcıları ve sözcü yazar', yonetim: 'Genel başkan ve yardımcıları', ittifak: 'İttifak partilerinin üyeleri',
-    meclis: 'Açık oturum · Kürsü milletvekilleri, bakanlar ve Cumhurbaşkanına açık', kabine: 'Kapalı oturum · Cumhurbaşkanı ve bakanlar', valiler: 'Kapalı oturum · Valiler, İçişleri Bakanı ve Cumhurbaşkanlığı',
+    meclis: 'Açık oturum · Kürsü milletvekilleri, bakanlar ve Cumhurbaşkanına açık', kabine: 'Kapalı oturum · Cumhurbaşkanı ve bakanlar', valiler: 'Kapalı oturum · Valiler, İçişleri Bakanı ve Cumhurbaşkanlığı', elciler: 'Kapalı oturum · Büyükelçiler, Dışişleri Bakanı ve Cumhurbaşkanlığı',
     grup: 'Grup toplantısı · Partinin milletvekilleri ve genel başkanı', divan: 'Kapalı oturum · TBMM Başkanı, başkanvekilleri ve grup başkanvekilleri',
     yardim: 'Soru sor · oyun yönetimi ve deneyimli oyuncular yanıtlar' };
-  var KANAL_GRUP = [['Herkese açık', ['il', 'belediye']], ['Siyasi örgüt', ['parti', 'duyuru', 'yonetim', 'ittifak']], ['Devlet', ['vilayet', 'valiler', 'meclis', 'grup', 'divan', 'kabine']]];
+  var KANAL_GRUP = [['Herkese açık', ['il', 'belediye']], ['Siyasi örgüt', ['parti', 'duyuru', 'yonetim', 'ittifak']], ['Devlet', ['vilayet', 'valiler', 'elciler', 'meclis', 'grup', 'divan', 'kabine']]];
   /* Devlet kanalları: sohbet değil, resmî oturum. Tutanak düzeni, hitap kalıpları, oturum şeridi. */
   var RESMI = {
     meclis: { kurum: 'Türkiye Büyük Millet Meclisi', oturum: 'Genel Kurul', gun: 'Birleşim', gizlilik: 'Açık oturum', renk: '#d9b25b',
@@ -163,6 +164,10 @@
       yer: 'Kurula yazın', bos: 'Kurul henüz toplanmadı. Valiler, İçişleri Bakanı ve Cumhurbaşkanlığı illerin durumunu burada görüşür.',
       izle: 'Bu kurulda yalnızca valiler, İçişleri Bakanı, Cumhurbaşkanı ve yardımcıları söz alabilir.',
       hitap: ['Sayın Bakanım, değerli valiler; ', 'İlimizdeki durumu bilgilerinize sunarım: ', 'İlimizin ihtiyacı şudur: ', 'Talimatlarınıza arz ederim.'] },
+    elciler: { kurum: 'Dışişleri Bakanlığı', oturum: 'Büyükelçiler Kurulu', gun: 'Toplantı', gizlilik: 'Kapalı oturum', renk: '#6fb7ff',
+      yer: 'Kurula yazın', bos: 'Kurul henüz toplanmadı. Büyükelçiler, Dışişleri Bakanı ve Cumhurbaşkanlığı dış ilişkileri burada görüşür.',
+      izle: 'Bu kurulda yalnızca büyükelçiler, Dışişleri Bakanı, Cumhurbaşkanı ve yardımcıları söz alabilir.',
+      hitap: ['Sayın Bakanım, değerli büyükelçiler; ', 'Görev yaptığım ülkedeki durumu bilgilerinize sunarım: ', 'Büyükelçiliğimizin önerisi şudur: ', 'Talimatlarınıza arz ederim.'] },
     grup: { kurum: 'TBMM', oturum: 'Grup Toplantısı', gun: 'Grup toplantısı', gizlilik: 'Kapalı · Yalnız grup üyeleri', renk: '#b9a8ff',
       yer: 'Gruba hitap edin', bos: 'Grup henüz toplanmadı. Milletvekilleri ve genel başkan, Meclis\'teki tutumu burada belirler.',
       izle: 'Grup toplantısında yalnızca partinin milletvekilleri ve genel başkanı söz alabilir.',
