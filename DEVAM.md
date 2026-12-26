@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 26.12.2026 — 2026.12.26-11 · İLİŞKİLİ AJANSA PARTİ ONAYIYLA SİPARİŞ (Ercan: "Ekle")
+- **Kural:** Siparişi verenin, genel başkanın ya da vekilinin payı olan ajansa parti kasasından sipariş, yönetimden (GB/vekil/GBY) ajansta payı olmayan 2 kişinin 24 saat içindeki onayıyla başlar. Siparişi veren ve aynı cihazı kullanan hesaplar onaylayamaz. Para yalnız onay tamamlanınca çıkar.
+- **Sınırlar:** ücret öteki açık ajansların ortalamasını geçemez; ilişkili ajanslara 7 günde kasanın en çok %10'u; kişi başına tek bekleyen, günde 5 dosya. Genel başkanın azınlık payı olan ajans da artık onaya tabi (eskiden denetimsizdi).
+- Kasa defterinde "İlişkili ajans · …" etiketi. Harcama onaylayana değil siparişi verene yazılır (`oyun.harcayan`). Onay tamam ama reklam alanı doluysa dosya süresi bitene kadar bekler, `ajans_tick` yeniden dener.
+- **SQL** `zz_20261226_ajans_iliskili_onay.sql` (canlı migration `ajans_iliskili_onay_20261226`), tablolar `oyun.ajans_onay`, `ajans_onay_oy`, RPC `ajans_onay_islem`. **Ekran** `ajans.js` (Gündem kartı + Reklam ve anket). Test `ajans_arayuz.js`.
+
 ## 26.12.2026 — 2026.12.26-3 · AÇILIŞ EKRANI (Ercan: "en az 2 saniye kalacak şekilde e f g h'yi yayına al… her girişte random bu dördünden biri görünsün")
 - "Yükleniyor…" yerine dört gerçekçi görselden rastgele biri: Meclis Salonu, Kürsü, Mühür, Cam Sandık. Üst üste iki açılışta aynısı gelmez. En az 2 sn; oyun geç açılırsa hazır olana kadar, en çok 20 sn. Yalnız uygulama baştan açılırken.
 - Ekran `acilis_ekrani.js` (derle.js `<body>`'nin en başına koyar). Görseller `docs/acilis/*.webp` (dik + geniş, toplam ~0,4 MB); `magaza_paketi.js` telefon paketine kopyalar, eksikse derleme durur. Görsel değişirse dosyadaki `?v=` artırılır.

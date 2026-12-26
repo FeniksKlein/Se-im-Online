@@ -727,7 +727,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026 Mali İşler yetkili yardımcı ajans siparişini parti kasasından öder; genel başkanın ajansına/panosuna parti parası aktarılamaz (Destek #3691; pano_mali_yetki'den SONRA; yerinde yama).
   'zz_20261226_ajans_mali_yetki.sql',
   // 26.12.2026: grup düşmesi, kapatma oylaması, davayı geri çekme, aday anketi
-  'zz_20261226_destek_dort_karar.sql'];
+  'zz_20261226_destek_dort_karar.sql',
+  // 26.12.2026 ilişkili ajansa parti onayıyla sipariş (ajans_mali_yetki ve destek_dort_karar'dan SONRA).
+  'zz_20261226_ajans_iliskili_onay.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

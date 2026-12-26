@@ -184,7 +184,7 @@ declare
     'admin_masak', 'admin_masak_karar', 'admin_min_uygulama', 'admin_mod_kayit', 'admin_moderator_ayarla', 'admin_moderatorler',
     'admin_oyuncu', 'admin_ozet', 'admin_sikayet_karar', 'admin_sikayetler', 'admin_supheler', 'admin_transferler_sayfa',
     'ajans_aday_anketi', 'ajans_aday_cevap', 'ajans_anket_cevap', 'ajans_anket_yayimla', 'ajans_ayarla', 'ajans_gundem', 'ajans_haberler', 'ajans_kur',
-    'ajans_kur_ilde', 'ajans_liste', 'ajans_puanla', 'ajans_siparis', 'ajans_yonetim', 'akis_begen',
+    'ajans_kur_ilde', 'ajans_liste', 'ajans_onay_islem', 'ajans_puanla', 'ajans_siparis', 'ajans_yonetim', 'akis_begen',
     'admin_akis_karar', 'admin_akis_sikayetleri', 'akis_gundem', 'akis_konu', 'akis_liste', 'akis_sikayet_et', 'akis_sil', 'akis_tepki',
     'akis_yanit_yaz', 'akis_yaz', 'aktarim_hakki', 'anket_durum', 'anket_oyla', 'arsa_teklif',
     'avukat_akademiye_katil', 'avukat_buro_ac', 'avukat_buro_davet', 'avukat_buro_davet_cevap', 'avukat_buro_davetler', 'avukat_dava_durum',

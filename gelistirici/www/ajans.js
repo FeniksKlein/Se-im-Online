@@ -50,11 +50,12 @@ async function ajansMerkezEkrani(){
         <p class="alt">Reklam, seçtiğin ildeki oyuncuların Gündem ekranında "Sponsorlu" kart olarak çıkar. Anket ise o ildeki oyunculara "Bugün seçim olsa hangi partiye oy verirdin?" diye sorar. İstersen parti yerine Cumhurbaşkanı adayı desteğini de sordurabilirsin. Sonuç yalnız sana gelir.</p></div></div>
         <p class="pz-not">Bu ajansları oyuncular kurar ve işletir. Parti adına genel başkan ya da Mali İşler yetkisi olan yardımcısı parti kasasından, adaylar kendi cebinden öder. ${+v.yasak_saat === 0 ? "Oy verme sürerken" : `Seçimde sandık açılmadan ${fmt(v.yasak_saat == null ? 24 : v.yasak_saat)} saat önce başlayıp oy verme bitene kadar`} anket sonucu yayımlanamaz.</p></div>
       <div class="alan"><label>Hedef: ${e(v.il)} · reklam alanı ${fmt(v.reklam_dolu)}/${fmt(v.reklam_sinir)} dolu</label>${ajIlSecim(v.il_id, "ajansIlSec")}</div>
+      ${(v.onaylar || []).map(ajansOnayHtml).join("")}
       ${(v.ajanslar || []).map(a => `<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${e(a.ad)}</b>
           <div class="kucuk">${e(a.sahip)} · ${AJ_FIYAT[a.fiyat]} fiyat · kalite ${AJ_KALITE[a.kalite].toLocaleLowerCase("tr")}${a.puan ? ` · ${fmt(a.puan, 1)}/5 puan` : ""} · ${fmt(a.is_sayisi)} iş</div></div>
           <span class="rozet ${a.dolu >= a.kapasite ? "kirmizi" : ""}">${fmt(a.dolu)}/${fmt(a.kapasite)} iş</span></div>
         <div class="pz-grid"><span><small>Reklam</small><b>${ajTL(a.reklam_ucret)}</b><small>${fmt(a.reklam_saat)} saat${a.kalite >= 2 ? " + bildirim" : ""}</small></span><span><small>Anket</small><b>${ajTL(a.anket_ucret)}</b><small>24 saat</small></span><span><small>Katılım ödülü</small><b>${ajTL(a.anket_odul)}</b><small>kişi başı</small></span></div>
-        ${a.benim ? `<p class="pz-not">Bu senin ajansın.</p>` : `<div class="vit-dugme"><button class="btn yarim" ${a.dolu >= a.kapasite ? "disabled" : ""} onclick="ajansSiparisModal(${a.id},'reklam')">Reklam ver</button><button class="btn altin yarim" ${a.dolu >= a.kapasite ? "disabled" : ""} onclick="ajansSiparisModal(${a.id},'anket')">Anket yaptır</button></div>`}</div>`).join("")
+        ${a.iliskili ? `<p class="pz-not">Bu ajans parti yönetiminizle ilişkili. Parti kasasından sipariş, yönetimden ajansta payı olmayan 2 kişinin onayıyla başlar.</p>` : ""}${a.benim && !a.iliskili ? `<p class="pz-not">Bu senin ajansın.</p>` : `<div class="vit-dugme"><button class="btn yarim" ${a.dolu >= a.kapasite ? "disabled" : ""} onclick="ajansSiparisModal(${a.id},'reklam')">Reklam ver</button><button class="btn altin yarim" ${a.dolu >= a.kapasite ? "disabled" : ""} onclick="ajansSiparisModal(${a.id},'anket')">Anket yaptır</button></div>`}</div>`).join("")
         || '<div class="kart"><p class="alt">Henüz ajans yok. İlk reklam ve anket ajansını sen kurabilirsin.</p></div>'}
       <div class="kart"><h2>Siparişlerim</h2>${(v.islerim || []).map(ajansIsHtml).join("") || '<p class="alt">Henüz siparişin yok.</p>'}</div>
       <div class="kart"><h2>Ajans işlet</h2>${v.ajansim ? `<p class="alt">Ajansının fiyatını, kalitesini ve gelen işleri yönet.</p><button class="btn altin" onclick="ekranAc(()=>ajansYonetimEkrani(${v.ajansim}))">Ajansımı yönet</button>`
@@ -63,6 +64,24 @@ async function ajansMerkezEkrani(){
         <div class="alan"><label>Sermaye (₺) · en az 150.000</label><input id="ajSermaye" type="number" min="150000" step="10000" value="300000"></div>
         <button class="btn" onclick="ajansKur()">Ajansı kur</button>`}</div>`, { geri: true });
   } catch (err) { ajHata("Reklam ve anket", err); }
+}
+// 26.12.2026: parti yönetimiyle ilişkili ajansa sipariş → parti yönetiminden 2 onay (zz_20261226_ajans_iliskili_onay.sql)
+function ajansOnayHtml(o){
+  const dugme = o.onaylayabilir ? `<div class="vit-dugme"><button class="btn yarim" ${o.oyum === "evet" ? "disabled" : ""} onclick="ajansOnayVer(${+o.id},'evet',this)">${o.oyum === "evet" ? "Onayladın" : "Onayla"}</button><button class="btn ikinci yarim" ${o.oyum === "hayir" ? "disabled" : ""} onclick="ajansOnayVer(${+o.id},'hayir',this)">${o.oyum === "hayir" ? "Reddettin" : "Reddet"}</button></div>`
+    : o.benim ? `<button class="btn ikinci" onclick="ajansOnayVer(${+o.id},'vazgec',this)">Siparişten vazgeç</button>` : "";
+  return `<div class="kart aj-onay"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3 style="min-width:0;overflow-wrap:anywhere">${o.tur === "reklam" ? "Reklam" : o.aday ? "Aday anketi" : "Anket"} onay bekliyor · ${e(o.il)}</h3><span class="rozet altin" style="flex:none">${fmt(o.evet)}/${fmt(o.gerek)} onay</span></div>
+    <p class="alt" style="margin-top:6px;overflow-wrap:anywhere">${e(o.veren)}, <b>${e(o.ajans)}</b> ajansına ${e(o.parti)} kasasından <b>${ajTL(o.ucret)}</b> ödemek istiyor. Bu ajans parti yönetimiyle ilişkili.</p>
+    ${o.metin ? `<div class="aj-onizle"><span class="kucuk">Reklam metni</span><div style="font-weight:700;margin-top:4px;overflow-wrap:anywhere">${e(o.metin)}</div></div>` : ""}${o.aday ? `<p class="pz-not">Sorulan aday: ${e(o.aday)}</p>` : ""}
+    <p class="pz-not">Son saat: ${tarihSaat(o.bit)}. Onay tamamlanmadan kasadan para çıkmaz.${o.neden ? ` Bekleme sebebi: ${e(o.neden)}` : ""}</p>${dugme}</div>`;
+}
+async function ajansOnayVer(id, islem, dugme){
+  if (islem !== "hayir" && !await onayla(islem === "evet" ? "Siparişi onayla" : "Siparişten vazgeç", islem === "evet" ? "İkinci onayla birlikte ücret parti kasasından çıkar ve harcama kasa defterinde herkese görünür." : "Onay süreci biter, kasadan para çıkmaz.", islem === "evet" ? "Onayla" : "Vazgeç")) return;
+  if (dugme) dugme.disabled = true;
+  try {
+    const r = await API.rpc("ajans_onay_islem", { p_onay: id, p_islem: islem });
+    toast(islem === "vazgec" ? "Siparişten vazgeçtin." : r.durum === "onaylandi" ? "Onay tamamlandı, sipariş başladı." : r.durum === "ret" ? "Sipariş reddedildi." : islem === "evet" ? "Onayın kaydedildi." : "Ret oyun kaydedildi.");
+    const k = dugme && dugme.closest(".aj-ek"); if (k) k.remove(); else ajansMerkezEkrani();
+  } catch (err) { if (dugme) dugme.disabled = false; toast(hataCevir(err.message), true); }
 }
 function ajansIlSec(il){ AJ.il = il; ajansMerkezEkrani(); }
 function ajansIsHtml(j){
@@ -77,29 +96,31 @@ function ajansIsHtml(j){
 }
 function ajansSiparisModal(sirket, tur){
   const v = AJ.liste, a = (v.ajanslar || []).find(x => x.id === sirket); if (!a) return;
-  const ucret = tur === "reklam" ? a.reklam_ucret : a.anket_ucret;
-  const parti = v.parti;
+  const parti = v.parti, normal = tur === "reklam" ? a.reklam_ucret : a.anket_ucret;
+  const iliskili = !!(a.iliskili && parti), ucret = iliskili ? (tur === "reklam" ? a.iliskili_reklam : a.iliskili_anket) : normal;
   const m = modal(`<h3 style="font-size:19px;font-weight:800">${tur === "reklam" ? "Reklam ver" : "Anket yaptır"} · ${e(v.il)}</h3>
     <p class="alt" style="margin-top:6px">${e(a.ad)} · ${ajTL(ucret)}. ${tur === "reklam" ? `${fmt(a.reklam_saat)} saat boyunca ${e(v.il)}'deki oyuncuların Gündem'inde görünür${a.kalite >= 2 ? " ve başlarken bildirim gider" : ""}.` : `24 saat boyunca ${e(v.il)}'deki oyunculara sorulur; her katılımcıya ${ajTL(a.anket_odul)} ödül verilir. Sonuç yalnız sana gelir, istersen yayımlarsın.`}</p>
     ${tur === "anket" ? `<div class="alan"><label for="ajSoru">Ne sorulsun?</label><select id="ajSoru"><option value="parti">Partilerin oy oranı</option><option value="aday">Cumhurbaşkanı adayı desteği</option></select></div>
       <div id="ajAdayAlan" hidden>${parti ? `<div class="alan"><label for="ajAday">Adayın kullanıcı adı</label><input id="ajAday" autocomplete="off" maxlength="40" placeholder="Boş bırakırsan sen sorulursun"></div><p class="pz-not">Genel başkan, partisinin bir üyesinin adını da yazabilir.</p>` : ""}
       <div class="aj-onizle"><span class="kucuk">Sorulacak soru</span><div id="ajSoruOn" style="font-weight:700;margin-top:4px;overflow-wrap:anywhere"></div></div></div>` : ""}
-    <div class="alan"><label>Ödeme</label><select id="ajKaynak">${parti ? `<option value="parti">${e(parti.kisa)} parti kasası (${ajTL(parti.kasa)})</option>` : ""}<option value="kisi">Kendi cebim (${ajTL(v.cuzdan)})</option></select></div>
+    <div class="alan"><label>Ödeme</label><select id="ajKaynak">${parti ? `<option value="parti">${e(parti.kisa)} parti kasası (${ajTL(parti.kasa)})</option>` : ""}${a.benim ? "" : `<option value="kisi">Kendi cebim (${ajTL(v.cuzdan)})</option>`}</select></div>
+    ${iliskili ? `<div class="aj-onizle" id="ajOnayNot"><b>Parti onayı gerekir</b><p class="pz-not">Yönetimden, ajansta payı olmayan 2 kişi 24 saat içinde onaylarsa başlar. Ücret öteki ajansların ortalamasını geçemez. İlişkili ajanslara 7 günde kasanın en çok %10'u ödenir; kalan sınır ${ajTL(v.iliskili_kalan)}.</p></div>` : ""}
     ${tur === "reklam" ? `<div class="alan"><label>Reklam metni (10-200 karakter)</label><textarea id="ajMetin" maxlength="200" rows="3" placeholder="Örn. İzmir için temiz yönetim! Pazar günü mitingimize bekliyoruz."></textarea></div>
       <div class="aj-onizle"><span class="kucuk">Sponsorlu · önizleme</span><div id="ajOnizle" style="font-weight:700;margin-top:4px;overflow-wrap:anywhere"></div></div>` : ""}
-    <button class="btn" id="ajSiparisBtn">Siparişi ver (${ajTL(ucret)})</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
+    <button class="btn" id="ajSiparisBtn">${iliskili ? "Onaya gönder" : "Siparişi ver"} (${ajTL(ucret)})</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
   if (tur === "reklam") { const o = () => { $("#ajOnizle", m).textContent = $("#ajMetin", m).value || "Metnin burada görünecek"; }; $("#ajMetin", m).oninput = o; o(); }
   if (tur === "anket") {
     const ben = (D.durum && D.durum.profil && D.durum.profil.kad) || "sen", g = $("#ajAday", m);
     const o = () => { $("#ajAdayAlan", m).hidden = $("#ajSoru", m).value !== "aday"; $("#ajSoruOn", m).textContent = `Cumhurbaşkanlığı seçiminde ${(g && g.value.trim()) || ben} aday olsa oy verir misin?`; };
     $("#ajSoru", m).onchange = o; if (g) g.oninput = o; o();
   }
+  if (iliskili) $("#ajKaynak", m).onchange = () => { const p = $("#ajKaynak", m).value === "parti"; $("#ajOnayNot", m).hidden = !p; $("#ajSiparisBtn", m).textContent = p ? `Onaya gönder (${ajTL(ucret)})` : `Siparişi ver (${ajTL(normal)})`; };
   $("#ajSiparisBtn", m).onclick = async () => {
     const adayMi = tur === "anket" && $("#ajSoru", m).value === "aday";
     const metin = tur === "reklam" ? $("#ajMetin", m).value.trim() : null;
     if (tur === "reklam" && (metin.length < 10 || metin.length > 200)) { toast("Reklam metni 10-200 karakter olmalı.", true); return; }
     $("#ajSiparisBtn", m).disabled = true;
-    try { if (adayMi) await API.rpc("ajans_aday_anketi", { p_sirket: sirket, p_il: v.il_id, p_kaynak: $("#ajKaynak", m).value, p_aday: $("#ajAday", m) ? $("#ajAday", m).value.trim() : "" }); else await API.rpc("ajans_siparis", { p_sirket: sirket, p_tur: tur, p_il: v.il_id, p_kaynak: $("#ajKaynak", m).value, p_metin: metin }); modalKapat(); toast(tur === "reklam" ? "Reklamın yayında." : "Anket başladı; sonuç 24 saat sonra."); ajansMerkezEkrani(); }
+    try { let r; if (adayMi) r = await API.rpc("ajans_aday_anketi", { p_sirket: sirket, p_il: v.il_id, p_kaynak: $("#ajKaynak", m).value, p_aday: $("#ajAday", m) ? $("#ajAday", m).value.trim() : "" }); else r = await API.rpc("ajans_siparis", { p_sirket: sirket, p_tur: tur, p_il: v.il_id, p_kaynak: $("#ajKaynak", m).value, p_metin: metin }); modalKapat(); toast(r && r.onay_bekliyor ? "Onaya gönderildi. 2 onay gelince başlayacak." : tur === "reklam" ? "Reklamın yayında." : "Anket başladı; sonuç 24 saat sonra."); ajansMerkezEkrani(); }
     catch (err) { $("#ajSiparisBtn", m).disabled = false; toast(hataCevir(err.message), true); }
   };
 }
@@ -164,7 +185,7 @@ async function ajansKaydet(){
 /* ---------------- Gündem: sponsorlu reklam ve anket kartı ---------------- */
 function ajansGundemHtml(g){
   if (!g) return "";
-  let h = "";
+  let h = (g.onaylar || []).map(o => ajansOnayHtml(o).replace('class="kart aj-onay"', 'class="kart aj-onay aj-ek"')).join("");
   if (g.reklam) h += `<div class="kart aj-sponsor aj-ek" style="--parti:${e(g.reklam.renk || "var(--ink2)")}"><div class="etiket">Sponsorlu · ${e(g.reklam.kim)}</div><div class="metin">${e(g.reklam.metin)}</div><div class="kucuk" style="margin-top:6px">${e(g.reklam.ajans)} aracılığıyla</div></div>`;
   if (g.anket) h += `<div class="kart aj-anket aj-ek" id="ajAnket"><div class="etiket kucuk">Kamuoyu araştırması · ${e(g.anket.ajans)} · ${e(g.anket.hedef)}</div>
     <h3 style="margin-top:4px">Bugün seçim olsa hangi partiye oy verirdin?</h3>

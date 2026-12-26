@@ -98,6 +98,26 @@ const shot = process.argv[2];
       const kotu = await page.evaluate(() => ajansGundemHtml({ reklam: { metin: '<img src=x onerror=window.xss=1>', kim: '<b>x</b>', ajans: 'A' } }));
       assert.ok(!kotu.includes('<img') && !kotu.includes('<b>x'));
 
+      // ilişkili ajans: parti onayıyla sipariş
+      await page.evaluate(() => {
+        const l = JSON.parse(JSON.stringify(FX.liste_gb)), a = l.ajanslar[0];
+        Object.assign(a, { benim: true, iliskili: true, iliskili_reklam: 92000, iliskili_anket: 98000, dolu: 0 }); l.iliskili_kalan = 440975;
+        window.ORNEK = { id: 7, tur: 'reklam', ajans: 'Prestij', il: 'Tüm Türkiye', parti: 'MKP', veren: 'Genel Başkan', metin: '<img src=x>Bize katıl', ucret: 92000, bit: '2030-03-04T10:00:00+03:00', durum: 'bekliyor', gerek: 2, evet: 1, oyum: null, onaylayabilir: true, benim: false };
+        l.onaylar = [ORNEK]; FX.iliskili = l; window.kim = 'iliskili'; const eski = API.rpc;
+        API.rpc = async (ad, args) => { if (ad === 'ajans_onay_islem') { calls.push({ ad, args }); return { durum: 'onaylandi' }; } const r = await eski(ad, args); return ad === 'ajans_siparis' ? { onay_bekliyor: true } : r; };
+        ekranAc(ajansMerkezEkrani);
+      });
+      await page.waitForSelector('.aj-onay'); await tasmaYok('onay'); await foto('ajans_onay');
+      assert.match(await sec('.aj-onay').textContent(), /1\/2 onay/); assert.equal(await sec('.aj-onay img').count(), 0);
+      await tik('button[onclick^="ajansSiparisModal"][onclick$="\'reklam\')"]');
+      assert.match(await sec('#ajSiparisBtn').textContent(), /Onaya gönder.*92/); assert.equal(await sec('#ajKaynak option[value="kisi"]').count(), 0);
+      await foto('ajans_onay_modal'); await page.fill('#ajMetin', 'Partimize katılın, birlikte kazanalım'); await tik('#ajSiparisBtn'); await page.waitForTimeout(200);
+      assert.match((await page.evaluate(() => window.sonToast)).join(' '), /Onaya gönderildi/);
+      await page.waitForSelector('.aj-onay'); await tik('.aj-onay .btn'); await onay();
+      c = await page.evaluate(() => calls.filter(x => x.ad === 'ajans_onay_islem').pop()); assert.deepEqual(c.args, { p_onay: 7, p_islem: 'evet' });
+      await page.evaluate(() => { $('#icerik').innerHTML = ajansGundemHtml({ onaylar: [ORNEK] }); }); assert.equal(await sec('.aj-onay.aj-ek').count(), 1);
+      await tik('.aj-onay .btn.ikinci'); await page.waitForTimeout(150); assert.equal(await sec('.aj-onay').count(), 0);
+
       // giriş noktaları
       await page.evaluate(() => iskelet('Hayat', '<div class="vit-ana-izgara"></div>', {}));
       assert.equal(await sec('.vit-ana-izgara .aj-ek2').count(), 1);
