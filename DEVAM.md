@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 26.12.2026 — 2026.12.26-2 · Resmî hesaplar: yeni görünüm (Ercan: "kısa yer kaplasın ama daha şık, dikkat çekici")
+- Şerit 56 px, tek satır yüksekliğinde kalır; lacivert-mor zemin, renkli kenar, renkli simgeler, arada geçen ışık (hareketi azalt ayarında kapalı). Yazı: "Gelişmelerden ilk senin haberin olsun". Hesabım kartı aynı renklerde, üç kısa satır.
+
 ## 26.12.2026 — 2026.12.26-1 · RESMÎ HESAPLAR (Ercan: "sabit düğme olsun… Yayına al")
 - Gündem'de Manşet'in altında "Bizi takip et" şeridi, Hesabım'da statü bölümünün altında "Resmî hesaplarımız" kartı. X @secimonlinetr, TikTok @secimsimulasyonuonline, Instagram @secimsimulasyonu.
 - Hesap adları `oyun.uygulama_ayar`: `hesap_x`, `hesap_tiktok`, `hesap_instagram` (Yönetici Paneli › Uygulama ayarları; boş = düğme gizli). Güncelleme gerekmez.

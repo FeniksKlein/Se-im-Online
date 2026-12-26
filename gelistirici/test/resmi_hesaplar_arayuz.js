@@ -33,6 +33,8 @@ const BEKLENEN = ['https://x.com/secimonlinetr', 'https://www.tiktok.com/@secims
     const i = sira.indexOf('rhSerit'); assert.equal(sira[i - 1], 'm2Manset', sira.join()); assert.equal(sira[i + 1], 'm2Gundem', sira.join()); assert.equal(sira.filter(x => x === 'rhSerit').length, 1);
     const olcu = s => p.evaluate(s => ({ tasma: document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll(s + ' *')].some(e => e.getBoundingClientRect().right > innerWidth + 1), kucuk: [...document.querySelectorAll(s + ' a')].some(e => e.getBoundingClientRect().height < 44) }), s);
     assert.deepEqual(await olcu('#rhSerit'), { tasma: false, kucuk: false });
+    assert.ok(await p.evaluate(() => { const s = document.querySelector('.rh-serit').getBoundingClientRect(), y = document.querySelector('.rh-yazi').getBoundingClientRect(), d = document.querySelector('.rh-dizi').getBoundingClientRect(); return y.top >= s.top + 3 && y.bottom <= s.bottom - 3 && y.right <= d.left; }), 'yazı şeride sığmalı');
+    assert.ok(await p.evaluate(() => document.querySelector('.rh-serit').getBoundingClientRect().height) <= 58, 'şerit tek satır kalmalı');
     await p.screenshot({ path: path.join(klasor, gen + '_gundem.png') });
     // Dokununca doğru hesap ayrı pencerede bir kez açılır, oyun yerinde kalır
     for (let n = 0; n < 3; n++) {
