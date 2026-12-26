@@ -3327,7 +3327,7 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **#3728**: bildirimler "Devlet › Protokol" diyordu, menüde yoktu. Devlet menüsüne ve aramaya "Protokol" eklendi (`protokolEkrani`).
 - Karar bekleyen: 20 vekilin altına düşen partinin grup başkanvekilliği (#3725; 16.12 kuralı "görevdeki kimse otomatik alınmaz"), pasif ortağın kapatma oylamasında sayılmaması (#3719), davayı geri çekme (#3727), Cumhurbaşkanı adayı destek anketi (#3723).
 
-## 26.12.2026 · Mali İşler yardımcısı reklam ajansına da parti kasasından ödeyebiliyor (Destek #3691 devamı)
+## 26.12.2026 · Mali İşler yardımcısı reklam ajansına da parti kasasından ödeyebilsin (Destek #3691 devamı) — CANLIYA ALINMADI, Ercan onayı bekliyor
 - Hata: `ajans_siparis` ve `ajans_liste` parti kasasını yalnız genel başkana açıyordu. Artık `oyun.pano_odeme_yetki` (genel başkan, vekili, `mali` yetkili yardımcı) okunur; günlük sınır ve harcama kaydı işler.
 - Çıkar kuralı: yardımcı ya da vekil, parti kasasıyla genel başkanın, vekilinin ya da kendisinin ortak olduğu ajansa sipariş veremez; genel başkanın ya da vekilinin işlettiği panoyu da kiralayamaz (`pano_ilgili_taraf`).
-- SQL `zz_20261226_ajans_mali_yetki.sql` (canlıda; geri alınan denemeyle sınandı). Ekran: `ajans.js` yalnız açıklama yazısı; sürüm yükseltilmedi, bir sonraki canlı paketle gider.
+- SQL `zz_20261226_ajans_mali_yetki.sql` (CANLIDA DEĞİL; geri alınan denemeyle sınandı). Canlıya alınınca `ajans.js` açıklamasına "ya da Mali İşler yetkisi olan yardımcısı" eklenecek ve bu not güncellenecek.
