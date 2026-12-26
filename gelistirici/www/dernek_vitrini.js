@@ -677,7 +677,7 @@ function detayKunye(d) {
     '<div class="dv-dk-ust">' + amblem(d, "l") + '<div class="dv-dk-bilgi"><span class="dv-alan-cip"><i></i>' + esc(alanAd(d)) + '</span>' +
     '<h2>' + esc(d.ad) + '</h2><p>Merkez ' + esc(d.merkez || "—") + (d.kurulus ? ' · ' + esc(tarihYaz(d.kurulus)) + '\'den beri' : '') + '</p></div></div>' +
     (d.amac ? '<blockquote class="dv-amac' + (uzun ? ' kisa' : '') + '" id="dvAmac">' + esc(d.amac) + '</blockquote>' + (uzun ? '<button type="button" class="dv-amac-ac" onclick="dvAmacAc(this)">Devamını oku</button>' : '') : '') +
-    (d.rolum === "baskan" && !d.kapali ? '<button type="button" class="dv-amac-duz" onclick="dvAmacDuzenle()">' + IK.kalem + (d.amac ? 'Açıklamayı düzenle' : 'Açıklama ekle') + '</button>' : '') +   // AÇIKLAMAYI DÜZENLE (25.11.2026)
+    (d.rolum === "baskan" && !d.kapali ? '<button type="button" class="dv-amac-duz" onclick="dvAmacDuzenle()">' + IK.kalem + (d.amac ? 'Açıklamayı düzenle' : 'Açıklama ekle') + '</button> <button type="button" class="dv-amac-duz" id="dvAdDuz" onclick="dvAdDuzenle()">' + IK.kalem + 'Adını değiştir</button>' : '') +   // AÇIKLAMAYI DÜZENLE (25.11.2026)
     '<div class="dv-istat"><div><b>' + sayi(dizi(d.uyeler).length) + '</b><small>üye</small></div><div><b>' + sayi(dizi(d.subeler).length) + '</b><small>şube</small></div>' +
     '<div>' + kasa + '<small>kasa</small></div><div><b>' + sayi(dizi(d.eylemler).length) + '</b><small>eylem</small></div></div>' +
     '<div class="dv-dk-alt">' + (baskan ? '<button type="button" class="dv-baskan" data-kad="' + esc(baskan) + '" onclick="dvOyuncu(this)">' + (typeof portre === "function" ? portre(baskan) : "") + '<span>Başkan <b>' + esc(baskan) + '</b>' + (baskan === ben ? " (sen)" : "") + '</span></button>' : '<span></span>') + rol + '</div></header>';
@@ -826,6 +826,32 @@ window.dvAmacDuzenle = function () {
       toast(String(ta.value).trim() ? "Açıklama güncellendi." : "Açıklama kaldırıldı.");
       if (y && nid(y.id) === i) { S.detay[i] = y; if (document.querySelector('.dv[data-dv="detay"][data-id="' + i + '"]')) detayCiz(y); }
       else window.stkDetay(i);
+    } catch (err) { b.disabled = false; h.textContent = hata(err); }
+  };
+};
+/* DERNEK ADI (26.12.2026, Destek #3758): yalnız başkan; kurallar sunucuda (dernek_ad_bilgi, dernek_ad_degistir). */
+window.dvAdDuzenle = async function () {
+  var d = typeof D !== "undefined" ? D._stk : null;
+  if (!d || d.rolum !== "baskan" || d.kapali || typeof modal !== "function") return;
+  var i = nid(d.id), v;
+  try { v = await API.rpc("dernek_ad_bilgi", { p_dernek: i }); } catch (err) { toast(hata(err), true); return; }
+  if (v.bekleme_bitis) { toast("Ad 7 günde bir değişir. Yeniden değiştirebileceğin tarih: " + new Date(v.bekleme_bitis).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), true); return; }
+  var jet = Number(v.jeton) || 0, harc = Number(v.harc || 0).toLocaleString("tr-TR") + " ₺";
+  var m = modal('<h3>Derneğin adını değiştir</h3><p class="alt">Ad 4-50 karakter olmalı. Gerçek kurum adları ve başka bir derneğin adı kullanılamaz. Üyelere bildirim gider. Ad 7 günde bir değiştirilebilir.</p>' +
+    '<div class="alan"><label for="dvYeniAd">Yeni ad</label><input id="dvYeniAd" maxlength="50" autocomplete="off" value="' + esc(v.ad) + '"></div>' +
+    (v.ucretsiz ? '<p class="alt" style="color:var(--good)">Dernek yeni kurulduğu için bu değişiklik ücretsiz.</p>' :
+      '<div class="alan"><label for="dvAdOdeme">Ödeme</label><select id="dvAdOdeme"><option value="para"' + (jet ? '' : ' selected') + '>Cüzdanımdan ' + esc(harc) + '</option><option value="jeton"' + (jet ? ' selected' : ' disabled') + '>Ad değiştirme hakkım (' + jet + ')</option></select></div>') +
+    '<div class="hata-metin" id="dvAdHata"></div><button type="button" class="btn altin" id="dvAdTamam">Adı değiştir</button><button type="button" class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+  var b = m.querySelector("#dvAdTamam"), h = m.querySelector("#dvAdHata");
+  b.onclick = async function () {
+    var y = m.querySelector("#dvYeniAd").value.trim().replace(/\s+/g, " "), o = m.querySelector("#dvAdOdeme");
+    if (y.length < 4) { h.textContent = "Dernek adı en az 4 karakter olmalı."; return; }
+    if (y === v.ad) { h.textContent = "Yeni ad şimdikiyle aynı."; return; }
+    b.disabled = true; h.textContent = "";
+    try {
+      var r = await API.rpc("dernek_ad_degistir", { p_dernek: i, p_ad: y, p_odeme: v.ucretsiz ? "ucretsiz" : o.value });
+      if (typeof modalKapat === "function") modalKapat();
+      toast("Derneğin yeni adı: " + r.ad); delete S.detay[i]; window.stkDetay(i);
     } catch (err) { b.disabled = false; h.textContent = hata(err); }
   };
 };

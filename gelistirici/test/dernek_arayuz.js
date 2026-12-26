@@ -99,6 +99,8 @@ const detay = (id, rol) => {
         if (ad === 'kitap_rekabet') return { yayinevleri: [{ id: 167, ad: 'Kurt Medya Grubu', kitap: 1, toplam_adet: 12, hafta_adet: 5, hafta_ciro: 1500 }], yazarlar: [] };
         if (ad === 'uc_kitap_islem') { window.__kitapIslem = arg; return { durum: 'teklif' }; }
         if (ad === 'partiler' || ad === 'kanunlar') return [];
+        if (ad === 'dernek_ad_bilgi') return { ad: detaylar[arg.p_dernek].ad, yetkili: true, ucretsiz: false, harc: 50000, jeton: 0 };
+        if (ad === 'dernek_ad_degistir') { window.__adDeg = arg; detaylar[arg.p_dernek].ad = arg.p_ad; return { tamam: true, ad: arg.p_ad }; }
         if (ad === 'dernek_amac_guncelle') { window.__amac = arg; const y = detaylar[arg.p_dernek]; y.amac = String(arg.p_amac).trim(); return JSON.parse(JSON.stringify(y)); }
         if (ad === 'kimlikler') return {};
         if (ad === 'rozetler') return { bildirim: 0, ozel: 0, sohbet: 0 };
@@ -262,6 +264,14 @@ const detay = (id, rol) => {
     await foto('dernek_amac_bos');
     s = await durum(); assert.ok(!s.yatay, 'Yatay taşma (açıklama düzenleme)');
     sonuc.push('dernek sayfası (başkan): açıklamayı düzenle / kaldır');
+    // Dernek adını değiştir (Destek #3758)
+    await page.click('#dvAdDuz'); await page.waitForSelector('#dvYeniAd');
+    assert.ok(await page.$eval('#dvAdOdeme option[value=jeton]', o => o.disabled)); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    if (klasor) { await page.waitForTimeout(500); await page.screenshot({ path: path.join(klasor, 'ad_degis_' + page.viewportSize().width + '.png') }); }
+    await page.click('#dvAdTamam'); assert.match(await page.textContent('#dvAdHata'), /aynı/);
+    const eskiAd = await page.inputValue('#dvYeniAd'); await page.fill('#dvYeniAd', 'Yeni  Ufuk Derneği'); await page.click('#dvAdTamam'); await page.waitForTimeout(400);
+    assert.deepEqual(await page.evaluate(() => [window.__adDeg.p_ad, window.__adDeg.p_odeme, !!document.getElementById('modal')]), ['Yeni Ufuk Derneği', 'para', false]);
+    await page.click('#dvAdDuz'); await page.waitForSelector('#dvYeniAd'); await page.fill('#dvYeniAd', eskiAd); await page.click('#dvAdTamam'); await page.waitForTimeout(400);
 
     // 6c) İl başkanlığı (25.11.2026): başkan, şubesi olan ilde yaşayan üyeyi "Yönet" penceresinden atar
     await page.click('#icerik .dv-dsekme button[data-s="uyeler"]'); await page.waitForTimeout(150);
