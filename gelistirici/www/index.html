@@ -627,6 +627,7 @@ const YUK = window.YUK = (function(){
   ["dernek_merkez","dernek_ozetim","dernek_yayinlar","randevu_muhataplar"].forEach(f => OKU.add(f)); // 22.12.2026: Dernek Merkezi — yalnız okuyan çağrılar
   ["gorusme_ozet","gorusme_merkez","gorusme_detay","gorusme_muhatap","gorusme_muhataplar","gorusme_ekip","gorusme_ziyaretler"].forEach(f => OKU.add(f)); // 22.12.2026: Randevu ve Ziyaret — yalnız okuyan çağrılar (veri değiştirmez)
   ["belediye_yardim_panel"].forEach(f => OKU.add(f)); // 22.12.2026: Belediyelere bütçe — yalnız okuyan çağrı
+  ["profil_gorevlerim"].forEach(f => OKU.add(f)); // 26.12.2026: Görevlerim ve üyeliklerim — yalnız okuyan çağrı (STABLE)
   ["sirket_masasi","sirket_kapat_onizle"].forEach(f => OKU.add(f)); // 22.12.2026: Şirket Masası — yalnız okuyan çağrılar
   ["kurum_anket_merkez","kurum_anket_ozet"].forEach(f => OKU.add(f)); // 22.12.2026: Anketler — yalnız okuyan çağrılar (STABLE)
   ["kriz_masasi_merkez","kriz_masasi_detay","kriz_masasi_adaylar","mod_kurum_anketler"].forEach(f => OKU.add(f)); // 22.12.2026: Kriz Masası + anket denetimi — yalnız okuyan çağrılar (STABLE)
@@ -2889,6 +2890,7 @@ async function benEkrani(){
       ${p.makamlar.some(x => x.tur === "bel") ? `<button class="btn ikinci" onclick="gorevIstifa('bel')">Belediye başkanlığından istifa et</button>` : ""}
       ${ekIstifaButonlari(p)}
       ${p.il_kilit ? `<p class="kucuk" style="margin-top:6px">${e(p.il_kilit)}</p>` : ilSerbest ? `<p class="kucuk" style="margin-top:6px">İlini ${ilSerbest} değiştirebilirsin.</p>` : ""}</div>
+    <div class="kart"><button class="btn altin" id="profGorevBtn" onclick="typeof profilGorevAc==='function'&&profilGorevAc()">Görevlerim ve üyeliklerim <span aria-hidden="true">›</span></button><p class="kucuk" style="margin-top:6px">Üstlendiğin görevler, üye olduğun yerler ve başvurabileceklerin.</p></div>
     <div class="kart"><button class="btn ikinci" onclick="gecmisSecimlerModal()">🗳️ Geçmiş seçimler <span aria-hidden="true">›</span></button></div>
     <div class="kart"><h2>Bilgi</h2>
       <div class="liste-satir" onclick="typeof siyasiPusulaAc==='function'&&siyasiPusulaAc()" style="cursor:pointer"><div class="orta"><b>Siyasi pusulam</b><div class="kucuk" id="spProfilAlt">5 soruda çizgini ve sana en yakın partileri gör</div></div><span>›</span></div>

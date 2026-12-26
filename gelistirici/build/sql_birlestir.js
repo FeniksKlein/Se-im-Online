@@ -715,7 +715,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026 seçim barajı süren milletvekili ara seçiminde değişmez, seçim bitince uygulanır (Destek #3705; kanun dosyalarından SONRA; yerinde yama).
   'zz_20261226_baraj_ara_secim.sql',
   // 26.12.2026 siyasi geçmişte 22.12 öncesi biten genel başkan yardımcılıkları (Destek #3710; oneri_uc_kural'dan SONRA).
-  'zz_20261226_gby_gecmis_doldur.sql'];
+  'zz_20261226_gby_gecmis_doldur.sql',
+  // 26.12.2026 Profilim › Görevlerim ve üyeliklerim (Destek #3704; yalnız okur; ilgili bütün tablolardan SONRA).
+  'zz_20261226_profil_gorevlerim.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

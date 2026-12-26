@@ -243,6 +243,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','makam_dosya.js'),'utf8')+'</script></body>');
 // 22.12.2026: Siyasi Pusula (pusula_*) — yeni oyuncuya 5 soruluk çizgi testi + en yakın 3 parti; Profilim › Siyasi pusulam.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','pusula.js'),'utf8')+'</script></body>');
+// 26.12.2026: Profilim › Görevlerim ve üyeliklerim (profil_gorevlerim).
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','profil_gorevlerim.js'),'utf8')+'</script></body>');
 // 22.12.2026: Belediyelere bütçe aktarımı (belediye_yardim_*) — vergi payı bilgisi, başkanın başvurusu, bakanın kararı. bakanlik_masasi.js #byMasaYer yerini doldurur.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','belediye_yardim.js'),'utf8')+'</script></body>');
 // 26.12.2026: Resmî hesaplar (hesap_x, hesap_tiktok, hesap_instagram) — Gündem'de "Bizi takip et" şeridi (#rhSerit), Hesabım'da kart. sandikGundemHtml'i sarar.

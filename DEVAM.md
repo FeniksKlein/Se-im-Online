@@ -3299,3 +3299,10 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 ## 26.12.2026 (2) · Baraj ara seçimin ortasında değişmez; eski GBY görevleri siyasi geçmişte (Destek #3705, #3710)
 - **Baraj** (`zz_20261226_baraj_ara_secim.sql`, canlıda; geri alınan denemeyle sınandı): "seçim döneminde kabul edilen baraj seçim bitince uygulanır" kuralı yalnız genel seçimi görüyordu; oylamadaki %10 teklifi 27 Aralık ara seçimi sürerken yürürlüğe girebilirdi. Ortak ölçü `oyun.baraj_kilit(t)`: `kanun_yururluk`, `kanun_tick`, `anayasa_uygula`.
 - **GBY geçmişi** (`zz_20261226_gby_gecmis_doldur.sql`, canlıda): `parti_gorev_gecmis` 22.12'de kurulduğu için önceden biten yardımcılıklar yoktu; bildirimlerden 148 dönem (111 oyuncu) eklendi. Kurucu kararıyla geçmişi silinen partiler (`parti_gecis_arsiv`) dışarıda.
+
+## 26.12.2026 · 2026.12.26-6 — Profilim › Görevlerim ve üyeliklerim (Destek #3704, Ercan onayı)
+- Profilde düğme → `profilGorevAc()` (`www/profil_gorevlerim.js`): üç kart: Görevlerim, Üyeliklerim, Neye başvurabilirim? (başladıkların / şimdi yapabileceklerin / şartı eksik olanlar). Her satır ilgili sayfayı açar. "Görevler" ödül ekranından (`gorevEkrani`) ayrıdır.
+- Sunucu `public.profil_gorevlerim()` (`zz_20261226_profil_gorevlerim.sql`, canlıda; 599 oyuncuda geri alınan denemeyle sınandı, en çok 19 ms): yalnız okur, oyuncu yalnız kendini görür. Moderatörlük bilerek gösterilmez. Vali ve Yüksek Mahkeme üyesine parti ve adaylık önerilmez.
+- Yeni bir makam ya da üyelik türü eklenirse bu işleve de satır eklenmeli; `git` kodu `profil_gorevlerim.js` `hedef()` içinde karşılanmalı.
+- Test: `profil_gorevlerim_arayuz.js` (24 hedefin hepsi gerçek ekrana bağlı mı da sınar).
+- Yigitler80 (Destek #3676) hesabı kurucu kararıyla açıldı; e-postası değiştirildi, cihaz yasağı 1130 kaldırıldı.
