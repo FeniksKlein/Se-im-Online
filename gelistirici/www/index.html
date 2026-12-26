@@ -4624,7 +4624,7 @@ function bankaCiz(b){
       const lim=(b.kredi_butce&&b.kredi_butce["vade"+g]) ? b.kredi_butce["vade"+g].azami_kredi:b.kredi_limit;
       return `Bu vadede limitin <b>${tlYaz(lim)}</b>. Toplam geri ödeme <b>${tlYaz(top)}</b> (${tlYaz(top-m)} faiz) · ${g} günlük plan: her gece yaklaşık <b>${tlYaz(tak)}</b>. Vade uzadıkça faiz artar. ${m>lim?'<b class="kotu">Bu tutar limitini aşıyor.</b>':''}`; },
     buton: "Krediyi çek", gonder: (m, g) => API.rpc("kredi_cek", { p_miktar: m, p_gun: g }), basari: "Kredin cüzdanına geçti." }));
-  bagla("kAra", () => tutarModal({ baslik: "Ara ödeme", aciklama: `Kalan borcun ${tlYaz(k.kalan)}. Ödeme önce cüzdanından, yetmezse vadesiz hesabından alınır; önce gecikmiş kısım kapanır, kredi daha erken biter.`,
+  bagla("kAra", () => tutarModal({ baslik: "Ara ödeme", aciklama: `Kalan borcun ${tlYaz(k.kalan)}. Ödeme önce cüzdanından, yetmezse vadesiz hesabından alınır; önce gecikmiş kısım kapanır. 1.000 ₺ ve üzeri ara ödemede ödediğin kısmın işlememiş faizi silinir, günlük taksitin düşer, vade değişmez.`,
     deger: Math.min(k.taksit, k.kalan), buton: "Öde", gonder: (m) => API.rpc("kredi_ode", { p_miktar: m }), basari: "Ödemen alındı." }));
   bagla("kKapat", async () => {
     if (!await onayla("Krediyi kapat", `Bugün kapatırsan ${tlYaz(k.erken_kapama)} ödersin (kalan günlerin faizi alınmaz). Önce cüzdanından, yetmezse vadesiz hesabından alınır.`, "Tamamını öde")) return;

@@ -3348,3 +3348,9 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **#3727 davayı geri çekme**: `adliye_dava_geri_cek` (yalnız davacı, karar öncesi; harç hazineye). Dava sayfasında "Davadan vazgeç" kartı.
 - **#3723 aday anketi**: `ajans_aday_anketi` / `ajans_aday_cevap` (`ajans_is.aday`, `ajans_cevap.secim`). Oyuncu kendini, genel başkan kendi üyesini de sordurur. Gündem'de `aday_anket` ayrı alan (eski uygulama yanlış soru göstermesin).
 - SQL `zz_20261226_destek_dort_karar.sql` (canlıda). Test: `ajans_arayuz.js`, `adliye_delil_arayuz.js`.
+
+## 26.12.2026 · Kart iptali ve devlet kredisi ara ödemesi (oyuncu bildirimi)
+- **Kart iptali:** `kredi_kartlari` durum listesinde `iptal` yoktu ve `limit_tl=0` kurala takılıyordu; hiçbir kart iptal edilemiyordu. Liste genişledi, limit değişmez, iptal kart `kart_panel`'de görünmez.
+- **Ara ödeme:** `kredi_ode` ara ödemede işlememiş faizi silmiyordu; sonra kapatan oyuncu faizi peşin ödemiş oluyordu (kredi #2374: 1 günde 134.317 ₺ fazla). Artık ≥1.000 ₺ ara ödeme oransal erken kapatmadır: kapatma bedeli tam ödenen kadar azalır; `anapara/toplam/taksit/kalan` küçülür, vade aynı. Gecikmiş taksit önce, indirimsiz.
+- SQL `zz_20261226_kart_iptal_kredi_ara.sql` (canlı migration `kart_iptal_kredi_ara_20261226`; geri alınan denemeyle sınandı). Ekran: yalnız açıklama yazısı (`index.html`, `bankacilik.js`); sürüm yükseltilmedi, bir sonraki canlı paketle gider.
+- **Fazla faiz iadesi (Ercan: "Et"):** ödemeler yeni kuralla baştan hesaplandı, fark iade edildi; kapanmış kredide cüzdana, açık kredide borçtan. Defter ve önceki hâl: `oyun.kredi_faiz_iade` (kredi başına tek kayıt). Kanunla silinen krediler ve silinmiş hesaplar dışarıda. Bir kezlik veri işlemidir: `migrations/20261226_kredi_faiz_iade.sql` (canlı migration `kredi_faiz_iade_20261226`), `sql_birlestir.js` listesine bilerek eklenmedi.

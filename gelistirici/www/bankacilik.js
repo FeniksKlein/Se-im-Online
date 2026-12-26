@@ -663,6 +663,7 @@
     bmodal('<h3 style="font-size:19px;font-weight:800">Devlet Bankası kredisi</h3>' +
       '<div class="bk-cips"><button type="button" onclick="document.getElementById(\'dkT\').value=\'' + Number(dk.taksit || 0) + '\'">Günlük taksit ' + tl(dk.taksit) + '</button>' +
       (dk.erken_kapama ? '<button type="button" onclick="document.getElementById(\'dkT\').value=\'' + Number(dk.erken_kapama) + '\'">Erken kapama ' + tl(dk.erken_kapama) + '</button>' : '') + '</div>' +
+      '<p class="alt" style="margin:4px 0 10px">1.000 ₺ ve üzeri ara ödemede ödediğin kısmın işlememiş faizi silinir, günlük taksitin düşer, vade değişmez.</p>' +
       '<div class="alan"><label for="dkT">Tutar (₺)</label><input id="dkT" inputmode="decimal" placeholder="Ödemek istediğin tutar"></div>' +
       '<button class="btn" onclick="msDevletKrediOdeYap(this)">Öde</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
   };
