@@ -3314,3 +3314,10 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **İlk iş**: `istihdam` tetikleyicisi `ilk_is_tg`; üçüncü mesaide öder (sahte hesapla para toplanmasın diye). Aynı cihazdaki ikinci hesaba ödenmez.
 - **İl kalkınma desteği** (`il_kalkinma_teklif` / `il_kalkinma_onizle`; kayıt `meclis_il_destek`): tutar en çok ilin 30 günlük geliri, hazinenin %1'i ve kasanın 60 günlük gelir tavanı; aynı ile 30 günde bir; belediye seçimi sürecinde bekler. DİKKAT: `oyun.il_kalkinma` başka tablodur (gelişmişlik puanı).
 - SQL `zz_20261226_meclis_yeni_kurallar.sql` (canlıda; geri alınan denemeyle sınandı). Test: `meclis_yeni_kurallar_arayuz.js`.
+
+## 26.12.2026 · 2026.12.26-8 — Meclis'e beş konu daha; anket yasağı düzeltmesi (Ercan onayı)
+- **Kural kanunu**: `kira_duzey` (%50–150, başlangıç 100), `gozalti_gunluk` (0–3, başlangıç 3; tarifedeki 3 üst sınır kalır), `makam_ek` (%0–50, başlangıç 25; `tarife.makam_ek_oran` artık OKUNMAZ), `anket_yasak` (0–72 saat, başlangıç 24; seçim sürecinde kabul edilirse bekler). Kararnameyle değişmez, 7 günde bir.
+- **Kira**: `daire_haftalik_kira` ve `mulk_il_kira` oranla çarpılır; `yatirim_pazar_tapu.haftalik_kira` ise `duzenlemeler` tetikleyicisiyle (`kira_duzey_tg`) toptan ölçeklenir, yeni tapuda BEFORE INSERT uygular. Oyuncuların kendi anlaştığı dükkân kirası dışarıda.
+- **İl yatırım teşviki** (`il_tesvik_teklif`/`il_tesvik_onizle`, kayıt `meclis_il_tesvik`): %10–50, 30 gün, aynı anda en çok 5 il, fazlası sırada bekler. `il_kurulus_tutar` ve `sirket_sube_teklif` (dekorasyon + depozito) indirimlidir. Şehir ekonomileri ekranında rozet.
+- **Hata düzeltmesi**: `anket_yasagi` parti içi seçimleri, kurultayları ve başka ilin belediye ara seçimini de sayıyordu; son 25 günün %96'sında yasak vardı ve biten 11 ajans anketinin hiçbiri yayımlanmamıştı. Artık yalnız genel, ara milletvekili, cumhurbaşkanı ve belediye genel seçimi; belediye ara seçimi yalnız o ildeki ankette.
+- SQL `zz_20261226_meclis_yeni_kurallar_2.sql` (canlıda; geri alınan denemeyle sınandı). Test: `meclis_yeni_kurallar_arayuz.js`.

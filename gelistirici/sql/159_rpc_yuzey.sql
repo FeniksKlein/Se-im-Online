@@ -465,7 +465,7 @@ declare
     -- 22.12.2026 Yılın Enleri (sql/zz_20261222_yilin_enleri.sql) + Siyasi Pusula (sql/zz_20261222_siyasi_pusula.sql)
     'yilin_enleri_durum', 'yilin_enleri_detay', 'yilin_enleri_ara', 'yilin_enleri_liste', 'yilin_enleri_oner', 'yilin_enleri_oyla', 'yilin_enleri_final_oyla', 'yilin_enleri_alkisla', 'yilin_enleri_arsiv',
     'pusula_durum', 'pusula_kaydet', 'pusula_gec',
-    'il_kalkinma_onizle', 'il_kalkinma_teklif', -- 26.12.2026 Meclis'in yeni konuları (sql/zz_20261226_meclis_yeni_kurallar.sql)
+    'il_kalkinma_onizle', 'il_kalkinma_teklif', 'il_tesvik_onizle', 'il_tesvik_teklif', -- 26.12.2026 Meclis'in yeni konuları (sql/zz_20261226_meclis_yeni_kurallar.sql)
     'profil_gorevlerim', -- 26.12.2026 Görevlerim ve üyeliklerim (sql/zz_20261226_profil_gorevlerim.sql)
     -- 22.12.2026 Belediyelere bütçe aktarımı (sql/zz_20261222_belediye_yardim.sql)
     'belediye_yardim_panel', 'belediye_yardim_iste', 'belediye_yardim_geri_cek', 'belediye_yardim_karar', 'belediye_yardim_gonder',

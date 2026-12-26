@@ -293,10 +293,11 @@
   S("kanunetki", "devlet", "Meclis hangi kuralları değiştirebilir?", [
     "Milletvekiliysen Meclis bölümünden “Kanun teklifi ver”e dokun ve “Teklifin türü” kutusundan konuyu seç.",
     "İl kalkınma desteği: hazineden seçtiğin ilin belediyesine para gider. Aynı ile 30 günde bir verilebilir.",
-    "Kural kanunu: ilk iş desteği, taşınma bekleme süresi, vekilin parti değiştirme yasağı, vekil devamsızlık sınırı, vergiler ve cezalar.",
+    "İl yatırım teşviki: seçtiğin ilde 30 gün boyunca işyeri ve şube kurmak ucuzlar. Aynı anda en çok 5 ilde olabilir.",
+    "Kural kanunu: ilk iş desteği, taşınma bekleme süresi, vekilin parti değiştirme yasağı, vekil devamsızlık sınırı, kira geliri, günlük gözaltı sınırı, ikinci makam maaşı, anket yasağı, vergiler ve cezalar.",
     "“Serbest metin” türü tavsiyedir; kabul edilse de oyunun kurallarını değiştirmez.",
     "Geçerli kuralları Devlet › Mevzuat'ta görürsün."
-  ], "Meclis › Kanun teklifi ver · Devlet › Mevzuat", "meclis", "kanun teklif meclis vekil kural mevzuat kalkınma destek taşınma parti değiştirme devamsızlık ilk iş", ["meclis", "devlet"]);
+  ], "Meclis › Kanun teklifi ver · Devlet › Mevzuat", "meclis", "kanun teklif meclis vekil kural mevzuat kalkınma destek taşınma parti değiştirme devamsızlık ilk iş teşvik yatırım kira gözaltı makam maaş anket yasağı", ["meclis", "devlet"]);
   S("il", "hesap", "İlimi nasıl değiştiririm?", [
     "Menü › Profilim'de “Başka ile taşın”a dokun.",
     "Taşınmak ücretlidir; yeni ilinde oy kullanmak için kısa bir bekleme süresi olur.",

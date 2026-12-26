@@ -60,7 +60,7 @@
     il = Number(il);
     if (!il) return null;
     var c = onbellek[il];
-    if (c && Date.now() - c.t < 5 * 60 * 1000) return c.v;
+    if (c && Date.now() - c.t < 60 * 1000) return c.v;
     var v = await API.rpc("il_ekonomi_bilgi", { p_il: il });
     onbellek[il] = { t: Date.now(), v: v };
     return v;
@@ -91,6 +91,10 @@
       olcu("Fiyat düzeyi", d.fiyat, 0.9, 1.15, true) +
       olcu("Üretim maliyeti", d.uretim, 0.9, 1.2, true) +
       '</div>';
+    if (Number(d.tesvik) > 0) {
+      h += '<div class="ile-gider" style="background:rgba(52,201,138,.16);font-size:14px"><b>Yatırım teşviki: %' + Number(d.tesvik) + ' indirim</b><br>Meclis kanunuyla bu ilde işyeri ve şube kuruluş gideri düşürüldü' +
+        (d.tesvik_bit ? '; ' + new Date(d.tesvik_bit).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' }) + ' tarihine kadar geçerli' : '') + '. Aşağıdaki tutarlar indirimlidir.</div>';
+    }
     if (opt.gider != null && aktif) {
       h += '<div class="ile-gider">Bu ilde ' + esc(TUR_AD[opt.tur] || "işyeri") + ' açmanın kuruluş gideri: <b>' + tl(opt.gider) + '</b>' +
         '<br><small>Kira depozitosu, tadilat ve donanım. Kuruluşta bir kez, yeni şirketin kasasından düşer; belediye harcı ayrıca kesilir.</small></div>';
@@ -149,7 +153,7 @@
       else { deg = tl(d.gider_fabrika); alt = "fabrika açılışı"; }
       h += '<div class="ile-satir" role="button" tabindex="0" onclick="ilEkoDetay(' + Number(d.il_id) + ')">' +
         '<span class="no">' + (i + 1) + '</span>' +
-        '<span class="ad"><b>' + esc(d.il) + '</b><small>Kira ' + kat(d.kurulus) + ' · müşteri ' + kat(d.talep) + ' · mağaza ' + tl(d.gider_magaza) + '</small></span>' +
+        '<span class="ad"><b>' + esc(d.il) + (Number(d.tesvik) > 0 ? ' <span style="display:inline-block;padding:1px 7px;border-radius:9px;background:rgba(52,201,138,.2);color:var(--good,#34c98a);font-size:13px">Teşvik %' + Number(d.tesvik) + '</span>' : '') + '</b><small>Kira ' + kat(d.kurulus) + ' · müşteri ' + kat(d.talep) + ' · mağaza ' + tl(d.gider_magaza) + '</small></span>' +
         '<span class="deg">' + deg + '<small>' + alt + '</small></span></div>';
     });
     return h || '<div class="ile-not">Bu adla il bulunamadı.</div>';

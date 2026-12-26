@@ -17,7 +17,9 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
         if (ad === 'mevzuat') return { anayasa: [], kurallar: [{ kod: 'il_bekleme', ad: 'Taşınma bekleme süresi', yazi: '30 gün', deger: 30, min: 15, max: 45, adim: 1, birim: 'gun', kaynak: 'varsayilan', kaynak_ad: 'Varsayılan', aciklama: 'a', oyuncu: 'b', devlet: 'c' }] };
         if (ad === 'cb_bagimsiz_kampanyalar') return { gercekci: true };
         if (ad === 'il_kalkinma_onizle') return a.p_il === 6 ? { en_cok: 0, engel: 'Bu belediyenin kasasında zaten 60 günlük gelirinden fazla para var; destek daha çok ihtiyacı olan illere verilir.' } : { en_cok: 1.5, kasa: 0.14, engel: null };
-        if (ad === 'il_kalkinma_teklif' || ad === 'kanun_teklif') return { id: 1 };
+        if (ad === 'il_tesvik_onizle') return a.p_il === 6 ? { engel: 'Aynı anda en çok 5 ilde teşvik olabilir ve şu an 5 il dolu. Biri bitince yeni teklif verilebilir.', acik: 5, en_cok: 5 } : { engel: null, acik: 1, en_cok: 5, fabrika: 27000, magaza: 16900 };
+        if (ad === 'il_ekonomi_liste') return { aktif: true, iller: [{ il_id: 12, il: 'Bingöl', tesvik: 30, kurulus: 0.7, talep: 0.4, gider_fabrika: 18900, gider_magaza: 11800 }, { il_id: 46, il: 'Kahramanmaraş', tesvik: 30, kurulus: 0.9, talep: 0.9, gider_fabrika: 25000, gider_magaza: 15000 }] };
+        if (ad === 'il_tesvik_teklif' || ad === 'il_kalkinma_teklif' || ad === 'kanun_teklif') return { id: 1 };
         return {}; };
       D._karne = { vergi: 10, baraj: 7, butce: [] };
       D.durum = Object.assign(D.durum || {}, { profil: { kad: 'test', il_id: 12, makamlar: [{ tur: 'mv' }] } });
@@ -41,6 +43,21 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     await p.evaluate(() => document.querySelector('#evet').click()); await p.waitForTimeout(400);
     const c = await p.evaluate(() => calls.filter(x => x[0] === 'il_kalkinma_teklif').map(x => x[1]));
     assert.equal(c.length, 1); assert.equal(c[0].p_il, 12); assert.equal(c[0].p_tutar, 1.2);
+    // il yatırım teşviki
+    await p.evaluate(() => kanunTeklifEkrani('il_tesvik')); await p.waitForFunction(() => /18\.900/.test(document.querySelector('#ptbilgi').textContent));
+    await p.selectOption('#ptoran', '50'); assert.match(await p.locator('#ptbilgi').innerText(), /13\.500/);
+    await p.evaluate(() => document.querySelector('#ptbilgi').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); await p.screenshot({ path: path.join(klasor, gen + '_tesvik.png') });
+    await p.selectOption('#ptil', '6'); await p.waitForFunction(() => /5 il dolu/.test(document.querySelector('#ptbilgi').textContent));
+    await p.evaluate(() => document.querySelector('#kver').click()); assert.match(await p.locator('#khata').innerText(), /teklif edilemez/);
+    await p.selectOption('#ptil', '12'); await p.waitForFunction(() => /13\.500/.test(document.querySelector('#ptbilgi').textContent));
+    await p.fill('#kbaslik', 'Bingöl teşvik'); await p.fill('#kgerekce', 'Bingöl iline yatırım teşviki verilsin');
+    await p.evaluate(() => document.querySelector('#kver').click()); await p.waitForSelector('#evet'); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#evet').click()); await p.waitForTimeout(400);
+    assert.deepEqual(await p.evaluate(() => { const x = calls.filter(y => y[0] === 'il_tesvik_teklif').map(y => y[1]); return [x.length, x[0].p_il, x[0].p_oran]; }), [1, 12, 50]);
+    // şehir ekonomileri: teşvik rozeti ve kart
+    await p.evaluate(() => ilEkonomileriEkrani()); await p.waitForSelector('#ileListe .ile-satir'); assert.match(await p.locator('#ileListe').innerText(), /Teşvik %30/);
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll('#ileListe *')].some(x => x.getBoundingClientRect().right > innerWidth + 1)), false, 'liste taşması');
+    await p.waitForTimeout(400); await p.screenshot({ path: path.join(klasor, gen + '_liste.png') });
+    assert.match(await p.evaluate(() => ilEkoKartHtml({ il: 'Bingöl', tesvik: 30, tesvik_bit: '2027-01-25T14:00:00Z', aktif: true })), /25 Ocak tarihine kadar/);
     await p.evaluate(() => kanunTeklifEkrani('duzenleme', 'il_bekleme')); await p.waitForSelector('#dkod_lab');
     assert.match(await p.locator('#dkod_lab').innerText(), /15 gün – 45 gün/i);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'yatay taşma');
