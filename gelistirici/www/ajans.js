@@ -32,6 +32,8 @@ function ajIlSecim(secili, fn){
 function ajSonucHtml(s){
   if (!s) return "";
   const kararsiz = +s.kararsiz_yuzde || 0;
+  if (s.aday) return `<div style="margin-top:8px">${[["Evet", s.evet_yuzde, "var(--good)"], ["Hayır", s.hayir_yuzde, "var(--al2)"]].map(x => `<div class="aj-cubuk"><span class="ad">${x[0]}</span><span class="bar"><i style="width:${Math.min(100, +x[1] || 0)}%;background:${x[2]}"></i></span><span class="oran">%${fmt(x[1], 1)}</span></div>`).join("")}
+    <p class="pz-not">${fmt(s.n)} katılımcı · kararsız %${fmt(kararsiz, 1)}${s.hata != null ? ` · hata payı ±${fmt(s.hata, 1)} puan` : ""}. Oranlar kararını verenler arasındadır.</p></div>`;
   return `<div style="margin-top:8px">${(s.partiler || []).map(p => `<div class="aj-cubuk"><span class="ad">${e(p.kisa)}</span><span class="bar"><i style="width:${Math.min(100, +p.yuzde || 0)}%;background:${e(p.renk || "var(--ink2)")}"></i></span><span class="oran">%${fmt(p.yuzde, 1)}</span></div>`).join("")}
     <p class="pz-not">${fmt(s.n)} katılımcı · kararsız %${fmt(kararsiz, 1)}${s.hata != null ? ` · hata payı ±${fmt(s.hata, 1)} puan` : ""}. Oranlar kararını verenler arasındadır.</p></div>`;
 }
@@ -45,7 +47,7 @@ async function ajansMerkezEkrani(){
     AJ.liste = v;
     iskelet("Reklam ve anket", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${AJ_IKON}</span><div><h2>Kampanyanı gerçek oyunculara ulaştır</h2>
-        <p class="alt">Reklam, seçtiğin ildeki oyuncuların Gündem ekranında "Sponsorlu" kart olarak çıkar. Anket ise o ildeki oyunculara "Bugün seçim olsa hangi partiye oy verirdin?" diye sorar; sonuç yalnız sana gelir.</p></div></div>
+        <p class="alt">Reklam, seçtiğin ildeki oyuncuların Gündem ekranında "Sponsorlu" kart olarak çıkar. Anket ise o ildeki oyunculara "Bugün seçim olsa hangi partiye oy verirdin?" diye sorar. İstersen parti yerine Cumhurbaşkanı adayı desteğini de sordurabilirsin. Sonuç yalnız sana gelir.</p></div></div>
         <p class="pz-not">Bu ajansları oyuncular kurar ve işletir. Parti adına genel başkan ya da Mali İşler yetkisi olan yardımcısı parti kasasından, adaylar kendi cebinden öder. ${+v.yasak_saat === 0 ? "Oy verme sürerken" : `Seçimde sandık açılmadan ${fmt(v.yasak_saat == null ? 24 : v.yasak_saat)} saat önce başlayıp oy verme bitene kadar`} anket sonucu yayımlanamaz.</p></div>
       <div class="alan"><label>Hedef: ${e(v.il)} · reklam alanı ${fmt(v.reklam_dolu)}/${fmt(v.reklam_sinir)} dolu</label>${ajIlSecim(v.il_id, "ajansIlSec")}</div>
       ${(v.ajanslar || []).map(a => `<div class="kart"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${e(a.ad)}</b>
@@ -70,7 +72,7 @@ function ajansIsHtml(j){
   else ic = j.sonuc ? ajSonucHtml(j.sonuc) : `<p class="pz-not">${fmt(j.katilim)} oyuncu cevapladı. Sonuç süre bitince gelir.</p>`;
   const yay = j.tur === "anket" && j.sonuc && !j.yayimlandi && (j.benim || j.kaynak === "parti") ? `<button class="btn ikinci" onclick="ajansYayimla(${j.id})">Sonucu yayımla</button>` : j.yayimlandi ? `<p class="pz-not">Yayımlandı: ${tarihSaat(j.yayimlandi)}</p>` : "";
   const puan = j.benim && j.durum === "bitti" && !j.puan ? `<div class="aj-yildiz" aria-label="Ajansı puanla">${[1, 2, 3, 4, 5].map(n => `<button onclick="ajansPuanla(${j.id},${n})" aria-label="${n} puan">★</button>`).join("")}</div>` : j.puan ? `<p class="pz-not">Puanın: ${j.puan}/5</p>` : "";
-  return `<div class="pz-satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${j.tur === "reklam" ? "Reklam" : "Anket"} · ${e(j.il)}</b>${durum}</div>
+  return `<div class="pz-satir" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${j.tur === "reklam" ? "Reklam" : j.aday ? "Aday anketi" : "Anket"} · ${e(j.il)}</b>${durum}</div>${j.aday ? `<div class="kucuk" style="overflow-wrap:anywhere">Sorulan aday: ${e(j.aday)}</div>` : ""}
     <div class="kucuk">${e(j.ajans)} · ${ajTL(j.ucret)} · ${j.kaynak === "parti" ? e(j.parti || "parti") + " kasasından" : "kendi cebinden"}</div>${ic}${yay}${puan}</div>`;
 }
 function ajansSiparisModal(sirket, tur){
@@ -79,16 +81,25 @@ function ajansSiparisModal(sirket, tur){
   const parti = v.parti;
   const m = modal(`<h3 style="font-size:19px;font-weight:800">${tur === "reklam" ? "Reklam ver" : "Anket yaptır"} · ${e(v.il)}</h3>
     <p class="alt" style="margin-top:6px">${e(a.ad)} · ${ajTL(ucret)}. ${tur === "reklam" ? `${fmt(a.reklam_saat)} saat boyunca ${e(v.il)}'deki oyuncuların Gündem'inde görünür${a.kalite >= 2 ? " ve başlarken bildirim gider" : ""}.` : `24 saat boyunca ${e(v.il)}'deki oyunculara sorulur; her katılımcıya ${ajTL(a.anket_odul)} ödül verilir. Sonuç yalnız sana gelir, istersen yayımlarsın.`}</p>
+    ${tur === "anket" ? `<div class="alan"><label for="ajSoru">Ne sorulsun?</label><select id="ajSoru"><option value="parti">Partilerin oy oranı</option><option value="aday">Cumhurbaşkanı adayı desteği</option></select></div>
+      <div id="ajAdayAlan" hidden>${parti ? `<div class="alan"><label for="ajAday">Adayın kullanıcı adı</label><input id="ajAday" autocomplete="off" maxlength="40" placeholder="Boş bırakırsan sen sorulursun"></div><p class="pz-not">Genel başkan, partisinin bir üyesinin adını da yazabilir.</p>` : ""}
+      <div class="aj-onizle"><span class="kucuk">Sorulacak soru</span><div id="ajSoruOn" style="font-weight:700;margin-top:4px;overflow-wrap:anywhere"></div></div></div>` : ""}
     <div class="alan"><label>Ödeme</label><select id="ajKaynak">${parti ? `<option value="parti">${e(parti.kisa)} parti kasası (${ajTL(parti.kasa)})</option>` : ""}<option value="kisi">Kendi cebim (${ajTL(v.cuzdan)})</option></select></div>
     ${tur === "reklam" ? `<div class="alan"><label>Reklam metni (10-200 karakter)</label><textarea id="ajMetin" maxlength="200" rows="3" placeholder="Örn. İzmir için temiz yönetim! Pazar günü mitingimize bekliyoruz."></textarea></div>
       <div class="aj-onizle"><span class="kucuk">Sponsorlu · önizleme</span><div id="ajOnizle" style="font-weight:700;margin-top:4px;overflow-wrap:anywhere"></div></div>` : ""}
     <button class="btn" id="ajSiparisBtn">Siparişi ver (${ajTL(ucret)})</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>`);
   if (tur === "reklam") { const o = () => { $("#ajOnizle", m).textContent = $("#ajMetin", m).value || "Metnin burada görünecek"; }; $("#ajMetin", m).oninput = o; o(); }
+  if (tur === "anket") {
+    const ben = (D.durum && D.durum.profil && D.durum.profil.kad) || "sen", g = $("#ajAday", m);
+    const o = () => { $("#ajAdayAlan", m).hidden = $("#ajSoru", m).value !== "aday"; $("#ajSoruOn", m).textContent = `Cumhurbaşkanlığı seçiminde ${(g && g.value.trim()) || ben} aday olsa oy verir misin?`; };
+    $("#ajSoru", m).onchange = o; if (g) g.oninput = o; o();
+  }
   $("#ajSiparisBtn", m).onclick = async () => {
+    const adayMi = tur === "anket" && $("#ajSoru", m).value === "aday";
     const metin = tur === "reklam" ? $("#ajMetin", m).value.trim() : null;
     if (tur === "reklam" && (metin.length < 10 || metin.length > 200)) { toast("Reklam metni 10-200 karakter olmalı.", true); return; }
     $("#ajSiparisBtn", m).disabled = true;
-    try { await API.rpc("ajans_siparis", { p_sirket: sirket, p_tur: tur, p_il: v.il_id, p_kaynak: $("#ajKaynak", m).value, p_metin: metin }); modalKapat(); toast(tur === "reklam" ? "Reklamın yayında." : "Anket başladı; sonuç 24 saat sonra."); ajansMerkezEkrani(); }
+    try { if (adayMi) await API.rpc("ajans_aday_anketi", { p_sirket: sirket, p_il: v.il_id, p_kaynak: $("#ajKaynak", m).value, p_aday: $("#ajAday", m) ? $("#ajAday", m).value.trim() : "" }); else await API.rpc("ajans_siparis", { p_sirket: sirket, p_tur: tur, p_il: v.il_id, p_kaynak: $("#ajKaynak", m).value, p_metin: metin }); modalKapat(); toast(tur === "reklam" ? "Reklamın yayında." : "Anket başladı; sonuç 24 saat sonra."); ajansMerkezEkrani(); }
     catch (err) { $("#ajSiparisBtn", m).disabled = false; toast(hataCevir(err.message), true); }
   };
 }
@@ -159,10 +170,15 @@ function ajansGundemHtml(g){
     <h3 style="margin-top:4px">Bugün seçim olsa hangi partiye oy verirdin?</h3>
     <p class="pz-not">Cevabın gizli kalır; ajans yalnız toplam oranları raporlar.${+g.anket.odul ? ` Katılım ödülü ${ajTL(g.anket.odul)}.` : ""}</p>
     <div class="secenek">${(g.anket.partiler || []).map(p => `<button onclick="ajansAnketCevap(${g.anket.id},${p.id})"><i style="background:${e(p.renk || "#888")}"></i>${e(p.kisa)}</button>`).join("")}<button onclick="ajansAnketCevap(${g.anket.id},null)">Kararsızım</button></div></div>`;
+  if (g.aday_anket) { const a = g.aday_anket; h += `<div class="kart aj-anket aj-ek" id="ajAnket"><div class="etiket kucuk">Kamuoyu araştırması · ${e(a.ajans)} · ${e(a.hedef)}</div>
+    <h3 style="margin-top:4px;overflow-wrap:anywhere">Cumhurbaşkanlığı seçiminde ${e(a.aday)}${a.parti ? ` (${e(a.parti)})` : ""} aday olsa oy verir misin?</h3>
+    <p class="pz-not">Cevabın gizli kalır; ajans yalnız toplam oranları raporlar.${+a.odul ? ` Katılım ödülü ${ajTL(a.odul)}.` : ""}</p>
+    <div class="secenek">${[["Evet", "'evet'"], ["Hayır", "'hayir'"], ["Kararsızım", "null"]].map(x => `<button onclick="ajansAdayCevap(${+a.id},${x[1]})">${x[0]}</button>`).join("")}</div></div>`; }
   return h;
 }
-async function ajansAnketCevap(id, parti){
-  try { const r = await API.rpc("ajans_anket_cevap", { p_is: id, p_parti: parti }); toast(+r.odul ? `Teşekkürler! ${ajTL(r.odul)} cüzdanına yattı.` : `Teşekkürler, cevabın kaydedildi.${r.odulsuz_neden ? " " + r.odulsuz_neden : ""}`); const k = $("#ajAnket"); if (k) k.remove(); }
+async function ajansAdayCevap(id, cevap){ return ajansAnketCevap(id, null, { ad: "ajans_aday_cevap", p: { p_is: id, p_cevap: cevap } }); }
+async function ajansAnketCevap(id, parti, aday){
+  try { const r = aday ? await API.rpc(aday.ad, aday.p) : await API.rpc("ajans_anket_cevap", { p_is: id, p_parti: parti }); toast(+r.odul ? `Teşekkürler! ${ajTL(r.odul)} cüzdanına yattı.` : `Teşekkürler, cevabın kaydedildi.${r.odulsuz_neden ? " " + r.odulsuz_neden : ""}`); const k = $("#ajAnket"); if (k) k.remove(); }
   catch (err) { toast(hataCevir(err.message), true); }
 }
 

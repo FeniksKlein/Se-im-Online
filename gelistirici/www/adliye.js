@@ -307,18 +307,23 @@ async function adliyeDosya(id){
   const gerek=ADL.cb_miyim&&d.durum==="karar"&&!d.af_at&&d.karar!=="beraat";
   const heyet=ek&&d.durum==="acik"?'<div class="kart"><h3>Yüksek Mahkeme heyeti</h3><p class="alt">'+ek.oy_sayi+'/'+ek.heyet_sayi+' üye oy verdi; karar için '+ek.gerekli+' üyenin aynı kararda birleşmesi gerekir. Oylar karar açıklanınca görünür. Heyetin tamamı oy verip ayrışırsa 2 saat sonra, süre dolarsa (oy vermeyen varsa bir kez 24 saat ek süreyle) verilen oylardan CMK m.229 kuralıyla karar çıkar.</p>'+(ek.oyum?'<p class="kucuk">Oyun: '+e(ADL_CEZALAR[ek.oyum.karar]||ek.oyum.karar)+'</p>':'')+'</div>':'';
   const ist=ek?adlIstinafHtml(d,ek):'';
+  const geriCek=d.davacimiyim&&d.durum==="acik"?'<div class="kart"><h3>Davadan vazgeç</h3><p class="alt">Karar çıkana kadar davanı geri çekebilirsin. Dava düşer'+(ek&&Number(ek.harc)>0?', yatırdığın '+tlYaz(ek.harc)+' harç geri verilmez':'')+'.</p><button class="btn ikinci" onclick="adlGeriCek('+id+','+(ek&&Number(ek.harc)||0)+')">Davayı geri çek</button></div>':'';
   const eylem=heyet+ist+(hakim?'<div class="kart"><button class="btn altin" onclick="adlKararModal('+id+')">'+(ek&&ek.oyum?'Oyumu değiştir':'Yüksek Mahkeme: oyumu ver')+'</button></div>':'')
    +(gerek?'<div class="kart"><button class="btn ikinci" onclick="adlAfModal('+id+')">Cumhurbaşkanı: cezayı affet</button></div>':'');
   const yorum='<div class="kart"><h3>Herkese açık karar ve duruşma tartışması</h3>'
    +(r.yorumlar.length?r.yorumlar.map(y=>'<div class="liste-satir"><div class="orta"><b>'+e(y.yazar)+'</b><div class="kucuk">'+adlTarih(y.zaman)+'</div><p style="white-space:pre-wrap;margin-top:4px">'+e(y.metin)+'</p></div></div>').join(""):'<p class="alt">Henüz yorum yapılmadı.</p>')
    +'<button class="btn ikinci" onclick="adlYorumModal('+id+')">Duruşmaya yorum yaz</button></div>';
-  iskelet("Dava #"+id,head+beyan+karar+eylem+yorum,{geri:true});
+  iskelet("Dava #"+id,head+beyan+karar+eylem+geriCek+yorum,{geri:true});
  }catch(err){iskelet("Dava #"+id,'<div class="bos">'+e(hataCevir(err.message))+'</div>',{geri:true});}
 }
 function adlBeyanModal(id){
  const m=modal(adlAlan("Duruşma beyanınız / savunmanız","adlMetin","textarea")+"<button class='btn altin' id='adlOnay'>Beyanı yayımla</button>");
  adlFormBaslik(m,"Dava #"+id+" · Herkese açık beyan");
  m.querySelector("#adlOnay").onclick=()=>adlIslem(()=>API.rpc("adliye_beyan_ver",{p_dava:id,p_metin:m.querySelector("#adlMetin").value}),"Beyanınız yayımlandı.",id);
+}
+async function adlGeriCek(id,harc){
+ if(!await onayla("Davayı geri çek","Dava #"+id+" düşecek"+(harc>0?" ve yatırdığın "+tlYaz(harc)+" harç geri verilmeyecek":"")+". Bu işlem geri alınamaz.","Davayı geri çek",true))return;
+ adlIslem(()=>API.rpc("adliye_dava_geri_cek",{p_dava:id}),"Davanı geri çektin; dava düştü.",id);
 }
 function adlTemsil(id,izin){
  adlIslem(()=>API.rpc("adliye_temsil_yetkisi",{p_dava:id,p_izin:izin}),izin?"Parti sözcünüze temsil yetkisi verildi.":"Temsil yetkisi kaldırıldı.",id,false);

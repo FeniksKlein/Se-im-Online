@@ -21,6 +21,8 @@ const shot = process.argv[2];
           if (ad === 'ajans_liste') return FX[window.kim];
           if (ad === 'ajans_yonetim' || ad === 'ajans_ayarla') return FX.yonetim;
           if (ad === 'ajans_gundem') return FX.gundem;
+          if (ad === 'ajans_aday_cevap') return { tamam: true, odul: 700 };
+          if (ad === 'ajans_aday_anketi') return { tamam: true };
           if (ad === 'ajans_anket_cevap') return { tamam: true, odul: 800 };
           if (['ajans_siparis', 'ajans_anket_yayimla', 'ajans_puanla'].includes(ad)) return { tamam: true };
           if (ad === 'ajans_kur') return { id: FX.yonetim.id };
@@ -50,6 +52,14 @@ const shot = process.argv[2];
       await page.waitForSelector('.pz-grid');
       await tik('button[onclick^="ajansSiparisModal"][onclick$="\'anket\')"]'); await page.selectOption('#ajKaynak', 'kisi'); await tik('#ajSiparisBtn'); await page.waitForTimeout(150);
       c = await page.evaluate(() => calls.filter(x => x.ad === 'ajans_siparis').pop()); assert.equal(c.args.p_tur, 'anket'); assert.equal(c.args.p_kaynak, 'kisi'); assert.equal(c.args.p_metin, null);
+      // Cumhurbaşkanı adayı desteği anketi
+      await page.waitForSelector('.pz-grid');
+      await tik('button[onclick^="ajansSiparisModal"][onclick$="\'anket\')"]'); assert.ok(!(await sec('#ajAdayAlan').isVisible()));
+      await page.selectOption('#ajSoru', 'aday'); assert.ok(await sec('#ajAdayAlan').isVisible());
+      await page.fill('#ajAday', 'UyeAday'); assert.match(await sec('#ajSoruOn').textContent(), /UyeAday aday olsa oy verir misin/);
+      await tasmaYok('aday modal'); await foto('ajans_aday_modal');
+      await tik('#ajSiparisBtn'); await page.waitForTimeout(150);
+      c = await page.evaluate(() => calls.filter(x => x.ad === 'ajans_aday_anketi').pop()); assert.equal(c.args.p_aday, 'UyeAday');
       // sonuç, yayımla, puanla
       await page.waitForSelector('.pz-grid');
       if (await sec('.aj-cubuk').count()) {
@@ -75,9 +85,15 @@ const shot = process.argv[2];
       await page.evaluate(() => { D.sekme = 'gundem'; $('#icerik').insertAdjacentHTML('afterbegin', ajansGundemHtml(FX.gundem)); });
       t = await sec('#icerik').textContent(); assert.match(t, /Sponsorlu/); assert.match(t, /Bugün seçim olsa/); assert.match(t, /Kararsızım/);
       await tasmaYok('gundem'); await foto('ajans_gundem');
+      await page.evaluate(() => { const o = toast; window.sonToast = []; window.toast = toast = (m, h) => { window.sonToast.push(m); return o(m, h); }; });
       await tik('#ajAnket .secenek button'); await page.waitForTimeout(120);
       assert.equal(await sec('#ajAnket').count(), 0);
-      assert.match(await sec('.toast').textContent(), /800/);
+      assert.match((await page.evaluate(() => window.sonToast)).join(' '), /800/);
+      await page.evaluate(() => { document.querySelectorAll('.toast').forEach(x => x.remove()); $('#icerik').innerHTML = ajansGundemHtml({ aday_anket: { id: 9, ajans: 'Ege Medya', hedef: 'Türkiye', odul: 700, aday: 'Mehmet Yılmazoğlu', parti: 'ABC' } }) + ajansIsHtml({ id: 9, tur: 'anket', il: 'Tüm Türkiye', aday: 'Mehmet Yılmazoğlu', durum: 'bitti', benim: true, ajans: 'Ege Medya', ucret: 1000, kaynak: 'kisi', sonuc: { n: 20, aday: 'Mehmet Yılmazoğlu', evet_yuzde: 62.5, hayir_yuzde: 37.5, kararsiz_yuzde: 20, hata: 21.9 } }); });
+      t = await sec('#icerik').textContent(); assert.match(t, /Mehmet Yılmazoğlu \(ABC\) aday olsa/); assert.match(t, /Evet%62,5/); assert.match(t, /Sorulan aday/);
+      await tasmaYok('aday kart'); await foto('ajans_aday_kart');
+      await tik('#ajAnket .secenek button'); await page.waitForTimeout(120);
+      c = await page.evaluate(() => calls.filter(x => x.ad === 'ajans_aday_cevap').pop()); assert.equal(c.args.p_cevap, 'evet'); assert.equal(await sec('#ajAnket').count(), 0);
       // XSS: reklam metni düz yazı
       const kotu = await page.evaluate(() => ajansGundemHtml({ reklam: { metin: '<img src=x onerror=window.xss=1>', kim: '<b>x</b>', ajans: 'A' } }));
       assert.ok(!kotu.includes('<img') && !kotu.includes('<b>x'));

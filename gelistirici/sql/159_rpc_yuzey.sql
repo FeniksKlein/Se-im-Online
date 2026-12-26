@@ -153,7 +153,7 @@ declare
     -- 15.11.2026 TV 2.0 canlı yayın deneyimi (sql/209_tv_canli_yayin.sql)
     'tv_canli', 'tv_emoji', 'tv_yorum_yaz', 'tv_yorum_destek', 'tv_yorum_ekrana', 'tv_yorum_gizle', 'tv_anket_ac', 'tv_anket_oyla', 'tv_anket_kapat', 'tv_odul_koy', 'tv_reklam_arasi', 'tv_soz_iste', 'tv_soz_ver', 'tv_konuk_cikar', 'tv_takip', 'tv_hatirlat', 'tv_liste_ek', 'tv_kanal_ek', 'tv_reyting',
     'sokak_talep_sec', 'sokak_talepli_baslat', 'sokak_soz_teklif', 'sokak_soz_oyla', 'sokak_uzlasma_panel', 'sokak_hukumet_panel', 'sokak_hukumet_karar', 'sokak_karar_yanit', 'sokak_eylemler', 'sokak_eylem_baslat', 'sokak_destek', 'sokak_yanit',
-    'aday_ol', 'adaylik_geri_cek', 'adaylik_vazgec', 'adayliklarim', 'adliye_af_cikar', 'adliye_beyan_ver',
+    'aday_ol', 'adaylik_geri_cek', 'adaylik_vazgec', 'adayliklarim', 'adliye_af_cikar', 'adliye_beyan_ver', 'adliye_dava_geri_cek',
     'adliye_dava_ac', 'adliye_dava_ek', 'adliye_detay', 'adliye_durum', 'adliye_hakim_al', 'adliye_hakim_ata',
     'adliye_hakim_istifa', 'adliye_istinaf', 'adliye_juri_oy', 'adliye_kurum_dava_ac', 'adliye_kurum_listesi', 'adliye_mahkeme',
     'adliye_musadere_durum', 'adliye_musadere_oy', 'adliye_oy_ver', 'adliye_secim_itiraz_ac', 'adliye_secim_itiraz_karar', 'adliye_siyasi_bilgi',
@@ -183,7 +183,7 @@ declare
     'cb_sozcu_panel', 'cb_sozcu_adaylari', 'cb_sozcu_ata', 'cb_sozcu_teklif_geri', 'cb_sozcu_yanit', 'cb_sozcu_gorevden_al', 'cb_sozcu_istifa', 'cb_sozcu_aciklama', -- 03.12.2026: Cumhurbaşkanlığı Sözcüsü
     'admin_masak', 'admin_masak_karar', 'admin_min_uygulama', 'admin_mod_kayit', 'admin_moderator_ayarla', 'admin_moderatorler',
     'admin_oyuncu', 'admin_ozet', 'admin_sikayet_karar', 'admin_sikayetler', 'admin_supheler', 'admin_transferler_sayfa',
-    'ajans_anket_cevap', 'ajans_anket_yayimla', 'ajans_ayarla', 'ajans_gundem', 'ajans_haberler', 'ajans_kur',
+    'ajans_aday_anketi', 'ajans_aday_cevap', 'ajans_anket_cevap', 'ajans_anket_yayimla', 'ajans_ayarla', 'ajans_gundem', 'ajans_haberler', 'ajans_kur',
     'ajans_kur_ilde', 'ajans_liste', 'ajans_puanla', 'ajans_siparis', 'ajans_yonetim', 'akis_begen',
     'admin_akis_karar', 'admin_akis_sikayetleri', 'akis_gundem', 'akis_konu', 'akis_liste', 'akis_sikayet_et', 'akis_sil', 'akis_tepki',
     'akis_yanit_yaz', 'akis_yaz', 'aktarim_hakki', 'anket_durum', 'anket_oyla', 'arsa_teklif',

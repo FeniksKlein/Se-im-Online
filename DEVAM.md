@@ -3331,3 +3331,10 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Hata: `ajans_siparis` ve `ajans_liste` parti kasasını yalnız genel başkana açıyordu. Artık `oyun.pano_odeme_yetki` (genel başkan, vekili, `mali` yetkili yardımcı) okunur; günlük sınır ve harcama kaydı işler.
 - Çıkar kuralı: yardımcı ya da vekil, parti kasasıyla genel başkanın, vekilinin ya da kendisinin ortak olduğu ajansa sipariş veremez; genel başkanın ya da vekilinin işlettiği panoyu da kiralayamaz (`pano_ilgili_taraf`).
 - SQL `zz_20261226_ajans_mali_yetki.sql` (canlı migration `ajans_mali_yetki_20261226`; geri alınan denemeyle sınandı). Ekran: `ajans.js` yalnız açıklama yazısı; sürüm yükseltilmedi, bir sonraki canlı paketle telefonlara gider.
+
+## 26.12.2026 · 2026.12.26-10 — Dört destek kararı (Ercan onayı)
+- **#3725 grup düşmesi**: `grup_dusme_tick` (`meclis_grup_guncelle` içinden, 10 dk'da bir). Grup sınırının (20) altındaki partiye 3 gün süre (`oyun.grup_dusme`), toparlayamazsa grup başkanvekillikleri `grup_dustu` nedeniyle biter. Milletvekilliği etkilenmez. 16.12 "kimse otomatik alınmaz" kuralı bu durum için kalktı.
+- **#3719 şirket kapatma**: süre sonunda evet ≥ `tasfiye_gerekli` (7 gündür girmeyen ve oy vermeyenlerin payı düşülüp kalanın %75'i), en az %25 katılım. DÜZELTİLEN HATA: önceden yalnız oy verenlerin %75'ine bakılıyordu; 7 şirket ekranda yazan %75'e ulaşmadan kapanmıştı.
+- **#3727 davayı geri çekme**: `adliye_dava_geri_cek` (yalnız davacı, karar öncesi; harç hazineye). Dava sayfasında "Davadan vazgeç" kartı.
+- **#3723 aday anketi**: `ajans_aday_anketi` / `ajans_aday_cevap` (`ajans_is.aday`, `ajans_cevap.secim`). Oyuncu kendini, genel başkan kendi üyesini de sordurur. Gündem'de `aday_anket` ayrı alan (eski uygulama yanlış soru göstermesin).
+- SQL `zz_20261226_destek_dort_karar.sql` (canlıda). Test: `ajans_arayuz.js`, `adliye_delil_arayuz.js`.

@@ -473,7 +473,7 @@
       } else {
         h += '<div class="smz-tehlike">' + (d.yol === 'hemen'
           ? 'Onay verdiğin an şirket kapanır ve <b>geri açılmaz</b>. Adı, şubeleri, ilanları ve çalışan sözleşmeleri biter; para ortakların cüzdanına geçer.'
-          : 'Ortaklara 24 saatlik kapatma oylaması açılır; senin oyun “evet” sayılır. Payların %75’i “evet” derse şirket kapanır ve <b>geri açılmaz</b>.') + '</div>' +
+          : 'Ortaklara 24 saatlik kapatma oylaması açılır; senin oyun “evet” sayılır. Payların %75’i “evet” derse şirket kapanır ve <b>geri açılmaz</b>. 7 gündür girmeyen ortaklar 24 saatin sonunda sayılmaz, payları yine ödenir.') + '</div>' +
           '<button type="button" class="smz-sec' + (onayli ? ' on' : '') + '" id="smzAnladim" style="margin-top:12px" aria-pressed="' + onayli + '"><i>' + (onayli ? '✓' : '') + '</i><span><b>Anladım, bu işlem geri alınmaz</b></span></button>' +
           '<button type="button" class="smz-b kirdolu" id="smzSon"' + (onayli ? '' : ' disabled') + '>' + (d.yol === 'hemen' ? 'Evet, şirketi kapat' : 'Kapatma oylamasını başlat') + '</button>';
       }

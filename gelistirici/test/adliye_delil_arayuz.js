@@ -56,6 +56,10 @@ const html = html0.replace(/<script src="https:[^"]+"><\/script>/g, '').replace(
     assert.equal(sira[1], 'adlDelilKart', gen + ': delil kartı iddia kartının altında değil');
     const tasma = await p.evaluate(() => { const k = document.getElementById('adlDelilKart'); return k.scrollWidth > k.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth + 1; });
     assert.equal(tasma, false, gen + ': kart taşıyor');
+    { const g = p.locator('button[onclick^="adlGeriCek"]'); assert.equal(await g.count(), 1); await g.scrollIntoViewIfNeeded(); await p.waitForTimeout(900); await p.screenshot({ path: path.join(klasor, gen + '_0_geri_cek.png') });
+      await g.click(); await p.waitForSelector('#evet'); await p.click('#evet'); await p.waitForTimeout(400);
+      assert.ok(await p.evaluate(() => __son.some(x => x[0] === 'adliye_dava_geri_cek' && x[1].p_dava === 521)), 'geri çekme çağrılmadı');
+      await p.waitForSelector('#adlDelilKart [data-dl-foto] img', { timeout: 15000 }); }
     const k = await p.$('#adlDelilKart'); await k.screenshot({ path: path.join(klasor, gen + '_1_kart.png') });
     assert.ok(await p.$('#adlDelilKart [data-dl-fotoekle]'), 'fotoğraf düğmesi yok');
     // para hareketi ekle
