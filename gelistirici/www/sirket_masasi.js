@@ -139,11 +139,11 @@
     var k = kap(); if (!k) return;
     var d = S.veri || {}, l = d.sirketler || [], hak = d.hak || {}, dk = d.dukkanlar || [];
     var kasaTop = 0, kasaVar = false, gunTop = 0, gunVar = false, subeSay = 0;
-    l.forEach(function (s) { if (s.kasa != null) { kasaTop += n(s.kasa); kasaVar = true; } if (s.gunluk_net != null) { gunTop += n(s.gunluk_net); gunVar = true; } subeSay += (s.subeler || []).length; });
+    l.forEach(function (s) { if (s.kasa != null) { kasaTop += n(s.kasa); kasaVar = true; } if (s.gunluk_net != null) { gunTop += n(s.gunluk_net) * n(s.pay) / 100; gunVar = true; } /* 27.12.2026: yalnız oyuncunun payı */ subeSay += (s.subeler || []).length; });
     var h = '<div class="smz">';
     h += '<div class="smz-ozet"><small>Bütün işlerim, tek bakışta</small><div class="smz-uc">' +
       '<div><span>Toplam kasa</span><b>' + (kasaVar ? tl(kasaTop) : '—') + '</b></div>' +
-      '<div><span>Günlük tahmini net</span><b class="' + renk(gunVar ? gunTop : null).trim() + '">' + (gunVar ? isaretli(gunTop) : '—') + '</b></div>' +
+      '<div><span>Payına düşen günlük net</span><b class="' + renk(gunVar ? gunTop : null).trim() + '">' + (gunVar ? isaretli(gunTop) : '—') + '</b></div>' +
       '<div><span>Şirket hakkı</span><b>' + n(hak.kullanilan) + ' / ' + n(hak.hak) + '</b></div></div></div>';
     var segler = [['sirket', 'Şirketler', l.length], ['sube', 'Şube / Dükkân', subeSay + dk.length], ['yatirim', 'Yatırım', null], ['kart', 'Kartlar', null]];
     h += '<div class="smz-seg" role="tablist">' + segler.map(function (x) {

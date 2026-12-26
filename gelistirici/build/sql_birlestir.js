@@ -738,6 +738,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261226_elektronik_magaza_cesit.sql',
   // 26.12.2026 stoklu mağazalarda atlanan satış turları (elektronik_magaza_cesit'ten SONRA; yerinde yama).
   'zz_20261226_npc_tur_atlama.sql',
+  // 27.12.2026 yerli üreticiden alınan malın rafını seçme (elektronik_magaza_cesit'ten SONRA).
+  'zz_20261227_yerli_urun_secimi.sql',
   // 26.12.2026: kapanan şirketin pano geliri ortağa (Destek #3749); kitap baskı fiyatı açığı (Destek #3754)
   'zz_20261226_kapali_sirket_pano.sql',
   'zz_20261226_kitap_baski_fiyat.sql',

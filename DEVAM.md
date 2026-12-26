@@ -3371,7 +3371,14 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **Kitap baskı açığı (#3754)**: 100 ₺'den bastırıp fiyatı 2.000 ₺ yapmak mümkündü. `uc_kitap.baski_fiyat`: baskısı duran kitabın fiyatı basıldığı fiyatı aşamaz; stok bitince serbest. Eldeki kitaplar bugünkü fiyatla başladı. Geçmiş kazanç Ercan'ın kararını bekliyor.
 - SQL `zz_20261226_kapali_sirket_pano.sql`, `zz_20261226_kitap_baski_fiyat.sql` (canlıda, geri alınan denemeyle sınandı). Test: `magaza_ad_degis_arayuz.js`.
 
+
 ## 26.12.2026 · 2026.12.26-14 — Dernek adı, anlamsız kitaplar, ucuz baskılar (Ercan: "Tamam yap")
 - **Dernek adı (#3758, #3759)**: `dernek_ad_bilgi` / `dernek_ad_degistir`, geçmiş `dernek_ad_gecmis`. Yalnız başkan; ilk 24 saatte bir kez ücretsiz, sonra 50.000 ₺ ya da ad değiştirme hakkı; 7 günde bir. Ekran: `dernek_vitrini.js` `dvAdDuzenle`.
 - **esatsayin'in 22 anlamsız kitabı (#3754)** satıştan kaldırıldı (`mod_icerik_arsiv`'den geri alınabilir). Kendisinde kalan net kazanç 1.092.199 ₺ cüzdanından hazineye alındı (Bal Medya kasasına giren 1.798.767 + telif 73.632 − baskı 608.000 − imza günü 172.200). ZİRVE MEDYA'nın 4 kitaptan kalan kazancına dokunulmadı.
 - **Ucuz baskılar**: 108 kitabın fiyatı, eldeki baskının ortalama basım fiyatına indirildi; eski/yeni fiyat `oyun.kitap_fiyat_duzeltme`. Bir kezlik veri işlemi. 9 Aralık öncesi basım kayıtları olmayan 281 kitap kapsam dışı.
+
+## 26.12.2026 · 2026.12.26-15 — Yerli üreticide ürün seçimi ve "Payına düşen günlük net" (Ercan: "tamam")
+- **Şirket masası:** üstteki "Günlük tahmini net" şirketlerin tam kârını topluyordu; artık oyuncunun payı kadar toplanır (CELAL: 374.214 → 125.496 ₺). Ekran `sirket_masasi.js`.
+- **Yerli üretici:** satın alırken malın mağazada hangi ürün olacağı seçilir. Yeni RPC `elektronik_yerli_tedarik_hedef`; `elektronik_yerli_saticilar` çıktısına `hedefler` ve `esdegerler` eklendi. Eski RPC durur. SQL `zz_20261227_yerli_urun_secimi.sql` (geri alınan denemeyle sınandı). Ekran `ticaret_duzeni.js`.
+- Canlı migration `yerli_urun_secimi_20261227`. Testler: `ticaret_duzeni_arayuz.js`, `sirket_masasi_arayuz.js` TAMAM.
+
