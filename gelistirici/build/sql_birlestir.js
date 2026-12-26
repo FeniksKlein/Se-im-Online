@@ -721,7 +721,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026 Meclis'in kanunla belirlediği beş yeni konu (Destek #3714; kanun, mevzuat, istihdam ve parti dosyalarından SONRA; yerinde yama).
   'zz_20261226_meclis_yeni_kurallar.sql',
   // 26.12.2026 Meclis'e beş konu daha + anket yasağı düzeltmesi (birinci bölümden ve pazar, ajans, gözaltı dosyalarından SONRA; yerinde yama).
-  'zz_20261226_meclis_yeni_kurallar_2.sql'];
+  'zz_20261226_meclis_yeni_kurallar_2.sql',
+  // 26.12.2026 Silinen hesabın Kürsü takip kayıtları (Destek #3726).
+  'zz_20261226_silinen_hesap_takip.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

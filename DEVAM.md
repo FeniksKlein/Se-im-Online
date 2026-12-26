@@ -3321,3 +3321,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **İl yatırım teşviki** (`il_tesvik_teklif`/`il_tesvik_onizle`, kayıt `meclis_il_tesvik`): %10–50, 30 gün, aynı anda en çok 5 il, fazlası sırada bekler. `il_kurulus_tutar` ve `sirket_sube_teklif` (dekorasyon + depozito) indirimlidir. Şehir ekonomileri ekranında rozet.
 - **Hata düzeltmesi**: `anket_yasagi` parti içi seçimleri, kurultayları ve başka ilin belediye ara seçimini de sayıyordu; son 25 günün %96'sında yasak vardı ve biten 11 ajans anketinin hiçbiri yayımlanmamıştı. Artık yalnız genel, ara milletvekili, cumhurbaşkanı ve belediye genel seçimi; belediye ara seçimi yalnız o ildeki ankette.
 - SQL `zz_20261226_meclis_yeni_kurallar_2.sql` (canlıda; geri alınan denemeyle sınandı). Test: `meclis_yeni_kurallar_arayuz.js`.
+
+## 26.12.2026 · 2026.12.26-9 — Destek düzeltmeleri
+- **#3726**: silinen hesapların Kürsü takip kayıtları temizlendi; hesap silinince artık birlikte silinir. Yasaklı hesap takipten çıkarılabilir (`zz_20261226_silinen_hesap_takip.sql`, canlıda).
+- **#3728**: bildirimler "Devlet › Protokol" diyordu, menüde yoktu. Devlet menüsüne ve aramaya "Protokol" eklendi (`protokolEkrani`).
+- Karar bekleyen: 20 vekilin altına düşen partinin grup başkanvekilliği (#3725; 16.12 kuralı "görevdeki kimse otomatik alınmaz"), pasif ortağın kapatma oylamasında sayılmaması (#3719), davayı geri çekme (#3727), Cumhurbaşkanı adayı destek anketi (#3723).

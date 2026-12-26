@@ -141,6 +141,8 @@
       devlet: { baslik: 'Devlet', alt: 'Hükümet, yargı ve il idaresi: devletin kurumları tek yerde.', bolumler: [
         ['Yüz yüze', [
           { ad: 'Randevu ve Ziyaret', alt: 'Makamlardan randevu, kurum adına heyet görüşmesi, ilindeki ziyaretler', ik: 'takvim', git: pa('randevu'), gor: function () { return var_('randevuAc'); }, one: true },
+          // 26.12.2026 (Destek #3728): bildirimler "Devlet › Protokol" diyordu ama menüde bu ad yoktu
+          { ad: 'Protokol', alt: 'Açık törenlere ve parti toplantılarına katıl, kıdem kazan', ik: 'takvim', git: ekran('protokolEkrani'), gor: function () { return var_('protokolEkrani'); }, one: true },
           // 22.12.2026: Cumhurbaşkanlığı Kriz Masası — Cumhurbaşkanı makamları acil toplantıya çağırır; çağrılan buradan katılır
           { ad: 'Kriz Masası', alt: 'Cumhurbaşkanının acil toplantıları: çağrıldıysan buradan katıl, kararları oku', ik: 'kriz', git: cagir('krizMasasiAc'), gor: function () { return var_('krizMasasiAc') && !!window.SO_KRIZ_MASASI && window.SO_KRIZ_MASASI.acik(); }, one: true }
         ]],
