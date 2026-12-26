@@ -290,6 +290,13 @@
     "Bir derneğe üye olmak ücretsizdir; kurmak için Vatandaş statüsü gerekir."
   ], "Alt menü › Menü › Dernekler", "dernek", "dernek vakıf stk protesto sivil toplum üye", ["dernek"]);
 
+  S("kanunetki", "devlet", "Meclis hangi kuralları değiştirebilir?", [
+    "Milletvekiliysen Meclis bölümünden “Kanun teklifi ver”e dokun ve “Teklifin türü” kutusundan konuyu seç.",
+    "İl kalkınma desteği: hazineden seçtiğin ilin belediyesine para gider. Aynı ile 30 günde bir verilebilir.",
+    "Kural kanunu: ilk iş desteği, taşınma bekleme süresi, vekilin parti değiştirme yasağı, vekil devamsızlık sınırı, vergiler ve cezalar.",
+    "“Serbest metin” türü tavsiyedir; kabul edilse de oyunun kurallarını değiştirmez.",
+    "Geçerli kuralları Devlet › Mevzuat'ta görürsün."
+  ], "Meclis › Kanun teklifi ver · Devlet › Mevzuat", "meclis", "kanun teklif meclis vekil kural mevzuat kalkınma destek taşınma parti değiştirme devamsızlık ilk iş", ["meclis", "devlet"]);
   S("il", "hesap", "İlimi nasıl değiştiririm?", [
     "Menü › Profilim'de “Başka ile taşın”a dokun.",
     "Taşınmak ücretlidir; yeni ilinde oy kullanmak için kısa bir bekleme süresi olur.",

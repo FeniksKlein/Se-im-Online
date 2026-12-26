@@ -627,6 +627,7 @@ const YUK = window.YUK = (function(){
   ["dernek_merkez","dernek_ozetim","dernek_yayinlar","randevu_muhataplar"].forEach(f => OKU.add(f)); // 22.12.2026: Dernek Merkezi — yalnız okuyan çağrılar
   ["gorusme_ozet","gorusme_merkez","gorusme_detay","gorusme_muhatap","gorusme_muhataplar","gorusme_ekip","gorusme_ziyaretler"].forEach(f => OKU.add(f)); // 22.12.2026: Randevu ve Ziyaret — yalnız okuyan çağrılar (veri değiştirmez)
   ["belediye_yardim_panel"].forEach(f => OKU.add(f)); // 22.12.2026: Belediyelere bütçe — yalnız okuyan çağrı
+  ["il_kalkinma_onizle"].forEach(f => OKU.add(f)); // 26.12.2026: İl kalkınma desteği sınırı — yalnız okur
   ["profil_gorevlerim"].forEach(f => OKU.add(f)); // 26.12.2026: Görevlerim ve üyeliklerim — yalnız okuyan çağrı (STABLE)
   ["sirket_masasi","sirket_kapat_onizle"].forEach(f => OKU.add(f)); // 22.12.2026: Şirket Masası — yalnız okuyan çağrılar
   ["kurum_anket_merkez","kurum_anket_ozet"].forEach(f => OKU.add(f)); // 22.12.2026: Anketler — yalnız okuyan çağrılar (STABLE)
@@ -1025,7 +1026,7 @@ async function profilOlusturEkrani(){
   const iller = [...VERI.iller].sort((a, b) => oranBul(a) - oranBul(b) || a.ad.localeCompare(b.ad, "tr"));
   $("#app").innerHTML = `<div class="karsila" style="justify-content:flex-start">
     <h1 style="font-size:26px">Siyasete ilk adım</h1>
-    <p class="giris">Oyundaki adını ve siyaset yapacağın ili seç. İlini sonradan değiştirebilirsin (30 günde bir, seçim dönemleri dışında).</p>
+    <p class="giris">Oyundaki adını ve siyaset yapacağın ili seç. İlini sonradan değiştirebilirsin (kanunla değişmediyse 30 günde bir, seçim dönemleri dışında).</p>
     <div class="alan"><label>Kullanıcı adı (3-20 karakter, değiştirilemez)</label><input id="kad" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     ${D.durum && D.durum.kayit_durumu ? `<div class="alan"><label>Ad soyad (profilinde görünür; gerçekçi bir ad ve soyad yaz)</label><input id="adsoyad" maxlength="50" autocomplete="name" placeholder="Örn. Ayşe Demir"></div>
     <div class="kart" style="border-left:3px solid var(--kirmizi,#c62828)"><b>Kayıt kuralı</b><div class="kucuk">Başvurun otomatik kontrolden geçer: uygun başvurular hemen açılır, diğerleri moderatör onayını bekler. Moderatörler ad soyadını sonradan da inceler; kurala uymayan ad değiştirilir. <b>Gerçek siyasetçilerin (ya da kamuoyunca bilinen gerçek kişilerin, örgüt liderlerinin) ad ve soyadını seçenlerin başvurusu reddedilir.</b> Reddedilirsen aynı e-posta ve şifreyle, farklı bir ad soyad yazarak yeniden başvurabilirsin.</div><div class="kucuk" id="kayitRed" style="margin-top:6px"></div></div>` : ""}
@@ -1853,7 +1854,7 @@ async function kararnameModal(tur0){
    ========================================================= */
 const KURAL_TUR = { kolaylik: ["Kolaylık", "yesil"], yaptirim: ["Yaptırım", "kirmizi"], gelir: ["Devlete gelir", "altin"] };
 function kuralYaz(birim, v){
-  return birim === "binde" ? "‰" + fmt(v, 1) : birim === "yuzde" ? "%" + fmt(v, 1) : birim === "saat" ? fmt(v) + " saat"
+  return birim === "binde" ? "‰" + fmt(v, 1) : birim === "yuzde" ? "%" + fmt(v, 1) : birim === "saat" ? fmt(v) + " saat" : birim === "gun" ? fmt(v) + " gün"
     : birim === "tl_gun" ? fmt(v) + " ₺/gün" : fmt(v) + " ₺";
 }
 function etkiOzet(r){
@@ -1908,7 +1909,7 @@ async function mevzuatHtml(){
   if (+be.seri_tavan !== 30) etk.push(`Devamlılık primi en fazla <b>%${fmt(be.seri_tavan)}</b>`);
   const aktif = m.referandumlar.filter(r => r.durum !== "sonuclandi"), biten = m.referandumlar.filter(r => r.durum === "sonuclandi");
   return `${aktif.map(refKart).join("")}
-    <div class="kart"><h2>Mevzuat</h2><p class="alt">Oyuncuların cüzdanına doğrudan dokunan kurallar. Yetki sırası gerçekteki gibidir: <b>Anayasa</b> (halk oylaması) › <b>Kanun</b> (Meclis) › <b>Cumhurbaşkanlığı kararnamesi</b>. Meclis bir konuyu kanunla düzenlediyse cumhurbaşkanı onu kararnameyle değiştiremez; anayasaya bağlanan kuralı ancak yeni bir halk oylaması değiştirir.</p>
+    <div class="kart"><h2>Mevzuat</h2><p class="alt">Oyuncuları doğrudan etkileyen kurallar. Yetki sırası gerçekteki gibidir: <b>Anayasa</b> (halk oylaması) › <b>Kanun</b> (Meclis) › <b>Cumhurbaşkanlığı kararnamesi</b>. Meclis bir konuyu kanunla düzenlediyse cumhurbaşkanı onu kararnameyle değiştiremez; anayasaya bağlanan kuralı ancak yeni bir halk oylaması değiştirir.</p>
       ${etk.length ? `<div class="kucuk" style="margin-top:8px;font-weight:800;color:var(--txt2)">Seni şu an etkileyenler</div>${etk.map(x => `<div class="kucuk" style="padding:3px 0">• ${x}</div>`).join("")}` : ""}</div>
     ${m.kurallar.map(k => kuralKart(k, m)).join("")}
     <div class="kart"><h2>Anayasa</h2>${m.anayasa.map(a => `<div class="kv"><span class="k">${e(a.ad)}</span><span class="v">${e(anayasaDegerYaz(a))}</span></div>
@@ -2418,7 +2419,7 @@ async function kanunTeklifEkrani(tur0, kod0){
   const u = D._karne || await API.rpc("ulke_karnesi");
   const politik = await API.rpc("cb_bagimsiz_kampanyalar",{p_on_secim:null});
   const cbMi = D.durum.profil.makamlar.some(x=>x.tur==="cb");
-  const TURLER = [["serbest","Kanun (serbest metin)"],["vergi","Gelir vergisi oranı kanunu"],["borc_affi","Kredi borç affı kanunu"],["duzenleme","Kural kanunu (mevzuat)"],["butce","Bütçe kanunu"],["secim","Seçim kanunu (baraj)"],["iptal","Kararname iptali"],["anayasa","Anayasa değişikliği"]].filter(([k])=>!politik.gercekci || (cbMi ? k==="butce" : k!=="butce"));
+  const TURLER = [["serbest","Kanun (serbest metin)"],["vergi","Gelir vergisi oranı kanunu"],["borc_affi","Kredi borç affı kanunu"],["il_kalkinma","İl kalkınma desteği kanunu"],["duzenleme","Kural kanunu (mevzuat)"],["butce","Bütçe kanunu"],["secim","Seçim kanunu (baraj)"],["iptal","Kararname iptali"],["anayasa","Anayasa değişikliği"]].filter(([k])=>!politik.gercekci || (cbMi ? k==="butce" : k!=="butce"));
   iskelet("Kanun teklifi", `<div class="kart"><button class="btn altin" onclick="ekranAc(ekonomiYasaEkrani)">Ekonomik yasa paketleri (10 teklif)</button><button class="btn ikinci" onclick="ekranAc(ozelYasaEkrani)">Dokunulmazlık yasası</button></div>
     <div class="kart"><div class="alan" style="margin-top:0"><label>Teklifin türü</label><select id="ktur">${TURLER.map(([k, a]) => `<option value="${k}" ${k === tur ? "selected" : ""}>${a}</option>`).join("")}</select></div>
       <p class="kucuk" id="tacik" style="margin-top:8px"></p>
@@ -2431,7 +2432,8 @@ async function kanunTeklifEkrani(tur0, kod0){
   const acik = { serbest: "Serbest kanun: Meclis'in görüşünü bildirir, kabul edilirse metniyle Resmî Gazete'de yayımlanır.",
     vergi: "Gelir vergisi oranını doğrudan kanunla belirler. Vergi düşerse oyuncuların net geliri ve memnuniyeti artar ama hazine geliri azalır; yükselirse tersi olur.",
     borc_affi: "Oyuncuların açık banka kredi borçlarının seçilen yüzdesini siler. Borçlular rahatlar, büyüme ve memnuniyet artar; hazine maliyeti ve enflasyon baskısı doğar.",
-    duzenleme: "Kural kanunu: oyuncuların cüzdanına dokunan bir kuralı (servet vergisi, oy cezası, hoş geldin hibesi…) belirler. Kanunla düzenlenen konuda cumhurbaşkanı artık kararname çıkaramaz.",
+    il_kalkinma: "Seçtiğin ilin belediyesine hazineden bir kez para gönderir. Belediye başkanı bu parayı şehrin işlerinde kullanır. Aynı ile 30 günde bir verilebilir.",
+    duzenleme: "Kural kanunu: oyundaki bir kuralı (servet vergisi, ilk iş desteği, taşınma süresi, vekilin parti değiştirme yasağı…) belirler. Kanunla düzenlenen konuda cumhurbaşkanı artık kararname çıkaramaz.",
     butce: "Bütçe kanunu: gelir vergisi bandını (hükümet vergiyi bu bant içinde ayarlar), belediyelerin vergi payını, partilere hazine yardımını ve 12 bakanlığın bütçe payını belirler. Asgari ücreti ve sosyal desteği Meclis değil hükümet belirler.",
     secim: "Seçim kanunu: ülke barajını değiştirir. Seçim döneminde kabul edilirse bir sonraki seçimden itibaren uygulanır.",
     iptal: "Yürürlükteki bir cumhurbaşkanlığı kararını iptal eder. Kural kararnamesi iptal edilirse kural bir önceki hâline döner.",
@@ -2468,6 +2470,9 @@ async function kanunTeklifEkrani(tur0, kod0){
     $("#ksure").textContent = tur === "anayasa" ? "İmza süresi 24 saat, ardından 24 saat gizli oylama. Sonuçlanmamış bir teklifin varken yenisini veremezsin." : "Teklif 24 saat görüşülür, ardından 24 saat oylanır. Sonuçlanmamış bir teklifin varken yenisini veremezsin.";
     $("#kparam").innerHTML = tur === "vergi" ? `<div class="alan"><label>Yeni gelir vergisi oranı (%0-%45) · şu an %${fmt(u.vergi,1)}</label><input id="pvergi" type="number" min="0" max="45" step="0.5" value="${fmt(u.vergi,1)}" inputmode="decimal"></div><p class="kucuk" id="pveretki"></p>`
       : tur === "borc_affi" ? `<div class="alan"><label>Silinecek kredi borcu oranı (%10-%100)</label><input id="paf" type="number" min="10" max="100" step="5" value="25" inputmode="decimal"></div><p class="kucuk" id="pafetki"></p>`
+      : tur === "il_kalkinma" ? `<div class="alan"><label>Destek verilecek il</label><select id="pkil">${[...VERI.iller].sort((a, b) => a.ad.localeCompare(b.ad, "tr")).map(i => `<option value="${i.id}" ${i.id === D.durum.profil.il_id ? "selected" : ""}>${e(i.ad)}</option>`).join("")}</select></div>
+        <p id="pkbilgi" style="font-size:15px;line-height:1.5;margin:8px 0">Yükleniyor…</p>
+        <div class="alan"><label>Tutar (milyon ₺)</label><input id="pktutar" type="number" min="50" step="10" inputmode="numeric"></div>`
       : tur === "butce" ? `${BUTCE_ALAN.map(([k2, a2, d2]) => `<div class="payinput"><span>${a2}<div class="kucuk">şu an ${fmt(u[k2], d2)}</div></span><input data-b="${k2}" type="number" step="${d2 ? "0.5" : "1000"}" value="${u[k2]}" inputmode="decimal"></div>`).join("")}
         <div class="alan"><label>Bakanlık payları (toplam 100) · <span id="ptop"></span></label>${u.butce.map(b => `<div class="payinput"><span>${e(b.ad)}</span><input data-k="${b.kod}" type="number" step="0.5" value="${b.pay}" inputmode="decimal"></div>`).join("")}</div>`
       : tur === "secim" ? `<div class="alan"><label>Yeni baraj (%0-%10) · şu an %${fmt(u.baraj, 1)}</label><input id="pbaraj" type="number" step="0.5" value="${u.baraj}" inputmode="decimal"></div>`
@@ -2476,6 +2481,11 @@ async function kanunTeklifEkrani(tur0, kod0){
       : tur === "anayasa" ? `<div class="alan"><label>Değişecek madde</label><select id="amadde"><option value="duzenleme">Bir kuralı anayasaya bağla</option><option value="serbest_birak">Bir kuralı anayasadan çıkar</option><option value="secim_baraji">Seçim barajı</option><option value="cb_gorev_suresi">Cumhurbaşkanı görev süresi</option><option value="milletvekili_sayisi">Milletvekili sayısı</option><option value="yerel_yetki">Yerel yönetim yetkileri</option><option value="erken_secim_esigi">Erken seçim Meclis eşiği</option><option value="kararname_sinir">Cumhurbaşkanının kararname yetkisi</option><option value="vergi_tavani">Gelir vergisinin anayasal tavanı</option></select></div><div id="aparam"></div>` : "";
     if (tur === "serbest") $("#kparam").innerHTML = `<div id="kserbestuyari" role="note" style="margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--acc2);font-size:15px;line-height:1.5"><b>Bu teklif tavsiye niteliğindedir.</b><br>Meclis'ten geçse bile oyunun kurallarına ve ekonomisine işlenmez; Resmî Gazete'de yayımlanır ve haber olur. Oyunda gerçekten değişiklik istiyorsan yukarıdaki "Teklifin türü" kutusundan uygun türü seç.</div>`;
     if (tur === "duzenleme") kuralBaglaForm("dkod", kanunluk);
+    if (tur === "il_kalkinma") { const s = $("#pkil"); const yaz = async () => { const il = s.value, b = $("#pkbilgi"), t = $("#pktutar"); b.textContent = "Yükleniyor…"; t.disabled = true;
+        try { const x = await API.rpc("il_kalkinma_onizle", { p_il: +il }); if (!b.isConnected || s.value !== il) return;
+          if (x.engel) { b.textContent = x.engel; t.value = ""; t.removeAttribute("max"); }
+          else { const en = Math.round(x.en_cok * 1000); b.innerHTML = `Belediyenin kasası: <b>${fmt(Math.round(x.kasa * 1000))} milyon ₺</b><br>Bu ile en çok <b>${fmt(en)} milyon ₺</b> verilebilir.`; t.max = en; t.value = en; t.disabled = false; }
+        } catch (err) { if (b.isConnected) b.textContent = hataCevir(err.message); } }; s.onchange = yaz; yaz(); }
     if (tur === "anayasa") { $("#amadde").onchange = anayasaForm; anayasaForm(); }
     if (tur === "vergi") { let z=null; const i=$("#pvergi"); const yaz=()=>{clearTimeout(z);z=setTimeout(async()=>{try{$("#pveretki").innerHTML=etkiOzet(await API.rpc("politika_onizle",{p_kod:"vergi",p_deger:+i.value}));}catch(err){$("#pveretki").textContent=hataCevir(err.message);}},250)}; i.oninput=yaz; yaz(); }
     if (tur === "borc_affi") { let z=null; const i=$("#paf"); const yaz=()=>{clearTimeout(z);z=setTimeout(async()=>{try{const x=await API.rpc("borc_affi_onizle",{p_oran:+i.value});$("#pafetki").innerHTML=`<b>${x.borclu_oyuncu??x.borclu??0} borçlu oyuncu</b> · ${tlYaz(x.oyuncu_silinecek??x.silinecek??0)} borç silinir<br>Hazine <b class="kotu">−${fmt(x.maliyet??x.hazine_maliyet??0,1)} milyar ₺</b> · enflasyon <b class="kotu">+${fmt(x.enflasyon,2)}</b> · büyüme <b class="iyi">+${fmt(x.buyume,2)}</b> · işsizlik <b class="iyi">${fmt(x.issizlik,2)}</b> · memnuniyet <b class="iyi">+${fmt(x.memnuniyet,2)}</b>`;}catch(err){$("#pafetki").textContent=hataCevir(err.message);}},250)}; i.oninput=yaz; yaz(); }
@@ -2496,8 +2506,13 @@ async function kanunTeklifEkrani(tur0, kod0){
     if (tur === "serbest" && !await onayla("Tavsiye niteliğinde teklif", "Bu teklif Meclis'ten geçse bile <b>oyuna işlenmez</b>; kuralları ve ekonomiyi değiştirmez. Yalnızca Resmî Gazete'de yayımlanır ve haber olur. Yine de sunulsun mu?", "Anladım, teklifi sun")) return;
     if (tur === "duzenleme") { const kr = kanunluk.find(x => x.kod === veri.kod);
       if (kr && !await onayla("Teklifini kontrol et", `Kabul edilirse uygulanacak tek değişiklik:<br><b>${e(kr.ad)}: ${e(kr.yazi)} → ${e(kuralYaz(kr.birim, veri.deger))}</b><br>Başka bir sonucu olmaz. Sunulsun mu?`, "Doğru, teklifi sun")) return; }
+    if (tur === "il_kalkinma") { const s = $("#pkil"), t = $("#pktutar");
+      if (t.disabled || !(+t.value > 0)) { $("#khata").textContent = t.disabled ? "Bu ile şu an destek teklif edilemez. Başka bir il seç." : "Tutarı yaz."; return; }
+      if (!await onayla("Teklifini kontrol et", `Kabul edilirse hazineden <b>${e(s.options[s.selectedIndex].text)} Belediyesine ${fmt(+t.value)} milyon ₺</b> gönderilecek. Sunulsun mu?`, "Doğru, teklifi sun")) return; }
     try {
-      const r = tur === "vergi"
+      const r = tur === "il_kalkinma"
+        ? await API.rpc("il_kalkinma_teklif",{p_il:+$("#pkil").value,p_tutar:+$("#pktutar").value/1000,p_baslik:$("#kbaslik").value,p_metin:$("#kgerekce").value})
+        : tur === "vergi"
         ? await API.rpc("vergi_kanun_teklif",{p_oran:+$("#pvergi").value,p_baslik:$("#kbaslik").value,p_metin:$("#kgerekce").value})
         : tur === "borc_affi"
           ? await API.rpc("borc_affi_kanun_teklif",{p_oran:+$("#paf").value,p_baslik:$("#kbaslik").value,p_metin:$("#kgerekce").value})
@@ -3392,7 +3407,7 @@ const METIN = {
     <p>Anayasadaki milletvekili sayısı (600) üst sınırdır. Her genel seçimin başvuruları açılırken sandalyeler son iki haftada oyuna giren vatandaş sayısına göre dağıtılır; böylece her sandalye için gerçek bir yarış olur. Her ilin en az bir milletvekili vardır. Oyuncu sayısı arttıkça Meclis büyür.</p>
     <h4>Görev ihmali</h4>
     <p>Makam bir sorumluluktur. 7 gündür oyuna girmeyen oyuncu <b>pasif</b> sayılır; oyuna girdiği an pasiflik kalkar. Pasif oyuncu aday listelerinden düşer (genel seçimde sandıktan 24 saat, ön seçim ve kurultayda 2 saat önce), boşalan vekilliğe yedek olarak gelemez, parti sayımlarında aktif üye sayılmaz. 7 gündür girmeyen il başkanını genel başkan gerekçe yazmadan görevden alabilir; 14 gün girmeyen il başkanının görevi kendiliğinden düşer. Oyuna girmeyen bakan ve genel başkan yardımcısı için atayan makama bildirim gider.</p>
-    <p><b>Milletvekili devamsızlığı (Anayasa m.84):</b> Genel Kurul her akşam 21.00'de toplanır. Son bir ay içinde 5 birleşim gününe katılmayan milletvekili hakkında Başkanlık Divanı devamsızlık dosyası açar (o günkü yoklamaya, salona ya da bir yasa oylamasına katılmak o gün için katılım sayılır). Vekilin 48 saat savunma süresi vardır; bu sürede ya da oylamaya kadar Meclis çalışmalarına dönerse dosya kapanır. Dönmezse Genel Kurul vekilliğin düşmesini oylar; katılanların salt çoğunluğu kabul ederse vekillik düşer ve sandalyeye listedeki sıradaki aktif aday gelir. Genel Kurul üç birleşimde yeterli katılımla karar veremezse Başkanlık Divanı tespiti kesinleşir.</p>
+    <p><b>Milletvekili devamsızlığı (Anayasa m.84):</b> Genel Kurul her akşam 21.00'de toplanır. Son bir ay içinde belirlenen sayıda (kanunla değişmediyse 5) birleşim gününe katılmayan milletvekili hakkında Başkanlık Divanı devamsızlık dosyası açar (o günkü yoklamaya, salona ya da bir yasa oylamasına katılmak o gün için katılım sayılır). Vekilin 48 saat savunma süresi vardır; bu sürede ya da oylamaya kadar Meclis çalışmalarına dönerse dosya kapanır. Dönmezse Genel Kurul vekilliğin düşmesini oylar; katılanların salt çoğunluğu kabul ederse vekillik düşer ve sandalyeye listedeki sıradaki aktif aday gelir. Genel Kurul üç birleşimde yeterli katılımla karar veremezse Başkanlık Divanı tespiti kesinleşir.</p>
     <h4>Mitingler</h4>
     <p>Bir seçimde aday olan oyuncu, oylama bitmeden ilinde bir saatlik miting düzenleyebilir (bedeli ilin büyüklüğüne göre). Miting başlayınca ildeki herkese bildirim gider. Miting boyunca aday kürsüden en fazla 20 kez konuşur; katılanlar her söze alkış, tezahürat, ıslık ya da yuhla tepki verir ve slogan atar. Tepkilerden meydanın coşkusu (0-100) hesaplanır. Başka illerden oyuncular mitingi canlı izleyebilir. Katılan oyuncu günde bir kez +1 kıdem kazanır. Miting bitince katılım, coşku ve en çok alkışlanan söz Gündem'e haber olur.</p>
     <p>Genel başkan, 81 ilin herhangi birinde parti adına miting düzenleyebilir. Genel başkan bir yardımcısına "miting yetkisi" verirse o yardımcı da aynı hakka sahip olur; yetki geri alınınca başlamamış mitingleri iptal olur ve bedeli iade edilir. Bedeli parti kasası ya da düzenleyen öder. Her yetkili günde en fazla 1 parti mitingi yapar; aynı partinin aynı ildeki iki mitingi arasında en az 3 gün olmalı; seçim günlerinde oy verme saatlerinde miting yapılmaz. Parti mitingi başlayınca o ildeki herkese ve partinin tüm üyelerine bildirim gider.</p>

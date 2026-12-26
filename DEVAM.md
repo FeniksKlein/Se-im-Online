@@ -3306,3 +3306,11 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Yeni bir makam ya da üyelik türü eklenirse bu işleve de satır eklenmeli; `git` kodu `profil_gorevlerim.js` `hedef()` içinde karşılanmalı.
 - Test: `profil_gorevlerim_arayuz.js` (24 hedefin hepsi gerçek ekrana bağlı mı da sınar).
 - Yigitler80 (Destek #3676) hesabı kurucu kararıyla açıldı; e-postası değiştirildi, cihaz yasağı 1130 kaldırıldı.
+
+## 26.12.2026 · 2026.12.26-7 — Meclis beş yeni konuyu kanunla belirler (Destek #3714, Ercan onayı)
+- **Kural kanunu** (`duzenleme_tanim`): `mv_gecis_gun` (vekilin parti değiştirme yasağı, 0–30 gün, başlangıç 0), `ilk_is` (ilk iş desteği, 0–25.000 ₺, başlangıç 0), `mv_devamsiz_esik` (3–10, başlangıç 5), `il_bekleme` (taşınma, 15–45 gün, başlangıç 30). Kararnameyle değişmez; aynı kural 7 günde bir. `ayarlar.devamsizlik_esik` ve `ayarlar.il_degis_gun` artık bu işlerde OKUNMAZ, değer `oyun.duz(...)`.
+- **Seçim beklemesi**: `mv_gecis_gun` ve `il_bekleme` seçim sürecinde (`baraj_kilit`) kabul edilirse `duzenleme_bekleyen`'de bekler; `kanun_tick` → `meclis_bekleyen_tick` seçim bitince uygular.
+- **Parti yasağı** `mv_gecis_engeli`: `partiye_katil`, `parti_kurucu_engel`, `parti_ortak_engel` içinde. Bağımsız kalmak serbest; partisi kapanan/birleşen ya da ihraç edilen vekil muaf.
+- **İlk iş**: `istihdam` tetikleyicisi `ilk_is_tg`; üçüncü mesaide öder (sahte hesapla para toplanmasın diye). Aynı cihazdaki ikinci hesaba ödenmez.
+- **İl kalkınma desteği** (`il_kalkinma_teklif` / `il_kalkinma_onizle`; kayıt `meclis_il_destek`): tutar en çok ilin 30 günlük geliri, hazinenin %1'i ve kasanın 60 günlük gelir tavanı; aynı ile 30 günde bir; belediye seçimi sürecinde bekler. DİKKAT: `oyun.il_kalkinma` başka tablodur (gelişmişlik puanı).
+- SQL `zz_20261226_meclis_yeni_kurallar.sql` (canlıda; geri alınan denemeyle sınandı). Test: `meclis_yeni_kurallar_arayuz.js`.
