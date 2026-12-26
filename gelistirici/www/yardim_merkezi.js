@@ -99,20 +99,20 @@
 
   S("para", "para", "Nasıl para kazanırım?", [
     "Maaş: kumbaran gün boyu kendiliğinden dolar. Gündem'in üstündeki “Maaş kumbarası” kartından Topla'ya bas.",
-    "Ek iş: günde 5 hakkın var. Bir iş seç, süresi dolunca ücretini al.",
+    "Ek iş: Hesabım sekmesinin başındaki “Ek İşler” şeridine dokun. Günde 5 hakkın var; bir iş seç, süresi dolunca ücretini al.",
     "Seçilir ya da atanırsan (vekil, belediye başkanı, bakan…) makam maaşı alırsın.",
     "Para biriktikçe: bir şirkette işe gir, kendi şirketini kur ya da yatırım yap."
-  ], "Gündem › Maaş kumbarası · Gündem › Ek İşler", "ekis", "para kazan zengin gelir kazanç nasıl para yapılır fakir param yok", ["gundem", "hayat", "ekonomi"]);
+  ], "Gündem › Maaş kumbarası · Hesabım › Ek İşler", "ekis", "para kazan zengin gelir kazanç nasıl para yapılır fakir param yok", ["gundem", "hayat", "ekonomi"]);
   S("maas", "para", "Maaşımı nereden toplarım?", [
     "Gündem'in en üstünde “Maaş kumbarası” kartı var; Topla'ya bas. Aynı düğme Menü › Hayat'ta da bulunur.",
     "Günün ilk toplaması +1 kıdem verir.",
     "Kumbara dolunca birikme durur; günde en az bir kez topla."
   ], "Alt menü › Gündem › Maaş kumbarası › Topla", "gundem", "maaş kumbara topla aylık ücret nerede", ["gundem", "hayat"]);
   S("ekis", "para", "Ek iş nasıl yapılır?", [
-    "Gündem'deki “Ek İşler” şeridine dokun, listeden bir iş seç ve başlat.",
+    "Alt menüyü sola kaydır, en sondaki Hesabım'a gir. Baştaki “Ek İşler” şeridine dokun, listeden bir iş seç ve başlat.",
     "İşin süresi dolunca aynı ekrana dön ve ücretini al. İlk 3 gününde ücret süre dolunca kendiliğinden yatar; ilk işin de yalnız 10 dakika sürer.",
     "Günde 5 hakkın var; gece 00.00'da yenilenir."
-  ], "Alt menü › Gündem › Ek İşler", "ekis", "ek iş meslek çalış garson kurye günlük hak ücret al iş bitti", ["gundem", "hayat"]);
+  ], "Alt menü › Hesabım › Ek İşler", "ekis", "ek iş meslek çalış garson kurye günlük hak ücret al iş bitti", ["gundem", "hayat"]);
   S("kidem", "para", "Kıdem nedir, nasıl artar?", [
     "Kıdem, oyundaki tecrübe puanındır; statünü (rütbeni) belirler.",
     "Her gün ilk maaş toplaması +1, seçimde oy kullanmak +3 kıdem verir. Mitinge katılmak, parti görevleri ve Meclis oylamaları da kazandırır.",
@@ -134,10 +134,11 @@
     "Maaştan kesilen vergiler ve paranın durduğu yerler (banka, şirket kasası, mülk) de orada."
   ], "Üst çubuk › para tutarı", "cuzdan", "param nereye gitti eksildi kesinti vergi hareket döküm harcama", ["hayat", "ekonomi"]);
   S("isegir", "para", "Bir şirkette işe nasıl girerim?", [
-    "Ek İşler ekranının üstündeki “İş Hayatı” kartına dokun; açık iş ilanlarını gör ve başvur.",
+    "Alt menüyü sola kaydır, en sondaki Hesabım'a gir ve “Ek İşler” şeridine dokun.",
+    "“İş Hayatı” kartındaki “İş ilanlarına bak” düğmesine bas; açık iş ilanlarını gör ve başvur.",
     "Patron kabul ederse günde bir kez mesai yapıp maaşını alırsın (bir ek iş hakkı kullanır).",
     "Başvurmak için hesabının en az 24 saatlik olması gerekir."
-  ], "Gündem › Ek İşler › İş Hayatı", "istihdam", "işe gir çalışan personel iş ilanı mesai maaşlı iş başvuru", ["hayat", "ekonomi"]);
+  ], "Alt menü › Hesabım › Ek İşler › İş ilanlarına bak", "istihdam", "işe gir çalışan personel iş ilanı mesai maaşlı iş başvuru", ["hayat", "ekonomi"]);
 
   S("partikatil", "parti", "Bir partiye nasıl katılırım (kaydolurum)?", [
     "Alt menüde Parti sekmesine, sonra Partiler'e dokun.",
@@ -509,7 +510,7 @@
   /* ------------------------------------------------------------------ Nasıl yapılır? ekranı */
   var M = { konu: "", q: "", acik: "", sekme: "" };
   var IPUCU = {
-    gundem: ["Gündem, oyunun ana sayfası", "En üstte Sandık (seçimler), maaş kumbaran ve ek işlerin var. Aşağı indikçe haberler, Kürsü ve diğer bölümler gelir."],
+    gundem: ["Gündem, oyunun ana sayfası", "En üstte Sandık (seçimler) ve maaş kumbaran var. Ek işlerin Hesabım sekmesindedir. Aşağı indikçe haberler, Kürsü ve diğer bölümler gelir."],
     devlet: ["Devlet", "Cumhurbaşkanı, kabine, kanunlar ve kararnameler. Bir makamın varsa işlemlerini buradaki Yönetim bölümünden yaparsın."],
     yonetim: ["Yönetim", "Sahip olduğun makamın bütün işlemleri burada toplanır. Makamın yoksa burası boş görünür."],
     adliye: ["Adliye", "Davalar, mahkemeler, baro ve avukatlar. Dava açmak ve savunma yapmak için avukat tutman gerekir."],

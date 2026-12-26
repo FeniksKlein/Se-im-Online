@@ -729,7 +729,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026: grup düşmesi, kapatma oylaması, davayı geri çekme, aday anketi
   'zz_20261226_destek_dort_karar.sql',
   // 26.12.2026 ilişkili ajansa parti onayıyla sipariş (ajans_mali_yetki ve destek_dort_karar'dan SONRA).
-  'zz_20261226_ajans_iliskili_onay.sql'];
+  'zz_20261226_ajans_iliskili_onay.sql',
+  // 26.12.2026 rehber yazılarında Ek İşler'in yeri: Hesabım (rehber, öğretici ve soru cevap dosyalarından SONRA; yerinde yama).
+  'zz_20261226_ek_is_yeri_yazi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

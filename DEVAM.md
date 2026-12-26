@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 26.12.2026 — 2026.12.26-12 · YARDIM YAZILARINDA EK İŞLER'İN YERİ (Ercan: "Düzelt")
+- Ek İşler 10.12'de Gündem'den Hesabım'a taşınmıştı; "Nasıl yapılır?" rehberi, İlk adımların, Oyunu öğren ve sohbetteki otomatik Rehber hâlâ "Gündem" diyordu. Hepsi "Hesabım › Ek İşler" oldu. Yalnız yazı.
+- Ekran `yardim_merkezi.js`, **SQL** `zz_20261226_ek_is_yeri_yazi.sql` (canlı migration `ek_is_yeri_yazi_20261226`; yerinde yama).
+
 ## 26.12.2026 — 2026.12.26-11 · İLİŞKİLİ AJANSA PARTİ ONAYIYLA SİPARİŞ (Ercan: "Ekle")
 - **Kural:** Siparişi verenin, genel başkanın ya da vekilinin payı olan ajansa parti kasasından sipariş, yönetimden (GB/vekil/GBY) ajansta payı olmayan 2 kişinin 24 saat içindeki onayıyla başlar. Siparişi veren ve aynı cihazı kullanan hesaplar onaylayamaz. Para yalnız onay tamamlanınca çıkar.
 - **Sınırlar:** ücret öteki açık ajansların ortalamasını geçemez; ilişkili ajanslara 7 günde kasanın en çok %10'u; kişi başına tek bekleyen, günde 5 dosya. Genel başkanın azınlık payı olan ajans da artık onaya tabi (eskiden denetimsizdi).
