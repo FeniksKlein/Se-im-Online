@@ -3382,3 +3382,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **Yerli üretici:** satın alırken malın mağazada hangi ürün olacağı seçilir. Yeni RPC `elektronik_yerli_tedarik_hedef`; `elektronik_yerli_saticilar` çıktısına `hedefler` ve `esdegerler` eklendi. Eski RPC durur. SQL `zz_20261227_yerli_urun_secimi.sql` (geri alınan denemeyle sınandı). Ekran `ticaret_duzeni.js`.
 - Canlı migration `yerli_urun_secimi_20261227`. Testler: `ticaret_duzeni_arayuz.js`, `sirket_masasi_arayuz.js` TAMAM.
 
+
+## 27.12.2026 · Kredi kartıyla ödeme (HAZIR, CANLIDA DEĞİL; Ercan onayı bekliyor)
+- Kartla ödenenler: dava harcı, baro giriş, akademi kaydı, gazete aboneliği, ek propaganda hakkı. Yatırım, sermaye, bağış, havale, kredi ödemesi bilerek yok. Avukatlık ruhsat harcı sıradan otomatik kesildiği için dışarıda.
+- `kart_ode_secenek` tutarı geri alınan iç denemeyle ölçer; `kart_ile_ode` asıl işlevi çalıştırır, cüzdan başladığı yere dönmezse her şey iptal. 3 faizsiz taksit (≥5.000 ₺, `oyun.kart_taksit`), %1 puan, `kart_limit_tick` (son 3 ekstre tam ödendiyse 21 günde bir %10; gelir tavanı aşılmaz). Kapatma: `uygulama_ayar.kart_ile_ode`.
+- Ekran `kart_ile_ode.js` (API.rpc'yi sarar; kartı olmayan fark görmez), `bankacilik.js`. SQL `zz_20261227_kart_ile_ode.sql`. Test `kart_ile_ode_arayuz.js`.

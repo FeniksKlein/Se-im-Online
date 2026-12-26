@@ -249,6 +249,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','belediye_yardim.js'),'utf8')+'</script></body>');
 // 26.12.2026: Resmî hesaplar (hesap_x, hesap_tiktok, hesap_instagram) — Gündem'de "Bizi takip et" şeridi (#rhSerit), Hesabım'da kart. sandikGundemHtml'i sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','resmi_hesaplar.js'),'utf8')+'</script></body>');
+// 27.12.2026: Kredi kartıyla ödeme penceresi (kart_ode_secenek, kart_ile_ode).
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','kart_ile_ode.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 // 26.12.2026: Açılış ekranı (dört görselden rastgele biri, en az 2 sn) — <body>'nin EN BAŞINDA; oyun arkasında yüklenir. Görseller docs/acilis/.
 if (!html.includes('\n<body>\n')) throw new Error('acilis_ekrani: <body> bulunamadı');

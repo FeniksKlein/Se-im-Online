@@ -542,6 +542,8 @@
       if (e) ic += satir({ bas: "Dönem borcu", alt: "Son ödeme " + zaman(e.son_odeme) + " · " + kalanSure(e.son_odeme), sag: tl(Number(e.toplam) - Number(e.odenen), 2), sagAlt: "Asgari " + tl(Math.max(0, Number(e.asgari) - Number(e.odenen)), 2) });
       if (Number(k.gecikmis_asgari) > 0) ic += '<div class="bk-uyari" style="margin:8px 0">Gecikmiş asgari ödeme: ' + tl(k.gecikmis_asgari, 2) + '. Ödemezsen kart kapanır ve kredi notun düşer.</div>';
       if (Number(k.nakit_avans) > 0) ic += satir({ bas: "Nakit avans bakiyesi", alt: "Günlük faiz işler", sag: tl(k.nakit_avans, 2) });
+      if (Number(k.taksit_kalan) > 0) ic += satir({ bas: "Sonraki taksitler", alt: "Borcun içinde; sırası gelince ekstreye yansır", sag: tl(k.taksit_kalan, 2) });
+      if (Number(k.puan) > 0) ic += satir({ bas: "Kart puanın", alt: "Kartla ödenen harç ve ücretlerde kullanılır", sag: tl(k.puan) });
       ic += '<div class="bk-dugmeler">' + dugme("Borç öde", "msKartOde(" + Number(k.id) + ")", "altin") +
         (k.durum === "aktif" ? dugme("Nakit avans", "msAvans(" + Number(k.id) + ")") : "") +
         (k.durum === "aktif" || k.durum === "donduruldu" ? dugme(k.durum === "donduruldu" ? "Kartı aç" : "Kartı dondur", "msDondur(" + Number(k.id) + "," + (k.durum !== "donduruldu") + ")") + dugme("Kartı iptal et", "msKartIptal(" + Number(k.id) + ")") : "") + '</div>';
@@ -558,7 +560,7 @@
         sag: izinBekliyor ? '<button class="btn altin" style="margin:0;padding:8px 12px;width:auto" onclick="msKartIzin(' + Number(b.id) + ',true)">İzin ver</button>' : '<span class="bk-rozet s">Bekliyor</span>' });
     }).join(""));
     h += '<div class="bk-dugmeler">' + dugme("Yeni kart başvurusu", "msKartBasvur()", "altin") + '</div>';
-    h += '<p class="bk-ipucu">Kart faizleri ve asgari ödeme oranları yasal tavanlarla sabittir. En fazla 2 aktif kartın olabilir; aynı bankadan ikinci kart verilmez.</p>';
+    h += '<div class="bk-bilgi">Kartınla neler ödeyebilirsin? Dava harcı, baro girişi, akademi kaydı, gazete aboneliği ve ek propaganda hakkı. Ödeme sırasında kartını seçersin. 5.000 ₺ ve üstünde faizsiz 3 taksit yapılır, harcamanın yüzde biri puan olur. Ekstrelerini düzenli ödersen limitin yükselir.</div>'; h += '<p class="bk-ipucu">Kart faizleri ve asgari ödeme oranları yasal tavanlarla sabittir. En fazla 2 aktif kartın olabilir; aynı bankadan ikinci kart verilmez.</p>';
     return h;
   }
   window.msKartOde = function (id) {
