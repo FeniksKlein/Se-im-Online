@@ -744,7 +744,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261226_kapali_sirket_pano.sql',
   'zz_20261226_kitap_baski_fiyat.sql',
   // 26.12.2026: dernek başkanı derneğin adını değiştirir (Destek #3758)
-  'zz_20261226_dernek_ad_degistir.sql'];
+  'zz_20261226_dernek_ad_degistir.sql',
+  // 27.12.2026 fezlekeden açılan kamu davasında davacı kamudur, geri çekilemez (mv_fezleke, adliye, baro ve delil dosyalarından SONRA; yerinde yama).
+  'zz_20261227_kamu_davasi_davaci.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -3382,3 +3382,8 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - **Yerli üretici:** satın alırken malın mağazada hangi ürün olacağı seçilir. Yeni RPC `elektronik_yerli_tedarik_hedef`; `elektronik_yerli_saticilar` çıktısına `hedefler` ve `esdegerler` eklendi. Eski RPC durur. SQL `zz_20261227_yerli_urun_secimi.sql` (geri alınan denemeyle sınandı). Ekran `ticaret_duzeni.js`.
 - Canlı migration `yerli_urun_secimi_20261227`. Testler: `ticaret_duzeni_arayuz.js`, `sirket_masasi_arayuz.js` TAMAM.
 
+
+## 27.12.2026 — Kamu davasında davacı "Kamu" (Ercan: "değiştir")
+- Fezlekeden açılan davada (`mvf_dava_ac`) davacı olarak fezlekeyi yazan üye görünüyordu (#619 halilmutlu, #538 DipLoMat). Yeni sütun `adliye_davalar.kamu`; ekranlarda "Kamu (Cumhuriyet Başsavcılığı)" yazar, `adliye_dava_geri_cek` kabul etmez.
+- `davaci` sütunu yazan üyeyi tutmaya devam eder: `dava_heyeti` onu bu sayede heyetten çıkarır, oy veremez. Bu sütunu boşaltma.
+- SQL `zz_20261227_kamu_davasi_davaci.sql` (canlı migration `kamu_davasi_davaci_20261227`; geri alınan denemeyle sınandı). Ekran değişikliği yok, SURUM artmadı.
