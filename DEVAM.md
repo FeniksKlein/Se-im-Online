@@ -8,7 +8,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 ## 26.12.2026 — 2026.12.26-3 · AÇILIŞ EKRANI (Ercan: "en az 2 saniye kalacak şekilde e f g h'yi yayına al… her girişte random bu dördünden biri görünsün")
 - "Yükleniyor…" yerine dört gerçekçi görselden rastgele biri: Meclis Salonu, Kürsü, Mühür, Cam Sandık. Üst üste iki açılışta aynısı gelmez. En az 2 sn; oyun geç açılırsa hazır olana kadar, en çok 20 sn. Yalnız uygulama baştan açılırken.
 - Ekran `acilis_ekrani.js` (derle.js `<body>`'nin en başına koyar). Görseller `docs/acilis/*.webp` (dik + geniş, toplam ~0,4 MB); `magaza_paketi.js` telefon paketine kopyalar, eksikse derleme durur. Görsel değişirse dosyadaki `?v=` artırılır.
-- Telefonda görsel hazır olunca gömülü eski resim (`mobil/assets/splash.png`) hemen kapatılır. O resim ancak mağaza sürümüyle değişir; henüz ESKİ.
+- Telefonda görsel hazır olunca gömülü eski resim (`mobil/assets/splash.png`) hemen kapatılır. Gömülü resim artık yazısız düz lacivert (#0E1530; Ercan onayladı, 26.12.2026): `mobil/assets/splash.png` + `splash-dark.png` hazır, 1.0.28'den SONRAKİ ilk mağaza sürümüyle telefonlara gider. O zamana kadar oyuncular eski mor sandığı kısa süre görür.
 - Kaynak sahneler (Blender/Python) ve yeniden üretim: `gelistirici/acilis/OKU.md`. Test `acilis_ekrani_arayuz.js`.
 
 ## 26.12.2026 — 2026.12.26-2 · Resmî hesaplar: yeni görünüm (Ercan: "kısa yer kaplasın ama daha şık, dikkat çekici")
