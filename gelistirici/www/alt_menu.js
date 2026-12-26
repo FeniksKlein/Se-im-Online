@@ -624,7 +624,9 @@
   function hesabimUst() {
     var h = '';
     try { var f = g('soPaKarsilama'); if (f) h += f(); } catch (_) {}
-    return '<div class="am-hesap-ust">' + h + '<div id="amStatuYer"></div><div id="amOgYer"></div></div>';
+    // 26.12.2026 (Ercan): oyunun resmî X, TikTok ve Instagram hesapları (resmi_hesaplar.js)
+    var rh = ''; try { var rf = g('resmiHesapKarti'); if (rf) rh = rf(); } catch (_) {}
+    return '<div class="am-hesap-ust">' + h + '<div id="amStatuYer"></div><div id="amOgYer"></div>' + rh + '</div>';
   }
   // 10.12.2026 (Ercan): Statü puanı (kıdem) Hesabım'da görünür; her statünün açtığı haklar tek bakışta.
   // Veriler sunucudaki fiyat_tarifesi'nden gelir (eşikler, maaş çarpanı, şirket hakkı, açılan işlemler); burada sabit yok.

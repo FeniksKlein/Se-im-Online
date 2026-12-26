@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 26.12.2026 — 2026.12.26-1 · RESMÎ HESAPLAR (Ercan: "sabit düğme olsun… Yayına al")
+- Gündem'de Manşet'in altında "Bizi takip et" şeridi, Hesabım'da statü bölümünün altında "Resmî hesaplarımız" kartı. X @secimonlinetr, TikTok @secimsimulasyonuonline, Instagram @secimsimulasyonu.
+- Hesap adları `oyun.uygulama_ayar`: `hesap_x`, `hesap_tiktok`, `hesap_instagram` (Yönetici Paneli › Uygulama ayarları; boş = düğme gizli). Güncelleme gerekmez.
+- Ekran `resmi_hesaplar.js`, SQL `zz_20261226_resmi_hesaplar.sql`, test `resmi_hesaplar_arayuz.js`.
+
 ## 25.12.2026 — 2026.12.25-7 · KALICI KURAL: BÜTÜN SEÇİMLERDE ADAYLIK TEKLİFİ (Ercan: "her genel seçimde, ara genel seçimde, belediye başkanlığı seçiminde kalıcı hale getir")
 - **Kural:** Parti, başvurmamış üyesini ancak teklifle aday yapar; kabul → aday, ret → aday değil. Genel, erken, belediye ve belediye ara seçimi `oyun.aday_teklif`; milletvekili ara seçimi `oyun.ara_mv_teklif` (2026.12.25-6). Başvurmuş üye eskisi gibi doğrudan listeye alınır/sıralanır.
 - **Süre:** başvuru açılışı → oy günü 06.00 (`mv_tamamlama_kapanis`; belediyede de aynı). Dönem: `aday_teklif_asama` (bas / oylama / tamamlama).

@@ -80,6 +80,7 @@
     try {
       const a = await rpc("uygulama_ayar");
       YK.ayar = a || {};
+      window.SO_UYGULAMA_AYAR = YK.ayar; try { window.dispatchEvent(new Event("so-uygulama-ayar")); } catch (_) {} // resmi_hesaplar.js okur
       const s = (k) => (a && typeof a[k] === "string" && a[k].trim()) ? a[k].trim() : null;
       if (s("iletisim")) AYAR.ILETISIM = s("iletisim");
       if (s("admob_odullu_ios")) AYAR.ADMOB_ODULLU_IOS = s("admob_odullu_ios");
@@ -913,7 +914,8 @@
   const AYAR_AD = { iletisim: "Destek e-postası", admob_odullu_ios: "AdMob ödüllü birim · iOS", admob_odullu_android: "AdMob ödüllü birim · Android", admob_test: "Test reklamı göster (true/false)",
     revenuecat_ios: "RevenueCat anahtarı · iOS (appl_...)", revenuecat_android: "RevenueCat anahtarı · Android (goog_...)", reklam_acik: "Ödüllü reklam açık (true/false)",
     satis_acik: "₺ paketi satışı açık (true/false)", magaza_ios: "App Store bağlantısı", magaza_android: "Google Play bağlantısı", bakim: "Bakım modu (true/false)",
-    bakim_mesaj: "Bakım ekranı mesajı", duyuru_bandi: "Üst duyuru bandı" };
+    bakim_mesaj: "Bakım ekranı mesajı", duyuru_bandi: "Üst duyuru bandı",
+    hesap_x: "Resmî X hesabı", hesap_tiktok: "Resmî TikTok hesabı", hesap_instagram: "Resmî Instagram hesabı" };
   async function ayarlarCiz(ic){
     const l = await rpc("yk_uygulama_ayarlari");
     const yaz = (v) => v === null || v === undefined ? "" : typeof v === "string" ? v : JSON.stringify(v);

@@ -701,7 +701,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 25.12.2026 milletvekili ara seçiminde adaylık teklifi (ara_mv dosyalarının hepsinden SONRA; yerinde yama).
   'zz_20261225_ara_mv_teklif.sql',
   // 25.12.2026 genel ve belediye seçimlerinde adaylık teklifi (aday belirleme, liste tamamlama ve ara_mv_teklif'ten SONRA; yerinde yama).
-  'zz_20261225_aday_teklif_kalici.sql'];
+  'zz_20261225_aday_teklif_kalici.sql',
+  // 26.12.2026 oyunun resmî X, TikTok ve Instagram hesapları (yalnız uygulama ayarı).
+  'zz_20261226_resmi_hesaplar.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

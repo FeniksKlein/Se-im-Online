@@ -245,6 +245,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','pusula.js'),'utf8')+'</script></body>');
 // 22.12.2026: Belediyelere bütçe aktarımı (belediye_yardim_*) — vergi payı bilgisi, başkanın başvurusu, bakanın kararı. bakanlik_masasi.js #byMasaYer yerini doldurur.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','belediye_yardim.js'),'utf8')+'</script></body>');
+// 26.12.2026: Resmî hesaplar (hesap_x, hesap_tiktok, hesap_instagram) — Gündem'de "Bizi takip et" şeridi (#rhSerit), Hesabım'da kart. sandikGundemHtml'i sarar.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','resmi_hesaplar.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 const surum=fs.readFileSync(path.join(kok,'SURUM'),'utf8').trim();
 html=html.replace('"__SURUM__"', JSON.stringify(surum));
