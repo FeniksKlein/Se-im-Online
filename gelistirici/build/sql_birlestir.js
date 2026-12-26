@@ -733,7 +733,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026 rehber yazılarında Ek İşler'in yeri: Hesabım (rehber, öğretici ve soru cevap dosyalarından SONRA; yerinde yama).
   'zz_20261226_ek_is_yeri_yazi.sql',
   // 26.12.2026 kart iptali ve devlet kredisi ara ödemesinde faiz indirimi (181 ve bankacılık dosyalarından SONRA).
-  'zz_20261226_kart_iptal_kredi_ara.sql'];
+  'zz_20261226_kart_iptal_kredi_ara.sql',
+  // 26.12.2026 Elektronik Mağazası ürün çeşidi ve kâr hakkı devri (npc_isletme_tick'i yazan dosyalardan SONRA; yerinde yama).
+  'zz_20261226_elektronik_magaza_cesit.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
