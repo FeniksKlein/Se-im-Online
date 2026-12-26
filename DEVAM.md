@@ -3295,3 +3295,7 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Bilinen: eşit paylı şirkette genel kurulla yönetici değişince şirket hakkı yeniden sınanmaz.
 - **Dernek seçimi kendiliğinden biter** (`zz_20261226_dernek_secim_tick.sql`, canlıda; cron `dernek-secim-bitir`, 5 dk): önceden sonuç ancak biri ekranı açınca yazılıyordu. 26.12.2026 öncesinden kalan 7 seçim bilerek dışarıda (Ercan'ın kararı bekleniyor).
 - İttihat ve Terakkî Cemiyeti (dernek 79) seçimi Ercan'ın kararıyla tekrarlandı: adaylar taşındı, oy 27.12 08.00 – 28.12 08.00.
+
+## 26.12.2026 (2) · Baraj ara seçimin ortasında değişmez; eski GBY görevleri siyasi geçmişte (Destek #3705, #3710)
+- **Baraj** (`zz_20261226_baraj_ara_secim.sql`, canlıda; geri alınan denemeyle sınandı): "seçim döneminde kabul edilen baraj seçim bitince uygulanır" kuralı yalnız genel seçimi görüyordu; oylamadaki %10 teklifi 27 Aralık ara seçimi sürerken yürürlüğe girebilirdi. Ortak ölçü `oyun.baraj_kilit(t)`: `kanun_yururluk`, `kanun_tick`, `anayasa_uygula`.
+- **GBY geçmişi** (`zz_20261226_gby_gecmis_doldur.sql`, canlıda): `parti_gorev_gecmis` 22.12'de kurulduğu için önceden biten yardımcılıklar yoktu; bildirimlerden 148 dönem (111 oyuncu) eklendi. Kurucu kararıyla geçmişi silinen partiler (`parti_gecis_arsiv`) dışarıda.
