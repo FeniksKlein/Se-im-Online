@@ -3391,3 +3391,12 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 ## 27.12.2026 · 2026.12.27-1 — Yanlışlıkla "Partiden ayrıl" (Destek #3773, Ercan: "Düzelt")
 - TÜİP genel başkanı Orhan ittifaktan çıkmak isterken "Partiden ayrıl"a basmış; vekil atanmış, olağanüstü kurultay açılmıştı. Bir kezlik veri işlemiyle genel başkanlık, üyelik tarihi, geçici Antalya il başkanlığı, wtfÇARMAN'ın yardımcılığı ve 7 yetkisi geri verildi; kurultay 443984 iptal.
 - Ekran (`index.html`): genel başkanda düğme "Genel başkanlığı bırak ve partiden ayrıl" yazar, onay penceresi bunun ittifaktan çıkmak olmadığını söyler. İttifak onay düğmesi "İttifaktan ayrıl" oldu.
+
+
+## 27.12.2026 · 2026.12.27-2 — Onaylı üye alımı (Ercan: "İsteyen parti üye alımını onayla yapabilsin") — SUNUCUYA HENÜZ KURULMADI, ONAY BEKLİYOR
+- Her parti seçer: herkese açık (varsayılan) ya da başvuru + onay (`oyun.parti_uye_ayar`). Ayarı genel başkan ya da vekili değiştirir.
+- Kararı genel başkan, vekili ve yeni `uye` ("Üye kabulü") yetkisi verilen yardımcı verir; istenirse bütün MYK. Tek kişinin kararı yeter.
+- Başvuran geri çekebilir; başka partiye geçerse başvuru düşer (`uye_basvuru_dusur` tetikleyicisi). Aynı anda tek başvuru, ret sonrası 24 saat bekleme, 48 saat karar yoksa kabul.
+- Görevdeki milletvekilinin geçişi değişmedi: yalnız Genel Başkan onayı (`mv_parti_basvuru`).
+- SQL `zz_20261227_uye_alim_onay.sql`. Sınama `test/uye_alim_sinama.sql` (aynı işlemde çalışır, kendini geri alır). Ekran `uye_alim.js`, test `uye_alim_arayuz.js`.
+- Yayın sırası: önce SQL, sonra ekran paketi (main'e SURUM ile). Ters sırada ekran eski akışta kalır.

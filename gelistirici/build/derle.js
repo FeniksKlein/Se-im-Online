@@ -225,6 +225,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 // 22.12.2026: Genel Başkanlık Makamı (gbm_*) — makam, görev masaları, kadro, özgeçmiş, kurmay heyeti, disiplin masası, tüzük.
 // partiDetay ve partiTuzukEkrani'nı EN DIŞTAN sarar: parti_sekmeler.js ve diğer parti modüllerinden SONRA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','genel_baskanlik.js'),'utf8')+'</script></body>');
+// 27.12.2026: Onaylı üye alımı (parti_uye_*) — partiyeKatil ve partiDetay'ı EN DIŞTAN sarar: genel_baskanlik.js'ten SONRA.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','uye_alim.js'),'utf8')+'</script></body>');
 // 22.12.2026: Randevu ve Ziyaret (gorusme_*) — planlı randevu, heyet görüşmesi, açık ziyaret; oda sohbet ekranında (gr:<id>). sandikGundemHtml ve oyuncuKart'ı sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','randevu.js'),'utf8')+'</script></body>');
 // 22.12.2026: Şirket Masası (sirket_masasi, sirket_kapat_onizle, sirket_toplu) — bütün şirketler tek ekranda, toplu işlem, doğrudan şirket kapatma. sirketlerimMerkezi ve soMenuSirket'i sarar.
