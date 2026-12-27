@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 27.12.2026 — 2026.12.27-7 · "MECLİS'TE OY KULLAN" DOĞRUDAN OY PUSULASINI AÇAR (Ercan: "Direkt seçime atsın bu mecliste oy kullan tuşu")
+- **Sebep:** `sandikGit` Meclis seçimlerinde `meclisSekmeAc('genel')` çağırıyordu; Meclis'in ana sayfası açılıyor, pusula görünmüyordu.
+- **Çözüm:** `sandik.js` `meclisPusulaEkrani(id)`: yalnız o seçimin pusulası (geri sayım, 8'den çok adayda arama, büyük "Oy ver"). TBMM Başkanlığı ve Meclis grubu seçimlerinin ikisinde de. Tur kapanınca kendiliğinden yenilenir.
+- `meclisYenile` açık bir alt ekran varsa onu yeniden çizer. `yenidenCiz` kullanma: `kesintisiz_ekran.js` dokunuştan sonraki 4 sn çizimi erteler.
+- Yalnız ekran. Test: `test/sandik_arayuz.js` (4b).
+
 ## 27.12.2026 — SUNUCUDA HAZIR, SATIŞA KAPALI · MAĞAZAYA 2 ÜRÜN: GÖRÜNÜM DEĞİŞTİRME, PARTİ GEÇMİŞİNİ TEMİZLEME (Ercan: "İşle")
 - **Durum:** ekran kodu depoda; **SURUM artırılmadı** (telefonlara gitmedi). SQL canlıda (migration `gorunum_ve_parti_gecmisi_20261227`; 3 oyuncuyla satın alma, kullanma ve özgeçmiş aynı işlemde sınandı, sınama geri alındı).
 - `secimonline.appearance_change` ₺79,99 (hak `gorunum_degis`): yüz, ten, saç, sakal, göz bir kez yeniden seçilir; cinsiyet değişmez. Önce ücretsiz `krk.hak`, o yoksa mağaza hakkı düşer.
