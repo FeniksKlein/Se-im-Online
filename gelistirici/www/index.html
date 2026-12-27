@@ -628,6 +628,7 @@ const YUK = window.YUK = (function(){
   ["gorusme_ozet","gorusme_merkez","gorusme_detay","gorusme_muhatap","gorusme_muhataplar","gorusme_ekip","gorusme_ziyaretler"].forEach(f => OKU.add(f)); // 22.12.2026: Randevu ve Ziyaret — yalnız okuyan çağrılar (veri değiştirmez)
   ["belediye_yardim_panel"].forEach(f => OKU.add(f)); // 22.12.2026: Belediyelere bütçe — yalnız okuyan çağrı
   ["il_kalkinma_onizle","il_tesvik_onizle"].forEach(f => OKU.add(f)); // 26.12.2026: İl kalkınma desteği sınırı — yalnız okur
+  ["krk_durum","krk_katalog","krk_kutu","krk_album","krk_makam","krk_giy","krk_oda","krk_kombin"].forEach(f => OKU.add(f)); // 27.12.2026: karakter — okuyanlar ve yalnız oyuncunun kendi kıyafet/oda düzenini yazanlar (önbellekteki hiçbir ekranı değiştirmez)
   ["profil_gorevlerim"].forEach(f => OKU.add(f)); // 26.12.2026: Görevlerim ve üyeliklerim — yalnız okuyan çağrı (STABLE)
   ["sirket_masasi","sirket_kapat_onizle"].forEach(f => OKU.add(f)); // 22.12.2026: Şirket Masası — yalnız okuyan çağrılar
   ["kurum_anket_merkez","kurum_anket_ozet"].forEach(f => OKU.add(f)); // 22.12.2026: Anketler — yalnız okuyan çağrılar (STABLE)
@@ -2694,6 +2695,7 @@ async function partiDetay(id){
     <div id="partiKimlikKart"></div>
     <div id="partiAdayKart"></div>
     <div class="kart"><h2>Yönetim</h2>
+      ${window.krkSahne ? krkSahne("kadro", [p.gb].concat(p.gby.slice().sort((a, b) => a.sira - b.sira).map(x => x.kad)).filter(Boolean).slice(0, 5), { renk: p.renk, yazi: p.kisa }) : ""}
       <div class="kv"><span class="k">Genel Başkan</span><span class="v">${p.gb ? `<a class="bag" href="#" onclick="oyuncuKart('${e(p.gb)}');return false">${e(p.gb)}</a>` : "— (genel başkansız)"}</span></div>
       ${!p.gb && p.uyesiyim && !araKurultay ? `<button class="btn" onclick="gbUslen(${p.id})">Genel başkanlık seçimi başlat</button>` : ""}${araKurultay ? `<div class="kucuk" style="margin-top:8px;color:var(--gold2)">Olağanüstü kurultay süreci başladı; yeni genel başkan seçimle belirlenecek.</div>` : ""}
       ${[1,2,3,4,5,6].map(i => { const g = p.gby.find(x => x.sira === i); return `<div class="kv"><span class="k" data-gby-sira="${i}">GB Yardımcısı ${i}</span><span class="v">${g ? `<a class="bag" href="#" onclick="oyuncuKart('${e(g.kad)}');return false">${e(g.kad)}</a>` : "—"}</span></div>`; }).join("")}

@@ -296,9 +296,14 @@
           { ad: 'Mobil Şube', alt: 'Hesap, kart, kredi, birikim, FAST', ik: 'banka', git: pa('mobilSube'), gor: function () { return var_('mobilSubeEkrani'); } },
           { ad: 'Görevler', alt: 'Günlük, haftalık ve kalıcı görevler', ik: 'gorev', git: pa('gorev'), gor: function () { return var_('gorevEkrani'); } },
           { ad: 'Ek işler', alt: 'Bir iş seç, çalış, ücretini al', ik: 'canta', git: pa('ekis'), gor: function () { return var_('ekIslerEkrani') && !(var_('soPaKarsilama') && var_('ekIsSeridi')); } },
+          { ad: 'Giyin Kuşan', alt: 'Kıyafet ve makam odası mağazası', ik: 'magaza', git: function () { window.KRKE.ac('magaza'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
           { ad: 'Mağaza', alt: 'Siyaset Kartı, paketler ve destek', ik: 'magaza', git: pa('magaza'), gor: function () { return var_('magazaEkrani'); } }
         ]],
         ['Ben ve diğerleri', [
+          // 27.12.2026 (Ercan): karakter, gardırop, makam odası ve albüm (karakter_ekran.js)
+          { ad: 'Karakterim', alt: 'Kıyafetlerin, kombinlerin, biyografin', ik: 'ben', git: function () { window.KRKE.ac('hub'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
+          { ad: 'Makam odam', alt: 'Odanı döşe, misafirlerini gör', ik: 'bina', git: function () { window.KRKE.ac('makamim'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
+          { ad: 'Albümüm', alt: 'Makam ziyaretlerinden fotoğraflar', ik: 'kart', git: function () { window.KRKE.ac('albumum'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
           { ad: 'Bildirimler', alt: 'Davetler, oylamalar, süreli işler', ik: 'zil', git: pa('bildirim'), gor: function () { return var_('bildirimEkrani'); }, rz: function () { var d = Dx(); var n = d && d.okunmamis && +d.okunmamis.bildirim || 0; return n > 0 ? (n > 99 ? '99+' : String(n)) : ''; }, rzKirmizi: true },
           { ad: 'Kariyer kartım', alt: 'Makamların ve rozetlerin tek görselde', ik: 'kart', git: pa('kariyer'), gor: function () { return var_('kariyerKartiAc'); } },
           { ad: 'Oyuncu ara', alt: 'Kullanıcı adı, il ve partiye göre', ik: 'ara', git: pa('ara'), gor: function () { return var_('oyuncuAramaAc'); } }
@@ -628,7 +633,8 @@
     try { var f = g('soPaKarsilama'); if (f) h += f(); } catch (_) {}
     // 26.12.2026 (Ercan): oyunun resmî X, TikTok ve Instagram hesapları (resmi_hesaplar.js)
     var rh = ''; try { var rf = g('resmiHesapKarti'); if (rf) rh = rf(); } catch (_) {}
-    return '<div class="am-hesap-ust">' + h + '<div id="amStatuYer"></div><div id="amOgYer"></div>' + rh + '</div>';
+    var kk = ''; try { var kf = g('krkHesapKarti'); if (kf) kk = kf(); } catch (_) {}   // 27.12.2026: karakter kartı
+    return '<div class="am-hesap-ust">' + h + kk + '<div id="amStatuYer"></div><div id="amOgYer"></div>' + rh + '</div>';
   }
   // 10.12.2026 (Ercan): Statü puanı (kıdem) Hesabım'da görünür; her statünün açtığı haklar tek bakışta.
   // Veriler sunucudaki fiyat_tarifesi'nden gelir (eşikler, maaş çarpanı, şirket hakkı, açılan işlemler); burada sabit yok.

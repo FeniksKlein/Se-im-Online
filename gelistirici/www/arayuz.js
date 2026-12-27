@@ -47,6 +47,7 @@ function portreKodCoz(kod) {
   return { ten, sac, yuz: p[2] % PORTRE.yuzAd.length, goz: p[3] % PORTRE.gozAd.length, kiyafet: p[4] % PORTRE.kiyafet.length, zemin, sacRenk };
 }
 function portreSvg(kod, yedek) {
+  if (window.KRK && KRK.kodMu(kod)) return KRK.svg(kod, yedek);   // 27.12.2026: gerçekçi karakter (karakter.js)
   const k = portreKodCoz(kod);
   if (!k) {   // portre yoksa: partinin renginde baş harfler
     const ad = String((yedek && yedek.ad) || "?"), renk = (yedek && yedek.renk) || "#3A4675";
@@ -137,7 +138,8 @@ async function portreleriTazele(kok) {
   await kimlikYukle(els.map(x => x.dataset.portre));
   els.forEach(el => {
     const k = kimlik(el.dataset.portre); if (!k || !k.avatar) return;
-    const yeni = document.createElement("div"); yeni.innerHTML = portreSvg(k.avatar, { ad: el.dataset.portre });
+    const zemin = el.querySelector("rect");   // partinin rengi korunur
+    const yeni = document.createElement("div"); yeni.innerHTML = portreSvg(k.avatar, { ad: el.dataset.portre, renk: zemin && zemin.getAttribute("fill") });
     const s = yeni.firstElementChild; s.setAttribute("data-portre", el.dataset.portre); if (el.getAttribute("style")) s.setAttribute("style", el.getAttribute("style"));
     el.replaceWith(s);
   });
@@ -393,6 +395,7 @@ function mtSahneHtml(d) {
   return `<div class="kart mt-sahne" style="--parti:${e(renk)}">
     <div class="mt-ust">${d.canli ? `<span class="rozet kirmizi">Canlı</span>` : d.bitti ? `<span class="rozet">Bitti</span>` : `<span class="rozet altin">Yakında</span>`}
       <span class="kucuk">${mtSure(d)}</span></div>
+    ${window.krkSahne ? krkSahne("miting", [d.kad], { renk: d.parti && d.parti.renk }) : ""}
     <h2 class="mt-baslik">${e(d.baslik)}</h2>
     <div class="mt-hatip">${portre(d.kad, d.parti && d.parti.renk, 46)}<div><b>${e(d.kad)}</b><div class="kucuk">${d.unvan ? e(d.unvan) + " · " : ""}${d.parti ? `<span style="color:${e(d.parti.renk)}">${e(d.parti.ad || d.parti.kisa)}</span> · ` : ""}${e(d.il)} meydanı</div></div></div>
     <div class="mt-olcu"><div><span class="kucuk">Kalabalık</span><b>${fmt(d.katilim)}</b></div>

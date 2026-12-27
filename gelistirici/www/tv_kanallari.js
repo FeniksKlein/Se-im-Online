@@ -1039,6 +1039,7 @@
           ${canli ? '<span class="tv-canli" style="margin:0">Canlı</span>' : `<span class="tvx-chip">${planli ? "Planlı" : d.durum === "iptal" ? "İptal" : "Bitti"}</span>`}</div>
         <div class="tvx-sahne-k">${kumanda ? `<button type="button" class="tvx-kum sol" aria-label="Önceki canlı yayın" onclick="tvZap(${once})">‹</button><button type="button" class="tvx-kum sag" aria-label="Sonraki canlı yayın" onclick="tvZap(${sonra})">›</button>` : ""}
           <div class="tvx-sahne" id="tvSahne" aria-live="polite">${sahneHtml(d, c)}</div></div>
+        ${canli && window.krkSahne ? krkSahne("studyo", [d.sunucu && (d.sunucu.kad || d.sunucu)].concat((d.konuk_liste || []).filter(k => k.durum === "kabul").map(k => k.kad)).filter(Boolean).slice(0, 3), { duz: 1 }) : ""}
         <div class="tvx-altbant" id="tvAltBant">${altBantHtml(d)}</div>
         <div class="tvx-kayan"><span class="tvx-ky-et">${canli ? "SEYİRCİ" : "BİLGİ"}</span><span class="tvx-ky-i" id="tvKayanI">${ky.h}</span></div>
         <div class="tvx-tv-alt"><p class="kucuk" id="tvSayac">${sayacHtml(d)}</p><div class="tvx-tv-bil"><span id="tvReyt">${reytingChip(d, c)}</span><span>${e(d.tur_ad)}${rolYazi ? " · " + rolYazi : ""} · ${planli ? "Başlangıç " + tarihSaat(d.bas) + (d.acik_uclu ? " · sunucu bitirene kadar" : " · bitiş " + saatYaz(d.bit)) : progZaman(d)}</span></div></div>

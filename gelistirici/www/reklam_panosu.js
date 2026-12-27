@@ -129,7 +129,7 @@
   }
   function portreIc(kod, ad, renk) {
     try {
-      if (!/^[0-9]{1,2}(-[0-9]{1,2}){5,6}$/.test(String(kod || '')) || typeof portreSvg !== 'function')
+      if (!(window.KRK && KRK.kodMu(kod) && KRK.coz(kod)) && !/^[0-9]{1,2}(-[0-9]{1,2}){5,6}$/.test(String(kod || '')) || typeof portreSvg !== 'function')
         return '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="' + renkOk(renk, '#3A4675') + '"/><circle cx="32" cy="25" r="11" fill="#E6EAF5"/><path d="M9 64c3-15 12-22 23-22s20 7 23 22z" fill="#E6EAF5"/></svg>';
       return portreSvg(kod, { ad: ad || '?', renk: renk || '#3A4675' }).replace(/\sclass="portre"/, '').replace(/\srole="img"/, '');
     } catch (_) { return ''; }
@@ -288,7 +288,7 @@
     return {
       tur: k.tur || 'oyuncu', renk: renk, amblem: kodOk(k.amblem || ben.amblem || (p.parti && p.parti.amblem), 'a_yildiz'),
       ad: p.kad || 'Aday', sahip: k.ad || (p.parti && p.parti.ad) || p.kad || 'Hareketimiz', kisa: k.kisa || '',
-      avatar: /^[0-9]{1,2}(-[0-9]{1,2}){5,6}$/.test(avatar) ? avatar : '', il: ilAdi(p.il_id) || 'Türkiye'
+      avatar: /^[0-9]{1,2}(-[0-9]{1,2}){5,6}$/.test(avatar) || (window.KRK && KRK.kodMu(avatar)) ? avatar : '', il: ilAdi(p.il_id) || 'Türkiye'
     };
   }
   function portreOge(c, x, y, s, cer, kenar) {

@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 27.12.2026 — 2026.12.27-3 · GERÇEKÇİ KARAKTER, GİYİN KUŞAN MAĞAZASI, MAKAM ODASI, ZİYARET FOTOĞRAFI, ALBÜM (Ercan: "Bunları da yap yayına al onaylıyorum")
+- **Karakter:** 20 erkek + 20 kadın yüz, 6 ten, 10 saç rengi, erkekte 6 sakal, kadında başörtüsü (kıyafet sayılır). Cinsiyet ve görünüş **bir kez** seçilir; kaydetmeden önce "Emin misin? … bir daha değiştiremezsin" penceresi çıkar. Sunucuda `krk_kilit` tetikleyicisi değiştirmeyi engeller.
+- **Mağaza (Giyin Kuşan):** 68 kıyafet + 28 ücretli oda eşyası; para cüzdandan (`para_islem`, tür `alisveris`). Bikini, iç çamaşırı gibi açık kıyafet yok. Başörtüsü takılıyken yalnız `kap=true` parçalar görünür ve giyilir (kural hem telefonda `KURAL`, hem sunucuda `oyun.krk_denetle`). Saat ve çanta karakter üstünde görünmediği için satışta değil.
+- **Makam odası:** 12 yer (duvar, perde, kitaplık/tablo, koltuk, masa, flama, yer dekoru, masa üstleri, isimlik). Oyuncu kartında "Makamını ziyaret et" → "Birlikte fotoğraf iste" → ev sahibi kabul ederse iki karakter o anki kıyafetleriyle fotoğraf çektirir. Sınır: günde 10 istek, aynı kişiye 24 saatte 1, istek 72 saat geçerli, albüm 60 fotoğraf. Albümde yayınla / yazı ekle / kaldır; moderatör ('sikayet' yetkisi) kaldırabilir.
+- **Oyunda görünüm:** `kimlikler` RPC'si karakter kodunu (`K1~…`) `avatar` olarak döndürür; Kürsü, sohbet, listeler, aday ve kazanan kartları kendiliğinden yeni karakteri gösterir. Ayrıca miting kürsüsü, Genel Kurul kürsüsü, TV stüdyosu ve parti yönetim fotoğrafı (`krkSahne`). Karakterini oluşturmayanda eski portre aynen kalır.
+- **Kapatma anahtarı:** `update oyun.krk_ayar set acik=false;` → bütün girişler gizlenir, eski portre ekranı döner, veri silinmez. Fiyat: `oyun.krk_urun.fiyat`, `oyun.krk_oda_urun.fiyat`; satıştan kaldırma `aktif=false`.
+- **Ekran** `karakter.js` (çizim), `karakter_ekran.js` (ekranlar), `karakter_baglanti.js` (oyuna yerleşim). **Görseller** `docs/karakter/` (telefon gördükçe indirir ve saklar); değişirse `karakter.js` içindeki `SUR`+`KUTU` artırılır. Çizim kaynakları ve yeni ürün ekleme: `gelistirici/karakter/OKU.md`. Modeller Microsoft Rocketbox (MIT, `docs/karakter/lisans.txt`).
+- **SQL** `zz_20261227_karakter_magaza.sql`. Canlı migration: `karakter_magaza_tablolar_20261227` (tablolar + ürünler, uygulandı). **KALAN:** işlevler ve üç yerinde yama (`migrations/20261227_karakter_magaza.sql`; tamamı ikinci kez çalıştırılabilir), sonra `krk_ayar.acik=true`. Supabase bu adımda sahibin onayını istiyor. Test `karakter_arayuz.js`.
+
 ## 26.12.2026 — 2026.12.26-12 · YARDIM YAZILARINDA EK İŞLER'İN YERİ (Ercan: "Düzelt")
 - Ek İşler 10.12'de Gündem'den Hesabım'a taşınmıştı; "Nasıl yapılır?" rehberi, İlk adımların, Oyunu öğren ve sohbetteki otomatik Rehber hâlâ "Gündem" diyordu. Hepsi "Hesabım › Ek İşler" oldu. Yalnız yazı.
 - Ekran `yardim_merkezi.js`, **SQL** `zz_20261226_ek_is_yeri_yazi.sql` (canlı migration `ek_is_yeri_yazi_20261226`; yerinde yama).

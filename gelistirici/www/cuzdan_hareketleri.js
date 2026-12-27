@@ -26,7 +26,7 @@
     maas: ["Maaş", "maaş kumbarası"], hemsehri: ["Hemşehri desteği", "belediye"], destek: ["Sosyal destek", "devlet"],
     hosgeldin: ["Hoş geldin desteği", "belediye"], ikramiye: ["İkramiye", "devlet"], yardim: ["Afet / sosyal yardım", "devlet"],
     gorev: ["Görev ödülü", "görevler"], ek_is: ["Ek iş", "meslek"], meslek: ["Meslek ve dükkân", "meslek"],
-    sirket: ["Şirketler", "kuruluş, sermaye, kâr payı, satış"], piyasa: ["Yatırım (altın, döviz, hisse)", "piyasa"],
+    alisveris: ["Alışveriş", "giyim ve makam odası"], sirket: ["Şirketler", "kuruluş, sermaye, kâr payı, satış"], piyasa: ["Yatırım (altın, döviz, hisse)", "piyasa"],
     banka: ["Banka", "yatırma / çekme"], mevduat: ["Mevduat", "banka"], kredi: ["Kredi", "banka"], oyb_kredi: ["Oyuncu bankası kredisi", "banka"],
     haciz: ["Haciz", "icra"], icra_haciz: ["Gelir haczi", "icra"], icra_satis: ["İcra satışı", "icra"], icra_fazla: ["İcra fazlası iadesi", "icra"],
     tahvil: ["Tahvil", "belediye"], kira: ["Kira geliri", "mülk"], emlak: ["Emlak vergisi", "belediye"], servet: ["Servet vergisi", "devlet"],

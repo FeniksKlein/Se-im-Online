@@ -59,6 +59,9 @@
     sohbet: ["Sohbet'e git", function () { sekme("sohbet"); }],
     kahve: ["Genel sohbete git", function () { if (window.REHBER && REHBER.git) REHBER.git("sohbet"); else sekme("sohbet"); }],
     ara: ["Oyuncu ara", function () { var f = fn("oyuncuAramaAc"); if (f) f(); else sekme("sohbet"); }],
+    karakter: ["Karakterimi aç", function () { if (window.KRKE) KRKE.ac("hub"); else sekme("ben"); }],
+    giyin: ["Giyin Kuşan'ı aç", function () { if (window.KRKE) KRKE.ac("magaza"); else sekme("ben"); }],
+    makamodam: ["Makam odamı aç", function () { if (window.KRKE) KRKE.ac("makamim"); else sekme("ben"); }],
     kursu: ["Kürsü'yü aç", function () { if (!ac("kursuEkrani")) sekme("gundem"); }],
     devlet: ["Devlet'e git", function () { sekme("devlet"); }],
     meclis: ["Meclis'e git", function () { sekme("meclis"); }],
@@ -96,6 +99,27 @@
     "Menü'nün üstündeki arama kutusuna “kredi”, “şirket kur”, “partiye katıl” gibi yaz; sonuca dokununca doğrudan oraya gidersin.",
     "Her ekranda başlığın yanındaki ? düğmesi bu rehberi açar."
   ], "Alt menü › Menü › arama kutusu", "menu", "nerede bulamıyorum menü bölüm arama kayboldum hangi ekran harita yol", ["gundem", "ben"]);
+
+  if (window.KRKE ? KRKE.varMi() : (function () { try { return localStorage.getItem("krk-acik") === "true"; } catch (_) { return false; } })()) {   // 27.12.2026: sunucuda açıksa
+  S("karakter", "hesap", "Karakterimi nasıl oluştururum? Sonradan değiştirebilir miyim?", [
+    "Alt menüde Hesabım'a, sonra “Karakterimi oluştur” düğmesine dokun.",
+    "Kadın ya da erkek seç; yüz, ten, saç, saç rengi ve erkeklerde sakal seç. Üstteki resim her seçimde değişir.",
+    "“Devam et”e basınca özet çıkar. “Eminim, kaydet” dediğinde cinsiyetin ve görünüşün kalıcı olur, bir daha değiştirilemez.",
+    "Kıyafetini, kombinlerini, biyografini ve makam odanı istediğin zaman değiştirebilirsin."
+  ], "Hesabım › Karakterim", "karakter", "avatar karakter portre yüz saç ten sakal cinsiyet değiştir görünüş biyografi profil resmi", ["ben", "gundem"]);
+  S("giyim", "hesap", "Kıyafet nasıl alırım ve giyerim?", [
+    "Hesabım › Giyin Kuşan'ı aç. Ürüne dokunup “Üstümde gör” ile kendi karakterinde dene.",
+    "Beğendiğini sepete ekle, sepetten satın al. Para cüzdanından düşer, parça gardırobuna girer.",
+    "Hesabım › Karakterim › Gardırobum'da parçalara dokunarak giyin; “Kombini kaydet” ile sakla, sonra tek dokunuşla giy.",
+    "Başörtüsü takılıyken mağazada ve gardıropta yalnız onunla giyilebilen parçalar seçilebilir. Kravat, klasik takım ceketiyle takılır."
+  ], "Hesabım › Giyin Kuşan", "giyin", "kıyafet giyim elbise takım ayakkabı gözlük kravat başörtüsü mağaza gardırop kombin giyinmek satın al", ["ben", "ekonomi"], "karakter");
+  S("makamodasi", "hesap", "Makam odamı nasıl döşerim, başkasının makamını nasıl ziyaret ederim?", [
+    "Eşyaları Giyin Kuşan'ın “Oda” bölümünden al; Hesabım › Makam odam › Odanı döşe'den yerleştir.",
+    "Birini ziyaret etmek için adına dokun, oyuncu kartında “Makamını ziyaret et”e bas.",
+    "Makamında “Birlikte fotoğraf iste” dersen ev sahibine istek gider; kabul ederse karakterleriniz yan yana fotoğraf çektirir.",
+    "Çekilen fotoğrafları Hesabım › Albümüm'de yayınlar, altına yazı ekler ya da kaldırırsın. Yayınlamadığın fotoğrafı yalnız ikiniz görürsünüz."
+  ], "Hesabım › Makam odam", "makamodam", "makam oda döşe mobilya masa koltuk dekor ziyaret misafir fotoğraf albüm", ["ben"], "giyin");
+  }
 
   S("para", "para", "Nasıl para kazanırım?", [
     "Maaş: kumbaran gün boyu kendiliğinden dolar. Gündem'in üstündeki “Maaş kumbarası” kartından Topla'ya bas.",

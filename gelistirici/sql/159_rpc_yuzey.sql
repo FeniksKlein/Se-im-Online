@@ -444,6 +444,9 @@ declare
     'mod_sosyal_sayi', 'mod_sosyal_liste', 'mod_sosyal_karar', 'mod_sosyal_kaldir',
     -- 22.12.2026 Genel Başkanlık Makamı (sql/zz_20261222_genel_baskanlik_makami.sql); yalnız okur
     'gbm_panel', 'gbm_kadro', 'gbm_cv', 'gbm_medya',
+    -- 27.12.2026 Karakter, mağaza, makam odası, albüm (sql/zz_20261227_karakter_magaza.sql)
+    'krk_durum', 'krk_katalog', 'krk_olustur', 'krk_satin_al', 'krk_giy', 'krk_kombin', 'krk_oda', 'krk_makam', 'krk_foto_iste', 'krk_foto_yanit', 'krk_foto_ayar',
+    'krk_kutu', 'krk_album', 'krk_album_ekle', 'krk_album_kaldir', 'krk_foto_mod_kaldir', 'krk_biyografi',
     -- 27.12.2026 Onaylı üye alımı (sql/zz_20261227_uye_alim_onay.sql)
     'parti_uye_alim', 'parti_uye_alim_ayar', 'parti_uye_basvur', 'parti_uye_basvuru_geri_al', 'parti_uye_karar',
     -- 22.12.2026 Randevu ve Ziyaret (sql/zz_20261222_gorusme.sql)

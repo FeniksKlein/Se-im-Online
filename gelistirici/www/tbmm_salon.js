@@ -351,7 +351,7 @@
     var kisi = k.kisi || {}, basladi = !!k.bas, bit = new Date(k.bit).getTime(), bas = basladi ? new Date(k.bas).getTime() : new Date(k.verildi).getTime();
     var yuzde = Math.min(100, Math.round(100 * (k.kullanilan || 0) / Math.max(1, k.kelime)));
     var pp = typeof portre === 'function' ? portre(kisi.kad, kisi.renk, 58) : '';
-    return '<div class="gk-kart altin"><div class="gk-kursu"><div class="pp">' + pp + '</div><div class="ad"><b>' + esc(kisi.rol ? kisi.rol + ' ' : '') + esc(kisi.ad) + (kisi.il ? ' (' + esc(kisi.il) + ')' : '') + '</b><small>' +
+    return '<div class="gk-kart altin">' + (basladi && window.krkSahne ? window.krkSahne('meclis', [kisi.kad]) : '') + '<div class="gk-kursu"><div class="pp">' + pp + '</div><div class="ad"><b>' + esc(kisi.rol ? kisi.rol + ' ' : '') + esc(kisi.ad) + (kisi.il ? ' (' + esc(kisi.il) + ')' : '') + '</b><small>' +
       (kisi.kisa ? '<span style="color:' + esc(kisi.renk || '#ccc') + ';font-weight:800">' + esc(kisi.kisa) + '</span> · ' : '') + esc(k.tur_ad) + (k.ek ? ' · ek süre' : '') + '</small>' +
       (basladi ? '<span class="gk-mikrofon">' + I.mik + 'MİKROFON AÇIK</span>' : '<span class="gk-mikrofon" style="color:var(--gold2)">KÜRSÜYE GELİYOR</span>') + '</div>' +
       '<div class="gk-sure"><span data-geri="' + bit + '"></span><small>' + (basladi ? 'KALAN' : 'BEKLENİYOR') + '</small></div></div>' +
