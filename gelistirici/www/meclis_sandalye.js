@@ -121,7 +121,7 @@
   var DURUM = { oylamada: 'Oylamada', gorusmede: 'Görüşmede', ret: 'Reddedildi', dustu: 'Düştü', kaduk: 'Kadük', geri_cekildi: 'Geri çekildi', yururlukte: 'Yürürlükte' };
   function donemGrupla(l) {
     var g = {}, sira = [];
-    (l || []).forEach(function (d) { var k = d.no + '|' + (d.il || '') + '|' + (d.parti ? d.parti.id : ''); if (!g[k]) { g[k] = { no: d.no, il: d.il, parti: d.parti, bas: d.bas, bit: d.bit, acik: !d.bit }; sira.push(k); }
+    (l || []).forEach(function (d) { var k = d.no + '|' + (d.il || '') + '|' + (d.parti ? d.parti.id : d.parti_gizli ? 'gizli' : ''); if (!g[k]) { g[k] = { gizli: !!d.parti_gizli, no: d.no, il: d.il, parti: d.parti, bas: d.bas, bit: d.bit, acik: !d.bit }; sira.push(k); }
       var x = g[k]; if (new Date(d.bas) < new Date(x.bas)) x.bas = d.bas; if (!d.bit) x.acik = true; else if (!x.acik && new Date(d.bit) > new Date(x.bit)) x.bit = d.bit; });
     return sira.map(function (k) { return g[k]; });
   }
@@ -131,8 +131,7 @@
     var oran = mc.oylanabilir ? Math.round(100 * Math.min(mc.oy, mc.oylanabilir) / mc.oylanabilir) : null;
     var kpi = function (b, s, t) { return '<div class="ms-kpi"><b>' + b + '</b><small>' + esc(s) + '</small>' + (t ? '<em>' + esc(t) + '</em>' : '') + '</div>'; };
     var donem = donemGrupla(v.donemler).map(function (d) {
-      return '<div class="ms-donem"><span class="ms-d-no">' + esc(donemAd(d.no)) + '</span><span class="ms-d-g"><b>' + esc(d.il || '—') + ' Milletvekili</b><small>' + (typeof partiRozet === 'function' ? partiRozet(d.parti) : '') +
-        ' · ' + gun(d.bas) + ' – ' + (d.acik ? 'görevde' : gun(d.bit)) + '</small></span></div>';
+      return '<div class="ms-donem"><span class="ms-d-no">' + esc(donemAd(d.no)) + '</span><span class="ms-d-g"><b>' + esc(d.il || '—') + ' Milletvekili</b><small>' + (d.gizli ? '' : (typeof partiRozet === 'function' ? partiRozet(d.parti) : '') + ' · ') + gun(d.bas) + ' – ' + (d.acik ? 'görevde' : gun(d.bit)) + '</small></span></div>';
     }).join('') || '<p class="alt">Henüz Meclis\'e girmedi.</p>';
     var teklif = (mc.teklifler || []).map(function (t) { return '<div class="ms-teklif"><b>' + esc(t.baslik) + '</b><small>' + esc(DURUM[t.durum] || t.durum) + (t.no ? ' · Kanun no. ' + esc(t.no) : '') + '</small></div>'; }).join('');
     var gonderi = (k.son || []).map(function (g) { return '<div class="ms-gonderi"><p>' + esc(g.metin) + '</p><small>' + gun(g.zaman) + ' · ' + sayi(g.begeni) + ' beğeni · ' + sayi(g.yanit) + ' yanıt</small></div>'; }).join('');

@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 27.12.2026 — BEKLİYOR · MAĞAZAYA 2 ÜRÜN: GÖRÜNÜM DEĞİŞTİRME, PARTİ GEÇMİŞİNİ TEMİZLEME (Ercan: "İşle")
+- **Durum:** ekran kodu depoda; **SURUM artırılmadı** (telefonlara gitmedi). **SQL canlıya HENÜZ UYGULANMADI** (Supabase onayı zaman aşımına uğradı; canlıda hiçbir iz yok).
+- `secimonline.appearance_change` ₺79,99 (hak `gorunum_degis`): yüz, ten, saç, sakal, göz bir kez yeniden seçilir; cinsiyet değişmez. Önce ücretsiz `krk.hak`, o yoksa mağaza hakkı düşer.
+- `secimonline.party_history_reset` ₺149,99 (hak `parti_gecmis_sil`): RPC `parti_gecmis_temizle`. Kayıt silinmez, `oyun.parti_gecmis_temizlik` anından öncesi oyunculardan gizlenir. Moderatör ve yönetici oyuncu kartında görür ("oyunculara gizli"). Şimdiki parti kalır, özgeçmişte not çıkar. Aday olan kullanamaz; olağan seçimlerde ön seçim başvurusundan son sonuca kadar kapalıdır (ara seçim kapatmaz). Tüm dönem vekil listesi ve seçim sonuçları gibi resmî listeler değişmez.
+- **Satışa açma sırası:** (1) SQL `zz_20261227_gorunum_ve_parti_gecmisi.sql` canlıya, (2) iki ürün mağazalarda ve ödeme panelinde açılır (KDV dahil ₺79,99 / ₺149,99), (3) SURUM artırılıp yayın, (4) mağaza onayından sonra `update oyun.paketler set aktif=true where urun_id in (…)`.
+- Test `gorunum_gecmis_arayuz.js`.
+
 ## 27.12.2026 — 2026.12.27-5 · KARAKTERDE YENİ SEÇENEKLER (Ercan: "Yeni yüz örneklerini onaylıyorum / Şimdiye kadar tipini belirleyenlere 1 hak daha ver … yayına al hepsini")
 - Yüz 40 → 68 (36 erkek, 32 kadın), erkek saçı 7 → 17, kadın saçı 6 → 14, sakal-bıyık 6 → 13, ten 6 → 12, saç rengi 10 → 20, göz rengi (8) yeni. 1.158 yeni çizim; 6 eski kadın yüzünde boyundaki kolye izi silindi.
 - Önceden karakter oluşturan herkese bir kerelik "Yeniden seç" hakkı: `krk.hak` + `krk_yenile`. Cinsiyet kilitli, dolap/oda/albüm durur; kullanınca biter. Güncellenmemiş eski ekrandan oluşturana da hak verilir (p_goz boş gelir).

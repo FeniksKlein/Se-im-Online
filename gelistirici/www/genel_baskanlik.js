@@ -764,7 +764,8 @@
     var a = c.aktiflik || {}, s = [];
     s.push(c.hesap_gun + ' gündür oyunda' + (c.uyelik_gun != null && c.parti ? ', ' + c.uyelik_gun + ' gündür ' + c.parti.kisa + ' üyesi' : ''));
     s.push('son 30 günde aktiflik oranı %' + (a.oran || 0));
-    if (c.ayrilma_sayisi) s.push(c.parti_sayisi + ' ayrı partide bulundu, ' + c.ayrilma_sayisi + ' kez parti bıraktı'); else if (c.parti) s.push('partisini hiç değiştirmedi');
+    if (c.ayrilma_sayisi) s.push(c.parti_sayisi + ' ayrı partide bulundu, ' + c.ayrilma_sayisi + ' kez parti bıraktı'); else if (c.parti && !c.parti_temiz) s.push('partisini hiç değiştirmedi');
+    if (c.parti_temiz) s.push('parti geçmişi ' + gunAyYil(c.parti_temiz) + ' tarihinde temizlendi');
     if (c.aday_sayisi) s.push(c.aday_sayisi + ' kez aday oldu' + (c.zafer ? ', ' + c.zafer + ' seçim kazandı' : ', henüz seçim kazanmadı'));
     return basHarf(s.join('; ')) + '.';
   }
@@ -809,14 +810,14 @@
     // Seçim karnesi
     h += bas('Seçim karnesi') + '<div class="gbm-kutu">' + ((c.secim_karnesi || []).length ? '<table class="gbm-tablo"><thead><tr><th>Seçim</th><th>Yer</th><th>Sonuç</th></tr></thead><tbody>' + c.secim_karnesi.map(function (x) {
       var son = !x.bitti ? '<span class="gbm-cip a">sürüyor</span>' : (x.kazandi ? '<b class="gbm-yes">kazandı</b>' : '') + (x.oy != null ? (x.kazandi ? '<br>' : '') + '<b>' + say(x.oy) + '</b> oy' : (x.kazandi ? '' : '—')) + (x.sira ? '<br>' + x.sira + '. sıra' : '');
-      return '<tr><td><b>' + esc(TUR_KISA[x.tur] || x.tur) + '</b><br>' + esc(gunAy(x.zaman)) + (x.atama ? ' · atama' : '') + '</td><td>' + esc(x.il || 'Türkiye') + '<br>' + esc(x.parti || 'Bağımsız') + '</td><td>' + son + '</td></tr>';
+      return '<tr><td><b>' + esc(TUR_KISA[x.tur] || x.tur) + '</b><br>' + esc(gunAy(x.zaman)) + (x.atama ? ' · atama' : '') + '</td><td>' + esc(x.il || 'Türkiye') + (x.parti_gizli ? '' : '<br>' + esc(x.parti || 'Bağımsız')) + '</td><td>' + son + '</td></tr>';
     }).join('') + '</tbody></table><p class="gbm-kucuk" style="margin:8px 0 0">Ön seçimlerde “oy” partililerden aldığı oyu, “sıra” listedeki yerini gösterir.</p>' : '<p class="gbm-kucuk" style="margin:0">Hiçbir seçimde aday olmadı.</p>') + '</div>';
     // Parti geçmişi
     var gc = (c.parti_gecmisi || []).slice().reverse();
-    h += bas('Parti geçmişi') + '<div class="gbm-kutu">' + (gc.length ? gc.map(function (x) {
+    h += bas('Parti geçmişi') + '<div class="gbm-kutu">' + (c.parti_temiz ? '<p class="gbm-kucuk" style="margin:0 0 6px"><b>Parti geçmişi temizlendi</b> (' + esc(gunAyYil(c.parti_temiz)) + '). Öncesindeki partileri gösterilmez.</p>' : '') + (gc.length ? gc.map(function (x) {
       return x.yeni ? '<div class="gbm-zc v"><b>Katıldı: ' + esc(x.yeni) + '</b><small>' + esc(gunAyYil(x.zaman)) + (x.eski ? ' · önceki partisi: ' + esc(x.eski) : '') + (x.makam ? ' · ' + esc(x.makam) + ' iken' : '') + '</small></div>'
         : '<div class="gbm-zc k"><b>Ayrıldı: ' + esc(x.eski || 'partisi') + '</b><small>' + esc(gunAyYil(x.zaman)) + (x.makam ? ' · ' + esc(x.makam) + ' iken' : '') + '</small></div>';
-    }).join('') : '<p class="gbm-kucuk" style="margin:0">Parti kaydı yok.</p>') + '</div>';
+    }).join('') : c.parti_temiz ? '' : '<p class="gbm-kucuk" style="margin:0">Parti kaydı yok.</p>') + '</div>';
     // Disiplin
     if (c.disiplin) h += bas('Disiplin sicili (partimizde)') + '<div class="gbm-kutu">' + ((c.disiplin.kararlar || []).length ? c.disiplin.kararlar.map(function (x) {
       return '<div class="gbm-zc ' + (x.sonuc === 'beraat' ? 'y' : 'k') + '"><b>' + esc(x.sonuc_ad || x.sonuc) + '</b><small>' + esc(x.sebep || '') + ' · ' + esc(gunAy(x.tarih)) + (x.itiraz ? ' · itiraz: ' + esc(x.itiraz) : '') + '</small></div>';

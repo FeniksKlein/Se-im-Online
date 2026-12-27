@@ -31,6 +31,7 @@ const KOSULLU = {
   // 22.12.2026: Genel Başkanlık Makamı (yalnız okur) ve GBY aday yetkisi; canlıda migration'la kurulmuş GBY yetki, il başkanlığı, disiplin kurulu ve aktif gün tablolarına dayanır.
   'zz_20261222_genel_baskanlik_makami.sql': ['oyun.parti_gby_yetki', 'oyun.il_baskanlik', 'oyun.il_baskanlik_ayar', 'oyun.pdk_dosya', 'oyun.pdk_uye', 'oyun.oyuncu_aktif_gun', 'oyun.parti_gecis', 'oyun.parti_sozcu', 'oyun.mv_parti_basvuru', 'oyun.parti_logo', 'oyun.parti_sosyal', 'oyun.kursu_takip'],
   // 27.12.2026: onaylı üye alımı; canlıda migration'la kurulmuş GBY yetki, disiplin ve makam işlevlerine dayanır.
+  'zz_20261227_gorunum_ve_parti_gecmisi.sql': ['oyun.krk', 'oyun.magaza_jeton', 'oyun.paketler', 'oyun.parti_gecis', 'oyun.parti_gorev_gecmis', 'oyun.moderatorler', 'oyun.aday_teklif', 'oyun.bel_aday_teklif', 'oyun.kalkan2_yanit'],
   'zz_20261227_uye_alim_onay.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_gby_yetki', 'oyun.mv_parti_basvuru', 'oyun.pdk_dosya', 'oyun.oyuncu_aktif_gun', 'oyun.zamanlayici_adim'],
   'zz_20261222_gby_aday_yetkisi.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_gby_yetki', 'oyun.parti_aday_yontem'],
   // 22.12.2026: gizli baş moderatör; canlıda migration'la kurulmuş moderatör tablosuna ve mod_merkez / yk_oyuncu / basmod_talimat işlevlerine dayanır.
@@ -752,7 +753,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 27.12.2026 onaylı üye alımı (partiye_katil, gbm_cv, gbm_panel, gby_yetki ve pdk_myk dosyalarından SONRA; yerinde yama).
   'zz_20261227_uye_alim_onay.sql',
   // 27.12.2026 gerçekçi karakter, Giyin Kuşan mağazası, makam odası, ziyaret fotoğrafı ve albüm (kimlikler, afis_dogrula ve hesabimi_sil'i yazan dosyalardan SONRA; yerinde yama).
-  'zz_20261227_karakter_magaza.sql', 'zz_20261227_karakter_yeni_secenek.sql'];
+  'zz_20261227_karakter_magaza.sql', 'zz_20261227_karakter_yeni_secenek.sql',
+  // 27.12.2026 mağaza: görünüm değiştirme ve parti geçmişini temizleme (karakter, gbm_cv, uye_alim, siyaset müzesi ve mağaza paketi dosyalarından SONRA; yerinde yama).
+  'zz_20261227_gorunum_ve_parti_gecmisi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

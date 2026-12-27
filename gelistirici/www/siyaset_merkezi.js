@@ -466,7 +466,7 @@
         const l = await rpc("oyuncu_parti_gecmisi", { p_kad: kad });
         const m = document.querySelector("#modal .modal");
         if (!m || !l.length || m.querySelector(".sm-pg")) return r;
-        const html = `<div class="kart sm-pg" style="margin-top:12px"><h2>Parti geçmişi</h2>${l.map(g => `<div class="kv"><span class="k">${e(g.eski ? g.eski.kisa : "Bağımsız")} → ${e(g.yeni ? g.yeni.kisa : "Bağımsız")}${g.rozet ? " · rozet takıldı" : ""}</span><span class="v kucuk">${tarih(g.zaman)}</span></div>`).join("")}</div>`;
+        const html = `<div class="kart sm-pg" style="margin-top:12px"><h2>Parti geçmişi</h2>${l.map(g => `<div class="kv"><span class="k">${e(g.eski ? g.eski.kisa : "Bağımsız")} → ${e(g.yeni ? g.yeni.kisa : "Bağımsız")}${g.rozet ? " · rozet takıldı" : ""}${g.gizli ? " · oyunculara gizli" : ""}</span><span class="v kucuk">${tarih(g.zaman)}</span></div>`).join("")}</div>`;
         const hedef = [...m.querySelectorAll(".kart")].pop();
         if (hedef) hedef.insertAdjacentHTML("afterend", html);
       } catch (_) {}
