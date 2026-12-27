@@ -2196,7 +2196,7 @@ async function meclisEkrani(){
     }
   } catch (err) { iskelet("Meclis", `<div class="bos">${e(hataCevir(err.message))}</div>`); }
 }
-function meclisYenile(){ return D.sekme === "gundem" ? gundemEkrani() : meclisEkrani(); }
+function meclisYenile(){ if (D.yigin.length) { D._ekranNo = (D._ekranNo || 0) + 1; return D.yigin[D.yigin.length - 1](); } /* oy pusulasında kal; yenidenCiz dokunuştan hemen sonra çizmeyi erteler */ return D.sekme === "gundem" ? gundemEkrani() : meclisEkrani(); }
 async function meclisRehberAl(){
   if (D._mr && simdi() - D._mr.t < 20e3) return D._mr.v;
   const v = await API.rpc("meclis_rehber"); D._mr = { t: simdi(), v }; return v;

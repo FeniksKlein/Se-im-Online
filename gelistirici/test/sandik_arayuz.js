@@ -143,6 +143,38 @@ const shot = process.argv[2];
     await page.evaluate(() => sandikGit('referandum8'));
     await page.waitForFunction(() => calls.some(c => c.ad === 'referandum_detay' && c.a.p_id === 8));
 
+    // 4b) TBMM Başkanlığı: düğme doğrudan oy pusulasını açar, oydan sonra orada kalır (27.12.2026)
+    await page.evaluate(() => {
+      const iso = (x) => new Date(Date.now() + x).toISOString(), eski = API.rpc; let oy = false;
+      window.ESKI_RPC = eski;
+      API.rpc = async (ad, a) => {
+        if (ad === 'sandik_ozet') return { simdi: iso(0), vekil: true, liste: [{ kaynak: 'meclis', id: 21, baslik: 'TBMM Başkanlığı Seçimi', kurum: 'Meclis · 3. tur · gizli oylama', asama: 'oy', aday_bit: iso(-9e6), oy_bas: iso(-6e5), oy_bit: iso(18e5), oy_hakki: true, engel: null, oy_verdim: oy, adayim: false, aday_sayisi: 54 }] };
+        if (ad === 'meclis_oy') { calls.push({ ad, a }); oy = true; return {}; }
+        if (ad === 'meclis_baskanlik') return { baskan: null, baskanvekilleri: [], gruplar: [], yetkim: {}, secimler: [{ id: 21, tur: 'baskan', parti: null, durum: 'oylama', aday_bit: iso(-9e6), oy_bit: iso(18e5), tur_no: 3, tur_bas: iso(-6e5), tur_bit: iso(18e5), turlar: [], gerek: 196, katilabilir: true, oylarim: oy ? ['baskan'] : [],
+          adaylar: Array.from({ length: 54 }, (_, i) => ({ kad: 'aday' + i, ad: 'Uzun İsimli Aday Karabekiroğulları ' + i, gorev: 'baskan', elendi: false, parti: { kisa: 'CYP', renk: '#c62828' }, il: 'Kahramanmaraş' })) }] };
+        return eski(ad, a);
+      };
+      SO_SANDIK_TEST_SIFIRLA(); if (window.YUK && YUK.sil) YUK.sil(); D.yigin = []; calls.length = 0; sandikAc();
+    });
+    await page.waitForFunction(() => /Meclis'te oy kullan/.test((document.getElementById('snKok') || {}).textContent || ''));
+    await page.evaluate(() => [...document.querySelectorAll('#snKok .sn-btn')].find(b => /Meclis'te oy kullan/.test(b.textContent)).click());
+    await page.waitForSelector('#snMeclis .liste-satir button');
+    assert.equal(await page.$$eval('#snMeclis .liste-satir button', x => x.length), 54, et('bütün adaylar pusulada'));
+    assert.ok(await page.$eval('#snMeclis .liste-satir button', b => { const r = b.getBoundingClientRect(); return r.height >= 48 && r.bottom < innerHeight; }), et('ilk Oy ver düğmesi kaydırmadan görünür'));
+    assert.deepEqual(await tasma(), [], et('Meclis pusulası taşma'));
+    await page.waitForTimeout(600); await page.evaluate(() => modalKapat());
+    await cek('meclis-pusula');
+    await page.fill('#snAdayAra', 'karabekiroğulları 53');
+    assert.equal(await page.$$eval('#snMeclis .liste-satir', x => x.filter(e => e.offsetHeight).length), 1, et('aday arama'));
+    await page.evaluate(() => { window.onaylaEski = onayla; onayla = async () => true; [...document.querySelectorAll('#snMeclis .liste-satir')].find(e => e.offsetHeight).querySelector('button').click(); });
+    await page.waitForFunction(() => /✓ Oyunu kullandın/.test((document.getElementById('snMeclis') || {}).textContent || ''));
+    assert.deepEqual(await page.evaluate(() => calls.find(c => c.ad === 'meclis_oy').a), { p_secim: 21, p_gorev: 'baskan', p_aday: 'aday53' }, et('doğru adaya oy'));
+    assert.equal(await page.$$eval('#snMeclis .liste-satir button', x => x.length), 0, et('oydan sonra düğme yok'));
+    await cek('meclis-oy-sonra');
+    await page.evaluate(() => geriGit());
+    await page.waitForFunction(() => /oyunu kullandın/i.test((document.getElementById('snKok') || {}).textContent || ''));
+    await page.evaluate(() => { API.rpc = ESKI_RPC; onayla = onaylaEski; });
+
     // 5) Eski sunucu: sandik_ozet yoksa takvim seçimleriyle çalışır
     await page.evaluate(() => { ST.ozetYok = true; SO_SANDIK_TEST_SIFIRLA(); D.yigin = []; sandikAc(); });
     await page.waitForSelector('#snKok .sn-kart.oy');

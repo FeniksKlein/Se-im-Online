@@ -72,6 +72,8 @@
       '.sn-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;box-sizing:border-box;min-height:50px;margin-top:10px;padding:12px 14px;border-radius:13px;border:0;background:var(--al,#f0454b);color:#fff;font:inherit;font-size:16px;font-weight:850;line-height:1.25;cursor:pointer;text-align:center}',
       '.sn-btn svg{width:21px;height:21px;flex:none}.sn-btn:active{transform:scale(.99)}',
       '.sn-btn.ikinci{background:var(--panel2,#1d2850);color:var(--txt,#eef1f8);font-weight:750}',
+      '#snMeclis .liste-satir{min-height:56px;gap:10px}#snMeclis .liste-satir .orta{min-width:0;overflow-wrap:anywhere}#snMeclis .liste-satir button.rozet{flex:none;min-height:48px;min-width:88px;padding:0 16px;font:inherit;font-size:15px;font-weight:800;border-radius:13px;justify-content:center}',
+      '.sn-ara{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:48px;margin:0 0 10px;padding:10px 14px;border-radius:13px;border:1px solid var(--line2,rgba(164,184,255,.19));background:var(--panel,#151e3d);color:var(--txt,#eef1f8);font:inherit;font-size:16px;color-scheme:dark}',
       '.sn-btn.cizgi{background:transparent;color:var(--ink2,#a895ff);box-shadow:inset 0 0 0 1.5px rgba(168,149,255,.55)}',
       '.sn-iyi{color:#7fe0a6;font-weight:800}.sn-uyari{color:#f2c46d}',
       '.sn-not{font-size:14px;line-height:1.5;margin-top:8px;padding:9px 11px;border-radius:11px;background:rgba(242,179,61,.1);color:#f4d28c;overflow-wrap:anywhere}',
@@ -205,12 +207,54 @@
       if (r.kaynak === 'oda' && fn('ticaretOdasiEkrani')) return ac(function () { return window.ticaretOdasiEkrani(Number(x.il_id) > 0 ? Number(x.il_id) : undefined); });
       if (r.kaynak === 'dernek' && typeof sosDernekPanel === 'function') return ac(function () { return sosDernekPanel(Number(x.dernek_id)); });
       if (r.kaynak === 'baro' && fn('baroSekme')) return ac(function () { return window.baroSekme('secim'); });
-      if (r.kaynak === 'meclis' && typeof meclisSekmeAc === 'function') return meclisSekmeAc('genel');
+      if (r.kaynak === 'meclis') { var mid = Number(x.id); return ac(function () { return meclisPusulaEkrani(mid); }); }
       if (r.kaynak === 'referandum' && typeof referandumEkrani === 'function') return ac(function () { return referandumEkrani(Number(x.id)); });
       if (typeof toast === 'function') toast('Bu seçimin ekranı henüz yüklenmedi. Sayfayı yenileyip yeniden dene.', true);
     } catch (err) { if (typeof toast === 'function') toast(hataYaz(err), true); }
   };
   window.sandikAc = function () { ac(sandikEkrani); };
+
+  /* ---------- Meclis içi seçimin oy pusulası (27.12.2026) ----------
+     Ercan: "Direkt seçime atsın bu Meclis'te oy kullan tuşu". Eskiden Meclis'in ana sayfası açılıyor, pusula görünmüyordu. */
+  async function meclisPusulaEkrani(id) {
+    css();
+    var no = typeof D !== 'undefined' ? D._ekranNo : 0, ayni = function () { return typeof D === 'undefined' || D._ekranNo === no; };
+    if (!document.getElementById('snMeclis') && typeof yukleniyor === 'function') yukleniyor('Oy pusulası');
+    var tekrar = '<button type="button" class="sn-btn ikinci" onclick="meclisYenile()">Yenile</button>';
+    var b;
+    try { b = await API.rpc('meclis_baskanlik'); D._divan = b; }
+    catch (err) { if (ayni()) iskelet('Oy pusulası', '<div class="kart"><div class="bos">' + esc(hataYaz(err)) + '</div>' + tekrar + '</div>', { geri: true }); return; }
+    if (!ayni()) return;
+    var s = ((b && b.secimler) || []).find(function (x) { return Number(x.id) === id; });
+    if (!s) return iskelet('Oy pusulası', '<div class="kart"><div class="bos">Bu seçim sona erdi.</div></div>', { geri: true });
+    var t = simdiMs(), bas = s.tur === 'baskan' ? ms(s.tur_bas || s.aday_bit) : ms(s.aday_bit), bit = ms(s.tur === 'baskan' ? s.tur_bit : s.oy_bit);
+    var acik = s.durum === 'oylama' && t >= (bas || 0) && t < (bit || 0);
+    var gorevler = s.tur === 'baskan' ? ['baskan'] : (s.bskv_hakki ? ['bskv'] : []).concat('grup_bskv');
+    var bitti = acik && gorevler.every(function (g) { return (s.oylarim || []).indexOf(g) >= 0; });
+    if (bitti) S.ozetAt = 0;                                  // Sandık'a dönünce "oyunu kullandın" görünsün
+    var adaySay = (s.adaylar || []).filter(function (a) { return !a.elendi; }).length;
+    var h = '<div id="snMeclis">';
+    if (acik) h += '<div class="sn-ust' + (bitti ? '' : ' acik') + '"><h2>' + IK + '<span>' + (bitti ? '✓ Oyunu kullandın' : 'Oyunu kullan') + '</span></h2><p>' +
+      (bitti ? 'Oyun sandıkta. Kime verdiğini kimse göremez.' : 'Adayın yanındaki <b>Oy ver</b> düğmesine dokun. Oyun gizlidir ve geri alınamaz.') + '</p>' +
+      '<div class="sn-k-sure"><b class="sn-say" data-an="' + bit + '">' + kal(bit - t) + '</b><span>sonra kapanıyor · ' + saat(bit) + '</span></div></div>';
+    if (adaySay > 8 && s.durum !== 'bitti') h += '<input id="snAdayAra" class="sn-ara" type="search" placeholder="Aday ara: ad, parti ya da il" aria-label="Aday ara" autocapitalize="off" autocomplete="off">';
+    h += meclisSecimKart(s) + '<div class="bos" id="snAdayYok" hidden>Bu aramaya uyan aday yok.</div>';
+    if (bitti) h += '<button type="button" class="sn-btn ikinci" onclick="geriGit()">Sandığa dön</button>';
+    iskelet('Oy pusulası', h + '</div>', { geri: true });
+    var ara = document.getElementById('snAdayAra');
+    if (bitti) try { window.scrollTo(0, 0); } catch (_) {}
+    if (ara) ara.oninput = function () {
+      var q = ara.value.trim().toLocaleLowerCase('tr'), n = 0;
+      document.querySelectorAll('#snMeclis .liste-satir').forEach(function (el) {
+        var ad = el.querySelector('.orta'), uy = !q || (ad ? ad.textContent : '').toLocaleLowerCase('tr').indexOf(q) >= 0;
+        el.style.display = uy ? '' : 'none'; if (uy) n++;
+      });
+      document.getElementById('snAdayYok').hidden = n > 0;
+    };
+    // Tur kapanınca pusula kendiliğinden yenilenir (sonuç ya da sıradaki tur)
+    clearTimeout(S.pusulaZaman);
+    if (acik && bit - t < 6 * 3600e3) S.pusulaZaman = setTimeout(function () { if (ayni() && document.getElementById('snMeclis')) meclisPusulaEkrani(id); }, bit - t + 5000 + Math.random() * 15000);
+  }
 
   /* ---------- panel parçaları ---------- */
   var OY_DUGME = { takvim: 'Oy pusulasını aç', il_kongre: 'Kongrede oy kullan', pdk: 'Kurul için oy kullan', oda: 'Oda seçiminde oy kullan', dernek: 'Genel kurulda oy kullan', baro: 'Baro seçiminde oy kullan', meclis: 'Meclis\'te oy kullan', referandum: 'Sandığa git: Evet / Hayır' };
