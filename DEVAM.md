@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 27.12.2026 — 2026.12.27-5 · KARAKTERDE YENİ SEÇENEKLER (Ercan: "Yeni yüz örneklerini onaylıyorum / Şimdiye kadar tipini belirleyenlere 1 hak daha ver … yayına al hepsini")
+- Yüz 40 → 68 (36 erkek, 32 kadın), erkek saçı 7 → 17, kadın saçı 6 → 14, sakal-bıyık 6 → 13, ten 6 → 12, saç rengi 10 → 20, göz rengi (8) yeni. 1.158 yeni çizim; 6 eski kadın yüzünde boyundaki kolye izi silindi.
+- Önceden karakter oluşturan herkese bir kerelik "Yeniden seç" hakkı: `krk.hak` + `krk_yenile`. Cinsiyet kilitli, dolap/oda/albüm durur; kullanınca biter. Güncellenmemiş eski ekrandan oluşturana da hak verilir (p_goz boş gelir).
+- SQL: `sql/zz_20261227_karakter_yeni_secenek.sql` = `migrations/20261227_karakter_yeni_secenek.sql`. Sınama: `test/karakter_arayuz.js`.
+
 ## 27.12.2026 — 2026.12.27-4 · İSİMLİKTE AD SOYAD (Ercan: "Burada isim yazsın nick değil")
 - Makam odasındaki isimlik, "Karakterim" başlığı ve oda önizlemeleri nick yerine ad soyad yazar. Sebep: `durum` RPC'si `profil.ad_soyad` göndermiyor; `karakter_ekran.js` artık `oyuncu_ad_soyad`'dan okur (boşsa `krk_makam`). Ad soyadı kayıtlı olmayan oyuncuda nick yazar. Yalnız ekran.
 

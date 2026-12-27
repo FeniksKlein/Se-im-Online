@@ -103,10 +103,11 @@
   if (window.KRKE ? KRKE.varMi() : (function () { try { return localStorage.getItem("krk-acik") === "true"; } catch (_) { return false; } })()) {   // 27.12.2026: sunucuda açıksa
   S("karakter", "hesap", "Karakterimi nasıl oluştururum? Sonradan değiştirebilir miyim?", [
     "Alt menüde Hesabım'a, sonra “Karakterimi oluştur” düğmesine dokun.",
-    "Kadın ya da erkek seç; yüz, ten, saç, saç rengi ve erkeklerde sakal seç. Üstteki resim her seçimde değişir.",
+    "Kadın ya da erkek seç; yüz, ten, saç, saç rengi, göz rengi ve erkeklerde sakal ile bıyık seç. Üstteki resim her seçimde değişir.",
     "“Devam et”e basınca özet çıkar. “Eminim, kaydet” dediğinde cinsiyetin ve görünüşün kalıcı olur, bir daha değiştirilemez.",
+    "Karakterini yeni yüz ve saçlar gelmeden önce oluşturduysan Karakterim ekranında “Yeniden seç” düğmesi görünür. Bu hakkı bir kez kullanırsın; cinsiyetin değişmez, kıyafetlerin kalır.",
     "Kıyafetini, kombinlerini, biyografini ve makam odanı istediğin zaman değiştirebilirsin."
-  ], "Hesabım › Karakterim", "karakter", "avatar karakter portre yüz saç ten sakal cinsiyet değiştir görünüş biyografi profil resmi", ["ben", "gundem"]);
+  ], "Hesabım › Karakterim", "karakter", "avatar karakter portre yüz saç ten göz sakal bıyık cinsiyet yeniden seç değiştir görünüş biyografi profil resmi", ["ben", "gundem"]);
   S("giyim", "hesap", "Kıyafet nasıl alırım ve giyerim?", [
     "Hesabım › Giyin Kuşan'ı aç. Ürüne dokunup “Üstümde gör” ile kendi karakterinde dene.",
     "Beğendiğini sepete ekle, sepetten satın al. Para cüzdanından düşer, parça gardırobuna girer.",

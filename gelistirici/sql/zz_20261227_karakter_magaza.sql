@@ -485,7 +485,7 @@ begin
     -- Portre kodu: karakteri olan oyuncuda yeni karakterin kodu döner (sohbet, liste, Kürsü … hepsi buradan okur)
     jsonb_build_array('public', 'kimlikler', $a$jsonb_build_object('avatar', k.avatar,$a$, $a$jsonb_build_object('avatar', coalesce((select /*KRK*/ g.kod from oyun.krk_giyim g where g.user_id = p.id and (select a.acik from oyun.krk_ayar a where a.id)), k.avatar),$a$),
     -- Afişte yeni karakter kullanılabilsin
-    jsonb_build_array('oyun', 'afis_dogrula', $a$(v #>> '{}') !~ '^[0-9]{1,2}(-[0-9]{1,2}){5,6}$'$a$, $a$(v #>> '{}') !~ '^([0-9]{1,2}(-[0-9]{1,2}){5,6}|K1~[ek][0-9]{2}~[0-5]~[a-z]{0,12}~[0-9]~[a-z]{0,8}(~([a-z0-9]{1,10}[.][0-9])?){8})$'$a$),
+    jsonb_build_array('oyun', 'afis_dogrula', $a$(v #>> '{}') !~ '^[0-9]{1,2}(-[0-9]{1,2}){5,6}$'$a$, $a$(v #>> '{}') !~ '^([0-9]{1,2}(-[0-9]{1,2}){5,6}|K1~[ek][0-9]{2}~([0-9]|1[01])~[a-z]{0,12}~1?[0-9]~[a-z]{0,12}(~([a-z0-9]{1,10}[.][0-9])?){8}(~[0-7])?)$'$a$),
     -- Hesabını silen oyuncunun karakteri, dolabı, odası ve fotoğrafları da silinir
     jsonb_build_array('public', 'hesabimi_sil', $a$if to_regclass('oyun.oyuncu_kimlik') is not null then$a$, $a$if to_regclass('oyun.krk') is not null then execute 'delete from oyun.krk where user_id = $1' using u; end if; /*KRK*/
   if to_regclass('oyun.oyuncu_kimlik') is not null then$a$)))

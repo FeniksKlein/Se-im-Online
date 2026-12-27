@@ -13,7 +13,11 @@ Telefon 3B hesap yapmaz: her yüz × saç, sakal, başörtüsü, kıyafet, gözl
 5. Var olan bir görsel değiştiyse `www/karakter.js` içindeki `SUR` ve `KUTU` artırılır, sonra `SURUM` yükseltilir.
 6. `node gelistirici/test/karakter_arayuz.js` eksik görseli yakalar.
 
+## Yeni yüz, saç ya da sakal eklemek
+`cizim/yeni_taban.py` + `karistir.py` temiz baş üretir → `yenioyuncu.py` listesine yüz, `yenisac.py` içine saç/sakal eklenir → `uret.py` çizer (kaldığı yerden sürer) → `gozrenk.py` göz rengi çiftini çizer → `ekpaket.py <kaynak> docs/karakter`. Sunucuda `oyun.krk_yuz` (yüz ve saç listesi), sakal/ten/renk sınırları `krk` tablosundaki check'ler ve `krk_secim`. Yeni katman, kodu ve ekranı yayınlanmadan ÖNCE `docs/karakter`'e konur.
+
 ## Kurallar (Ercan, 27.12.2026)
+- Yeni seçeneklerden (2026.12.27-5) önce karakter oluşturanlara yalnız bir kerelik yeniden seçme hakkı verildi (`oyun.krk.hak`, `krk_yenile`). Cinsiyet yine değişmez; kıyafet, eşya, albüm durur.
 - Cinsiyet ve görünüş (yüz, ten, saç, saç rengi, sakal) bir kez seçilir; `oyun.krk` satırı değiştirilemez (`krk_kilit`). Yönetim gerçekten gerekirse aynı işlemde `select set_config('oyun.krk_duzelt','evet',true);` ile düzeltir.
 - Açık kıyafet, bikini, iç çamaşırı satılmaz. Başörtüsüyle yalnız kapalı parçalar giyilir.
 - Kapatma anahtarı: `update oyun.krk_ayar set acik=false;` → ekranlar gizlenir, eski portre düzenleyici döner; veri silinmez.

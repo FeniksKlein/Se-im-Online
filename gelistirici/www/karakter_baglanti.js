@@ -50,7 +50,7 @@
   function kartIc(d) {
     if (!d || !d.acik) return '';
     if (!d.karakter) return '<section class="krk-kart duz"><div><b>Karakterini oluştur</b><p>Yüzünü, saçını ve kıyafetini seç. Oyunun her yerinde bu hâlinle görün.</p><div class="krk-dg"><button type="button" data-krk-ac="olustur">Karakterimi oluştur</button></div></div></section>';
-    return '<section class="krk-kart"><canvas data-krk-kart="' + esc(d.kod) + '" data-w="112" data-h="132" aria-hidden="true"></canvas><div><b>Karakterim</b><p>' + (d.istek ? d.istek + ' kişi seninle fotoğraf çektirmek istiyor.' : 'Giyin, makamını döşe, misafir ağırla.') + '</p><div class="krk-dg">' +
+    return '<section class="krk-kart"><canvas data-krk-kart="' + esc(d.kod) + '" data-w="112" data-h="132" aria-hidden="true"></canvas><div><b>Karakterim</b><p>' + (d.istek ? d.istek + ' kişi seninle fotoğraf çektirmek istiyor.' : d.hak ? 'Yeni yüzler ve saçlar geldi. Görünüşünü bir kez daha seçebilirsin.' : 'Giyin, makamını döşe, misafir ağırla.') + '</p><div class="krk-dg">' +
       (d.istek ? '<button type="button" data-krk-ac="kutu">İstekleri gör</button><button type="button" class="iki" data-krk-ac="hub">Karakterim</button>' : '<button type="button" data-krk-ac="hub">Karakterim</button><button type="button" class="iki" data-krk-ac="magaza">Mağaza</button>') + '</div></div></section>';
   }
   function kartDoldur() {
@@ -60,14 +60,16 @@
   window.krkHesapKarti = function () { css(); setTimeout(kartDoldur, 0); return '<div id="krkKart"></div>'; };
   document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest && ev.target.closest('[data-krk-ac]'); if (!b) return; ev.preventDefault(); var a = b.getAttribute('data-krk-ac');
-    if (a === 'kapat') { try { localStorage.setItem('krk-davet', String(Date.now())); } catch (_) {} var y = document.getElementById('krkDavet'); if (y) y.innerHTML = ''; return; }
+    if (a === 'kapat') { try { localStorage.setItem(b.parentNode.querySelector('[data-krk-ac="yenile"]') ? 'krk-hak' : 'krk-davet', String(Date.now())); } catch (_) {} var y = document.getElementById('krkDavet'); if (y) y.innerHTML = ''; return; }
     KRKE.ac(a, b.getAttribute('data-kad') || undefined);
   });
 
   /* ---------------------------------------------------------------- Gündem: davet (karakteri olmayana; "Sonra" derse 3 gün susar) */
+  function sus(a) { try { return Date.now() - Number(localStorage.getItem(a) || 0) < 3 * 864e5; } catch (_) { return false; } }
   function davetIc(d) {
-    if (!d || !d.acik) return ''; if (d.karakter) return d.istek ? '<section class="krk-kart duz"><div><b>Fotoğraf isteği</b><p>' + d.istek + ' kişi makamını ziyaret etti ve seninle fotoğraf çektirmek istiyor.</p><div class="krk-dg"><button type="button" data-krk-ac="kutu">İstekleri gör</button></div></div></section>' : '';
-    try { if (Date.now() - Number(localStorage.getItem('krk-davet') || 0) < 3 * 864e5) return ''; } catch (_) {}
+    if (!d || !d.acik) return ''; if (d.karakter && !d.istek && d.hak && !sus('krk-hak')) return '<section class="krk-kart duz"><div><b>Yeni yüzler ve saçlar geldi</b><p>Karakterini yeni seçeneklerden önce oluşturdun. Görünüşünü bir kez daha seçebilirsin.</p><div class="krk-dg"><button type="button" data-krk-ac="yenile">Yeniden seç</button><button type="button" class="iki" data-krk-ac="kapat">Sonra</button></div></div></section>';
+    if (d.karakter) return d.istek ? '<section class="krk-kart duz"><div><b>Fotoğraf isteği</b><p>' + d.istek + ' kişi makamını ziyaret etti ve seninle fotoğraf çektirmek istiyor.</p><div class="krk-dg"><button type="button" data-krk-ac="kutu">İstekleri gör</button></div></div></section>' : '';
+    if (sus('krk-davet')) return '';
     return '<section class="krk-kart duz"><div><b>Karakterini oluştur</b><p>Kendi yüzünü seç, giyin, makamını döşe. Kürsü’de, sohbette ve Meclis’te bu hâlinle görün.</p><div class="krk-dg"><button type="button" data-krk-ac="olustur">Başla</button><button type="button" class="iki" data-krk-ac="kapat">Sonra</button></div></div></section>';
   }
   function davetDoldur() { KRKE.ozet().then(function (d) { var y = document.getElementById('krkDavet'); if (!y) return; var h = davetIc(d); if (y.getAttribute('data-h') === h) return; y.setAttribute('data-h', h); y.innerHTML = h; }); }
