@@ -103,6 +103,7 @@
     vali: '<circle cx="12" cy="7" r="3"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><path d="m12 14 1.2 3-1.2 2-1.2-2z"/>',
     oy: '<path d="M7 12l3 3 7-7"/><rect x="3" y="3" width="18" height="18" rx="3"/>',
     salon: '<path d="M2 18a10 10 0 0 1 20 0"/><path d="M6 18a6 6 0 0 1 12 0"/><circle cx="12" cy="8" r="1.4"/><path d="M2 21h20"/>',
+    tavla: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M5.500 4l1.500 6 1.500-6M15.500 20l1.500-6 1.500 6"/><circle cx="17" cy="8" r="1.600"/><circle cx="7" cy="16" r="1.600"/>',
     yarisma: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M9 2h6"/>'
   };
   function svg(k, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || P.menu) + '</svg>'; }
@@ -282,6 +283,7 @@
           { ad: 'Rekabet Panosu', alt: 'En zenginler ve haftanın liderleri', ik: 'kupa', git: pa('rekabet'), gor: function () { return var_('rekabetPanosuEkrani'); } }
         ]],
         ['Eğlence', [
+          { ad: 'Kıraathane', alt: 'Oyuncularla tavla oyna, maç izle, ustalar tablosu', ik: 'tavla', git: function () { window.KHT.ac(); }, gor: function () { return !!window.KHT && window.KHT.varMi(); } },
           { ad: 'Siyaset Yarışması', alt: 'Haftalık siyasi bilgi yarışması', ik: 'yarisma', git: cagir('siyasetYarismasiAc'), gor: function () { return var_('siyasetYarismasiAc'); } }
         ]]
       ] },
