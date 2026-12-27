@@ -55,7 +55,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
   let kok = null, S = null, K = null, V = { ek: 'hub', yigin: [] }, U = {}, HEPSI = [], OU = {}, oturum = 0;
   const $ = i => kok && kok.getElementById(i), e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const tl = n => Math.round(Number(n) || 0).toLocaleString('tr-TR') + ' ₺', rpc = (f, a) => API.rpc(f, a || {}), hata = x => { const m = String(x && x.message || x || 'Bir sorun oldu.'); try { return typeof hataCevir === 'function' ? hataCevir(m) : m; } catch (_) { return m; } };
-  const ayni = (a, b) => JSON.stringify(a) === JSON.stringify(b), benKad = () => { try { return D.durum.profil.kad; } catch (_) { return ''; } }, benAd = () => { try { const p = D.durum.profil; return p.ad_soyad || p.gorunen || p.kad; } catch (_) { return ''; } };
+  const ayni = (a, b) => JSON.stringify(a) === JSON.stringify(b), benKad = () => { try { return D.durum.profil.kad; } catch (_) { return ''; } }, benAd = () => { try { return AD[benKad()] || D.durum.profil.ad_soyad || D.durum.profil.kad; } catch (_) { return ''; } };
+  /* 27.12.2026 (Ercan): isimlikte ve başlıkta nick değil ad soyad. "durum" ad soyadı göndermez; ayrıca okunur. Ad değiştirme hakkı duran oyuncuda oyuncu_ad_soyad boş döner, o zaman makam bilgisinden alınır. */
+  const AD = {};
+  async function adAl() { const k = benKad(); if (!k) return; try { let a = await API.rpc('oyuncu_ad_soyad', { p_kad: k }); if (!a) a = ((await API.rpc('krk_makam', { p_kad: k })).kisi || {}).ad; if (a) AD[k] = a; } catch (_) {} }
   const yerel = { al(k, v) { try { const x = JSON.parse(localStorage.getItem('krk-' + k)); return x == null ? v : x; } catch (_) { return v; } }, yaz(k, v) { try { localStorage.setItem('krk-' + k, JSON.stringify(v)); } catch (_) {} } };
   let sepet = [], fav = [];
   const ik = (d, x = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${x}>${d}</svg>`;
@@ -291,7 +294,7 @@ ${V.yuva === 'kravat' ? '<p class="bn">Kravat, klasik takım ceketiyle takılır
   function katalogKur(k) { K = k; U = {}; OU = {}; HEPSI = []; k.urun.forEach(p => { U[p.id] = p; p.r.forEach((_, i) => HEPSI.push([p.id, i])); }); k.oda.forEach(p => { OU[p.id] = p; }); }
   let ilk = null, sonT = 0;
   async function yukle(zorla) {
-    const d = await rpc('krk_durum'); sonT = Date.now(); if (!d || !d.acik) return null; let k = yerel.al('katalog', null);
+    const [d] = await Promise.all([rpc('krk_durum'), AD[benKad()] ? 0 : adAl()]); sonT = Date.now(); if (!d || !d.acik) return null; let k = yerel.al('katalog', null);
     if (zorla || !k || k.surum !== d.katalog || !k.urun) { k = await rpc('krk_katalog'); yerel.yaz('katalog', k); }
     const km = await KRK.katman(); k.fotok = km.fotok; k.ten0 = km.ten0; katalogKur(k); S = d; sonGiy = S.giy; sonOda = S.oda; if (S.giy) S.giy = temiz(S.giy); return S;
   }

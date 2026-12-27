@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 27.12.2026 — 2026.12.27-4 · İSİMLİKTE AD SOYAD (Ercan: "Burada isim yazsın nick değil")
+- Makam odasındaki isimlik, "Karakterim" başlığı ve oda önizlemeleri nick yerine ad soyad yazar. Sebep: `durum` RPC'si `profil.ad_soyad` göndermiyor; `karakter_ekran.js` artık `oyuncu_ad_soyad`'dan okur (boşsa `krk_makam`). Ad soyadı kayıtlı olmayan oyuncuda nick yazar. Yalnız ekran.
+
 ## 27.12.2026 — 2026.12.27-3 · GERÇEKÇİ KARAKTER, GİYİN KUŞAN MAĞAZASI, MAKAM ODASI, ZİYARET FOTOĞRAFI, ALBÜM (Ercan: "Bunları da yap yayına al onaylıyorum")
 - **Karakter:** 20 erkek + 20 kadın yüz, 6 ten, 10 saç rengi, erkekte 6 sakal, kadında başörtüsü (kıyafet sayılır). Cinsiyet ve görünüş **bir kez** seçilir; kaydetmeden önce "Emin misin? … bir daha değiştiremezsin" penceresi çıkar. Sunucuda `krk_kilit` tetikleyicisi değiştirmeyi engeller.
 - **Mağaza (Giyin Kuşan):** 68 kıyafet + 28 ücretli oda eşyası; para cüzdandan (`para_islem`, tür `alisveris`). Bikini, iç çamaşırı gibi açık kıyafet yok. Başörtüsü takılıyken yalnız `kap=true` parçalar görünür ve giyilir (kural hem telefonda `KURAL`, hem sunucuda `oyun.krk_denetle`). Saat ve çanta karakter üstünde görünmediği için satışta değil.
