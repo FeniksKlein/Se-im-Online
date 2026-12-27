@@ -15976,7 +15976,7 @@ if(typeof originalDetail==="function"){
         const l = await rpc("oyuncu_parti_gecmisi", { p_kad: kad });
         const m = document.querySelector("#modal .modal");
         if (!m || !l.length || m.querySelector(".sm-pg")) return r;
-        const html = `<div class="kart sm-pg" style="margin-top:12px"><h2>Parti geçmişi</h2>${l.map(g => `<div class="kv"><span class="k">${e(g.eski ? g.eski.kisa : "Bağımsız")} → ${e(g.yeni ? g.yeni.kisa : "Bağımsız")}${g.rozet ? " · rozet takıldı" : ""}</span><span class="v kucuk">${tarih(g.zaman)}</span></div>`).join("")}</div>`;
+        const html = `<div class="kart sm-pg" style="margin-top:12px"><h2>Parti geçmişi</h2>${l.map(g => `<div class="kv"><span class="k">${e(g.eski ? g.eski.kisa : "Bağımsız")} → ${e(g.yeni ? g.yeni.kisa : "Bağımsız")}${g.rozet ? " · rozet takıldı" : ""}${g.gizli ? " · oyunculara gizli" : ""}</span><span class="v kucuk">${tarih(g.zaman)}</span></div>`).join("")}</div>`;
         const hedef = [...m.querySelectorAll(".kart")].pop();
         if (hedef) hedef.insertAdjacentHTML("afterend", html);
       } catch (_) {}
@@ -17941,7 +17941,7 @@ body{letter-spacing:.05px;text-rendering:optimizeLegibility}
     // 09.12.2026: Başlangıç Paketi sunucudan "baslangic" işaretiyle gelir (ürün kimliği secimonline.starter_pack); para listesinde ikinci kez gösterilmez.
     const basMi = (p) => !!(p.baslangic || p.tur === "paket" || p.urun_id === "baslangic_paketi");
     const bas = P.find(basMi), kart = P.find(p => p.tur === "kart"), paralar = P.filter(p => p.tur === "para" && !basMi(p)), kalicilar = P.filter(p => p.tur === "kalici"), hizmetler = P.filter(p => p.tur === "jeton");
-    const adHak = Number(d.jetonlar && d.jetonlar.ad_degis) || 0;
+    const adHak = Number(d.jetonlar && d.jetonlar.ad_degis) || 0, gorHak = Number(d.jetonlar && d.jetonlar.gorunum_degis) || 0, gecHak = Number(d.jetonlar && d.jetonlar.parti_gecmis_sil) || 0;
     const ikon = (p) => p.hak === "reklamsiz" ? SVG.reklam : p.hak === "kurucu" ? SVG.hediye : p.hak === "imza" ? SVG.kalem : p.hak === "kampanya_tasarim" ? SVG.firca : p.hak === "parti_kimlik" ? SVG.bina : String(p.hak || "").startsWith("rozet_") ? SVG.isilti : SVG.yildiz;
     const ek = (p) => {
       if (p.satis_bit && !p.sahip) return `<div class="kucuk" style="color:var(--gold2,#F2C94C);font-weight:700">Satış bitimine ${e(kalanGun(p.satis_bit).replace(" kaldı", ""))} kaldı</div>`;
@@ -17973,9 +17973,11 @@ body{letter-spacing:.05px;text-rendering:optimizeLegibility}
       <div class="kart">${paralar.map(p => `<div class="mg-satir"><span class="mg-ikon">${SVG.para}</span><div class="orta"><div class="mg-miktar">${tl(p.miktar)}</div><div class="kucuk">${e(p.ad)}${p.etiket ? ` · <span style="color:var(--good);font-weight:700">${e(p.etiket)}</span>` : ""}</div></div>${fiyatDugme(p)}</div>`).join("")}</div>` : "";
     const kaliciListe = kalicilar.length ? `<div class="bolum-bas"><h2>Kalıcı</h2><span class="kucuk">Bir kez al, hep senin</span></div>
       <div class="kart">${kalicilar.map(p => `<div class="mg-satir"><span class="mg-ikon" ${p.hak !== "reklamsiz" ? 'style="color:#F2C94C;background:rgba(242,201,76,.14)"' : ""}>${ikon(p)}</span><div class="orta"><b>${e(p.ad)}</b>${p.etiket && p.etiket !== "Kalıcı" ? ` <span class="mg-etiket" style="font-size:11px;padding:2px 7px;background:#F2C94C;color:#1a1530">${e(p.etiket)}</span>` : ""}<div class="kucuk">${e(p.aciklama || "")}</div>${ek(p)}</div>${fiyatDugme(p)}</div>`).join("")}</div>` : "";
-    const hizmetListe = hizmetler.length || adHak ? `<div class="bolum-bas"><h2>Hizmetler</h2><span class="kucuk">Kullandıkça biter</span></div>
+    const hizmetListe = hizmetler.length || adHak || gorHak || gecHak ? `<div class="bolum-bas"><h2>Hizmetler</h2><span class="kucuk">Kullandıkça biter</span></div>
       <div class="kart">${hizmetler.map(p => `<div class="mg-satir"><span class="mg-ikon">${SVG.kalem}</span><div class="orta"><b>${e(p.ad)}</b><div class="kucuk">${e(p.aciklama || "")}</div></div>${fiyatDugme(p)}</div>`).join("")}
-      ${adHak ? `<div class="mg-satir"><div class="orta"><b>${adHak} ad değiştirme hakkın var</b><div class="kucuk">Kullanıcı adını ya da ad soyadını değiştir</div></div><button type="button" class="btn altin mg-fiyat" id="mgAdDegis">Kullan</button></div>` : ""}</div>` : "";
+      ${adHak ? `<div class="mg-satir"><div class="orta"><b>${adHak} ad değiştirme hakkın var</b><div class="kucuk">Kullanıcı adını ya da ad soyadını değiştir</div></div><button type="button" class="btn altin mg-fiyat" id="mgAdDegis">Kullan</button></div>` : ""}
+      ${gorHak ? `<div class="mg-satir"><span class="mg-ikon">${SVG.isilti}</span><div class="orta"><b>${gorHak} görünüm değiştirme hakkın var</b><div class="kucuk">Karakterinin görünüşünü yeniden seç</div></div><button type="button" class="btn altin mg-fiyat" id="mgGorunum">Kullan</button></div>` : ""}
+      ${gecHak ? `<div class="mg-satir"><span class="mg-ikon">${SVG.isilti}</span><div class="orta"><b>${gecHak} parti geçmişi temizleme hakkın var</b><div class="kucuk">Eski partilerini kartından ve özgeçmişinden kaldır</div></div><button type="button" class="btn altin mg-fiyat" id="mgGecmis">Kullan</button></div>` : ""}</div>` : "";
     const yonetici = D.durum && D.durum.profil && D.durum.profil.yonetici ? `<div class="kart" id="mgSatis"><h2>Satış özeti · son 30 gün</h2><div class="kucuk">Yükleniyor…</div></div>` : "";
     const m2Ek = typeof window.M2_MAGAZA === "function" ? (function () { try { return window.M2_MAGAZA(d, fiyatDugme) || ""; } catch (_) { return ""; } })() : "";
     iskelet("Mağaza", `<div class="mg-store"><div id="mgEkran"></div>${durumNot}${kartDurum}${vitrinBas}${vitrinKart}${paraListe}${kaliciListe}${hizmetListe}${m2Ek}
@@ -17988,6 +17990,8 @@ body{letter-spacing:.05px;text-rendering:optimizeLegibility}
     const un = document.querySelector("#mgUnvan"); if (un) un.onclick = unvanModal;
     const pkb = document.querySelector("#mgPartiKimlik"); if (pkb) pkb.onclick = partiKimlikUygula;
     const adb = document.querySelector("#mgAdDegis"); if (adb) adb.onclick = adDegisModal;
+    const grb = document.querySelector("#mgGorunum"); if (grb) grb.onclick = gorunumKullan;
+    const gcb = document.querySelector("#mgGecmis"); if (gcb) gcb.onclick = gecmisModal;
     if (yonetici) satisOzeti();
     if (typeof window.M2_MAGAZA_BAGLA === "function") { try { window.M2_MAGAZA_BAGLA(d); } catch (_) {} }
   }
@@ -18051,6 +18055,28 @@ body{letter-spacing:.05px;text-rendering:optimizeLegibility}
     };
   }
   M.adDegisModal = adDegisModal;
+
+  /* ---------- Görünüm değiştirme ve parti geçmişini temizleme (27.12.2026) ---------- */
+  async function gorunumKullan() {
+    if (!window.KRKE || typeof KRKE.ac !== "function") { toast("Karakter ekranı şu an kapalı. Hakkın duruyor.", true); return; }
+    let o = null; try { o = await API.rpc("krk_durum"); } catch (err) { hata(err); return; }
+    if (!o || !o.acik) { toast("Karakter ekranı şu an kapalı. Hakkın duruyor.", true); return; }
+    KRKE.ac(o.karakter ? "yenile" : "hub"); // karakteri yoksa önce ücretsiz oluşturur, hak durur
+  }
+  function gecmisModal() {
+    const m = modal(`<h3>Parti geçmişini temizle</h3>
+      <ul class="mg-liste">${["Eski partilerin ve eski partilerdeki görevlerin oyuncu kartında ve özgeçmişinde görünmez.", "Şimdiki partin, görevlerin, kıdemin ve seçim sonuçların kalır.", "Genel başkanların gördüğü özgeçmişte <b>“Parti geçmişi temizlendi”</b> notu çıkar.", "Oyun yönetimi kayıtları görmeye devam eder. Parti değiştirme kuralları değişmez.", "Adayken ve seçim sürecinde kullanılamaz."].map(t => `<li>${SVG.tik}<span>${t}</span></li>`).join("")}</ul>
+      <p class="kucuk">Bu işlem geri alınamaz ve bir hakkını kullanır.</p>
+      <button type="button" class="btn altin" id="mgGecmisOnay" style="min-height:48px">Geçmişimi temizle</button>`);
+    const b = m.querySelector("#mgGecmisOnay");
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await API.rpc("parti_gecmis_temizle"); modalKapat(); toast("Parti geçmişin temizlendi.");
+        await durumYukle(); if (document.querySelector("#mgEkran")) magazaCiz();
+      } catch (err) { hata(err); b.disabled = false; }
+    };
+  }
 
   const iz = (d) => d ? JSON.stringify([d.para, d.kart && d.kart.bitis, d.haklar, d.jetonlar, (d.paketler || []).map(p => p.alinabilir),
     d.m2 ? [d.m2.jeton, d.m2.destek, d.m2.plaka, d.m2.yillik_bitis, d.m2.parti && d.m2.parti.gm_katki, d.m2.parti && d.m2.parti.sahne, d.m2.parti && d.m2.parti.bagisci_bitis, d.m2.mazbata_sayi, d.m2.kongre] : null]) : "";
@@ -38010,7 +38036,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var DURUM = { oylamada: 'Oylamada', gorusmede: 'Görüşmede', ret: 'Reddedildi', dustu: 'Düştü', kaduk: 'Kadük', geri_cekildi: 'Geri çekildi', yururlukte: 'Yürürlükte' };
   function donemGrupla(l) {
     var g = {}, sira = [];
-    (l || []).forEach(function (d) { var k = d.no + '|' + (d.il || '') + '|' + (d.parti ? d.parti.id : ''); if (!g[k]) { g[k] = { no: d.no, il: d.il, parti: d.parti, bas: d.bas, bit: d.bit, acik: !d.bit }; sira.push(k); }
+    (l || []).forEach(function (d) { var k = d.no + '|' + (d.il || '') + '|' + (d.parti ? d.parti.id : d.parti_gizli ? 'gizli' : ''); if (!g[k]) { g[k] = { gizli: !!d.parti_gizli, no: d.no, il: d.il, parti: d.parti, bas: d.bas, bit: d.bit, acik: !d.bit }; sira.push(k); }
       var x = g[k]; if (new Date(d.bas) < new Date(x.bas)) x.bas = d.bas; if (!d.bit) x.acik = true; else if (!x.acik && new Date(d.bit) > new Date(x.bit)) x.bit = d.bit; });
     return sira.map(function (k) { return g[k]; });
   }
@@ -38020,8 +38046,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var oran = mc.oylanabilir ? Math.round(100 * Math.min(mc.oy, mc.oylanabilir) / mc.oylanabilir) : null;
     var kpi = function (b, s, t) { return '<div class="ms-kpi"><b>' + b + '</b><small>' + esc(s) + '</small>' + (t ? '<em>' + esc(t) + '</em>' : '') + '</div>'; };
     var donem = donemGrupla(v.donemler).map(function (d) {
-      return '<div class="ms-donem"><span class="ms-d-no">' + esc(donemAd(d.no)) + '</span><span class="ms-d-g"><b>' + esc(d.il || '—') + ' Milletvekili</b><small>' + (typeof partiRozet === 'function' ? partiRozet(d.parti) : '') +
-        ' · ' + gun(d.bas) + ' – ' + (d.acik ? 'görevde' : gun(d.bit)) + '</small></span></div>';
+      return '<div class="ms-donem"><span class="ms-d-no">' + esc(donemAd(d.no)) + '</span><span class="ms-d-g"><b>' + esc(d.il || '—') + ' Milletvekili</b><small>' + (d.gizli ? '' : (typeof partiRozet === 'function' ? partiRozet(d.parti) : '') + ' · ') + gun(d.bas) + ' – ' + (d.acik ? 'görevde' : gun(d.bit)) + '</small></span></div>';
     }).join('') || '<p class="alt">Henüz Meclis\'e girmedi.</p>';
     var teklif = (mc.teklifler || []).map(function (t) { return '<div class="ms-teklif"><b>' + esc(t.baslik) + '</b><small>' + esc(DURUM[t.durum] || t.durum) + (t.no ? ' · Kanun no. ' + esc(t.no) : '') + '</small></div>'; }).join('');
     var gonderi = (k.son || []).map(function (g) { return '<div class="ms-gonderi"><p>' + esc(g.metin) + '</p><small>' + gun(g.zaman) + ' · ' + sayi(g.begeni) + ' beğeni · ' + sayi(g.yanit) + ' yanıt</small></div>'; }).join('');
@@ -70123,7 +70148,8 @@ window.elektronikYerliAl=function(i){
     var a = c.aktiflik || {}, s = [];
     s.push(c.hesap_gun + ' gündür oyunda' + (c.uyelik_gun != null && c.parti ? ', ' + c.uyelik_gun + ' gündür ' + c.parti.kisa + ' üyesi' : ''));
     s.push('son 30 günde aktiflik oranı %' + (a.oran || 0));
-    if (c.ayrilma_sayisi) s.push(c.parti_sayisi + ' ayrı partide bulundu, ' + c.ayrilma_sayisi + ' kez parti bıraktı'); else if (c.parti) s.push('partisini hiç değiştirmedi');
+    if (c.ayrilma_sayisi) s.push(c.parti_sayisi + ' ayrı partide bulundu, ' + c.ayrilma_sayisi + ' kez parti bıraktı'); else if (c.parti && !c.parti_temiz) s.push('partisini hiç değiştirmedi');
+    if (c.parti_temiz) s.push('parti geçmişi ' + gunAyYil(c.parti_temiz) + ' tarihinde temizlendi');
     if (c.aday_sayisi) s.push(c.aday_sayisi + ' kez aday oldu' + (c.zafer ? ', ' + c.zafer + ' seçim kazandı' : ', henüz seçim kazanmadı'));
     return basHarf(s.join('; ')) + '.';
   }
@@ -70168,14 +70194,14 @@ window.elektronikYerliAl=function(i){
     // Seçim karnesi
     h += bas('Seçim karnesi') + '<div class="gbm-kutu">' + ((c.secim_karnesi || []).length ? '<table class="gbm-tablo"><thead><tr><th>Seçim</th><th>Yer</th><th>Sonuç</th></tr></thead><tbody>' + c.secim_karnesi.map(function (x) {
       var son = !x.bitti ? '<span class="gbm-cip a">sürüyor</span>' : (x.kazandi ? '<b class="gbm-yes">kazandı</b>' : '') + (x.oy != null ? (x.kazandi ? '<br>' : '') + '<b>' + say(x.oy) + '</b> oy' : (x.kazandi ? '' : '—')) + (x.sira ? '<br>' + x.sira + '. sıra' : '');
-      return '<tr><td><b>' + esc(TUR_KISA[x.tur] || x.tur) + '</b><br>' + esc(gunAy(x.zaman)) + (x.atama ? ' · atama' : '') + '</td><td>' + esc(x.il || 'Türkiye') + '<br>' + esc(x.parti || 'Bağımsız') + '</td><td>' + son + '</td></tr>';
+      return '<tr><td><b>' + esc(TUR_KISA[x.tur] || x.tur) + '</b><br>' + esc(gunAy(x.zaman)) + (x.atama ? ' · atama' : '') + '</td><td>' + esc(x.il || 'Türkiye') + (x.parti_gizli ? '' : '<br>' + esc(x.parti || 'Bağımsız')) + '</td><td>' + son + '</td></tr>';
     }).join('') + '</tbody></table><p class="gbm-kucuk" style="margin:8px 0 0">Ön seçimlerde “oy” partililerden aldığı oyu, “sıra” listedeki yerini gösterir.</p>' : '<p class="gbm-kucuk" style="margin:0">Hiçbir seçimde aday olmadı.</p>') + '</div>';
     // Parti geçmişi
     var gc = (c.parti_gecmisi || []).slice().reverse();
-    h += bas('Parti geçmişi') + '<div class="gbm-kutu">' + (gc.length ? gc.map(function (x) {
+    h += bas('Parti geçmişi') + '<div class="gbm-kutu">' + (c.parti_temiz ? '<p class="gbm-kucuk" style="margin:0 0 6px"><b>Parti geçmişi temizlendi</b> (' + esc(gunAyYil(c.parti_temiz)) + '). Öncesindeki partileri gösterilmez.</p>' : '') + (gc.length ? gc.map(function (x) {
       return x.yeni ? '<div class="gbm-zc v"><b>Katıldı: ' + esc(x.yeni) + '</b><small>' + esc(gunAyYil(x.zaman)) + (x.eski ? ' · önceki partisi: ' + esc(x.eski) : '') + (x.makam ? ' · ' + esc(x.makam) + ' iken' : '') + '</small></div>'
         : '<div class="gbm-zc k"><b>Ayrıldı: ' + esc(x.eski || 'partisi') + '</b><small>' + esc(gunAyYil(x.zaman)) + (x.makam ? ' · ' + esc(x.makam) + ' iken' : '') + '</small></div>';
-    }).join('') : '<p class="gbm-kucuk" style="margin:0">Parti kaydı yok.</p>') + '</div>';
+    }).join('') : c.parti_temiz ? '' : '<p class="gbm-kucuk" style="margin:0">Parti kaydı yok.</p>') + '</div>';
     // Disiplin
     if (c.disiplin) h += bas('Disiplin sicili (partimizde)') + '<div class="gbm-kutu">' + ((c.disiplin.kararlar || []).length ? c.disiplin.kararlar.map(function (x) {
       return '<div class="gbm-zc ' + (x.sonuc === 'beraat' ? 'y' : 'k') + '"><b>' + esc(x.sonuc_ad || x.sonuc) + '</b><small>' + esc(x.sebep || '') + ' · ' + esc(gunAy(x.tarih)) + (x.itiraz ? ' · itiraz: ' + esc(x.itiraz) : '') + '</small></div>';
@@ -75251,12 +75277,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
         goz: () => `<div class="rsec">${[-1, ...KRK.GOZ.keys()].map(i => sec('goz', i, i < 0 ? 'Kendi rengi' : KRK.GOZ_AD[i], `<i style="background:${i < 0 ? 'conic-gradient(#6b4527,#56704a,#5c86a6,#6b4527)' : `radial-gradient(circle,#0b0a0a 0 26%,rgb(${KRK.GOZ[i]}) 32% 74%,rgba(0,0,0,.55) 100%),rgb(${KRK.GOZ[i]})`}"></i>`)).join('')}</div>` };
       return `${ub(O.yeni ? 'Yeniden seç' : 'Karakterini oluştur')}<div class="osah">${cv(okod({}), O.sek === 'goz' ? 'yuz' : 'kazan', '', 'Karakterin')}${O.yeni ? '' : `<div class="ikl"><button data-a="cins:e" aria-pressed="${c === 'e'}">Erkek</button><button data-a="cins:k" aria-pressed="${c === 'k'}">Kadın</button></div>`}</div>
 <div class="kay dsek" id="dsek">${sek.map(([k, a]) => `<button data-a="osek:${k}" aria-pressed="${O.sek === k}">${a}</button>`).join('')}</div>${g[O.sek]()}
-<p class="uyar">${I.kilit}<span>${O.yeni ? 'Bu hakkı yalnız bir kez kullanırsın. Kaydedene kadar eski hâlin durur. Cinsiyetin değişmez, kıyafetlerin ve eşyaların sende kalır.' : 'Cinsiyetini ve görünüşünü yalnız bir kez seçersin, sonra değiştiremezsin. Kıyafetini her zaman değiştirebilirsin.'}</span></p>`;
+<p class="uyar">${I.kilit}<span>${O.yeni ? 'Kaydedince bir hakkın düşer. Kaydedene kadar eski hâlin durur. Cinsiyetin değişmez, kıyafetlerin ve eşyaların sende kalır.' : S.gorunum_satis ? 'Cinsiyetini bir kez seçersin, sonra değişmez. Görünüşün sonradan yalnız mağazadan alınan hakla değişir. Kıyafetini her zaman değiştirebilirsin.' : 'Cinsiyetini ve görünüşünü yalnız bir kez seçersin, sonra değiştiremezsin. Kıyafetini her zaman değiştirebilirsin.'}</span></p>`;
     },
     hub() {
       const bio = `<button class="kis" data-a="bio">${I.kisi}<div><b>Biyografim</b><small>Oyuncu kartında görünen yazın</small></div></button>`;
       if (!S.karakter) return `${ub('Karakterim')}<div class="bosk">${I.kisi}<h2>Karakterini oluştur</h2><p>Yüzünü, saçını ve kıyafetini seç. Kürsü’de, sohbette, Meclis’te ve makamında bu hâlinle görünürsün.</p><button class="bt" data-a="olusturac">Başla</button></div><div class="lis">${bio}</div>`;
-      return `${ub('Karakterim', cuzdan())}<section class="hbs">${cv(kodum(), 'ust', '', 'Karakterin')}<div><h2>${e(benAd())}</h2><p>Oyunun her yerinde bu hâlinle görünürsün.</p></div></section>${S.hak ? `<div class="hak"><b>Yeni yüzler ve saçlar geldi</b><p>Karakterini yeni seçeneklerden önce oluşturdun. Görünüşünü bir kez daha seçebilirsin.</p><button class="dg1" data-a="yeniac">Yeniden seç</button></div>` : ''}
+      return `${ub('Karakterim', cuzdan())}<section class="hbs">${cv(kodum(), 'ust', '', 'Karakterin')}<div><h2>${e(benAd())}</h2><p>Oyunun her yerinde bu hâlinle görünürsün.</p></div></section>${S.hak ? `<div class="hak">${S.hak_ucretsiz === false ? `<b>${S.gorunum_hak} görünüm değiştirme hakkın var</b><p>Yüzünü, tenini, saçını, sakalını ve göz rengini yeniden seçebilirsin.</p>` : '<b>Yeni yüzler ve saçlar geldi</b><p>Karakterini yeni seçeneklerden önce oluşturdun. Görünüşünü bir kez daha seçebilirsin.</p>'}<button class="dg1" data-a="yeniac">Yeniden seç</button></div>` : ''}
 <div class="hbg"><button class="g1" data-a="git:magaza"><b>Giyin Kuşan</b><small>Kıyafet ve makam odası mağazası</small></button><button class="g2" data-a="git:gardirop"><b>Gardırobum</b><small>${S.dolap.length} parça</small></button></div>
 <div class="hbo"><button data-a="git:makamim"><canvas data-oda='${e(JSON.stringify({ y: S.oda, kod: kodum(), isim: benAd(), kes: [0, 130, 1000, 700] }))}'></canvas><span><b>Makam odam</b><small>Döşe, misafir ağırla</small></span></button></div>
 <div class="lis"><button class="kis" data-a="git:kutu">${I.foto}<div><b>Fotoğraf istekleri</b><small>${S.istek ? S.istek + ' kişi seninle fotoğraf çektirmek istiyor' : 'Bekleyen istek yok'}</small></div>${S.istek ? `<em class="sy">${S.istek}</em>` : ''}</button><button class="kis" data-a="album:${e(benKad())}">${I.album}<div><b>Albümüm</b><small>Yayınladığın fotoğraflar</small></div></button>${bio}</div><p class="bn" style="padding-top:12px">Bir oyuncunun kartını açıp “Makamını ziyaret et”e dokunarak misafirliğe gidebilirsin.</p>`;
@@ -75381,7 +75407,7 @@ ${V.yuva === 'kravat' ? '<p class="bn">Kravat, klasik takım ceketiyle takılır
     /* oluşturma */
     cins(c) { if (O.yeni || O.yuz.charAt(0) === c) return; O.yuz = c + '01'; O.sac = c === 'e' ? 'yan' : 'kut'; O.sakal = ''; O.renk = 1; O.ten = K.ten0[O.yuz] == null ? 2 : K.ten0[O.yuz]; O.sek = 'yuz'; goster(); }, osek(k) { O.sek = k; goster($('govde').scrollTop); },
     o(x) { const n = x.indexOf(':'), a = x.slice(0, n), v = x.slice(n + 1); if (a === 'yuz') { const y = K.yuz.find(q => q.kod === v); O.yuz = v; if (!y.sac.includes(O.sac)) O.sac = VARS[v]; if (!O.tenEl && K.ten0[v] != null) O.ten = K.ten0[v]; } else if (a === 'ten' || a === 'renk' || a === 'goz') { O[a] = +v; if (a === 'ten') O.tenEl = 1; } else O[a] = v; goster($('govde').scrollTop); },
-    oson() { const c = O.yuz.charAt(0); yaprak(`<h2 class="emb">Emin misin?</h2><div class="emg">${cv(okod({}), 'vesika', '', 'Karakterin')}<ul><li>${c === 'e' ? 'Erkek' : 'Kadın'}</li><li>Ten: ${KRK.TEN_AD[O.ten]}</li><li>Saç: ${SAC_ADI[O.sac]}${O.sac ? ', ' + KRK.SAC_AD[O.renk].toLocaleLowerCase('tr-TR') : ''}</li>${c === 'e' ? `<li>Sakal: ${SAKAL.find(s => s[0] === O.sakal)[1].toLocaleLowerCase('tr-TR')}</li>` : ''}<li>Göz: ${O.goz < 0 ? 'yüzün kendi rengi' : KRK.GOZ_AD[O.goz].toLocaleLowerCase('tr-TR')}</li></ul></div><p><b>${O.yeni ? 'Yeniden seçme hakkın biter. Yüzünü, ten rengini' : 'Bir kez kaydettikten sonra cinsiyetini, yüzünü, ten rengini'}, saçını${c === 'e' ? ', sakalını' : ''} ve göz rengini bir daha değiştiremezsin.</b></p><p>Kıyafetlerini ve makam odanı her zaman değiştirebilirsin.</p><button class="dg1" data-a="okaydet">Eminim, kaydet</button><button class="dg1 dg3" data-a="kapa">Geri dön, düzenle</button>`); },
+    oson() { const c = O.yuz.charAt(0); yaprak(`<h2 class="emb">Emin misin?</h2><div class="emg">${cv(okod({}), 'vesika', '', 'Karakterin')}<ul><li>${c === 'e' ? 'Erkek' : 'Kadın'}</li><li>Ten: ${KRK.TEN_AD[O.ten]}</li><li>Saç: ${SAC_ADI[O.sac]}${O.sac ? ', ' + KRK.SAC_AD[O.renk].toLocaleLowerCase('tr-TR') : ''}</li>${c === 'e' ? `<li>Sakal: ${SAKAL.find(s => s[0] === O.sakal)[1].toLocaleLowerCase('tr-TR')}</li>` : ''}<li>Göz: ${O.goz < 0 ? 'yüzün kendi rengi' : KRK.GOZ_AD[O.goz].toLocaleLowerCase('tr-TR')}</li></ul></div><p><b>${O.yeni ? (S.gorunum_hak > (S.hak_ucretsiz ? 0 : 1) ? 'Bir hakkın kullanılır' : 'Yeniden seçme hakkın biter') + '. Yüzünü, ten rengini' : 'Bir kez kaydettikten sonra cinsiyetini, yüzünü, ten rengini'}, saçını${c === 'e' ? ', sakalını' : ''} ve göz rengini ${S.gorunum_satis || (O.yeni && S.gorunum_hak > (S.hak_ucretsiz ? 0 : 1)) ? 'yalnız yeni bir görünüm değiştirme hakkıyla değiştirebilirsin' : 'bir daha değiştiremezsin'}.</b></p>${!O.yeni && S.gorunum_satis ? '<p>Cinsiyetin hiçbir şekilde değişmez.</p>' : ''}<p>Kıyafetlerini ve makam odanı her zaman değiştirebilirsin.</p><button class="dg1" data-a="okaydet">Eminim, kaydet</button><button class="dg1 dg3" data-a="kapa">Geri dön, düzenle</button>`); },
     okaydet(_, b) { return is(b, async () => { S = await rpc(O.yeni ? 'krk_yenile' : 'krk_olustur', { p_yuz: O.yuz, p_ten: O.ten, p_sac: O.sac, p_sac_renk: O.renk, p_sakal: O.yuz.charAt(0) === 'e' ? O.sakal : '', p_goz: O.goz }); sonGiy = S.giy; sonOda = S.oda; degisti = true; portreGuncelle(S.kod); kapa(); V.yigin = []; V.ek = 'hub'; goster(); de(O.yeni ? 'Yeni görünüşün hazır.' : 'Karakterin hazır.'); O.yeni = false; }); },
     bio() { let b = ''; try { b = (kimlik(benKad()) || {}).biyografi || ''; } catch (_) {} yaprak(yb('Biyografim') + `<p>Oyuncu kartını açan herkes görür.</p><textarea id="fy" maxlength="5000" rows="6" placeholder="Kendini kısaca anlat">${e(b)}</textarea><button class="dg1" data-a="biokaydet">Kaydet</button>`); },
     biokaydet(_, b) { return is(b, async () => { const r = await rpc('krk_biyografi', { p_biyografi: $('fy').value }); try { const a = benKad().toLocaleLowerCase('tr'); KIMLIK.set(a, Object.assign({}, KIMLIK.get(a) || {}, { biyografi: r.biyografi })); } catch (_) {} kapa(); de('Biyografin kaydedildi.'); }); },
@@ -75511,7 +75537,7 @@ ${V.yuva === 'kravat' ? '<p class="bn">Kravat, klasik takım ceketiyle takılır
   function kartIc(d) {
     if (!d || !d.acik) return '';
     if (!d.karakter) return '<section class="krk-kart duz"><div><b>Karakterini oluştur</b><p>Yüzünü, saçını ve kıyafetini seç. Oyunun her yerinde bu hâlinle görün.</p><div class="krk-dg"><button type="button" data-krk-ac="olustur">Karakterimi oluştur</button></div></div></section>';
-    return '<section class="krk-kart"><canvas data-krk-kart="' + esc(d.kod) + '" data-w="112" data-h="132" aria-hidden="true"></canvas><div><b>Karakterim</b><p>' + (d.istek ? d.istek + ' kişi seninle fotoğraf çektirmek istiyor.' : d.hak ? 'Yeni yüzler ve saçlar geldi. Görünüşünü bir kez daha seçebilirsin.' : 'Giyin, makamını döşe, misafir ağırla.') + '</p><div class="krk-dg">' +
+    return '<section class="krk-kart"><canvas data-krk-kart="' + esc(d.kod) + '" data-w="112" data-h="132" aria-hidden="true"></canvas><div><b>Karakterim</b><p>' + (d.istek ? d.istek + ' kişi seninle fotoğraf çektirmek istiyor.' : d.hak ? (d.hak_ucretsiz === false ? 'Görünüm değiştirme hakkın var. Görünüşünü yeniden seçebilirsin.' : 'Yeni yüzler ve saçlar geldi. Görünüşünü bir kez daha seçebilirsin.') : 'Giyin, makamını döşe, misafir ağırla.') + '</p><div class="krk-dg">' +
       (d.istek ? '<button type="button" data-krk-ac="kutu">İstekleri gör</button><button type="button" class="iki" data-krk-ac="hub">Karakterim</button>' : '<button type="button" data-krk-ac="hub">Karakterim</button><button type="button" class="iki" data-krk-ac="magaza">Mağaza</button>') + '</div></div></section>';
   }
   function kartDoldur() {
@@ -75528,7 +75554,7 @@ ${V.yuva === 'kravat' ? '<p class="bn">Kravat, klasik takım ceketiyle takılır
   /* ---------------------------------------------------------------- Gündem: davet (karakteri olmayana; "Sonra" derse 3 gün susar) */
   function sus(a) { try { return Date.now() - Number(localStorage.getItem(a) || 0) < 3 * 864e5; } catch (_) { return false; } }
   function davetIc(d) {
-    if (!d || !d.acik) return ''; if (d.karakter && !d.istek && d.hak && !sus('krk-hak')) return '<section class="krk-kart duz"><div><b>Yeni yüzler ve saçlar geldi</b><p>Karakterini yeni seçeneklerden önce oluşturdun. Görünüşünü bir kez daha seçebilirsin.</p><div class="krk-dg"><button type="button" data-krk-ac="yenile">Yeniden seç</button><button type="button" class="iki" data-krk-ac="kapat">Sonra</button></div></div></section>';
+    if (!d || !d.acik) return ''; if (d.karakter && !d.istek && d.hak && !sus('krk-hak')) return '<section class="krk-kart duz"><div>' + (d.hak_ucretsiz === false ? '<b>Görünüm değiştirme hakkın var</b><p>Yüzünü, tenini, saçını, sakalını ve göz rengini yeniden seçebilirsin.</p>' : '<b>Yeni yüzler ve saçlar geldi</b><p>Karakterini yeni seçeneklerden önce oluşturdun. Görünüşünü bir kez daha seçebilirsin.</p>') + '<div class="krk-dg"><button type="button" data-krk-ac="yenile">Yeniden seç</button><button type="button" class="iki" data-krk-ac="kapat">Sonra</button></div></div></section>';
     if (d.karakter) return d.istek ? '<section class="krk-kart duz"><div><b>Fotoğraf isteği</b><p>' + d.istek + ' kişi makamını ziyaret etti ve seninle fotoğraf çektirmek istiyor.</p><div class="krk-dg"><button type="button" data-krk-ac="kutu">İstekleri gör</button></div></div></section>' : '';
     if (sus('krk-davet')) return '';
     return '<section class="krk-kart duz"><div><b>Karakterini oluştur</b><p>Kendi yüzünü seç, giyin, makamını döşe. Kürsü’de, sohbette ve Meclis’te bu hâlinle görün.</p><div class="krk-dg"><button type="button" data-krk-ac="olustur">Başla</button><button type="button" class="iki" data-krk-ac="kapat">Sonra</button></div></div></section>';
