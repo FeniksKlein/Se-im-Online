@@ -281,7 +281,7 @@
     kurultay: 'Kurultay · Genel Başkanlık seçimi', mv: 'Milletvekili genel seçimi', bel: 'Belediye başkanlığı seçimi',
     cb: 'Cumhurbaşkanı seçimi', cb2: 'Cumhurbaşkanı seçimi · 2. tur', mv_ara: 'Milletvekili ara seçimi' };
   var TUR_KISA = { mv_on: 'MV ön seçimi', bel_on: 'Belediye ön seçimi', cb_on: 'CB ön seçimi', kurultay: 'Kurultay', mv: 'Milletvekili', bel: 'Belediye', cb: 'Cumhurbaşkanı', cb2: 'CB 2. tur', mv_ara: 'MV ara seçimi' };
-  var YETKI_AD = { teskilat: 'Teşkilat yönetimi', secim: 'Seçim işleri', tanitim: 'Tanıtım ve medya', mali: 'Mali işler', hukuk: 'Siyasi ve hukuki işler', miting: 'Miting düzenleme', kursu: 'Kürsü hesabı', yerel: 'Yerel yönetimler' };
+  var YETKI_AD = { teskilat: 'Teşkilat yönetimi', secim: 'Seçim işleri', tanitim: 'Tanıtım ve medya', mali: 'Mali işler', hukuk: 'Siyasi ve hukuki işler', miting: 'Miting düzenleme', kursu: 'Kürsü hesabı', yerel: 'Yerel yönetimler', anket: 'Parti içi anket', uye: 'Üye kabulü' };
   var NEDEN = { donem_bitti: 'dönem bitti', istifa: 'istifa etti', gorevden_alindi: 'görevden alındı', yeni_gorev: 'yeni göreve geçti', gorev_bagdasmazligi: 'başka göreve seçildi',
     pasif_oyuncu: 'oyuna girmediği için düştü', cb_adayligi: 'Cumhurbaşkanı adaylığı', mv_adayligi: 'milletvekili adaylığı', kabine_yenilendi: 'kabine yenilendi', gorev_dustu: 'görevi düştü',
     kongre_sonucu: 'kongrede yeni başkan seçildi', genel_merkez_degistirdi: 'genel merkez değiştirdi', gorev_bitti: 'görev süresi bitti', pasif: 'oyuna girmediği için düştü' };
@@ -383,6 +383,7 @@
     hakkimda: function (i) { return ['uyari', 'Hakkında açık ' + i.n + ' disiplin dosyası var', 'Savunmanı ve süreleri gör.', 'masa:disiplin']; },
     aday_donemi: function (i) { return ['aday', (i.ara && i.il ? i.il + ' · ' : '') + (TUR_KISA[i.tur] || i.tur) + ': aday belirleme dönemi açık', kalan(i.son) + ' sonra kapanır. Listeleri gözden geçir.', 'masa:aday']; },
     mv_basvuru: function (i) { return ['kisi', i.n + ' milletvekili partine geçmek istiyor', 'Başvuruyu özgeçmişiyle incele, karar ver.', 'partim']; },
+    uye_basvuru: function (i) { return ['kisi', i.n + ' oyuncu partine üye olmak istiyor', 'Başvurularını incele, kabul et ya da reddet.', 'uyealim']; },
     gby_bos: function (i) { return ['kurmay', i.n + ' yardımcı koltuğu boş', 'Kadrodan uygun ismi seç.', 'kurmay']; },
     gby_gorevsiz: function (i) { return ['kurmay', i.n + ' yardımcına görev verilmemiş', 'Görev tanımı ver; kendi masası açılsın.', 'kurmay']; },
     gby_durgun: function (i) { return ['uyari', i.n + ' yardımcın 3 gündür oyuna girmiyor', 'Görevi aksıyor olabilir.', 'kurmay']; },
@@ -493,6 +494,7 @@
       masalar += masaKaro('tuzuk');
     }
     h += bas(ro.gb ? 'Masalar' : 'Masaların') + '<div class="gbm-masalar">' + masalar + '</div>';
+    if ((ro.gb || ro.yetki('uye')) && g('uyeAlimAc')) h += '<div class="gbm-kutu" style="padding:4px 14px;margin-top:8px">' + satir('kisi', 'Üye alımı', 'Üyelik herkese açık mı, onayla mı? Başvurular ve kararlar', 'uyealim') + '</div>';
 
     h += bas('Seçim takvimi', 'Sandık', 'sandik') + takvimHtml(p, 5);
 
@@ -515,6 +517,7 @@
       case 'kurmay': return ac(kurmayEkrani);
       case 'tuzuk': return ekranGit('partiTuzukEkrani', pid);
       case 'partim': return ekranGit('partiDetay', pid);
+      case 'uyealim': return cagir('uyeAlimAc', pid);
       case 'sandik': return cagir('sandikAc');
       case 'sozcu': return cagir('partiSozcuModal', pid);
       case 'ilmasa': return cagir('ilBaskanligiGiris');

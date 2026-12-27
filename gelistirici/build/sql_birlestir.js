@@ -30,6 +30,8 @@ const KOSULLU = {
   'zz_20261222_mod_ekip_cevrimici.sql': ['oyun.moderatorler', 'oyun.mod_kayit'],
   // 22.12.2026: Genel Başkanlık Makamı (yalnız okur) ve GBY aday yetkisi; canlıda migration'la kurulmuş GBY yetki, il başkanlığı, disiplin kurulu ve aktif gün tablolarına dayanır.
   'zz_20261222_genel_baskanlik_makami.sql': ['oyun.parti_gby_yetki', 'oyun.il_baskanlik', 'oyun.il_baskanlik_ayar', 'oyun.pdk_dosya', 'oyun.pdk_uye', 'oyun.oyuncu_aktif_gun', 'oyun.parti_gecis', 'oyun.parti_sozcu', 'oyun.mv_parti_basvuru', 'oyun.parti_logo', 'oyun.parti_sosyal', 'oyun.kursu_takip'],
+  // 27.12.2026: onaylı üye alımı; canlıda migration'la kurulmuş GBY yetki, disiplin ve makam işlevlerine dayanır.
+  'zz_20261227_uye_alim_onay.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_gby_yetki', 'oyun.mv_parti_basvuru', 'oyun.pdk_dosya', 'oyun.oyuncu_aktif_gun', 'oyun.zamanlayici_adim'],
   'zz_20261222_gby_aday_yetkisi.sql': ['oyun.parti_yetki_katalog', 'oyun.parti_gby_yetki', 'oyun.parti_aday_yontem'],
   // 22.12.2026: gizli baş moderatör; canlıda migration'la kurulmuş moderatör tablosuna ve mod_merkez / yk_oyuncu / basmod_talimat işlevlerine dayanır.
   'zz_20261222_mod_bas_gizli.sql': ['oyun.moderatorler', 'oyun.mod_kayit'],
@@ -746,7 +748,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 26.12.2026: dernek başkanı derneğin adını değiştirir (Destek #3758)
   'zz_20261226_dernek_ad_degistir.sql',
   // 27.12.2026 fezlekeden açılan kamu davasında davacı kamudur, geri çekilemez (mv_fezleke, adliye, baro ve delil dosyalarından SONRA; yerinde yama).
-  'zz_20261227_kamu_davasi_davaci.sql'];
+  'zz_20261227_kamu_davasi_davaci.sql',
+  // 27.12.2026 onaylı üye alımı (partiye_katil, gbm_cv, gbm_panel, gby_yetki ve pdk_myk dosyalarından SONRA; yerinde yama).
+  'zz_20261227_uye_alim_onay.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

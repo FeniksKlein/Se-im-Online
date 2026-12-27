@@ -444,6 +444,8 @@ declare
     'mod_sosyal_sayi', 'mod_sosyal_liste', 'mod_sosyal_karar', 'mod_sosyal_kaldir',
     -- 22.12.2026 Genel Başkanlık Makamı (sql/zz_20261222_genel_baskanlik_makami.sql); yalnız okur
     'gbm_panel', 'gbm_kadro', 'gbm_cv', 'gbm_medya',
+    -- 27.12.2026 Onaylı üye alımı (sql/zz_20261227_uye_alim_onay.sql)
+    'parti_uye_alim', 'parti_uye_alim_ayar', 'parti_uye_basvur', 'parti_uye_basvuru_geri_al', 'parti_uye_karar',
     -- 22.12.2026 Randevu ve Ziyaret (sql/zz_20261222_gorusme.sql)
     -- (aşağıda) ve Dernek Merkezi (sql/zz_20261222_dernek_merkez.sql)
     'dernek_merkez', 'dernek_ozetim', 'dernek_yk_teklif_gonder', 'dernek_yk_teklif_yanit', 'dernek_yk_teklif_geri', 'dernek_yk_gorev_ver',

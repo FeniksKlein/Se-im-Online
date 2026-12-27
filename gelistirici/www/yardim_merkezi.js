@@ -144,6 +144,7 @@
     "Alt menüde Parti sekmesine, sonra Partiler'e dokun.",
     "Listeden bir partiye dokun; ideolojisini, genel başkanını ve üye sayısını gör.",
     "Parti sayfasındaki “Partiye katıl” düğmesine bas ve onayla. Ücretsizdir; istediğin zaman değiştirebilirsin.",
+    "Bazı partiler üyeleri başvuruyla alır: başvurun kabul edilince üye olursun. Beklerken başvurunu parti sayfasından geri çekebilirsin.",
     "Partiye katılmak zorunlu değildir; bağımsız kalıp oy verebilir, bağımsız aday olabilirsin."
   ], "Alt menü › Menü › Partiler › parti › Partiye katıl", "partisec", "parti katıl kaydol üye ol üyelik partiye gir kayıt hangi parti seç", ["parti", "gundem"], "parti");
   S("partidegis", "parti", "Partimi nasıl değiştiririm ya da partiden nasıl ayrılırım?", [
