@@ -3430,3 +3430,10 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Yeni oda yeri `orta` (koltuğun arkası); `krk_oda` en çok 13 yer kabul eder. Portre varken oda görüntüsü üstten kesilmez.
 - `karakter.js` `hazirK`: telefondaki listede olmayan üründe `katman.json` bir kez tazelenir, yine yoksa temel kıyafet çizilir. Kural: görseller ve ekran, SQL'den ÖNCE yayınlanır.
 - Çift flamanın ikinci direği sağa alındı. SQL `zz_20261227_vitrin_iki.sql`. Test: `karakter_arayuz.js`.
+
+## 27.12.2026 · Müzayede hiç boş kalmaz (Ercan: "Müzayede boşmuş arttır … kalıcı olarak")
+- **Sebep:** katalogdaki 131 eserin hepsi 20.12'de satılmıştı; havuz boşalınca `mz_sistem_lot_ac` lot açamıyordu.
+- **Çözüm:** "81 İl Koleksiyonu". `oyun.mz_il_seri_ac()` sıradaki ilin 10 eserini kataloğa ekler (9'luk set + tek nüsha "Fahri Hemşehrilik Beratı"); kayıt `oyun.muzayede_il_seri`. Basılmamış çeşit azalınca lot açıcı kendisi çağırır; 81 il bitince yeni cilt başlar. Aynı eserden salonda aynı anda tek nüsha.
+- Müzayede evinin açık lot hedefi 6 → 15 (`muzayede_ayar.acik_lot_hedef`). `muzayede_siralama` tam set sayımı yalnız oyuncunun serilerine bakar.
+- Geri alınan benzetim: 150 tur, her turda bütün lotlar satıldı; salon hep 15 lot. Eski seriler değişmedi (tamamlanmış setler bozulmasın diye onlara eser eklenmez).
+- SQL `zz_20261227_muzayede_surekli.sql` (canlı migration `muzayede_surekli_20261227`). Ekran değişikliği yok, SURUM artmadı.
