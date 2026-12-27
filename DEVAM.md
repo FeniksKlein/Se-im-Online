@@ -3424,3 +3424,9 @@ Twitter flood metni sohbette hazırlandı (12 tweet). Oyun ~1 ay içinde, ilgi y
 - Görevdeki milletvekilinin geçişi değişmedi: yalnız Genel Başkan onayı (`mv_parti_basvuru`).
 - SQL `zz_20261227_uye_alim_onay.sql`. Sınama `test/uye_alim_sinama.sql` (aynı işlemde çalışır, kendini geri alır). Ekran `uye_alim.js`, test `uye_alim_arayuz.js`.
 - Canlı migration `uye_alim_onay_20261227` (sınamayla aynı işlemde kuruldu). Not: `oyun.metin_temizle` boş yazıda hata verir; isteğe bağlı alanda önce boşluğu kontrol et.
+
+## 27.12.2026 · 2026.12.27-6 — İkinci vitrin: yeni kıyafetler ve makam eşyaları (Ercan: "arttıralım … çok ucuz olmasınlar")
+- 37 yeni kıyafet (94 renk) ve 31 yeni makam eşyası. `orta_ata`, `sol_bayrak`, `bayrak_turk` ücretsiz; ekranda "Paha biçilemez" (`fyz`), tabloda `krk_paha_bicilemez` kısıtı. `ucretsiz` işareti bilerek false: o işaret başlangıç eşyasıdır.
+- Yeni oda yeri `orta` (koltuğun arkası); `krk_oda` en çok 13 yer kabul eder. Portre varken oda görüntüsü üstten kesilmez.
+- `karakter.js` `hazirK`: telefondaki listede olmayan üründe `katman.json` bir kez tazelenir, yine yoksa temel kıyafet çizilir. Kural: görseller ve ekran, SQL'den ÖNCE yayınlanır.
+- Çift flamanın ikinci direği sağa alındı. SQL `zz_20261227_vitrin_iki.sql`. Test: `karakter_arayuz.js`.

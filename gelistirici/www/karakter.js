@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   if (window.KRK) return;
-  var ADRES = 'https://feniksklein.github.io/Se-im-Online/karakter/', SUR = '1', KUTU = 'krk-1', YENI_SUR = /^katman\.json$|^(kafa|mini)\/k(04|06|12|13|15|20)_/;   /* yalnız değişen dosyalar yeniden iner */
+  var ADRES = 'https://feniksklein.github.io/Se-im-Online/karakter/', SUR = '1', KUTU = 'krk-1', YENI_SUR = /^(kafa|mini)\/k(04|06|12|13|15|20)_/, SUR3 = /^katman\.json$|^oda\/bayrak_cift/;   /* yalnız değişen dosyalar yeniden iner */
   var AD = ['yuz', 'ten', 'sac', 'renk', 'sakal', 'ust', 'alt', 'ayak', 'gozluk', 'kravat', 'ortu', 'kolye', 'canta', 'goz'];
   var URUN = {}, KATMAN = null, kr = {};
   /* saç rengi: açık saç çiziminden koyuya doğru; kanal başına 0 (en koyu) – 1 (en açık) */
@@ -33,7 +33,7 @@
   var bekle = {}, resim = new Map(), kutuSoz = null;
   function kutu() { if (!kutuSoz) kutuSoz = (function () { try { return window.caches ? caches.open(KUTU).catch(function () { return null; }) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } })(); return kutuSoz; }
   function indir(yol, tur) {
-    var u = KRK.adres + yol + '?v=' + (YENI_SUR.test(yol) ? '2' : SUR);
+    var u = KRK.adres + yol + '?v=' + (SUR3.test(yol) ? '3' : YENI_SUR.test(yol) ? '2' : SUR);
     return kutu().then(function (k) {
       var al = function () { return fetch(u, { mode: 'cors', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(r.status); if (k) try { k.put(u, r.clone()).catch(function () {}); } catch (e) {} return r[tur](); }); };
       return k ? k.match(u).then(function (r) { return r ? r[tur]() : al(); }, al) : al();
@@ -45,6 +45,15 @@
     resim.set(yol, s); if (resim.size > 180) resim.delete(resim.keys().next().value); return s;
   }
   function katman() { return KATMAN ? Promise.resolve(KATMAN) : (bekle.k = bekle.k || indir('katman.json', 'json').then(function (j) { KATMAN = j; j.urun.forEach(function (u) { URUN[u.id] = u; }); return j; }).catch(function (e) { bekle.k = null; throw e; })); }
+  /* mağazaya sonradan eklenen bir ürün telefondaki listede yoksa liste bir kez tazelenir; yine yoksa parça temel kıyafetle çizilir (karakter boş kalmaz) */
+  var TEMEL = { e: { ust: ['e7', 0], alt: ['ea1', 0], ayak: ['es1', 0] }, k: { ust: ['k11', 0], alt: ['ka1', 0], ayak: ['ks4', 0] } }, tazeSon = 0, tazeSoz = null;
+  function eksik(k) { return Object.keys(k.giy).filter(function (y) { return !kat(k.giy[y]); }); }
+  function tamamla(k) { eksik(k).forEach(function (y) { if (TEMEL[k.c][y]) k.giy[y] = TEMEL[k.c][y]; else delete k.giy[y]; }); return k; }
+  function hazirK(kod) {
+    var k = coz(kod); if (!k) return Promise.reject(new Error('kod')); if (!eksik(k).length) return Promise.resolve(k);
+    if (!tazeSoz && Date.now() - tazeSon > 600000) { tazeSon = Date.now(); tazeSoz = fetch(KRK.adres + 'katman.json?t=' + tazeSon, { mode: 'cors', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.urun) { KATMAN = j; j.urun.forEach(function (u) { URUN[u.id] = u; }); } }).catch(function () {}).then(function () { tazeSoz = null; }); }
+    return Promise.resolve(tazeSoz).then(function () { return tamamla(k); });
+  }
   function tuval(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function kat(g) { var u = g && URUN[g[0]]; return u && u.k[g[1]] || ''; }
 
@@ -99,8 +108,8 @@
   var hazir = new Map();
   function kur(kod) {
     if (hazir.has(kod)) { var v = hazir.get(kod); hazir.delete(kod); hazir.set(kod, v); return v; }
-    var s = katman().then(function (K) {
-      var k = coz(kod); if (!k) throw new Error('kod'); var p = parcalar(k), G = function (a) { return a ? yukle('giy/' + a + '.webp') : null; };
+    var s = katman().then(function () { return hazirK(kod); }).then(function (k) {
+      var K = KATMAN, p = parcalar(k), G = function (a) { return a ? yukle('giy/' + a + '.webp') : null; };
       return Promise.all([G(p.s), G(p.a), G(p.f), G(p.t), yukle(kafaYol(k, p, 'kafa/')), k.sakal ? yukle('kafa/' + k.yuz + '_b_' + k.sakal + '.webp') : null, G(p.kolye), G(p.kravat), G(p.gozluk), k.goz != null && K.gozyer && K.gozyer[k.yuz] ? yukle('gozr/' + k.yuz + '.webp') : null]).then(function (r) {
         if (!r[0] || !r[1] || !r[3] || !r[4]) { hazir.delete(kod); throw new Error('görsel'); }
         var C = tuval(900, 1800), x = C.getContext('2d'), B = p.ortu ? K.kutu_ortu : K.kutu; x.imageSmoothingQuality = 'high';
@@ -130,8 +139,8 @@
   var kucuk = new Map(), MW = 132, MH = 146;
   function mini(kod) {
     if (kucuk.has(kod)) return kucuk.get(kod);
-    var s = katman().then(function (K) {
-      var k = coz(kod); if (!k) throw new Error('kod'); var p = parcalar(k), M = function (y) { return y ? yukle('mini/' + y + '.webp') : null; };
+    var s = katman().then(function () { return hazirK(kod); }).then(function (k) {
+      var K = KATMAN, p = parcalar(k), M = function (y) { return y ? yukle('mini/' + y + '.webp') : null; };
       return Promise.all([M(p.t), yukle(kafaYol(k, p, 'mini/')), k.sakal ? M(k.yuz + '_b_' + k.sakal) : null, M(p.gozluk), M(p.kravat), M(p.kolye)]).then(function (r) {
         if (!r[0] || !r[1]) throw new Error('görsel');
         var C = tuval(MW, MH), x = C.getContext('2d'), arka = !p.ortu && K.uzun.indexOf(k.sac) >= 0, B = K.kutu, my = function (y) { return (y / 1.5 - K.mini[1] - (k.c === 'k' ? 22 : 0)) * MW / K.mini[2]; }, dolu = p.ortu ? null : kiyafetDolu(MW, MH, function (q) { q.drawImage(r[0], 0, 0, MW, MH, 0, 0, MW, MH); }, function (q) { q.drawImage(r[0], MW * 2, 0, MW, MH, 0, 0, MW, MH); }),
@@ -180,7 +189,8 @@
   /* px/m, bakılan yükseklik, sağa kayma, zemin, ışık tonu */
   var SAHNE = { meclis: [664, 1.5, 0, 0, 'rgba(255,190,130,.07)'], siralar: [474, 1.42, 0, 0, 'rgba(255,190,130,.08)'], studyo: [560, 1.4, 0, 0, 'rgba(120,160,255,.07)'], miting: [458, 2.1, 0, .8, 'rgba(255,150,90,.13)'], oda: [570, 1.36, 0, 0, 'rgba(255,205,160,.06)'], kadro: [400, 1.12, 0, 0, 'rgba(255,210,180,.05)'] };
   function kisiKoy(t, ana, kod, ad, q) { var S = SAHNE[ad], o = S[0] / 878, hr = kod.charAt(3) === 'e' ? .909 : .8686, g = tuval(1000, 1120), f = g.getContext('2d'); f.imageSmoothingQuality = 'high'; f.drawImage(ana, 500 + (q.x == null ? S[2] : q.x) * S[0] * .995 - 450 * o, 560 - (hr + (q.z == null ? S[3] : q.z) - S[1]) * S[0] - 900 * o, 900 * o, 1800 * o); f.globalCompositeOperation = 'source-atop'; f.fillStyle = S[4]; f.fillRect(0, 0, 1000, 1120); if (q.kar) { f.fillStyle = 'rgba(8,8,20,' + q.kar + ')'; f.fillRect(0, 0, 1000, 1120); } t.drawImage(g, 0, 0); }
-  function bas(cv, t, kes) { var s = boyut(cv), k = kes || [0, 60, 1000, 1060]; cv.width = s[0]; cv.height = s[1]; var z = cv.getContext('2d'), q = Math.max(s[0] / k[2], s[1] / k[3]), sw = s[0] / q, sh = s[1] / q; z.imageSmoothingQuality = 'high'; z.drawImage(t, k[0] + (k[2] - sw) / 2, k[1] + (k[3] - sh) / 2, sw, sh, 0, 0, s[0], s[1]); }
+  function bas(cv, t, kes, ustten) {   /* ustten: koltuğun arkasındaki portre kesilmesin diye fazlalık alttan atılır */
+    var s = boyut(cv), k = kes || [0, 60, 1000, 1060]; cv.width = s[0]; cv.height = s[1]; var z = cv.getContext('2d'), q = Math.max(s[0] / k[2], s[1] / k[3]), sw = s[0] / q, sh = s[1] / q; z.imageSmoothingQuality = 'high'; z.drawImage(t, k[0] + (k[2] - sw) / 2, k[1] + (ustten ? 0 : (k[3] - sh) / 2), sw, sh, 0, 0, s[0], s[1]); }
   function kisiler(l) { return Promise.all((l || []).map(function (q) { return q.kod && kodMu(q.kod) ? kur(q.kod).catch(function () { return null; }) : null; })); }
   /* kırmızı sahne öğeleri (pano, kürsü, bayrak) partinin rengine çekilir; insanlar ve ahşap değişmez */
   var renkli = {};
@@ -203,12 +213,12 @@
     sec = sec || {}; return Promise.all([ad === 'kadro' ? 1 : yukle('sahne/' + ad + '.webp'), ad === 'kadro' ? null : yukle('sahne/' + ad + '_on.webp'), kisiler(l)]).then(function (r) { if (!r[0]) return false; var t = tuval(1000, 1120), x = t.getContext('2d'), P = function (i, n) { return i && sec.renk && ad === 'miting' ? boyali(i, ad + n, sec.renk) : i; }; x.drawImage(ad === 'kadro' ? pano(sec.renk, sec.yazi) : P(r[0], 'a'), 0, 0); l.forEach(function (q, i) { if (r[2][i]) kisiKoy(x, r[2][i], q.kod, ad, q); }); if (r[1]) x.drawImage(P(r[1], 'o'), 0, 0); bas(cv, t, kes); return true; });
   }
   /* makam odası: yerlesim {duvar,perde,…}; foto=true → masa ve koltuk yok, kişiler ayakta; isim → isimliğe yazılır */
-  var ARKA = ['duvar', 'perde', 'sol', 'yer', 'bayrak'], ON = ['masa', 'masa_orta', 'masa_sol', 'masa_sag', 'isimlik', 'masa_on'];
+  var ARKA = ['duvar', 'perde', 'sol', 'orta', 'yer', 'bayrak'], ON = ['masa', 'masa_orta', 'masa_sol', 'masa_sag', 'isimlik', 'masa_on'];
   function oda(cv, y, l, sec) {
     sec = sec || {}; y = y || {}; var A = sec.foto ? ARKA : ARKA.concat('koltuk'), O = sec.foto ? [] : ON, al = function (L) { return Promise.all(L.map(function (a) { return y[a] ? yukle('oda/' + String(y[a]).replace(/[^a-z_]/g, '') + '.webp') : null; })); };
     return Promise.all([al(A), al(O), kisiler(l)]).then(function (r) {
       if (!r[0][0]) return false; var t = tuval(1000, 1120), x = t.getContext('2d'); r[0].forEach(function (i) { if (i) x.drawImage(i, 0, 0); }); (l || []).forEach(function (q, i) { if (r[2][i]) kisiKoy(x, r[2][i], q.kod, 'oda', q); }); r[1].forEach(function (i) { if (i) x.drawImage(i, 0, 0); });
-      if (!sec.foto && y.isimlik && sec.isim) isimYaz(x, String(sec.isim), y.isimlik); bas(cv, t, sec.kes); return t;
+      if (!sec.foto && y.isimlik && sec.isim) isimYaz(x, String(sec.isim), y.isimlik); bas(cv, t, y.orta ? [0, 0, 1000, 1120] : sec.kes, !!y.orta); return t;
     });
   }
   function isimYaz(x, ad, tur) { ad = ad.toLocaleUpperCase('tr-TR'); if (ad.length > 26) ad = ad.slice(0, 25).trim() + '…'; var I = KATMAN && KATMAN.isimlik || [325, 925, 212, 40, .012]; x.save(); x.translate(I[0], I[1]); x.rotate(I[4] || 0); x.textAlign = 'center'; x.textBaseline = 'middle'; var b = 34; do { x.font = '700 ' + b + 'px "Kurul Display","Arial Narrow",sans-serif'; b--; } while (x.measureText(ad).width > I[2] && b > 9); var kr_ = tur === 'ust_kristal'; x.fillStyle = kr_ ? 'rgba(20,16,30,.55)' : 'rgba(255,226,160,.45)'; x.fillText(ad, 0, 1.4); x.fillStyle = kr_ ? 'rgba(255,255,255,.95)' : 'rgba(52,28,6,.94)'; x.fillText(ad, 0, 0); x.restore(); }

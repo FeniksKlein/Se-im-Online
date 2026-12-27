@@ -16,7 +16,12 @@ Telefon 3B hesap yapmaz: her yüz × saç, sakal, başörtüsü, kıyafet, gözl
 ## Yeni yüz, saç ya da sakal eklemek
 `cizim/yeni_taban.py` + `karistir.py` temiz baş üretir → `yenioyuncu.py` listesine yüz, `yenisac.py` içine saç/sakal eklenir → `uret.py` çizer (kaldığı yerden sürer) → `gozrenk.py` göz rengi çiftini çizer → `ekpaket.py <kaynak> docs/karakter`. Sunucuda `oyun.krk_yuz` (yüz ve saç listesi), sakal/ten/renk sınırları `krk` tablosundaki check'ler ve `krk_secim`. Yeni katman, kodu ve ekranı yayınlanmadan ÖNCE `docs/karakter`'e konur.
 
+## İkinci vitrin (27.12.2026)
+`yenikatalog.py` ürün ve fiyat listesidir. Sıra: `cizim/yeni.py` (kıyafet; `yeni.py maske` ten maskesi) → `cizim/odaparca.py` (yeni eşyalar `odaek.py`) → `ekrenk.py` → `ekgiy.py` → `ekfoto.py` → `ekoda.py` (hepsi `<docs/karakter>` ile) → `eksql.py`. Portre `ata.jpg` Ercan'ın gönderdiği fotoğraftır; üzerinde oynanmaz, yalnız çerçevelenir.
+
 ## Kurallar (Ercan, 27.12.2026)
+- Atatürk portresi ve Türk bayrağı ücretsizdir, fiyat yerinde "Paha biçilemez" yazar; bunlara fiyat konmaz.
+- Arap kıyafeti, bikini ve meslek kıyafeti satılmaz; günlük giyim ve takım elbise satılır. Yeni ürünler çok ucuz olmaz.
 - Yeni seçeneklerden (2026.12.27-5) önce karakter oluşturanlara yalnız bir kerelik yeniden seçme hakkı verildi (`oyun.krk.hak`, `krk_yenile`). Cinsiyet yine değişmez; kıyafet, eşya, albüm durur.
 - Cinsiyet ve görünüş (yüz, ten, saç, saç rengi, sakal) bir kez seçilir; `oyun.krk` satırı değiştirilemez (`krk_kilit`). Yönetim gerçekten gerekirse aynı işlemde `select set_config('oyun.krk_duzelt','evet',true);` ile düzeltir.
 - Açık kıyafet, bikini, iç çamaşırı satılmaz. Başörtüsüyle yalnız kapalı parçalar giyilir.

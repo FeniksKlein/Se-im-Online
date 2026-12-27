@@ -755,7 +755,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 27.12.2026 gerçekçi karakter, Giyin Kuşan mağazası, makam odası, ziyaret fotoğrafı ve albüm (kimlikler, afis_dogrula ve hesabimi_sil'i yazan dosyalardan SONRA; yerinde yama).
   'zz_20261227_karakter_magaza.sql', 'zz_20261227_karakter_yeni_secenek.sql',
   // 27.12.2026 mağaza: görünüm değiştirme ve parti geçmişini temizleme (karakter, gbm_cv, uye_alim, siyaset müzesi ve mağaza paketi dosyalarından SONRA; yerinde yama).
-  'zz_20261227_gorunum_ve_parti_gecmisi.sql'];
+  'zz_20261227_gorunum_ve_parti_gecmisi.sql',
+  // 27.12.2026 ikinci vitrin: yeni kıyafetler, makam eşyaları, Atatürk portresi ve Türk bayrağı (karakter mağazasından SONRA)
+  'zz_20261227_vitrin_iki.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

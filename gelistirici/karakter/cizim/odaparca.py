@@ -1,7 +1,7 @@
 """Makam odasi parcalari: ayni kamera/isik; her esya kendi saydam katmani (golgesiyle). python3 odaparca.py [ad..]"""
 import sahneler as SH
 from sahneler import *
-YO='/home/claude/kisi/odap/'; os.makedirs(YO,exist_ok=True); SP_=int(os.environ.get('SP','40')); TM='/tmp/_od'
+YO='/home/claude/kisi/odap/'; os.makedirs(YO,exist_ok=True); SP_=int(os.environ.get('SP','40')); TM='/tmp/_od%d'%os.getpid()
 def C1(): return ahsap('c1',(70,40,23),(142,90,54))
 def C2(): return ahsap('c2',(44,25,15),(98,58,34))
 def PR(): return mal('pir',(206,170,100),.28,1.)
@@ -9,7 +9,7 @@ def isikla():
     h=(0,0,1.4); isik('ana',(-1.9,-2.6,2.7),h,85,1.2,(1,.93,.85)); isik('dol',(2.4,-2.2,2.),h,38,2.,(.90,.94,1)); isik('pen',(1.5,2.6,2.3),(-.6,-.5,1.),75,1.1,(.92,.96,1)); isik('tv',(0,1.2,2.95),(0,1.9,0),70,2.2,(1,.90,.78)); dunya((.55,.53,.50),.24); kamera((.55,-5.2,1.55),(0,0,1.36),96,3.)
 # ------------------------------------------------ oda kabugu
 def kabuk(tip='krem',zemin='parke'):
-    D_={'krem':((214,206,190),C1,C2),'lacivert':((38,50,86),lambda:mal('lb',(232,230,224),.45,0,.1),lambda:mal('lb2',(216,214,208),.45,0,.1)),'zumrut':((34,74,62),C2,lambda:ahsap('c3',(26,15,9),(62,36,20))),'ceviz':(None,C1,C2)}[tip]; c1,c2=D_[1](),D_[2]()
+    D_={'krem':((214,206,190),C1,C2),'lacivert':((38,50,86),lambda:mal('lb',(232,230,224),.45,0,.1),lambda:mal('lb2',(216,214,208),.45,0,.1)),'zumrut':((34,74,62),C2,lambda:ahsap('c3',(26,15,9),(62,36,20))),'ceviz':(None,C1,C2),'bordo':((104,30,42),C2,lambda:ahsap('c3',(26,15,9),(62,36,20))),'antrasit':((74,79,90),C1,C2),'mermer':(None,lambda:mermer('dm',(240,238,233),(150,146,142),1.2),C1)}[tip]; c1,c2=D_[1](),D_[2]()
     duzlem(10,10,(0,1,0),(0,0,0),ahsap('prk',(84,54,34),(150,104,68),1.2,.22,'X',.5)); 
     if D_[0]: duzlem(9,4,(0,3.2,2),(math.pi/2,0,0),mal('dvr',D_[0],.9))
     else:
@@ -77,7 +77,7 @@ def harita():
         for p in pl: p=[((u-S_X[0])/(S_X[1]-S_X[0])*(W-120)+60,(v-S_Y[0])/(S_Y[1]-S_Y[0])*(H-140)+70) for u,v in p]; q.polygon(p,fill=K[i%5]); q.line(p+[p[0]],fill=(124,92,60),width=3)
     cerceve(1.78,.83,-1.22,2.0,np.array(im),(58,34,20))
 def bayrak1(): bayrak(.30,2.75,0,2.35,mal('by',(150,12,24),.55,sheen=.6),.35,.56,2); silindir(.11,.05,(.30,2.75,.025),PR(),64,.006)
-def bayrak2(): bayrak1(); bayrak(-.32,2.75,0,2.35,mal('by3',(236,234,228),.55,sheen=.6),.35,.56,4); silindir(.11,.05,(-.32,2.75,.025),PR(),64,.006)
+def bayrak2(): bayrak1(); bayrak(.66,2.62,0,2.35,mal('by3',(236,234,228),.55,sheen=.6),.35,.56,4); silindir(.11,.05,(.66,2.62,.025),PR(),64,.006)
 def bitki():
     r_=R(4); X,Y=-.62,1.75; silindir(.17,.36,(X,Y,.18),mal('sk',(226,222,214),.35,0,.4),64,.02); silindir(.15,.02,(X,Y,.355),mal('tp',(48,34,24),.95),48); yp=mal('yp',(38,84,44),.38,0,.35); gv=mal('gv',(84,66,44),.8)
     for i in range(20):
@@ -91,7 +91,7 @@ def kure_ayakli():
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.215,location=(X,Y,.95),segments=96,ring_count=48,rotation=(.41,0,.6)); o=bpy.context.object; bm=bpy.data.materials.new('kr'); t_,b_=dugum(bm); ti=t_.nodes.new('ShaderNodeTexImage'); ti.image=imaj('kr',cv2.resize(a.astype(np.uint8),(2048,1024),interpolation=cv2.INTER_CUBIC)); t_.links.new(ti.outputs[0],b_.inputs['Base Color']); b_.inputs['Roughness'].default_value=.3; b_.inputs['Coat Weight'].default_value=.5; ekle(o,bm)
     for q in(-1,1): boru([(X,Y,.67),(X+q*.17,Y,.72),(X+q*.245,Y,.93)],.012,c2)
 def koltuk(rk,kap=False):
-    m=mal('klt',rk,.42,0,.2,.45,420); kutu((.66,.16,.95),(.0,.62,1.02),m,.07); kutu((.60,.09,.80),(.0,.545,1.03),m,.05)
+    m=mal('klt',rk,.42,0,.2,0 if min(rk)>140 else .45,420); kutu((.66,.16,.95),(.0,.62,1.02),m,.07); kutu((.60,.09,.80),(.0,.545,1.03),m,.05)
     for sx in(-1,1): kutu((.13,.30,.60),(sx*.31,.50,1.0),m,.055) if kap else kutu((.10,.46,.09),(sx*.37,.42,.80),m,.035)
     if kap:
         P=PR()
@@ -100,15 +100,19 @@ def koltuk(rk,kap=False):
                 x=i*.115+(j%2)*.0575-.0; z=.78+j*.135
                 if abs(x)<.27: bpy.ops.mesh.primitive_uv_sphere_add(radius=.012,location=(x,.497,z)); ekle(bpy.context.object,P)
         kutu((.70,.05,.05),(0,.60,1.50),C2(),.02)
+def mermer(ad,zem=(238,236,232),damar=(112,110,112),ol=1.):
+    a=bpy.data.materials.new(ad); t_,q=dugum(a); r=np.random.RandomState(4); n=cv2.GaussianBlur(r.randn(1024,2048).astype(np.float32),(0,0),30); n2=cv2.GaussianBlur(r.randn(1024,2048).astype(np.float32),(0,0),9); v=np.abs(n/n.std()+.35*n2/n2.std()); d=np.exp(-(v/.07)**2)*.55+np.exp(-(v/.5)**2)*.12; ar=(np.array(zem)*(1-d[...,None])+np.array(damar)*d[...,None]).astype(np.uint8); ti=t_.nodes.new('ShaderNodeTexImage'); ti.image=imaj(ad,ar); ti.projection='BOX'; ti.projection_blend=.1; tc=t_.nodes.new('ShaderNodeTexCoord'); mp=t_.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.45*ol,.9*ol,.9*ol); t_.links.new(tc.outputs['Object'],mp.inputs[0]); t_.links.new(mp.outputs[0],ti.inputs[0]); t_.links.new(ti.outputs[0],q.inputs['Base Color']); q.inputs['Roughness'].default_value=.12; q.inputs['Coat Weight'].default_value=.6; return a
 def masa(tip):
     if tip=='mese': a,b=ahsap('m1',(128,90,54),(190,146,98)),ahsap('m2',(104,72,42),(160,118,76)); P=mal('gm',(150,150,154),.35,1.)
     if tip=='ceviz': a,b=C1(),C2(); P=PR()
     if tip=='siyah': a=b=mal('lk',(20,20,24),.16,0,1.); P=PR()
     if tip=='mermer':
-        P=PR(); b=C2(); a=bpy.data.materials.new('mr'); t_,q=dugum(a); r=np.random.RandomState(4); n=cv2.GaussianBlur(r.randn(1024,2048).astype(np.float32),(0,0),30); n2=cv2.GaussianBlur(r.randn(1024,2048).astype(np.float32),(0,0),9); v=np.abs(n/n.std()+.35*n2/n2.std()); d=np.exp(-(v/.07)**2)*.55+np.exp(-(v/.5)**2)*.12; ar=(np.array([238,236,232])*(1-d[...,None])+np.array([112,110,112])*d[...,None]).astype(np.uint8); ti=t_.nodes.new('ShaderNodeTexImage'); ti.image=imaj('mr',ar); tc=t_.nodes.new('ShaderNodeTexCoord'); mp=t_.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.45,.9,1); t_.links.new(tc.outputs['Object'],mp.inputs[0]); t_.links.new(mp.outputs[0],ti.inputs[0]); t_.links.new(ti.outputs[0],q.inputs['Base Color']); q.inputs['Roughness'].default_value=.12; q.inputs['Coat Weight'].default_value=.6
-    kutu((2.6,.86,.06),(0,-.72,.80),a if tip=='mermer' else b,.014); g=C1() if tip=='mermer' else a; kutu((2.5,.05,.76),(0,-1.08,.39),g,.012); kutu((2.6,.014,.02),(0,-1.152,.80),P,.003)
+        P=PR(); b=C2(); a=mermer('mr')
+    if tip=='maun': a=b=ahsap('mn',(72,20,14),(136,50,32),coat=.8); P=PR()
+    if tip=='oniks': P=PR(); b=mal('lk',(20,20,24),.16,0,1.); a=mermer('on',(22,62,52),(196,206,170),1.)
+    kutu((2.6,.86,.06),(0,-.72,.80),a if tip in('mermer','oniks') else b,.014); g=C1() if tip=='mermer' else b if tip=='oniks' else a; kutu((2.5,.05,.76),(0,-1.08,.39),g,.012); kutu((2.6,.014,.02),(0,-1.152,.80),P,.003)
     for sx in(-1,1): kutu((.95,.02,.54),(sx*.62,-1.11,.42),b,.014)
-    if tip in('siyah','mermer'):
+    if tip in('siyah','mermer','maun','oniks'):
         for sx in(-1,1):
             for q in((.95,.006,.012,0,.27),(.95,.006,.012,0,-.27),(.012,.006,.54,.47,0),(.012,.006,.54,-.47,0)): kutu((q[0],q[1],q[2]),(sx*.62+q[3],-1.124,.42+q[4]),P,.001)
 T_=.832; S_X=(8.4,990.1); S_Y=(6.7,420.7)
@@ -155,6 +159,7 @@ def cercevem():
     X,Y=-.54,-.68; P=mal('gm',(206,208,214),.22,1.); kutu((.17,.014,.22),(X,Y,T_+.115),P,.006,(-.22,0,.25)); H,W=440,340; y,x=np.mgrid[0:H,0:W].astype(np.float32); t=(y/H)[...,None]; a=np.array([184,206,226])*(1-t)+np.array([120,150,110])*t; 
     for cx,h,w,rk in((120,150,46,(70,62,84)),(212,176,42,(150,60,66)),(168,230,30,(206,178,96))): a[((x-cx)/w)**2+((y-(h+120))/130)**2<1]=rk; a[((x-cx)/(w*.52))**2+((y-h+30)/30)**2<1]=(206,160,128)
     bm=bpy.data.materials.new('ft'); t_,b_=dugum(bm); ti=t_.nodes.new('ShaderNodeTexImage'); ti.image=imaj('ft',cv2.GaussianBlur(a.clip(0,255).astype(np.uint8),(0,0),4)); t_.links.new(ti.outputs[0],b_.inputs['Base Color']); b_.inputs['Roughness'].default_value=.12; duzlem(.14,.19,(X+.002,Y-.0095,T_+.117),(math.pi/2-.22,0,.25),bm)
+from odaek import EK
 # ------------------------------------------------ katalog: ad -> (islev, tur)   tur: arka | masa (on plan) | ust (masanin ustu)
 ON_M=lambda:masa('ceviz')
 PARCA={'duvar_krem':(lambda:kabuk('krem'),'kabuk'),'duvar_lacivert':(lambda:kabuk('lacivert'),'kabuk'),'duvar_zumrut':(lambda:kabuk('zumrut'),'kabuk'),'duvar_ceviz':(lambda:kabuk('ceviz'),'kabuk'),
@@ -164,6 +169,7 @@ PARCA={'duvar_krem':(lambda:kabuk('krem'),'kabuk'),'duvar_lacivert':(lambda:kabu
  'koltuk_siyah':(lambda:koltuk((26,22,22)),'arka'),'koltuk_taba':(lambda:koltuk((122,66,34)),'arka'),'koltuk_bordo':(lambda:koltuk((92,20,30),True),'arka'),
  'masa_mese':(lambda:masa('mese'),'masa'),'masa_ceviz':(lambda:masa('ceviz'),'masa'),'masa_siyah':(lambda:masa('siyah'),'masa'),'masa_mermer':(lambda:masa('mermer'),'masa'),
  'ust_dosya':(dosya,'ust'),'ust_kalem':(kalem,'ust'),'ust_abajur':(abajur,'ust'),'ust_telefon':(telefon,'ust'),'ust_pirinc':(isimlik,'ust'),'ust_kristal':(lambda:isimlik(True),'ust'),'ust_cicek':(cicek,'ust'),'ust_cay':(cay,'ust'),'ust_satranc':(satranc,'ust'),'ust_kure':(masakure,'ust'),'ust_saat':(saatm,'ust'),'ust_cerceve':(cercevem,'ust')}
+PARCA.update(EK(globals()))
 def yap(ad):
     f,tur=PARCA[ad]; s=baslat(SP_); s.render.film_transparent=True
     if tur=='kabuk': isikla(); f(); s.render.film_transparent=False
@@ -174,6 +180,9 @@ def yap(ad):
             if tur=='ust' or True: o.is_shadow_catcher=True
         f(); isikla()
     if tur=='ust': r=s.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0.,1.,.09,.62   # masa ustu: yalniz masanin oldugu serit
+    if ad in('orta_ata','orta_cini','orta_saat','sol_bayrak','sol_ekran'): s.camera.data.dof.use_dof=False   # duvardaki portre, bayrak ve yazi net gorunsun
+    KU=next((v for k,v in {'orta_':(380,0,760,420),'sol_somine':(0,0,560,1120),'sol_ekran':(0,60,620,1120),'sol_':(0,60,480,520),'bayrak_turk':(640,40,980,1120),'yer_':(40,120,520,1120)}.items() if ad.startswith(k)),None)
+    if KU and ad!='bayrak_cift': r=s.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=KU[0]/1000,KU[2]/1000,1-KU[3]/1120,1-KU[1]/1120   # yalniz esyanin oldugu bolge cizilir
     im=ciz(TM); a=np.array(im)
     if tur!='kabuk':
         # golge yakalayicinin cok zayif kalintisini temizle
