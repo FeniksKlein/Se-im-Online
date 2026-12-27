@@ -5,11 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
-## 28.12.2026 — 2026.12.28-1 · KAPALI DENEME · KIRAATHANE: OYUNCULAR ARASI TAVLA (Ercan: "Paralı değil keyfi … Başla")
+## 28.12.2026 — 2026.12.28-1 · KIRAATHANE: OYUNCULAR ARASI TAVLA (Ercan: "Paralı değil keyfi … Başla")
 - **Kural:** para, kıdem ve bahis yok; yalnız puan (tek el 1, 3'lük 3, 5'lik 5), sıra ve unvan. Hamle süresi 45 sn, üst üste 3 kez dolan maçı kaybeder. Bir oyuncu aynı anda tek masada. Tabloya yazılmayan maç: 10 turdan kısa, aynı ikilinin gündeki 4. maçı, aynı cihazdan oynanan. Haftalık liste en az 5, genel ve il listesi en az 10 maç.
 - **Sunucu:** zarı atar, hamleyi denetler, süreyi tutar. SQL `zz_20261228_kiraathane.sql`; canlıda 3 migration (`kiraathane_1_tablolar_20261228`, `kiraathane_2_masa_20261228`, `kiraathane_3_ekran_cagrilari_20261228`). 36 işlevin md5 izi kaynakla aynı; canlıda geri alınan 56 turluk deneme maçı temiz.
 - **Ekran:** `kiraathane.js` (gölge kök, `window.KHT`), Toplum › Eğlence. Paketle bütün telefonlara iner; sunucu kapalıyken menüde görünmez.
-- **Görenler:** `oyun.kht_deneme` (şimdi yalnız FeniksKlein; ekranın altındaki Deneme bölümünden oyuncu eklenir). **Yayına alma:** `update oyun.kht_ayar set acik=true;` Kapatma: `false`. Yeni masayı durdurma: `yeni_masa=false`.
+- **Durum:** 28.12.2026 00:50'de bütün oyunculara açıldı (Ercan: "Yayına al"). Kapatma: `update oyun.kht_ayar set acik=false;` (menüden kalkar, veri silinmez, yalnız `oyun.kht_deneme` listesi görür). Yeni masayı durdurma: `yeni_masa=false`.
 - Test: `kiraathane_sunucu.js` (300 maç, hile denemeleri, JS–SQL kural karşılaştırması), `kiraathane_arayuz.js` (iki oyuncu + izleyici uçtan uca); ikisi de `kiraathane_taklit.sql` + SQL ile kurulan yerel "kht" veritabanını kullanır.
 
 ## 27.12.2026 — 2026.12.27-7 · "MECLİS'TE OY KULLAN" DOĞRUDAN OY PUSULASINI AÇAR (Ercan: "Direkt seçime atsın bu mecliste oy kullan tuşu")
