@@ -141,6 +141,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .masa b{display:block;font-weight:600;line-height:1.3}.masa small{color:var(--mut);font-size:14px}.masa .d{font-size:22px;color:var(--altin2)}
 .defter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
 .defter b{font-size:38px;display:block}.defter span{font-size:14px;color:var(--mut)}
+.ust{flex-wrap:wrap}#bekS{flex:1 0 100%;order:9;margin:6px 0 0;padding:7px 12px;border-radius:12px;background:rgba(61,220,151,.13);color:#A9F3CF;font-size:14px;line-height:1.3;font-weight:600;text-align:center}#bekS i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3DDC97;margin-right:7px}
 #oyun{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;max-width:760px;margin:auto;background:radial-gradient(120% 50% at 50% 45%,#1a1b30 0,transparent 70%)}
 .ust{display:flex;align-items:center;gap:4px;padding:4px 6px}.ust h2{flex:1;text-align:center;font-size:19px;font-weight:400;color:var(--txt2)}
 .ust button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--txt2)}
@@ -220,7 +221,7 @@ const HTML=`<div id="govde"><main id="salon">
 <main id="oyun" hidden>
   <div class="ust"><button type="button" id="cik" aria-label="Salona dön"><svg class="i"><path d="M14 5l-7 6 7 6"/></svg></button><h2><span id="bas"></span> <small id="iz"></small></h2>
     <button type="button" id="ses" aria-label="Ses"><svg class="i"><path d="M3 9v5h4l5 4V5L7 9z"/><path class="ac" d="M15.5 8.5a4 4 0 010 6M18 6a8 8 0 010 11"/></svg></button>
-    <button type="button" id="kur2" aria-label="Kurallar"><svg class="i"><circle cx="11" cy="11" r="9"/><path d="M8.600 8.600a2.500 2.500 0 114 2c-1 .7-1.600 1.200-1.600 2.200M11 15.800v.1"/></svg></button></div>
+    <button type="button" id="kur2" aria-label="Kurallar"><svg class="i"><circle cx="11" cy="11" r="9"/><path d="M8.600 8.600a2.500 2.500 0 114 2c-1 .7-1.600 1.200-1.600 2.200M11 15.800v.1"/></svg></button><p id="bekS" hidden><i></i>Odan açık, rakip bekleniyor</p></div>
   <div class="kisi rkp" id="k1"><div class="hal"><span class="yuz" id="ry"></span></div><div><b id="ra"></b><small id="rp"></small></div><i></i><span class="sayi d" id="s1">0</span><span class="balon" id="b1"></span></div>
   <div id="kap"><canvas id="tahta" role="img" aria-label="Tavla tahtası"></canvas><div id="ilan" aria-hidden="true"></div><div id="seyir"></div></div>
   <div class="kisi sen" id="k0"><div class="hal"><span class="yuz" id="by"></span></div><div><b id="ba">Sen</b><small id="bp"></small></div><button type="button" class="soz" id="soz" aria-label="Söz söyle"><svg class="i"><path d="M3 5h16v10H10l-4 4v-4H3z"/></svg></button><span class="sayi d" id="s0">0</span><span class="balon" id="b0"></span></div>
@@ -436,10 +437,11 @@ async function sureDoldu(){M.ih++;M.oto=true;if(M.ih>=3)return macBitti(1,'Üç 
 async function elBasla(){sira++;uc=[];Z=[];yazi=null;secili=null;mesgul=false;M.S=Motor.yeni();G=Motor.kop(M.S);M.bas=M.S;M.o=-1;M.sure=45;M.gec=[];faz('acilis');halka();kapa();await bekle(350);
   let a,b;do{a=rast();b=rast();await acilisZari(a,b)}while(a===b);await acilisSonuc(a,b);return tur(a>b?0:1)}
 function elBitti(o){const mars=!M.S.off[1-o];M.skor[o]+=mars?2:1;panel();if(M.skor[o]>=M.hd)return macBitti(o,mars?'Mars ile bitti.':'');M.faz='bitti';panel();halka();ezgi(o?[392,330]:[523,659,784]);
-  sayfa(`<h2>${o?(mars?'Mars oldun':'Eli kaybettin'):(mars?'Mars yaptın':'Eli aldın')}</h2><p>${mars?'Mars iki sayı yazar. ':''}Maç ${M.hd} sayıda biter.</p>${skr()}`,[['Sonraki el',()=>calis(elBasla()),1],['Antrenmanı bitir',()=>salon()]],1)}
+  sayfa(`<h2>${o?(mars?'Mars oldun':'Eli kaybettin'):(mars?'Mars yaptın':'Eli aldın')}</h2><p>${mars?'Mars iki sayı yazar. ':''}Maç ${M.hd} sayıda biter.</p>${skr()}`,[['Sonraki el',()=>calis(elBasla()),1],['Maçı bitir',()=>salon()]],1)}
 function macBitti(o,n){sira++;mesgul=false;M.faz='bitti';panel();halka();ezgi(o?[392,330,262]:[523,659,784,1047]);const m=M;
-  sayfa(`<h2>${o?'Maçı kaybettin':'Maçı kazandın'}</h2><p>${esc(n||'')} Antrenman maçları tabloya yazılmaz.</p>${skr()}`,[['Yeniden oyna',()=>antrenman(m.sv,m.hd),1],['Salona dön',()=>salon()]],1)}
-function antrenman(sv,hd){sira++;M={mod:'bot',sv,hd,skor:[0,0],ih:0,sure:45,faz:'acilis',gec:[],yol:[],z:[],S:Motor.yeni(),o:-1,izle:false,ad:['Sen',BOT[sv].a],kisa:['Sen','Rakip'],kad:[benKad(),null]};G=Motor.kop(M.S);Z=[];masaAc();calis(elBasla())}
+  sayfa(`<h2>${o?'Maçı kaybettin':'Maçı kazandın'}</h2><p>${esc(n||'')} Bilgisayara karşı maçlar tabloya yazılmaz.</p>${skr()}`,[['Yeniden oyna',()=>antrenman(m.sv,m.hd,m.bekle),1],[m.bekle?'Odana dön':'Salona dön',()=>salon()]],1)}
+/* bekle: odası rakip beklerken oynuyor (oyun_salonu.js odayı izler, biri oturunca gerçek masaya geçirir) */
+function antrenman(sv,hd,bekle){sira++;M={mod:'bot',bekle:!!bekle,sv,hd,skor:[0,0],ih:0,sure:45,faz:'acilis',gec:[],yol:[],z:[],S:Motor.yeni(),o:-1,izle:false,ad:['Sen',BOT[sv].a],kisa:['Sen','Rakip'],kad:[benKad(),null]};G=Motor.kop(M.S);Z=[];masaAc();calis(elBasla())}
 const skr=()=>`<div class="skr"><div>${yuzH(M.kad[0],M.ad[0])}<small>${esc(M.ad[0])}</small></div><span class="d">${M.skor[0]} – ${M.skor[1]}</span><div>${yuzH(M.kad[1],M.ad[1])}<small>${esc(M.ad[1])}</small></div></div>`;
 
 /* ---------- Gerçek rakip: zar, hamle denetimi, süre ve sıra sunucudadır ----------
@@ -536,7 +538,7 @@ function sozAc(){if(net()&&!M.j)return;sayfa(`<h2>Söz söyle</h2><div class="so
   $('kagit').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{kapa();const i=+b.dataset.s;if(net())rpc('kht_soz',{p_masa:M.id,p_kod:i}).then(tazele,x=>bildir(hataM(x)));else balon(0,SOZ[i])})}
 const oyundaMi=()=>!!M&&!M.izle&&M.faz!=='bitti'&&M.faz!=='bekliyor';
 function cikSor(){if(!M||M.izle||M.faz==='bitti'||M.faz==='bekliyor')return salon();
-  if(!net())return sayfa('<h2>Antrenman bitsin mi?</h2>',[['Oyuna devam et',null,1],['Bitir',()=>salon()]]);const m=M;
+  if(!net())return sayfa(`<h2>Maç bitsin mi?</h2>${M.bekle?'<p>Odan açık kalır, rakip beklemeye devam edersin.</p>':''}`,[['Oyuna devam et',null,1],['Bitir',()=>salon()]]);const m=M;
   sayfa('<h2>Masadan kalkıyor musun?</h2><p>Salona bakıp dönebilirsin ama süren işlemeye devam eder. Pes edersen maçı kaybedersin.</p>',[['Oyuna devam et',null,1],['Salona bak',()=>salon()],['Pes et',()=>calis(rpc('kht_kalk',{p_masa:m.id}).then(j=>{if(M===m)netAl(j)}))]])}
 /* Davet: ada göre arama, dokununca çağrı gider */
 function davetAc(masa,hd){sayfa(`<h2>Oyuncu davet et</h2><p>Adını yaz, listeden dokun. Bildirimi hemen gider.</p><input id="dvAra" type="search" placeholder="Oyuncu adı" aria-label="Oyuncu adı" autocomplete="off"><div id="dvL"></div>`,[['Kapat']]);let no=0,t=0;const al=async()=>{const n=++no,q=$('dvAra')&&$('dvAra').value.trim();if(!q||q.length<2){if($('dvL'))$('dvL').innerHTML='';return}
@@ -549,7 +551,7 @@ function antrenmanAc(){let sv=1;sayfa(`<h2>Antrenman</h2><p>Bilgisayara karşı 
 /* ---------- Salon ---------- */
 let S=null,sekme='masalar',srT='hafta',sr=null,sNo=0;
 const hdSec=()=>+(kok.querySelector('[name=hd]:checked')||{value:3}).value;
-function masaAc(){$('salon').hidden=true;$('oyun').hidden=false;kapa();$('bas').textContent=M.hd===1?'Tek el':M.hd===5?"5'lik maç":"3'lük maç";$('iz').textContent='';$('soz').hidden=false;$('ilan').classList.remove('ac');kisiYaz();g=null;boy();panel();halka()}
+function masaAc(){$('salon').hidden=true;$('oyun').hidden=false;kapa();$('bas').textContent=M.hd===1?'Tek el':M.hd===5?"5'lik maç":"3'lük maç";$('iz').textContent='';$('bekS').hidden=!M.bekle;$('soz').hidden=false;$('ilan').classList.remove('ac');kisiYaz();g=null;boy();panel();halka()}
 function kisiYaz(){$('ra').textContent=M.ad[1];$('ba').textContent=M.ad[0];$('ry').outerHTML=yuzH(M.kad[1],M.ad[1]).replace('class','id="ry" class');$('by').outerHTML=yuzH(M.kad[0],M.ad[0]).replace('class','id="by" class');yuzler()}
 /* Yeni Oyun Salonu (oyun_salonu.js) açıksa masadan çıkınca oraya dönülür; kapalıysa eski salon çalışır. */
 let salonF=oku('kht-salon',false)===true,sonS=null;const yeniMi=()=>salonF&&!!window.SALON;
@@ -599,11 +601,13 @@ function vur(){if(!kok||document.hidden)return;const s=performance.now(),gc=s-tz
   if(!$('perde').hidden||!['zar','oyna','onay'].includes(M.faz))return;M.sure=Math.max(0,M.sure-.25);halka();if(M.sure===10)tik(700,.3);if(M.sure<=0&&!mesgul)calis(sureDoldu())}
 let ozetP=null,ozetS=0,gorunur=oku('kht-gorunur',false)===true;
 const KHT=window.KHT={
-  ac(id){if(kok)KHT.kapat();try{if(typeof modalKapat==='function')modalKapat()}catch{}S=null;sekme='masalar';if(!id&&yeniMi())return SALON.don();kur();sesAc();if(id){$('salon').hidden=true;gir(id)}else salon()},
+  ac(id,soz){if(kok)KHT.kapat();try{if(typeof modalKapat==='function')modalKapat()}catch{}S=null;sekme='masalar';if(!id&&yeniMi())return SALON.don();kur();sesAc();if(id){$('salon').hidden=true;gir(id);if(soz)bildir(soz)}else salon()},
   kapat(){if(!kok)return;sira++;kanalKapat();clearInterval(saat);if(ro)ro.disconnect();document.removeEventListener('keydown',tus);document.removeEventListener('visibilitychange',gorundu);const ev=document.getElementById('khtEv');if(ev)ev.remove();kok=null;M=null;g=null;zemin=null;T=null;ozetP=null;try{document.documentElement.style.overflow=''}catch{}kart()},
   geri(){if(!kok)return false;if(!$('perde').hidden){if(!zorunlu)kapa();return true}if(M)cikSor();else if(yeniMi())salon();else KHT.kapat();return true},
   acikMi:()=>!!kok,kural:KURAL,salonMu:()=>salonF,sonOzet:()=>sonS,
-  antrenman(sv,hd){if(kok)KHT.kapat();kur();sesAc();antrenman(sv,hd)},
+  antrenman(sv,hd,bekle){if(kok)KHT.kapat();kur();sesAc();antrenman(sv,hd,bekle)},
+  botMu:()=>!!kok&&!!M&&M.mod==='bot',
+  bekleBitti(){if(kok&&M&&M.bekle){M.bekle=false;$('bekS').hidden=true;bildir('Odan kapandı. Maçına devam edebilirsin.')}},
   /* Menüde görünsün mü? Sunucu kapalıyken hiçbir oyuncuya görünmez. Yarım saatte bir sorulur. */
   varMi(){KHT.ozet();return gorunur},
   ozet(z){if(ozetP&&(!z&&performance.now()-ozetS<18e5||performance.now()-ozetS<3e4))return ozetP;try{if(typeof API==='undefined'||!API||!benKad())return Promise.resolve(null)}catch{return Promise.resolve(null)}

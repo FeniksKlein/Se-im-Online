@@ -28,10 +28,10 @@ const YUZ={FeniksKlein:"K1~e05~2~geri~0~kisa~e1.0~ea1.0~es1.0~~ekr.0~~~",ayse:"K
  await e.locator('[data-i=kural]').click();await bek(e,300);await foto(e,'3_kural');await e.locator('[data-i=perdeK]').click();
  // 3) Oda kur ve davet
  await e.locator('[data-i=kur]').click();await bek(e,300);await e.locator('#odaAd').fill('Ege akşamları');await e.locator('.kagit [data-h="1"]').click();await e.locator('[data-k="1"]').click();await foto(e,'4_oda_kur');await e.locator('[data-i=odaAc]').click();await bek(e,1500);assert.equal(await ek(e),'oda');await foto(e,'5_oda_bos');
- await e.locator('.ana[data-i=davet]').click();await bek(e,900);assert.equal(await e.locator('.kd').count(),3);await foto(e,'6_davet');await e.locator('#ara').fill('Ayşe');await bek(e,800);assert.equal(await e.locator('.kd').count(),1);assert.match(await e.locator('.kd b').innerText(),/Ayşe Deneme/);await foto(e,'6_ara');await e.locator('#ara').fill('veli');await bek(e,800);
+ await e.locator('.duo [data-i=davet]').click();await bek(e,900);assert.equal(await e.locator('.kd').count(),3);await foto(e,'6_davet');await e.locator('#ara').fill('Ayşe');await bek(e,800);assert.equal(await e.locator('.kd').count(),1);assert.match(await e.locator('.kd b').innerText(),/Ayşe Deneme/);await foto(e,'6_ara');await e.locator('#ara').fill('veli');await bek(e,800);
 
  // davet: Ayşe salonda değil, üstten kart gelir; Veli'ye de gider
- await e.locator('.kd [data-c=veli]').click();await bek(e,1200);assert.equal(await ek(e),'oda');await foto(e,'7_oda_cagrildi');await e.locator('.ana[data-i=davet]').click();await bek(e,600);await e.locator('[data-c=ayse]').click();await bek(e,900);
+ await e.locator('.kd [data-c=veli]').click();await bek(e,1200);assert.equal(await ek(e),'oda');await foto(e,'7_oda_cagrildi');await e.locator('.duo [data-i=davet]').click();await bek(e,600);await e.locator('[data-c=ayse]').click();await bek(e,900);
  await a.evaluate(()=>SALON.davetBak());await a.waitForSelector('#salonBant');await bek(a,400);assert.match(await a.locator('#salonBant').innerText(),/Ercan Öztürk seni tavlaya çağırıyor/);await foto(a,'8_bant');
  await v.evaluate(()=>SALON.ac());await v.waitForSelector('.tam');await bek(v,1500);await foto(v,'9_cagri_320');await v.locator('.tam [data-i=red]').click();await bek(v,600);await foto(v,'10_lobi_320');
  await a.locator('#salonBant [data-e]').click();await bek(a,1500);await bek(e,1200);assert.equal(await e.evaluate(()=>KHT._().M&&KHT._().M.id),await a.evaluate(()=>KHT._().M&&KHT._().M.id));await foto(e,'11_masa');
@@ -49,6 +49,21 @@ const YUZ={FeniksKlein:"K1~e05~2~geri~0~kisa~e1.0~ea1.0~es1.0~~ekr.0~~~",ayse:"K
  await e.locator('#cik').click();await e.getByText('Salona bak',{exact:true}).click();await bek(e,1000);assert.match(await e.locator('.cagri').innerText(),/sürüyor/);await foto(e,'18_lobi_masam');await e.locator('.cagri .ana').click();await bek(e,1000);await e.locator('#cik').click();await e.getByText('Pes et').click();await bek(e,1000);await e.getByText('Salona dön').click();
  await c.evaluate(()=>{const k=KHT._().kok;(k.getElementById('kagit').querySelector('button')||{click(){}}).click()});await bek(c,900);if(await c.evaluate(()=>KHT.acikMi()))await c.evaluate(()=>KHT.geri());await bek(c,900);assert.equal(await ek(c),'lobi');
  await c.locator('[data-i=sessiz]').click();await bek(c,800);assert.equal(await c.locator('[data-i=sessiz]').getAttribute('aria-checked'),'true');await foto(c,'19_alt');await c.locator('[data-i=antren]').click();await bek(c,300);await foto(c,'20_antren');await c.locator('[data-v="1"]').click();await bek(c,900);assert.equal(await c.evaluate(()=>KHT._().M.mod),'bot');await c.locator('#cik').click();await c.getByText('Bitir',{exact:true}).click();await bek(c,900);assert.equal(await ek(c),'lobi');
+ // 7b) Beklerken bilgisayarla oyna: oda açık kalır, çıkınca odaya dönülür, rakip oturunca gerçek maça geçilir
+ const M=p=>p.evaluate(()=>{const m=KHT._().M;return m&&{mod:m.mod,bekle:!!m.bekle,id:m.id}});
+ for(const p of[a,e])if(await p.evaluate(()=>KHT.acikMi())){await p.evaluate(()=>{KHT.kapat();SALON.don()});await bek(p,900)}
+ if(await v.evaluate(()=>KHT.acikMi()))await v.evaluate(()=>{KHT.kapat();SALON.don()});await bek(v,900);assert.equal(await v.evaluate(()=>SALON.acikMi()),true);
+ await v.locator('[data-i=hemen]').click();await bek(v,1000);assert.equal(await ek(v),'oda');await foto(v,'21_oda_bot_320');await v.locator('.bot').click();await bek(v,300);await foto(v,'22_seviye_320');await v.locator('[data-v="0"]').click();await bek(v,2500);
+ assert.deepEqual(await M(v),{mod:'bot',bekle:true,id:undefined});assert.equal(await v.locator('#bekS').isVisible(),true);await foto(v,'23_bot_bekle_320');
+ await v.evaluate(()=>KHT.geri());await bek(v,300);await v.getByText('Bitir',{exact:true}).click();await bek(v,900);assert.equal(await ek(v),'oda','bilgisayardan çıkınca odaya dönülmeli');
+ await v.locator('.bot').click();await v.locator('[data-v="1"]').click();await bek(v,1200);
+ const vm=await v.evaluate(()=>SALON._().masa.id);await e.evaluate(()=>window.__sin());await bek(e,2600);await e.locator(`.mac[data-m="${vm}"]`).click();await bek(e,1200);await bek(v,1500);assert.deepEqual(await M(v),{mod:'net',bekle:false,id:vm});assert.equal(await v.locator('#bekS').isVisible(),false);await foto(v,'24_gercek_320');
+ await e.locator('#cik').click();await e.getByText('Pes et').click();await bek(e,1000);await e.getByText('Salona dön').click();await v.getByText('Salona dön').click();await bek(v,900);await bek(e,900);
+ // odasız bilgisayar maçı sırasında davet gelir: kart çıkar, kabul edince gerçek masaya geçer
+ await foto(e,'25_lobi');await e.locator('.bot').click();await bek(e,300);await foto(e,'26_seviye');await e.locator('[data-v="2"]').click();await bek(e,900);assert.equal((await M(e)).bekle,false);
+ await v.locator('[data-i=kur]').click();await v.locator('[data-k="1"]').click();await v.locator('[data-i=odaAc]').click();await bek(v,900);await v.locator('.duo [data-i=davet]').click();await bek(v,900);await v.locator('[data-c=FeniksKlein]').click();await bek(v,900);
+ await e.evaluate(()=>{SALON._z=0;return SALON.davetBak()});await e.waitForSelector('#salonBant');await foto(e,'27_bot_davet');await e.locator('#salonBant [data-e]').click();await bek(e,1200);await bek(v,900);assert.equal((await M(e)).mod,'net');assert.equal((await M(v)).id,(await M(e)).id);
+ await e.locator('#cik').click();await e.getByText('Pes et').click();await bek(e,900);await e.getByText('Salona dön').click();await v.getByText('Salona dön').click();await bek(v,800);
  for(const p of[e,v,c]){const t=await p.evaluate(()=>{const k=SALON._().kok;if(!k)return 0;const g=k.getElementById('kay');return g?g.scrollWidth-g.clientWidth:0});assert.ok(t<=1,'yatay taşma '+t)}
  assert.equal(await c.evaluate(()=>{const r=SALON.geri();return r&&!SALON.acikMi()&&document.documentElement.style.overflow===''}),true);
  // 8) Kapatma anahtarı: eski Kıraathane geri gelir

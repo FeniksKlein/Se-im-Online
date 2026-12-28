@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-4 · OYUN SALONU: BİLGİSAYARA KARŞI OYNAMA (Ercan: "Bilgisayara karşı oynama seçeneği gelsin, sonra oyun salonu'nu o konuştuğumuz yere taşı ve yayına al")
+- **Sebep:** açılıştan sonraki ilk 1,5 saatte 24 masanın 20'si rakip gelmeden, çoğu 1 dakika dolmadan kapandı.
+- **Lobide** "Bilgisayara karşı oyna" (Çırak, Kalfa, Usta; seçim telefonda hatırlanır). Tabloya yazılmaz; telefonda döner, sunucuya yük getirmez.
+- **Odada** "Beklerken bilgisayarla oyna": oda açık kalır, masanın üstünde "Odan açık, rakip bekleniyor" yazar; rakip oturunca bilgisayar maçı bırakılıp gerçek masaya geçilir; çıkınca odaya dönülür. Bilgisayarla oynarken gelen davet üstten kart olarak çıkar.
+- **Kod:** `oyun_salonu.js` `ek='bot'`; `kiraathane.js` `antrenman(sv,hd,bekle)`, `KHT.botMu`, `KHT.bekleBitti`, `KHT.ac(id, soz)`. Sunucu değişmedi.
+- **Yer:** Oyun Salonu'nun tek girişi Sohbet › Kanallar, Türkiye Meydanı'nın altı. Toplum › Eğlence'deki ikinci giriş kaldırıldı (`salon=false` yapılırsa eski "Kıraathane" satırı orada yeniden görünür).
+
 ## 28.12.2026 — 2026.12.28-3 · SOHBET'E "DESTEK" SEKMESİ (Ercan: "Şu bende [Mod] yazıyor ya, orayı oyunculara destek hattı yap, desteği oraya taşı")
 - **Oyuncu:** Sohbet'te Özel · Kanallar · **Destek**. Sekmede 9 konu düğmesi + Taleplerim; okunmamış yanıt varsa sekmede sayı çıkar ve talepler üste geçer. Kanallar listesindeki "Yardım ve destek" satırı kalktı.
 - **Görevli:** Mod sekmesi olan görevlide değişen yok; yardım satırı Kanallar'ın sonunda kalır. Nöbet yetkisi olmayan görevlide Destek çıkar.
