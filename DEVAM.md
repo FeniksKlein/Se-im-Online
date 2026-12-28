@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-9 · BÜYÜK DUVAR HERKESTEN GİZLENDİ (Ercan: "Bunu herkese yayından kaldır, yanlış yapmışsın" · "Yani gizle herkesten")
+- **Hata:** `kht_ayar.oyunlar`'a 'duvar' eklenince sunucu duvarı bütün telefonlara birden açtı. Yeni paketi almamış telefonlar (-6, -7) duvarın sayfasını tanımadığı için "Büyük Duvar" başlığının altında tavla masalarını gösterdi.
+- **Şimdi:** canlıda `oyunlar='{tavla}'`. `oyun_salonu.js` `OYUN[].gizli:1` olan oyun kapalıyken listede, "Salonda neler var?"da ve sayfa olarak hiç görünmez (`gorO`). Tek sayıda oyun kalınca ilk kart iki sütun kaplar. Duvarın tabloları ve kodu duruyor; kimse kare boyamamıştı.
+- **Yeniden açmadan önce:** Ercan'ın onayı şart. Eski telefonlar aynı hatayı göstermesin diye yeni oyun, `oyunlar` listesine eklenmeden önce sürüm denetimi ister (sunucu yalnız yeni paketi olan telefona 'duvar' döndürmeli).
+
 ## 28.12.2026 — 2026.12.28-8 · BÜYÜK DUVAR (Oyun Salonu'nun 2. oyunu; Ercan: "Tüm oyunları sırası ile yapmaya başla yayına al … oynamayan oyuncular da izleyebilsin")
 - **Oyun:** 128x128 ortak duvar, 16 renk. 20 dakikada 1 kare hakkı, en çok 12 (`oyun.dvr_ayar`). Ay bitince duvar müzeye kalkar, yenisi açılır (`dvr_tick`, 5 dk'da bir). İlk duvar 31.01.2027'ye kadar. Para ve kıdem yok.
 - **Seyirci:** "İzle" hak harcamaz; kamera son boyanan yere kendiliğinden gider, kimin boyadığı yazar.
