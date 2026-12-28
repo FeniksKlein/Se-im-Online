@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-12 · BÜYÜK DUVAR DENGESİ (Ercan: "Kare sayısı çok fazla olmasın server kasmasın, süre de ne çok uzun ne çok kısa, dengeyi sen kur")
+- `hak_sn=20`, `en_ilk=150` (22.500 kare), %70'te 50 büyür, `en_son=250` (62.500). -11'deki 15 sn ve 200/300 yerine. Hâlâ yalnız Ercan görüyor.
+
 ## 28.12.2026 — 2026.12.28-11 · BÜYÜK DUVAR: BEKLEME 15 SANİYE (Ercan: "Süreyi 5 dakika değil 10-15 saniye falan yap")
 - `dvr_ayar.hak_sn=15` (hak_dk kullanılmıyor). Süre kısalınca tuval 200x200 = 40.000 kareyle başlar (`en_ilk`), %70'te 50 büyür, en çok 300x300.
 - Hızlı oynanış: boyayınca palet kapanmaz, son renk seçili kalır, beklerken sıradaki kare seçilebilir. Hâlâ yalnız Ercan görüyor; açma adımları -10 başlığında.

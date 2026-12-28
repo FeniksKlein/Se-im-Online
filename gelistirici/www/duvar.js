@@ -1,13 +1,13 @@
 /* =====================================================================
    28.12.2026 · BÜYÜK DUVAR (window.DVR): r/place düzeninde tek ortak tuval (Ercan: "Oda kurmaya gerek yok, tek bir tuval, pixel pixel … aynı r/place mantığı")
    - Sunucu: sql/zz_20261228_buyuk_duvar.sql (dvr_*). Giriş: Oyun Salonu listesindeki kart doğrudan tuvali açar.
-   - Kareye dokun › renk seç › Boya › geri sayım. Tuval 200x200 başlar, doldukça büyür; boyut (N) hep sunucudan gelir.
+   - Kareye dokun › renk seç › Boya › geri sayım. Tuval 150x150 başlar, doldukça büyür; boyut (N) hep sunucudan gelir.
    - Resim bir kez alınır (dvr_ac_ekran), sonra yalnız değişen kareler sorulur (dvr_fark, 4-12 sn; ekran gizliyken sorulmaz).
    ===================================================================== */
 (function(){
 'use strict';
 if(window.DVR||!window.OYK)return;
-const{esc,rpc,ag,oku,yaz,hataM,I,yuv,tek,izin,once,ilkAd}=OYK;let N=200;
+const{esc,rpc,ag,oku,yaz,hataM,I,yuv,tek,izin,once,ilkAd}=OYK;let N=150;
 const R=[null,['Beyaz','#FFFFFF'],['Gri','#8E959C'],['Siyah','#15161C'],['Kahverengi','#8F5B34'],['Kırmızı','#E30A17'],['Turuncu','#FF8B1F'],['Sarı','#FFD635'],['Ten','#FFC49B'],['Yeşil','#35BF5C'],['Koyu yeşil','#0B7A44'],['Turkuaz','#27C5D9'],['Mavi','#2F78FF'],['Lacivert','#1D2F8C'],['Mor','#7B46E3'],['Pembe','#FF7DB4'],['Bordo','#86132F']];
 const RGB=R.map(r=>r?[1,3,5].map(i=>parseInt(r[1].slice(i,i+2),16)):[255,255,255]);
 const CSS=`#g{--r:#A796FF;background:#171A26}

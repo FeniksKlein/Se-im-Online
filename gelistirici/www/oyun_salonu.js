@@ -13,7 +13,7 @@ if(window.SALON)return;
 const ADRES=(window.SALON_ADRES||'https://feniksklein.github.io/Se-im-Online/salon/');
 const OYUN=[
  {id:'tavla',ad:'Tavla',kisa:'Tavla',soz:'Çayını al, zarını at',anlat:'Bir oyuncuya ya da bilgisayara karşı oynarsın. Zarı oyun atar, kimse değiştiremez.',renk:'#FFB35C',z:['#8A4A1E','#24100A']},
- {id:'duvar',gizli:1,ad:'Büyük Duvar',kisa:'Duvar',soz:'Tek tuval, bütün oyuncular',anlat:'Bütün oyuncuların kare kare boyadığı tek bir tuval. 15 saniyede bir kare boyarsın; bayrak, yazı ya da resim yapmak için birlikte çalışırsınız.',renk:'#A796FF',z:['#5846B4','#140F30']},
+ {id:'duvar',gizli:1,ad:'Büyük Duvar',kisa:'Duvar',soz:'Tek tuval, bütün oyuncular',anlat:'Bütün oyuncuların kare kare boyadığı tek bir tuval. 20 saniyede bir kare boyarsın; bayrak, yazı ya da resim yapmak için birlikte çalışırsınız.',renk:'#A796FF',z:['#5846B4','#140F30']},
  {id:'manset',ad:'Kulaktan Kulağa Manşet',kisa:'Manşet',soz:'Yaz, çiz, tahmin et',anlat:'Biri bir manşet yazar, sıradaki onu çizer, ondan sonraki çizime bakıp ne yazdığını tahmin eder. Sonunda manşetin neye döndüğünü hep birlikte görürsünüz.',renk:'#6FD6FF',z:['#1C6E94','#0A1C2C']},
  {id:'tercuman',ad:'Tercüman',kisa:'Tercüman',soz:'Lider konuşacak, sen uyduracaksın',anlat:'Yabancı lider uydurma bir dilde konuşur, tercümanlar ne dediğini uydurur. En çok güldüren çeviriyi oyuncular seçer.',renk:'#FF7F96',z:['#A02A48','#2A0814']}];
 const HD={1:'Tek el',3:"3'lük maç",5:"5'lik maç"},ODA=['Akşam tavlası','Demli çay masası','Şeş beş','Kapı gıcırtısı','Mars mevsimi'];
