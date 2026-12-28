@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.28-11', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.28-12', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -147428,9 +147428,9 @@ end $yetki$;
 -- 28.12.2026 (2. hâli) · r/place düzeni (Ercan: "Oda kurmaya gerek yok, tek bir tuval, pixel pixel … r/place mantığı olsun, kare sayısını sen belirle aktif oyuncu sayılarına göre")
 -- KALICI KURALLAR
 --  1) Para, kıdem ve bahis yoktur. Hak satılmaz.
---  2) Tek ortak tuval. Herkes izler. Boyayan hak_sn saniye bekler (15; Ercan 28.12: "5 dakika değil 10-15 saniye"), hak birikmez (hak_en = 1).
---  3) Tuval boş ve beyaz başlar: 200 x 200 = 40.000 kare. Gerekçe (28.12.2026): günde ~1.140 giren oyuncu; ~4'te biri günde ~60 kare (15 dakika) boyarsa günde ~17.000 kare.
---     Karelerin %70'i dolunca kendiliğinden her kenardan 50 kare büyür (dvr_buyu), en çok 300 x 300. Eski kareler yerinde kalır.
+--  2) Tek ortak tuval. Herkes izler. Boyayan hak_sn saniye bekler (20; Ercan 28.12: "5 dakika değil 10-15 saniye" › "ne çok uzun ne çok kısa, dengeyi sen kur"), hak birikmez (hak_en = 1).
+--  3) Tuval boş ve beyaz başlar: 150 x 150 = 22.500 kare (Ercan: "kare sayısı çok fazla olmasın, server kasmasın"). Gerekçe: günde ~1.140 giren oyuncu; ~4'te biri günde 15 dakika boyarsa günde ~12.800 kare.
+--     Karelerin %70'i dolunca kendiliğinden her kenardan 50 kare büyür (dvr_buyu), en çok 250 x 250. Eski kareler yerinde kalır.
 --  4) Tuval satır satır saklanır: aynı anda boyayanlar birbirini bekletmez, her boyama yalnız bir satırı yazar.
 --  5) Telefon tuvali bir kez bütün alır, sonra yalnız değişen kareleri sorar (dvr_fark, 4-12 sn).
 --  6) Ay bitince tuval müzeye kalkar, yenisi açılır (dvr_tick). İlk tuval 31.01.2027'ye kadar.
@@ -147439,10 +147439,10 @@ end $yetki$;
 -- Açma: update oyun.kht_ayar set oyunlar = oyunlar || '{duvar}' where not 'duvar' = any(oyunlar);  Kapatma: update oyun.kht_ayar set oyunlar = array_remove(oyunlar,'duvar');  Boyamayı durdurma: update oyun.dvr_ayar set boyama=false;
 create table if not exists oyun.dvr_ayar (id boolean primary key default true check (id), boyama boolean not null default true, hak_dk int not null default 5, hak_en int not null default 1);
 insert into oyun.dvr_ayar(id) values (true) on conflict do nothing;
-alter table oyun.dvr_ayar add column if not exists hak_sn int not null default 15 check (hak_sn > 0);   -- bekleme budur; hak_dk artık kullanılmaz
-alter table oyun.dvr_ayar add column if not exists en_ilk int not null default 200;
-alter table oyun.dvr_ayar alter column en_ilk set default 200;
-alter table oyun.dvr_ayar add column if not exists en_son int not null default 300;
+alter table oyun.dvr_ayar add column if not exists hak_sn int not null default 20 check (hak_sn > 0);   -- bekleme budur; hak_dk artık kullanılmaz
+alter table oyun.dvr_ayar add column if not exists en_ilk int not null default 150;
+alter table oyun.dvr_ayar alter column en_ilk set default 150;
+alter table oyun.dvr_ayar add column if not exists en_son int not null default 250;
 alter table oyun.dvr_ayar add column if not exists min_surum text not null default '2026.12.28-11';
 alter table oyun.dvr_ayar alter column hak_dk set default 5, alter column hak_en set default 1;
 update oyun.dvr_ayar set hak_dk = 5, hak_en = 1 where hak_dk = 20 and hak_en = 12;   -- ilk hâlin ayarı
