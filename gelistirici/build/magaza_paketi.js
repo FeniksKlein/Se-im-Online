@@ -16,6 +16,9 @@ const acilis = path.join(kaynak, 'acilis');
 for (const ad of ['meclis', 'kursu', 'muhur', 'sandik']) for (const t of ['dik', 'genis'])
   if (!fs.existsSync(path.join(acilis, `${ad}-${t}.webp`))) throw new Error('Açılış görseli eksik: ' + ad + '-' + t);
 fs.cpSync(acilis, path.join(hedef, 'acilis'), { recursive: true });
+// 29.12.2026: Meydan'ın iki ana görünümü pakette durur (ilk ekran beklemesin); bina fotoğrafları Pages'ten gelir
+fs.mkdirSync(path.join(hedef, 'meydan'), { recursive: true });
+for (const ad of ['gun_ana.webp', 'aksam_ana.webp']) fs.copyFileSync(path.join(kaynak, 'meydan', ad), path.join(hedef, 'meydan', ad));
 let html = fs.readFileSync(path.join(kok, 'gelistirici/dist/index.html'), 'utf8');
 const surum = fs.readFileSync(path.join(kok, 'gelistirici/SURUM'), 'utf8').trim();
 const cdn = /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\/dist\/umd\/supabase\.min\.js"><\/script>/;

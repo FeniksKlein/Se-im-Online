@@ -500,10 +500,12 @@
   }
 
   /* ------------------------------------------------------------------ Cevap gövdesi */
-  function yolHtml(yol) { return yol ? '<span class="ym-yol">Yol: <b>' + esc(yol) + "</b></span>" : ""; }
+  // 29.12.2026: yeni ana ekranda "alt menüyü kaydır" anlatımları Meydan'a göre okunur (meydan.js)
+  function mdYol(t) { return window.SO_MEYDAN ? SO_MEYDAN.yol(t) : t; }
+  function yolHtml(yol) { return yol ? '<span class="ym-yol">Yol: <b>' + esc(mdYol(yol)) + "</b></span>" : ""; }
   function cevapHtml(q, on) {
     var g = GIT[q.git], g2 = q.git2 && GIT[q.git2];
-    return '<div class="ym-c"><ol>' + q.a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" + yolHtml(q.yol) +
+    return '<div class="ym-c"><ol>' + q.a.map(function (x) { return "<li>" + esc(mdYol(x)) + "</li>"; }).join("") + "</ol>" + yolHtml(q.yol) +
       (g ? '<button type="button" class="btn" data-ym-git="' + esc(q.git) + '">' + esc(g[0]) + " ›</button>" : "") +
       (g2 ? '<button type="button" class="btn ikinci" data-ym-git="' + esc(q.git2) + '">' + esc(g2[0]) + " ›</button>" : "") + "</div>";
   }

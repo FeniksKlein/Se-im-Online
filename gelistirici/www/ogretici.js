@@ -223,7 +223,10 @@
 
   /* ------------------------------------------------------------------ Ortak hedefler */
   var menuAcik = function () { var m = document.getElementById('paMenu'); return !!(m && !m.hidden && m.querySelector('.pa-cekmece')); };
-  var NAV = function (re) { return { sec: 'nav.sekmeler button, nav.pa-nav button', metin: re }; };
+  // 29.12.2026: yeni ana ekranda (meydan.js) alt çubukta olmayan bölümün binası gösterilir
+  var NAV = function (re) { return { sec: 'nav.sekmeler button, nav.pa-nav button, #icerik .md-b', metin: re }; };
+  var MD = function () { return !!(window.SO_MEYDAN && SO_MEYDAN.acik()); };
+  var NEREDE = function () { return MD() ? 'Meydan\'daki bina.' : 'Alt menüde.'; };
   var KARO = function (re) { return { sec: '.pa-cekmece .pa-karo', metin: re }; };
   var menuAcAdim = function (metin) {
     return { hedef: '.pa-nav .pa-orta, nav.sekmeler .pa-orta, #app>header .am-ust-menu', dokun: true, baslik: 'Önce Menü', metin: metin || (window.SO_ALT_MENU ? (innerWidth < 760 ? 'Üst çubuğun en sağındaki dört kareli düğme Menü; oyunun bütün bölümleri ve arama burada. Dokun.' : 'Alt menünün sağındaki Menü; oyunun bütün bölümleri ve arama burada. Dokun.') : 'Alt menünün ortasındaki Menü; oyunun bütün bölümleri burada. Dokun.'),
@@ -236,6 +239,12 @@
   var gundemeDon = async function () {
     var dx = Dx(); if (menuAcik()) { var k = fn('soPaMenuKapat'); if (k) k(); await bekle(250); }
     if (!dx || dx.sekme !== 'gundem' || (dx.yigin && dx.yigin.length)) { sekme('gundem'); await bekle(700); }
+  };
+
+  var evdeDon = async function () {
+    if (!MD()) return gundemeDon();
+    var dx = Dx(); if (menuAcik()) { var k = fn('soPaMenuKapat'); if (k) k(); await bekle(250); }
+    if (!dx || dx.sekme !== 'meydan' || (dx.yigin && dx.yigin.length)) { sekme('meydan'); await bekle(500); }
   };
 
   /* ------------------------------------------------------------------ 2) Karşılama turları */
@@ -251,7 +260,7 @@
         { hedef: '#app > header .sh-ust-dm, #sohbetSekme', baslik: 'Özel mesajlar', metin: 'Oyunculardan gelen özel mesajlar. Pazarlık ve ittifaklar burada konuşulur.' },
         { hedef: '#app > header .rh-soru', baslik: '? — Nasıl yapılır?', metin: 'Bir şeyi bulamazsan her ekrandaki ? düğmesine bas, sorunu yaz: nasıl yapıldığını anlatır ve seni oraya götürür.' },
         { hedef: NAV(/^Devlet/), baslik: 'Devlet', metin: 'Cumhurbaşkanı, kabine, bakanlıklar, kanunlar. Bir makamın olunca işlemlerin de burada.' },
-        { hedef: '.pa-nav .pa-orta, nav.sekmeler .pa-orta, #app>header .am-ust-menu', baslik: 'Menü — her şey burada', metin: window.SO_ALT_MENU ? 'Alt menüyü sağa sola kaydır: Meclis, Parti, Seçim, Medya, Toplum ve Hesabım sekmeleri her konudaki bölümleri toplar. Bulamazsan ' + (innerWidth < 760 ? 'üstteki dört kareli ' : 'bu ') + 'Menü\'de ara.' : 'Partiler, Meclis, Adliye, Kürsü, Türkiye haritası, Dernekler, Hayat, Mağaza… Aradığın bölüm yoksa Menü\'ye bak.' },
+        { hedef: '.pa-nav .pa-orta, nav.sekmeler .pa-orta, #app>header .am-ust-menu', baslik: 'Menü — her şey burada', metin: MD() ? 'Bütün bölümler alt menüdeki Meydan\'da birer bina olarak durur. Bulamazsan üstteki dört kareli Menü\'de ara.' : window.SO_ALT_MENU ? 'Alt menüyü sağa sola kaydır: Meclis, Parti, Seçim, Medya, Toplum ve Hesabım sekmeleri her konudaki bölümleri toplar. Bulamazsan ' + (innerWidth < 760 ? 'üstteki dört kareli ' : 'bu ') + 'Menü\'de ara.' : 'Partiler, Meclis, Adliye, Kürsü, Türkiye haritası, Dernekler, Hayat, Mağaza… Aradığın bölüm yoksa Menü\'ye bak.' },
         { hedef: NAV(/^Ekonomi/), baslik: 'Ekonomi', metin: 'Şirketlerin, diğer şirketler, ticaret, bankalar ve borsa. Önce maaş ve ek işle para biriktir.' },
         { hedef: '#sohbetSekme', baslik: 'Sohbet', metin: 'Türkiye sohbeti, il kahvesi, parti kanalı ve özel mesajlar. Kendini tanıt; oyuncular seni karşılar.' }
       ];
@@ -413,7 +422,7 @@
     aday: function () { return [menuAcAdim(), menuKaroAdim(/^Aday Vitrini/, 'Aday Vitrini', 'Partilerin il il milletvekili adayları. Dokun.')]; },
     miting: function () { return [{ once: gundemeDon, hedef: function () { return bul({ sec: '#icerik .kart, #icerik section, #icerik .olay', metin: /[Mm]iting/ }); }, baslik: 'Mitingler', metin: 'Süren bir mitinge katılıp konuşmaları dinle ve tepki ver: +0,5 kıdem.',
       yoksa: 'Şu an süren miting görünmüyor. Mitingler duyurulunca Gündem\'de ve bildirimlerinde çıkar; o zaman katıl.' }]; },
-    devlet: function () { return [{ hedef: NAV(/^Devlet/), dokun: true, baslik: 'Devlet', metin: 'Alt menüde. Cumhurbaşkanı, kabine ve bakanlıklar. Dokun.', once: gundemeDon }]; },
+    devlet: function () { return [{ hedef: NAV(/^Devlet/), dokun: true, baslik: 'Devlet', metin: NEREDE() + ' Cumhurbaşkanı, kabine ve bakanlıklar. Dokun.', once: evdeDon }]; },
     harita: function () { return [menuAcAdim(), menuKaroAdim(/^Türkiye/, 'Türkiye haritası', '81 ilin belediye başkanları ve oy dağılımı. Dokun.')]; },
     adliye: function () { return [menuAcAdim(), menuKaroAdim(/^Adliye/, 'Adliye', 'Davalar, mahkeme, istinaf, baro ve avukatlar. Dokun.')]; },
     dernek: function () { return [menuAcAdim(), menuKaroAdim(/^Dernekler/, 'Dernekler', 'Sivil toplum: üye ol ya da kendi derneğini kur. Dokun.')]; },
@@ -421,9 +430,9 @@
       { hedef: { sec: '#icerik button', metin: /[Kk]ural/ }, dokun: true, baslik: 'Kurallar', metin: 'Oyunun kurallarını aç ve oku.', bekle: 3000,
         yoksa: 'Bu ekranın aşağısında "Oyun kuralları" bağlantısı var; aç ve oku.' }]; },
     hayat: function () { return [menuAcAdim(), menuKaroAdim(/^Hayat/, 'Hayat', 'Maaşın, kıdemin, statün ve ek işlerin. Dokun.')]; },
-    tarife: function () { return [{ once: gundemeDon, hedef: NAV(/^Ekonomi/), dokun: true, baslik: 'Ekonomi', metin: 'Alt menüde. Dokun.' },
+    tarife: function () { return [{ once: evdeDon, hedef: NAV(/^Ekonomi/), dokun: true, baslik: 'Ekonomi', metin: NEREDE() + ' Dokun.' },
       { hedef: '#icerik .ft-kart', dokun: true, baslik: 'Fiyat Tarifesi', metin: 'Şirket türleri, kurma şartları, sermaye ve getiri kuralları. Dokun.', bekle: 3000 }]; },
-    ekonomi: function () { return [{ once: gundemeDon, hedef: NAV(/^Ekonomi/), dokun: true, baslik: 'Ekonomi', metin: 'Şirketler, ticaret, bankalar ve borsa. Dokun.' }]; },
+    ekonomi: function () { return [{ once: evdeDon, hedef: NAV(/^Ekonomi/), dokun: true, baslik: 'Ekonomi', metin: 'Şirketler, ticaret, bankalar ve borsa. Dokun.' }]; },
     ek_is3: function () { return [{ once: gundemeDon, hedef: function () { return bul({ sec: '#icerik .kart, #icerik section, #icerik button', metin: /^Ek [İi]ş/ }); }, baslik: 'Ek işler', metin: 'Günde 5 hak, gece 00.00\'da yenilenir. Bir iş seç, başlat; süre dolunca ücretini al.',
       yoksa: 'Ek işler Hayat ekranında ve Gündem\'deki ek iş kartında. Bir iş başlat, süre dolunca ücretini al.' }]; },
     banka: function () { return [menuAcAdim(), menuKaroAdim(/^Mobil Şube/, 'Mobil Şube', 'Hesap, kart ve kredi. Vadesiz hesaba para yatır. Dokun.')]; },

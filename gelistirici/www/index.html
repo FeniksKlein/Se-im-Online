@@ -4819,7 +4819,7 @@ async function basla(){
   try { PARTI_ON = await API.rpc("partiler"); } catch (_) {}
   if (typeof kimlikYukle === "function") await kimlikYukle([D.durum.profil.kad]);
   const adliyeBaglantisi = new URLSearchParams(window.location.search).get("ekran")==="adliye";
-  sekmeAc(adliyeBaglantisi ? "adliye" : "gundem");
+  sekmeAc(adliyeBaglantisi ? "adliye" : window.SO_MEYDAN && SO_MEYDAN.acik() ? "meydan" : "gundem");   // 29.12.2026: yeni ana ekran (meydan.js)
   PUSH.baslat();
   if (window.CANLI && CANLI.kutuBaslat) CANLI.kutuBaslat();
   if (D._bekleyenYon) { const v = D._bekleyenYon; D._bekleyenYon = null; PUSH.yonlendir(v); }

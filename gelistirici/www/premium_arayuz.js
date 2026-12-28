@@ -957,7 +957,7 @@
       '<label class="pa-ara" for="paAraKutu"><span class="pa-ara-simge">' + IK.ara + '</span><input id="paAraKutu" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ara: partiye katıl, seçim sonucu, şirket kur…" aria-label="Menülerde ara" oninput="soPaAra(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();soPaAraAc(0)}"></label>' +
       '<div id="paAramaSonuc" class="pa-ara-sonuc" hidden aria-live="polite"></div>' +
       '<div id="paGruplar">' + gruplar.map(function (gr) { var ic = gr[1].filter(Boolean).join(''); return ic ? '<section class="pa-grup"><h3>' + gr[0] + '</h3><div class="pa-izgara">' + ic + '</div></section>' : ''; }).join('') +
-      '<div class="pa-alt">' + (window.SO_ALT_MENU ? 'Alt menüde bütün bölümler konularına göre sekmelerde: Devlet, Meclis, Parti, Seçim, Medya, Toplum, Hesabım.' : 'Gündem, Devlet, Ekonomi ve Sohbet her zaman alt menüde.') + '</div></div></div>';
+      '<div class="pa-alt">' + (window.SO_MEYDAN && SO_MEYDAN.acik() ? 'Bütün bölümler alt menüdeki Meydan\'da birer bina olarak durur.' : window.SO_ALT_MENU ? 'Alt menüde bütün bölümler konularına göre sekmelerde: Devlet, Meclis, Parti, Seçim, Medya, Toplum, Hesabım.' : 'Gündem, Devlet, Ekonomi ve Sohbet her zaman alt menüde.') + '</div></div></div>';
   }
   /* ---------- Menü çekmecesi: genel arama ---------- */
   function normal(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/[ıİ]/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u'); }

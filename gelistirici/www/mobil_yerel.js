@@ -27,7 +27,8 @@
           var gbmKat = document.querySelector(".gbm-kat"); if (gbmKat) { gbmKat.remove(); return; }
           if (document.querySelector("#modal")) { modalKapat(); return; }
           if (typeof D !== "undefined" && D && Array.isArray(D.yigin) && D.yigin.length) { geriGit(); return; }
-          if (typeof D !== "undefined" && D && D.durum && D.sekme && D.sekme !== "gundem") { sekmeAc("gundem"); return; }
+          var ev = window.SO_MEYDAN ? SO_MEYDAN.ev() : "gundem";   // 29.12.2026: ana ekran Meydan
+          if (typeof D !== "undefined" && D && D.durum && D.sekme && D.sekme !== ev) { sekmeAc(ev); return; }
           if (typeof P.App.minimizeApp === "function") P.App.minimizeApp(); else P.App.exitApp();
         } catch (_) {}
       });

@@ -32,7 +32,8 @@ alter table oyun.uzaktan_modul_ayar enable row level security;
 revoke all on oyun.uzaktan_modul_ayar from public,anon,authenticated;
 insert into oyun.uzaktan_modul_ayar(kod,ad,aciklama) values
 ('sirket_pazari','Şirket alım-satım pazarı','Yeni şirket ilanları ve oyuncular arasında normal şirket devri'),
-('npc_isletme','NPC stoklu işletmeler','Akaryakıt istasyonu, mağaza ve galeri stok işlemleri ve otomatik NPC satışları')
+('npc_isletme','NPC stoklu işletmeler','Akaryakıt istasyonu, mağaza ve galeri stok işlemleri ve otomatik NPC satışları'),
+('meydan','Meydan (yeni ana ekran)','Kapatılırsa bütün oyuncular eski kaydırmalı menüye döner; açılınca Meydan geri gelir')
 on conflict(kod) do nothing;
 
 CREATE OR REPLACE FUNCTION oyun.uzaktan_modul_acik(p_kod text)

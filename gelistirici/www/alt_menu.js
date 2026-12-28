@@ -462,6 +462,8 @@
   function rozetSayi(n) { var f = g('sayiRozet'); return f ? f(n) : (n > 0 ? '<span class="sayi">' + (n > 99 ? '99+' : n) + '</span>' : ''); }
   function sohbetSayi() { var f = g('sohbetOkunmamisSayi'), d = Dx(); try { return f ? f(d && d.okunmamis || {}) : 0; } catch (_) { return 0; } }
   function navKur(nav) {
+    // 29.12.2026: yeni ana ekran (meydan.js) açıkken alt çubuğu o kurar; "Eski menü" seçilirse aşağıdaki kaydırmalı çubuk
+    if (window.SO_MEYDAN && SO_MEYDAN.acik()) { stil(); magazaDugmesi(); return SO_MEYDAN.navKur(nav); }
     stil();
     var ak = aktif(), p = profil(), cz = p.cuzdan || {}, dm = sohbetSayi();
     var h = '<div class="am-kay" role="tablist" aria-label="Bölümler">' + SEKMELER.map(function (s) {
@@ -759,5 +761,5 @@
   }
   if (!kaydet()) { var deneme = 0, t = setInterval(function () { if (kaydet() || ++deneme > 60) clearInterval(t); }, 250); }
 
-  window.SO_ALT_MENU = { navKur: navKur, merkez: merkez, sekmeler: SEKMELER, merkezler: M, aktif: aktif };
+  window.SO_ALT_MENU = { navKur: navKur, merkez: merkez, sekmeler: SEKMELER, merkezler: M, aktif: aktif, svg: svg };
 })();

@@ -5,6 +5,18 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-1 · MEYDAN: YENİ ANA EKRAN (Ercan: "Örnek hazırla ama beni şaşırt" · "Daha gerçekçi daha doğru daha şık" · "Anıtkabir ve Atatürk'le ilgili şeyler de ekle" · "Yayınla")
+- **Ne değişti:** oyun artık Gündem yerine Meydan ile açılır: gerçekçi bir başkent, tepede Anıtkabir, önünde on bina. Her bina alt menünün bir bölümüdür (aynı ad, simge, renk) ve BUGÜNKÜ ekranı açar; bölüm içleri değişmedi, yalnız merkez sayfalarının başına o binanın fotoğrafı geldi (`.am-hero.md-foto`).
+- **Alt çubuk:** Gündem · Sohbet · Meydan · oyuncunun seçtiği bölüm (varsayılan Ekonomi) · Hesabım. "Alt menüye koy" bölüm sayfasında, seçim listesi Meydan'ın altında. Sayım sürerken ve sonuçtan sonra 24 saat dördüncü yer kendiliğinden Seçim olur (`D._secimRozet`), satırda "Canlı izle" çıkar.
+- **Bekleyen iş satırı:** canlı sayım › ilk adımlar (yeni oyuncu; hedef bina beyaz levha) › açık sandık › `bekleyen_islerim` › maaş › anket. Hepsi "Seni bekleyenler" ekranında.
+- **Arama ("Ne yapmak istiyorsun?"):** bölüm kartları + `SO_YARDIM.ara`; altta eski çekmecede arama, oyuncu ara, yönetime sor.
+- **Eski menü:** ilk açılıştaki tanıtımda, Meydan'ın en altında ve Hesabım'ın sonunda. Tercih telefonda durur (`localStorage so_meydan`).
+- **Sunucudan kapatma:** Canlı Oyun Yönetimi › "Meydan (yeni ana ekran)" (`oyun.uzaktan_modul_ayar` kod `meydan`). Kapatılınca herkes eski kaydırmalı menüye döner, güncelleme gerekmez.
+- **Yük:** açılışta Gündem'in istekleri gitmez; Meydan en çok 90 sn'de bir `bekleyen_islerim` okur.
+- **Kural:** Anıtkabir ve Atatürk anıtı hiçbir partiye, göreve ya da ödüle bağlanmaz.
+- **Dosyalar:** `www/meydan.js` (alt_menu.js'ten SONRA; `alt_menu.js` navKur buraya devreder), `docs/meydan/` (ana görünümler pakette, bina fotoğrafları Pages'ten), kaynak `gelistirici/meydan/OKU.md`. Rehber ve öğretici metinleri `SO_MEYDAN.yol` ile çevrilir.
+- Test: `meydan_arayuz.js` (dört ekran boyu, uçtan uca).
+
 ## 29.12.2026 · OYUN SALONU: ODAYI KURAN DÜŞMEZ, ODA DOLMADAN BAŞLATMA SORUSU, İSİM LİSTESİ (Ercan: "Böyle isimler var puan alamıyoruz" · "8 kişilik oyunda bug oldu" · "İşle")
 - **Hata (halilmutlu: "5. kişi gelince oyun oto başlıyor ve ilk kişiyi atıyor"):** oda 428'de kuran başka odaya dokununca sormadan kendi odasından çıkarıldı, sahiplik en son gelene geçti, o da başlattı. Kendiliğinden başlatan bir şey yok.
 - **Sunucu:** `sql/zz_20261229_salon_oda_kuran.sql` (listenin SONUNDA). İçeride bekleyen varken kuran hiçbir oyuna geçemez (`oyun.po_kuran_bekler`; parti odaları, tavla, satranç, ikili oyunlar). Kuran gerçekten çıkarsa oda ilk oturana geçer. parti_oyunlari, satranç, ikili ya da alti_oyun yeniden çalışırsa bu dosya da ardından çalıştırılmalı. Canlı migrationlar `salon_oda_kuran_yanlislikla_ayrilmasin_20261229`, `salon_oda_kuran_butun_oyunlar_20261229`.
