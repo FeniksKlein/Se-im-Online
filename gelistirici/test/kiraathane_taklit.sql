@@ -1,4 +1,4 @@
-drop schema if exists oyun cascade; drop table if exists public.canli_sinyal; do $$ declare r regprocedure; begin for r in select oid::regprocedure from pg_proc where proname like 'kht\_%' loop execute 'drop function '||r||' cascade'; end loop; end $$;
+drop schema if exists oyun cascade; drop table if exists public.canli_sinyal; do $$ declare r regprocedure; begin for r in select oid::regprocedure from pg_proc where proname like 'kht\_%' or proname like 'dvr\_%' or proname like 'po\_%' loop execute 'drop function '||r||' cascade'; end loop; end $$;
 create schema oyun; do $$ begin create role anon; exception when others then null; end $$; do $$ begin create role authenticated; exception when others then null; end $$; do $$ begin create role service_role; exception when others then null; end $$;
 create table oyun.iller(id smallint primary key, ad text); insert into oyun.iller select g,'İl '||g from generate_series(1,81) g;
 create table oyun.profiller(id uuid primary key default gen_random_uuid(), kad text unique, ad_soyad text, il_id smallint, yonetici boolean default false, yasakli boolean default false, susturma_bitis timestamptz, parti_id bigint, son_gorulme timestamptz default now(), son_mesaj timestamptz);
@@ -20,3 +20,7 @@ create function oyun.canli_sinyal(k text) returns void language sql as $$ insert
 create function oyun.yazabilir_mi(p oyun.profiller, t timestamptz) returns void language plpgsql as $$ begin if p.susturma_bitis > t then raise exception 'mesaj gönderemez'; end if; end $$;
 create function oyun.metin_temizle(m text, n int) returns text language plpgsql as $$ begin m := btrim(coalesce(m,'')); if m='' then raise exception 'Mesaj boş olamaz.'; end if; if length(m)>n then raise exception 'Mesaj en fazla % karakter olabilir.', n; end if; if m ~* 'gerizekali' then raise exception 'Mesajında uygunsuz bir ifade var.'; end if; return m; end $$;
 insert into oyun.profiller(kad,ad_soyad,il_id,yonetici) values('FeniksKlein','Ercan Öztürk',48,true),('ayse','Ayşe Deneme',35,false),('veli','Veli Deneme',6,false),('can','Can Deneme',35,false);
+
+create table oyun.mod_kayit(id bigserial, kad text, islem text, hedef text, ayrinti text);
+create function oyun.mod_etkin_yetkiler(u uuid) returns text[] language sql stable as $$ select case when (select kad from oyun.profiller where id=u)='can' then array['sikayet'] else '{}'::text[] end $$;
+create function oyun.mod_log(p oyun.profiller, i text, h text, a text) returns void language sql as 'insert into oyun.mod_kayit(kad,islem,hedef,ayrinti) values(p.kad,i,h,a)';

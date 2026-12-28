@@ -762,7 +762,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261227_muzayede_surekli.sql',
   // 28.12.2026 Kıraathane: oyuncular arası tavla (bağımsız tablolar; kapalı başlar)
   'zz_20261228_kiraathane.sql',
-  'zz_20261228_oyun_salonu.sql'];
+  'zz_20261228_oyun_salonu.sql',
+  'zz_20261228_buyuk_duvar.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

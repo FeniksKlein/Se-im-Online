@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-8 · BÜYÜK DUVAR (Oyun Salonu'nun 2. oyunu; Ercan: "Tüm oyunları sırası ile yapmaya başla yayına al … oynamayan oyuncular da izleyebilsin")
+- **Oyun:** 128x128 ortak duvar, 16 renk. 20 dakikada 1 kare hakkı, en çok 12 (`oyun.dvr_ayar`). Ay bitince duvar müzeye kalkar, yenisi açılır (`dvr_tick`, 5 dk'da bir). İlk duvar 31.01.2027'ye kadar. Para ve kıdem yok.
+- **Seyirci:** "İzle" hak harcamaz; kamera son boyanan yere kendiliğinden gider, kimin boyadığı yazar.
+- **Ekran:** `duvar.js` (`window.DVR`), ortak parçalar `oyun_ortak.js` (`window.OYK`: kabuk, pencere, yüz, kanal, şikâyet). Lobi sayfası `oyun_salonu.js` `icCiz` içinde.
+- **Sunucu:** `zz_20261228_buyuk_duvar.sql` (canlıda `buyuk_duvar_1_tablolar`, `_2_ekran`). Duvar satır satır saklanır; telefon ilk açılışta bütünü, sonra yalnız değişen kareleri sorar (4-12 sn). `kht_salon` artık `sayilar` döndürür (`oyun.salon_sayilar()`; her oyunun SQL'i genişletir).
+- **Görevli** (`sikayet` yetkisi ya da yönetici): kareye dokun › bayrak: 24 saatlik boyasını geri al, 16x16 bölgeyi sil, 24 saat uzaklaştır. Hepsi `mod_kayit`'ta.
+- **Kapatma:** `update oyun.kht_ayar set oyunlar=array_remove(oyunlar,'duvar');` · yalnız boyamayı durdurma: `update oyun.dvr_ayar set boyama=false;`
+- Test: `buyuk_duvar_sunucu.js`, `buyuk_duvar_arayuz.js`; ortak düzen `salon_duzen.js`.
+
 ## 28.12.2026 — 2026.12.28-7 · TAVLA: BAĞLANTI KOPUNCA MASA KAPANMAZ (Ercan: "Bağlantı gidebilir, telefon çalabilir, oyunu alta alabilir; hemen kopmasın, süre bitince kopsun")
 - **Olay:** Celal–Halil maçı (masa 79) `neden='sure'` ile bitti: üst üste üç kez süre dolmuş. Sunucuda "koptu, at" kuralı yok; sorun ekranın masaya dönememesiydi.
 - **Bulunanlar:** (1) sıradaki canlı paket, uygulama alta alınınca/telefon çalınca devreye girip oyunu baştan açıyordu; (2) hamle gönderilirken kopunca `M.j=null` kalıyor, `vur()` bir daha yenilemiyordu; (3) asılı kalan istek `tz` kilidini açmıyordu; (4) `YUK.otomatik` kopmadan sonra yenilemeyi 5 dakikaya kadar bekletiyordu; (5) masaya girişte tek ağ hatası salona atıyordu.

@@ -62,12 +62,15 @@ begin
   perform oyun.canli_sinyal('kutu:' || h.id);   -- açık telefonda çağrı kartı hemen çıksın
 end $f$;
 
+-- Lobideki kartlarda "N kişi" yazısı. Sonraki oyunların dosyaları bu işlevi genişletir.
+create or replace function oyun.salon_sayilar() returns jsonb language sql stable set search_path = '' as $f$ select '{}'::jsonb $f$;
+revoke all on function oyun.salon_sayilar() from public, anon, authenticated;
 create or replace function public.kht_salon() returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare p oyun.profiller := oyun.profilim(); t timestamptz := oyun.simdi(); s oyun.kht_ayar; v_deneme boolean;
 begin
   if not oyun.kht_gorur(p.id) then return jsonb_build_object('gorunur', false); end if;
   select * into s from oyun.kht_ayar where id; v_deneme := exists (select 1 from oyun.kht_deneme where user_id = p.id);
-  return jsonb_build_object('gorunur', true, 'acik', s.acik, 'salon', s.salon or v_deneme, 'oyunlar', to_jsonb(s.oyunlar), 'sahip', exists (select 1 from oyun.kht_deneme where user_id = p.id and sahip),
+  return jsonb_build_object('gorunur', true, 'acik', s.acik, 'salon', s.salon or v_deneme, 'oyunlar', to_jsonb(s.oyunlar), 'sayilar', oyun.salon_sayilar(), 'sahip', exists (select 1 from oyun.kht_deneme where user_id = p.id and sahip),
     'deneme', case when exists (select 1 from oyun.kht_deneme where user_id = p.id and sahip) then (select jsonb_agg(oyun.kht_kisi(user_id) order by eklenme) from oyun.kht_deneme) end,
     'davetYok', exists (select 1 from oyun.kht_tercih where user_id = p.id and davet_yok > t),
     'masam', (select jsonb_build_object('id', id, 'durum', durum) from oyun.kht_masa where durum in ('bekliyor','oyunda') and p.id in (a, b) limit 1),
