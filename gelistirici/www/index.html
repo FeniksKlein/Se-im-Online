@@ -3555,6 +3555,7 @@ const PUSH = {
     else if (v.ekran === "akis" && typeof akisEkrani === "function") { D.sekme = "gundem"; ekranAc(() => akisEkrani()); }
     else if (v.ekran === "bildirim") { D.sekme = "gundem"; ekranAc(bildirimEkrani); }
     else if (v.ekran === "hayat") sekmeAc("hayat");
+    else if (v.ekran === "salon" && typeof window.salonYon === "function") { sekmeAc("gundem"); salonYon(v.oyun); }
     else sekmeAc("gundem");
   }
 };

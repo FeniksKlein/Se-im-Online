@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-3 · AZINLIKTA KAL (Oyun Salonu'nun 18. oyunu; Ercan: "Yayına al hep aynı saat olsun oyun ve her 5 dk kala bildirim gitsin oyunculara")
+- **Oyun:** her gün 21.15'te herkes aynı anda oynar. İki seçenek çıkar (10 sn, seçim değiştirilebilir), az kişinin seçtiği taraf kalır, çoğunluk elenir. Eşitlikte ve herkes aynı tarafı seçince kimse elenmez; seçmeyen elenir. 1 ya da 2 kişi kalınca biter, 50.000 ₺ bölüşülür. 30. soruda bitmediyse kalanlar bölüşür. 10 kişiden az katılımda oynanmaz.
+- **Saatler:** bekleme odası 21.00, bildirim 21.10, oyun 21.15; ilk sorunun süresi bitene kadar girilir. Sorular arası 8 sn (sayım + sahne). Seçim, yarışma ya da özel gün saati DEĞİŞTİRMEZ. Ayar: `oyun.azk_ayar` (saat, oda_dk, hatirlat_dk, sure, ara, odul, en_az, en_tur, min_surum). Salon kartındaki "21.15" ve "50.000 ₺" `oyun_salonu.js`'te, uygulama içi kartın saati `azinlik.js` `hatirlat`'ta sabittir.
+- **Bildirim:** "duyuru" konusuna tek kayıt (`push_kuyruk.tur='oyun'`); `push_konuya` duyuru günlük sınırını sayarken bunu saymaz (yönetim duyurularının hakkını yemesin). Dokununca `{ekran:'salon',oyun:'azinlik'}` → `salonYon`. Uygulama açıkken üstten kart (`azkBant`, günde bir).
+- **Sunucu:** `sql/zz_20261229_azinlikta_kal.sql` (`azk_*`), listenin EN SONUNDA; `salon_oyunlar`, `salon_sayilar`, `push_konuya`'yı yerinde yamalar. **Salon dosyalarından biri ya da push_acilis yeniden çalışırsa bu dosya da ardından çalıştırılmalı.** Saniyelik zamanlayıcı yok: süresi biten soruyu ilk soran telefon saydırır (`azk_ilerle`, kilitle bir kez; 1000 kişide ~13 ms), kimse yoksa dakikalık adım `azinlikta_kal`. `enable_nestloop=off` bilerek konuldu.
+- **Ekran:** `www/azinlik.js` (`window.AZK`). En çok 220 figür çizilir, sayılar gerçektir. Salonda ikinci sırada, 20.30-21.20 arası birinci (`ilkO`). Ara sayfasız oyunlar listesi: `tekE`.
+- **Çizimler:** `docs/salon/azinlik*.webp`, `azk-*.webp`; kaynak `gelistirici/salon/azinlik/` (bpy). Sorular `oyun.azk_soru` (72 çift; kapatma: `acik=false`). Sorularda ek uyumu ekranda hesaplanır; "saat, alkol" gibi kural dışı kelime ekleme.
+- **Kapatma:** `update oyun.kht_ayar set oyunlar=array_remove(oyunlar,'azinlik') where id;` (oyun açılmaz, bildirim gitmez).
+- Test: `azinlik_sunucu.js` (rastgele oyunlar elle hesapla karşılaştırılır, 1000 oyuncu), `azinlik_arayuz.js` (3 telefon, 320-430 piksel, gerçek saat, kopma, iptal, bildirimden giriş). Yan oyunlar: tek_muhur ve oyun_salonu testleri TAMAM.
+
 ## 29.12.2026 — 2026.12.29-2 · OKEY VE 101 OKEY (Oyun Salonu'nun 16. ve 17. oyunları; Ercan: "101 ve düz okey ekleyebilir misin ama kusursuz ve hatasız" · "Çok test yap minimum hatayla hemen yayına al")
 - **Ortak:** dört kişilik masa, en az 2 gerçek oyuncuyla başlar, boş koltuğa bilgisayar oturur (iki kişi karşılıklı). Odalar `po_*` odalarıdır: hemen oyna, oda kur, davet, izleme, seyirci sohbeti, yeniden oyna. Para, kıdem, bahis yok; `yo_puan`a birinci 3, ikinci 1 (yalnız dört gerçek oyuncuda) yazılır, aynı cihaz ve bilgisayarlı masa yazılmaz.
 - **Bilgisayara karşı:** `ok_tek` (lobiye ve izleyiciye kapalı masa, üç bilgisayar; SUNUCUDA yürür). Aynı anda en çok `oyun.ok_ayar.tek_masa` (150) masa.
