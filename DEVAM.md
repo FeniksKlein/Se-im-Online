@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-18 · TEK MÜHÜR: SAATLER VE ÖDÜL (Ercan: "Her gün 21:45 te tahmin kapansın 22:00 da kazanan belirlensin ilan edilsin kazanana 50 bin ödül verilsin o da ilan edilsin 00:00 da yeni yarışma" · "Onaylıyorum")
+- **Aşağıdaki -17 notundaki "21.00" ve "ödül yok" kurallarının yerine geçer.** 00.00 yeni tur · 21.45 kapanış · 22.00 ilan. Kazanana 50.000 ₺ (`para_islem`, tür `odul`), Gündem haberi (`oyun.olay` 'duyuru') ve kazanana bildirim. Tek kalan sayı yoksa ödül yok, devretmez.
+- **Ayar:** `oyun.tmh_ayar` › `kapanis`, `ilan`, `odul` (saatler sonraki turdan geçerli; ödül ilan anında okunur). Ekran saatleri ve tutarı sunucudan alır; yalnız salon kartındaki "50.000 ₺" yazısı `oyun_salonu.js`'te sabittir.
+- `tmh_tur`: `gun` (günde tek tur), `bitis` = tahmin kapanışı, `ilan`. Evreler: acik › sayim › bitti. Migration `tek_muhur_saat_odul_20261228`. Eski ekran (-17) oyunu görmez (`min_surum` -18).
+
 ## 28.12.2026 — 2026.12.28-17 · TEK MÜHÜR (Oyun Salonu'nun 5. oyunu; Ercan: "Tek mühürü yayına al" · "sonunda ödül olmasın sadece günün kazananının adı ve tuttuğu sayı olsun")
 - **Oyun:** günde bir kez 1-999 arası sayı seçilir, basılı tutup mühürlenir (geri alınmaz). Her gün 21.00'de (TR) başka kimsenin seçmediği en küçük sayı kazanır. Sonuçta yalnız ad ve sayı yazar; ödül, puan, sıralama, bildirim yok. Tek kalan sayı yoksa "Kazanan yok".
 - **Ekran** `www/tek_muhur.js` (`window.TMH`); salonda ilk sırada, geniş kart, dokununca doğrudan masa. Yeni sonuç ilk girişte bir kez gösterilir (`tmh-gor`). Sunucuya yalnız açılışta, öne gelince ve süre bitince sorar.
