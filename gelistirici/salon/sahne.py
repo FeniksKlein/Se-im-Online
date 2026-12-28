@@ -113,8 +113,63 @@ def cay(x,y,z,o=1):
     sil((x,y,z+.008*o),.12*o,.014*o,mat('tabak','#f4f1ea',.12,0,.8),.005);halka((x,y,z+.016*o),.118*o,.004*o,altin)
     c=don(pr,g,'bardak');c.location.z+=.016*o;sd=c.modifiers.new('k','SOLIDIFY');sd.thickness=.004
     t=don([(0,.01),(.048,.01),(.056,.018),(.054,.05),(.038,.1),(.046,.15),(.0,.15)],mat('cay','#8a1c04',.05,0,0,trans=.55,em=.12),'cay');t.location.z+=.016*o;halka((x,y,z+.206*o),.068*o,.003*o,altin)
+def torna(pr,m,p,o=1,N=64,donus=0):
+    """profil (yarıçap, yükseklik) döndürülür: piyon, şah, kupa"""
+    me=bpy.data.meshes.new('t');v=[];f=[]
+    for r,h in pr:
+        for i in range(N):a=2*math.pi*i/N;v.append((r*math.cos(a),r*math.sin(a),h))
+    for j in range(len(pr)-1):
+        for i in range(N):f.append((j*N+i,j*N+(i+1)%N,(j+1)*N+(i+1)%N,(j+1)*N+i))
+    me.from_pydata(v,[],f);ob=bpy.data.objects.new('t',me);C.objects.link(ob);bit(ob,m);ob.location=p;ob.scale=(o,o,o);return ob
+def oyunkolu(p,o,rot):
+    """markasız oyun kolu: parçalar tek gövdeye eritilir"""
+    E=bpy.data.objects.new('k',None);C.objects.link(E);l=[];gm=mat('kol','#f3ecdf',.24,0,.8);kr=mat('kolk','#1a1626',.4,0,.4)
+    pr=[];kutu((0,0,.03),(.62,.2,.3),gm,0);pr.append(bpy.context.object)
+    for s_ in(-1,1):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.2,location=(s_*.3,0,.02),segments=32,ring_count=16);q=bpy.context.object;q.scale=(1,.62,.98);pr.append(q)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.13,location=(s_*.4,.0,-.2),rotation=(0,s_*-.42,0),segments=32,ring_count=16);q=bpy.context.object;q.scale=(.95,.72,1.75);pr.append(q)
+    bpy.ops.object.select_all(action='DESELECT')
+    for q in pr:q.select_set(True)
+    bpy.context.view_layer.objects.active=pr[0];bpy.ops.object.join();g=bpy.context.object;bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    x=g.modifiers.new('r','REMESH');x.mode='VOXEL';x.voxel_size=.012;x.use_smooth_shade=True;y=g.modifiers.new('s','SMOOTH');y.factor=.6;y.iterations=22;bit(g,gm);l.append(g)
+    dd=-.118
+    for w_,h_ in((.15,.05),(.05,.15)):l.append(kutu((-.29,dd,.07),(w_,.05,h_),kr,.01))
+    for a_,b_,c_ in((0,.062,'#ffc24a'),(.062,0,'#ff5a78'),(0,-.062,'#3ddc97'),(-.062,0,'#5cc8ff')):l.append(sil((.29+a_,dd-.004,.07+b_),.028,.05,mat('d'+c_,c_,.2,0,.8,em=.5),.008,32,(math.pi/2,0,0)))
+    for s_ in(-1,1):l.append(sil((s_*.125,dd+.01,-.075),.075,.06,kr,.012,40,(math.pi/2,0,0)));l.append(sil((s_*.125,dd-.045,-.075),.05,.05,mat('cub','#2c2640',.5),.014,40,(math.pi/2,0,0)));l.append(halka((s_*.125,dd-.02,-.075),.076,.006,altin,(math.pi/2,0,0)))
+    l.append(kutu((0,dd+.012,.09),(.13,.03,.07),kr,.012))
+    for q in l:q.parent=E
+    E.location=p;E.rotation_euler=rot;E.scale=(o,o,o)
+def galeri():
+    """genel oyun salonu: her oyunun kendi rengiyle parlayan kemerli nişler"""
+    zem=mermer('zemin','#0a0c1a','#3d4470',.07);bpy.ops.mesh.primitive_plane_add(size=1,location=(0,-1,0));o=bpy.context.object;o.scale=(16,10,1);bit(o,zem)
+    lk=mat('lake','#1d1838',.36,0,.6);kutu((0,1.98,2.4),(14,.1,5),lk,0)
+    for i in range(-62,63):sil((i*.1,1.93,2.4),.047,4.8,lk,v=16)
+    kutu((0,1.84,.1),(14,.14,.2),koyu,.02);kutu((0,1.77,.21),(14,.03,.025),altin,.005)
+    R=.37;z0=1.66;n=24
+    for k,(x,v,d) in enumerate(((-2.4,'#ff5a78','#3b0a1c'),(-1.45,'#6fd6ff','#0b2036'),(-.5,'#9d86ff','#1a1240'),(.45,'#6fd6ff','#0a3550'),(1.4,'#ffb35c','#5a2a10'),(2.35,'#ff5a78','#5a1028'))):
+        g=mat('s'+v,v,.5,em=2.3);y=1.76
+        # niş içi: ışıklı zemin levha
+        me=bpy.data.meshes.new('n');vv=[(x-R,y+.06,.2),(x+R,y+.06,.2)]+[(x+R*math.cos(math.pi*i/n),y+.06,z0+R*math.sin(math.pi*i/n)) for i in range(n+1)];me.from_pydata(vv,[],[tuple(range(len(vv)))]);q=bpy.data.objects.new('n',me);C.objects.link(q);bit(q,mat('n'+v+str(k),d,.95,em=.5),sm=False)
+        for rr,kl,m_ in((R,.017,g),(R+.055,.02,altin),(R-.045,.008,altin)):
+            boru([(x-rr,y,.2),(x-rr,y,.7),(x-rr,y,1.2),(x-rr,y,z0-.01)],kl,m_);boru([(x+rr,y,.2),(x+rr,y,.7),(x+rr,y,1.2),(x+rr,y,z0-.01)],kl,m_);boru([(x+rr*math.cos(math.pi*i/n),y,z0+rr*math.sin(math.pi*i/n)) for i in range(n+1)],kl,m_)
+        # sütun kaide
+        sil((x,1.2,.46),.2,.92,koyu,.02,64);sil((x,1.2,.93),.27,.05,mermer('kaide','#15131d','#8c7a62',.14),.014,96);halka((x,1.2,.93),.272,.009,altin);halka((x,1.2,.89),.215,.01,g);sil((x,1.2,.03),.27,.06,altin,.015,64)
+        isik((x,.7,2.6),(x,1.2,1.1),9,'#fff1dd',.4);isik((x,1.62,1.95),(x,1.15,1.1),9,v,.4);isik((x-.5,.2,1.5),(x,1.2,1.2),5,v,.5)
+    for x in(-1.925,-.975,-.025,.925,1.875,2.825):
+        sil((x,1.72,2.4),.05,4.8,altin,v=32);kure((x,1.6,1.98),.055,mat('ampul','#ffe2b0',.4,em=9));halka((x,1.6,1.98),.066,.006,altin)
+    zar((.33,1.1,1.085),.25,(0,0,.5),6);zar((.6,1.16,1.07),.215,(0,0,-.35),3);zar((.44,1.14,1.31),.2,(0,0,.12),5)
+    oyunkolu((1.4,1.08,1.36),.74,(math.radians(-14),math.radians(-9),math.radians(8)))
+    boru([(1.4,1.2,.95),(1.4,1.2,1.05),(1.4,1.18,1.15),(1.4,1.16,1.24)],.02,altin);sil((1.4,1.2,.965),.1,.02,altin,.006)
+    f=mat('fil','#f4ead6',.16,0,.9);b_=mat('bordo','#a3172f',.16,0,.9)
+    piyon=[(0,0),(.115,0),(.12,.02),(.115,.05),(.09,.06),(.085,.085),(.055,.12),(.04,.2),(.038,.24),(.07,.255),(.07,.27),(.035,.285),(.055,.31),(.068,.345),(.062,.385),(.035,.415),(0,.425)]
+    sah=[(0,0),(.125,0),(.13,.025),(.125,.06),(.095,.075),(.09,.1),(.06,.15),(.045,.28),(.043,.36),(.085,.38),(.085,.4),(.05,.415),(.06,.44),(.085,.53),(.08,.545),(.03,.57),(.02,.59),(0,.595)]
+    torna(sah,f,(2.27,1.24,.955),1.05);kutu((2.27,1.24,1.625),(.022,.022,.12),altin,.004);kutu((2.27,1.24,1.635),(.08,.022,.022),altin,.004);halka((2.27,1.24,1.365),.088,.006,altin)
+    torna(piyon,b_,(2.47,1.08,.955),.92)
+    isik((0,-2.6,4.2),(1.2,1.2,1),60,'#dfe3ff',2.2)
 if NE=='tahta':
     pass
+elif NE=='genel':
+    galeri()
 else:
     v,d=RENK[NE];salon(v,d)
 if NE=='tavla':
@@ -209,6 +264,8 @@ else:
     co.location=(0,-6.4,2.35);co.rotation_euler=(Vector((0,.6,1.36))-co.location).to_track_quat('-Z','Y').to_euler();cd.sensor_fit='HORIZONTAL';cd.lens=36*7.55/3.24
 if len(A)>4 and A[4]=='kart':
     co.location=(-.75,-5.2,1.75);co.rotation_euler=(Vector((-.75,.6,1.12))-co.location).to_track_quat('-Z','Y').to_euler();cd.lens=36*6.0/4.3;cd.shift_x=0
+if NE=='genel':
+    co.location=(.17,-5.6,1.5);co.rotation_euler=(Vector((.17,1.2,1.22))-co.location).to_track_quat('-Z','Y').to_euler();cd.lens=36*6.8/5.15
 R=S.render;R.engine='CYCLES';R.resolution_x=W;R.resolution_y=H;S.cycles.samples=SP;S.cycles.use_denoising=True;S.cycles.denoiser='OPENIMAGEDENOISE';S.cycles.max_bounces=7;S.cycles.sample_clamp_indirect=6;S.cycles.caustics_reflective=False;S.cycles.caustics_refractive=False;S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.03
 S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.35
 R.image_settings.file_format='PNG';R.filepath=f'/home/claude/lobi/r/{A[4] if len(A)>4 else NE}_{W}.png';bpy.ops.render.render(write_still=True)

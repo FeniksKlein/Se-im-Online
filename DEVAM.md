@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-5 · OYUN SALONU KARTININ RESMİ (Ercan: "Burada tavla resmi olmasın, genel bir oyun alanı gibi olsun")
+- Sohbet'teki kartta tavla tahtası yerine genel salon: renkli bölmelerde zarlar, oyun kolu, satranç taşları. `docs/salon/kart2.webp`; çizim `gelistirici/salon/sahne.py` → `python3 sahne.py genel 1080 478 96`. Eski `kart.webp` silinmedi (güncellenmemiş telefonlar onu kullanır). Salonun içindeki Tavla sahnesi aynı.
+
 ## 28.12.2026 — 2026.12.28-4 · OYUN SALONU: BİLGİSAYARA KARŞI OYNAMA (Ercan: "Bilgisayara karşı oynama seçeneği gelsin, sonra oyun salonu'nu o konuştuğumuz yere taşı ve yayına al")
 - **Sebep:** açılıştan sonraki ilk 1,5 saatte 24 masanın 20'si rakip gelmeden, çoğu 1 dakika dolmadan kapandı.
 - **Lobide** "Bilgisayara karşı oyna" (Çırak, Kalfa, Usta; seçim telefonda hatırlanır). Tabloya yazılmaz; telefonda döner, sunucuya yük getirmez.
