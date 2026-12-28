@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-16 · UYDURMA POSTASI: KÜFÜR VE KİŞİ ADI YASAK (Ercan: "Uydurma postasında küfür olmasın isim olmasın bunlar yasak olsun")
+- **Sunucu** (canlıda `uydurma_postasi_yasak_20261228`): `oyun.po_yazi` = sohbet süzgeci + `po_kufur` (geniş liste; Manşet, Tercüman, seyirci yazısı, oda adı) + yalnız Manşet'te `po_isimli` (`po_isim` listesi, `gercek_kisi_adi`, oyuncuların ad soyadı, @etiket).
+- Hem ad hem kelime olanlar (deniz, umut, barış, metin, çınar, selin…) bilerek listede yok. Ekleme/çıkarma: `insert into oyun.po_isim values ('…')` / `delete`.
+- Çizimdeki yazı kendiliğinden okunamaz: şikâyet + görevlinin "bu sayfayı gizle"si. Test: `uydurma_postasi_yasak.js`.
+
 ## 28.12.2026 — 2026.12.28-15 · Manşet ve Tercüman'da "Sen çizdi" yazısı düzeltildi
 - Kendi sayfanda artık "Sen yazdın / çizdin / tahmin ettin / böyle çevirdin" yazar (`parti_oyun.js` › `senE`). Başka değişiklik yok.
 
