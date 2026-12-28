@@ -147448,7 +147448,7 @@ alter table oyun.dvr_ayar add column if not exists hak_sn int not null default 2
 alter table oyun.dvr_ayar add column if not exists en_ilk int not null default 150;
 alter table oyun.dvr_ayar alter column en_ilk set default 150;
 alter table oyun.dvr_ayar add column if not exists en_son int not null default 250;
-alter table oyun.dvr_ayar add column if not exists min_surum text not null default '2026.12.28-12';
+alter table oyun.dvr_ayar add column if not exists min_surum text not null default '2026.12.28-10';
 alter table oyun.dvr_ayar alter column hak_dk set default 5, alter column hak_en set default 1;
 update oyun.dvr_ayar set hak_dk = 5, hak_en = 1 where hak_dk = 20 and hak_en = 12;   -- ilk hâlin ayarı
 create table if not exists oyun.dvr_duvar (
