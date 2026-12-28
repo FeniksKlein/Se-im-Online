@@ -3,8 +3,8 @@
 -- 28.12.2026 (2. hâli) · r/place düzeni (Ercan: "Oda kurmaya gerek yok, tek bir tuval, pixel pixel … r/place mantığı olsun, kare sayısını sen belirle aktif oyuncu sayılarına göre")
 -- KALICI KURALLAR
 --  1) Para, kıdem ve bahis yoktur. Hak satılmaz.
---  2) Tek ortak tuval. Herkes izler. Boyayan hak_dk dakika bekler (5), hak birikmez (hak_en = 1).
---  3) Tuval boş ve beyaz başlar: 150 x 150 = 22.500 kare. Gerekçe (28.12.2026): günde ~1.140, 3 günde ~1.480 giren oyuncu; ~4'te biri günde 12-15 kare boyarsa ~1 haftada dolar.
+--  2) Tek ortak tuval. Herkes izler. Boyayan hak_sn saniye bekler (15; Ercan 28.12: "5 dakika değil 10-15 saniye"), hak birikmez (hak_en = 1).
+--  3) Tuval boş ve beyaz başlar: 200 x 200 = 40.000 kare. Gerekçe (28.12.2026): günde ~1.140 giren oyuncu; ~4'te biri günde ~60 kare (15 dakika) boyarsa günde ~17.000 kare.
 --     Karelerin %70'i dolunca kendiliğinden her kenardan 50 kare büyür (dvr_buyu), en çok 300 x 300. Eski kareler yerinde kalır.
 --  4) Tuval satır satır saklanır: aynı anda boyayanlar birbirini bekletmez, her boyama yalnız bir satırı yazar.
 --  5) Telefon tuvali bir kez bütün alır, sonra yalnız değişen kareleri sorar (dvr_fark, 4-12 sn).
@@ -14,9 +14,11 @@
 -- Açma: update oyun.kht_ayar set oyunlar = oyunlar || '{duvar}' where not 'duvar' = any(oyunlar);  Kapatma: update oyun.kht_ayar set oyunlar = array_remove(oyunlar,'duvar');  Boyamayı durdurma: update oyun.dvr_ayar set boyama=false;
 create table if not exists oyun.dvr_ayar (id boolean primary key default true check (id), boyama boolean not null default true, hak_dk int not null default 5, hak_en int not null default 1);
 insert into oyun.dvr_ayar(id) values (true) on conflict do nothing;
-alter table oyun.dvr_ayar add column if not exists en_ilk int not null default 150;
+alter table oyun.dvr_ayar add column if not exists hak_sn int not null default 15 check (hak_sn > 0);   -- bekleme budur; hak_dk artık kullanılmaz
+alter table oyun.dvr_ayar add column if not exists en_ilk int not null default 200;
+alter table oyun.dvr_ayar alter column en_ilk set default 200;
 alter table oyun.dvr_ayar add column if not exists en_son int not null default 300;
-alter table oyun.dvr_ayar add column if not exists min_surum text not null default '2026.12.28-10';
+alter table oyun.dvr_ayar add column if not exists min_surum text not null default '2026.12.28-11';
 alter table oyun.dvr_ayar alter column hak_dk set default 5, alter column hak_en set default 1;
 update oyun.dvr_ayar set hak_dk = 5, hak_en = 1 where hak_dk = 20 and hak_en = 12;   -- ilk hâlin ayarı
 create table if not exists oyun.dvr_duvar (
@@ -89,10 +91,10 @@ end $f$;
 create or replace function oyun.dvr_hakkim(u uuid) returns jsonb language plpgsql stable set search_path = '' as $f$
 declare s oyun.dvr_ayar; h oyun.dvr_hak; t timestamptz := clock_timestamp(); sn int; k int; n int;
 begin
-  select * into s from oyun.dvr_ayar where id; select * into h from oyun.dvr_hak where user_id = u; sn := s.hak_dk * 60;
-  if h.user_id is null then return jsonb_build_object('hak', s.hak_en, 'en', s.hak_en, 'dk', s.hak_dk); end if;
+  select * into s from oyun.dvr_ayar where id; select * into h from oyun.dvr_hak where user_id = u; sn := s.hak_sn;
+  if h.user_id is null then return jsonb_build_object('hak', s.hak_en, 'en', s.hak_en, 'sn', s.hak_sn, 'dk', round(s.hak_sn / 60.0, 2)); end if;
   k := floor(extract(epoch from t - h.zaman) / sn); n := least(s.hak_en, h.hak + greatest(k, 0));
-  return jsonb_build_object('hak', n, 'en', s.hak_en, 'dk', s.hak_dk, 'dolum', case when n < s.hak_en then ceil(sn - extract(epoch from t - h.zaman) + greatest(k, 0) * sn) end, 'yasak', case when h.yasak > t then h.yasak end);
+  return jsonb_build_object('hak', n, 'en', s.hak_en, 'sn', s.hak_sn, 'dk', round(s.hak_sn / 60.0, 2), 'dolum', case when n < s.hak_en then ceil(sn - extract(epoch from t - h.zaman) + greatest(k, 0) * sn) end, 'yasak', case when h.yasak > t then h.yasak end);
 end $f$;
 create or replace function oyun.dvr_gorevli(p oyun.profiller) returns boolean language sql stable set search_path = '' as $f$
   select coalesce(p.yonetici, false) or 'sikayet' = any(oyun.mod_etkin_yetkiler(p.id)) $f$;
@@ -136,11 +138,11 @@ begin
   if p_x is null or p_y is null or p_x < 0 or p_y < 0 or p_x >= d.en or p_y >= d.boy or p_renk is null or p_renk not between 1 and 16 then raise exception 'Bu kare boyanamaz.'; end if;
   if oyun.mod_kisit_aktif(p.id, 'sustur') or coalesce(p.susturma_bitis > oyun.simdi(), false) or oyun.gozalti_aktif(p.id) is not null then raise exception 'Şu an boyayamazsın. İzlemeye devam edebilirsin.'; end if;
   insert into oyun.dvr_hak(user_id, hak, zaman) values (p.id, s.hak_en, t) on conflict (user_id) do nothing;
-  select * into h from oyun.dvr_hak where user_id = p.id for update; sn := s.hak_dk * 60;
+  select * into h from oyun.dvr_hak where user_id = p.id for update; sn := s.hak_sn;
   if h.yasak > t then raise exception 'Duvardan uzaklaştırıldın. % tarihinden sonra yeniden boyayabilirsin.', to_char(h.yasak at time zone 'Europe/Istanbul', 'DD.MM HH24:MI'); end if;
   k := greatest(0, floor(extract(epoch from t - h.zaman) / sn));
   if h.hak + k >= s.hak_en then h.hak := s.hak_en; h.zaman := t; else h.hak := h.hak + k; h.zaman := h.zaman + make_interval(secs => k * sn); end if;
-  if h.hak < 1 then raise exception 'Yeni kare için % dakika beklemen gerekiyor.', greatest(1, ceil((sn - extract(epoch from t - h.zaman)) / 60)); end if;
+  if h.hak < 1 then raise exception 'Yeni kare için % saniye beklemen gerekiyor.', greatest(1, ceil(sn - extract(epoch from t - h.zaman))); end if;
   e := oyun.dvr_yaz(d.id, p_x, p_y, p_renk, p.id);
   if e = p_renk or (e = 0 and p_renk = 1) then raise exception 'Bu kare zaten bu renkte.'; end if;   -- boş tuval beyazdır
   update oyun.dvr_hak set hak = h.hak - 1, zaman = h.zaman where user_id = p.id;

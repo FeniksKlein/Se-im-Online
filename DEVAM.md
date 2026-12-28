@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-11 · BÜYÜK DUVAR: BEKLEME 15 SANİYE (Ercan: "Süreyi 5 dakika değil 10-15 saniye falan yap")
+- `dvr_ayar.hak_sn=15` (hak_dk kullanılmıyor). Süre kısalınca tuval 200x200 = 40.000 kareyle başlar (`en_ilk`), %70'te 50 büyür, en çok 300x300.
+- Hızlı oynanış: boyayınca palet kapanmaz, son renk seçili kalır, beklerken sıradaki kare seçilebilir. Hâlâ yalnız Ercan görüyor; açma adımları -10 başlığında.
+
 ## 28.12.2026 — 2026.12.28-10 · BÜYÜK DUVAR r/place DÜZENİNDE YENİDEN YAPILDI (yalnız Ercan görüyor; Ercan: "Oda kurmaya falan gerek yok, tek bir tuval olacak pixel pixel … aynı r/place mantığı olsun, kare sayısını sen belirle aktif oyuncu sayılarına göre")
 - **Oyun:** tek beyaz tuval, 150x150 = 22.500 kare, 16 renk. 5 dakikada 1 kare, hak birikmez (`oyun.dvr_ayar` hak_dk, hak_en). Kareye dokun › renk › Boya › geri sayım. Oda, masa, ara sayfa, "izle" kipi yok; salondaki kart doğrudan tuvali açar.
 - **Boyut gerekçesi:** son 24 saatte ~1.140, 3 günde ~1.480 oyuncu. ~4'te biri günde 12-15 kare boyarsa ~1 haftada dolar. %70 dolunca `dvr_buyu` 50 kare büyütür (en çok 300x300, `en_ilk`/`en_son`); eski kareler yerinde kalır, açık ekran kendiliğinden yeni boyuta geçer. Ay sonunda müze, yeni tuval yeniden 150.
