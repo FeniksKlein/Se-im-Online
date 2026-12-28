@@ -735,7 +735,8 @@ function dUyelerHtml(d) {
       '<span><b>' + esc(u.kad) + '</b><small>' + (r ? '<span class="dv-rol ' + r[1] + '">' + r[0] + '</span> ' : '') + (u.il_baskani ? '<span class="dv-rol altin">İl Başkanı</span> ' : '') + esc(u.il || "") + '</small></span></button>' +
       (yonet && u.rol !== "baskan" ? '<button type="button" class="dv-dugme" data-kad="' + esc(u.kad) + '" data-rol="' + esc(u.rol) + '" onclick="dvUyeYonet(this)">Yönet</button>' : '') + '</div>';
   }).join("") + '</div>' +
-    (d.rolum === "baskan" ? '<p class="dv-not">Yönetim kurulu (bu üye sayısıyla en fazla ' + (Number(d.yk_sinir) || 4) + ' kişi; her 10 üyede 1 kişi artar, en çok 12) dernek adına açıklama yapar, protesto düzenler ve şube açar. İl başkanı, şubesi olan ilde yaşayan üyelerden seçilir ve kendi ilinde protesto düzenleyebilir; atamak için üyenin yanındaki "Yönet"e dokun.</p>' : '');
+    (d.rolum === "baskan" ? '<p class="dv-not">Yönetim kurulu (bu üye sayısıyla en fazla ' + (Number(d.yk_sinir) || 4) + ' kişi; her 10 üyede 1 kişi artar, en çok 12) dernek adına açıklama yapar, protesto düzenler ve şube açar. İl başkanı, şubesi olan ilde yaşayan üyelerden seçilir ve kendi ilinde protesto düzenleyebilir; atamak için üyenin yanındaki "Yönet"e dokun.</p>' : '') +
+    (yonet ? '<button type="button" class="dv-dugme tam" id="dvCikListe" style="margin-top:10px" onclick="dvCikarilanlar()">Çıkarılan üyeler</button>' : '');   // ÜYE ÇIKARMA (28.12.2026)
 }
 function dSubelerHtml(d) {
   var l = dizi(d.subeler), u = d.sube_ucretleri || {}, r = alanRenk(d.alan);
@@ -867,7 +868,7 @@ window.dvUyeYonet = function (el) {
     : '<p class="alt" style="margin-top:10px">' + esc(u.il || "Bu il") + ' ilinde derneğin şubesi yok. Bu üyeyi il başkanı yapmak için önce Şubeler sekmesinden ' + esc(u.il || "o il") + ' şubesini aç.</p>';
   var m = modal('<h3>' + esc(u.kad) + '</h3><p class="alt">' + esc(u.il || "") + ' · Yönetim kurulu (en fazla ' + (Number(d.yk_sinir) || 4) + ' kişi) dernek adına açıklama yapar, protesto düzenler ve şube açar. İl başkanı yalnız kendi ilinde protesto düzenler.</p>' +
     '<button type="button" class="btn' + (u.rol === "yonetim" ? ' ikinci' : '') + '" id="dvYYon">' + (u.rol === "yonetim" ? 'Yönetim kurulundan çıkar' : 'Yönetim kuruluna al') + '</button>' + ilbHtml +
-    '<button type="button" class="btn altin" id="dvYBas">Başkanlığı devret</button><div class="hata-metin" id="dvYHata"></div>');
+    '<button type="button" class="btn altin" id="dvYBas">Başkanlığı devret</button><button type="button" class="btn tehlike" id="dvYCik">Dernekten çıkar</button><div class="hata-metin" id="dvYHata"></div>');
   var h = m.querySelector("#dvYHata");
   var calis = async function (ad, arg, mesaj) {
     h.textContent = "";
@@ -878,10 +879,57 @@ window.dvUyeYonet = function (el) {
   m.querySelector("#dvYYon").onclick = function () { calis("dernek_yonetim_ata", { p_dernek: i, p_kad: k, p_yonetim: u.rol !== "yonetim" }, "Yönetim kurulu güncellendi."); };
   var ib = m.querySelector("#dvYIlb");
   if (ib) ib.onclick = function () { calis("dernek_il_baskani_ata", { p_dernek: i, p_il: Number(sube.il_id), p_kad: u.il_baskani ? "" : k }, u.il_baskani ? "İl başkanlığı görevi sona erdi." : k + ", " + sube.il + " il başkanı oldu."); };
+  m.querySelector("#dvYCik").onclick = function () { uyeCikarPencere(i, u); };
   m.querySelector("#dvYBas").onclick = async function () {
     if (typeof onayla === "function" && !await onayla("Başkanlığı devret", esc(k) + " derneğin başkanı olacak; sen yönetim kurulunda kalacaksın.", "Devret")) return;
     try { await API.rpc("dernek_baskan_devret", { p_dernek: i, p_kad: k }); toast("Başkanlık devredildi."); delete S.detay[i]; window.stkDetay(i); } catch (err) { toast(hata(err), true); }
   };
+};
+
+/* ÜYE ÇIKARMA (28.12.2026): yalnız başkan; kurallar sunucuda (dernek_uye_cikar, dernek_cikarilanlar, dernek_cikarma_kaldir). */
+var CIK_NEDEN = [["", "Neden seç…"], ["pasif", "Uzun süredir aktif değil"], ["duzen", "Dernek düzenine uymuyor"], ["katki", "Dernek çalışmalarına katılmıyor"], ["istek", "Kendi isteği"], ["diger", "Diğer (açıklama yaz)"]];
+function uyeCikarPencere(i, u) {
+  var gorev = u.rol === "yonetim" && u.il_baskani ? "Yönetim kurulu üyeliği ve il başkanlığı da sona erer. " : u.rol === "yonetim" ? "Yönetim kurulu üyeliği de sona erer. " : u.il_baskani ? "İl başkanlığı da sona erer. " : "";
+  var m = modal('<h3>' + esc(u.kad) + ' dernekten çıkarılsın mı?</h3><p class="alt">' + gorev + 'Üyeye nedeniyle birlikte bildirim gider. 30 gün boyunca yeniden üye olamaz; istersen "Çıkarılan üyeler" listesinden daha önce dönmesine izin verebilirsin. Yaptığı bağış ve ödediği aidat geri verilmez.</p>' +
+    '<div class="alan"><label for="dvCikNeden">Neden</label><select id="dvCikNeden" style="font-size:16px">' + CIK_NEDEN.map(function (n) { return '<option value="' + n[0] + '">' + n[1] + '</option>'; }).join("") + '</select></div>' +
+    '<div class="alan"><label for="dvCikAcik">Açıklama (isteğe bağlı)</label><textarea id="dvCikAcik" class="alanmetin" maxlength="200" style="min-height:80px;font-size:16px" placeholder="Üye bu açıklamayı görür."></textarea></div>' +
+    '<div class="hata-metin" id="dvCikHata"></div><button type="button" class="btn tehlike" id="dvCikTamam">Dernekten çıkar</button><button type="button" class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+  var b = m.querySelector("#dvCikTamam"), h = m.querySelector("#dvCikHata"), s = m.querySelector("#dvCikNeden"), a = m.querySelector("#dvCikAcik");
+  s.onchange = function () { m.querySelector('label[for="dvCikAcik"]').textContent = s.value === "diger" ? "Açıklama" : "Açıklama (isteğe bağlı)"; };
+  b.onclick = async function () {
+    var ac = a.value.trim();
+    if (!s.value) { h.textContent = "Çıkarma nedenini seç."; return; }
+    if (s.value === "diger" && !ac) { h.textContent = "Nedenini kısaca yaz."; return; }
+    b.disabled = true; h.textContent = "";
+    try {
+      var y = await API.rpc("dernek_uye_cikar", { p_dernek: i, p_kad: u.kad, p_neden: s.value, p_aciklama: ac || null });
+      if (typeof modalKapat === "function") modalKapat();
+      toast(u.kad + " dernekten çıkarıldı.");
+      if (y && nid(y.id) === i) { S.detay[i] = y; if (document.querySelector('.dv[data-dv="detay"][data-id="' + i + '"]')) detayCiz(y); } else window.stkDetay(i);
+    } catch (err) { b.disabled = false; h.textContent = hata(err); }
+  };
+}
+window.dvCikarilanlar = async function () {
+  var d = typeof D !== "undefined" ? D._stk : null;
+  if (!d || d.rolum !== "baskan" || d.kapali || typeof modal !== "function") return;
+  var i = nid(d.id), v;
+  try { v = await API.rpc("dernek_cikarilanlar", { p_dernek: i }); } catch (err) { toast(hata(err), true); return; }
+  var m = modal('<h3>Çıkarılan üyeler</h3><div id="dvCikGovde"></div><div class="hata-metin" id="dvCikLHata"></div><button type="button" class="btn ikinci" onclick="modalKapat()">Kapat</button>');
+  var g = m.querySelector("#dvCikGovde"), h = m.querySelector("#dvCikLHata");
+  var ciz = function () {
+    var l = dizi(v && v.liste);
+    g.innerHTML = '<p class="alt">' + (v.secim ? 'Genel kurul sürdüğü için şu anda üye çıkarılamaz.' : 'Son 24 saat sınırına göre ' + sayi(v.kalan) + ' üye daha çıkarabilirsin (sınır ' + sayi(v.sinir) + ').') + '</p>' +
+      (l.length ? l.map(function (c) {
+        return '<div class="dv-uye" style="padding:10px 0"><span style="flex:1;min-width:0"><b>' + esc(c.kad) + '</b><small>' + esc(c.neden) + (c.aciklama ? ': ' + esc(c.aciklama) : '') + '</small><small>' + esc(tarihYaz(c.zaman)) + ' çıkarıldı · ' + esc(tarihYaz(c.engel_bitis)) + ' tarihine kadar dönemez</small></span>' +
+          '<button type="button" class="dv-dugme" data-id="' + nid(c.id) + '" data-kad="' + esc(c.kad) + '" style="min-height:44px">İzin ver</button></div>';
+      }).join("") : '<p class="alt">Dönüşü engellenen üye yok.</p>');
+    g.querySelectorAll("button[data-id]").forEach(function (b) { b.onclick = async function () {
+      b.disabled = true; h.textContent = "";
+      try { v = await API.rpc("dernek_cikarma_kaldir", { p_id: nid(b.getAttribute("data-id")) }); toast(b.getAttribute("data-kad") + " artık yeniden üye olabilir."); ciz(); }
+      catch (err) { b.disabled = false; h.textContent = hata(err); }
+    }; });
+  };
+  ciz();
 };
 
 /* ---------- Tek yayın (bildirimden açılan açıklama) ---------- */

@@ -95,6 +95,10 @@ const detay = (id, rol) => {
         if (ad === 'dernek_il_baskani_ata') { window.__ilb = arg; const y = detaylar[arg.p_dernek];
           y.uyeler.forEach(u => { u.il_baskani = !!arg.p_kad && u.kad === arg.p_kad; }); y.subeler.forEach(sb => { if (sb.il_id === arg.p_il) sb.il_baskani = arg.p_kad || null; });
           return JSON.parse(JSON.stringify(y)); }
+        if (ad === 'dernek_uye_cikar') { window.__cik = arg; const y = detaylar[arg.p_dernek]; y.uyeler = y.uyeler.filter(u => u.kad !== arg.p_kad);
+          window.__cikL = [{ id: 9, kad: arg.p_kad, ad: arg.p_kad, neden: 'Diğer', aciklama: arg.p_aciklama, zaman: new Date().toISOString(), engel_bitis: new Date(Date.now() + 30 * 864e5).toISOString() }]; return JSON.parse(JSON.stringify(y)); }
+        if (ad === 'dernek_cikarilanlar') return { sinir: 5, kalan: 4, secim: false, liste: window.__cikL || [] };
+        if (ad === 'dernek_cikarma_kaldir') { window.__cikK = arg; window.__cikL = []; return { sinir: 5, kalan: 4, secim: false, liste: [] }; }
         if (ad === 'uc_kitap_panel') return JSON.parse(JSON.stringify(window.__kitapPanel));
         if (ad === 'kitap_rekabet') return { yayinevleri: [{ id: 167, ad: 'Kurt Medya Grubu', kitap: 1, toplam_adet: 12, hafta_adet: 5, hafta_ciro: 1500 }], yazarlar: [] };
         if (ad === 'uc_kitap_islem') { window.__kitapIslem = arg; return { durum: 'teklif' }; }
@@ -296,6 +300,22 @@ const detay = (id, rol) => {
     await page.click('#dvYIlb'); await page.waitForTimeout(300);
     assert.deepStrictEqual(await page.evaluate(() => window.__ilb), { p_dernek: 5, p_il: 35, p_kad: '' });
     await page.click('#icerik .dv-dsekme button[data-s="akis"]');
+    // 6c-2) Başkan üye çıkarır (28.12.2026)
+    await page.click('#icerik .dv-dsekme button[data-s="uyeler"]'); await page.waitForTimeout(150);
+    await page.click('#icerik .dv-uye button[data-kad="Mert"][onclick^="dvUyeYonet"]'); await page.waitForTimeout(400); await foto('dernek_uye_yonet_cikar');
+    await page.click('#dvYCik'); await page.waitForSelector('#dvCikNeden'); await page.waitForTimeout(400); await foto('dernek_uye_cikar');
+    await page.click('#dvCikTamam'); assert.match(await page.textContent('#dvCikHata'), /nedenini seç/);
+    await page.selectOption('#dvCikNeden', 'diger'); await page.click('#dvCikTamam'); assert.match(await page.textContent('#dvCikHata'), /kısaca yaz/);
+    assert.ok(!await page.evaluate(() => window.__cik), 'Neden seçilmeden istek gitmez');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#modal *')].every(el => { const r = el.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 1; })), 'Çıkarma penceresi taşmamalı');
+    await page.fill('#dvCikAcik', 'Toplantı kararı'); await page.click('#dvCikTamam'); await page.waitForTimeout(400);
+    assert.deepStrictEqual(await page.evaluate(() => [window.__cik, !!document.getElementById('modal'), !!document.querySelector('#icerik .dv-uye button[data-kad="Mert"]')]), [{ p_dernek: 5, p_kad: 'Mert', p_neden: 'diger', p_aciklama: 'Toplantı kararı' }, false, false]);
+    await page.click('#dvCikListe'); await page.waitForSelector('#dvCikGovde button[data-id]'); await page.waitForTimeout(400); await foto('dernek_cikarilanlar');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#modal *')].every(el => { const r = el.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 1; })), 'Çıkarılanlar listesi taşmamalı');
+    await page.click('#dvCikGovde button[data-id]'); await page.waitForTimeout(300);
+    assert.deepStrictEqual(await page.evaluate(() => window.__cikK), { p_id: 9 }); assert.match(await page.textContent('#dvCikGovde'), /engellenen üye yok/);
+    await page.evaluate(() => modalKapat()); s = await durum(); assert.ok(!s.yatay, 'Yatay taşma (üye çıkarma)');
+    sonuc.push('üye çıkarma: neden, onay, çıkarılanlar listesi, dönüş izni');
     // il başkanının gördüğü sayfa: yönetim masası yok, kendi ilinde protesto düğmesi var
     await page.evaluate(() => { window.__eskiRpc2 = API.rpc; API.rpc = async (ad, arg) => { const r = await window.__eskiRpc2(ad, arg); if (ad === 'dernek_detay' && arg.p_dernek === 3) { r.il_baskanligim = r.subeler[1].il_id; } return r; }; });
     await page.evaluate(() => ekranAc(() => stkDetay(3))); await page.waitForTimeout(600);

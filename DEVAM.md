@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-23 · DERNEK BAŞKANI ÜYE ÇIKARIR (Ercan: "Dernek başkanlarına dernekten üye çıkartma seçeneği getir")
+- **Kurallar:** yalnız başkan; neden zorunlu ("Diğer"de açıklama şart, açıklama süzgeçten geçer), üyeye nedeniyle bildirim ve push gider. Genel kurul sürerken (sandık kapandıktan 15 dk sonrasına kadar) çıkarma yok. 24 saatte üye sayısının %10'u, en az 5 kişi. Çıkarılan 30 gün dönemez, davet edilemez; başkan "Çıkarılan üyeler"den izin verebilir. Kurul görevi ve il başkanlığı düşer, bekleyen destek başvurusu kapanır; bağış ve aidat iade edilmez.
+- **Sunucu:** `sql/zz_20261228_dernek_uye_cikar.sql` (`oyun.dernek_cikarma`; `dernek_uye_cikar`, `dernek_cikarilanlar`, `dernek_cikarma_kaldir`). Dönüş engeli `dernek_cikarma_engel` tetikleyicisindedir (dernek_uyeler, dernek_davet, dernek_yk_teklif); dernek_katil ve davet işlevleri DEĞİŞMEDİ. Canlı migration `dernek_uye_cikar_20261228`.
+- **Ekran:** `www/dernek_vitrini.js` — Üyeler › "Yönet" › "Dernekten çıkar" (`uyeCikarPencere`); listenin altında "Çıkarılan üyeler" (`dvCikarilanlar`).
+- Test: `dernek_uye_cikar_sinama.sql` (kurulumla aynı işlemde canlıda çalıştı, kendini geri aldı), `dernek_arayuz.js`.
+
 ## 28.12.2026 — 2026.12.28-22 · ALTI YENİ OYUN + OYUN SALONU ŞİKÂYETLERİ (Oyun Salonu'nun 10-15. oyunları; Ercan: "Hepsini yayına al ama nasıl oynanır larını da anlatıcı basit bir dille yaz ki oyuncular oyun nasıl oynanır anlasın")
 - **Oyunlar:** Yalancı Ansiklopedi (`ansik`, 3-8, bilgisayar oturabilir), Aynı Kafadan (`kafa`, 2), Köstebek (`kostebek`, 4-8), İsim Şehir (`isim`, 2-8), Blöf (`blof`, 2-6) odalıdır ve Manşet/Tercüman'ın `po_*` odalarında yürür. Halk Ne Der? (`halk`) günde 5 sorudur; 20.00'de sonuç ve yeni sorular, pazar akşamı haftanın birincisi haber akışında. Para, kıdem, bahis yok; haftalık/genel/il puan tablosu (`yo_puan`, günde oyun başına en çok 10 oyun, aynı cihaz yazılmaz).
 - **Nasıl oynanır:** `yeni_oyun.js` içinde `OGR` (4-5 adımlı, örnekli sayfalar; oyunu ilk açana kendiliğinden çıkar, "?" ile yeniden) ve `KURAL` (kısa liste). Oyun içinde her aşamada `.ipc` satırı ne yapılacağını söyler. Metin sade kalsın: Ercan Blöf'ün ilk anlatımını anlamamıştı.
