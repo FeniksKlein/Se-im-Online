@@ -11,6 +11,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **Ekran:** `www/satranc.js` (`window.STC`), kural ve bilgisayar rakip `www/satranc_motor.js` (Worker'da düşünür), lobi `www/oyun_salonu.js` (`satr`, `SC`, `stc_*`). Düz ve 3B tahta (üstteki küp düğmesi). Görseller `docs/salon/satranc*.webp`, kaynak `gelistirici/salon/satranc.py`.
 - **Sunucu:** `sql/zz_20261228_satranc.sql` (`stc_*`), salon dosyalarının EN SONUNDA çalışır: `salon_ek`, `salon_sayilar`, `salon_oyunlar`, `salon_mesgul`, `kht_bos`, `po_girebilir`, `kht_davetim`'in o anki gövdesini `<ad>_oz` adıyla saklayıp sarar. **Bu işlevlerden biri başka dosyada değişirse satranç SQL'i ardından yeniden çalıştırılmalı.**
 - **Canlı:** migrationlar `satranc_1_tablolar`, `_2_kurallar`, `_3_masa`, `_4_ekran` (`_20261228`); 45 işlev kaynakla birebir, geri alınan canlı deneme maçı temiz (en yavaş hamle 7,4 ms). Açma: `update oyun.kht_ayar set oyunlar = oyunlar || '{satranc}' where not 'satranc' = any(oyunlar);`
+- **28.12.2026 12:32'de HERKESE AÇILDI** (Ercan: "yayına al"). Yalnız -19 ve üstü telefon görür.
 - **Kapatma:** `update oyun.kht_ayar set oyunlar = array_remove(oyunlar,'satranc');`
 - Test: `satranc_motor.js` (bilinen konum sayıları), `satranc_sunucu.js` (JS–SQL ~1.000 konum, 40 eşzamanlı oyuncu), `satranc_arayuz.js` (iki oyuncu + izleyici, 320-390 piksel ve yatay). Tavla, Tek Mühür, parti oyunları ve salon testleri TAMAM.
 
