@@ -18,6 +18,7 @@
           if (window.DVR && DVR.geri()) return;     // Büyük Duvar
           if (window.TMH && TMH.geri()) return;     // Tek Mühür
           if (window.PRT && PRT.geri()) return;     // Manşet, Tercüman
+          if (window.STC && STC.geri()) return;     // Satranç
           if (window.SALON && SALON.geri()) return; // Oyun Salonu
           if (window.KRKE && KRKE.geri()) return;   // karakter, mağaza ve makam ekranları
           var gbmKat = document.querySelector(".gbm-kat"); if (gbmKat) { gbmKat.remove(); return; }

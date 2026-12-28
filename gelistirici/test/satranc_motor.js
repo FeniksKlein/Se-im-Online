@@ -1,0 +1,17 @@
+// 28.12.2026 · Satranç motoru: perft (bilinen konum sayıları), mat/pat/yetersiz, Türkçe yazım, bilgisayar rakip. node test/satranc_motor.js
+const M=require('../www/satranc_motor.js'),assert=require('assert/strict');
+const fen=f=>{const[a,s,r,g]=f.split(' ');return{k:a.replace(/\d/g,n=>'.'.repeat(+n)).replace(/\//g,''),s:s==='b'?1:0,r:r==='-'?'':r,g:g==='-'?-1:(8-+g[1])*8+'abcdefgh'.indexOf(g[0])}};
+const P=[['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -',[20,400,8902,197281]],['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -',[48,2039,97862]],['8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -',[14,191,2812,43238]],['r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -',[6,264,9467]],['rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ -',[44,1486,62379]],['r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - -',[46,2079,89890]]];
+for(const[f,l]of P)l.forEach((n,i)=>assert.equal(M.say(fen(f),i+1),n,f+' derinlik '+(i+1)));
+assert.equal(M.durum(fen('rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq -')),'mat');assert.equal(M.durum(fen('7k/5Q2/6K1/8/8/8/8/8 b - -')),'pat');
+for(const[k,v]of[['8/8/4k3/8/8/3K4/8/8',1],['8/8/4k3/8/8/3KN3/8/8',1],['8/8/4kb2/8/8/3K4/8/8',1],['8/8/4k3/2b5/8/3KB3/8/8',1],['8/8/4k3/3b4/8/3KB3/8/8',0],['8/8/4k3/3p4/8/3K4/8/8',0],['8/8/4kn2/8/8/3KN3/8/8',0]])assert.equal(M.yetersiz(fen(k+' w - -').k),!!v,k);
+const y=(f,a,b,z='')=>{const q=s=>(8-+s[1])*8+'abcdefgh'.indexOf(s[0]);return M.yazim(fen(f),{a:q(a),b:q(b),z})};
+assert.equal(y(P[0][0],'g1','f3'),'Af3');assert.equal(y(P[1][0],'e1','g1'),'O-O');assert.equal(y(P[1][0],'e1','c1'),'O-O-O');assert.equal(y('8/P6k/8/8/8/8/8/K7 w - -','a7','a8','q'),'a8=V');assert.equal(y('k7/8/8/8/8/8/8/R3K2R w KQ -','a1','d1'),'Kd1');assert.equal(y('6k1/5ppp/8/8/8/8/8/K3R3 w - -','e1','e8'),'Ke8#');assert.equal(y('4k3/8/8/8/8/8/3N3K/3N1N2 w - -','f1','e3'),'Ae3'.replace('Ae','Afe'));assert.equal(y('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -','e4','d5'),'exd5');
+// Usta: mat bulur, asılı taşı alır; bütün seviyeler yasal oynar
+let r=M.sec(fen('6k1/5ppp/8/8/8/8/8/K3R3 w - -'),2,400);assert.equal(M.kare(r.b),'e8');r=M.sec(fen('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq -'),2,600);assert.equal(M.kare(r.b),'f7');
+r=M.sec(fen('rnb1kbnr/pppp1ppp/8/4p1q1/4P3/3P4/PPP2PPP/RNBQKBNR w KQkq -'),2,500);assert.equal(M.kare(r.b),'g5');
+const mac=(a,b,ms)=>{let o=M.ilk(),n=0,gec=[],d='';const sv=[a,b];while(n<240&&!(d=M.durum(o))){const h=M.sec(o,sv[o.s],ms,gec);assert.ok(M.yasal(o).some(x=>x.a===h.a&&x.b===h.b&&x.z===h.z),'yasal olmayan hamle');gec.push(M.an(o));o=M.oyna(o,h);n++;if(gec.filter(x=>x===M.an(o)).length>1){d='tekrar';break}}return d==='mat'?1-o.s:.5};
+if(process.argv[2]){const S={};for(const[u,z]of[[2,1],[1,0]]){let s=0,N=+process.argv[2];for(let i=0;i<N;i++){const c=i%2,w=mac(c?z:u,c?u:z,250);s+=w===.5?.5:(w===c?1:0)}S[u+'-'+z]=s+'/'+N}console.log('seviye maçları',S)}
+// açılış defterindeki her hamle yasaldır
+const gz=new Set();(function git(o,n){if(n>10||gz.has(M.an(o)))return;gz.add(M.an(o));for(let i=0;i<12;i++){const h=M.sec(o,2,1,[]);if(!h||h.d!==0)return;assert.ok(M.yasal(o).some(x=>x.a===h.a&&x.b===h.b));git(M.oyna(o,h),n+1)}})(M.ilk(),0);assert.ok(gz.size>40);
+const t=Date.now(),h=M.sec(P[5]?fen(P[5][0]):M.ilk(),2,1100);console.log('Usta orta oyun derinliği',h.d,Date.now()-t,'ms');console.log('Satranç motoru: TAMAM');
