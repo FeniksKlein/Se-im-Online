@@ -30,3 +30,7 @@ create function oyun.istemci_en_az(u uuid, s text) returns boolean language sql 
 -- Tek Mühür: cihaz ölçüsü
 create table oyun.hesap_onay(user_id uuid primary key); create table oyun.oturumlar(user_id uuid, cihaz text);
 create function oyun.ye_cihazlar(u uuid, t timestamptz) returns setof text language sql stable as 'select cihaz from oyun.oturumlar where user_id = u';
+create table oyun.para_t(u uuid, tutar numeric, tur text, aciklama text); create table oyun.olaylar(id bigserial, tur text, metin text);
+create function oyun.para_islem(u uuid, p_tutar numeric, p_tur text, p_aciklama text, t timestamptz, p_vergi numeric default 0) returns void language sql as 'insert into oyun.para_t values(u,p_tutar,p_tur,p_aciklama)';
+create function oyun.olay(p_tur text, p_metin text, p_il smallint default null, p_parti bigint default null, p_zaman timestamptz default null) returns void language sql as 'insert into oyun.olaylar(tur,metin) values(p_tur,p_metin)';
+create function oyun.tl(x numeric) returns text language sql immutable as $$ select replace(to_char(round(x), 'FM999,999,999,990'), ',', '.') $$;
