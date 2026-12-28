@@ -99,7 +99,7 @@ const html=html0.replace(/<script src="https:[^"]+"><\/script>/g,'').replace('<b
  if(!/yonetimeYazEkrani==='function'&&ekranAc\(yonetimeYazEkrani\)/.test(html0))throw new Error('Ben ekranında giriş yok');
  await ekran('yy2_yaz',()=>ekranAc(yonetimeYazEkrani));
  await p.evaluate(()=>{const b=document.querySelector('#yyYeni');if(b)b.click()});await p.waitForTimeout(300);
- const y2=await p.evaluate(()=>({konu:document.querySelectorAll('#yyKonular [data-k]').length,talep:document.querySelectorAll('.yy-satir[data-ac]').length,nokta:document.querySelectorAll('.yy-nokta').length}));console.log('yonetime yaz',JSON.stringify(y2));if(y2.konu!==3||y2.talep!==1||y2.nokta!==1)throw new Error('yönetime yaz ekranı');
+ const y2=await p.evaluate(()=>({konu:document.querySelectorAll('#yyKonular [data-k]').length,talep:document.querySelectorAll('.yyd-satir[data-ac]').length,nokta:document.querySelectorAll('.yy-nokta').length}));console.log('yonetime yaz',JSON.stringify(y2));if(y2.konu!==3||y2.talep!==1||y2.nokta!==1)throw new Error('yönetime yaz ekranı');
  await p.evaluate(()=>{document.querySelector('#yyKonular [data-k="hile"]').click();document.querySelector('#yyMetin').value='Şu banka üzerinden sürekli para döndürülüyor, bakar mısınız?';document.querySelector('#yyGonder').click()});await p.waitForTimeout(700);
  if(await say('yonetime_yaz')!==1)throw new Error('talep gönderilmedi');
  const a1=await p.evaluate(()=>(window.__son||[]).filter(x=>x[0]==='yonetime_yaz')[0][1]);console.log('gönderilen',JSON.stringify(a1));if(a1.p_konu!=='hile')throw new Error('konu');

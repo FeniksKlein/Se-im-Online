@@ -9,7 +9,7 @@
   const hata = (err) => toast(hc((err && err.message) || String(err)), true);
   const zaman = (t) => { try { return new Date(t).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (_) { return ""; } };
   const DURUM = { yeni: ["Yanıt bekliyor", "#e0a43a"], yanitlandi: ["Yanıtlandı", "#34c98a"], kapali: ["Kapandı", "#98a4c4"] };
-  const YY = { veri: null, form: false, sohbet: null, zaman: null };
+  const YY = { veri: null, form: false, sohbet: null, zaman: null, al: -1e9 };
 
   function css() {
     if (document.getElementById("yyCss")) return;
@@ -21,19 +21,21 @@
       .yy-girdi::placeholder{color:rgba(255,255,255,.5)}
       .yy-konu{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:48px;padding:10px 12px;margin:6px 0;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:15px;cursor:pointer}
       .yy-konu b{display:block;font-size:16px}.yy-konu small{display:block;font-size:14px;opacity:.75;line-height:1.35;margin-top:2px}
+      .tek .yy-konu:not(.on){display:none}
       .yy-konu.on{border-color:#9a7bff;background:rgba(154,123,255,.16)}
-      .yy-etiket{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);white-space:nowrap}
-      .yy-ust{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+      .yyd-etiket{display:inline-block;text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);white-space:nowrap}
+      .yyd-ust{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+      .yyd-satir .yyd-ust{position:static;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
       .yy-nokta{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5574f;margin-right:6px;vertical-align:middle}
-      .yy-satir{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:64px;padding:12px 14px;margin:0 0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
-      .yy-satir .yy-onizleme{display:block;font-size:14px;opacity:.75;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .yy-satir .yy-gorevli{display:block;font-size:13px;color:#34c98a;margin-top:4px}
+      .yyd-satir{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:64px;padding:12px 14px;margin:0 0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+      .yyd-satir .yy-onizleme{display:block;font-size:14px;opacity:.75;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .yyd-satir .yy-gorevli{display:block;font-size:13px;color:#34c98a;margin-top:4px}
       .yy-baslik{position:sticky;top:0;z-index:2}
       .yy-gorevli-kutu{display:flex;gap:10px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(52,201,138,.1);font-size:14px;line-height:1.4}
       .yy-gorevli-kutu.bekle{background:rgba(224,164,58,.1)}
       .yy-kalkan{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(52,201,138,.2);color:#34c98a;font-weight:800}
       .yy-gorevli-kutu.bekle .yy-kalkan{background:rgba(224,164,58,.2);color:#e0a43a}
-      .yy-akis{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
+      .yyd-akis{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
       .yy-balon{max-width:84%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
       .yy-balon small{display:block;font-size:12px;opacity:.7;margin-top:4px}
       .yy-balon.ben{align-self:flex-end;background:#6a4fd8;color:#fff;border-bottom-right-radius:4px}
@@ -46,7 +48,7 @@
     document.head.appendChild(s);
   }
 
-  async function veriAl() { YY.veri = await API.rpc("yonetime_yaz_bilgi"); return YY.veri; }
+  async function veriAl() { YY.veri = await API.rpc("yonetime_yaz_bilgi"); YY.al = performance.now(); return YY.veri; }
 
   async function yonetimeYazEkrani(on) {
     css();
@@ -68,8 +70,8 @@
     const d = durumu(t), son = sonMesaj(t);
     const yeniYanit = okunmadi(t);
     const gorevli = t.durum !== "kapali" ? (t.gorevli_ad ? `<span class="yy-gorevli">Görevli: ${esc(t.gorevli_ad)}</span>` : (t.durum === "yeni" && "gorevli_ad" in t ? `<span class="yy-gorevli" style="color:#e0a43a">Görevli atanıyor…</span>` : "")) : "";
-    return `<button type="button" class="yy-satir" data-ac="${t.id}">
-      <span class="yy-ust"><b style="font-size:16px">${yeniYanit ? `<span class="yy-nokta"></span>` : ""}#${t.id} · ${esc(t.konu_ad)}</b><span class="yy-etiket" style="--c:${d[1]}">${d[0]}</span></span>
+    return `<button type="button" class="yyd-satir" data-ac="${t.id}" data-sh="talep">
+      <span class="yyd-ust"><b style="font-size:16px">${yeniYanit ? `<span class="yy-nokta"></span>` : ""}#${t.id} · ${esc(t.konu_ad)}</b><span class="yyd-etiket" style="--c:${d[1]}">${d[0]}</span></span>
       <span class="yy-onizleme">${son ? (son.gorevli ? "Görevli: " : "Sen: ") + esc(son.metin) : esc(t.metin || "")}</span>
       ${gorevli}<span class="kucuk" style="display:block;margin-top:4px">${zaman(t.son_hareket || t.zaman)}${t.hedef ? " · hakkında: " + esc(t.hedef) : ""}</span></button>`;
   }
@@ -83,21 +85,23 @@
         <p class="kucuk">Sorununu, şikâyetini ya da itirazını yaz. Talebin sana özel bir sohbet olarak açılır ve çevrimiçi bir oyun yöneticisine atanır; yanıt gelince bildirim alırsın. Yazdıklarını yalnız oyun yönetimi görür.</p>
         ${YY.form ? `
         <div class="yy-alan">Konu</div>
-        <div id="yyKonular">${konular.map(k => `<button type="button" class="yy-konu ${k.kod === konu ? "on" : ""}" data-k="${esc(k.kod)}"><b>${esc(k.ad)}</b><small>${esc(k.aciklama)}</small></button>`).join("")}</div>
+        ${on && on.tek && konu ? `<button type="button" class="btn ikinci" id="yyDegis" style="margin:0 0 6px">Konuyu değiştir</button>` : ""}
+        <div id="yyKonular"${on && on.tek && konu ? ' class="tek"' : ""}>${konular.map(k => `<button type="button" class="yy-konu ${k.kod === konu ? "on" : ""}" data-k="${esc(k.kod)}"><b>${esc(k.ad)}</b><small>${esc(k.aciklama)}</small></button>`).join("")}</div>
         <label class="yy-alan" for="yyHedef">İlgili oyuncu (varsa)</label>
         <input class="yy-girdi" id="yyHedef" maxlength="40" autocapitalize="off" autocomplete="off" placeholder="Kullanıcı adı" value="${esc(on && on.hedef || "")}">
         <label class="yy-alan" for="yyMetin">Ne oldu?</label>
         <textarea class="yy-girdi" id="yyMetin" maxlength="2000" placeholder="Ne oldu, nerede (sohbet, Kürsü, özel mesaj, pano, banka…), ne zaman? Ne kadar ayrıntı verirsen o kadar hızlı çözülür.">${esc(on && on.metin || "")}</textarea>
-        <button class="btn altin" id="yyGonder" style="margin-top:10px">Talebi gönder</button>
+        <button class="btn" id="yyGonder" style="margin-top:10px">Talebi gönder</button>
         <button class="btn ikinci" id="yyVazgec" style="margin-top:8px">Vazgeç</button>
         <p class="kucuk" style="margin-top:8px">Tek bir mesajı ya da paylaşımı bildirmek için içeriğin üzerindeki <b>Şikâyet et</b> düğmesi daha hızlıdır. Asılsız ihbar yaptırım sebebidir.</p>`
         : `<button class="btn altin" id="yyYeni" style="margin-top:6px">Yardım iste · yeni talep aç</button>`}
       </div>
-      <div class="kart" style="padding-bottom:6px"><div class="yy-ust"><h2 style="margin:0">Taleplerim</h2><span class="kucuk">${acikSayi} açık · ${talepler.length} toplam</span></div>
+      <div class="kart" style="padding-bottom:6px"><div class="yyd-ust"><h2 style="margin:0">Taleplerim</h2><span class="kucuk">${acikSayi} açık · ${talepler.length} toplam</span></div>
         <p class="kucuk">Bir talebe dokunarak sohbeti aç. Yanıt bekleyen en fazla 3 talebin olabilir.</p></div>
       ${talepler.map(talepSatir).join("") || `<div class="bos">Henüz talebin yok.</div>`}`, { geri: true });
     const ic = document.getElementById("icerik") || document;
     const yb = ic.querySelector("#yyYeni"); if (yb) yb.onclick = () => { YY.form = true; ciz(); };
+    const dg = ic.querySelector("#yyDegis"); if (dg) dg.onclick = () => { ic.querySelector("#yyKonular").classList.remove("tek"); dg.remove(); };
     const vz = ic.querySelector("#yyVazgec"); if (vz) vz.onclick = () => { YY.form = false; ciz(); };
     ic.querySelectorAll("#yyKonular [data-k]").forEach(b => b.onclick = () => { konu = b.dataset.k; ic.querySelectorAll("#yyKonular [data-k]").forEach(x => x.classList.toggle("on", x === b)); });
     const g = ic.querySelector("#yyGonder");
@@ -150,10 +154,10 @@
     YY.sohbet = id;
     const d = durumu(t);
     iskelet(`Talep #${t.id}`, `<div id="yySohbet" data-id="${t.id}">
-      <div class="kart yy-baslik"><div class="yy-ust"><b style="font-size:16px">${esc(t.konu_ad)}</b><span class="yy-etiket" id="yyDurum" style="--c:${d[1]}">${d[0]}</span></div>
+      <div class="kart yy-baslik"><div class="yyd-ust"><b style="font-size:16px">${esc(t.konu_ad)}</b><span class="yyd-etiket" id="yyDurum" style="--c:${d[1]}">${d[0]}</span></div>
         <div id="yyGorevli">${gorevliKutu(t)}</div></div>
       <div class="kart" id="yyEkKok" data-talep="${t.id}" style="display:none"></div>
-      <div class="yy-akis" id="yyAkis">${akisHtml(t)}</div>
+      <div class="yyd-akis" id="yyAkis">${akisHtml(t)}</div>
       <div class="yy-yaz" id="yyYazAlan">${t.durum !== "kapali" ? `<label class="yy-alan" for="yyY" style="margin-top:0">Mesajın</label>
         <textarea class="yy-girdi" id="yyY" maxlength="1000" placeholder="Görevliye yaz…"></textarea>
         <button class="btn" id="yyYGonder" style="margin-top:8px">Gönder</button>` : ""}</div></div>`, { geri: true });
@@ -202,6 +206,22 @@
     dongu();
   }
 
+  /* 28.12.2026 · Sohbet › "Destek" sekmesi (sohbet_tasarim.js çizer): konu seçimi + taleplerim. Mod sekmesi olan görevlide çıkmaz. */
+  window.destekSekme = {
+    // en: en çok bu kadar ms'de bir sunucuya sorulur (0 = hemen)
+    al(en) { return YY.veri && performance.now() - YY.al < en ? Promise.resolve(false) : veriAl().then(() => true); },
+    okunmamis: () => ((YY.veri && YY.veri.talepler) || []).filter(okunmadi).length,
+    html(ara) {
+      css();
+      const v = YY.veri, k = (x) => String(x || "").toLocaleLowerCase("tr-TR"), q = k(ara);
+      const ust = `<div class="sh-destek"><b>Destek hattı</b><p>Sorununu yaz, bir oyun yöneticisi seninle özel olarak ilgilensin. Yazdıklarını yalnız oyun yönetimi görür.</p></div>`;
+      if (!v) return ust + `<div class="sh-bos kucuk"><p>Yükleniyor…</p></div>`;
+      const t = (v.talepler || []).filter(x => !q || k(x.konu_ad + " " + x.metin + " " + (x.mesajlar || []).map(m => m.metin).join(" ")).includes(q)), acik = (v.talepler || []).filter(x => x.durum !== "kapali").length;
+      const konular = q ? "" : `<div class="sh-bas"><h3>Ne hakkında yazacaksın?</h3></div><div class="sh-destek-k">${(v.konular || []).map(x => `<button type="button" data-sh="destekKonu" data-v="${esc(x.kod)}">${esc(x.ad)}</button>`).join("")}</div>`;
+      const liste = `<div class="sh-bas"><h3>Taleplerim</h3>${acik ? `<span class="sh-destek-a">${acik} açık</span>` : ""}</div><div class="sh-destek-t">${t.map(talepSatir).join("") || `<div class="sh-bos kucuk"><p>${q ? "Bu aramaya uyan talebin yok." : "Henüz talebin yok. Yukarıdan konunu seçip yazabilirsin."}</p></div>`}</div>`;
+      return (q ? "" : ust) + (t.some(okunmadi) ? liste + konular : konular + liste); // okunmamış yanıt varsa talepler üstte
+    }
+  };
   window.yonetimeYazEkrani = yonetimeYazEkrani;
   window.yonetimeYazTalep = (id) => ekranAc(() => talepSohbeti(+id));
   // Şikâyet penceresinden "olayı anlat" kısayolu

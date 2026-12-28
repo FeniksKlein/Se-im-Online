@@ -70,7 +70,7 @@ const shot = process.argv[2];
 
     // 1) Talep listesi
     await page.evaluate(() => ekranAc(yonetimeYazEkrani)); await page.waitForTimeout(700);
-    const satirlar = await page.evaluate(() => [...document.querySelectorAll('.yy-satir')].map(b => ({ m: b.innerText.replace(/\s+/g, ' '), h: Math.round(b.getBoundingClientRect().height) })));
+    const satirlar = await page.evaluate(() => [...document.querySelectorAll('.yyd-satir')].map(b => ({ m: b.innerText.replace(/\s+/g, ' '), h: Math.round(b.getBoundingClientRect().height) })));
     assert.equal(satirlar.length, 3, et('3 talep satırı'));
     assert.ok(/Görevli: Oyun Yöneticisi G-07/.test(satirlar[0].m), et('görevli adı: ' + satirlar[0].m));
     assert.ok(/Görevli atanıyor/.test(satirlar[1].m), et('atanıyor: ' + satirlar[1].m));
@@ -90,7 +90,7 @@ const shot = process.argv[2];
     assert.ok(!(await page.$('#yyMetin')), et('form kapandı'));
 
     // 3) Talep sohbeti
-    await page.click('.yy-satir[data-ac="41"]'); await page.waitForTimeout(600);
+    await page.click('.yyd-satir[data-ac="41"]'); await page.waitForTimeout(600);
     assert.ok(await page.$('#yySohbet[data-id="41"]'), et('sohbet ekranı'));
     const gk = await metin('#yyGorevli'); assert.ok(/Oyun Yöneticisi G-07/.test(gk), et('görevli kutusu: ' + gk));
     const bal = await page.evaluate(() => ({ ben: document.querySelectorAll('.yy-balon.ben').length, g: document.querySelectorAll('.yy-balon.g').length,
@@ -116,7 +116,7 @@ const shot = process.argv[2];
 
     // 5) Eski sunucu (gorevli_ad alanı yok)
     await page.evaluate(() => { ESKI = true; ekranAc(yonetimeYazEkrani); }); await page.waitForTimeout(600);
-    const eski = await page.evaluate(() => [...document.querySelectorAll('.yy-satir')].map(b => b.innerText));
+    const eski = await page.evaluate(() => [...document.querySelectorAll('.yyd-satir')].map(b => b.innerText));
     assert.ok(eski.length === 3 && eski.every(m => !/atanıyor/.test(m)), et('eski sunucuda görevli satırı yok'));
     await page.evaluate(() => { ESKI = false; });
 
@@ -128,11 +128,11 @@ const shot = process.argv[2];
     t = await tasma(); assert.ok(t.sayfa <= t.ekran + 1, et('sohbet listesi taşma'));
     await cek('sohbet_listesi');
     await page.click('[data-sh="destek"]'); await page.waitForTimeout(600);
-    assert.ok(await page.$('.yy-satir'), et('satır Yönetime Yaz açar'));
+    assert.ok(await page.$('.yyd-satir'), et('satır Yönetime Yaz açar'));
     // yardimMasasiAc kısayolu da Yönetime Yaz'a gider
     await page.evaluate(() => { ekranAc(() => iskelet('Boş', '<div></div>')); }); await page.waitForTimeout(200);
     await page.evaluate(() => yardimMasasiAc()); await page.waitForTimeout(600);
-    assert.ok(await page.$('.yy-satir'), et('yardimMasasiAc → Yönetime Yaz'));
+    assert.ok(await page.$('.yyd-satir'), et('yardimMasasiAc → Yönetime Yaz'));
 
     // 7) Talep kutusu (moderatör)
     await page.evaluate(() => ekranAc(mmKutu)); await page.waitForTimeout(700);

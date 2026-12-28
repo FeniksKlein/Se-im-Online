@@ -344,7 +344,8 @@
     }
     var yr = oz.yardim, yardim = '';
     /* 26.11: Yardım Masası kapalıyken (yardim=null) "Yardım" bölümü oyuncuyu özel destek sohbetine (Yönetime Yaz) götürür. */
-    if (!yr && typeof window.yonetimeYazEkrani === 'function' && !q) {
+    /* 28.12: oyuncuda yardım "Destek" sekmesindedir; bu satır yalnız sekmesi "Mod" olan görevlide kalır. */
+    if (!yr && !destekVar() && typeof window.yonetimeYazEkrani === 'function' && !q) {
       yardimCss();
       yardim = '<div class="sh-bas"><h3>Yardım</h3></div><div class="sh-liste"><button type="button" class="sh-c" data-sh="destek">' +
         '<span class="sh-kik" style="--k:#34c98a;width:50px;height:50px">' + I.mesaj + '</span>' +
@@ -366,24 +367,33 @@
       '<p class="sh-kural">' + I.bayrak + '<span>Hakaret, küfür, nefret söylemi ve spam yasaktır. Bir mesaja dokunup şikâyet edebilir, oyuncuyu engelleyebilirsin. Kilitli kanallar ilgili göreve gelince açılır.</span></p>';
   }
   function iskeletSatir(k) { var h = ''; for (var i = 0; i < k; i++) h += '<div class="sh-hayal"><span class="a"></span><span class="b"><i></i><i></i></span></div>'; return '<div class="sh-liste">' + h + '</div>'; }
-  function govdeHtml() { return ST.seg === 'kanal' ? kanalGovde() : (ST.dm ? ozelGovde() : '<div class="sh-hikaye">' + '<span class="sh-hayal-h"></span>'.repeat(5) + '</div>' + iskeletSatir(6)); }
+  /* 28.12.2026 (Ercan): görevlide "Mod" yazan üçüncü sekme oyuncuda "Destek" hattıdır. Görevlide mod_sohbet_sekme yanıtı beklenir; nöbeti yoksa ona da Destek çıkar. */
+  function destekVar() {
+    if (!window.destekSekme) return false;
+    var y = (profil() || {}).yetkiler || {}, gor = !!(y.moderator || y.yonetici || (profil() || {}).yonetici || (ST.oz && (ST.oz.gorevli || (ST.oz.yardim && ST.oz.yardim.gorevli))));
+    return !gor || ST.modSekme === false && !ST.modSoru;
+  }
+  function destekAl(en) { if (destekVar()) window.destekSekme.al(en).then(function (y) { if (y) govdeTazele(false); }).catch(function (err) { if (ST.seg === 'destek' && anaVar()) tst(hataYaz(err), true); }); }
+  function govdeHtml() { if (ST.seg === 'destek') { if (destekVar()) return window.destekSekme.html(ST.ara); if (ST.modSekme === true) ST.seg = 'kanal'; } return ST.seg === 'kanal' ? kanalGovde() : (ST.dm ? ozelGovde() : '<div class="sh-hikaye">' + '<span class="sh-hayal-h"></span>'.repeat(5) + '</div>' + iskeletSatir(6)); }
   function segHtml() {
     var a = dmOkunmamis(ST.dm), b = kanalOkunmamis(ST.oz);
     var mod = ST.modSekme === true && typeof mmNobet === 'function';
-    return '<div class="sh-seg' + (mod ? ' uc' : '') + '" role="tablist" style="--i:' + (ST.seg === 'kanal' ? 1 : 0) + '"><span class="sh-seg-kay" aria-hidden="true"></span>' +
+    var des = !mod && destekVar();
+    return '<div class="sh-seg' + (mod || des ? ' uc' : '') + '" role="tablist" style="--i:' + (ST.seg === 'kanal' ? 1 : des && ST.seg === 'destek' ? 2 : 0) + '"><span class="sh-seg-kay" aria-hidden="true"></span>' +
       '<button type="button" role="tab" aria-selected="' + (ST.seg === 'ozel') + '" class="' + (ST.seg === 'ozel' ? 'on' : '') + '" data-sh="seg" data-v="ozel">' + I.ucak + 'Özel' + rozet(a) + '</button>' +
       '<button type="button" role="tab" aria-selected="' + (ST.seg === 'kanal') + '" class="' + (ST.seg === 'kanal' ? 'on' : '') + '" data-sh="seg" data-v="kanal">' + I.kisiler + 'Kanallar' + rozet(b) + '</button>' +
-      (mod ? '<button type="button" role="tab" aria-selected="false" class="sh-seg-mod" data-sh="modNobet" aria-label="Moderatör: tüm sohbetler">' + KALKAN + 'Mod</button>' : '') + '</div>';
+      (mod ? '<button type="button" role="tab" aria-selected="false" class="sh-seg-mod" data-sh="modNobet" aria-label="Moderatör: tüm sohbetler">' + KALKAN + 'Mod</button>' : '') +
+      (des ? '<button type="button" role="tab" aria-selected="' + (ST.seg === 'destek') + '" class="' + (ST.seg === 'destek' ? 'on' : '') + '" data-sh="seg" data-v="destek">' + I_DESTEK + 'Destek' + rozet(window.destekSekme.okunmamis()) + '</button>' : '') + '</div>';
   }
   /* Mod sekmesi: yalnız yönetim görevlisi görünen hesapta (yardim.gorevli) bir kez sorulur; yanıt oturum boyunca saklanır. */
   function modSekmeYokla() {
     /* 26.11: sunucu üst düzey 'gorevli' döndürür; Yardım Masası kapalıyken (yardim=null) de sekme çalışır. */
     if (ST.modSekme !== null || !(ST.oz && (ST.oz.gorevli || (ST.oz.yardim && ST.oz.yardim.gorevli)))) return;
-    ST.modSekme = false;
+    ST.modSekme = false; ST.modSoru = true;
     API.rpc('mod_sohbet_sekme', {}).then(function (r) {
-      ST.modSekme = !!(r && r.nobet);
+      ST.modSekme = !!(r && r.nobet); ST.modSoru = false; if (!ST.modSekme) { govdeTazele(false); destekAl(180000); }
       var s = document.getElementById('shSeg'); if (ST.modSekme && s) { yardimCss(); s.innerHTML = segHtml(); }
-    }).catch(function () { ST.modSekme = null; });
+    }).catch(function () { ST.modSekme = null; ST.modSoru = false; });
   }
   function baslikHtml() {
     return '<span class="sh-baslik"><span class="sh-logo" aria-hidden="true">' + I.ucak + '</span><span>Mesajlar</span></span>';
@@ -395,6 +405,12 @@
       '<button type="button" class="sh-ust-b" data-sh="araOyuncu" aria-label="Oyuncu ara">' + I.ara + '</button>' +
       '<button type="button" class="sh-ust-b" onclick="ekranAc(bildirimEkrani)" aria-label="Bildirimler">' + I.zil + '<span id="zilSayi">' + (zil ? '<span class="sayi">' + (zil > 99 ? '99+' : zil) + '</span>' : '') + '</span></button>' +
       (p ? '<button type="button" class="sh-ust-b sh-ust-av" onclick="sekmeAc(\'ben\')" aria-label="Profilim">' + av(p.kad, p.parti && p.parti.renk, 32) + '</button>' : '') + '</div>';
+  }
+  /* Destek sekmesinde arama kendi taleplerinde yapılır; "yeni mesaj" düğmesi gizlenir. */
+  function destekDuzen() {
+    var d = ST.seg === 'destek' && destekVar(), a = document.getElementById('shAra'), f = document.querySelector('#app .sh-fab'), y = d ? 'Taleplerinde ara' : 'Kişi, mesaj ya da kanal ara';
+    if (a && a.placeholder !== y) a.placeholder = y;
+    if (f) f.style.display = d ? 'none' : '';
   }
   function anaVar() { return !!document.querySelector('#icerik .sh[data-sh-ekran="ana"]'); }
   function anaCiz() {
@@ -414,10 +430,11 @@
       govdeTazele(true);
     });
     var k = document.getElementById('icerik'); if (k) avTazele(k);
-    ST.sonCiz = govdeHtml();
+    ST.sonCiz = govdeHtml(); destekDuzen();
   }
   function govdeTazele(zorla) {
     if (!anaVar()) return;
+    destekDuzen();
     var g = document.getElementById('shGovde'), s = document.getElementById('shSeg');
     var html = govdeHtml();
     if (s) { var sh = segHtml(); if (s.innerHTML !== sh) s.innerHTML = sh; }
@@ -441,6 +458,7 @@
   function SON_SOHBET_OZET(oz) { try { if (window.SO_PREMIUM && window.SO_PREMIUM.son) window.SO_PREMIUM.son.sohbet_ozet = oz; } catch (e) {} }
   async function anaEkran() {
     canliDurdur();
+    destekAl(ST.seg === 'destek' ? 0 : 180000); // rozet: en çok 3 dakikada bir
     anaCiz();                              // önbellekle hemen çiz; tazesi gelince yerinde güncelle
     try { if (window.KHT) KHT.ozet(true).then(function () { govdeTazele(false); }); } catch (e) {} // Oyun Salonu kartı (en çok 30 sn'de bir sorulur)
     try {
@@ -474,6 +492,7 @@
   async function anaYokla() {
     if (yoklaniyor || !anaVar() || (D.yigin && D.yigin.length)) return;
     yoklaniyor = true;
+    destekAl(ST.seg === 'destek' ? 20000 : 180000);
     try { await veriGetir(); govdeTazele(false); } catch (e) {} finally { yoklaniyor = false; }
   }
 
@@ -494,8 +513,10 @@
       case 'secSil': hafif(); secilenleriSil(); break;
       case 'kanal': hafif(); var kn = el.getAttribute('data-kanal'); ekranAc(function () { return sohbetEkrani(kn); }); break;
       case 'kilit': tst(el.getAttribute('data-kilit') || 'Bu kanal şimdilik kilitli.'); break;
-      case 'seg': if (ST.seg !== el.getAttribute('data-v')) { hafif(); ST.sec = null; ST.seg = el.getAttribute('data-v'); try { sessionStorage.setItem('shSeg', ST.seg); } catch (e) {} govdeTazele(true); var ic = document.getElementById('icerik'); if (ic) ic.scrollTop = 0; } break;
+      case 'seg': if (ST.seg !== el.getAttribute('data-v')) { hafif(); ST.sec = null; ST.seg = el.getAttribute('data-v'); try { sessionStorage.setItem('shSeg', ST.seg); } catch (e) {} govdeTazele(true); if (ST.seg === 'destek') destekAl(5000); var ic = document.getElementById('icerik'); if (ic) ic.scrollTop = 0; } break;
       case 'modNobet': hafif(); if (typeof mmNobet === 'function') ekranAc(mmNobet); break;
+      case 'destekKonu': hafif(); var dk = el.getAttribute('data-v'); ekranAc(function () { return window.yonetimeYazEkrani({ konu: dk, tek: true }); }); break;
+      case 'talep': if (!el.closest('#shGovde')) break; hafif(); window.yonetimeYazTalep(+el.getAttribute('data-ac')); break;
       case 'salon': hafif(); SALON.gir(); break;
       case 'destek': hafif(); if (typeof window.yonetimeYazEkrani === 'function') ekranAc(window.yonetimeYazEkrani); break;
       case 'suz': ST.yalnizYeni = el.getAttribute('data-v') === '1'; govdeTazele(true); break;
@@ -774,6 +795,7 @@
   }
   /* Oyun yönetimi adına yazılan mesaj (Yardım Masası yanıtı ya da herhangi bir kanalda resmî uyarı). Kimlik yok; görev unvanı ve kalkan görünür. */
   var KALKAN = sv('<path d="M12 3l8 3.5v5.2c0 4.6-3.3 7.9-8 9.3-4.7-1.4-8-4.7-8-9.3V6.5z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/>');
+  var I_DESTEK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 14v-2a7.500 7.500 0 0 1 15 0v2"/><rect x="3" y="13" width="4.200" height="6" rx="1.800"/><rect x="16.800" y="13" width="4.200" height="6" rx="1.800"/><path d="M19 19c0 1.600-1.800 2.500-4.500 2.500"/></svg>';
   function yonetimBalon(m, S, ilk, son) {
     var cls = 'shm shy' + (m.benim ? ' benim' : '') + (ilk ? ' ilk' : '') + (son ? ' son' : '') + (m._bekle ? ' bekle' : '') + (m._hata ? ' hata' : '');
     var h = '<div class="' + cls + '" data-id="' + esc(m.id) + '" data-kad="" data-yonetim="1">';
@@ -1615,7 +1637,7 @@
       yeni._sh = true;
       window.rozetGuncelle = rozetGuncelle = yeni;
     }
-    try { var s = sessionStorage.getItem('shSeg'); if (s === 'ozel' || s === 'kanal') ST.seg = s; } catch (e) {}
+    try { var s = sessionStorage.getItem('shSeg'); if (s === 'ozel' || s === 'kanal' || s === 'destek') ST.seg = s; } catch (e) {}
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', izleyiciKur); else izleyiciKur();
   }
   var ozelEkrani_ = ozelEkrani, kanalEkrani_ = kanalEkrani;
@@ -1664,6 +1686,10 @@
     '.sh-seg.uc{grid-template-columns:1fr 1fr 1fr}.sh-seg.uc .sh-seg-kay{width:calc((100% - 8px) / 3)}.sh-seg.uc button{gap:5px;font-size:13.5px!important;min-width:0}.sh-seg .sh-seg-mod{color:#8ff0c4!important}',
     '.sh-say{font-style:normal;min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:var(--sh-pembe);color:#fff;font:800 11px/19px system-ui;text-align:center}',
     '.sh-seg button.on .sh-say{background:#fff;color:#c43c7a}',
+    '@media(max-width:350px){.sh-seg.uc button svg{display:none}}',
+    '.sh-destek{margin:12px 16px 4px;padding:18px;border-radius:22px;background:radial-gradient(120% 140% at 100% 0,#1f8f6b,#0d3b3a 62%,#0c2430);color:#fff}.sh-destek b{display:block;font-family:var(--disp);font-size:27px;line-height:1.05}.sh-destek p{margin:8px 0 0;font-size:15px;line-height:1.45;color:#d9f3e9}',
+    '.sh-destek-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 16px 6px}.sh-destek-k button{min-height:50px;padding:8px 12px;border-radius:14px;border:1px solid var(--sh-cizgi);background:rgba(255,255,255,.05);color:inherit;text-align:center;font-size:15px;font-weight:650;line-height:1.25}.sh-destek-k button:last-child:nth-child(odd){grid-column:1/-1}.sh-destek-k button:active{transform:scale(.98)}',
+    '.sh-destek-t{padding:0 16px 8px}.sh-destek-a{font-size:14px;color:#8ff0c4;font-weight:700}',
     /* hikâye şeridi */
     '.sh-hikaye{display:flex;gap:14px;overflow-x:auto;padding:12px 16px 10px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:16px}.sh-hikaye::-webkit-scrollbar{display:none}',
     '.sh-h{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;scroll-snap-align:start}',

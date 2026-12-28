@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-3 · SOHBET'E "DESTEK" SEKMESİ (Ercan: "Şu bende [Mod] yazıyor ya, orayı oyunculara destek hattı yap, desteği oraya taşı")
+- **Oyuncu:** Sohbet'te Özel · Kanallar · **Destek**. Sekmede 9 konu düğmesi + Taleplerim; okunmamış yanıt varsa sekmede sayı çıkar ve talepler üste geçer. Kanallar listesindeki "Yardım ve destek" satırı kalktı.
+- **Görevli:** Mod sekmesi olan görevlide değişen yok; yardım satırı Kanallar'ın sonunda kalır. Nöbet yetkisi olmayan görevlide Destek çıkar.
+- **Kod:** `sohbet_tasarim.js` `destekVar/destekAl/destekDuzen`, `yonetime_yaz.js` `window.destekSekme`. Sunucu değişmedi; `yonetime_yaz_bilgi` OKU listesine eklendi (sekme kapalıyken en çok 3 dk'da bir, açıkken 20 sn'de bir).
+- `yonetime_yaz.js` sınıflarından `yy-ust/akis/etiket/satir` → `yyd-…` (seçim gecesi ekranı `secim_yayini.js` ile çakışıyordu).
+- Test: `destek_sekmesi_arayuz.js`. `masa_yetkileri_arayuz.js` bu değişiklikten önce de "merkez: yeni girişler yok" diye düşüyordu.
+
 ## 28.12.2026 — 2026.12.28-2 · OYUN SALONU: OYUNLARIN ORTAK LOBİSİ (Ercan: "Şık, gören herkesin vay beee diyeceği oyun lobisi … Aç ama burada yardım ve destek'in yerine açsak")
 - **Yer:** Sohbet › Kanallar, Türkiye Meydanı'nın hemen altı. "Yardım ve destek" kapatılmadı; aynı listede kanalların altına indi (son 7 günde 279 oyuncu kullandı). Toplum › Eğlence'de "Kıraathane" satırının yerini "Oyun Salonu" aldı.
 - **Ekran:** `oyun_salonu.js` (`window.SALON`, gölge kök, z 35). Oda kurma (ad, herkes/davetliler, izleyici açık/kapalı), çevrimiçi/partim/rakiplerim listesinden ya da adla davet, açık telefona üstten davet kartı (`kutu:` sinyali → `SALON.davetBak`), "Bugün davet alma". Tavla masası `kiraathane.js`'te; masadan çıkınca salona dönülür. İzleyene 4 tepki + seyirci sohbeti (şikâyet ve engelle var).

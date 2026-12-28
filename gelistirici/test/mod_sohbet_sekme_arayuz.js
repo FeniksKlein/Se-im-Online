@@ -48,7 +48,8 @@ const sayfa = (r) => html0.replace(/<script src="https:[^"]+"><\/script>/g, '').
       await p.screenshot({ path: `${klasor}/${w}_${ad}_nobet.png` });
       if (!n.cagri || !/Sohbet denetimi/.test(n.metin) || !/Deneme mesajı/.test(n.metin)) throw new Error(ad + ': nöbet ekranı açılmadı');
     } else {
-      if (s.mod || s.uc || s.dugme !== 2) throw new Error(ad + ': Mod sekmesi görünmemeliydi');
+      // 28.12.2026: Mod sekmesi olmayan herkeste üçüncü sekme "Destek" hattıdır
+      if (s.mod || !s.uc || s.dugme !== 3 || !(await p.evaluate(() => !!document.querySelector('.sh-seg [data-v="destek"]')))) throw new Error(ad + ': Mod görünmemeli, Destek görünmeliydi');
       if (!gorevli && s.cagri !== 0) throw new Error(ad + ': sıradan oyuncu yetki sorgusu yapmamalı');
     }
     await p.close();
