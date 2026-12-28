@@ -10,7 +10,7 @@
 --  7) Yalnız ekranı tanıyan (stc_ayar.min_surum ve üstü) telefona görünür. Kapalıyken yalnız kht_deneme listesi görür.
 -- Açma: update oyun.kht_ayar set oyunlar = oyunlar || '{satranc}' where not 'satranc' = any(oyunlar);   Kapatma: update oyun.kht_ayar set oyunlar = array_remove(oyunlar,'satranc');
 -- Sinyal anahtarları: 'yayin:stc:<masa>' ve 'yayin:kht:salon' (lobi ortak).
-create table if not exists oyun.stc_ayar (id boolean primary key default true check (id), min_surum text not null default '2026.12.28-18', ilk_sn int not null default 45, pay_ms int not null default 250, ikili_gunluk int not null default 3, en_az_hamle int not null default 8, hafta_en_az int not null default 3, genel_en_az int not null default 5);
+create table if not exists oyun.stc_ayar (id boolean primary key default true check (id), min_surum text not null default '2026.12.28-19', ilk_sn int not null default 45, pay_ms int not null default 250, ikili_gunluk int not null default 3, en_az_hamle int not null default 8, hafta_en_az int not null default 3, genel_en_az int not null default 5);
 insert into oyun.stc_ayar(id) values (true) on conflict do nothing;
 create table if not exists oyun.stc_masa (
   id bigint generated always as identity primary key, tempo smallint not null check (tempo in (3,5,10)), ad text, davetli boolean not null default false, izlenir boolean not null default true,
