@@ -5,7 +5,7 @@ const {Pool}=require('pg'),assert=require('assert/strict');const h=new Pool({hos
  const coz=j=>Buffer.from(j.resim.replace(/\s/g,''),'base64'),sifirla=()=>h.query('update oyun.dvr_hak set hak=1');
  // kapalıyken yalnız deneme listesi görür; açıkken eski telefon görmez
  await h.query("update oyun.kht_ayar set acik=true,salon=true,oyunlar='{tavla}'");await h.query('insert into oyun.kht_deneme(user_id,sahip) values($1,true) on conflict do nothing',[U.FeniksKlein]);
- assert.deepEqual((await c('ayse','kht_salon')).oyunlar,['tavla']);assert.deepEqual((await c('FeniksKlein','kht_salon')).oyunlar,['tavla','duvar']);
+ assert.deepEqual((await c('ayse','kht_salon')).oyunlar,['tavla']);assert.deepEqual((await c('FeniksKlein','kht_salon')).oyunlar.slice(0,2),['tavla','duvar']);
  for(const[f,a]of[['dvr_ac_ekran',{}],['dvr_fark',{p_duvar:1,p_son:0}],['dvr_boya',{p_duvar:1,p_x:1,p_y:1,p_renk:1}],['dvr_kim',{p_duvar:1,p_x:1,p_y:1}],['dvr_sira',{p_duvar:1}],['dvr_muze',{}],['dvr_sil',{p_x:1,p_y:1,p_en:1,p_boy:1}]])await hata(c('ayse',f,a),/şu an kapalı/);
  await c('FeniksKlein','dvr_ac_ekran');await h.query("update oyun.kht_ayar set oyunlar='{tavla,duvar}'");await h.query('insert into oyun.istemci_eski values($1)',[U.veli]);
  assert.deepEqual((await c('ayse','kht_salon')).oyunlar,['tavla','duvar']);assert.deepEqual((await c('veli','kht_salon')).oyunlar,['tavla'],'eski telefona bildirilmez');await h.query('delete from oyun.istemci_eski');

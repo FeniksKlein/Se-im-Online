@@ -68,6 +68,9 @@ revoke all on function oyun.salon_sayilar() from public, anon, authenticated;
 -- Oyuncunun lobide göreceği oyunlar (sonraki oyunların dosyaları genişletir)
 create or replace function oyun.salon_oyunlar(u uuid) returns text[] language sql stable set search_path = '' as $f$ select oyunlar from oyun.kht_ayar where id $f$;
 revoke all on function oyun.salon_oyunlar(uuid) from public, anon, authenticated;
+create or replace function oyun.salon_ek(u uuid) returns jsonb language sql stable set search_path = '' as $f$ select '{}'::jsonb $f$;   -- parti oyunlarının odaları, davetleri (zz_20261228_parti_oyunlari.sql)
+create or replace function oyun.salon_mesgul(u uuid) returns boolean language sql stable set search_path = '' as $f$ select exists (select 1 from oyun.kht_masa q where q.durum = 'oyunda' and u in (q.a, q.b)) $f$;
+revoke all on function oyun.salon_sayilar(), oyun.salon_ek(uuid), oyun.salon_mesgul(uuid) from public, anon, authenticated;
 create or replace function public.kht_salon() returns jsonb language plpgsql stable security definer set search_path = '' as $f$
 declare p oyun.profiller := oyun.profilim(); t timestamptz := oyun.simdi(); s oyun.kht_ayar; v_deneme boolean;
 begin
@@ -84,7 +87,7 @@ begin
             'izleyen', (select count(*) from oyun.kht_izle z where z.masa_id = q.id and z.son > clock_timestamp() - interval '100 seconds')) j
           from oyun.kht_masa q where q.durum in ('bekliyor','oyunda') and q.a <> p.id and q.b is distinct from p.id
            and case when q.durum = 'oyunda' then q.izlenir else not q.davetli and q.gorulme > clock_timestamp() - interval '3 minutes' end order by (q.durum <> 'bekliyor'), q.id desc limit 40) x), '[]'::jsonb),
-    'benim', (select jsonb_build_object('puan', puan, 'g', g, 'k', k, 'mars', mars) from oyun.kht_puan where user_id = p.id and donem = date '2000-01-01'));
+    'benim', (select jsonb_build_object('puan', puan, 'g', g, 'k', k, 'mars', mars) from oyun.kht_puan where user_id = p.id and donem = date '2000-01-01')) || oyun.salon_ek(p.id);
 end $f$;
 -- Eski ekranın çağrısı: davetli masa izlenmez açılır (önceki davranış).
 create or replace function public.kht_ac(p_hedef int, p_davetli boolean default false, p_kad text default null) returns jsonb language plpgsql volatile security definer set search_path = '' as $f$
@@ -176,7 +179,7 @@ begin
   return coalesce((select jsonb_agg(x.j order by x.s, x.son desc) from (
     select h.son_gorulme son, case when h.son_gorulme > t - interval '15 minutes' then 0 else 1 end s,
       jsonb_build_object('kad', h.kad, 'ad', coalesce(nullif(btrim(h.ad_soyad), ''), h.kad), 'il', i.ad, 'acik', h.son_gorulme > t - interval '15 minutes',
-        'oyunda', exists (select 1 from oyun.kht_masa q where q.durum = 'oyunda' and h.id in (q.a, q.b)), 'kapali', exists (select 1 from oyun.kht_tercih c where c.user_id = h.id and c.davet_yok > t)) j
+        'oyunda', oyun.salon_mesgul(h.id), 'kapali', exists (select 1 from oyun.kht_tercih c where c.user_id = h.id and c.davet_yok > t)) j
       from oyun.profiller h left join oyun.iller i on i.id = h.il_id
      where not coalesce(h.yasakli, false) and h.id <> p.id and not oyun.engelli(h.id, p.id) and not oyun.engelli(p.id, h.id)
        and case p_tur when 'rakip' then h.id = any(r) when 'parti' then p.parti_id is not null and h.parti_id = p.parti_id and h.son_gorulme > t - interval '15 minutes' else h.son_gorulme > t - interval '15 minutes' end
@@ -184,13 +187,15 @@ begin
 end $f$;
 -- Açık telefona düşen kart (kutu sinyaliyle sorulur): başlayan masam ya da bekleyen son davet
 create or replace function public.kht_davetim() returns jsonb language plpgsql stable security definer set search_path = '' as $f$
-declare p oyun.profiller := oyun.profilim(); m oyun.kht_masa;
+declare p oyun.profiller := oyun.profilim(); m oyun.kht_masa; e jsonb; v jsonb;
 begin
   if not oyun.kht_gorur(p.id) then return null; end if;
+  e := oyun.salon_ek(p.id) -> 'parti'; if e -> 'masam' ->> 'durum' = 'oyunda' then return jsonb_build_object('oda', e -> 'masam' -> 'id', 'oyun', e -> 'masam' -> 'oyun', 'basladi', true); end if;
   select * into m from oyun.kht_masa where durum = 'oyunda' and p.id in (a, b) limit 1;
   if m.id is not null then return jsonb_build_object('masam', m.id, 'kim', oyun.kht_kisi(case when m.a = p.id then m.b else m.a end), 'hedef', m.hedef); end if;
-  return (select jsonb_build_object('masa', q.id, 'kim', oyun.kht_kisi(q.a), 'hedef', q.hedef, 'ad', q.ad) from oyun.kht_davet d join oyun.kht_masa q on q.id = d.masa_id and q.durum = 'bekliyor' and q.gorulme > clock_timestamp() - interval '90 seconds'
+  v := (select jsonb_build_object('masa', q.id, 'kim', oyun.kht_kisi(q.a), 'hedef', q.hedef, 'ad', q.ad) from oyun.kht_davet d join oyun.kht_masa q on q.id = d.masa_id and q.durum = 'bekliyor' and q.gorulme > clock_timestamp() - interval '90 seconds'
     where d.user_id = p.id and not d.red and d.zaman > oyun.simdi() - interval '10 minutes' order by d.zaman desc limit 1);
+  return coalesce(v, (select q from jsonb_array_elements(e -> 'davet') q where (q ->> 's')::int < 600 limit 1));
 end $f$;
 -- Masa açan başka ekrandaysa rakibinin oturduğunu hemen görsün
 create or replace function oyun.kht_basla(m oyun.kht_masa, u uuid) returns oyun.kht_masa language plpgsql volatile set search_path = '' as $f$

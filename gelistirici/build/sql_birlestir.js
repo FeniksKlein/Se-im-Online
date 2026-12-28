@@ -763,7 +763,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.12.2026 Kıraathane: oyuncular arası tavla (bağımsız tablolar; kapalı başlar)
   'zz_20261228_kiraathane.sql',
   'zz_20261228_oyun_salonu.sql',
-  'zz_20261228_buyuk_duvar.sql'];
+  'zz_20261228_buyuk_duvar.sql',
+  // 28.12.2026 Parti oyunları: Kulaktan Kulağa Manşet ve Tercüman (oyun_salonu ve buyuk_duvar'dan SONRA; salon_sayilar/salon_ek/salon_mesgul'ü yeniden yazar).
+  'zz_20261228_parti_oyunlari.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

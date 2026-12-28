@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-12 · KULAKTAN KULAĞA MANŞET ve TERCÜMAN (Oyun Salonu'nun 3. ve 4. oyunu; Ercan: "Tüm oyunları sırası ile yapmaya başla yayına al … oynamayan oyuncular da izleyebilsin")
+- **Ortak düzen:** 3-8 kişilik odalar (`po_*` tabloları, `sql/zz_20261228_parti_oyunlari.sql`), ekran `www/parti_oyun.js` (`window.PRT`), bekleme odası/davet/lobi `www/oyun_salonu.js`. Süreyi sunucu tutar; bağlantısı kopan düşmez, süresi dolunca yerine hazır söz yazılır, üst üste iki kez dolarsa "Uykuda" sayılır, dokununca döner. "Yeniden oyna" aynı kişileri yeni odada toplar (`po_tekrar`).
+- **Manşet:** yaz › çiz › tahmin et; adım sayısı oyuncu sayısının tek kalanı (en çok 5). Sonunda gazeteler tek tek açılır, en çok kalp alan sayfa "günün manşeti". En az 3 gerçek oyuncu (bilgisayar çizemez).
+- **Tercüman:** herkes bir kez lider; gazetecinin sorusuna Türkçe yazar, salon uydurma dilde duyar (`po_uydurca`, ekrandaki `uydurca` ile aynı olmalı). Çeviriler adsız oylanır, liderin oyu 2, seyircinin seçimi +1. Eksik koltuğa bilgisayar oturabilir.
+- **Seyirci:** gazeteleri ve liderin gerçek sözünü baştan görür, 4 tepki, kendi sohbeti (oyunculara oyun bitince gider), Tercüman'da oy. Oyuncuya liderin gerçek sözü sonuçtan önce gönderilmez.
+- **Sürüm denetimi:** `oyun.salon_oyunlar` bu iki oyunu yalnız `po_ayar.min_surum` (2026.12.28-12) ve üstü telefona gösterir; eski telefondaki oyuncu davet edilemez, davet kartı almaz. Büyük Duvar'ın kuralı ve gizliliği değişmedi.
+- **Kapatma:** `update oyun.kht_ayar set oyunlar='{tavla}' where id;` Süreler: `oyun.po_ayar.sure`. Söz havuzu: `oyun.po_havuz`. Biten odalar 14 gün sonra silinir. Para, kıdem, bahis yok.
+- **Denetim:** sayfada bayrak › şikâyet; şikâyet yetkisi olan görevli "bu sayfayı gizle"yi görür, salonun "?" penceresinden oda numarasıyla biten odayı açar.
+- Test: `parti_oyunlari_sunucu.js` (rastgele 60 oyun), `parti_oyunlari_arayuz.js` (3 oyuncu + seyirci, 390 ve 320 piksel).
+
 ## 28.12.2026 — 2026.12.28-12 · BÜYÜK DUVAR DENGESİ (Ercan: "Kare sayısı çok fazla olmasın server kasmasın, süre de ne çok uzun ne çok kısa, dengeyi sen kur")
 - `hak_sn=20`, `en_ilk=150` (22.500 kare), %70'te 50 büyür, `en_son=250` (62.500). -11'deki 15 sn ve 200/300 yerine.
 - **28.12.2026 10:24'te HERKESE AÇILDI** (Ercan: "Aç"). Tuval boşaltıldı, `min_surum='2026.12.28-12'`: daha eski ekranı olan telefon kartı görmez.
