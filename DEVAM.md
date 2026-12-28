@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-14 · BÜYÜK DUVAR GALERİSİ (Ercan: "Çok basit duruyor daha şık hale getir burayı")
+- Tuval 3B çizilmiş galeride altın çerçevenin içinde (`docs/salon/galeri.webp`, 95 KB; kaynak `gelistirici/salon/galeri.py`, `pip install bpy`). Resim tuvalle birlikte kayar/büyür: çerçevenin içi resmin tam ortası, genişlik 2, yükseklik 3 tuval. Kenarlar #0B0A1A'ya söner (geniş ekran).
+- Pirinç levha (`#plk`): ay, boyanan / toplam kare, ilerleme. Yaklaşınca kaybolur. Alt panelde Ustalar ve Müze, küp görünümlü palet, boyayınca sıçrayan küpler, son boyayanların yüzleri, açılışta yaklaşma.
+- Yalnız ekran değişti, sunucu aynı. Test: `buyuk_duvar_arayuz.js` TAMAM.
+
 ## 28.12.2026 — 2026.12.28-13 · KULAKTAN KULAĞA MANŞET ve TERCÜMAN (Oyun Salonu'nun 3. ve 4. oyunu; Ercan: "Tüm oyunları sırası ile yapmaya başla yayına al … oynamayan oyuncular da izleyebilsin")
 - **Ortak düzen:** 3-8 kişilik odalar (`po_*` tabloları, `sql/zz_20261228_parti_oyunlari.sql`), ekran `www/parti_oyun.js` (`window.PRT`), bekleme odası/davet/lobi `www/oyun_salonu.js`. Süreyi sunucu tutar; bağlantısı kopan düşmez, süresi dolunca yerine hazır söz yazılır, üst üste iki kez dolarsa "Uykuda" sayılır, dokununca döner. "Yeniden oyna" aynı kişileri yeni odada toplar (`po_tekrar`).
 - **Manşet:** yaz › çiz › tahmin et; adım sayısı oyuncu sayısının tek kalanı (en çok 5). Sonunda gazeteler tek tek açılır, en çok kalp alan sayfa "günün manşeti". En az 3 gerçek oyuncu (bilgisayar çizemez).
