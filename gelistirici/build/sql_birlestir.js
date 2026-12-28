@@ -768,6 +768,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261228_parti_oyunlari.sql',
   // 28.12.2026 Tek Mühür: günlük en küçük tek sayı (parti_oyunlari'ndan SONRA; salon_sayilar/salon_oyunlar'ı yeniden yazar).
   'zz_20261228_tek_muhur.sql',
+  // 28.12.2026 vekil avukatlık yapamaz (hukuk büroları, UYAP ve gözaltı müdafi dosyalarından SONRA; avukat_gorev_engeli'nin SON hâli burada).
+  'zz_20261228_vekil_avukat.sql',
   // 28.12.2026 Satranç (tek_muhur'dan SONRA, listenin sonunda; salon_ek/sayilar/oyunlar/mesgul, kht_bos, po_girebilir ve kht_davetim'i sarar).
   'zz_20261228_satranc.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',

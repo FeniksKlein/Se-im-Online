@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 · VEKİL AVUKATLIK YAPAMAZ (Ercan: "bir sonraki genel seçimden itibaren oyuna koy vekil olan yapamasın" · "Genel seçimden 5 gün önce duyuru … telefona bildirim gitmesin")
+- **Kural (Avukatlık Kanunu m.43):** bir sonraki GENEL seçimle (şu an 13.01.2027, göreve başlama 14.01 00.00) göreve gelen milletvekilleri vekillikleri süresince avukatlık yapamaz. O tarihten önce göreve gelen vekillere dokunulmaz. Ruhsat, baro kaydı, büro ve kasası kalır; vekillik bitince kendiliğinden açılır. Vekil olmayan genel başkan avukatlık yapabilir (24.12 kararı).
+- **Geçiş:** yeni dava, teklif ve Baro görevi hemen kapanır; bekleyen teklifler düşer, sunulmamış hukuki işin ücreti iade edilir. Eldeki dosyada 72 saat savunma ve istinaf serbest (`avukat_dosya_engel`), sonra `avukat_vekalet_kapat` süreleri uzatıp kapatır. Kadrolu bakanlık avukatlığı ilk kontrolde biter, dosyalar bakanlığın öteki avukatına geçer.
+- **Tarih takvimi izler:** `oyun.vekil_avukat_tick()` (zamanlayıcı `vekil_avukat`, 5 dk) hedef seçimi `hukuk_ayar.vekil_avukat_secim / _bas`'a yazar; erken seçimde öne gelir, ara seçim sayılmaz, seçim tamamlanınca `_kesin` olur.
+- **Duyuru:** seçimden 5 gün önce 10.00 (08.01.2027), bir kez; bildirim kutusu + haber akışı. unvan "Oyun Yönetimi · Duyuru" olduğundan telefona gitmez. Metin `oyun.vekil_avukat_duyuru_metni`. Avukata ve müvekkile giden kişisel dosya bildirimleri olağan bildirimdir.
+- **Kapatma:** `update oyun.hukuk_ayar set vekil_avukat_yasak = false where id = 1;`
+- SQL `zz_20261228_vekil_avukat.sql`, canlı migration `vekil_avukat_20261228`. Geri alınan canlı deneme temiz (21 vekil avukat, 38 ms). Ekran değişikliği yok, SURUM artmadı.
+
 ## 28.12.2026 — 2026.12.28-19 · SATRANÇ (Oyun Salonu'nun 6. oyunu; Ercan: "Şık bir satranç oyunu ekleyebilir misin") · "yayına al"
 - **Oyun:** iki kişilik; 3, 5 ya da 10 dakika (hamle başına +2, +3, +5 sn). Hemen oyna, oda kur, davet, izleme, seyirci sohbeti ve tepkiler, söz, beraberlik teklifi, terk, rövanş (renk değişir), geçmiş hamlelere bakma. Bilgisayara karşı üç seviye: geri alma ve ipucu var, yarım oyun telefonda durur; seçilen süreyle saatli oynanır, seviye penceresindeki "Satranç saati" anahtarıyla kapatılabilir (Ercan: "kaç saniyesi kaldığı gözükmüyor"). Bu saat telefonda tutulur, oyun alta alınınca durur.
 - **Kurallar:** tam satranç (rok, geçerken alma, terfi, pat, 3 tekrar, 50 hamle, yetersiz taş). Bağlantısı kopan düşmez, ancak süresi bitince kaybeder. İlk hamle 45 sn içinde yapılmazsa maç yok sayılır. Derece 1200'den başlar (Elo), haftalık tabloda galibiyet 2, beraberlik 1. Aynı ikilinin günde 3 maçı yazılır; aynı cihaz ve çok kısa maç yazılmaz. Para, kıdem, bahis yok.
