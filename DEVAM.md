@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 · OYUN SALONU: ODAYI KURAN DÜŞMEZ, ODA DOLMADAN BAŞLATMA SORUSU, İSİM LİSTESİ (Ercan: "Böyle isimler var puan alamıyoruz" · "8 kişilik oyunda bug oldu" · "İşle")
+- **Hata (halilmutlu: "5. kişi gelince oyun oto başlıyor ve ilk kişiyi atıyor"):** oda 428'de kuran başka odaya dokununca sormadan kendi odasından çıkarıldı, sahiplik en son gelene geçti, o da başlattı. Kendiliğinden başlatan bir şey yok.
+- **Sunucu:** `sql/zz_20261229_salon_oda_kuran.sql` (listenin SONUNDA). İçeride bekleyen varken kuran hiçbir oyuna geçemez (`oyun.po_kuran_bekler`; parti odaları, tavla, satranç, ikili oyunlar). Kuran gerçekten çıkarsa oda ilk oturana geçer. parti_oyunlari, satranç, ikili ya da alti_oyun yeniden çalışırsa bu dosya da ardından çalıştırılmalı. Canlı migrationlar `salon_oda_kuran_yanlislikla_ayrilmasin_20261229`, `salon_oda_kuran_butun_oyunlar_20261229`.
+- **Ekran (`oyun_salonu.js`, `baslaEksik` / `baslaSor`):** oda dolmadan "Oyunu başlat"a basılınca "8 kişiden 5'i geldi. Yine de başlatılsın mı?" sorulur. Soru açıkken biri gelirse sayı tazelenir, oda dolarsa soru kapanır. Yalnız bilgisayarlarla oynayana sorulmaz. SURUM yükseltilmedi: web'de hemen, telefonlarda bir sonraki canlı paketle.
+- **İsim Şehir, ilk bitiren:** her yeni harfte `ilk` sıfırlanır (`yo_isim_gec`; kaynakta `zz_20261228_alti_oyun.sql`). Canlı migration `isim_sehir_ilk_bitiren_sure_20261228`.
+- **İsim Şehir, ön ad listesi:** `yo_liste` kat 0, 464'ten 3.673'e çıktı ("Hayri", "Yahya", "Neriman" sayılmıyordu). İçerik kuralı gereği liste DEPODA YOK, yalnız canlıda (migrationlar `isim_sehir_on_ad_listesi_genisletme_20261229`, `…_ek_20261229`). Eksik çıkan adları bulma: `po_is` (adim 0) içinde `yo_liste`de olmayanlar. Diğer beş kategoride listede olmayan kelime oylamaya gider.
+- Test: `oda_baslat_arayuz.js` (üç telefon, uçtan uca).
+
 ## 28.12.2026 — 2026.12.28-23 · DERNEK BAŞKANI ÜYE ÇIKARIR (Ercan: "Dernek başkanlarına dernekten üye çıkartma seçeneği getir")
 - **Kurallar:** yalnız başkan; neden zorunlu ("Diğer"de açıklama şart, açıklama süzgeçten geçer), üyeye nedeniyle bildirim ve push gider. Genel kurul sürerken (sandık kapandıktan 15 dk sonrasına kadar) çıkarma yok. 24 saatte üye sayısının %10'u, en az 5 kişi. Çıkarılan 30 gün dönemez, davet edilemez; başkan "Çıkarılan üyeler"den izin verebilir. Kurul görevi ve il başkanlığı düşer, bekleyen destek başvurusu kapanır; bağış ve aidat iade edilmez.
 - **Sunucu:** `sql/zz_20261228_dernek_uye_cikar.sql` (`oyun.dernek_cikarma`; `dernek_uye_cikar`, `dernek_cikarilanlar`, `dernek_cikarma_kaldir`). Dönüş engeli `dernek_cikarma_engel` tetikleyicisindedir (dernek_uyeler, dernek_davet, dernek_yk_teklif); dernek_katil ve davet işlevleri DEĞİŞMEDİ. Canlı migration `dernek_uye_cikar_20261228`.

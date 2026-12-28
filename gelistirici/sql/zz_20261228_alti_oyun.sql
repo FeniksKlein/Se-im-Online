@@ -219,14 +219,14 @@ end $f$;
 create or replace function oyun.yo_isim_gec(o oyun.po_oda) returns oyun.po_oda language plpgsql volatile set search_path = '' as $f$
 declare h text := o.veri -> 'harf' ->> o.tur; r record; d jsonb := '{}'; l jsonb := '[]'; e jsonb; i int := 0; ev int; ha int; tb jsonb := '{}'; tp jsonb := '{}'; v int;
 begin
-  if o.asama = 'harf' then return oyun.yo_asama(o, 'yaz'); end if;
+  if o.asama = 'harf' then o.veri := o.veri - 'ilk'; return oyun.yo_asama(o, 'yaz'); end if;
   if o.asama = 'yaz' then
     -- ok: listede | harf: başka harf | liste: ön ad listesinde yok | oy: oyuncular oylayacak
     for r in select x.koltuk, x.adim, x.metin, exists (select 1 from oyun.yo_liste y where y.kat = x.adim and y.duz = oyun.yo_duz(x.metin)) var from oyun.po_is x where x.oda_id = o.id and x.tur = o.tur and x.adim < 6 and x.metin is not null loop
       d := d || jsonb_build_object(r.koltuk || '.' || r.adim, case when left(oyun.yo_kuc(r.metin), 1) <> oyun.yo_kuc(h) then 'harf' when r.var then 'ok' when r.adim = 0 then 'liste' else 'oy' end);
     end loop;
     select coalesce(jsonb_agg(z.j order by z.a, z.w), '[]') into l from (select x.adim a, oyun.yo_duz(x.metin) w, jsonb_build_object('q', x.adim, 'w', min(x.metin), 'k', jsonb_agg(x.koltuk order by x.koltuk)) j from oyun.po_is x where x.oda_id = o.id and x.tur = o.tur and x.adim < 6 and d ->> (x.koltuk || '.' || x.adim) = 'oy' group by 1, 2 order by 1, 2 limit 16) z;
-    o.veri := o.veri || jsonb_build_object('d', d, 'oyl', l) - 'ilk'; if l <> '[]' then return oyun.yo_asama(o, 'oyla'); end if;
+    o.veri := (o.veri || jsonb_build_object('d', d, 'oyl', l)) - 'ilk'; if l <> '[]' then return oyun.yo_asama(o, 'oyla'); end if;
   end if;
   if o.asama in ('yaz','oyla') then
     d := o.veri -> 'd';

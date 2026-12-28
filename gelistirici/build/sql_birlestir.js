@@ -777,7 +777,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.12.2026: altı yeni oyun (yo_*, hlk_*, osk_*). ikili_oyunlar'dan SONRA: salon_oyunlar/sayilar/ek'in son hâli, po_* yamaları. Cevapları olan içerik depoda YOK (depo herkese açık), yalnız canlıdaki yo_madde, yo_cift, yo_liste, hlk_soru tablolarında.
   'zz_20261228_alti_oyun.sql',
   // 28.12.2026: dernek başkanı üye çıkarır (dernek_merkez ve dernek_secim_tick'ten SONRA; yalnız yeni işlevler ve ekleme engeli).
-  'zz_20261228_dernek_uye_cikar.sql'];
+  'zz_20261228_dernek_uye_cikar.sql',
+  // 29.12.2026: Oyun Salonu'nda odayı kuran yanlışlıkla düşmez (alti_oyun'dan SONRA; po_girebilir_oz, po_ayril, kht_bos, stc_bos, ikm_bos'un son hâli).
+  'zz_20261229_salon_oda_kuran.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
