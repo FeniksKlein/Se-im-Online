@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.28-15', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.28-16', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -147746,6 +147746,37 @@ select 'lider', unnest(array['Uçağım yanlış yere indi, açım!','Aslında t
 insert into oyun.po_havuz(tur, metin)
 select 'ceviri', unnest(array['Sayın lider, dostluğumuzun dağlardan yüksek olduğunu söylüyor.','Kendisi bu sofraya oturmaktan onur duyduğunu belirtti.','Sayın lider, soruyu çok beğendiğini ama cevabı beğenmediğini söylüyor.','Ülkesinde her evin önünde bir göl, her gölün önünde bir ev varmış.','Bu konuda 14 maddelik bir planı varmış, 13’ünü unutmuş.','Halkımıza selam gönderiyor ve şapkasının yıkanmasını rica ediyor.','Barış güvercinlerinin yolda olduğunu, trafiğe takıldıklarını söylüyor.','Kendisi şu an çok duygulandı, ama neden olduğunu bilmiyor.','Sayın lider, bu işin turşu suyuyla çözüleceğine inanıyor.','İki ülke arasında dev bir salıncak kurulmasını öneriyor.','Bunu babası da hep söylermiş, o da kimseye anlatamamış.','Ekonominin düzeleceğini, düzelmezse yan yatacağını söylüyor.','Kendisi bütün soruları yarın cevaplayacak, yarın da izinliymiş.','Sayın lider, bu odadaki en güzel perdeyi seçtiğini açıkladı.','Ortak tatbikat yerine ortak kahvaltı teklif ediyor.','Dün gece rüyasında bizi görmüş, çok iyiymişiz.']) on conflict do nothing;
 
+-- 28.12.2026 (Ercan: "Uydurma postasında küfür olmasın isim olmasın bunlar yasak olsun")
+--  Küfür: sohbet süzgecine ek, daha geniş liste; salon oyunlarının bütün yazılarında.
+--  İsim: yalnız Manşet'te (manşet, tahmin, gazetenin adı). Yaygın kişi adları (po_isim), kamuoyunca bilinenler (gercek_kisi_adi), oyuncuların ad soyadı ve @etiket.
+--  Hem ad hem kelime olanlar (deniz, umut, barış, metin, çınar…) listeye KONMAZ. Eklemek/çıkarmak: insert/delete oyun.po_isim (küçük harf, Türkçe yazım).
+create table if not exists oyun.po_isim (ad text primary key check (ad ~ '^[a-zçğıöşüâîû]{3,20}$'));
+alter table oyun.po_isim enable row level security; revoke all on oyun.po_isim from public, anon, authenticated;
+insert into oyun.po_isim select unnest(string_to_array('ahmet ahmed mehmet mustafa ali yusuf mert ömer eren emre muhammed muhammet muhammad murat kerem burak efe enes furkan hasan kaan fatih hüseyin emirhan yasin samet batuhan kemal ibrahim alperen talha ismail taha osman yunus yağız berkay kadir abdullah halil melih semih eymen oğuzhan hamza hakan yavuz selim süleyman mahmut utku bedirhan görkem kenan mete miraç salih serhat akif serkan musa caner recep sercan yakup faruk doğukan mahir harun ertuğrul metehan eyüp buğra ferhat tarık tolga orhan bilal adem gökhan ekrem mertcan vedat sinan ercan taylan tunahan ismet cengiz ersin bekir göktuğ kazım sedat kürşad kürşat atilla attila kamil muhsin hamdi emircan rasim serdar gürkan muharrem erhan koray veysel bünyamin atakan cemal ilhan alihan rıdvan ilker oktay zeynep fehmi umutcan sergen tuğrul mikail nihat erman ensar adnan taner sezer gökmen şamil çağatay necati bahadır ihsan fuat esat fikret oğulcan tahir muzaffer bülent selahattin ishak soner hamit musab selman abdulkadir abdülkadir mevlüt emrah remzi ayhan reşat orkun cenk namık ercüment muhittin erdal tomris rıza aykut hilmi ebubekir burhan haluk ceyhun mithat tayfun sibel tahsin elif yahya zekeriya şemsettin turgut turgay cemil bahattin fevzi tuncay halit nurettin abdülkerim ayşe fatma emine hatice merve büşra esra kübra özge tuğba meryem zehra havva leyla şeyma rabia songül gülşen aylin burcu betül melike şule tuğçe ceren cansu irem dilara beyza sude ecrin azra fadime cemile idris müslüm nejat yılmaz erdoğan imamoğlu kılıçdaroğlu akşener davutoğlu demirtaş erbakan ecevit demirel inönü atatürk öcalan bahçeli özdağ perinçek tayyip bilal emine berat putin trump biden obama zelenski netanyahu hitler stalin messi ronaldo icardi osimhen mourinho tarkan ajda sezen acun',' ')) on conflict do nothing;
+delete from oyun.po_isim where ad in ('yılmaz','bahçeli');   -- "yılmaz savaşçı", "bahçeli ev" yazılabilsin
+create or replace function oyun.po_kufur(p text) returns boolean language sql immutable set search_path = '' as $f$
+  with a as (select regexp_replace(translate(lower(translate(coalesce(p, ''), 'Iİ', 'ıi')), '013457@$', 'oieastas'), '\m([a-zçğıöşü])[ .,_*-]+(?=[a-zçğıöşü]\M)', '\1', 'g') t)
+  select t ~ '\m(?:piç(?:ler|lik|in|i|e|leri)?|sik|siki|sikik|sikko|sikti(?:r|m|n|k|ler)?|siktir[a-zçğıöşü]*|sikiş[a-zçğıöşü]*|aq|amk|mk|oç|oc|amcık[a-zçğıöşü]*|amına|amını|amina|amcik[a-zçğıöşü]*|ananı|ananızı|anani|götüne|götünü|götveren|göt|yarra[kğ][a-zçğıöşü]*|yarak|taşak[a-zçğıöşü]*|taşşak[a-zçğıöşü]*|orospu[a-zçğıöşü]*|fahişe[a-zçğıöşü]*|kahpe[a-zçğıöşü]*|kaltak[a-zçğıöşü]*|sürtük[a-zçğıöşü]*|pezeven[kg][a-zçğıöşü]*|gavat[a-zçğıöşü]*|ibne[a-zçğıöşü]*|top[oö]ş|puşt[a-zçğıöşü]*|yavşa[kğ][a-zçğıöşü]*|şerefsiz[a-zçğıöşü]*|namussuz[a-zçğıöşü]*|haysiyetsiz[a-zçğıöşü]*|salak[a-zçğıöşü]*|aptal[a-zçğıöşü]*|gerizeka[a-zçğıöşü]*|embesil[a-zçğıöşü]*|dangala[kğ][a-zçğıöşü]*|ahma[kğ][a-zçğıöşü]*|dalyara[kğ][a-zçğıöşü]*|bok|boku|boka|boktan|sıç(?:tı|tım|ayım|arım|mak|tın)|osur[a-zçğıöşü]*|döl|porno[a-zçğıöşü]*|seks[a-zçğıöşü]*|meme(?:ler|leri|si)|fuck[a-z]*|shit|bitch)\M|geri zekal|it oğlu|it herif|köpek oğlu|eşşo[gğ]lu|eşek oğlu|ana avrat|ananı sik|ağzına sıç' from a $f$;
+create or replace function oyun.po_isimli(p text) returns boolean language plpgsql stable set search_path = '' as $f$
+declare t text := regexp_replace(lower(translate(coalesce(p, ''), 'Iİ', 'ıi')), '\m([a-zçğıöşü])[ .,_*-]+(?=[a-zçğıöşü]\M)', '\1', 'g'); b boolean; duz text;
+begin
+  if t ~ '@[[:alnum:]_]' then return true; end if;
+  -- tek tek kelimeler: ad, eki kesmesiz yazılmış ad (Mehmete, Ayşenin), Türkçe harfsiz yazılmış ad (omer)
+  if exists (select 1 from regexp_split_to_table(t, '[^a-zçğıöşüâîû]+') w join oyun.po_isim i on left(w, 2) = left(i.ad, 2) or translate(left(w, 2), 'çğıöşü', 'cgiosu') = translate(left(i.ad, 2), 'çğıöşü', 'cgiosu')
+      where length(w) >= 3 and (w = i.ad or (w = translate(i.ad, 'çğıöşü', 'cgiosu')) or (left(w, length(i.ad)) = i.ad and substr(w, length(i.ad) + 1) ~ (case when right(i.ad, 1) ~ '[aeıioöuü]' then '^(n[ıiuü]n|y[ıiuüae]|[dt][ae]n?|yl[ae]|gil(ler)?|c[ıiuü][mk])$' else '^([ıiuüae]|[ıiuü]n|[dt][ae]n?|l[ae]|gil(ler)?|c[ıiuü][mk])$' end)))) then return true; end if;
+  if to_regprocedure('oyun.gercek_kisi_adi(text)') is not null then execute 'select oyun.gercek_kisi_adi($1)' into b using p; if b then return true; end if; end if;
+  duz := ' ' || btrim(regexp_replace(t, '[^a-zçğıöşüâîû0-9]+', ' ', 'g')) || ' ';
+  return position(' ' in btrim(duz)) > 0 and exists (select 1 from oyun.profiller q where length(q.ad_soyad) >= 7 and position(' ' in btrim(q.ad_soyad)) > 0 and position(' ' || regexp_replace(btrim(lower(translate(q.ad_soyad, 'Iİ', 'ıi'))), '\s+', ' ', 'g') || ' ' in duz) > 0);
+end $f$;
+create or replace function oyun.po_yazi(p text, p_sinir int, p_isim boolean) returns text language plpgsql set search_path = '' as $f$
+declare m text := oyun.metin_temizle(p, p_sinir);
+begin
+  if oyun.po_kufur(m) then raise exception 'Küfür ve hakaret yasak. Başka türlü yaz.'; end if;
+  if p_isim and oyun.po_isimli(m) then raise exception 'Uydurma Postası''nda kişi adı yasak. “Bir belediye başkanı” ya da “komşu teyze” gibi yaz.'; end if;
+  return m;
+end $f$;
+revoke all on function oyun.po_kufur(text), oyun.po_isimli(text), oyun.po_yazi(text,int,boolean) from public, anon, authenticated;
+
 -- ---------------------------------------------------------------- YARDIMCILAR
 create or replace function oyun.po_havuzdan(p_tur text, p_disi text[] default '{}') returns text language sql volatile set search_path = '' as $f$
   select metin from oyun.po_havuz where tur = p_tur order by metin = any(p_disi), random() limit 1 $f$;
@@ -148008,7 +148039,7 @@ create or replace function public.po_oda_ac(p_oyun text, p_davetli boolean defau
 declare p oyun.profiller := oyun.kht_oyuncu(); o oyun.po_oda; t timestamptz := clock_timestamp(); v text := nullif(btrim(regexp_replace(coalesce(p_ad, ''), '\s+', ' ', 'g')), '');
 begin
   perform oyun.po_acik(p_oyun); if char_length(v) > 28 then raise exception 'Oda adı en fazla 28 karakter olabilir.'; end if;
-  perform oyun.po_girebilir(p); if v is not null then v := oyun.metin_temizle(v, 28); end if;
+  perform oyun.po_girebilir(p); if v is not null then v := oyun.po_yazi(v, 28, p_oyun = 'manset'); end if;
   insert into oyun.po_oda(oyun, ad, davetli, izlenir, sahip, olusturma, gorulme) values (p_oyun, v, coalesce(p_davetli, false), coalesce(p_izlenir, true), p.id, t, t) returning * into o;
   o := oyun.po_otur(o, p.id); return oyun.po_json(o, p.id);
 end $f$;
@@ -148115,7 +148146,7 @@ begin
     c := coalesce(p_cizim, ''); if char_length(c) > 16000 or c !~ '^([0-9a-f][0-3]([0-9a-z]{4})+;)*$' then raise exception 'Çizim gönderilemedi, biraz sadeleştir.'; end if;
     if c = '' then raise exception 'Önce bir şey çiz.'; end if;
   else
-    m := oyun.metin_temizle(regexp_replace(coalesce(p_metin, ''), '\s+', ' ', 'g'), case o.asama when 'adim' then 70 when 'lider' then 80 else 110 end);
+    m := oyun.po_yazi(regexp_replace(coalesce(p_metin, ''), '\s+', ' ', 'g'), case o.asama when 'adim' then 70 when 'lider' then 80 else 110 end, o.oyun = 'manset');
     if o.asama = 'lider' then e := case when p_ek in ('Gururlu','Öfkeli','Ağlamaklı','Neşeli') then p_ek else 'Gururlu' end; end if;
   end if;
   insert into oyun.po_is(oda_id, tur, adim, koltuk, user_id, metin, cizim, ek) values (o.id, i[1], i[2], y.koltuk, p.id, m, c, e) on conflict do nothing;
@@ -148185,7 +148216,7 @@ begin
   if oyun.mod_kisit_aktif(p.id, 'sustur') then raise exception 'Şu an mesaj gönderemezsin.'; end if; perform oyun.yazabilir_mi(p, oyun.simdi());
   perform pg_advisory_xact_lock(hashtextextended('khts:' || p.id, 0));
   if exists (select 1 from oyun.po_seyirci where user_id = p.id and zaman > t - interval '3 seconds') or (select count(*) from oyun.po_seyirci where user_id = p.id and zaman > t - interval '1 minute') >= 10 then raise exception 'Çok hızlı yazıyorsun, birkaç saniye bekle.'; end if;
-  insert into oyun.po_seyirci(oda_id, user_id, metin, zaman) values (o.id, p.id, oyun.metin_temizle(regexp_replace(coalesce(p_metin, ''), '\s+', ' ', 'g'), 140), t); perform oyun.po_sinyal(o.id, false);
+  insert into oyun.po_seyirci(oda_id, user_id, metin, zaman) values (o.id, p.id, oyun.po_yazi(regexp_replace(coalesce(p_metin, ''), '\s+', ' ', 'g'), 140, false), t); perform oyun.po_sinyal(o.id, false);
 end $f$;
 -- Görevli: şikâyet edilen sayfayı gizler
 create or replace function public.po_gizle(p_oda bigint, p_tur int, p_adim int, p_koltuk int) returns void language plpgsql volatile security definer set search_path = '' as $f$
