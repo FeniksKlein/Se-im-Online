@@ -10,6 +10,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **Ekran** `www/tek_muhur.js` (`window.TMH`); salonda ilk sırada, geniş kart, dokununca doğrudan masa. Yeni sonuç ilk girişte bir kez gösterilir (`tmh-gor`). Sunucuya yalnız açılışta, öne gelince ve süre bitince sorar.
 - **Sunucu** `sql/zz_20261228_tek_muhur.sql`: `tmh_ayar` (saat, en_buyuk, min_surum), `tmh_tur`, `tmh_muhur`; zamanlayıcı adımı `tek_muhur` (dakikada bir). Tur bitmeden sayılar dışarı verilmez. Cihaz başına bir hesap (`ye_cihazlar` ölçüsü, `hesap_onay` serbest), engelli hesap sayılmaz. `salon_sayilar` ve `salon_oyunlar`'ın SON hâli artık bu dosyadadır.
 - **Kapatma:** `update oyun.kht_ayar set oyunlar=array_remove(oyunlar,'muhur') where id;`
+- **28.12.2026 11:49'da HERKESE AÇILDI.** Canlı migration `tek_muhur_20261228`; 10 işlev kaynakla birebir, geri alınan 40 oyunculu canlı deneme temiz (en yavaş 6,7 ms).
 - **Çizimler** `docs/salon/muhur*.webp`, kaynak `gelistirici/salon/muhur.py`. Test: `tek_muhur_sunucu.js` (990 eşzamanlı), `tek_muhur_arayuz.js` (3 telefon, 320-430 piksel).
 
 ## 28.12.2026 · TERCÜMAN SÜRELERİ KISALDI (Ercan: "Tercümanda turlar arasını kısalt 45 saniye beklemek çok uzun"; yalnız sunucu ayarı, sürüm yok)
