@@ -773,7 +773,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.12.2026 Satranç (tek_muhur'dan SONRA, listenin sonunda; salon_ek/sayilar/oyunlar/mesgul, kht_bos, po_girebilir ve kht_davetim'i sarar).
   'zz_20261228_satranc.sql',
   // 28.12.2026 Dama, Amiral Battı, Adam Asmaca (satranc'tan SONRA, listenin EN sonunda; lobi işlevlerinin SON hâli burada).
-  'zz_20261228_ikili_oyunlar.sql'];
+  'zz_20261228_ikili_oyunlar.sql',
+  // 28.12.2026: altı yeni oyun (yo_*, hlk_*, osk_*). ikili_oyunlar'dan SONRA: salon_oyunlar/sayilar/ek'in son hâli, po_* yamaları. Cevapları olan içerik depoda YOK (depo herkese açık), yalnız canlıdaki yo_madde, yo_cift, yo_liste, hlk_soru tablolarında.
+  'zz_20261228_alti_oyun.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

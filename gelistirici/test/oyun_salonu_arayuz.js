@@ -33,7 +33,7 @@ const YUZ={FeniksKlein:"K1~e05~2~geri~0~kisa~e1.0~ea1.0~es1.0~~ekr.0~~~",ayse:"K
  await e.locator('[data-i=kural]').click();await bek(e,300);await foto(e,'3_kural');await e.locator('[data-i=perdeK]').click();
  // 3) Oda kur ve davet
  await e.locator('[data-i=kur]').click();await bek(e,300);await e.locator('#odaAd').fill('Ege akşamları');await e.locator('.kagit [data-h="1"]').click();await e.locator('[data-k="1"]').click();await foto(e,'4_oda_kur');await e.locator('[data-i=odaAc]').click();await bek(e,1500);assert.equal(await ek(e),'oda');await foto(e,'5_oda_bos');
- await e.locator('.duo [data-i=davet]').click();await bek(e,900);assert.equal(await e.locator('.kd').count(),3);await foto(e,'6_davet');await e.locator('#ara').fill('Ayşe');await bek(e,800);assert.equal(await e.locator('.kd').count(),1);assert.match(await e.locator('.kd b').innerText(),/Ayşe Deneme/);await foto(e,'6_ara');await e.locator('#ara').fill('veli');await bek(e,800);
+ await e.locator('.duo [data-i=davet]').click();await bek(e,900);assert.equal(await e.locator('.kd').count(),4);await foto(e,'6_davet');await e.locator('#ara').fill('Ayşe');await bek(e,800);assert.equal(await e.locator('.kd').count(),1);assert.match(await e.locator('.kd b').innerText(),/Ayşe Deneme/);await foto(e,'6_ara');await e.locator('#ara').fill('veli');await bek(e,800);
 
  // davet: Ayşe salonda değil, üstten kart gelir; Veli'ye de gider
  await e.locator('.kd [data-c=veli]').click();await bek(e,1200);assert.equal(await ek(e),'oda');await foto(e,'7_oda_cagrildi');await e.locator('.duo [data-i=davet]').click();await bek(e,600);await e.locator('[data-c=ayse]').click();await bek(e,900);
