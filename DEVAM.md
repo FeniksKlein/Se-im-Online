@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-17 · TEK MÜHÜR (Oyun Salonu'nun 5. oyunu; Ercan: "Tek mühürü yayına al" · "sonunda ödül olmasın sadece günün kazananının adı ve tuttuğu sayı olsun")
+- **Oyun:** günde bir kez 1-999 arası sayı seçilir, basılı tutup mühürlenir (geri alınmaz). Her gün 21.00'de (TR) başka kimsenin seçmediği en küçük sayı kazanır. Sonuçta yalnız ad ve sayı yazar; ödül, puan, sıralama, bildirim yok. Tek kalan sayı yoksa "Kazanan yok".
+- **Ekran** `www/tek_muhur.js` (`window.TMH`); salonda ilk sırada, geniş kart, dokununca doğrudan masa. Yeni sonuç ilk girişte bir kez gösterilir (`tmh-gor`). Sunucuya yalnız açılışta, öne gelince ve süre bitince sorar.
+- **Sunucu** `sql/zz_20261228_tek_muhur.sql`: `tmh_ayar` (saat, en_buyuk, min_surum), `tmh_tur`, `tmh_muhur`; zamanlayıcı adımı `tek_muhur` (dakikada bir). Tur bitmeden sayılar dışarı verilmez. Cihaz başına bir hesap (`ye_cihazlar` ölçüsü, `hesap_onay` serbest), engelli hesap sayılmaz. `salon_sayilar` ve `salon_oyunlar`'ın SON hâli artık bu dosyadadır.
+- **Kapatma:** `update oyun.kht_ayar set oyunlar=array_remove(oyunlar,'muhur') where id;`
+- **Çizimler** `docs/salon/muhur*.webp`, kaynak `gelistirici/salon/muhur.py`. Test: `tek_muhur_sunucu.js` (990 eşzamanlı), `tek_muhur_arayuz.js` (3 telefon, 320-430 piksel).
+
 ## 28.12.2026 · TERCÜMAN SÜRELERİ KISALDI (Ercan: "Tercümanda turlar arasını kısalt 45 saniye beklemek çok uzun"; yalnız sunucu ayarı, sürüm yok)
 - `po_ayar.sure`: lider 50→25, çeviri 60→35, oylama 30→15, sonuç ekranı 16→8 sn. Herkes bitirince süre beklenmez. Manşet süreleri aynı.
 

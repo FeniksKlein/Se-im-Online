@@ -1,4 +1,4 @@
-drop schema if exists oyun cascade; drop table if exists public.canli_sinyal; do $$ declare r regprocedure; begin for r in select oid::regprocedure from pg_proc where proname like 'kht\_%' or proname like 'dvr\_%' or proname like 'po\_%' loop execute 'drop function '||r||' cascade'; end loop; end $$;
+drop schema if exists oyun cascade; drop table if exists public.canli_sinyal; do $$ declare r regprocedure; begin for r in select oid::regprocedure from pg_proc where proname like 'kht\_%' or proname like 'dvr\_%' or proname like 'po\_%' or proname like 'tmh\_%' loop execute 'drop function '||r||' cascade'; end loop; end $$;
 create schema oyun; do $$ begin create role anon; exception when others then null; end $$; do $$ begin create role authenticated; exception when others then null; end $$; do $$ begin create role service_role; exception when others then null; end $$;
 create table oyun.iller(id smallint primary key, ad text); insert into oyun.iller select g,'İl '||g from generate_series(1,81) g;
 create table oyun.profiller(id uuid primary key default gen_random_uuid(), kad text unique, ad_soyad text, il_id smallint, yonetici boolean default false, yasakli boolean default false, susturma_bitis timestamptz, parti_id bigint, son_gorulme timestamptz default now(), son_mesaj timestamptz);
@@ -26,3 +26,7 @@ create function oyun.mod_etkin_yetkiler(u uuid) returns text[] language sql stab
 create function oyun.mod_log(p oyun.profiller, i text, h text, a text) returns void language sql as 'insert into oyun.mod_kayit(kad,islem,hedef,ayrinti) values(p.kad,i,h,a)';
 create table oyun.istemci_eski(user_id uuid primary key);
 create function oyun.istemci_en_az(u uuid, s text) returns boolean language sql stable as 'select not exists (select 1 from oyun.istemci_eski where user_id = u)';
+
+-- Tek Mühür: cihaz ölçüsü
+create table oyun.hesap_onay(user_id uuid primary key); create table oyun.oturumlar(user_id uuid, cihaz text);
+create function oyun.ye_cihazlar(u uuid, t timestamptz) returns setof text language sql stable as 'select cihaz from oyun.oturumlar where user_id = u';

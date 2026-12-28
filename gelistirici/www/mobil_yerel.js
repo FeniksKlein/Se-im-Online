@@ -16,6 +16,7 @@
         try {
           if (window.KHT && KHT.geri()) return;     // Kıraathane (tavla) ekranı
           if (window.DVR && DVR.geri()) return;     // Büyük Duvar
+          if (window.TMH && TMH.geri()) return;     // Tek Mühür
           if (window.PRT && PRT.geri()) return;     // Manşet, Tercüman
           if (window.SALON && SALON.geri()) return; // Oyun Salonu
           if (window.KRKE && KRKE.geri()) return;   // karakter, mağaza ve makam ekranları
