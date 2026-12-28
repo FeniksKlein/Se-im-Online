@@ -15,6 +15,7 @@
       P.App.addListener("backButton", function () {
         try {
           if (window.KHT && KHT.geri()) return;     // Kıraathane (tavla) ekranı
+          if (window.SALON && SALON.geri()) return; // Oyun Salonu
           if (window.KRKE && KRKE.geri()) return;   // karakter, mağaza ve makam ekranları
           var gbmKat = document.querySelector(".gbm-kat"); if (gbmKat) { gbmKat.remove(); return; }
           if (document.querySelector("#modal")) { modalKapat(); return; }

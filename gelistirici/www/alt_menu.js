@@ -283,7 +283,8 @@
           { ad: 'Rekabet Panosu', alt: 'En zenginler ve haftanın liderleri', ik: 'kupa', git: pa('rekabet'), gor: function () { return var_('rekabetPanosuEkrani'); } }
         ]],
         ['Eğlence', [
-          { ad: 'Kıraathane', alt: 'Oyuncularla tavla oyna, maç izle, ustalar tablosu', ik: 'tavla', git: function () { window.KHT.ac(); }, gor: function () { return !!window.KHT && window.KHT.varMi(); } },
+          { ad: 'Oyun Salonu', alt: 'Oda kur, oyuncu çağır, tavla oyna, maç izle', ik: 'tavla', git: function () { window.SALON.ac(); }, gor: function () { return !!window.SALON && window.SALON.varMi(); } },
+          { ad: 'Kıraathane', alt: 'Oyuncularla tavla oyna, maç izle, ustalar tablosu', ik: 'tavla', git: function () { window.KHT.ac(); }, gor: function () { return !!window.KHT && window.KHT.varMi() && !(window.SALON && window.SALON.varMi()); } },
           { ad: 'Siyaset Yarışması', alt: 'Haftalık siyasi bilgi yarışması', ik: 'yarisma', git: cagir('siyasetYarismasiAc'), gor: function () { return var_('siyasetYarismasiAc'); } }
         ]]
       ] },

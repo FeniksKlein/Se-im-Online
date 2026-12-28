@@ -12,7 +12,7 @@ await hata(ben('FeniksKlein',"select public.kht_ac(3,true,'ayse')"),/henüz aç�
 for(const k of['ayse','veli','can'])await ben('FeniksKlein','select public.kht_deneme($1)',[k]);
 // masa kuralları
 let m=await ben('ayse','select public.kht_ac(3)');await hata(ben('ayse','select public.kht_ac(1)'),/Zaten bir masadasın/);await ben('ayse','select public.kht_kalk($1)',[m.id]);await hata(ben('veli','select public.kht_katil($1)',[m.id]),/boş değil/);
-m=await ben('ayse',"select public.kht_ac(3,true,'veli')");await hata(ben('can','select public.kht_katil($1)',[m.id]),/davetlilere/);await hata(ben('can','select public.kht_masa($1)',[m.id]),/davetlilere/);if((await ben('veli','select public.kht_salon()')).davet.length!==1)throw Error('davet');if((await ben('can','select public.kht_salon()')).masalar.length)throw Error('gizli masa listede');await ben('ayse','select public.kht_kalk($1)',[m.id]);
+m=await ben('ayse',"select public.kht_ac(3,true,'veli')");await hata(ben('can','select public.kht_katil($1)',[m.id]),/davetlilere/);await hata(ben('can','select public.kht_masa($1)',[m.id]),/davetlilere|izleyiciye kapalı/);if((await ben('veli','select public.kht_salon()')).davet.length!==1)throw Error('davet');if((await ben('can','select public.kht_salon()')).masalar.length)throw Error('gizli masa listede');await ben('ayse','select public.kht_kalk($1)',[m.id]);
 // tam maçlar
 let tur=0,gele=0,mars=0,ex=0,sayilan=0,t0=Date.now(),red=0;
 for(let g=0;g<N;g++){const hd=[1,3,5][g%3];await c.query("update oyun.kht_masa set bitis=bitis-interval '2 days' where sayilir and random()<.7");

@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-2 · OYUN SALONU: OYUNLARIN ORTAK LOBİSİ (Ercan: "Şık, gören herkesin vay beee diyeceği oyun lobisi … Aç ama burada yardım ve destek'in yerine açsak")
+- **Yer:** Sohbet › Kanallar, Türkiye Meydanı'nın hemen altı. "Yardım ve destek" kapatılmadı; aynı listede kanalların altına indi (son 7 günde 279 oyuncu kullandı). Toplum › Eğlence'de "Kıraathane" satırının yerini "Oyun Salonu" aldı.
+- **Ekran:** `oyun_salonu.js` (`window.SALON`, gölge kök, z 35). Oda kurma (ad, herkes/davetliler, izleyici açık/kapalı), çevrimiçi/partim/rakiplerim listesinden ya da adla davet, açık telefona üstten davet kartı (`kutu:` sinyali → `SALON.davetBak`), "Bugün davet alma". Tavla masası `kiraathane.js`'te; masadan çıkınca salona dönülür. İzleyene 4 tepki + seyirci sohbeti (şikâyet ve engelle var).
+- **Kural:** seyirci yazıları maç bitene kadar oyunculara sunucudan GÖNDERİLMEZ (`oyun.kht_json`). Para, kıdem, bahis yok.
+- **Sunucu:** `zz_20261228_oyun_salonu.sql` (canlıda 3 migration: `oyun_salonu_1_tablolar`, `_2_masa`, `_3_izleyici_davet`, sonu `_20261228`). 36 `kht_*` işlevinin izi kaynakla aynı; canlıda geri alınan uçtan uca deneme temiz.
+- **Anahtarlar (`oyun.kht_ayar`):** `salon=false` eski Kıraathane ekranını geri getirir; `seyirci=false` yalnız seyirci sohbetini kapatır; `oyunlar` lobide açık oyunlar (şimdi `{tavla}`; ötekiler "Çok yakında" görünür).
+- **Görseller:** `docs/salon/*.webp` (3B; kaynak `gelistirici/salon/sahne.py`, Blender).
+- **Sırada:** Büyük Duvar → Kulaktan Kulağa Manşet → Tercüman. Tasarımları Ercan gördü ve onayladı.
+- Test: `oyun_salonu_sunucu.js`, `oyun_salonu_arayuz.js` (4 oyuncu, 390 ve 320 px); eski ekran için `kiraathane_arayuz.js`.
+
 ## 28.12.2026 — 2026.12.28-1 · KIRAATHANE: OYUNCULAR ARASI TAVLA (Ercan: "Paralı değil keyfi … Başla")
 - **Kural:** para, kıdem ve bahis yok; yalnız puan (tek el 1, 3'lük 3, 5'lik 5), sıra ve unvan. Hamle süresi 45 sn, üst üste 3 kez dolan maçı kaybeder. Bir oyuncu aynı anda tek masada. Tabloya yazılmayan maç: 10 turdan kısa, aynı ikilinin gündeki 4. maçı, aynı cihazdan oynanan. Haftalık liste en az 5, genel ve il listesi en az 10 maç.
 - **Sunucu:** zarı atar, hamleyi denetler, süreyi tutar. SQL `zz_20261228_kiraathane.sql`; canlıda 3 migration (`kiraathane_1_tablolar_20261228`, `kiraathane_2_masa_20261228`, `kiraathane_3_ekran_cagrilari_20261228`). 36 işlevin md5 izi kaynakla aynı; canlıda geri alınan 56 turluk deneme maçı temiz.

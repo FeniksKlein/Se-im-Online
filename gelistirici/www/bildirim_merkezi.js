@@ -99,6 +99,7 @@
     if (/valiligi|valilik|vali havuzu/.test(t)) return "valilik";
     if (/gozalti|muvekkil|mudafi/.test(t)) return "gozalti";
     if (/^kursu:|paylasimina yanit verdi/.test(t)) return "kursu";
+    if (/oyun salonu|tavlaya cagir|tavla oynamaya|tavla masasina/.test(t)) return "salon"; // 28.12.2026
     if (/ilan meydani|ilanina .{0,40}teklif|ilani icin karsi teklif|ilani baska bir aliciya|ilani yayindan kalkti|ilaninin 30 gunluk|ilanin oyun yonetimi|^satis tamamlandi: |artik senin \(/.test(t)) return "ilan";
     if (/kriz masasi|yonetim ›|yonetim >|ruhsat merkezi/.test(t)) return "yonetim";
     // 23.12.2026 (#3371): şirket adındaki "Siber Savunma" ya da "Millî Savunma Bakanı" Adliye'ye yönlendiriyordu
@@ -131,6 +132,7 @@
     yonetim: { ad: "Yönetime git", ac: () => sekmeAc("yonetim"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.yonetim === "function" },
     adliye:  { ad: "Adliye'ye git", ac: () => sekmeAc("adliye"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.adliye === "function" },
     banka:   { ad: "Bankaya git", ac: () => ekranAc(bankaEkrani), var: () => typeof bankaEkrani === "function" },
+    salon:   { ad: "Oyun Salonu’na git", ac: () => SALON.ac(), var: () => !!window.SALON && SALON.varMi() },
     kursu:   { ad: "Kürsü’ye git", ac: () => ekranAc(() => kursuEkrani("bildirim")), var: () => typeof kursuEkrani === "function" },
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
     randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },

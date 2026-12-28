@@ -355,12 +355,14 @@
       var ys = kanalSatir(yr, false, 0, yr.gorevli && n(yr.bekleyen) ? '<span class="sh-gr-istek">' + I.mesaj + n(yr.bekleyen) + ' yanıt bekleyen mesaj</span>' : '');
       if (ys) yardim = '<div class="sh-bas"><h3>Yardım</h3></div><div class="sh-liste">' + ys + '</div>';
     }
-    var gruplar = yardim + KANAL_GRUP.map(function (gr) {
+    /* 28.12: Meydan'ın altındaki yer Oyun Salonu'nun (Ercan); Yardım kanalların sonuna indi. Arama yaparken Salon gizlenir. */
+    var salon = !q && window.SALON && SALON.varMi() ? SALON.kart() : '';
+    var gruplar = KANAL_GRUP.map(function (gr) {
       var ic = gr[1].map(function (kod) { return kanalSatir(bul(kod)); }).join('');
       if (q && g && gr[0] === 'Herkese açık') ic = kanalSatir(g) + ic;
       return ic ? '<div class="sh-bas"><h3>' + gr[0] + '</h3></div><div class="sh-liste">' + ic + '</div>' : '';
-    }).join('') + grupBolum(oz, q);
-    return meydan + (gruplar || '<div class="sh-bos kucuk"><p>Bu aramaya uyan kanal yok.</p></div>') +
+    }).join('') + yardim + grupBolum(oz, q);
+    return meydan + salon + (gruplar || '<div class="sh-bos kucuk"><p>Bu aramaya uyan kanal yok.</p></div>') +
       '<p class="sh-kural">' + I.bayrak + '<span>Hakaret, küfür, nefret söylemi ve spam yasaktır. Bir mesaja dokunup şikâyet edebilir, oyuncuyu engelleyebilirsin. Kilitli kanallar ilgili göreve gelince açılır.</span></p>';
   }
   function iskeletSatir(k) { var h = ''; for (var i = 0; i < k; i++) h += '<div class="sh-hayal"><span class="a"></span><span class="b"><i></i><i></i></span></div>'; return '<div class="sh-liste">' + h + '</div>'; }
@@ -440,6 +442,7 @@
   async function anaEkran() {
     canliDurdur();
     anaCiz();                              // önbellekle hemen çiz; tazesi gelince yerinde güncelle
+    try { if (window.KHT) KHT.ozet(true).then(function () { govdeTazele(false); }); } catch (e) {} // Oyun Salonu kartı (en çok 30 sn'de bir sorulur)
     try {
       await Promise.all([veriGetir(), (async function () { try { await durumYenile(); } catch (e) {} })()]);
     } catch (err) {
@@ -493,6 +496,7 @@
       case 'kilit': tst(el.getAttribute('data-kilit') || 'Bu kanal şimdilik kilitli.'); break;
       case 'seg': if (ST.seg !== el.getAttribute('data-v')) { hafif(); ST.sec = null; ST.seg = el.getAttribute('data-v'); try { sessionStorage.setItem('shSeg', ST.seg); } catch (e) {} govdeTazele(true); var ic = document.getElementById('icerik'); if (ic) ic.scrollTop = 0; } break;
       case 'modNobet': hafif(); if (typeof mmNobet === 'function') ekranAc(mmNobet); break;
+      case 'salon': hafif(); SALON.gir(); break;
       case 'destek': hafif(); if (typeof window.yonetimeYazEkrani === 'function') ekranAc(window.yonetimeYazEkrani); break;
       case 'suz': ST.yalnizYeni = el.getAttribute('data-v') === '1'; govdeTazele(true); break;
       case 'yeni': hafif(); yeniMesaj(); break;

@@ -255,6 +255,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 for(const m of ['karakter.js','karakter_ekran.js','karakter_baglanti.js']) html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 // 28.12.2026: Kıraathane — oyuncular arası tavla (kht_*). Toplum › Eğlence; sunucuda kapalıyken hiç görünmez. sandikGundemHtml'i sarar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','kiraathane.js'),'utf8')+'</script></body>');
+// 28.12.2026: Oyun Salonu (oyunların lobisi). kiraathane.js'ten SONRA.
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','oyun_salonu.js'),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 // 26.12.2026: Açılış ekranı (dört görselden rastgele biri, en az 2 sn) — <body>'nin EN BAŞINDA; oyun arkasında yüklenir. Görseller docs/acilis/.
 if (!html.includes('\n<body>\n')) throw new Error('acilis_ekrani: <body> bulunamadı');

@@ -125,6 +125,7 @@
     kutuKopar();
     kutu.anahtar = anahtar;
     kutu.dinle = bekleyenKur(function () {
+      try { if (window.SALON) SALON.davetBak(); } catch (e) {}
       if (typeof mesajBildirimKontrol === "function") return mesajBildirimKontrol();
     }, 1500);
     var ch = kanalAc([anahtar], kutu.dinle);
