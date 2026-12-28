@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-6 · OYUN SALONU GİRİŞİ ARTIK OYUN LİSTESİ (Ercan: "oyuncu girince direkt sanki tavla var gibi anlıyor, diğerlerinin de olduğunu belli eden bir düzenleme yap")
+- Giriş "Ne oynamak istersin?": dört oyun 2x2 resimli kart (açık olan renkli çerçeveli ve "N kişi masada", ötekiler "Çok yakında"), altında süren masalar ve "Bugün davet alma". Karta dokununca oyunun sayfası açılır; geri düğmesi listeye döndürür. Eski yatay sahne kaydırma ve dörtlü düğme şeridi kalktı.
+- Kapalı oyunun sayfasında ne olduğu yazar (`OYUN[].anlat`); soru düğmesi listede "Salonda neler var?" açar.
+- **Kod:** `oyun_salonu.js` `sayf` ('ev' | 'oyun'), `evCiz`, `listeK`. Kart görselleri `docs/salon/<oyun>-k.webp`. Yeni oyun açmak: `kht_ayar.oyunlar` + `icCiz` içinde o oyunun sayfası.
+
 ## 28.12.2026 — 2026.12.28-5 · OYUN SALONU KARTININ RESMİ (Ercan: "Burada tavla resmi olmasın, genel bir oyun alanı gibi olsun")
 - Sohbet'teki kartta tavla tahtası yerine genel salon: renkli bölmelerde zarlar, oyun kolu, satranç taşları. `docs/salon/kart2.webp`; çizim `gelistirici/salon/sahne.py` → `python3 sahne.py genel 1080 478 96`. Eski `kart.webp` silinmedi (güncellenmemiş telefonlar onu kullanır). Salonun içindeki Tavla sahnesi aynı.
 
