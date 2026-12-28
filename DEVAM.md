@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-15 · Manşet ve Tercüman'da "Sen çizdi" yazısı düzeltildi
+- Kendi sayfanda artık "Sen yazdın / çizdin / tahmin ettin / böyle çevirdin" yazar (`parti_oyun.js` › `senE`). Başka değişiklik yok.
+
 ## 28.12.2026 — 2026.12.28-14 · BÜYÜK DUVAR GALERİSİ (Ercan: "Çok basit duruyor daha şık hale getir burayı")
 - Tuval 3B çizilmiş galeride altın çerçevenin içinde (`docs/salon/galeri.webp`, 95 KB; kaynak `gelistirici/salon/galeri.py`, `pip install bpy`). Resim tuvalle birlikte kayar/büyür: çerçevenin içi resmin tam ortası, genişlik 2, yükseklik 3 tuval. Kenarlar #0B0A1A'ya söner (geniş ekran).
 - Pirinç levha (`#plk`): ay, boyanan / toplam kare, ilerleme. Yaklaşınca kaybolur. Alt panelde Ustalar ve Müze, küp görünümlü palet, boyayınca sıçrayan küpler, son boyayanların yüzleri, açılışta yaklaşma.
