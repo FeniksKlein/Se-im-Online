@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 · TERCÜMAN SÜRELERİ KISALDI (Ercan: "Tercümanda turlar arasını kısalt 45 saniye beklemek çok uzun"; yalnız sunucu ayarı, sürüm yok)
+- `po_ayar.sure`: lider 50→25, çeviri 60→35, oylama 30→15, sonuç ekranı 16→8 sn. Herkes bitirince süre beklenmez. Manşet süreleri aynı.
+
 ## 28.12.2026 — 2026.12.28-16 · UYDURMA POSTASI: KÜFÜR VE KİŞİ ADI YASAK (Ercan: "Uydurma postasında küfür olmasın isim olmasın bunlar yasak olsun")
 - **Sunucu** (canlıda `uydurma_postasi_yasak_20261228`): `oyun.po_yazi` = sohbet süzgeci + `po_kufur` (geniş liste; Manşet, Tercüman, seyirci yazısı, oda adı) + yalnız Manşet'te `po_isimli` (`po_isim` listesi, `gercek_kisi_adi`, oyuncuların ad soyadı, @etiket).
 - Hem ad hem kelime olanlar (deniz, umut, barış, metin, çınar, selin…) bilerek listede yok. Ekleme/çıkarma: `insert into oyun.po_isim values ('…')` / `delete`.

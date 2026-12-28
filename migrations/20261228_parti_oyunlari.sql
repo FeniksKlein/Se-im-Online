@@ -8,7 +8,7 @@
 --  5) Bir oyuncu aynı anda tek odada oynar. Tercüman'da eksik koltuklar bilgisayar oyuncuyla doldurulabilir; Manşet en az 3 gerçek oyuncu ister (bilgisayar çizemez).
 -- Sinyal anahtarları: 'yayin:po:<oda>' ve 'yayin:kht:salon' (lobi ortak).
 create table if not exists oyun.po_ayar (id boolean primary key default true check (id), en_az smallint not null default 3, en_cok smallint not null default 8, pay_sn int not null default 4, min_surum text not null default '2026.12.28-13',
-  sure jsonb not null default '{"yaz":50,"ciz":80,"tahmin":45,"goster":4,"lider":50,"cevir":60,"oyla":30,"sonuc":16}');
+  sure jsonb not null default '{"yaz":50,"ciz":80,"tahmin":45,"goster":4,"lider":25,"cevir":35,"oyla":15,"sonuc":8}');
 insert into oyun.po_ayar(id) values (true) on conflict do nothing;
 create table if not exists oyun.po_havuz (id int generated always as identity primary key, tur text not null check (tur in ('manset','tahmin','soru','lider','ceviri')), metin text not null, unique (tur, metin));
 create table if not exists oyun.po_oda (
