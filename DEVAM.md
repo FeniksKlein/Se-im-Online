@@ -11,8 +11,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **Tercüman:** herkes bir kez lider; gazetecinin sorusuna Türkçe yazar, salon uydurma dilde duyar (`po_uydurca`, ekrandaki `uydurca` ile aynı olmalı). Çeviriler adsız oylanır, liderin oyu 2, seyircinin seçimi +1. Eksik koltuğa bilgisayar oturabilir.
 - **Seyirci:** gazeteleri ve liderin gerçek sözünü baştan görür, 4 tepki, kendi sohbeti (oyunculara oyun bitince gider), Tercüman'da oy. Oyuncuya liderin gerçek sözü sonuçtan önce gönderilmez.
 - **Sürüm denetimi:** `oyun.salon_oyunlar` bu iki oyunu yalnız `po_ayar.min_surum` (2026.12.28-13) ve üstü telefona gösterir; eski telefondaki oyuncu davet edilemez, davet kartı almaz. Büyük Duvar'ın kuralı ve gizliliği değişmedi.
-- **Kapatma:** `update oyun.kht_ayar set oyunlar='{tavla}' where id;` Süreler: `oyun.po_ayar.sure`. Söz havuzu: `oyun.po_havuz`. Biten odalar 14 gün sonra silinir. Para, kıdem, bahis yok.
+- **Kapatma:** `update oyun.kht_ayar set oyunlar=array_remove(array_remove(oyunlar,'manset'),'tercuman') where id;` (duvara dokunmaz) Süreler: `oyun.po_ayar.sure`. Söz havuzu: `oyun.po_havuz`. Biten odalar 14 gün sonra silinir. Para, kıdem, bahis yok.
 - **Denetim:** sayfada bayrak › şikâyet; şikâyet yetkisi olan görevli "bu sayfayı gizle"yi görür, salonun "?" penceresinden oda numarasıyla biten odayı açar.
+- **28.12.2026 10:38'de HERKESE AÇILDI.** Canlı işlevler yerelle birebir (52 işlev), geri alınan canlı deneme TAMAM (en yavaş 9 ms). Migrationlar: `parti_oyunlari_1..4_20261228`.
 - Test: `parti_oyunlari_sunucu.js` (rastgele 60 oyun), `parti_oyunlari_arayuz.js` (3 oyuncu + seyirci, 390 ve 320 piksel).
 
 ## 28.12.2026 — 2026.12.28-12 · BÜYÜK DUVAR DENGESİ (Ercan: "Kare sayısı çok fazla olmasın server kasmasın, süre de ne çok uzun ne çok kısa, dengeyi sen kur")
