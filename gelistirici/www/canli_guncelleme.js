@@ -68,6 +68,16 @@
       .catch(function (e) { yaz('kontrol yapılamadı: ' + (e && e.message || e)); })
       .then(function () { MESGUL = false; });
   }
+  // 28.12.2026: Maç sürerken telefon çalar ya da oyun alta alınırsa sıradaki paket o anda devreye girip oyunu baştan
+  // açıyordu. Maç boyunca devreye girmesi ertelenir (20 dk'lık, 5 dk'da bir uzayan süre); maç bitince kalkar.
+  var ERT = 0;
+  window.SO_GUNCEL_ERTELE = function (v) {
+    if (v ? Date.now() - ERT < 300000 : !ERT) return;
+    ERT = v ? Date.now() : 0;
+    try {
+      Promise.resolve(v ? U.setMultiDelay({ delayConditions: [{ kind: 'date', value: new Date(Date.now() + 1200000).toISOString() }] }) : U.cancelDelay()).catch(function () { });
+    } catch (_) {}
+  };
   setTimeout(kontrol, 8000);
   try {
     if (C.Plugins.App && C.Plugins.App.addListener) C.Plugins.App.addListener('resume', function () { setTimeout(kontrol, 3000); });

@@ -141,7 +141,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .masa b{display:block;font-weight:600;line-height:1.3}.masa small{color:var(--mut);font-size:14px}.masa .d{font-size:22px;color:var(--altin2)}
 .defter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
 .defter b{font-size:38px;display:block}.defter span{font-size:14px;color:var(--mut)}
-.ust{flex-wrap:wrap}#bekS{flex:1 0 100%;order:9;margin:6px 0 0;padding:7px 12px;border-radius:12px;background:rgba(61,220,151,.13);color:#A9F3CF;font-size:14px;line-height:1.3;font-weight:600;text-align:center}#bekS i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3DDC97;margin-right:7px}
+.ust{flex-wrap:wrap}#bekS{flex:1 0 100%;order:9;margin:6px 0 0;padding:7px 12px;border-radius:12px;background:rgba(61,220,151,.13);color:#A9F3CF;font-size:14px;line-height:1.3;font-weight:600;text-align:center}#bekS i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3DDC97;margin-right:7px}#kopS{flex:1 0 100%;order:10;margin:6px 0 0;padding:7px 12px;border-radius:12px;background:rgba(255,179,92,.16);color:#FFD9A8;font-size:14px;line-height:1.3;font-weight:600;text-align:center}#kopS i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FFB35C;margin-right:7px}#kopS[hidden]{display:none}
 #oyun{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;max-width:760px;margin:auto;background:radial-gradient(120% 50% at 50% 45%,#1a1b30 0,transparent 70%)}
 .ust{display:flex;align-items:center;gap:4px;padding:4px 6px}.ust h2{flex:1;text-align:center;font-size:19px;font-weight:400;color:var(--txt2)}
 .ust button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--txt2)}
@@ -221,7 +221,7 @@ const HTML=`<div id="govde"><main id="salon">
 <main id="oyun" hidden>
   <div class="ust"><button type="button" id="cik" aria-label="Salona dön"><svg class="i"><path d="M14 5l-7 6 7 6"/></svg></button><h2><span id="bas"></span> <small id="iz"></small></h2>
     <button type="button" id="ses" aria-label="Ses"><svg class="i"><path d="M3 9v5h4l5 4V5L7 9z"/><path class="ac" d="M15.5 8.5a4 4 0 010 6M18 6a8 8 0 010 11"/></svg></button>
-    <button type="button" id="kur2" aria-label="Kurallar"><svg class="i"><circle cx="11" cy="11" r="9"/><path d="M8.600 8.600a2.500 2.500 0 114 2c-1 .7-1.600 1.200-1.600 2.200M11 15.800v.1"/></svg></button><p id="bekS" hidden><i></i>Odan açık, rakip bekleniyor</p></div>
+    <button type="button" id="kur2" aria-label="Kurallar"><svg class="i"><circle cx="11" cy="11" r="9"/><path d="M8.600 8.600a2.500 2.500 0 114 2c-1 .7-1.600 1.200-1.600 2.200M11 15.800v.1"/></svg></button><p id="bekS" hidden><i></i>Odan açık, rakip bekleniyor</p><p id="kopS" role="status" hidden><i></i>Bağlantı koptu, masan duruyor. Yeniden bağlanılıyor</p></div>
   <div class="kisi rkp" id="k1"><div class="hal"><span class="yuz" id="ry"></span></div><div><b id="ra"></b><small id="rp"></small></div><i></i><span class="sayi d" id="s1">0</span><span class="balon" id="b1"></span></div>
   <div id="kap"><canvas id="tahta" role="img" aria-label="Tavla tahtası"></canvas><div id="ilan" aria-hidden="true"></div><div id="seyir"></div></div>
   <div class="kisi sen" id="k0"><div class="hal"><span class="yuz" id="by"></span></div><div><b id="ba">Sen</b><small id="bp"></small></div><button type="button" class="soz" id="soz" aria-label="Söz söyle"><svg class="i"><path d="M3 5h16v10H10l-4 4v-4H3z"/></svg></button><span class="sayi d" id="s0">0</span><span class="balon" id="b0"></span></div>
@@ -354,6 +354,12 @@ const calis=f=>Promise.resolve(f).catch(x=>{if(x!==DUR){mesgul=false;bildir(hata
 const rast=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
 const ciz=()=>{if(!kirli){kirli=true;requestAnimationFrame(kare)}};
 const rpc=(f,a)=>API.rpc(f,a||{});
+/* Ağ değişince asılı kalan istek ekranı kilitlemesin: 9 sn'de geçici hata sayılır, yeniden denenir (hamle p_n ile korunur, iki kez işlenmez). */
+const rpcZ=(f,a)=>new Promise((r,j)=>{const z=setTimeout(()=>{const x=new Error('İnternet bağlantısı kurulamadı.');x.gecici=true;j(x)},9000);rpc(f,a).then(v=>{clearTimeout(z);r(v)},x=>{clearTimeout(z);j(x)})});
+/* Bağlantı kopunca masa kapanmaz; şerit çıkar, süre bitene kadar yeniden bağlanılır. */
+function kopuk(v){if(!M)return;M.kop=v?(M.kop||0)+1:0;const e=$('kopS');if(e)e.hidden=!v}
+/* Süren maçın izi: uygulama yeniden açılırsa oyuncu kendiliğinden masasına döner. Maç sürerken mağazasız güncelleme de bekletilir. */
+const izYaz=id=>yaz('kht-mac',id?{id,kad:benKad(),z:Date.now()}:null),ertele=v=>{try{window.SO_GUNCEL_ERTELE&&window.SO_GUNCEL_ERTELE(v)}catch{}};
 function boy(){if($('oyun').hidden||!M)return;const k=$('kap'),w=k.clientWidth,h=k.clientHeight-8;if(w<50||h<80)return;
   let W=Math.min(w-8,h/1.02),H=Math.min(h,W*1.3);if(h<W*1.02)H=h;W=Math.floor(Math.min(W,680));H=Math.floor(Math.min(H,W*1.3));
   if(g&&g.W===W&&g.H===H)return;g=olcu(W,H);cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
@@ -451,7 +457,7 @@ const cevir=k=>{if(!k||k.length<28)return Motor.yeni();const p=k.slice(0,24),b=k
 function netAc(j){if(yeniMi()&&j.durum==='bekliyor'){KHT.kapat();return SALON.oda(j)}syI='';sira++;uc=[];Z=[];yazi=null;secili=null;mesgul=false;const iz=j.ben==null;
   M={mod:'net',id:j.id,hd:j.hedef,ben:iz?0:j.ben,izle:iz,skor:[0,0],sure:45,faz:'bekliyor',gec:[],yol:[],z:[],S:Motor.yeni(),o:-1,n:-1,j:null,sozZ:null,kur:-1,ad:['',''],kisa:['',''],kad:[null,null]};G=Motor.kop(M.S);M.kS=M.S;kimler(j);masaAc();netAl(j);kanalAc(j.id)}
 function kimler(j){const x=[j.a,j.b],a=x[M.ben],b=x[1-M.ben];M.ad=[M.izle?a&&a.ad||'':'Sen',b?b.ad:'Rakip bekleniyor'];M.kad=[a&&a.kad,b&&b.kad];M.kisa=M.ad.map((t,i)=>i===0&&!M.izle?'Sen':t.split(' ')[0])}
-function netAl(j){if(!net()||!j||j.id!==M.id)return;if(M.j&&(j.n<M.j.n||(M.j.durum!=='bekliyor'&&j.durum==='bekliyor')))return;const ilk=!M.j,eski=M.j&&M.j.b;M.j=j;M.son=performance.now()+(j.kalan||0)*1000;
+function netAl(j){if(!net()||!j||j.id!==M.id)return;if(M.j&&(j.n<M.j.n||(M.j.durum!=='bekliyor'&&j.durum==='bekliyor')))return;const ilk=!M.j,eski=M.j&&M.j.b;M.j=j;M.son=performance.now()+(j.kalan||0)*1000;if(j.durum==='oyunda'&&!M.izle)izYaz(j.id);
   if(ilk||!eski!==!j.b){kimler(j);kisiYaz()}sozAl(j);seyirAl(j);$('iz').textContent=j.izleyen?j.izleyen+' izleyen':'';
   if(j.durum==='bekliyor'){M.o=-1;return faz('bekliyor')}
   if(j.durum==='iptal'){if(M.faz!=='bitti'){M.faz='bitti';sayfa('<h2>Masa kapandı</h2><p>Bir süre kimse oturmadığı için masa kapandı.</p>',[['Salona dön',()=>salon(),1]],1)}return}
@@ -475,14 +481,19 @@ async function yerles(j){M.kur=j.n;M.kS=cevir(j.konum);M.S=Motor.kop(M.kS);G=Mot
   if(M.o===0&&!M.izle){Z=Z.filter(z=>z.o===1);tik(1200,.35);tik(1600,.35,.12);return faz('zar')}
   faz('rakip');if(M.zarN!==j.n){M.zarN=j.n;await zarGoster(j.zar[0],j.zar[1],M.o)}}
 async function gonder(){const m=M,h=m.yol.map(x=>x.slice()),n=m.n;mesgul=true;faz('gonder');m.gonderdi=true;
-  for(let i=0;;i++){try{const j=await rpc('kht_oyna',{p_masa:m.id,p_n:n,p_hamle:h});if(M!==m||!kok)return;mesgul=false;return netAl(j)}
-    catch(x){if(M!==m||!kok)return;if(x&&x.gecici&&i<4){await bekle(700*(i+1));continue}mesgul=false;m.gonderdi=false;bildir(hataM(x));m.kur=-1;m.j=null;m.n=-1;return tazele()}}}
-let tz=false,tzS=0;async function tazele(){if(!net()||tz)return;const m=M;tz=true;tzS=performance.now();try{const j=await rpc('kht_masa',{p_masa:m.id});if(M===m&&kok)netAl(j)}catch(x){if(M===m&&kok&&!(x&&x.gecici)){bildir(hataM(x));if(!m.j)salon()}}finally{tz=false}}
+  for(let i=0;;i++){try{const j=await rpcZ('kht_oyna',{p_masa:m.id,p_n:n,p_hamle:h});if(M!==m||!kok)return;kopuk(0);mesgul=false;return netAl(j)}
+    catch(x){if(M!==m||!kok)return;const gc=x&&x.gecici;if(gc)kopuk(1);if(gc&&m.son>performance.now()){await bekle(Math.min(700*(i+1),3000));continue}
+      mesgul=false;m.gonderdi=false;if(!gc)bildir(hataM(x));m.kur=-1;m.n=-1;return tazele()}}}
+let tz=false,tzS=0,tzN=0;
+async function tazele(zorla){if(!net()||(tz&&zorla!==true))return;const m=M,no=++tzN;tz=true;tzS=performance.now();
+  try{const j=await rpcZ('kht_masa',{p_masa:m.id});if(M===m&&kok){kopuk(0);netAl(j)}}
+  catch(x){if(M===m&&kok&&no===tzN){if(x&&x.gecici||(!m.izle&&!/bulunamadı|izleyiciye kapalı|henüz açılmadı/i.test(hataM(x))))kopuk(1);else{bildir(hataM(x));if(!m.j)salon()}}}
+  finally{if(no===tzN)tz=false}}
 let kanal=null,bagli=false,kt=0;
 function kanalKapat(){try{if(kanal)API.realtimeClient.removeChannel(kanal)}catch{}kanal=null;bagli=false;clearTimeout(kt)}
 function kanalAc(ad){kanalKapat();let sb;try{sb=API.realtimeClient}catch{}if(!sb||typeof sb.channel!=='function')return;const an='yayin:kht:'+ad,ch=sb.channel('kht-'+ad+'-'+Math.random().toString(36).slice(2,8)),gec=()=>{clearTimeout(kt);kt=setTimeout(()=>net()?tazele():salonAl(),net()?60:600+Math.random()*1500)};
   ['INSERT','UPDATE'].forEach(v=>ch.on('postgres_changes',{event:v,schema:'public',table:'canli_sinyal',filter:'anahtar=eq.'+an},gec));kanal=ch;ch.subscribe(d=>{if(kanal===ch){const y=d==='SUBSCRIBED';if(y&&!bagli&&net())tazele();bagli=y}})}
-function netBitti(j){M.faz='bitti';M.o=-1;panel();halka();const o=yon(j.kazanan),kay=o===1&&!M.izle,N={sure:M.izle?'Rakibin süresi üç kez doldu.':o?'Üç kez üst üste süren doldu.':'Rakibinin süresi üç kez üst üste doldu.',pes:M.izle?esc(M.kisa[1-o])+' masadan kalktı.':o?'Masadan kalktın.':'Rakibin masadan kalktı.',oyun:''}[j.neden]||'';
+function netBitti(j){kopuk(0);if(!M.izle)izYaz();ertele(false);M.faz='bitti';M.o=-1;panel();halka();const o=yon(j.kazanan),kay=o===1&&!M.izle,N={sure:M.izle?'Rakibin süresi üç kez doldu.':o?'Üç kez üst üste süren doldu.':'Rakibinin süresi üç kez üst üste doldu.',pes:M.izle?esc(M.kisa[1-o])+' masadan kalktı.':o?'Masadan kalktın.':'Rakibin masadan kalktı.',oyun:''}[j.neden]||'';
   ezgi(kay?[392,330,262]:[523,659,784,1047]);const rk=M.kad[1],hd=M.hd,p=M.izle?'':j.sayilir?(o?' Bu maçtan puan yok.':` Tabloya ${hd} puan yazıldı.`):' Bu maç tabloya yazılmadı; çok kısa sürdü ya da bugünkü üç maç hakkınız doldu.';
   sayfa(`<h2>${M.izle?esc(M.kisa[o])+' kazandı':o?'Maçı kaybettin':'Maçı kazandın'}</h2><p>${N}${p}</p>${skr()}${!M.izle&&j.seyirci&&j.seyirci.length?`<div class="syO"><b>İzleyenler ne dedi?</b><br>${syH(j.seyirci.slice(-12)).join('<br>')}</div>`:''}`,M.izle?[['Salona dön',()=>salon(),1]]:[['Rövanş iste',()=>calis(rovans(rk,hd)),1],['Salona dön',()=>salon()]],1)}
 async function rovans(kad,hd){const iz=!M||!M.j||M.j.izlenir!==false;const s=await rpc('kht_salon'),d=(s.davet||[]).find(x=>x.kim&&x.kim.kad===kad);netAc(d?await rpc('kht_katil',{p_masa:d.masa}):yeniMi()?await rpc('kht_oda_ac',{p_hedef:hd,p_davetli:true,p_izlenir:iz,p_ad:'Rövanş'}).then(j=>rpc('kht_davet_et',{p_masa:j.id,p_kad:kad}).then(()=>rpc('kht_masa',{p_masa:j.id}))):await rpc('kht_ac',{p_hedef:hd,p_davetli:true,p_kad:kad}));bildir(d?'Rövanş başladı.':'Rakibine rövanş daveti gitti.')}
@@ -532,6 +543,7 @@ const KURAL=`<dt>Amaç</dt><dd>Beyaz taşlar senin. 15 taşını sağ alttaki ev
 <dt>Kapı ve kırma</dt><dd>Aynı hanede iki taşın olursa kapı olur, rakip oraya giremez. Tek kalan taş kırılabilir. Kırılan taş girmeden başka taş oynanmaz.</dd>
 <dt>Mars</dt><dd>Rakip hiç taş toplayamadan bitirirsen iki sayı yazılır.</dd>
 <dt>Süre</dt><dd>Her tur 45 saniye. Süre dolarsa taşın kendiliğinden oynanır, üst üste üç kez dolarsa maçı kaybedersin.</dd>
+<dt>Bağlantı koparsa</dt><dd>Masan kapanmaz. İnternetin giderse, telefonun çalarsa ya da oyunu alta alırsan süren işler; süre hakkın bitmeden dönersen kaldığın yerden oynarsın.</dd>
 <dt>Puan tablosu</dt><dd>Tek el 1, 3'lük 3, 5'lik 5 puan. Aynı rakiple günde en çok 3 maç sayılır. Para ve kıdem dağıtılmaz.</dd>`;
 const kurallar=()=>sayfa(`<h2>Nasıl oynanır?</h2><dl>${KURAL}</dl>`,[['Anladım',null,1]]);
 function sozAc(){if(net()&&!M.j)return;sayfa(`<h2>Söz söyle</h2><div class="sozler">${SOZ.slice(0,M.mod==='bot'?6:10).map((s,i)=>`<button type="button" class="btn" data-s="${i}">${s}</button>`).join('')}</div>`,[['Vazgeç']]);
@@ -555,10 +567,12 @@ function masaAc(){$('salon').hidden=true;$('oyun').hidden=false;kapa();$('bas').
 function kisiYaz(){$('ra').textContent=M.ad[1];$('ba').textContent=M.ad[0];$('ry').outerHTML=yuzH(M.kad[1],M.ad[1]).replace('class','id="ry" class');$('by').outerHTML=yuzH(M.kad[0],M.ad[0]).replace('class','id="by" class');yuzler()}
 /* Yeni Oyun Salonu (oyun_salonu.js) açıksa masadan çıkınca oraya dönülür; kapalıysa eski salon çalışır. */
 let salonF=oku('kht-salon',false)===true,sonS=null;const yeniMi=()=>salonF&&!!window.SALON;
-function salon(){if(yeniMi()){KHT.kapat();return SALON.don()}sira++;mesgul=false;M=null;Z=[];uc=[];if(!kok)return;kapa();$('oyun').hidden=true;$('salon').hidden=false;$('salon').scrollTop=0;kanalAc('salon');salonAl()}
+function salon(){izYaz();ertele(false);if(yeniMi()){KHT.kapat();return SALON.don()}sira++;mesgul=false;M=null;Z=[];uc=[];if(!kok)return;kapa();$('oyun').hidden=true;$('salon').hidden=false;$('salon').scrollTop=0;kanalAc('salon');salonAl()}
 async function salonAl(){const n=++sNo;tzS=performance.now();try{const s=await rpc('kht_salon');if(n!==sNo||!kok||M)return;if(!s.gorunur){KHT.kapat();try{toast('Kıraathane şu an kapalı.',true)}catch{}return}
     const once=S&&S.masam&&S.masam.durum;S=s;if(s.masam&&s.masam.durum==='oyunda'&&once==='bekliyor')return gir(s.masam.id);if(s.masam&&s.masam.durum==='bekliyor')rpc('kht_masa',{p_masa:s.masam.id}).catch(()=>{});salonCiz()}catch(x){if(n===sNo&&kok&&!M&&!S)bildir(hataM(x))}}
-const gir=id=>calis(rpc('kht_masa',{p_masa:id}).then(netAc,x=>{if(yeniMi()){KHT.kapat();return SALON.don(hataM(x))}bildir(hataM(x));salon()})),HD={1:'Tek el',3:"3'lük maç",5:"5'lik maç"};
+const gir=id=>calis((async()=>{for(let i=0;;i++){let j;try{j=await rpcZ('kht_masa',{p_masa:id})}
+    catch(x){if(!kok)return;if(x&&x.gecici&&i<12){bildir('Bağlantı yok, masana dönülüyor.');await bekle(Math.min(1000*(i+1),3000));continue}if(yeniMi()){KHT.kapat();return SALON.don(hataM(x))}bildir(hataM(x));return salon()}
+    if(kok)netAc(j);return}})()),HD={1:'Tek el',3:"3'lük maç",5:"5'lik maç"};
 function salonCiz(){if(!S||!$('gelen'))return;const m=S.masam;
   $('gelen').innerHTML=(m?`<div class="cagri"><span><b>${m.durum==='oyunda'?'Oyunun sürüyor':'Masan rakip bekliyor'}</b><small>${m.durum==='oyunda'?'Süren işliyor, masana dön.':'Biri oturunca oyun başlar.'}</small></span><button type="button" class="btn ana" data-gir="${m.id}">Masana dön</button></div>`:'')+
     (m?'':S.davet.map(d=>`<div class="cagri">${yuzH(d.kim.kad,d.kim.ad)}<span><b>${esc(d.kim.ad)} seni çağırıyor</b><small>${HD[d.hedef]}</small></span><button type="button" class="btn ana" data-otur="${d.masa}">Otur</button><button type="button" class="btn" data-red="${d.masa}">Hayır</button></div>`).join(''));
@@ -585,24 +599,25 @@ function kur(){const ev=document.createElement('div');ev.id='khtEv';ev.style.css
   $('perde').onclick=x=>{if(x.target===$('perde')&&!zorunlu)kapa()};
   $('salon').addEventListener('click',x=>{const b=x.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.gir)gir(+d.gir);else if(d.otur){sesAc();tek(b,()=>rpc('kht_katil',{p_masa:+d.otur}).then(netAc),salonAl)}else if(d.red)tek(b,()=>rpc('kht_davet_red',{p_masa:+d.red}).then(salonAl));else if(d.sek)sekmeSec(d.sek)});
   $('srS').onchange=x=>{srT=x.target.value;siraAl()};
-  document.addEventListener('keydown',tus);document.addEventListener('visibilitychange',gorundu);try{document.documentElement.style.overflow='hidden'}catch{}
+  document.addEventListener('keydown',tus);document.addEventListener('visibilitychange',gorundu);window.addEventListener('online',agGeldi);try{document.documentElement.style.overflow='hidden'}catch{}
   saat=setInterval(vur,250);requestAnimationFrame(()=>{if(kok)heroCiz()});try{document.fonts.load('700 30px "Kurul Display"').then(ciz)}catch{}}
 const tek=(b,f,h)=>{b.disabled=true;Promise.resolve().then(f).catch(x=>{if(x!==DUR){bildir(hataM(x));h&&h()}}).finally(()=>{b.disabled=false})};
 const sesYaz=()=>{$('ses').querySelector('.ac').style.display=sesli?'':'none';$('ses').setAttribute('aria-label',sesli?'Sesi kapat':'Sesi aç')};
-function gorundu(){if(!document.hidden&&kok){net()?tazele():M||salonAl()}}
+function gorundu(){if(!document.hidden&&kok){net()?tazele(true):M||salonAl()}}
+function agGeldi(){if(!kok)return;if(net()&&M.faz!=='bitti'){kanalAc(M.id);tazele(true)}else if(!M&&!$('salon').hidden)salonAl()}
 function tus(x){if(x.key==='Escape'&&kok)KHT.geri()}
 const otoIzin=()=>{try{return!window.YUK||!YUK.otomatik||YUK.otomatik()}catch{return true}};
-function vur(){if(!kok||document.hidden)return;const s=performance.now(),gc=s-tzS;
+function vur(){if(!kok||document.hidden)return;const s=performance.now(),gc=s-tzS;if(M&&!M.izle&&!['bitti','bekliyor'].includes(M.faz))ertele(true);
   if(!M){if(gc>(bagli?40000:20000)&&otoIzin())salonAl();return}
-  if(net()){const j=M.j;if(!j||M.faz==='bitti')return;if(j.durum==='bekliyor'){if(gc>(bagli?18000:4000)&&otoIzin())tazele();return}
+  if(net()){const j=M.j,ara=Math.min(2500*Math.max(1,M.kop||1),6000);if(M.faz==='bitti')return;if(!j){if(gc>ara)tazele();return}if(j.durum==='bekliyor'){if(gc>(bagli?18000:4000)&&otoIzin())tazele();return}
     const kal=(M.son-s)/1000;if(['zar','oyna','onay','rakip'].includes(M.faz)&&M.kur===j.n){const e=M.sure;M.sure=Math.max(0,Math.min(45,kal-6));halka();if(e>10&&M.sure<=10&&M.o===0&&!M.izle)tik(700,.4)}
     if(M.faz==='zar'&&!mesgul&&s-M.faz1>9000)calis(benZar());
-    if(kal<-(M.izle?2.5:M.o===0?.3:1)&&gc>2500||gc>(bagli?15000:3500)&&otoIzin())tazele();return}
+    if(kal<-(M.izle?2.5:M.o===0?.3:1)&&gc>ara||gc>(M.kop?ara:bagli?15000:3500)&&(!M.izle||otoIzin()))tazele();return}
   if(!$('perde').hidden||!['zar','oyna','onay'].includes(M.faz))return;M.sure=Math.max(0,M.sure-.25);halka();if(M.sure===10)tik(700,.3);if(M.sure<=0&&!mesgul)calis(sureDoldu())}
 let ozetP=null,ozetS=0,gorunur=oku('kht-gorunur',false)===true;
 const KHT=window.KHT={
   ac(id,soz){if(kok)KHT.kapat();try{if(typeof modalKapat==='function')modalKapat()}catch{}S=null;sekme='masalar';if(!id&&yeniMi())return SALON.don();kur();sesAc();if(id){$('salon').hidden=true;gir(id);if(soz)bildir(soz)}else salon()},
-  kapat(){if(!kok)return;sira++;kanalKapat();clearInterval(saat);if(ro)ro.disconnect();document.removeEventListener('keydown',tus);document.removeEventListener('visibilitychange',gorundu);const ev=document.getElementById('khtEv');if(ev)ev.remove();kok=null;M=null;g=null;zemin=null;T=null;ozetP=null;try{document.documentElement.style.overflow=''}catch{}kart()},
+  kapat(){if(!kok)return;sira++;kanalKapat();clearInterval(saat);if(ro)ro.disconnect();document.removeEventListener('keydown',tus);document.removeEventListener('visibilitychange',gorundu);window.removeEventListener('online',agGeldi);izYaz();ertele(false);const ev=document.getElementById('khtEv');if(ev)ev.remove();kok=null;M=null;g=null;zemin=null;T=null;ozetP=null;try{document.documentElement.style.overflow=''}catch{}kart()},
   geri(){if(!kok)return false;if(!$('perde').hidden){if(!zorunlu)kapa();return true}if(M)cikSor();else if(yeniMi())salon();else KHT.kapat();return true},
   acikMi:()=>!!kok,kural:KURAL,salonMu:()=>salonF,sonOzet:()=>sonS,
   antrenman(sv,hd,bekle){if(kok)KHT.kapat();kur();sesAc();antrenman(sv,hd,bekle)},
@@ -617,4 +632,8 @@ const KHT=window.KHT={
 function kart(){const y=document.getElementById('khtKart');if(!y||!gorunur)return;KHT.ozet(true).then(s=>{const y=document.getElementById('khtKart');if(!y||!s||!s.gorunur)return;const d=s.davet&&s.davet[0],m=s.masam;
   y.innerHTML=!m&&!d?'':`<button type="button" style="display:flex;width:100%;min-height:56px;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 14px;border:1px solid rgba(217,180,91,.45);border-radius:16px;background:#1d1714;color:#fff;font:inherit;text-align:left;cursor:pointer"><span><b style="display:block">${m?(m.durum==='oyunda'?'Tavla masan seni bekliyor':'Tavla masan rakip bekliyor'):esc(d.kim.ad)+' seni tavlaya çağırıyor'}</b><small style="color:#c9bfb2">${yeniMi()?'Oyun Salonu':'Kıraathane'}</small></span><b style="color:#f1d48a">${m?'Masana dön':'Bak'}</b></button>`;const b=y.firstElementChild;if(b)b.onclick=()=>yeniMi()&&!m?SALON.ac():KHT.ac(m&&m.id)})}
 if(typeof sandikGundemHtml==='function'){const e0=sandikGundemHtml;window.sandikGundemHtml=sandikGundemHtml=function(){const h=e0.apply(this,arguments);setTimeout(kart,60);return'<div id="khtKart"></div>'+h}}
+/* Uygulama maç sürerken yeniden açıldıysa (telefon belleği boşalttı, güncelleme geldi) oyuncuyu masasına götür. Yalnız izi olan telefonda, bir kez sorulur. */
+(function masayaDon(){const k=oku('kht-mac',null);if(!k||!k.id||Date.now()-k.z>9e5)return;let n=0;const bak=async()=>{if(kok)return;let hazir=false;try{hazir=!!API&&!!D.durum&&!!benKad()}catch{}
+  if(!hazir)return ++n<120?void setTimeout(bak,500):0;if(k.kad!==benKad())return izYaz();
+  try{const d=await rpcZ('kht_davetim');if(kok)return;if(d&&d.masam)KHT.ac(d.masam,'Masana döndün, oyun sürüyor.');else izYaz()}catch(x){if(x&&x.gecici&&++n<120)setTimeout(bak,3000)}};setTimeout(bak,300)})();
 })();

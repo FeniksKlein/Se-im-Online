@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-7 · TAVLA: BAĞLANTI KOPUNCA MASA KAPANMAZ (Ercan: "Bağlantı gidebilir, telefon çalabilir, oyunu alta alabilir; hemen kopmasın, süre bitince kopsun")
+- **Olay:** Celal–Halil maçı (masa 79) `neden='sure'` ile bitti: üst üste üç kez süre dolmuş. Sunucuda "koptu, at" kuralı yok; sorun ekranın masaya dönememesiydi.
+- **Bulunanlar:** (1) sıradaki canlı paket, uygulama alta alınınca/telefon çalınca devreye girip oyunu baştan açıyordu; (2) hamle gönderilirken kopunca `M.j=null` kalıyor, `vur()` bir daha yenilemiyordu; (3) asılı kalan istek `tz` kilidini açmıyordu; (4) `YUK.otomatik` kopmadan sonra yenilemeyi 5 dakikaya kadar bekletiyordu; (5) masaya girişte tek ağ hatası salona atıyordu.
+- **Çözüm (`kiraathane.js`):** `rpcZ` (9 sn sınır), `kopuk` şeridi, süre bitene kadar hamleyi yeniden gönderme, `online` ve öne gelişte hemen yenileme, `kht-mac` izi + `masayaDon` (uygulama yeniden açılırsa kendiliğinden masaya döner). `canli_guncelleme.js`: `SO_GUNCEL_ERTELE` maç boyunca paketi bekletir (eklentinin `setMultiDelay` tarih koşulu, 20 dk, 5 dk'da bir uzar; maç bitince `cancelDelay`).
+- **Kural değişmedi:** hamle süresi 45 sn, üst üste üç kez dolarsa maç biter. Sunucu değişmedi.
+- Test: `kiraathane_baglanti.js` (7 durum); `oyun_salonu_arayuz.js` ve `canli_guncelleme_arayuz.js` TAMAM.
+
 ## 28.12.2026 — 2026.12.28-6 · OYUN SALONU GİRİŞİ ARTIK OYUN LİSTESİ (Ercan: "oyuncu girince direkt sanki tavla var gibi anlıyor, diğerlerinin de olduğunu belli eden bir düzenleme yap")
 - Giriş "Ne oynamak istersin?": dört oyun 2x2 resimli kart (açık olan renkli çerçeveli ve "N kişi masada", ötekiler "Çok yakında"), altında süren masalar ve "Bugün davet alma". Karta dokununca oyunun sayfası açılır; geri düğmesi listeye döndürür. Eski yatay sahne kaydırma ve dörtlü düğme şeridi kalktı.
 - Kapalı oyunun sayfasında ne olduğu yazar (`OYUN[].anlat`); soru düğmesi listede "Salonda neler var?" açar.
