@@ -1,0 +1,2 @@
+python3 ikili.py dama-tahta 1200 960 48; python3 ikili.py dama-tas 220 264 64; python3 ikili.py deniz1 800 800 32; python3 ikili.py deniz2 800 800 32; python3 ikili.py gemiler 170 170 48; python3 ikili.py sepet 640 640 48; python3 ikili.py balonlar 300 300 40; python3 ikili.py bulutlar 600 400 40; python3 ikili.py parasut 520 520 40; python3 ikili.py yer 1200 720 40
+for a in dama amiral adam; do python3 ikili.py $a 936 1152 48; python3 ikili.py $a-k 432 549 64; done; echo BITTI

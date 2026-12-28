@@ -271,6 +271,7 @@ begin
   if oyun.salon_mesgul(p.id) then raise exception 'Süren bir oyunun var. Önce onu bitir.'; end if;
   if not (select yeni_masa from oyun.kht_ayar where id) or oyun.yuk_seviye() >= 2 then raise exception 'Seçim yoğunluğu nedeniyle kısa süre yeni masa açılmıyor. Birazdan yeniden dene.'; end if;
   -- öteki oyunlarda bekleyen odası varsa kapanır
+  if to_regprocedure('oyun.ikm_birak(uuid)') is not null then execute 'select oyun.ikm_birak($1)' using p.id; end if;   -- dama, amiral battı, adam asmaca (zz_20261228_ikili_oyunlar.sql)
   for o in update oyun.kht_masa set durum = 'iptal', bitis = clock_timestamp(), n = n + 1 where durum = 'bekliyor' and a = p.id returning id loop perform oyun.kht_sinyal(o.id, true); end loop;
   for o in select y.oda_id id from oyun.po_uye y join oyun.po_oda q on q.id = y.oda_id where y.user_id = p.id and y.acik and q.durum = 'bekliyor' loop perform oyun.po_ayril(o.id, p.id); end loop;
 end $f$;

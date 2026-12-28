@@ -771,7 +771,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 28.12.2026 vekil avukatlık yapamaz (hukuk büroları, UYAP ve gözaltı müdafi dosyalarından SONRA; avukat_gorev_engeli'nin SON hâli burada).
   'zz_20261228_vekil_avukat.sql',
   // 28.12.2026 Satranç (tek_muhur'dan SONRA, listenin sonunda; salon_ek/sayilar/oyunlar/mesgul, kht_bos, po_girebilir ve kht_davetim'i sarar).
-  'zz_20261228_satranc.sql'];
+  'zz_20261228_satranc.sql',
+  // 28.12.2026 Dama, Amiral Battı, Adam Asmaca (satranc'tan SONRA, listenin EN sonunda; lobi işlevlerinin SON hâli burada).
+  'zz_20261228_ikili_oyunlar.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

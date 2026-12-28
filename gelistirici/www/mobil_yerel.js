@@ -19,6 +19,7 @@
           if (window.TMH && TMH.geri()) return;     // Tek Mühür
           if (window.PRT && PRT.geri()) return;     // Manşet, Tercüman
           if (window.STC && STC.geri()) return;     // Satranç
+          if (window.IKM && IKM.geri()) return;     // Dama, Amiral Battı, Adam Asmaca
           if (window.SALON && SALON.geri()) return; // Oyun Salonu
           if (window.KRKE && KRKE.geri()) return;   // karakter, mağaza ve makam ekranları
           var gbmKat = document.querySelector(".gbm-kat"); if (gbmKat) { gbmKat.remove(); return; }
