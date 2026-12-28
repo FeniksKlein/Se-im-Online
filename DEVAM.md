@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 28.12.2026 — 2026.12.28-10 · BÜYÜK DUVAR r/place DÜZENİNDE YENİDEN YAPILDI (yalnız Ercan görüyor; Ercan: "Oda kurmaya falan gerek yok, tek bir tuval olacak pixel pixel … aynı r/place mantığı olsun, kare sayısını sen belirle aktif oyuncu sayılarına göre")
+- **Oyun:** tek beyaz tuval, 150x150 = 22.500 kare, 16 renk. 5 dakikada 1 kare, hak birikmez (`oyun.dvr_ayar` hak_dk, hak_en). Kareye dokun › renk › Boya › geri sayım. Oda, masa, ara sayfa, "izle" kipi yok; salondaki kart doğrudan tuvali açar.
+- **Boyut gerekçesi:** son 24 saatte ~1.140, 3 günde ~1.480 oyuncu. ~4'te biri günde 12-15 kare boyarsa ~1 haftada dolar. %70 dolunca `dvr_buyu` 50 kare büyütür (en çok 300x300, `en_ilk`/`en_son`); eski kareler yerinde kalır, açık ekran kendiliğinden yeni boyuta geçer. Ay sonunda müze, yeni tuval yeniden 150.
+- **Görünürlük:** `dvr_gorur` (kapalıyken yalnız `kht_deneme`), bütün `dvr_*` çağrıları denetler. `salon_oyunlar` duvarı yalnız `dvr_ayar.min_surum` ve üstü telefona bildirir (28.12 hatası tekrarlanmaz).
+- **Açma (Ercan "aç" deyince):** önce denemede boyananları temizle (`delete from oyun.dvr_duvar where durum='acik'; select oyun.dvr_ac(clock_timestamp(), timestamptz '2027-02-01 00:00+03');`), sonra `update oyun.kht_ayar set oyunlar = oyunlar || '{duvar}' where not 'duvar' = any(oyunlar);`
+- Canlıda: `buyuk_duvar_3_tek_tuval_20261228`. Test: `buyuk_duvar_sunucu.js`, `buyuk_duvar_arayuz.js`, `oyun_salonu_arayuz.js` TAMAM.
+
 ## 28.12.2026 — 2026.12.28-9 · BÜYÜK DUVAR HERKESTEN GİZLENDİ (Ercan: "Bunu herkese yayından kaldır, yanlış yapmışsın" · "Yani gizle herkesten")
 - **Hata:** `kht_ayar.oyunlar`'a 'duvar' eklenince sunucu duvarı bütün telefonlara birden açtı. Yeni paketi almamış telefonlar (-6, -7) duvarın sayfasını tanımadığı için "Büyük Duvar" başlığının altında tavla masalarını gösterdi.
 - **Şimdi:** canlıda `oyunlar='{tavla}'`. `oyun_salonu.js` `OYUN[].gizli:1` olan oyun kapalıyken listede, "Salonda neler var?"da ve sayfa olarak hiç görünmez (`gorO`). Tek sayıda oyun kalınca ilk kart iki sütun kaplar. Duvarın tabloları ve kodu duruyor; kimse kare boyamamıştı.

@@ -24,3 +24,5 @@ insert into oyun.profiller(kad,ad_soyad,il_id,yonetici) values('FeniksKlein','Er
 create table oyun.mod_kayit(id bigserial, kad text, islem text, hedef text, ayrinti text);
 create function oyun.mod_etkin_yetkiler(u uuid) returns text[] language sql stable as $$ select case when (select kad from oyun.profiller where id=u)='can' then array['sikayet'] else '{}'::text[] end $$;
 create function oyun.mod_log(p oyun.profiller, i text, h text, a text) returns void language sql as 'insert into oyun.mod_kayit(kad,islem,hedef,ayrinti) values(p.kad,i,h,a)';
+create table oyun.istemci_eski(user_id uuid primary key);
+create function oyun.istemci_en_az(u uuid, s text) returns boolean language sql stable as 'select not exists (select 1 from oyun.istemci_eski where user_id = u)';
