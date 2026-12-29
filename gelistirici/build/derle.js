@@ -262,7 +262,7 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 // 28.12.2026: Oyun Salonu (oyunların lobisi). kiraathane.js'ten SONRA.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','oyun_salonu.js'),'utf8')+'</script></body>');
 // 28.12.2026: salonun oyunları (ortak parçalar önce)
-for(const d of['oyun_ortak.js','duvar.js','parti_oyun.js','tek_muhur.js','satranc_motor.js','satranc.js','dama_kural.js','amiral_kural.js','adam_kelimeler.js','ikili.js','yeni_oyun.js','okey_kural.js','okey.js','azinlik.js']){const y=path.join(kok,'www',d);if(fs.existsSync(y))html=html.replace('</body>',()=>'<script>'+fs.readFileSync(y,'utf8')+'</script></body>')}
+for(const d of['oyun_ortak.js','duvar.js','parti_oyun.js','tek_muhur.js','satranc_motor.js','satranc.js','dama_kural.js','amiral_kural.js','adam_kelimeler.js','ikili.js','yeni_oyun.js','okey_kural.js','okey.js','azinlik.js','tombala.js']){const y=path.join(kok,'www',d);if(fs.existsSync(y))html=html.replace('</body>',()=>'<script>'+fs.readFileSync(y,'utf8')+'</script></body>')}
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 // 26.12.2026: Açılış ekranı (dört görselden rastgele biri, en az 2 sn) — <body>'nin EN BAŞINDA; oyun arkasında yüklenir. Görseller docs/acilis/.
 if (!html.includes('\n<body>\n')) throw new Error('acilis_ekrani: <body> bulunamadı');

@@ -43,3 +43,15 @@ create function oyun.bas_mod(u uuid) returns boolean language sql stable as $$ s
 create function oyun.mod_yedek_birim(u uuid) returns text language sql stable as 'select null::text'; create function oyun.mod_yedek_acik(k text) returns boolean language sql stable as 'select false';
 create function oyun.mod_kod(u uuid) returns text language sql stable as $$ select 'G-07'::text $$; create function oyun.korunan_hedef_ceza(p oyun.profiller, h uuid) returns void language sql as 'select';
 create function public.yk_sustur(p_kad text, p_saat numeric, p_neden text default null) returns jsonb language plpgsql security definer as $$ begin update oyun.profiller set susturma_bitis = case when p_saat > 0 then now() + p_saat * interval '1 hour' end where kad = p_kad; return '{}'; end $$;
+
+-- Yılbaşı Tombalası: oda eşyası, rozet listesi, oturum
+create schema if not exists auth; create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.u', true), '')::uuid $$;
+create table oyun.krk(user_id uuid primary key references oyun.profiller(id) on delete cascade);
+create table oyun.krk_oda_urun(kod text primary key check (kod ~ '^[a-z_]{1,24}$'), ad text, yer text, fiyat numeric, aciklama text, ucretsiz boolean, yeni boolean, sira int, aktif boolean default true);
+create table oyun.krk_oda_esya(user_id uuid references oyun.krk(user_id) on delete cascade, urun text references oyun.krk_oda_urun(kod), fiyat numeric, alinma timestamptz not null, primary key(user_id, urun));
+create function oyun.hayir_rozet_liste(u uuid) returns setof jsonb language sql stable as $$ select null::jsonb where false $$;
+create function oyun.rozetler(u uuid) returns jsonb language sql stable as $function$
+  select coalesce(jsonb_agg(r order by r ->> 'sira'), '[]'::jsonb) from (select jsonb_build_object('sira','01','ad','Deneme') r
+    union all select hr from oyun.hayir_rozet_liste(u) hr
+  ) x
+$function$;

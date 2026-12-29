@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-5 · YILBAŞI TOMBALASI (31 Aralık gecesi; Ercan: "Ekle", "Aç", "Gönder")
+- **Oyun:** 31 Aralık 22.30 ve 23.15'te iki tur. Kart bedava, turda bir tane (cihaz başına da bir). 30 saniyede bir sayı, kart kendiliğinden işaretlenir; ekranda olmayan da kazanır. Birinci tur kartı 31 Aralık 12.00'de, ikinci tur kartı 22.30'da açılır. Bir tur ~30 dk (tombala ortalama 57. sayı).
+- **Kural (kumar tartışması):** kart satılmaz, ek kart yok, ödül PARA DEĞİL, ekranda mağazaya yönlendirme yok. Birinci çinko: kar küresi, ikinci çinko: ışıklı çam (makam odası, `krk_oda_urun.aktif=false`: mağazada görünmez), tombala: "2027 Tombala Şampiyonu" rozeti, kart alan herkes "Yılbaşı 2027" rozeti. Karakteri olmayanın eşyası bekler (`tmb_krk` tetikleyicisi). Kürenin içinde Anıtkabir ya da anıt yok (ödüle bağlanmaz kuralı).
+- **Sunucu:** `sql/zz_20261229_yilbasi_tombala.sql` (`tmb_*`), listenin EN SONUNDA; `salon_oyunlar`, `salon_sayilar`, `rozetler`'i yerinde yamalar. **Bu işlevlerin sahibi dosyalar yeniden çalışırsa bu da ardından çalıştırılmalı.** Sayı sırası dağıtım kapanınca üretilir, sonuç bir kez hesaplanır ve gizli durur. Zamanlayıcı adımı `yilbasi_tombala` (dakikalık; boşken tek satır bakar).
+- **Eş zaman:** sayı T'de çekilir, telefonlar T..T+11 sn dağınık sorar (`tmb_cekilis`, tek satır), hepsi T+16'da gösterir (`tmb_ayar.goster_sn`).
+- **Ekran:** `www/tombala.js` (`window.TMB`). Salonda birinci sırada, 20.30-21.20 arası Azınlıkta Kal'ın ardında. Çizimler `docs/salon/tombala*.webp`, `docs/karakter/{oda,foto}/{ust_karkure,yer_cam}.webp`; kaynak `gelistirici/salon/tombala.py`, `tombala_paket.py`.
+- **Açma/kapatma:** `update oyun.tmb_ayar set acik=true|false;` 2 Ocak 00.00'da kendiliğinden gizlenir (`gorunur_bit`). Saat değiştirme: `oyun.tmb_tur.dagitim/kapanis` (durum 'bekliyor' iken).
+- **Test:** `test/kht_kur.sh` küçük veritabanını kurar; `tombala_sunucu.js` (3000 kart, bağımsız hesapla karşılaştırma), `tombala_arayuz.js` (3 telefon, kopma, iki tur). Canlıda geri alınan denemede 2002 kart: başlatma 77 ms, ödül 13 ms.
 ## 29.12.2026 — 2026.12.29-4 · YAŞAYAN MEYDAN (Ercan: "Yeni eklediğimiz meydan gibi … daha kaliteli ne ekleyebilirsin interaktif" · "Başlat")
 - **Ne oldu:** ana ekrandaki şehir oyunda o an ne oluyorsa onu gösterir. Açık eylem → Meclis önünde kalabalık ve "Van eylemi" etiketi; süren miting → alt bulvarda kürsü, perdede partinin kısa adı ve rengi, "Kars mitingi" etiketi; açık genel/CB/yerel/ara seçim sandığı → cam sandık çevresinde kuyruk. Etikete dokununca o eylem ya da miting açılır. Medya binasının ekranında sırayla yazar. Yollarda arabalar yürür.
 - **Yılbaşı:** her yıl 31 Aralık 18.00 – 2 Ocak 07.00, akşam saatlerinde karlı şehir, ışıklı ağaç. Gökyüzüne dokunan havai fişek atar. 23.00'ten sonra ekranda geri sayım, 23.59.50'de gökyüzünde 10'dan geriye, 00.00'da yeni yıl. Sunucuya ek yük yok, her şey telefonda.

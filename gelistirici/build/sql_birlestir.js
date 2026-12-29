@@ -785,7 +785,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 29.12.2026: Azınlıkta Kal (azk_*). okey'den SONRA: salon_oyunlar, salon_sayilar ve push_konuya'yı yerinde yamalar.
   'zz_20261229_azinlikta_kal.sql',
   // 29.12.2026: Yaşayan Meydan (meydan_canli) — yalnız okur, sırası önemsiz.
-  'zz_20261229_meydan_canli.sql'];
+  'zz_20261229_meydan_canli.sql',
+  // 29.12.2026: Yılbaşı Tombalası (tmb_*). azinlikta_kal'dan SONRA, listenin EN SONUNDA: salon_oyunlar, salon_sayilar ve rozetler'i yerinde yamalar.
+  'zz_20261229_yilbasi_tombala.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
