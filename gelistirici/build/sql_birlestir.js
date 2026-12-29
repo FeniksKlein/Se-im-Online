@@ -783,7 +783,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 29.12.2026: Okey ve 101 Okey (ok_*). alti_oyun'dan SONRA: yo_* ve po_* işlevlerini yerinde yamalar.
   'zz_20261229_okey.sql',
   // 29.12.2026: Azınlıkta Kal (azk_*). okey'den SONRA: salon_oyunlar, salon_sayilar ve push_konuya'yı yerinde yamalar.
-  'zz_20261229_azinlikta_kal.sql'];
+  'zz_20261229_azinlikta_kal.sql',
+  // 29.12.2026: Yaşayan Meydan (meydan_canli) — yalnız okur, sırası önemsiz.
+  'zz_20261229_meydan_canli.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

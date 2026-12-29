@@ -142,7 +142,9 @@
 
   /* ---------------------------------------------------------------- bekleyen işler */
   var B = { isler: [], zaman: 0, okunuyor: false, ia: null, iaZ: 0, acilis: 0 };
+  function canli() { return window.SO_MEYDAN_CANLI || null; }
   function tazele() {
+    if (canli()) canli().tazele();
     var api = typeof API !== 'undefined' ? API : null; if (!api || !api.rpc) return;
     if (!B.okunuyor && Date.now() - B.zaman > 90000) {
       B.okunuyor = true;
@@ -211,6 +213,7 @@
       l = isListesi();
       if (l.length) { h = satir(l[0][0], l.length > 1 ? l.length + ' iş bekliyor, hepsini gör' : l[0][1], l[0][2], l[0][3], '', l.length > 1); EYLEM.hepsi = function () { g('ekranAc')(islerEkrani); }; }
       else if (d._secimRozet === 'sonuc') h = satir('Seçim sonuçları açıklandı', 'Türkiye geneli ve il il sonuçlar', 'Gör', function () { g('sekmeAc')('k_secim'); });
+      else if (canli() && canli().yilbasi()) h = satir('Mutlu yıllar!', 'Gökyüzüne dokun, havai fişek at', 'Kutla', function () { canli().kutla(); });
       else h = satir('Bugün ülkede neler oldu?', 'Haberler, seçim takvimi ve gelişmeler', 'Gündem', function () { git('gundem'); });
     }
     if (el._h !== h) { el._h = h; el.innerHTML = h; }
@@ -246,7 +249,7 @@
   }
   function boy() {
     var k = document.querySelector('#icerik .md-kap'), u = document.getElementById('mdUst'); if (!k || !u) return;
-    k.style.paddingTop = Math.max(0, Math.ceil(u.offsetHeight + 8 - k.clientWidth * 2060 / 1014 * .137)) + 'px';
+    k.style.paddingTop = Math.max(0, Math.ceil(u.offsetHeight + 8 - k.clientWidth * 2060 / 1014 * .137)) + (canli() ? canli().ekGok() : 0) + 'px'; if (canli()) canli().olc();
   }
   function meydanEkrani() {
     if (!acik()) { var sa = g('sekmeAc'); return sa ? sa('gundem') : null; }
@@ -261,6 +264,7 @@
       '<div class="md-ayar"><h2>Alt menündeki yer</h2><p>En çok girdiğin bölümü seç, alt menüde hep dursun.</p><div class="md-cip" id="mdCip">' + cipler() + '</div>' +
       (g('soPaMenu') ? '<button type="button" class="md-dz" data-md-x="menu">' + I.menu + 'Tüm menü listesi' + I.ok + '</button>' : '') +
       (g('yardimMerkeziAc') ? '<button type="button" class="md-dz" data-md-x="yardim">' + svg('soru') + 'Nasıl yapılır?' + I.ok + '</button>' : '') +
+      (canli() ? canli().ayarDugmesi(I.ok) : '') +
       '<button type="button" class="md-dz" data-md-x="eski">' + svg('akis') + 'Eski menüye dön' + I.ok + '</button></div></div></div>');
     app.classList.add('md-acik');
     var ic = document.getElementById('icerik'); if (!ic) return;
@@ -276,6 +280,7 @@
     ic.querySelector('.md').onclick = tikla; document.getElementById('mdUst').onclick = tikla;
     document.getElementById('mdDurum').onclick = function (ev) { var b = ev.target.closest('[data-md-e]'), f = b && EYLEM[b.getAttribute('data-md-e')]; if (f) f(b); };
     if (!B.acilis) B.acilis = Date.now();
+    if (canli()) canli().kur(ic.querySelector('.md-kap'));
     boy(); levhalar(); serit(); tazele();
     try { if (g('portreleriTazele')) portreleriTazele(document.getElementById('mdUst')); } catch (_) {}
   }
@@ -301,6 +306,7 @@
     else if (x === 'ara') { ek(aramaEkrani); var i = document.getElementById('mdAra'); if (i) i.focus(); }
     else if (x === 'menu') soPaMenu();
     else if (x === 'yardim') yardimMerkeziAc();
+    else if (x === 'hareket') canli().hareketDegis();
     else if (x === 'eski') modSec('eski');
   }
 

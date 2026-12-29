@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-4 · YAŞAYAN MEYDAN (Ercan: "Yeni eklediğimiz meydan gibi … daha kaliteli ne ekleyebilirsin interaktif" · "Başlat")
+- **Ne oldu:** ana ekrandaki şehir oyunda o an ne oluyorsa onu gösterir. Açık eylem → Meclis önünde kalabalık ve "Van eylemi" etiketi; süren miting → alt bulvarda kürsü, perdede partinin kısa adı ve rengi, "Kars mitingi" etiketi; açık genel/CB/yerel/ara seçim sandığı → cam sandık çevresinde kuyruk. Etikete dokununca o eylem ya da miting açılır. Medya binasının ekranında sırayla yazar. Yollarda arabalar yürür.
+- **Yılbaşı:** her yıl 31 Aralık 18.00 – 2 Ocak 07.00, akşam saatlerinde karlı şehir, ışıklı ağaç. Gökyüzüne dokunan havai fişek atar. 23.00'ten sonra ekranda geri sayım, 23.59.50'de gökyüzünde 10'dan geriye, 00.00'da yeni yıl. Sunucuya ek yük yok, her şey telefonda.
+- **Sunucu:** `sql/zz_20261229_meydan_canli.sql` → `public.meydan_canli()` (yalnız okur, ~0,5 ms, telefon başına en çok 90 sn'de bir). Eylem gerekçesi ve miting başlığı BİLEREK verilmez (ana ekrana süzülmemiş oyuncu yazısı düşmesin).
+- **Ekran:** `www/meydan_canli.js` (`window.SO_MEYDAN_CANLI`, meydan.js'ten SONRA). Görseller `docs/meydan/{gun,aksam,kar}_{eylem,miting,kuyruk}.webp`, `kar_ana.webp`; pakete girmez, yalnız gerekince Pages'ten iner. Gelmezse şehir bugünkü hâliyle kalır.
+- **Pil:** en çok 30 kare; ekran gizliyken, aşağı kayınca ve 90 sn dokunulmayınca durur; yavaş telefonda kendiliğinden azalır. "Hareketi azalt" açık telefonda hiç çizilmez.
+- **Kapatma:** oyuncu Meydan'ın altındaki "Şehirdeki hareketleri kapat"; herkes için Canlı Oyun Yönetimi › "Yaşayan Meydan" (`meydan_canli`).
+- **Kural:** Anıtkabir ve Atatürk anıtının üstüne hiçbir şey çizilmez.
+- Test: `meydan_canli_arayuz.js` (dört ekran, saat ve olay senaryoları, görsel gelmemesi, işlevin olmaması), `meydan_canli_sunucu.sql`; `meydan_arayuz.js` TAMAM.
+
 ## 29.12.2026 — 2026.12.29-3 · AZINLIKTA KAL (Oyun Salonu'nun 18. oyunu; Ercan: "Yayına al hep aynı saat olsun oyun ve her 5 dk kala bildirim gitsin oyunculara")
 - **Oyun:** her gün 21.15'te herkes aynı anda oynar. İki seçenek çıkar (10 sn, seçim değiştirilebilir), az kişinin seçtiği taraf kalır, çoğunluk elenir. Eşitlikte ve herkes aynı tarafı seçince kimse elenmez; seçmeyen elenir. 1 ya da 2 kişi kalınca biter, 50.000 ₺ bölüşülür. 30. soruda bitmediyse kalanlar bölüşür. 10 kişiden az katılımda oynanmaz.
 - **Saatler:** bekleme odası 21.00, bildirim 21.10, oyun 21.15; ilk sorunun süresi bitene kadar girilir. Sorular arası 8 sn (sayım + sahne). Seçim, yarışma ya da özel gün saati DEĞİŞTİRMEZ. Ayar: `oyun.azk_ayar` (saat, oda_dk, hatirlat_dk, sure, ara, odul, en_az, en_tur, min_surum). Salon kartındaki "21.15" ve "50.000 ₺" `oyun_salonu.js`'te, uygulama içi kartın saati `azinlik.js` `hatirlat`'ta sabittir.

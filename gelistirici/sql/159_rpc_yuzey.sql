@@ -301,6 +301,8 @@ declare
     'mentor_sec', 'merkez_bankasi', 'mesaj_tepki_ver', 'mesaj_tepkileri', 'meslek_dukkan_ac', 'meslek_dukkan_kapat', 'meslek_kasa',
     'meslek_komisyon_ayarla', 'meslek_makas_ayarla', 'meslek_panel', 'meslek_stok_tedarik', 'meslek_ticaret', 'mevzuat',
     'mevzuat_onizle', 'milletvekili_ozgecmis', 'miting_bilet_al', 'miting_bilet_bilgi', 'miting_duzenle', 'miting_haklarim',
+    -- 29.12.2026 Yaşayan Meydan (zz_20261229_meydan_canli.sql)
+    'meydan_canli',
     'miting_katil', 'miting_konus', 'miting_meydan', 'miting_otobus_bilgi', 'miting_otobus_kaldir', 'miting_otobus_yer_ayirt',
     'miting_slogan_at', 'miting_tepki', 'mitingler', 'mulk_il_satin_al', 'mulk_il_stok', 'mulk_ilan_iptal',
     'mulk_ilan_satin_al', 'mulk_ilan_ver', 'mulk_liste', 'mulk_pazar', 'mulk_satin_al', 'musahit_ata',
