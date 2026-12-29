@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.29-8', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.29-9', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -151593,6 +151593,11 @@ begin
 end $f$;
 revoke all on function public.meydan_canli() from public, anon;
 grant execute on function public.meydan_canli() to authenticated, service_role;
+-- 29.12.2026 · MEYDAN 3B: gerçek zamanlı üç boyutlu ana ekran için kapatma anahtarı (Ercan: "Yayına al telefon eskiyse kaldırmıyorsa otomatik düşür")
+-- Ekran: www/meydan_3b.js. Oyuncu verisine dokunmaz. Kapatma: Canlı Oyun Yönetimi › "Meydan 3B"
+insert into oyun.uzaktan_modul_ayar(kod, ad, acik, aciklama)
+values ('meydan_3b', 'Meydan 3B (üç boyutlu şehir)', true, 'Ana ekrandaki şehir üç boyutlu çizilir. Kapatılınca herkes bugünkü resimli Meydan''ı görür.')
+on conflict (kod) do nothing;
 -- 29.12.2026 · MECLİS SALONU: 600 koltuk, gerçek vekiller, canlı kanun oylaması (Ercan: "Başla")
 -- Ekran: www/meclis_salonu.js. Yalnız okur (kısa süreli ortak önbellek dışında yazmaz); oy vermek yine public.kanun_oy ile olur.
 -- Anayasa oylaması GİZLİDİR: yalnız toplam sayılar gider, hangi koltuğun ne dediği asla gitmez.
