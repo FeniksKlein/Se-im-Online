@@ -5,6 +5,17 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-7 · MECLİS SALONU (Ercan: "Başla")
+- **Ne oldu:** üç boyutlu Genel Kurul salonu, 600 koltuk; her koltuk gerçek bir milletvekili. Meclis sekmesinin üstündeki resimden, kanun ekranındaki "Salonda canlı izle"den ve aramadan açılır. Süren kanun oylamaları koltuk koltuk yeşil/kırmızı/sarı yanar, duvardaki iki ekran kabul ve ret sayısını yazar. Parmağı koltuklarda gezdirince büyüteç ve vekilin adı, partisi, ili, oyu çıkar. Vekil salondan oy verir. "Baştan izle" oyları veriliş sırasıyla yakar; sonuçta tokmak iner. Partiler görünümü ve partiye dokununca yalnız onun koltukları.
+- **Genel Kurul:** `tbmm_salon.js`'teki çizim de bu salon oldu (salonda olan vekil parlak, olmayan soluk, kürsüdeki sarı çerçeveli). Resim gelmezse ya da modül kapalıysa eski yarım daire kalır (`salonKur`).
+- **Gizlilik:** anayasa oylamasında sunucu koltuk bilgisini HİÇ göndermez; yalnız toplam sayılar. Bu kural değiştirilmesin.
+- **Eşik:** `kanun_detay` ile aynı: kullanılan oyların (çekimser dahil) yarısından fazlası; anayasada 360, anayasa ısrarında 400.
+- **Sunucu:** `sql/zz_20261229_meclis_salonu.sql` → `public.meclis_salonu(p_kanun, p_imza)`; ortak liste 5 sn, oy haritası sayı değişene kadar `genel_onbellek`'te. Telefon 10 sn'de bir sorar, değişmediyse harita gitmez. Liste hesabı canlı veride ~7 ms (5 sn'de en çok bir). Oy vermek yine `kanun_oy`.
+- **Sayı farkı:** oy verdikten sonra görevi biten vekilin oyu toplamda vardır, koltuğu yoktur; ekranda yazar.
+- **Görseller:** `docs/meclis/` (Pages'ten iner, pakete girmez, toplam ~570 KB); kaynak `gelistirici/meclis/OKU.md`.
+- **Kapatma:** Canlı Oyun Yönetimi › "Meclis Salonu" (`meclis_salonu`).
+- **Test:** `meclis_salonu_arayuz.js` (4 ekran boyu, koltuk renkleri pikselden, oy verme, gizli oylama, canlı yeni oy, sonuç, kopukluk, resimsiz), `meclis_salonu_sunucu.sql`; `tbmm_arayuz`, `tbmm_kayma`, `meydan_arayuz`, `meclis_soz` TAMAM. `meclis_sandalye_arayuz.js` bu değişiklikten ÖNCE de takılıyordu (ilk tıklamada bekliyor), bakılmadı.
+
 ## 29.12.2026 — 2026.12.29-6 · YENİ / ESKİ MENÜ SEÇİMİ (Ercan: "eski yeni arası değiştirme seçeneği aç istediği zaman değiştirebilsin oyuncu")
 - **Neden:** bir oyuncu yanlışlıkla "Eski menü"ye bastı, dönüş kartı Hesabım'ın en altında olduğu için bulamadı.
 - **Şimdi:** "Ana ekran ve menü" kutusu (Yeni (Meydan) | Eski menü) Hesabım'ın en üstünde ve Menü çekmecesinde. Eski menüdeyken Gündem'in üstünde "Yeni menüye geç" satırı; çarpıya basan bir daha görmez (`so_meydan.bant`), eski menü yeniden seçilirse satır yine çıkar. "Nasıl yapılır?"da `menusec` sorusu.

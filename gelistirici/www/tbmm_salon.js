@@ -98,6 +98,8 @@
     } catch (_) {}
   }
 
+  window.tbmmSes = sesCal;
+
   /* ---------------------------------------------------------- salon geometrisi */
   function koltuklar(N) {
     N = Math.max(1, N | 0);
@@ -140,8 +142,13 @@
       '<text x="200" y="' + (CY + 60) + '" class="gk-dy" style="font-size:6px">KÜRSÜ</text>' +
       '<text x="200" y="294" class="gk-yazi">EGEMENLİK KAYITSIZ ŞARTSIZ MİLLETİNDİR</text></svg>';
   }
+  // Üç boyutlu salon (meclis_salonu.js, 29.12.2026): resimleri gelince SVG'nin yerine geçer; gelmezse SVG kalır.
+  function salonKur() {
+    var k = $1('#gkSvgK'); if (!k) return; k._sahne = null; k.innerHTML = svgHtml(); S.imza.kol = '';
+    try { if (window.SO_MECLIS_SALONU && (S.H.vekiller || []).length <= 600 && (S.H.toplam || 600) <= 600) SO_MECLIS_SALONU.gkTak(k, function () { S.imza.kol = ''; S.imza.gkLej = ''; koltukGuncelle(); }); } catch (_) {}
+  }
   function koltukGuncelle() {
-    var kol = $1('#gkKol'); if (!kol || !S.H) return;
+    var kol = $1('#gkKol'), uc = ($1('#gkSvgK') || {})._sahne; if (!kol || !S.H) return;
     var G = S.G || {}, B = S.B || {}, H = S.H, V = H.vekiller || [], P = {}, sal = {}, oy = null, renkOy = { k: '#2fbf71', r: '#e5484d', c: '#f2b33d' };
     (H.partiler || []).forEach(function (p) { P[p.id == null ? 0 : p.id] = p.renk || '#8E97B5'; });
     (G.sal || []).forEach(function (m) { sal[m] = 1; });
@@ -150,8 +157,16 @@
     if (gor === 'oylama' && G.oylama) oy = G.oylama.oy || {};
     else if (gor === 'kanun' && G.kanunlar && G.kanunlar[0]) oy = G.kanunlar[0].oy || {};
     var konusanMk = G.kursu && G.kursu.kisi ? G.kursu.kisi.mk : null;
-    var imza = [gor, acik, JSON.stringify(G.sal || []), oy ? JSON.stringify(oy) : '', konusanMk, B.mk, V.length].join('|');
+    var imza = [gor, acik, uc && S.salon ? S.salon.vekil : '', JSON.stringify(G.sal || []), oy ? JSON.stringify(oy) : '', konusanMk, B.mk, V.length].join('|');
     if (S.imza.kol === imza) return; S.imza.kol = imza;
+    if (uc) {
+      var AO = { k: 'Kabul', r: 'Ret', c: 'Çekimser' }, C3 = SO_MECLIS_SALONU.renk;
+      SO_MECLIS_SALONU.gkVer($1('#gkSvgK'), { vekiller: V, partiler: H.partiler, ben: B.mk, konusan: konusanMk,
+        renk: function (i, v) { if (!v) return null; if (oy) return C3[oy[v.m] || 'yok']; var f = P[v.p == null ? 0 : v.p] || '#8E97B5'; return acik && !sal[v.m] ? soluk(f) : f; },
+        ekran: oy ? [[String(Object.keys(oy).filter(function (m) { return oy[m] === 'k'; }).length), '#4fe39a'], [String(Object.keys(oy).filter(function (m) { return oy[m] === 'r'; }).length), '#ff6b70']] : acik ? [[String(S.salon && S.salon.vekil != null ? S.salon.vekil : (G.sal || []).length), '#f1d48a'], null] : null,
+        durum: function (v) { return oy ? (oy[v.m] ? [AO[oy[v.m]], C3[oy[v.m]]] : ['Oy vermedi', '#aab3d0']) : v.m === konusanMk ? ['Kürsüde', '#f1d48a'] : acik ? (sal[v.m] ? ['Salonda', '#4fe39a'] : ['Salonda değil', '#aab3d0']) : null; } });
+      return;
+    }
     var els = kol.children;
     for (var i = 0; i < els.length; i++) {
       var v = V[i], el = els[i], f, sinif = 'k';
@@ -165,6 +180,7 @@
     var mik = $1('#gkMik'); if (mik) mik.setAttribute('class', 'gk-mik' + (G.kursu && G.kursu.bas ? ' acik' : ''));
     var bk = $1('#gkBskKol'); if (bk) bk.setAttribute('class', 'gk-dk' + (G.b && G.b.yoneten ? ' dolu' : ''));
   }
+  function soluk(h) { h = String(h).replace('#', ''); if (h.length !== 6) return '#3a4366'; return '#' + [0, 2, 4].map(function (i, j) { return ('0' + Math.round(parseInt(h.substr(i, 2), 16) * .3 + [18, 20, 30][j]).toString(16)).slice(-2); }).join(''); }
   function gorunum() {
     var G = S.G || {};
     var var_ = { oylama: !!(G.oylama && G.oylama.oy), kanun: !!(G.kanunlar && G.kanunlar[0] && G.kanunlar[0].oy) };
@@ -950,7 +966,7 @@
     var yeni = (r.yeni || []).filter(function (x) { return !S.satir[x.id]; });
     yeni.forEach(function (x) { S.satir[x.id] = x; if (x.id > S.son) S.son = x.id; });
     // harita: vekil sayısı değiştiyse yenile
-    if (S.G && S.G.esik && S.H && (S.H.vekiller || []).length !== S.G.esik.dolu && Date.now() - S.Ht > 30e3) haritaAl(true).then(function () { var k = $1('#gkSvgK'); if (k) { k.innerHTML = svgHtml(); S.imza.kol = ''; koltukGuncelle(); } });
+    if (S.G && S.G.esik && S.H && (S.H.vekiller || []).length !== S.G.esik.dolu && Date.now() - S.Ht > 30e3) haritaAl(true).then(function () { salonKur(); koltukGuncelle(); });
     ciz(yeni);
     if (!S.ilk) sesler(eski, S.G, yeni);
     S.ilk = false;
@@ -1175,7 +1191,7 @@
     try {
       var sonuc = await Promise.all([rpc('gk_durum', { p_surum: 0, p_son: 0 }), haritaAl()]);
       if (!$1('#gkSalon')) return;
-      $1('#gkSvgK').innerHTML = svgHtml();
+      salonKur();
       isle(sonuc[0]);
     } catch (err) {
       var ust = $1('#gkUst'); if (ust) ust.innerHTML = '<span class="gk-cip yok">BAĞLANTI</span><div class="orta"><b>Salona bağlanılamadı</b><small>' + esc(hata(err)) + '</small></div>';

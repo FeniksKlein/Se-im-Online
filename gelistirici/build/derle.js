@@ -207,6 +207,8 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','meydan.js'),'utf8')+'</script></body>');
 // 29.12.2026: Yaşayan Meydan — şehirde canlı eylem, miting, sandık kuyruğu, yılbaşı gecesi. meydan.js'ten SONRA. Görseller Pages'ten (docs/meydan/).
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','meydan_canli.js'),'utf8')+'</script></body>');
+// 29.12.2026: Meclis Salonu — üç boyutlu 600 koltuk, canlı kanun oylaması. tbmm_salon.js, tbmm_merkez.js ve meydan.js'ten SONRA (meclisHtml ile kanunEkrani'nı sarar). Görseller Pages'ten (docs/meclis/).
+html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','meclis_salonu.js'),'utf8')+'</script></body>');
 // 10.12.2026: Seçim sonuçları vitrini (ssv-) — Seçim sekmesinde arama kutusunun altında 24 saat canlı sayım ve resmî sonuçlar.
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','secim_sonuc_vitrini.js'),'utf8')+'</script></body>');
 // 12.12.2026: Türkiye haritası Seçim sekmesinin içinde (shr-) — Belediye/Vekil/Gelişmişlik/Oyuncu, il kartı.
