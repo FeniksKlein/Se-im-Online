@@ -6,7 +6,8 @@
      Seçim sonuçları açıklanırken ve sonuçtan sonra 24 saat dördüncü yer kendiliğinden Seçim olur (D._secimRozet).
    · Altta tek satır: oyuncuyu bekleyen iş (canlı sayım, açık sandık, ilk adımlar, maaş, bekleyen işler).
    · Arama (mdAra): bölüm kartları (SO_ALT_MENU.merkezler) + "Nasıl yapılır?" (SO_YARDIM.ara).
-   · "Eski menü": Meydan'ın altında ve Hesabım'ın sonunda; localStorage so_meydan. Sunucudan kapatma:
+   · Yeni/eski menü seçimi: Hesabım'ın en üstünde, Menü çekmecesinde, Meydan'ın altında; eski menüdeyken Gündem'in üstünde
+     dönüş satırı. localStorage so_meydan. Sunucudan kapatma:
      oyun.uzaktan_modul_ayar kod='meydan', acik=false (uzaktan_kontrol.js) → herkes eski menüye döner.
    · Anıtkabir hiçbir partiye, göreve ya da ödüle bağlanmaz.
    · Görseller docs/meydan/ (ana görünümler pakette, bina fotoğrafları Pages'ten). Kaynak: gelistirici/meydan/OKU.md
@@ -29,7 +30,7 @@
   function kapali() { try { if (window.UZAKTAN && UZAKTAN.durum && UZAKTAN.durum.rev != null) { var k = !UZAKTAN.modulAcik('meydan'); if (k !== !!T.kapali) { T.kapali = k; yaz(); } } } catch (_) {} return !!T.kapali; }
   function acik() { return !!window.SO_ALT_MENU && T.mod !== 'eski' && !kapali(); }
   function yer() { var d = Dx(); if (d && d._secimRozet) return 'secim'; return YERLER.indexOf(T.yer) >= 0 ? T.yer : 'ekonomi'; }
-  function modSec(m) { T.mod = m; T.tanitim = 1; yaz(); try { location.reload(); } catch (_) {} }
+  function modSec(m) { T.mod = m; T.tanitim = 1; T.bant = 0; yaz(); try { location.reload(); } catch (_) {} }
 
   /* ---------------------------------------------------------------- bölümler ve yerleri (resmin yüzdesi) */
   // ad levhası x,y · dokunma alanı sol, üst, genişlik, yükseklik
@@ -100,7 +101,8 @@
       /* bölüm sayfalarının başındaki fotoğraf */
       'html.md-m .am-m .am-hero.md-foto{min-height:248px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:14px;border:0;box-shadow:none;background:linear-gradient(rgba(9,13,30,.08),rgba(9,13,30,.12) 24%,rgba(9,13,30,.78) 52%,rgba(9,13,30,.95) 78%),var(--md-f) center/cover,#1a2242!important}html.md-m .am-hero.md-foto .am-hi,html.md-m .am-hero.md-foto>small{display:none}html.md-m .am-hero.md-foto h2{font-size:30px;font-weight:600}',
       '.md-koy{all:unset;box-sizing:border-box;position:absolute;top:12px;right:12px;min-height:44px;display:flex;align-items:center;gap:7px;padding:0 13px 0 10px;border-radius:9px;background:rgba(9,13,30,.84);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:14.5px;cursor:pointer}.md-koy svg{width:19px;height:19px}',
-      '.md-hsp{margin-top:20px;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.md-hsp b{display:block;font-size:16.5px}.md-hsp p{margin:3px 0 12px;font-size:14.5px;line-height:1.45;color:#c6cde0}',
+      '.md-hsp{margin:0 0 14px;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.md-hsp b{display:block;font-size:16.5px}.md-hsp small{display:block;margin-top:9px;font-size:13.5px;line-height:1.4;color:#c6cde0}.md-sec{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:rgba(0,0,0,.28)}.md-sec button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:4px 6px;border-radius:9px;text-align:center;font-size:15px;font-weight:600;color:#c6cde0}.md-sec button[aria-checked=true]{background:#f3f4f6;color:#0b1026}.md-sec button:focus-visible{outline:2px solid #fff;outline-offset:2px}',
+      '.md-donus{flex:none;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:#1b2447;border-bottom:1px solid rgba(255,255,255,.1);color:#fff}.md-donus span{flex:1;min-width:0;font-size:14.5px;line-height:1.3}.md-donus .md-git{white-space:nowrap;max-width:none}.pa-cekmece .md-hsp{margin-top:12px}.md-kpt{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;line-height:1;color:#c6cde0}',
       '@media (prefers-reduced-motion:reduce){.md-ad.hedef::after{animation:none}.md-durum,.md-kap.gir .md-sahne{transition:none}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -365,6 +367,7 @@
     if (app.classList.contains('md-acik') !== md) app.classList.toggle('md-acik', md);
     if (!md) { app.classList.remove('asagi'); }
     document.documentElement.classList.toggle('md-m', acik());
+    donusSatiri(app, d);
     var kok = app.querySelector('[data-am-merkez]'); if (!kok || kok._md) return; kok._md = 1; stil();
     var k = kok.getAttribute('data-am-merkez');
     if (acik()) {
@@ -375,11 +378,29 @@
       }
     }
     if (k === 'ben' && !T.kapali) {
-      var y = document.createElement('section'); y.className = 'md-hsp'; var yeni = acik();
-      y.innerHTML = '<b>' + (yeni ? 'Ana ekran: Meydan' : 'Yeni ana ekran: Meydan') + '</b><p>' + (yeni ? 'İstersen sağa sola kayan eski menüye dönebilirsin. Hesabında hiçbir şey değişmez.' : 'Bütün bölümler tek şehirde, her biri bir bina. Beğenmezsen buradan geri dönersin.') + '</p><button type="button" class="md-git' + (yeni ? ' iki' : '') + '" style="max-width:none;width:100%">' + (yeni ? 'Eski menüye dön' : 'Meydan’a geç') + '</button>';
-      y.querySelector('button').onclick = function () { modSec(yeni ? 'eski' : 'yeni'); };
-      var dip = kok.querySelector('.am-dip'); if (dip) dip.insertAdjacentElement('beforebegin', y); else kok.appendChild(y);
+      var y = document.createElement('div'); y.innerHTML = secHtml(); y = y.firstChild;
+      var hero = kok.querySelector('.am-hero'); if (hero) hero.insertAdjacentElement('afterend', y); else kok.insertBefore(y, kok.firstChild);
     }
+  }
+  // 29.12.2026 (Ercan: "eski yeni arası değiştirme seçeneği aç, istediği zaman değiştirebilsin"): iki seçenekli düğme.
+  // Yerleri: Hesabım'ın en üstü ve Menü çekmecesinin üstü (premium_arayuz.js menuHtml).
+  function secHtml() {
+    if (!window.SO_ALT_MENU || kapali()) return '';
+    stil(); var yeni = acik(), d = function (m, ad, sec) { return '<button type="button" role="radio" aria-checked="' + sec + '" onclick="SO_MEYDAN.sec(\'' + m + '\')">' + ad + '</button>'; };
+    return '<section class="md-hsp"><b id="mdSecAd">Ana ekran ve menü</b><div class="md-sec" role="radiogroup" aria-labelledby="mdSecAd">' + d('yeni', 'Yeni (Meydan)', yeni) + d('eski', 'Eski menü', !yeni) + '</div><small>İstediğin zaman değiştirebilirsin.</small></section>';
+  }
+  function sec(m) { if ((m !== 'eski') !== acik()) modSec(m); }
+  // Eski menüdeyken Gündem'in üstünde dönüş satırı: yanlışlıkla basan hemen geri döner; çarpıya basınca bir daha çıkmaz
+  function donusSatiri(app, d) {
+    var var_ = document.getElementById('mdDonus'), goster = T.mod === 'eski' && !T.bant && !kapali() && !!window.SO_ALT_MENU && d.sekme === 'gundem' && !(d.yigin && d.yigin.length);
+    var ic = goster && app.querySelector(':scope > #icerik'), nv = goster && app.querySelector(':scope > nav.sekmeler');
+    if (!ic || !nv) { if (var_) var_.remove(); return; }
+    if (var_) return;
+    stil(); var b = document.createElement('div'); b.id = 'mdDonus'; b.className = 'md-donus';
+    b.innerHTML = '<span>Eski menüdesin</span><button type="button" class="md-git">Yeni menüye geç</button><button type="button" class="md-kpt" aria-label="Bu satırı kapat">×</button>';
+    b.querySelector('.md-git').onclick = function () { modSec('yeni'); };
+    b.querySelector('.md-kpt').onclick = function () { T.bant = 1; yaz(); b.remove(); var t = g('toast'); if (t) t('Fikrin değişirse: Hesabım’ın en üstü.'); };
+    ic.insertAdjacentElement('beforebegin', b);
   }
   // Rehber metinlerindeki "alt menüyü kaydır" anlatımları yeni düzene göre
   function yolCevir(t) {
@@ -401,6 +422,6 @@
     setInterval(function () { if (document.hidden || !app.classList.contains('md-acik')) return; if (!acik()) { g('sekmeAc')('gundem'); return; } levhalar(); serit(); tazele(); }, 6000);
     isle();
   }
-  window.SO_MEYDAN = { acik: acik, navKur: navKur, ekran: meydanEkrani, arama: aramaEkrani, anitkabir: anitkabirEkrani, mod: modSec, yer: yer, yerSec: yerSec, yol: yolCevir, ev: function () { return acik() ? 'meydan' : 'gundem'; } };
+  window.SO_MEYDAN = { acik: acik, navKur: navKur, ekran: meydanEkrani, arama: aramaEkrani, anitkabir: anitkabirEkrani, mod: modSec, sec: sec, secHtml: secHtml, yer: yer, yerSec: yerSec, yol: yolCevir, ev: function () { return acik() ? 'meydan' : 'gundem'; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur); else kur();
 })();

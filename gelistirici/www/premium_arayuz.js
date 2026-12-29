@@ -953,6 +953,7 @@
     return '<div class="pa-perde" onclick="soPaMenuKapat()"></div><div class="pa-cekmece" role="dialog" aria-modal="true" aria-label="Tüm bölümler"><div class="pa-tutamac"></div>' +
       '<div class="pa-cb"><h2>Tüm bölümler</h2><button type="button" class="pa-kapat" aria-label="Kapat" onclick="soPaMenuKapat()">' + IK.kapat + '</button></div>' +
       (p.kad ? '<button type="button" class="pa-kim" style="--k1:' + kb.a1 + ';--k2:' + kb.a2 + '" onclick="' + on('sekme', 'ben') + '"><span class="pa-pp">' + foto + '</span><span class="pa-km"><b>' + esc(p.kad) + '</b><small>' + esc(rolYaz(p)) + (p.parti ? ' · ' + esc(p.parti.kisa) : '') + '</small></span><span class="pa-cz">' + esc(kisaTl(cz.para)) + '</span></button>' : '') +
+      (window.SO_MEYDAN && SO_MEYDAN.secHtml ? SO_MEYDAN.secHtml() : '') +   // 29.12.2026: yeni/eski menü seçimi
       (window.SO_YARDIM && SO_YARDIM.cekmeceHtml ? SO_YARDIM.cekmeceHtml() : '') +
       '<label class="pa-ara" for="paAraKutu"><span class="pa-ara-simge">' + IK.ara + '</span><input id="paAraKutu" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ara: partiye katıl, seçim sonucu, şirket kur…" aria-label="Menülerde ara" oninput="soPaAra(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();soPaAraAc(0)}"></label>' +
       '<div id="paAramaSonuc" class="pa-ara-sonuc" hidden aria-live="polite"></div>' +

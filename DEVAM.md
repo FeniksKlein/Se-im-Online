@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-6 · YENİ / ESKİ MENÜ SEÇİMİ (Ercan: "eski yeni arası değiştirme seçeneği aç istediği zaman değiştirebilsin oyuncu")
+- **Neden:** bir oyuncu yanlışlıkla "Eski menü"ye bastı, dönüş kartı Hesabım'ın en altında olduğu için bulamadı.
+- **Şimdi:** "Ana ekran ve menü" kutusu (Yeni (Meydan) | Eski menü) Hesabım'ın en üstünde ve Menü çekmecesinde. Eski menüdeyken Gündem'in üstünde "Yeni menüye geç" satırı; çarpıya basan bir daha görmez (`so_meydan.bant`), eski menü yeniden seçilirse satır yine çıkar. "Nasıl yapılır?"da `menusec` sorusu.
+- Meydan sunucudan kapatılırsa üçü de görünmez. Dosyalar: `meydan.js` (`secHtml`, `sec`, `donusSatiri`), `premium_arayuz.js`, `yardim_merkezi.js`. Test: `meydan_arayuz.js`.
+
 ## 29.12.2026 — 2026.12.29-5 · YILBAŞI TOMBALASI (31 Aralık gecesi; Ercan: "Ekle", "Aç", "Gönder")
 - **Oyun:** 31 Aralık 22.30 ve 23.15'te iki tur. Kart bedava, turda bir tane (cihaz başına da bir). 30 saniyede bir sayı, kart kendiliğinden işaretlenir; ekranda olmayan da kazanır. Birinci tur kartı 31 Aralık 12.00'de, ikinci tur kartı 22.30'da açılır. Bir tur ~30 dk (tombala ortalama 57. sayı).
 - **Kural (kumar tartışması):** kart satılmaz, ek kart yok, ödül PARA DEĞİL, ekranda mağazaya yönlendirme yok. Birinci çinko: kar küresi, ikinci çinko: ışıklı çam (makam odası, `krk_oda_urun.aktif=false`: mağazada görünmez), tombala: "2027 Tombala Şampiyonu" rozeti, kart alan herkes "Yılbaşı 2027" rozeti. Karakteri olmayanın eşyası bekler (`tmb_krk` tetikleyicisi). Kürenin içinde Anıtkabir ya da anıt yok (ödüle bağlanmaz kuralı).

@@ -8,7 +8,7 @@ const GORSEL = path.join(__dirname, '../../docs/meydan'), klasor = process.argv[
 const veri = require('./veri/gorunum_ornek.js');
 const ADIM = [['maas', 'Maaşını topla'], ['kimlik', 'Portreni seç'], ['sohbet', 'Sohbette selam ver'], ['parti', 'Partileri incele'], ['ek_is', 'Bir ek iş yap']];
 (async () => {
-  const browser = await chromium.launch(); const hata = [];
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}); const hata = [];
   for (const [W, H] of [[390, 844], [320, 600], [430, 932], [820, 1180]]) {
     const page = await browser.newPage({ viewport: { width: W, height: H }, isMobile: W < 700, hasTouch: true, deviceScaleFactor: W === 390 ? 2 : 1, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
     page.on('pageerror', e => hata.push(W + ': ' + e.message + (process.env.YIGIN ? e.stack : '')));
@@ -82,9 +82,26 @@ const ADIM = [['maas', 'Maaşını topla'], ['kimlik', 'Portreni seç'], ['sohbe
     assert.strictEqual(await page.evaluate(() => SO_MEYDAN.yol('Alt menü › Devlet › Yönetim')), 'Meydan › Devlet › Yönetim');
     // 9) Eski menü: kaydırmalı çubuk aynen; Hesabım'dan geri dönüş
     await kur({ ls: { mod: 'eski', tanitim: 1 } }); assert.strictEqual(await page.evaluate(() => D.sekme), 'gundem'); assert.strictEqual(await page.locator('nav.am-nav .am-kay .am-t').count(), 10); assert.strictEqual(await page.locator('nav.md-nav').count(), 0); await foto('13_eski_menu');
-    await page.evaluate(() => sekmeAc('k_ben')); await page.waitForTimeout(500); assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.md-foto').length), 0); assert(/Yeni ana ekran: Meydan/.test(await page.innerText('.md-hsp')));
+    // dönüş satırı Gündem'in üstünde: bir kez, yeniden çizimde çoğalmaz, başka ekranda yok, taşmaz
+    const tasma = () => page.evaluate(() => [...document.querySelectorAll('#mdDonus *, .md-hsp *')].filter(e => e.offsetParent && (e.scrollWidth > e.clientWidth + 1 && e.clientWidth || e.getBoundingClientRect().right > innerWidth)).map(e => e.outerHTML.slice(0, 90)));
+    await page.evaluate(() => { yenidenCiz(); yenidenCiz(); }); await page.waitForTimeout(200); assert.strictEqual(await page.locator('#mdDonus').count(), 1); assert(await page.evaluate(() => { const b = document.querySelector('#mdDonus .md-git'), r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().right <= b.getBoundingClientRect().right - 8; }), 'düğme yazısı sığmalı'); assert.deepStrictEqual(await tasma(), []);
+    await page.evaluate(() => sekmeAc('k_ben')); await page.waitForTimeout(500); assert.strictEqual(await page.locator('#mdDonus').count(), 0); assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.md-foto').length), 0);
+    const secili = () => page.evaluate(() => { const e = document.querySelector('.md-hsp [aria-checked=true]'); return e && e.textContent; });
+    assert.strictEqual(await secili(), 'Eski menü'); assert.deepStrictEqual(await tasma(), []); assert(await page.evaluate(() => document.querySelector('#icerik .md-hsp').getBoundingClientRect().bottom < innerHeight), 'seçim ilk ekranda görünmeli'); await foto('14_hesabim_eski');
+    const mod = () => page.evaluate(() => JSON.parse(localStorage.so_meydan).mod);
+    // Menü çekmecesinde de aynı seçim
+    await page.evaluate(() => soPaMenu()); await page.waitForTimeout(500); assert.strictEqual(await page.locator('.pa-cekmece .md-hsp').count(), 1); assert.deepStrictEqual(await tasma(), []); await foto('15_cekmece'); await page.evaluate(() => soPaMenuKapat()); await page.waitForTimeout(400);
+    // eski → yeni (Hesabım), yeni → eski (Hesabım), eski → yeni (dönüş satırı)
+    await page.click('#icerik .md-hsp button:has-text("Yeni")'); await page.waitForTimeout(600); assert.strictEqual(await mod(), 'yeni'); assert.strictEqual(await page.evaluate(() => SO_MEYDAN.acik()), true);
+    await kur({ temiz: false }); assert(await evde()); assert.strictEqual(await page.locator('#mdDonus').count(), 0); await page.evaluate(() => sekmeAc('k_ben')); await page.waitForTimeout(500); assert.strictEqual(await secili(), 'Yeni (Meydan)'); await foto('16_hesabim_yeni');
+    await page.click('#icerik .md-hsp button:has-text("Eski")'); await page.waitForTimeout(600); assert.strictEqual(await mod(), 'eski');
+    await kur({ temiz: false }); await page.click('#mdDonus .md-git'); await page.waitForTimeout(600); assert.strictEqual(await mod(), 'yeni');
+    // çarpı: bir daha çıkmaz, seçim yerinde durur
+    await kur({ ls: { mod: 'eski', tanitim: 1 } }); await page.click('#mdDonus .md-kpt'); await kur({ temiz: false }); assert.strictEqual(await page.locator('#mdDonus').count(), 0); assert.strictEqual(await page.evaluate(() => D.sekme), 'gundem');
+    // rehberde bulunur
+    assert(await page.evaluate(() => SO_YARDIM.ara('eski menü', 4).some(x => /Eski menü ile yeni/.test(x.s)) && SO_YARDIM.ara('yeni sürüme dön', 4).some(x => /Eski menü ile yeni/.test(x.s))), 'rehber');
     // 10) Sunucudan kapatma
-    await kur({ ls: { tanitim: 1 } }); assert(await evde()); await page.evaluate(() => { UZAKTAN.durum.rev = 5; UZAKTAN.durum.moduller = { meydan: false }; }); await page.waitForTimeout(6600); assert.strictEqual(await page.evaluate(() => D.sekme), 'gundem'); assert.strictEqual(await page.locator('nav.am-nav .am-kay .am-t').count(), 10);
+    await kur({ ls: { tanitim: 1 } }); assert(await evde()); await page.evaluate(() => { UZAKTAN.durum.rev = 5; UZAKTAN.durum.moduller = { meydan: false }; }); await page.waitForTimeout(6600); assert.strictEqual(await page.evaluate(() => D.sekme), 'gundem'); assert.strictEqual(await page.locator('nav.am-nav .am-kay .am-t').count(), 10); assert.strictEqual(await page.locator('#mdDonus').count(), 0); await page.evaluate(() => sekmeAc('k_ben')); await page.waitForTimeout(400); assert.strictEqual(await page.locator('.md-hsp').count(), 0);
     assert.deepStrictEqual(eksik, []); await page.close(); console.log(W, 'tamam');
   }
   await browser.close(); assert.deepStrictEqual(hata, []); console.log('Meydan testi geçti');

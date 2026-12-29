@@ -37,6 +37,7 @@
   var GIT = {
     gundem: ["Gündem'e git", function () { sekme("gundem"); }],
     ilkadim: ["İlk adımlarıma git", function () { sekme("gundem"); setTimeout(function () { var el = document.getElementById("rhIlk"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 900); }],
+    menusec: ["Seçim düğmesini göster", function () { sekme("k_ben"); setTimeout(function () { var el = document.querySelector("#icerik .md-hsp"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300); }],
     menu: ["Menü'yü aç", function () { sekme("gundem"); var f = fn("soPaMenu"); if (f) setTimeout(f, 250); }],
     hayat: ["Hayat'a git", function () { sekme("hayat"); }],
     ekis: ["Ek işlere git", function () { var f = fn("ekIsAc"); if (f) f(); else if (!ac("ekIslerEkrani")) sekme("hayat"); }],
@@ -99,6 +100,12 @@
     "Menü'nün üstündeki arama kutusuna “kredi”, “şirket kur”, “partiye katıl” gibi yaz; sonuca dokununca doğrudan oraya gidersin.",
     "Her ekranda başlığın yanındaki ? düğmesi bu rehberi açar."
   ], "Alt menü › Menü › arama kutusu", "menu", "nerede bulamıyorum menü bölüm arama kayboldum hangi ekran harita yol", ["gundem", "ben"]);
+
+  S("menusec", "bas", "Eski menü ile yeni menü (Meydan) arasında nasıl geçerim?", [
+    "Alt menüyü sola kaydır, en sondaki Hesabım'a gir.",
+    "En üstteki “Ana ekran ve menü” kutusunda “Yeni (Meydan)” ya da “Eski menü”ye dokun. Oyun birkaç saniyede seçtiğin menüyle açılır.",
+    "İstediğin kadar değiştirebilirsin; paran, partin ve hesabın aynı kalır."
+  ], "Hesabım › Ana ekran ve menü", "menusec", "eski menü yeni menü meydan eski sürüm yeni sürüm geri dön değiştir ana ekran yanlışlıkla bastım eski görünüm", ["ben"]);
 
   if (window.KRKE ? KRKE.varMi() : (function () { try { return localStorage.getItem("krk-acik") === "true"; } catch (_) { return false; } })()) {   // 27.12.2026: sunucuda açıksa
   S("karakter", "hesap", "Karakterimi nasıl oluştururum? Sonradan değiştirebilir miyim?", [
