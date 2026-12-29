@@ -251,7 +251,7 @@
   }
   function boy() {
     var k = document.querySelector('#icerik .md-kap'), u = document.getElementById('mdUst'); if (!k || !u) return;
-    k.style.paddingTop = Math.max(0, Math.ceil(u.offsetHeight + 8 - k.clientWidth * 2060 / 1014 * .137)) + (canli() ? canli().ekGok() : 0) + 'px'; if (canli()) canli().olc();
+    k.style.paddingTop = Math.max(0, Math.ceil(u.offsetHeight + 8 - k.clientWidth * 2060 / 1014 * .137)) + (canli() ? canli().ekGok() : 0) + 'px'; if (canli()) canli().olc(); if (window.SO_M3D) SO_M3D.olc();
   }
   function meydanEkrani() {
     if (!acik()) { var sa = g('sekmeAc'); return sa ? sa('gundem') : null; }
@@ -266,7 +266,7 @@
       '<div class="md-ayar"><h2>Alt menündeki yer</h2><p>En çok girdiğin bölümü seç, alt menüde hep dursun.</p><div class="md-cip" id="mdCip">' + cipler() + '</div>' +
       (g('soPaMenu') ? '<button type="button" class="md-dz" data-md-x="menu">' + I.menu + 'Tüm menü listesi' + I.ok + '</button>' : '') +
       (g('yardimMerkeziAc') ? '<button type="button" class="md-dz" data-md-x="yardim">' + svg('soru') + 'Nasıl yapılır?' + I.ok + '</button>' : '') +
-      (canli() ? canli().ayarDugmesi(I.ok) : '') +
+      (canli() ? canli().ayarDugmesi(I.ok) : '') + (window.SO_M3D ? SO_M3D.ayarDugmesi() : '') +
       '<button type="button" class="md-dz" data-md-x="eski">' + svg('akis') + 'Eski menüye dön' + I.ok + '</button></div></div></div>');
     app.classList.add('md-acik');
     var ic = document.getElementById('icerik'); if (!ic) return;
@@ -283,7 +283,7 @@
     document.getElementById('mdDurum').onclick = function (ev) { var b = ev.target.closest('[data-md-e]'), f = b && EYLEM[b.getAttribute('data-md-e')]; if (f) f(b); };
     if (!B.acilis) B.acilis = Date.now();
     if (canli()) canli().kur(ic.querySelector('.md-kap'));
-    boy(); levhalar(); serit(); tazele();
+    boy(); levhalar(); serit(); tazele(); if (window.SO_M3D) SO_M3D.kur(ic.querySelector('.md-kap'));
     try { if (g('portreleriTazele')) portreleriTazele(document.getElementById('mdUst')); } catch (_) {}
   }
   function cipler() { var y = YERLER.indexOf(T.yer) >= 0 ? T.yer : 'ekonomi'; return YERLER.map(function (k) { return '<button type="button" data-md-yer="' + k + '" aria-pressed="' + (k === y) + '">' + svg(sek(k).ik) + esc(sek(k).ad) + '</button>'; }).join(''); }
@@ -299,6 +299,7 @@
     if (k || b.hasAttribute('data-md-anit')) {
       var f = function () { if (k) git(k); else ek(anitkabirEkrani); }, kap = document.querySelector('#icerik .md-kap');
       if (!b.classList.contains('md-b') || azHareket() || !kap) return f();
+      if (window.SO_M3D && SO_M3D.ucus(k || 'anitkabir', f)) return;   // 3B şehirde kamera binaya uçar
       var q = k ? YER[k] : [0, 0, 8, 13.5, 84, 15.5]; kap.firstElementChild.style.transformOrigin = (q[2] + q[4] / 2) + '% ' + (q[3] + q[5] / 2) + '%'; kap.classList.add('gir'); setTimeout(f, 170); return;
     }
     if (x === 'ben') git('ben');
@@ -309,6 +310,7 @@
     else if (x === 'menu') soPaMenu();
     else if (x === 'yardim') yardimMerkeziAc();
     else if (x === 'hareket') canli().hareketDegis();
+    else if (x === 'uc') SO_M3D.degis();
     else if (x === 'eski') modSec('eski');
   }
 

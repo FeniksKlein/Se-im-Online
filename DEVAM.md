@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-9 · MEYDAN 3B (Ercan: "3d model, procedural texture, normal map, pbr, instancing, emissive, reflection, particle system, volumetric fog, ray tracing" · "Yayına al telefon eskiyse kaldırmıyorsa otomatik düşür")
+- **Ne oldu:** ana ekrandaki şehir resim değil, gerçek zamanlı üç boyutlu maket. Sağa sola kaydırınca döner (adlar birlikte kayar, bırakınca yerine gelir), binaya dokununca kamera uçar ve bölüm açılır. Bina yerleri, adlar, alt menü, arama, iş satırı AYNI. Eylem, miting (partinin adı ve rengi), sandık kuyruğu, dev ekran yazısı, yılbaşı gecesi, havai fişek ve geri sayım 3B'de de var.
+- **Önce resim:** ekran her zaman bugünkü resimle açılır; 3B arkada iner (~1,3 MB, bir kez) ve hazır olunca yerine geçer. İnmezse resim kalır.
+- **Otomatik düşürme:** saniyede 23 karenin altına inen telefonda kademe 0→3 düşer (netlik, ışın izleme, yansıma, sis), 3 de ağırsa resme dönülür ve o telefonda 30 gün denenmez. 2 GB ve altı bellek, WebGL2 yok, "hareketi azalt", veri tasarrufu: hiç yüklenmez. Açılırken çöken telefonda ikinci seferde 30 gün denenmez. Kayıt: `localStorage so_m3`.
+- **Pil:** boşta 30 kare; başka bölümde, aşağı kayınca, ekran gizliyken ve 90 sn dokunulmayınca durur.
+- **Kapatma:** oyuncu Meydan'ın altındaki "3D şehri kapat"; herkes için Canlı Oyun Yönetimi › "Meydan 3B" (`meydan_3b`).
+- **Dosyalar:** `www/meydan_3b.js` (`window.SO_M3D`), `docs/meydan/3b/` (motor, veri, three.js; pakete GİRMEZ), kaynak `gelistirici/meydan/3b/OKU.md`. `meydan.js` ve `meydan_canli.js` yalnız küçük bağlantılar aldı. Motor değişince `SUR` artır.
+- **Dürüst not:** ışın izleme telefonda yalnız yerdeki yansımalarda; şehrin genel ışığı önceden hesaplandı. Gerçek telefonda deneme Ercan'da; testler yazılım ekran kartıyla.
+- Test: `meydan_3b_arayuz.js` (çizim pikselden, uçuş, olaylar, yılbaşı, düşürme, çökme, kapatma); `meydan_arayuz.js`, `meydan_canli_arayuz.js` TAMAM.
+
 ## 29.12.2026 — 2026.12.29-8 · MECLİS SALONU KAPISI DOĞRU YERDE
 - **Neden:** -7 yayınlandıktan 20 dakika sonra 36 telefon yeni sürümdeydi ama salona giren yoktu. Meydan'daki Meclis binası önce konu sayfasını (`alt_menu.js` `merkez('meclis')`) açıyor; kapı yalnız bir sonraki ekrandaydı.
 - **Şimdi:** kapı bu sayfada, süren oylama kartlarının hemen üstünde. Test gerçek yolu dener (`sekmeAc('k_meclis')`).

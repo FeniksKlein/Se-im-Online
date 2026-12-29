@@ -90,6 +90,7 @@
   }
   function etiket(k, x, y, ad, f, aria) { return '<button type="button" class="mdc-l" data-o="' + f + '" style="left:' + x + '%;top:' + y + '%" aria-label="' + esc(aria) + '"><span><i></i><b>' + esc(ad) + '</b></span></button>'; }
   function kisi(n) { return n > 0 ? n + ' kişi' : ''; }
+  function uc() { return window.SO_M3D && SO_M3D.var() ? SO_M3D : null; }   // 3B şehir ekranda mı (meydan_3b.js)? Öyleyse resim parçaları inmez, olayları o çizer
   function ciz() {
     var kap = S.kap; if (!kap || !kap.isConnected) return; var o = olaylar(), b = baz(), yb = b === 'kar', yer = document.getElementById('mdcOlay'); if (!yer) return;
     var el = document.querySelector('.md-sahne>img:not(.mdc)');
@@ -97,7 +98,7 @@
       if (S.baz && window.SO_MEYDAN && document.querySelector('#icerik .md')) { SO_MEYDAN.ekran(); return; }   // gün döndü ya da yılbaşı başladı: ekran baştan
       S.baz = b; kap.classList.toggle('mdc-yb', yb);
     }
-    var gk = []; if (yb) gk.push('kar_ana'); ['kuyruk', 'miting', 'eylem'].forEach(function (k) { if (o[k]) gk.push(b + '_' + k); }); S.gerek = gk;
+    var gk = []; if (yb) gk.push('kar_ana'); ['kuyruk', 'miting', 'eylem'].forEach(function (k) { if (o[k] && !uc()) gk.push(b + '_' + k); }); S.gerek = gk; if (uc()) uc().olay(o);
     gk.forEach(function (ad) { var k = ad.split('_')[1]; resim(ad, k === 'ana' ? null : KIR[ad] || KIR[k]); });
     var h = '', e = o.eylem && o.eylem[0], m = o.miting && o.miting[0];
     if (yb) h += '<button type="button" id="mdcGok" aria-label="Havai fişek at"' + (S.atildi ? ' class="at"' : '') + '><span>Gökyüzüne dokun, havai fişek at</span></button>';
@@ -112,7 +113,7 @@
     if (e) y.push(['EYLEM', e[0].il]); if (m) y.push(['MİTİNG', m[0].il]); if (o.kuyruk) y.push(['SEÇİM', 'Sandık açık']);
     if (yilbasi()) { var k = yilSonu() - t; if (k > 0 && k < 36e5) y = [['YENİ YILA', Math.floor(k / 6e4) + ':' + ('0' + Math.floor(k / 1e3) % 60).slice(-2)]]; else if (k > 0) y.push(['31 ARALIK', 'Mutlu yıllar']); else y.push(['MUTLU YILLAR', String(tr(t).yil)]); }
     var h = ''; if (y.length) { var x = y[Math.floor(t / 5000) % y.length]; h = '<i style="font-size:.66em;padding:0 .35em;margin-bottom:.2em">' + esc(x[0]) + '</i><span style="white-space:nowrap;font-size:' + Math.min(1.25, 10.5 / Math.max(6, x[1].length)).toFixed(2) + 'em">' + esc(x[1]) + '</span>'; l.classList.toggle('y', ['EYLEM', 'MİTİNG', 'SEÇİM'].indexOf(x[0]) < 0); }
-    l.hidden = !h; if (l._h !== h) { l._h = h; l.innerHTML = h; }
+    if (uc()) { uc().led(y.length ? y[Math.floor(t / 5000) % y.length] : null); l.hidden = true; return; } l.hidden = !h; if (l._h !== h) { l._h = h; l.innerHTML = h; }
   }
   function tik(ev) {
     var b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); S.dok = Date.now(); bas(); var ek = g('ekranAc');
@@ -127,7 +128,7 @@
   var A = 25 * Math.PI / 180, sA = Math.sin(A), cA = Math.cos(A);
   function P(x, y, z) { var T = S.w * 1664 / 1014, f = T / 2 / Math.tan(21 * Math.PI / 180), d = y * cA + (10 - z) * sA, u = y * sA + (z - 10) * cA; return [S.w / 2 + f * x / d, S.pad + S.sh - T / 2 - f * u / d, f / d]; }
   function isik(x, X, Y, r, c, a) { if (!(r > .3) || !(a > .01)) return; var q = x.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, 'rgba(' + c + ',' + a + ')'); q.addColorStop(.35, 'rgba(' + c + ',' + a * .35 + ')'); q.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = q; x.fillRect(X - r, Y - r, 2 * r, 2 * r); }
-  function fisek(X, Y, b) { if (!hareket() || S.fis.length > 9 || S.par.length > 900) return; var y0 = S.pad + S.sh * .1; if (y0 < Y + 30) y0 = Y + 30; S.fis.push({ x: X, y: y0, h: Y, v: (y0 - Y) / .7, b: b || 1 }); }
+  function fisek(X, Y, b) { if (uc()) { if (S.w && S.h) uc().fisek(X / S.w, Y / S.h); return; } if (!hareket() || S.fis.length > 9 || S.par.length > 900) return; var y0 = S.pad + S.sh * .1; if (y0 < Y + 30) y0 = Y + 30; S.fis.push({ x: X, y: y0, h: Y, v: (y0 - Y) / .7, b: b || 1 }); }
   function kutla() { var ic = document.getElementById('icerik'); if (ic) ic.scrollTop = 0; S.dok = Date.now(); bas(); for (var i = 0; i < 12; i++) setTimeout(rast, i * 200); }
   function rast() { if (S.w) fisek(S.w * (Math.random() < .5 ? .06 + Math.random() * .3 : .64 + Math.random() * .3), S.pad * (.35 + Math.random() * .6), .75 + Math.random() * .5); }
   var REN = ['255,96,80', '255,204,96', '255,240,214', '122,180,255', '255,130,190'];
@@ -170,7 +171,7 @@
     x.globalCompositeOperation = 'source-over';
   }
   function gorunur() { return S.kap && S.kap.isConnected && !document.hidden && !S.kap.classList.contains('gir'); }
-  function calis() { return gorunur() && hareket() && (Date.now() - S.dok < 90000 || geriSayim()); }
+  function calis() { return gorunur() && !uc() && hareket() && (Date.now() - S.dok < 90000 || geriSayim()); }
   function geriSayim() { if (!yilbasi()) return false; var k = yilSonu() - an(); return k < 12e3 && k > -6e4; }
   function say() {   // 31 Aralık 23.59.50: gökyüzünde geri sayım
     var e = document.getElementById('mdcSay'), k = yilbasi() ? yilSonu() - an() : 1e9, h = k > 0 && k <= 1e4 ? String(Math.ceil(k / 1e3)) : k <= 0 && k > -2e4 ? tr(an()).yil + '<small>Yeni yılın kutlu olsun</small>' : '';
@@ -190,6 +191,6 @@
   function ayarDugmesi(ok) { return acik() ? '<button type="button" class="md-dz" data-md-x="hareket" id="mdcAyar" aria-pressed="' + !DUR + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/></svg><span>' + yazi() + '</span></button>' : ''; }
   function yazi() { return DUR ? 'Şehirdeki hareketleri aç' : 'Şehirdeki hareketleri kapat'; }
   function hareketDegis() { DUR = !DUR; try { localStorage.setItem('so_meydan_dur', DUR ? '1' : '0'); } catch (_) {} var b = document.querySelector('#mdcAyar span'); if (b) b.textContent = yazi(); S.dok = Date.now(); bas(); if (DUR && S.x) S.x.clearRect(0, 0, S.w, S.h); var t = g('toast'); if (t) t(DUR ? 'Şehirdeki hareketler kapandı.' : 'Şehirdeki hareketler açıldı.'); }
-  window.SO_MEYDAN_CANLI = { kur: kur, olc: olc, tazele: tazele, ekGok: ekGok, yilbasi: function () { return baz() === 'kar'; }, kutla: kutla, ayarDugmesi: ayarDugmesi, hareketDegis: hareketDegis, durum: S,
+  window.SO_MEYDAN_CANLI = { kur: kur, olc: olc, tazele: tazele, ekGok: ekGok, yilbasi: function () { return baz() === 'kar'; }, kutla: kutla, ciz: ciz, baz: baz, geriSayim: geriSayim, sus: function () { if (S.x && S.w) S.x.clearRect(0, 0, S.w, S.h); }, olaylar: olaylar, ayarDugmesi: ayarDugmesi, hareketDegis: hareketDegis, durum: S,
     _deneme: function (t, veri) { S.deneme = t ? new Date(t).getTime() : 0; S.denemeBas = Date.now(); S.sabit = !!veri; if (veri) S.veri = veri; S.baz = ''; } };   // yalnız test
 })();
