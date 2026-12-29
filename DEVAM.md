@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 29.12.2026 — 2026.12.29-8 · MECLİS SALONU KAPISI DOĞRU YERDE
+- **Neden:** -7 yayınlandıktan 20 dakika sonra 36 telefon yeni sürümdeydi ama salona giren yoktu. Meydan'daki Meclis binası önce konu sayfasını (`alt_menu.js` `merkez('meclis')`) açıyor; kapı yalnız bir sonraki ekrandaydı.
+- **Şimdi:** kapı bu sayfada, süren oylama kartlarının hemen üstünde. Test gerçek yolu dener (`sekmeAc('k_meclis')`).
+
 ## 29.12.2026 — 2026.12.29-7 · MECLİS SALONU (Ercan: "Başla")
 - **Ne oldu:** üç boyutlu Genel Kurul salonu, 600 koltuk; her koltuk gerçek bir milletvekili. Meclis sekmesinin üstündeki resimden, kanun ekranındaki "Salonda canlı izle"den ve aramadan açılır. Süren kanun oylamaları koltuk koltuk yeşil/kırmızı/sarı yanar, duvardaki iki ekran kabul ve ret sayısını yazar. Parmağı koltuklarda gezdirince büyüteç ve vekilin adı, partisi, ili, oyu çıkar. Vekil salondan oy verir. "Baştan izle" oyları veriliş sırasıyla yakar; sonuçta tokmak iner. Partiler görünümü ve partiye dokununca yalnız onun koltukları.
 - **Genel Kurul:** `tbmm_salon.js`'teki çizim de bu salon oldu (salonda olan vekil parlak, olmayan soluk, kürsüdeki sarı çerçeveli). Resim gelmezse ya da modül kapalıysa eski yarım daire kalır (`salonKur`).

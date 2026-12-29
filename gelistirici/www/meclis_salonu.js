@@ -371,5 +371,5 @@
     if (h && !h.some(function (x) { return x[1] === 'Meclis Salonu'; })) h.unshift(['🏛️', 'Meclis Salonu', '600 koltuk: kim nerede oturuyor, kanunlara kim ne oy veriyor', 'meclisSalonuAc()', 'meclis salon koltuk vekil canlı oylama kanun oy kabul ret']);
   }
   kapilar(); setTimeout(kapilar, 1800);
-  window.SO_MECLIS_SALONU = { ac: window.meclisSalonuAc, gkTak: gkTak, gkVer: gkVer, acik: acik, renk: R, _E: E, _koltuklar: koltuklar };
+  window.SO_MECLIS_SALONU = { ac: window.meclisSalonuAc, gkTak: gkTak, gkVer: gkVer, acik: acik, kapi: function () { return acik() ? kapiHtml() : ''; }, renk: R, _E: E, _koltuklar: koltuklar };
 })();
