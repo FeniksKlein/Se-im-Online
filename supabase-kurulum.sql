@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.29-3', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.29-4', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -151570,6 +151570,29 @@ do $yetki$ declare r regprocedure; begin
   end loop;
   for r in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'oyun'::regnamespace and (p.proname like 'azk\_%' or p.proname in ('salon_sayilar','salon_oyunlar')) loop execute format('revoke all on function %s from public, anon, authenticated', r); end loop;
 end $yetki$;
+-- 29.12.2026 · YAŞAYAN MEYDAN: ana ekrandaki şehir oyunda o an ne oluyorsa onu gösterir (Ercan: "Başlat")
+-- Ekran: www/meydan_canli.js. Yalnız okur; oyuncu verisine dokunmaz. Eylemin gerekçesi, talebi ve mitingin başlığı BİLEREK verilmez
+-- (ana ekrana süzülmemiş oyuncu yazısı düşmesin); yalnız il, sayı ve partinin kısa adı/rengi gider.
+-- Kapatma: update oyun.uzaktan_modul_ayar set acik=false where kod='meydan_canli';  (Canlı Oyun Yönetimi › "Yaşayan Meydan")
+insert into oyun.uzaktan_modul_ayar(kod, ad, acik, aciklama)
+values ('meydan_canli', 'Yaşayan Meydan (canlı şehir)', true, 'Ana ekranda eylem, miting, sandık kuyruğu, yılbaşı gecesi ve hareketler. Kapatılınca şehir sade görünür.')
+on conflict (kod) do nothing;
+create index if not exists mitingler_bit on oyun.mitingler(bit);
+create or replace function public.meydan_canli() returns jsonb language plpgsql stable security definer set search_path to '' as $f$
+/* yuk_kalkani: iki dizinli okuma, telefon başına en çok 90 saniyede bir */
+declare t timestamptz := oyun.simdi();
+begin
+  if auth.uid() is null then raise exception 'Oturum gerekli'; end if;
+  return jsonb_build_object(
+    'eylem', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'il', x.il, 'n', x.n) order by x.n desc, x.id) from (
+        select e.id, i.ad il, (select count(*) from oyun.sokak_eylem_destek d where d.eylem_id = e.id and d.destekci_tur = 'oyuncu' and d.destek_turu = 'katilim' and d.taraf = 'muhalefet') n
+        from oyun.sokak_eylem e join oyun.iller i on i.id = e.il_id where e.durum = 'aktif' and e.bitis > t order by e.id desc limit 10) x), '[]'::jsonb),
+    'miting', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'il', x.il, 'n', x.n, 'kisa', x.kisa, 'renk', x.renk, 'bit', x.bit) order by x.n desc, x.id) from (
+        select m.id, i.ad il, p.kisa, p.renk, m.bit, (select count(*) from oyun.miting_katilim k where k.miting_id = m.id) n
+        from oyun.mitingler m join oyun.iller i on i.id = m.il_id left join oyun.partiler p on p.id = m.parti_id where m.bit > t and m.bas <= t order by m.bas desc limit 10) x), '[]'::jsonb));
+end $f$;
+revoke all on function public.meydan_canli() from public, anon;
+grant execute on function public.meydan_canli() to authenticated, service_role;
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
@@ -152036,6 +152059,8 @@ declare
     'mentor_sec', 'merkez_bankasi', 'mesaj_tepki_ver', 'mesaj_tepkileri', 'meslek_dukkan_ac', 'meslek_dukkan_kapat', 'meslek_kasa',
     'meslek_komisyon_ayarla', 'meslek_makas_ayarla', 'meslek_panel', 'meslek_stok_tedarik', 'meslek_ticaret', 'mevzuat',
     'mevzuat_onizle', 'milletvekili_ozgecmis', 'miting_bilet_al', 'miting_bilet_bilgi', 'miting_duzenle', 'miting_haklarim',
+    -- 29.12.2026 Yaşayan Meydan (zz_20261229_meydan_canli.sql)
+    'meydan_canli',
     'miting_katil', 'miting_konus', 'miting_meydan', 'miting_otobus_bilgi', 'miting_otobus_kaldir', 'miting_otobus_yer_ayirt',
     'miting_slogan_at', 'miting_tepki', 'mitingler', 'mulk_il_satin_al', 'mulk_il_stok', 'mulk_ilan_iptal',
     'mulk_ilan_satin_al', 'mulk_ilan_ver', 'mulk_liste', 'mulk_pazar', 'mulk_satin_al', 'musahit_ata',
