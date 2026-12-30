@@ -455,6 +455,8 @@ declare
     'cicek_vitrin', 'cicek_gonder', 'cicek_kapi', 'cicek_ekle', 'cicek_alkisla', 'cicek_gelen', 'cicek_giden', 'cicek_tesekkur', 'cicek_geri', 'cicek_ayar', 'cicek_kampanyalar', 'cicek_bagis', 'cicek_dukkanim', 'cicek_dukkan_ac', 'cicek_stok_al', 'cicek_fiyat', 'cicek_kasa', 'cicek_dukkan_kapat', 'cicek_ozet', 'cicek_kaldir', 'carsi_vitrin', 'carsi_al', 'carsi_toptanci_al', 'carsi_iade', 'carsi_arac_al', 'carsi_garaj',
     -- 30.12.2026 Öneri paketi 1 (sql/zz_20261230_oneri_paketi_1.sql)
     'pazar_tasi_iller', 'sohbet_ustlerim', 'sohbet_ust_ayarla', 'sohbet_davetlerim', 'sohbet_ekim', 'sohbet_davet_yanit', 'sohbet_davet_tercih', 'parti_gece_durum', 'parti_gece_ayar', 'kursu_takipci_cikar', 'il_baskan_tekliflerim', 'il_baskan_teklif_yanit', 'il_baskan_istifa', 'adliye_dava_ara', 'kitap_satis_dokum',
+    -- 31.12.2026 Öneri paketi 2 (sql/zz_20261231_oneri_paketi_2.sql)
+    'gelen_paralarim', 'gelen_para_yanit', 'pay_artis_bilgi', 'pay_artis_ac', 'pay_artis_oyla', 'dernek_yardim_durum', 'dernek_yardim_oner', 'dernek_yardim_oy', 'otobus_ihaleler', 'otobus_teklif_ver', 'tv_reyting_kazanc', 'ajans_kendi_anket', 'ajans_kendi_bilgi', 'daire_kira_panel', 'daire_ilan_ver', 'daire_kirala', 'daire_sozlesme_birak',
     'krk_kutu', 'krk_album', 'krk_album_ekle', 'krk_album_kaldir', 'krk_foto_mod_kaldir', 'krk_biyografi',
     -- 27.12.2026 Onaylı üye alımı (sql/zz_20261227_uye_alim_onay.sql)
     'parti_uye_alim', 'parti_uye_alim_ayar', 'parti_uye_basvur', 'parti_uye_basvuru_geri_al', 'parti_uye_karar',

@@ -5,7 +5,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
-## 31.12.2026 — 2026.12.31-2 · ÇARŞI: FOTOĞRAFLI ÜRÜNLER VE OYUNCU MAĞAZALARI (Ercan üç öneriye "Hepsi", ön izlemeyi görüp "Yayına al" dedi)
+## 31.12.2026 — 2026.12.31-3 · ÇARŞI: FOTOĞRAFLI ÜRÜNLER VE OYUNCU MAĞAZALARI (Ercan üç öneriye "Hepsi", ön izlemeyi görüp "Yayına al" dedi)
 - **Ne:** Ekonomi'nin başındaki Çarşı kartı → Ürünler (kategori, fotoğraf, en ucuz fiyat, kim kaça satıyor), Mağazalar (oyuncu dükkânları tek tek gezilir, sepet), İşletmem (stok ve fiyat fotoğraflı; artır, geri ver), kuyumcu/döviz karşılaştırma, galeriden kendine araç. Ev ve arsa kartları İlan Meydanı'na gider. Garajım/Garajı karakter ekranında.
 - **Kurallar:** işletme yalnız kendi alanındaki ürünü alır · kendi (ya da aynı cihazdaki) mağazadan alışveriş yok; kendi fabrikasından aktarma Üretim ve Ticaret ekranında sürer · hiçbir oyuncuda olmayan ürünü Devlet Toptancısı satar (maliyet + kâr payının %80'i, işletme başına günde ürün başına 200 adet) · stok geri verme maliyetin yarısı, hep zarar · araç en çok 3, geri satılamaz, vergisi galeriden kesilir · fiyat değiştiyse satış durur, sepet ya hep ya hiç.
 - **Sunucu:** `sql/zz_20261230_carsi.sql` (`oyun.crs_*`, `public.carsi_*`); var olan hiçbir işlevi değiştirmez, `eko_urun_toptan`, `npc_isletme_islem`, `eko_ticaret_islem`, `meslek_ticaret` kullanılır. Vitrin 20 sn önbellekli. Canlı migration `carsi_kapali_20261230`.
@@ -13,6 +13,17 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **Aç/kapat:** `update oyun.uzaktan_modul_ayar set acik = false where kod = 'carsi';` Stok, şirket ve araçlar silinmez.
 - **Sınama:** `test/carsi_kur.sh` + `carsi_sunucu.js` TAMAM (eşzamanlı 10 alıcı dahil), `carsi_arayuz.js` 320/390/430 TAMAM, canlıda geri alınan deneme (48 ms / önbellekten 4 ms, 39 KB). `ekonomi_pazar`, `ekonomi_kurumlar`, `ekonomi3` arayüz testleri bu işten önce de aynı satırda kalıyordu.
 - **Yapılmadı:** oyuncunun kendine telefon, mobilya gibi eşya alması; ürünler yalnız işletme stoku içindir (araç hariç).
+
+## 31.12.2026 — 2026.12.31-2 · ÖNERİ PAKETİ 2, EKONOMİ (9 madde canlıda)
+- **4** 50.000 ₺ ve üstü oyuncudan oyuncuya para (havale, FAST, EFT, oyuncu bankası, hediye) `oyun.bekleyen_para`da bekler; alan kabul edince geçer, 24 saatte cevap yoksa çıktığı hesaba döner. Kabulde aktarım kaydı gönderildiği güne yazılır (günlük sınır iki kez düşmez), MASAK tetikleri o an çalışır. Servet hesabında gönderende sayılır.
+- **5 + 62** `genel_kurul` türü `sermaye_azalt` (30 günde bir, karardan 48 saat sonra `sermaye_iade` öder). 14 gündür girmeyen ortağın payı genel kurulda sayılmaz (`kurul_sayilan_pay`); tasfiyenin eski kuralı aynen durur. Tasfiye ve sermaye azaltmada pasif ortak varsa oylama 72 saat.
+- **6** `pay_artis`: para cüzdandan çıkar, öteki aktif ortakların payının yarısından fazlası kabul ederse kasaya girer; yeni pay `sirket_deger`e göre. Banka ve halka açık şirkette yok.
+- **26** `dernek_parti_yardim` (kurul çoğunluğu, haftada kasanın %10'u ve en çok 50.000 ₺, seçimden 48 saat önce kapalı, MASAK `parti_harcama`).
+- **31** `otobus_ihale`: otobüs eskisi gibi hemen kalkar ve ücret ödenir; o ücret 30 dakika ihalede kalır, fark ödeyene döner, kazananın parası miting başlayınca şirkete geçer.
+- **52** `tv_reyting_ode`: ilk ödeme 04.01.2027 12.00. İzlenme 150 ₺, ilk beşe 60/40/25/15/10 bin, kanal tavanı 150.000 ₺.
+- **63** `ajans_is.kendi`: haftada 2, marka puanı yok. **64** `daire_ilan`, `daire_sozlesme`: kira %70-130, kiracıya geçim indirimi +20 puan (`gelir_hesap`), kartta "kiralık evde oturuyor".
+- **Dakikalık iş:** cron `oneri-paketi` → `oyun.oneri_tick()`; hatası `tick_hata` (adım oneri_tick).
+- **Sınama:** `test/oneri_paketi_2_sinama.sql` (68), `test/oneri_paketi_2_arayuz.js`.
 
 ## 31.12.2026 — 2026.12.31-1 · ÇİÇEKÇİDE NPC ALIMI YOK (Ercan: "Çiçekçiden npc alım yapamasın")
 - Her akşam 19.00'daki "Mahalleli aldı" satışı kaldırıldı; çiçekçiden yalnız gerçek oyuncular alır. Günlük 2.500 ₺ gider, solma ve 14 gün kuralı aynı.

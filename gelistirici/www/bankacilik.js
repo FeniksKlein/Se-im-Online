@@ -453,7 +453,7 @@
       var r = await calis(btn, function () {
         return API.rpc("banka_fast", { p_kaynak: val("fsKaynak"), p_alici: FAST.alici, p_hedef: FAST.hedef, p_tutar: Math.round(t), p_aciklama: val("fsNot") || null });
       });
-      kapat(); bildir(tl(r && r.tutar || t) + " " + FAST.alici + " adlı oyuncuya gönderildi.");
+      kapat(); bildir(r && r.bekliyor ? tl(r.tutar || t) + " hesabından çıktı. " + FAST.alici + " 24 saat içinde kabul ederse ona geçer, etmezse sana döner." : tl(r && r.tutar || t) + " " + FAST.alici + " adlı oyuncuya gönderildi.");
       mobilSube();
     } catch (_) {}
   };

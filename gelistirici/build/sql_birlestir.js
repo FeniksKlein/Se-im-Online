@@ -807,7 +807,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 30.12.2026: Çarşı (crs_*, carsi_*). Var olan işlevleri değiştirmez; cicekci'den SONRA (ck_ayni_cihaz).
   'zz_20261230_carsi.sql',
   // 30.12.2026: Öneri paketi 1. Var olan 10 işlevi yerinde yamalar (oyun_yonetim.yama); EN SONDA kalmalı.
-  'zz_20261230_oneri_paketi_1.sql'];
+  'zz_20261230_oneri_paketi_1.sql',
+  // 31.12.2026: Öneri paketi 2 (ekonomi). Paket 1'den (oyun_yonetim.yama) SONRA. Dakikalık iş: cron "oneri-paketi".
+  'zz_20261231_oneri_paketi_2.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
