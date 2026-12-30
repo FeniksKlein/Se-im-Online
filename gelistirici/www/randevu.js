@@ -465,6 +465,29 @@
         .then(function () { modalKapat(); tst(kesin || ziy ? 'İptal edildi.' : 'Talep geri çekildi.'); }).catch(function () {});
     };
   }
+  /* ---------------------------------------------------------------- 30.12.2026: hatıra fotoğrafı (ani_gorusme*, çizim ve paylaşma hatira.js)
+     Randevu ve heyette iki taraf da isterse çekilir; açık ziyarette ev sahibi çeker, söz alan konuklar görünür. */
+  function fotoVar() { return !!(window.ANI && ANI.bulusma && ANI.bulusma()); }
+  function fotoAl(id) { return fotoVar() ? rpc('ani_gorusme', { p_id: id }).catch(function () { return null; }) : Promise.resolve(null); }
+  function fotoDug(ne, ad, cls) { return '<button type="button" class="' + cls + '" data-rv-foto="' + ne + '">' + ad + '</button>'; }
+  function fotoSoru(s) { return '<b>' + esc(s.kim || 'Karşı taraf') + '</b> bu görüşmeden bir hatıra fotoğrafı istiyor. Çekilirse Kürsü’de paylaşılabilir, konuştuklarınız görünmez.'; }
+  function fotoKutu(s) {
+    if (!s || s.d === 'yok') return '';
+    var n = function (m) { return '<div class="rv-alt">' + m + '</div>'; }, ic = s.d === 'cekildi' ? fotoDug('ac', 'Fotoğrafı aç', 'rv-b') + n('Fotoğraftaki herkes Kürsü’de paylaşabilir.')
+      : s.d === 'iste' ? fotoDug('iste', 'Fotoğraf iste', 'rv-b') + n('Karşı taraf kabul edince çekilir. Konuştuklarınız görünmez.')
+      : s.d === 'cek' ? fotoDug('iste', 'Konuklarla fotoğraf çek', 'rv-b') + n('Söz alan konuklar görünür. Bir kez çekilir.')
+      : s.d === 'bana' ? n(fotoSoru(s)) + '<div class="rv-ey">' + fotoDug('kabul', 'Fotoğraf çektir', 'rv-b') + fotoDug('red', 'İstemiyorum', 'rv-b iki') + '</div>'
+      : n(s.d === 'bekliyor' ? 'İsteğin iletildi, yanıt bekleniyor.' : s.d === 'karsi_yok' ? 'Karşı taraf odaya girince fotoğraf isteyebilirsin.' : s.d === 'konuk_yok' ? 'Bir konuk söz alınca fotoğraf çekebilirsin.' : 'Karşı taraf fotoğraf istemedi.');
+    return '<div class="rv-kutu"><h4>Hatıra fotoğrafı</h4>' + ic + '</div>';
+  }
+  function fotoIs(ne, id, b, s) {
+    if (ne === 'ac') { try { modalKapat(); } catch (e) {} ANI.fotoAc(s.foto); return Promise.resolve(s); }
+    b.disabled = true;
+    return (ne === 'iste' ? rpc('ani_gorusme_iste', { p_id: id }) : rpc('ani_gorusme_yanit', { p_id: id, p_kabul: ne === 'kabul' })).then(function (r) {
+      if (r.d === 'cekildi') { try { modalKapat(); } catch (e) {} ANI.fotoAc(r.foto); } else tst(r.d === 'bekliyor' ? 'İsteğin iletildi.' : 'Yanıtın iletildi.');
+      return r;
+    }, function (err) { b.disabled = false; var m = hataYaz(err); tst(m, true); if (/karakterini oluştur/i.test(m) && window.KRKE) { try { modalKapat(); } catch (e) {} KRKE.ac('olustur'); } return s; });
+  }
   function beyanPencere(id) {
     stil();
     var m = modal('<h3 class="rv-h3">“Görüştük” açıklaması</h3><p class="rv-p">Görüşme, tarafları ve konusuyla Gündem akışında duyurulur. İstersen kısa bir açıklama ekle; karşı taraf da kendi açıklamasını yapabilir.</p>' +
@@ -586,7 +609,7 @@
     if (y.beyan) h += '<button type="button" class="rv-b altin" data-rv-ey="beyan">“Görüştük” açıklaması yap</button>';
     if (y.bitir) h += '<button type="button" class="rv-b kir" data-rv-ey="bitir">Ziyareti şimdi bitir</button>';
     if (y.iptal) h += '<button type="button" class="rv-b kir kc" data-rv-ey="iptal">' + (ziy ? 'Ziyareti iptal et' : d.durum === 'kabul' ? 'Görüşmeyi iptal et' : d.benim_taraf === 'acan' ? 'Talebi geri çek' : 'Görüşmeyi iptal et') + '</button>';
-    h += '</div>';
+    h += '</div><div data-rv-foto-yer></div>';
     if (ziy) {
       var tl = d.talepler || [];
       h += '<div class="rv-kutu"><h4>Talepler (' + tl.length + ')</h4>' + (y.talep ? '<button type="button" class="rv-b kc" data-rv-talep-yeni="1" style="margin-bottom:10px">Talep ilet</button>' : '') +
@@ -599,11 +622,14 @@
     stil();
     var m = modal('<div class="yukleniyor">Yükleniyor…</div>'), md = modalGovde(m), d = null;
     function yukle() {
-      return rpc('gorusme_detay', { p_id: id }).then(function (v) { d = v; if (document.body.contains(md)) md.innerHTML = '<div class="tutamak"></div>' + detayHtml(v); },
+      return rpc('gorusme_detay', { p_id: id }).then(function (v) { d = v; if (document.body.contains(md)) md.innerHTML = '<div class="tutamak"></div>' + detayHtml(v); fotoYukle(); },
         function (err) { if (document.body.contains(md)) md.innerHTML = '<div class="rv-bos">' + esc(hataYaz(err)) + '</div><button type="button" class="btn ikinci" onclick="modalKapat()">Kapat</button>'; });
     }
+    var fs = null;
+    function fotoYukle(r) { return (r ? Promise.resolve(r) : fotoAl(id)).then(function (s) { fs = s; var y = md.querySelector('[data-rv-foto-yer]'); if (y) y.innerHTML = fotoKutu(s); }); }
     m.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-rv-ey]');
+      var fb = ev.target.closest('[data-rv-foto]'); if (fb) { ev.preventDefault(); ev.stopPropagation(); fotoIs(fb.getAttribute('data-rv-foto'), id, fb, fs).then(fotoYukle); return; }
       if (b && d) {
         ev.preventDefault(); ev.stopPropagation(); var ne = b.getAttribute('data-rv-ey');
         if (ne === 'kabul') return kabulPencere(d);
@@ -683,8 +709,20 @@
       (o.konu ? '<div class="rv-oda-k">' + esc(o.konu) + '</div>' : '') +
       '<div class="rv-oda-dug">' + (ziy && ev === 'canli' && o.talepHak ? '<button type="button" class="ana" data-rv-oda="talep">Talep ilet</button>' : '') +
       (ziy ? '<button type="button" data-rv-oda="detay">Talepler' + (o.talep ? ' (' + o.talep + ')' : '') + '</button>' : '') +
-      '<button type="button" data-rv-oda="detay">' + (ziy ? 'Ziyaret bilgisi' : ev === 'bitti' ? 'Görüşme sayfası' : 'Görüşme bilgisi') + '</button></div>';
+      '<button type="button" data-rv-oda="detay">' + (ziy ? 'Ziyaret bilgisi' : ev === 'bitti' ? 'Görüşme sayfası' : 'Görüşme bilgisi') + '</button>' + odaFoto(o) + '</div>' + (o.foto && o.foto.d === 'bana' ? '<div class="rv-oda-k" style="opacity:1;font-size:14px">' + fotoSoru(o.foto) + '</div><div class="rv-oda-dug"><button type="button" class="ana" data-rv-ofoto="kabul">Fotoğraf çektir</button><button type="button" data-rv-ofoto="red">İstemiyorum</button></div>' : '');
   }
+  function odaFoto(o) {
+    var s = o.foto; if (!s) return '';
+    return s.d === 'cekildi' ? '<button type="button" class="ana" data-rv-ofoto="ac">Fotoğrafı aç</button>' : s.d === 'iste' ? '<button type="button" data-rv-ofoto="iste">Fotoğraf iste</button>' : s.d === 'cek' ? '<button type="button" data-rv-ofoto="iste">Fotoğraf çek</button>' : s.d === 'bekliyor' ? '<button type="button" disabled style="opacity:.6">Fotoğraf yanıtı bekleniyor</button>' : '';
+  }
+  function odaFotoTazele(r) {
+    var o = S.oda; if (!o) return;
+    (r ? Promise.resolve(r) : fotoAl(o.id)).then(function (s) { if (S.oda !== o || JSON.stringify(s) === JSON.stringify(o.foto)) return; o.foto = s; if (document.getElementById('rvOda')) odaSerit(); });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('[data-rv-ofoto]'); if (!b || !S.oda || !S.oda.foto) return;
+    ev.preventDefault(); fotoIs(b.getAttribute('data-rv-ofoto'), S.oda.id, b, S.oda.foto).then(odaFotoTazele);
+  });
   function odaYazi() {
     var o = S.oda, yb = document.getElementById('yazbar'); if (!o || !document.getElementById('rvOda')) return;
     var ta = document.getElementById('yaz'); if (ta && odaEvre(an()) === 'canli') { ta.placeholder = o.tur === 'ziyaret' ? 'Ziyarette söz al' : 'Görüşmeye yaz'; ta.maxLength = 1500; }
@@ -693,7 +731,7 @@
     yb.innerHTML = '<div class="shk-not"><span>' + (ev === 'once' ? 'Oda ' + st(o.bas) + '’de yazmaya açılır. Karşı tarafı burada bekleyebilirsin.' : 'Süre doldu; bu oda artık yazmaya kapalı. Konuşulanlar 30 gün boyunca burada okunabilir.') + '</span></div>';
   }
   function odaBilgiTazele() {
-    var o = S.oda; if (!o) return;
+    var o = S.oda; if (!o) return; odaFotoTazele();
     rpc('gorusme_detay', { p_id: o.id }).then(function (d) {
       if (!S.oda || S.oda.id !== o.id) return;
       o.bas = ms(d.bas); o.bit = d.durum === 'bitti' ? Math.min(ms(d.bit), an()) : ms(d.bit); o.konu = d.konu; o.talep = (d.talepler || []).length; o.talepHak = !!(d.yapabilirim && d.yapabilirim.talep); o.tur = d.tur;
@@ -714,7 +752,7 @@
       return;
     }
     if (sure) sure.textContent = ev === 'once' ? kisaKalan(o.bas - t) : ev === 'canli' ? kisaKalan(o.bit - t) : st(o.bas) + '–' + st(o.bit);
-    if (++odaSay % 40 === 0 && ev !== 'bitti') odaBilgiTazele();
+    if (++odaSay % 40 === 0 && ev !== 'bitti') odaBilgiTazele(); else if (odaSay % 10 === 0 && o.foto && !/^(yok|cekildi|red)$/.test(o.foto.d)) odaFotoTazele();   // istek ve yanıt 10 sn içinde görünür; yalnız görüşmenin iki başı sorar
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest && ev.target.closest('[data-rv-oda]'); if (!b || !S.oda) return;

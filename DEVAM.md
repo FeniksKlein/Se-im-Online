@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-8 · BULUŞMA FOTOĞRAFLARI KÜRSÜ'DE (Ercan: "makam ziyareti vs gibi durumlar, görseller, buluşmalar, ziyaretler foto olarak kürsüde paylaşılabilsin")
+- **Ne:** makam ziyareti, randevu, heyet görüşmesi, planlı ziyaret (esnaf/halk/STK/teşkilat) ve devir teslim fotoğrafı tek dokunuşla Kürsü'ye konur. Fotoğraf telefonda çizilir, sunucuda resim yok (`ani_foto.tur` = makam, gorusme, ziyaret, devir; `kaynak_id`, `ek`).
+- **Kim ister:** görüşmede iki baştan biri ister, öbürü kabul eder (iki ret = kapanır); açık ziyarette ev sahibi çeker, yalnız söz alan konuklar görünür (en çok 24). Görüşme saatinde ya da sonraki 24 saatte. Makam ziyaretinde fotoğraf zaten kabulle çekilir, eskiler de paylaşılabilir. Törende yalnız bırakan ve devralan paylaşır.
+- **Kurallar:** görüşme fotoğrafı paylaşılana kadar yalnız içindekilere görünür; konu ve konuşma yazılmaz. İki kişilikte biri çıkarsa fotoğraf Kürsü'den kalkar, yeniden paylaşılamaz. Aynı kişi aynı fotoğrafı bir kez paylaşır. Para, kıdem, oy YOK. Yönetim albümden ya da Kürsü'den kaldırınca iki yerden de kalkar.
+- **Mekân:** iki kişi ev sahibinin kendi makam odasında; heyet `docs/hatira/salon.webp`, açık ziyaret `docs/hatira/carsi.webp`. Çizim kaynağı `gelistirici/hatira/salon.py`, `carsi.py` (kamera sayıları hatira.js KAM ile aynı kalmalı).
+- **Dosyalar:** `sql/zz_20261230_bulusma_foto.sql`; `hatira.js`, `randevu.js` (oda şeridi ve ayrıntı), `karakter_ekran.js`, `devir_teslim.js`. **hatira_foto dosyası yeniden çalışırsa bu dosya da ardından çalıştırılmalı.**
+- **Yan düzeltme:** Kürsü'de fotoğrafa dokununca arkada gönderi sayfası da açılıyordu; artık açılmıyor.
+- **Aç/kapat:** `update oyun.uzaktan_modul_ayar set acik = true where kod = 'bulusma_foto';` (false kapatır, Kürsü'deki bu fotoğraflar da gizlenir, silinmez; kapalıyken yalnız yönetici görür).
+- **Test:** `bulusma_kur.sh`, `bulusma_sunucu.js`, `bulusma_arayuz.js` (320/390/430).
+
 ## 30.12.2026 — 2026.12.30-7 · AVUKAT OLMA YOLU: KAYIT DÜĞMESİ EN ÜSTTE (Destek #4303; Ercan: "Bunu düzelt yayına al")
 - **Şikâyet:** "Ruhsat ve eğitim kısmına basınca döngüye giriyor, ulaşamıyorum." 30.12'de Hukuk Akademisi'ne kendiliğinden kaydolan olmadı.
 - **Sebep:** ekran donmuyordu, sunucu da sağlamdı. Adliye › Avukatlar'da "Hukuk Akademisine kaydol" düğmesi 183 avukatlık listenin ALTINDA kalmıştı (390 pikselde 20.720 px aşağıda). Ekranın başındaki "Türkiye Barosu" ile Baro'daki "Ruhsat ve kontenjan" birbirine gönderiyordu; Baro kapısı ve UYAP da yalnız "Adliye'ye dön" diyordu.
