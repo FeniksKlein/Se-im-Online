@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-3 · ÖNERİ PAKETİ 3, GÖRÜNÜM (28, 66, 67, 68)
+- **68** `e25`e Haki (renk 3), yeni yuva `sapka`: `esk`/`ksk` Kasket. Karakter kodu sona iki alan uzar: `…~göz~şapka` (göz seçilmemişse boş). Şapka baş ölçüsüne `karakter.js sapkaCiz` ile oturur; `giy/kasket_*` tam boy değil, 520×380 parça.
+- **66** Oda yeri `parti` (`bayrak_parti`) ve `sol_logo`, `sol_tugra`. Partinin rengi ve amblemi sunucudan `yerlesim._parti` olarak gelir (`oyun.krk_yer`), kaydedilmez; partisizde çizilmez. **67** `yerlesim.poz` = p2/p3/p4 (yoksa masanın başında); fotoğraf ve törenlerde uygulanmaz.
+- **28** `oyun.kurum_logo` (dernek şimdi, şirket 07.01.2027 12.00'de kendiliğinden açılır: `kurum_logo_acilis`). Dosyalar `parti-logo` kovasında `k/<id>/…`. Moderasyon › Parti logoları › "Dernek ve şirket". İstemci: `parti_logo.js` 2d, `window.kurumLogo(tur,id)`.
+- **Sınama:** `test/oneri_paketi_3_sinama.sql` (22), `test/oneri_paketi_3_arayuz.js`. Görsel üretimi: `karakter/oneri3/`.
+
 ## 31.12.2026 — 2026.12.31-2 · ÖNERİ PAKETİ 2, EKONOMİ (9 madde canlıda)
 - **4** 50.000 ₺ ve üstü oyuncudan oyuncuya para (havale, FAST, EFT, oyuncu bankası, hediye) `oyun.bekleyen_para`da bekler; alan kabul edince geçer, 24 saatte cevap yoksa çıktığı hesaba döner. Kabulde aktarım kaydı gönderildiği güne yazılır (günlük sınır iki kez düşmez), MASAK tetikleri o an çalışır. Servet hesabında gönderende sayılır.
 - **5 + 62** `genel_kurul` türü `sermaye_azalt` (30 günde bir, karardan 48 saat sonra `sermaye_iade` öder). 14 gündür girmeyen ortağın payı genel kurulda sayılmaz (`kurul_sayilan_pay`); tasfiyenin eski kuralı aynen durur. Tasfiye ve sermaye azaltmada pasif ortak varsa oylama 72 saat.

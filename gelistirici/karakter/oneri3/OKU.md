@@ -1,0 +1,2 @@
+31.12.2026 öneri paketi 3 görselleri nasıl üretildi: parca.py (haki palto, kasket, parti bayrağı kalıbı), yard.js (tuğra ve çerçeve çizimi), tamam3.py (mini boy), d1.py (sol_logo, sol_tugra ve kasket denemesi), d3.py (mağaza fotoğrafları), cek3.py (tarayıcıda çizdirme). Yollar üretim makinesine göredir.
+parca.py içindeki ittihat() kullanılmadı (kuaför yapılmayacak). Parti bayrağı kalıbı kırmızıdır; karakter.js boyali() partinin rengine çeker.

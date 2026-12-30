@@ -353,6 +353,7 @@
     h += '<div class="smz-bas"><h3>Tüm bölümler</h3></div><div class="smz-liste">' +
       satirLink('Genel ayrıntılar', 'Merkez, yetki, ad değişikliği ve diğer ayarlar', 'smzBolum(' + id + ',\'genel\')') +
       (s.sektor === 'ulasim' && window.ONP ? satirLink('Miting otobüsü ihaleleri', 'Partilerin seferlerine teklif ver, kazan', 'ONP.otobus(' + id + ')') : '') +
+      (yetkili && window.kurumLogoModal ? satirLink('Şirket logosu', 'Logonu yükle, moderatör onaylayınca görünür', 'kurumLogoModal(\'sirket\',' + id + ')') : '') +
       satirLink('Kasa ve sermaye', 'Kasaya para koy, payını büyüt, sermaye azalt' + (n(s.kredi_borc) > 0 ? ' · kredi borcu ' + tl(s.kredi_borc) : ''), 'smzBolum(' + id + ',\'para\')') +
       satirLink('Mal ve faaliyet', 'Stok, fiyat, tedarikçi, üretim', 'smzBolum(' + id + ',\'faaliyet\')') +
       satirLink('Şubeler', 'Yeni şube aç, şube raporu, şube kapat', 'smzBolum(' + id + ',\'sube\')') +

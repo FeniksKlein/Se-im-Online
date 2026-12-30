@@ -82,7 +82,7 @@ function monogram(ad) {
 }
 function amblem(d, boy) {
   var r = alanRenk(d.alan);
-  return '<span class="dv-amblem ' + (boy || "") + '" style="--a:' + r + ';--a2:' + koyu(r, .55) + '" aria-hidden="true">' + esc(monogram(d.ad)) + '</span>';
+  return '<span class="dv-amblem ' + (boy || "") + '" style="--a:' + r + ';--a2:' + koyu(r, .55) + '" aria-hidden="true"' + (d.id && window.kurumLogo ? ' data-kl="dernek:' + (+d.id) + '"' : '') + '>' + (d.id && window.kurumLogo && window.kurumLogo('dernek', +d.id) || esc(monogram(d.ad))) + '</span>';
 }
 
 /* ---------- Simgeler ---------- */
@@ -761,6 +761,7 @@ function baglarHtml(d) {
   if (typeof window.stkFaaliyetEkrani === "function") l.push(bag("el2", "#5fd8a4", "Sosyal faaliyetler", d.yetkili ? "Kampanya aç, proje ve hizmet başlat, gönüllü topla" : "Kampanyalar, projeler ve gönüllü etkinlikleri", "ekranAc(()=>stkFaaliyetEkrani(" + i + "))"));
   if (d.rolum && typeof window.stkUyeDestekEkrani === "function") l.push(bag("kalp", "#ff8fa8", "Üye yardımları", d.yetkili ? "Üyelerin destek başvurularını değerlendir" : "Dernekten ihtiyaç, taşınma ya da eğitim desteği iste", "ekranAc(()=>stkUyeDestekEkrani(" + i + "))"));
   if (d.rolum && typeof window.sosDernekPanel === "function") l.push(bag("sandik", "#6fb3ff", "Genel kurul ve seçimler", "Başkan ve yönetim seçimi, olağanüstü genel kurul", "ekranAc(()=>sosDernekPanel(" + i + "))"));
+  if (d.rolum === 'baskan' && window.kurumLogoModal) l.push(bag("kalem", "#df7f45", "Dernek logosu", "Logonu yükle, listede ve sayfanda görünsün", "kurumLogoModal('dernek'," + i + ")"));
   if (d.rolum && window.ONP) l.push(bag("kalp", "#F2B33D", "Partiye yardım", d.yetkili ? "Yönetim kurulu kararıyla bir partiye para yardımı yap" : "Derneğin partilere yaptığı yardımlar", "ONP.dernek(" + i + ")"));
   if (d.kapali || !l.length) return "";
   return '<div class="dv-bas"><h2>Derneğin diğer bölümleri</h2></div><div class="dv-baglar">' + l.join("") + '</div>';
@@ -947,7 +948,7 @@ window.stkYayinGoster = async function (id) {
   var govde = x.tur === "protesto" && x.canli ? canliKart(x)
     : '<article class="dv-makale" style="' + turStil(x.tur) + '"><div class="dv-oge-ust"><span>' + esc(t.ad) + (x.il ? ' · ' + esc(x.il) : '') + '</span><time>' + esc(zaman) + '</time></div>' +
       '<h2>' + esc(x.baslik) + '</h2>' +
-      (x.dernek ? '<button type="button" class="dv-makale-kim" onclick="dvDernekAc(' + dId + ')">' + amblem({ ad: x.dernek.ad, alan: x.dernek.alan }, "k") + '<span><b>' + esc(x.dernek.ad) + '</b><small>' + (x.yazan ? esc(x.yazan) + ' yayımladı' : 'Derneğin sayfasına git') + '</small></span>' + IK.ok.replace('<svg', '<svg style="width:17px;height:17px;color:var(--faint)"') + '</button>' : '') +
+      (x.dernek ? '<button type="button" class="dv-makale-kim" onclick="dvDernekAc(' + dId + ')">' + amblem({ id: x.dernek.id, ad: x.dernek.ad, alan: x.dernek.alan }, "k") + '<span><b>' + esc(x.dernek.ad) + '</b><small>' + (x.yazan ? esc(x.yazan) + ' yayımladı' : 'Derneğin sayfasına git') + '</small></span>' + IK.ok.replace('<svg', '<svg style="width:17px;height:17px;color:var(--faint)"') + '</button>' : '') +
       (x.metin ? '<div class="dv-makale-metin">' + esc(x.metin) + '</div>' : '') +
       (x.hedef_ad ? '<div class="dv-makale-konu">' + (x.tur === "destek" ? 'Desteklenen: ' : 'Konu: ') + '<b>' + esc(x.hedef_ad) + '</b></div>' : '') +
       (x.tur === "protesto" && x.bitti ? '<div class="dv-makale-konu">Protesto ' + sayi(x.katilim) + ' kişinin katılımıyla tamamlandı.</div>' : '') +

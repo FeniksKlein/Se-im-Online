@@ -29,7 +29,7 @@
   function logoMu(a) { return typeof a === 'string' && a.indexOf('logo/') === 0; }
   function adres(yolVeyaAmblem) {
     var y = String(yolVeyaAmblem || '').replace(/^logo\//, '');
-    if (!/^[0-9]+\/[0-9a-f]{32}\.png$/.test(y)) return '';
+    if (!/^(k\/)?[0-9]+\/[0-9a-f]{32}\.png$/.test(y)) return '';
     var kok = (typeof AYAR !== 'undefined' && AYAR && AYAR.SUPABASE_URL) || 'https://viewlouzlzxteygtnsgd.supabase.co';
     return kok + '/storage/v1/object/public/' + KOVA + '/' + y;
   }
@@ -407,6 +407,34 @@
     };
   }
 
+  /* ---------- 2d) dernek ve şirket logosu (31.12.2026, öneri 28). Sunucu: sql/zz_20261231_oneri_paketi_3.sql (kurum_logo_*) ----------
+     Onaylanan logolar tek listede gelir (kurum_logolari); listelerde baş harflerin yerine geçer. */
+  var KL = {}, klSon = 0, KK = '<ul class="kucuk" style="margin:6px 0 10px;padding-left:18px;line-height:1.5"><li>Her logo moderatör onayından geçer.</li><li>Gerçek marka ya da dernek logosu, gerçek kişi fotoğrafı, bayrak ve dinî simge kabul edilmez.</li><li>Logo ayda bir değiştirilebilir.</li><li>Kare resim en güzel durur.</li></ul>';
+  function kurumlariGetir(z) {
+    if (!z && Date.now() - klSon < 540000 || typeof API === 'undefined' || !API || !API.rpc) return; klSon = Date.now();
+    rpc('kurum_logolari').then(function (j) { KL = j || {}; try { document.querySelectorAll('[data-kl]').forEach(function (x) { var a = x.getAttribute('data-kl').split(':'), h = window.kurumLogo(a[0], a[1]); if (h && !x.querySelector('img')) x.innerHTML = h; }); } catch (e) {} }, function () {});
+  }
+  setTimeout(kurumlariGetir, 5000); setInterval(function () { if (!document.hidden) kurumlariGetir(); }, 600000);
+  window.kurumLogo = function (tur, id) { var y = KL[tur] && KL[tur][id], u = y && adres(y); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">' : ''; };
+  window.kurumLogoTazele = function () { kurumlariGetir(1); };
+  window.kurumLogoModal = function (tur, id) {
+    var m = modal('<div class="yukleniyor">Yükleniyor…</div>'), dn = tur === 'dernek';
+    Promise.all([rpc('kurum_logo_durum', { p_tur: tur, p_id: Number(id) }), fotoIzin()]).then(function (r) {
+      var d = r[0] || {}, kutu = m.querySelector('.modal'); if (!kutu) return; d.kurum = { tur: tur, id: Number(id) }; d.renk = dn ? '#df7f45' : '#5a6fd0'; d.kisa = d.ad;
+      var h = '<div class="tutamak"></div><h3 style="font-size:19px;font-weight:800">' + (dn ? 'Dernek' : 'Şirket') + ' logosu</h3><p class="alt">' + (dn ? 'Derneğinin' : 'Şirketinin') + ' logosu listede ve sayfasında görünür. Logosu olmayanda baş harfleri kalır.</p>';
+      if (d.yol) h += '<div class="kart" style="text-align:center;margin:8px 0">' + onizle(adres(d.yol), d.renk, 88) + '<div class="kucuk" style="margin-top:8px">Şimdiki logo</div></div>';
+      if (d.bekleyen) h += '<div class="kart" style="margin:8px 0;text-align:center">' + onizle(adres(d.bekleyen.yol), d.renk, 88) + '<p class="kucuk" style="margin-top:8px">İncelemede. Karar verilince bildirim alırsın.</p><button class="btn ikinci" data-kl="geri">Başvuruyu geri çek</button></div>';
+      if (d.son && d.son.durum === 'ret' && !d.bekleyen) h += '<div class="kart" style="margin:8px 0;border-color:#e5574f66"><b style="color:#ff8d86">Son logo kabul edilmedi</b><p class="kucuk" style="overflow-wrap:anywhere">' + esc(d.son.neden || '') + '</p></div>';
+      h += KK;
+      if (d.gonderebilir) h += r[1] ? '<button class="btn altin" data-kl="sec">Resim seç</button>' : '<p class="kucuk">iPhone uygulamasında logo yükleme 1.0.28 sürümüyle açıldı. Uygulamayı App Store\'dan güncelleyince buradan yükleyebilirsin.</p>';
+      else if (d.engel && !d.bekleyen) h += '<p class="kucuk" style="color:var(--gold2)">' + esc(d.engel) + '</p>';
+      if (d.yol && d.yetki) h += '<button class="btn ikinci" data-kl="kaldir">Logoyu kaldır</button>';
+      kutu.innerHTML = h + '<button class="btn ikinci" onclick="modalKapat()">Kapat</button>';
+      var b = kutu.querySelector('[data-kl="sec"]'); if (b) b.onclick = function () { dosyaSec(id, d); };
+      ['geri', 'kaldir'].forEach(function (k) { var x = kutu.querySelector('[data-kl="' + k + '"]'); if (x) x.onclick = function () { x.disabled = true; rpc('kurum_logo_geri', { p_tur: tur, p_id: Number(id), p_kaldir: k === 'kaldir' }).then(function () { kurumlariGetir(1); window.kurumLogoModal(tur, id); }, function (e) { tst(hataYaz(e), true); window.kurumLogoModal(tur, id); }); }; });
+    }, function (e) { modalKapat(); tst(hataYaz(e), true); });
+  };
+
   /* ---------- 2c) son bakış ve onaya gönder ---------- */
   function gonderEkrani(pid, d, r, R) {
     var m = modal('<div class="yukleniyor">Logo hazırlanıyor…</div>');
@@ -415,21 +443,21 @@
       '<p class="alt">Logon oyunda böyle görünecek:</p>' +
       '<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end;margin:10px 0 6px;flex-wrap:wrap">' + onizle(r.url, d.renk, 96) + onizle(r.url, d.renk, 44) + onizle(r.url, d.renk, 44, 'beyaz') +
       '<span class="parti" style="display:inline-flex;align-items:center;gap:6px"><img src="' + r.url + '" alt="" style="width:17px;height:17px;object-fit:contain;border-radius:4px">' + esc(d.kisa || '') + '</span></div>' +
-      KURALLAR +
+      (d.kurum ? KK : KURALLAR) +
       '<button class="btn altin" id="plGonder">Onaya gönder</button><button class="btn ikinci" id="plGeri">Yeniden yerleştir</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>';
     kutu.querySelector('#plGeri').onclick = function () { kirpEkrani(pid, d, R); };
     var gb = kutu.querySelector('#plGonder');
     gb.onclick = function () {
       gb.disabled = true; gb.textContent = 'Yükleniyor…';
       var k;
-      rpc('parti_logo_hazirla').then(function (x) {
+      rpc(d.kurum ? 'kurum_logo_hazirla' : 'parti_logo_hazirla', d.kurum ? { p_tur: d.kurum.tur, p_id: d.kurum.id } : {}).then(function (x) {
         k = x;
         var sb = API.realtimeClient;
         if (!sb || !sb.storage) throw new Error('Logo yükleme bu sürümde kullanılamıyor.');
         return sb.storage.from(k.kova || KOVA).upload(k.yol, r.blob, { contentType: 'image/png', upsert: false, cacheControl: '31536000' });
       }).then(function (u) {
         if (u && u.error) throw new Error('Logo yüklenemedi: ' + (u.error.message || 'bilinmeyen hata'));
-        return rpc('parti_logo_gonder', { p_id: Number(k.id) });
+        return rpc(d.kurum ? 'kurum_logo_gonder' : 'parti_logo_gonder', { p_id: Number(k.id) });
       }).then(function () {
         modalKapat(); tst('Logon oyun yönetiminin onayına gönderildi. Karar verilince bildirim alacaksın.');
       }, function (err) { gb.disabled = false; gb.textContent = 'Yeniden dene'; tst(hataYaz(err), true); });
@@ -474,7 +502,7 @@
       '<div style="display:flex;flex-direction:column;gap:6px;margin:8px 0">' + RET.map(function (r, i) {
         return '<button type="button" class="btn ikinci" style="margin:0;text-align:left;white-space:normal" data-hazir="' + i + '">' + esc(r) + '</button>';
       }).join('') + '</div>' +
-      '<label for="plNeden" style="display:block;font-size:15px;font-weight:700;margin:10px 0 6px">Gerekçe (genel başkana iletilir)</label>' +
+      '<label for="plNeden" style="display:block;font-size:15px;font-weight:700;margin:10px 0 6px">Gerekçe (gönderene iletilir)</label>' +
       '<textarea id="plNeden" maxlength="300" rows="3" style="display:block;width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px"></textarea>' +
       '<button class="btn altin" id="plTamam">Gönder</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
     var ta = m.querySelector('#plNeden');
@@ -497,9 +525,10 @@
   function modPartiLogoEkrani() {
     css();
     if (typeof yukleniyor === 'function') yukleniyor('Parti logoları');
+    if (MD.sekme === 'kurum') return modKurum();
     rpc('mod_parti_logo_liste', { p_tur: MD.sekme }).then(function (d) {
       var l = d.liste || [];
-      var sek = [['bekleyen', 'Bekleyen' + (d.bekleyen_sayi ? ' (' + d.bekleyen_sayi + ')' : '')], ['aktif', 'Kullanılanlar'], ['gecmis', 'Geçmiş']];
+      var sek = [['bekleyen', 'Bekleyen' + (d.bekleyen_sayi ? ' (' + d.bekleyen_sayi + ')' : '')], ['aktif', 'Kullanılanlar'], ['gecmis', 'Geçmiş'], ['kurum', 'Dernek ve şirket']];
       var govde = '<div class="pl-sekme" id="plSek">' + sek.map(function (s) { return '<button class="' + (MD.sekme === s[0] ? 'on' : '') + '" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
         (MD.sekme === 'bekleyen' ? '<p class="alt" style="margin:0 2px 10px">Genel başkanların gönderdiği logolar. Onaylanan logo partinin amblemi yerine oyunun her yerinde görünür. Atatürk resmi/silüeti, Türk bayrağı, devlet arması, eski Türk devletlerinin bayrak ve amblemleri, dinî semboller ve ırk çağrışımlı semboller; gerçek parti logosu, bölücü/yasa dışı sembol, hakaret, müstehcenlik ve gerçek kişi fotoğrafı reddedilir. Ret gerekçesi genel başkana gider.</p>' : '') +
         (l.length ? l.map(satirHtml).join('') : '<div class="kart">' + (MD.sekme === 'bekleyen' ? 'Onay bekleyen logo yok.' : 'Kayıt yok.') + '</div>');
@@ -536,6 +565,21 @@
     }, function (err) {
       if (typeof iskelet === 'function') iskelet('Parti logoları', '<div class="kart">' + esc(hataYaz(err)) + '</div>', { geri: true });
     });
+  }
+  var MK = 'bekleyen';
+  function modKurum() {
+    rpc('mod_kurum_logo_liste', { p_tur: MK }).then(function (d) {
+      var l = d.liste || [], sek = [['bekleyen', 'Bekleyen' + (d.bekleyen_sayi ? ' (' + d.bekleyen_sayi + ')' : '')], ['aktif', 'Kullanılanlar'], ['gecmis', 'Geçmiş']];
+      iskelet('Dernek ve şirket logoları', '<div class="pl-sekme" id="plSek"><button data-s="parti">Partiler</button>' + sek.map(function (s) { return '<button class="' + (MK === s[0] ? 'on' : '') + '" data-s="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' + (MK === 'bekleyen' ? '<p class="alt" style="margin:0 2px 10px">Gerçek marka ya da dernek logosu, gerçek kişi fotoğrafı, bayrak, devlet arması ve dinî simge reddedilir. Gerekçe gönderene gider.</p>' : '') +
+        (l.length ? l.map(function (x) { return '<div class="kart" style="margin:0 0 10px"><div style="display:flex;gap:14px;align-items:center">' + onizle(adres(x.yol), '#888', 84).replace('margin:0 auto', 'margin:0;flex:none') + '<div style="flex:1;min-width:0"><b style="font-size:17px;overflow-wrap:anywhere">' + esc(x.ad || '') + '</b><div class="kucuk">' + (x.tur === 'dernek' ? 'Dernek' : 'Şirket') + ' · gönderen ' + esc(x.gonderen || '') + '</div><div class="kucuk">' + esc(zaman(x.zaman)) + (MK === 'bekleyen' ? '' : ' · ' + esc(DURUM[x.durum] || x.durum)) + '</div>' + (x.neden ? '<div class="kucuk" style="overflow-wrap:anywhere">' + esc(x.neden) + '</div>' : '') + '</div></div>' +
+          (MK === 'bekleyen' ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn altin" style="flex:1;margin:0" data-k="kabul" data-id="' + Number(x.id) + '">Onayla</button><button class="btn ikinci" style="flex:1;margin:0" data-k="ret" data-id="' + Number(x.id) + '">Reddet</button></div>' : MK === 'aktif' ? '<button class="btn ikinci" style="margin-top:8px" data-k="kaldir" data-id="' + Number(x.id) + '">Logoyu kaldır</button>' : '') + '</div>'; }).join('') : '<div class="kart">' + (MK === 'bekleyen' ? 'Onay bekleyen logo yok.' : 'Kayıt yok.') + '</div>'), { geri: true });
+      var kok = document.getElementById('icerik') || document;
+      kok.querySelectorAll('#plSek [data-s]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-s'); if (k === 'parti') MD.sekme = 'bekleyen'; else MK = k; modPartiLogoEkrani(); }; });
+      kok.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () {
+        var k = b.getAttribute('data-k'), git = function (n, dug) { dug.disabled = true; rpc('mod_kurum_logo_karar', { p_id: Number(b.getAttribute('data-id')), p_karar: k, p_neden: n }).then(function () { if (n) modalKapat(); tst(k === 'kabul' ? 'Logo onaylandı.' : k === 'ret' ? 'Logo reddedildi.' : 'Logo kaldırıldı.'); kurumlariGetir(1); modPartiLogoEkrani(); }, function (e) { dug.disabled = false; tst(hataYaz(e), true); }); };
+        if (k === 'kabul') git(null, b); else gerekceSor(k === 'ret' ? 'Logoyu reddet' : 'Logoyu kaldır', 'Gönderen bu gerekçeyi görür.', git);
+      }; });
+    }, function (err) { iskelet('Dernek ve şirket logoları', '<div class="kart">' + esc(hataYaz(err)) + '</div>', { geri: true }); });
   }
   window.modPartiLogoEkrani = modPartiLogoEkrani;
 })();

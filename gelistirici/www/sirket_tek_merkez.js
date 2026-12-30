@@ -16,7 +16,8 @@ const message=e=>toast(typeof hataCevir==='function'?hataCevir(e.message||String
 const call=(name,args)=>API.rpc(name,args||{});
 const ask=(a,b)=>typeof onayla==='function'?onayla(a,b,'Onayla'):Promise.resolve(confirm(b));
 const pages=[['genel','Özet'],['para','Kasa / Sermaye'],['faaliyet','Mal / Faaliyet'],['sube','Şubeler'],['insaat','Arsa / İnşaat'],['ortak','Ortaklık'],['finans','Finans'],['pos','POS'],['banka','🏦 Banka Yönetimi']];
-function header(s){return '<div class="kart"><h2>'+safe(s.ad)+'</h2><p class="alt">'+safe(s.sektor)+' · Hissen %'+safe(s.benim_pay)+'</p>'+
+const logoKutu=(id,b)=>{const h=window.kurumLogo?kurumLogo('sirket',id):'';return h?'<span class="sm-logo" style="display:inline-block;width:'+b+'px;height:'+b+'px;border-radius:'+Math.round(b*.28)+'px;overflow:hidden;vertical-align:middle;margin-right:10px">'+h+'</span>':''}; // 31.12.2026 şirket logosu
+function header(s){return '<div class="kart"><h2>'+logoKutu(Number(s.id),44)+safe(s.ad)+'</h2><p class="alt">'+safe(s.sektor)+' · Hissen %'+safe(s.benim_pay)+'</p>'+
   kv('Şirket kasası',money(s.kasa))+kv('Kayıtlı sermaye',money(s.sermaye))+
   '<button class="btn ikinci" onclick="ekranAc(sirketlerimMerkezi)">← Şirketlerime dön</button></div>';}
 /* 26.12.2026 (Destek #3681): haftalık NPC kâr sınırı ve satıştan kasaya girecek para satıştan ÖNCE görünür. Hesap sunucuda (oyun.konut_npc_net). */
@@ -40,7 +41,7 @@ function sectionHeader(title,body){return '<div class="kart"><h3>'+safe(title)+'
 function openCompany(id,tab){return window.sirketTekSirketEkrani(Number(id),tab||'genel');}
 function companyButton(s){
  return '<button type="button" class="sm-company" onclick="sirketTekSirketEkrani('+Number(s.id)+')">'+
- '<span class="sm-company-head">'+safe(s.ad)+' <span style="opacity:.65">›</span></span>'+
+ '<span class="sm-company-head"><span>'+logoKutu(Number(s.id),34)+safe(s.ad)+'</span>'+' <span style="opacity:.65">›</span></span>'+
  '<span class="alt">'+safe(s.sektor)+' · Payın %'+safe(s.benim_pay)+'</span>'+
  '<span class="sm-company-values"><span>Kasa <b>'+money(s.kasa)+'</b></span><span>Sermaye <b>'+money(s.sermaye)+'</b></span></span></button>';
 }
@@ -92,6 +93,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
   if(tab==='banka')return window.bankaYonetimEkrani(id);
   html+='<div class="sm-tabs">'+visible.map(p=>'<button class="btn ikinci'+(tab===p[0]?' sm-active':'')+
    '" onclick="sirketTekSirketEkrani('+id+',\''+p[0]+'\')">'+safe(p[1])+'</button>').join('')+'</div>';
+  if(tab==='genel'&&manager&&window.kurumLogoModal)html+='<button class="btn ikinci" onclick="kurumLogoModal(\'sirket\','+id+')">Şirket logosu</button>';
   if(s.sektor==='ulasim'&&manager&&window.ONP)html+='<button class="btn altin" onclick="ONP.otobus('+id+')">Miting otobüsü ihaleleri</button>';
   if(tab==='genel'){
     html+=sectionHeader('Şirket yönetim merkezi',
