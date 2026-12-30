@@ -62,6 +62,7 @@
     ara: ["Oyuncu ara", function () { var f = fn("oyuncuAramaAc"); if (f) f(); else sekme("sohbet"); }],
     karakter: ["Karakterimi aç", function () { if (window.KRKE) KRKE.ac("hub"); else sekme("ben"); }],
     giyin: ["Giyin Kuşan'ı aç", function () { if (window.KRKE) KRKE.ac("magaza"); else sekme("ben"); }],
+    cicekci: ["Çiçekçi'yi aç", function () { if (window.CCK && CCK.acik()) CCK.ac(); else sekme("k_toplum"); }],
     makamodam: ["Makam odamı aç", function () { if (window.KRKE) KRKE.ac("makamim"); else sekme("ben"); }],
     kursu: ["Kürsü'yü aç", function () { if (!ac("kursuEkrani")) sekme("gundem"); }],
     devlet: ["Devlet'e git", function () { sekme("devlet"); }],
@@ -127,6 +128,15 @@
     "Makamında “Birlikte fotoğraf iste” dersen ev sahibine istek gider; kabul ederse karakterleriniz yan yana fotoğraf çektirir.",
     "Çekilen fotoğrafları Hesabım › Albümüm'de yayınlar, altına yazı ekler ya da kaldırırsın. Yayınlamadığın fotoğrafı yalnız ikiniz görürsünüz."
   ], "Hesabım › Makam odam", "makamodam", "makam oda döşe mobilya masa koltuk dekor ziyaret misafir fotoğraf albüm", ["ben"], "giyin");
+  }
+  if (window.CCK ? CCK.acik() : true) {   // 30.12.2026: Çiçekçi (cicekci.js bu dosyadan sonra yüklenebilir; düğme basınca denetlenir)
+  S("cicek", "sosyal", "Birine nasıl çiçek ya da çelenk gönderirim?", [
+    "Toplum › Çiçekçi'ye gir, “Çiçek gönder”e bas ve oyuncunun adını yaz. Oyuncu kartındaki “Çiçek gönder” düğmesi de aynı yere götürür.",
+    "Gül, buket ve orkide makam odasındaki masada; çelenk makam kapısında, kuşağında senin adınla durur. Kapıyı bütün oyuncular görür.",
+    "Başkasının gönderdiği çelenge adını ekleyebilirsin. 10 kişi olunca dev çelenge dönüşür.",
+    "Sana gelen çiçeğe teşekkür edebilir, geri çevirebilir ya da karşılığında bir hayır eserine bağış yapabilirsin. İstemiyorsan “Bana gelenler”in altından çiçek almayı kapat.",
+    "Çiçek oy, kıdem ya da güç kazandırmaz."
+  ], "Toplum › Çiçekçi", "cicekci", "çiçek çelenk siyah çelenk gül buket orkide gönder tebrik kutla protesto kapı çiçekçi dükkân", ["toplum", "ekonomi"], "makamodasi");
   }
 
   S("para", "para", "Nasıl para kazanırım?", [

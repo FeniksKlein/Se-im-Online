@@ -5,6 +5,18 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-4 · ÇİÇEKÇİ (Ercan: "Çiçek çelenk vs hazırla, gönderdiğinin ve diğer oyuncuların görebileceği bir dinamik kuralım" · "Çiçekçi fiyatını arttıralım hemen kâra geçemesin" · "Yayına al")
+- **Ne oldu:** oyuncu oyuncuya tek gül, buket, orkide, çelenk, dev çelenk ya da siyah çelenk gönderir. Çelenkler alıcının **makam kapısında**, küçük çiçekler makam odasındaki masada durur; kapıyı bütün oyuncular gezer, alkışlar, çelenge 1.000 ₺'ye adını ekler (10 kişi olunca dev çelenge dönüşür). Alıcı teşekkür eder, karşılığında hayır kampanyasına bağış yapar, geri çevirir ya da çiçek almayı kapatır.
+- **Fiyat:** gül 500, buket 2.500, orkide 4.000 (7 gün), çelenk 7.500, dev 20.000, siyah 7.500 ₺; ötekiler 3 gün durur.
+- **Kurallar:** çiçek oy, kıdem, makam KAZANDIRMAZ. Siyah çelenk yalnız görevdeki makam sahibine, günde 1. Aynı kişiye günde 5, toplam 40. Yazılar `yo_suz` süzgecinden geçer. Bağış alıcının kendi cüzdanından (en az 10.000 ₺).
+- **Dükkân:** açılış 750.000 ₺ (600.000 Hazine'ye gider, geri gelmez; 150.000 kasa), Saygın Vatandaş (30 kıdem) şartı, kişi başı 1, ilde 3, toplam en az 15 (dünkü aktif/65). İlk 14 gün kasadan para çekilmez, dükkân DEVREDİLMEZ, kendi dükkânından ve aynı cihazdan sipariş yok, sahibi 14 gün girmezse kapanır ve kasa ona ödenir. Alış %65, fiyat %90-110, günlük gider 2.500 ₺, halk alımı 19.00.
+- **Belediye Çiçekliği:** oyuncu dükkânında ürün yoksa %10 pahalı satar; özellik dükkân olmadan da çalışır.
+- **Yer:** Toplum › Eğlence › Çiçekçi; Ekonomi › Çiçekçi dükkânım; karakter ekranı › Kapısındaki çiçekler; çiçek gelince Meydan iş satırı.
+- **Dosyalar:** `sql/zz_20261230_cicekci.sql` (ck_*, cicek_*), `www/cicekci.js` (window.CCK, cicekciAc), görseller `docs/cicek/` (Pages'ten, pakete girmez), çizim kaynağı `gelistirici/cicek/`.
+- **Canlı migration:** `cicekci_kapali_1_20261230`, `cicekci_kapali_2_20261230` (kaynak dosyayla işlev işlev aynı). Zamanlayıcı `zamanlayici_adim` 'cicekci' (5 dk).
+- **Aç/kapat:** `update oyun.uzaktan_modul_ayar set acik = true where kod = 'cicekci';` (false kapatır; kapalıyken yalnız yönetici görür, veri silinmez). Sayılar `oyun.ck_ayar` ve `oyun.ck_urun`'da, sürüm çıkarmadan değişir.
+- **Test:** `cicekci_sunucu.js`, `cicekci_arayuz.js` (320/390/430), `karakter_arayuz.js`, `meydan_arayuz.js` TAMAM. Eski sürümde de kalanlar: yardim_merkezi_arayuz, bildirim_merkezi_arayuz.
+
 ## 30.12.2026 — 2026.12.30-3 · HATIRA FOTOĞRAFI: ANITKABİR ZİYARETİ + MECLİS MERDİVENİ (Ercan: "bunu resmet" · "Olur" · videoyu görünce "Ekle yayına al")
 - **Kurallar:** çekim saatinde gelmeyen vekil fotoğrafta yok; karakteri olmayan önce oluşturur. Ziyaretin puanı, parası, ödülü yok, satılmaz. Çelenkte kurumun adı yazar (Ercan onayı); mozolenin ve lahdin üstüne hiçbir şey çizilmez. Saygı duruşunda düğme ve sohbet yok. Özel Defter yazısı yönetim onayından sonra görünür.
 - **Dosyalar:** `sql/zz_20261230_hatira_foto.sql`, `www/hatira.js` (window.ANI), `KRK.az` (karakter.js), `docs/hatira/`, `docs/karakter/az/` (üçte bir boy katmanlar), sahne kaynakları `gelistirici/hatira/`. **Yeni kıyafet, yüz ya da saç eklenince `python3 gelistirici/hatira/az.py` çalıştır**, yoksa grup fotoğrafında o kişi çıkmaz.

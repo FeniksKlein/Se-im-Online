@@ -55,6 +55,7 @@
     parti: '<path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 12 0v8c-5 2-8-2-12 0"/>',
     secim: '<path d="M4 11h16v9H4z"/><path d="M8 11V4h8v7M10 7.5l1.5 1.5L14 6"/>',
     medya: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
+    cicek: '<circle cx="12" cy="8.500" r="2"/><path d="M12 6.500a2.300 2.300 0 1 1 1.900 3.400M12 6.500a2.300 2.300 0 1 0-1.900 3.400M10.100 9.900a2.300 2.300 0 1 0 3.800 0M12 13v8M12 18c-3 0-4.500-1.500-5-4 2.800 0 4.500 1.400 5 4Zm0 1.500c.500-2.500 2-3.900 5-3.900-.500 2.500-2.200 3.900-5 3.900Z"/>',
     toplum: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c0-3.5 2.2-5.5 5-5.5s5 2 5 5.5M13.5 19c0-2.8 1.3-4.4 3-4.4S21 16 21 19"/>',
     ben: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
     menu: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
@@ -286,6 +287,8 @@
           { ad: 'Rekabet Panosu', alt: 'En zenginler ve haftanın liderleri', ik: 'kupa', git: pa('rekabet'), gor: function () { return var_('rekabetPanosuEkrani'); } }
         ]],
         ['Eğlence', [
+          // 30.12.2026: Çiçekçi (cicekci.js); sunucuda kapalıyken yalnız yönetici görür
+          { ad: 'Çiçekçi', alt: 'Bir oyuncuya çiçek ya da çelenk gönder, makam kapılarını gez', ik: 'cicek', git: function () { window.CCK.ac(); }, gor: function () { return !!window.CCK && window.CCK.acik(); }, rz: function () { var n = window.CCK ? window.CCK.is() : 0; return n ? n + ' çiçek geldi' : ''; }, one: true },
           /* 28.12: Oyun Salonu'nun tek girişi Sohbet › Kanallar'dır (Ercan). Salon sunucudan kapatılırsa eski Kıraathane burada görünür. */
           { ad: 'Kıraathane', alt: 'Oyuncularla tavla oyna, maç izle, ustalar tablosu', ik: 'tavla', git: function () { window.KHT.ac(); }, gor: function () { return !!window.KHT && window.KHT.varMi() && !(window.SALON && window.SALON.varMi()); } },
           { ad: 'Siyaset Yarışması', alt: 'Haftalık siyasi bilgi yarışması', ik: 'yarisma', git: cagir('siyasetYarismasiAc'), gor: function () { return var_('siyasetYarismasiAc'); } }

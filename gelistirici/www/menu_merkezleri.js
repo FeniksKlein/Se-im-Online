@@ -641,6 +641,7 @@
     return eBolum("Yatırım araçları","Alım-satım",[
       eTile("📈","Altın ve döviz","Fiyatlar ve alım satım","soMenuGit('piyasaEkrani')",true),
       eTile("💱","Kuyumcu ve döviz ofisleri","Oyuncu dükkânları, alış-satış","soMenuGit('meslekOfisEkrani')"),
+      (window.CCK&&window.CCK.acik())?eTile("💐","Çiçekçi dükkânım","Dükkân aç, raflarını doldur","CCK.ac({dukkan:1})"):"",
       eTile("📊","Borsa","Hisseler ve piyasa hareketleri","soMenuGit('borsaEkrani')"),
       eTile("🚀","Halka arzlar","Yeni şirketlere yatırım","soMenuGit('halkaArzPazarEkrani')"),
       eTile("🧾","Belediye tahvilleri","Tahvil getirileri ve işlemler","soMenuGit('belediyeTahvilEkrani')"),

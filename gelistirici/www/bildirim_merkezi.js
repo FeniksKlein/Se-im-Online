@@ -72,6 +72,7 @@
     if (/^il baskanlari toplantisi/.test(t)) return "iltoplanti";
     // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (belediye "kriz masası" bildirimleriyle karışmasın diye en başta)
     if (/cumhurbaskanligi kriz masasi|kriz masan |topladigin kriz masasi/.test(t)) return "krizmasa";
+    if (/toplum [›>] cicekci|cicekcin kapandi/.test(t)) return "cicekci";   // 30.12.2026: gelen çiçek, teşekkür, siyah çelenk (not metni rotayı saptırmasın)
     if (/hesabim [›>] makam odam|albumundeki bir fotograf/.test(t)) return "karakter";   // 27.12.2026: fotoğraf istekleri ve albüm
     if (/devlet [›>] devir teslim/.test(t)) return "devir";   // 30.12.2026: Devir Teslim davetleri ve il tören bildirimi
     if (/meydan [›>] anitkabir|anitkabir ozel defteri/.test(t)) return "anitkabir";   // 30.12.2026: Anıtkabir ziyareti (hatira.js)
@@ -138,6 +139,7 @@
     salon:   { ad: "Oyun Salonu’na git", ac: () => SALON.ac(), var: () => !!window.SALON && SALON.varMi() },
     kursu:   { ad: "Kürsü’ye git", ac: () => ekranAc(() => kursuEkrani("bildirim")), var: () => typeof kursuEkrani === "function" },
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
+    cicekci: { ad: "Çiçekçi’ye git", ac: () => CCK.ac({ gelen: 1 }), var: () => !!window.CCK && CCK.acik() },
     devir:   { ad: "Devir Teslim’e git", ac: () => DVT.ac(), var: () => !!window.DVT && DVT.varMi() },
     randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },
     anitkabir: { ad: "Anıtkabir’e git", ac: () => ANI.anit(), var: () => !!window.ANI && ANI.acik() },

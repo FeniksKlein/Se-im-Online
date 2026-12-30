@@ -189,6 +189,7 @@
       if (x.bit && new Date(x.bit).getTime() < an) return;
       l.push([temiz(x.baslik), x.bit ? kalan(x.bit) + ' kaldı' : temiz(x.alt), IS_DUG[x.tur] || 'Aç', function () { isGit(x); }]);
     });
+    try { if (window.CCK && CCK.acik()) { CCK.ozet(); var ck = CCK.is(); if (ck) l.push([ck === 1 ? 'Sana bir çiçek geldi' : 'Sana ' + ck + ' çiçek geldi', 'Kimden geldiğini gör ve teşekkür et', 'Aç', function () { CCK.ac({ gelen: 1 }); }]); } } catch (_) {}
     if (cz.dolu || cz.gunun_ilki) l.push([cz.dolu ? 'Maaş kumbaran doldu' : 'Bugünkü maaşın hazır', cz.birikmis && g('tlYaz') ? tlYaz(cz.birikmis) + ' birikti' : 'Topla, kıdemin de artsın', 'Topla', function () { g('sekmeAc')('hayat'); }]);
     var an2 = 0; try { an2 = window.SO_GOREV_ANKET && SO_GOREV_ANKET.acik() ? SO_GOREV_ANKET.bekleyen() : 0; } catch (_) {}
     if (an2 > 0 && g('anketlerAc')) l.push([an2 + ' anket oyunu bekliyor', 'Partinin ve kurumlarının sorduğu sorular', 'Oy ver', function () { anketlerAc(); }]);

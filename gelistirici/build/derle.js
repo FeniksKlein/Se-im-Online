@@ -267,8 +267,9 @@ html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','oyun_salonu.js'),'utf8')+'</script></body>');
 // 28.12.2026: salonun oyunları (ortak parçalar önce)
 for(const d of['oyun_ortak.js','duvar.js','parti_oyun.js','tek_muhur.js','satranc_motor.js','satranc.js','dama_kural.js','amiral_kural.js','adam_kelimeler.js','ikili.js','yeni_oyun.js','okey_kural.js','okey.js','azinlik.js','tombala.js','hatira.js']){const y=path.join(kok,'www',d);if(fs.existsSync(y))html=html.replace('</body>',()=>'<script>'+fs.readFileSync(y,'utf8')+'</script></body>')}
+// 30.12.2026: Çiçekçi (cicek_*): çiçek/çelenk gönderme, makam kapısı, oyuncu çiçekçileri. karakter_baglanti.js'ten SONRA (oyuncuKart'ı sarar). Görseller Pages'ten (docs/cicek/).
 // 30.12.2026: Devir Teslim Töreni ve Makam Defteri (devir_*), Ankara Koridorları dizisi (dizi_*). oyun_ortak.js ve karakter.js'ten SONRA; sandikGundemHtml'i sarar. Görseller Pages'ten (docs/devir/, docs/dizi/).
-for(const m of ['devir_teslim.js','ankara_koridorlari.js']) html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
+for(const m of ['devir_teslim.js','ankara_koridorlari.js','cicekci.js']) html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 // 26.12.2026: Açılış ekranı (dört görselden rastgele biri, en az 2 sn) — <body>'nin EN BAŞINDA; oyun arkasında yüklenir. Görseller docs/acilis/.
 if (!html.includes('\n<body>\n')) throw new Error('acilis_ekrani: <body> bulunamadı');
