@@ -61,6 +61,7 @@
       }
     }
 
+    if (mudahaleDe && a.vali_yetkim && window.GNK) h += GNK.dugme('ikinci'); // 31.12.2026: vali askerî birlik ister
     if (!a.bagis_dagitildi) {
       h += '<button class="btn ikinci" style="width:100%;min-width:0;box-sizing:border-box" onclick="afetBagisAc(' +
         Number(a.id) + ')">Yardım fonuna bağış yap</button>';

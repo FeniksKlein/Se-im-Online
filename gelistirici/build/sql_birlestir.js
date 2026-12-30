@@ -816,7 +816,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261231_oneri_paketi_4.sql',
   // 31.12.2026: Oyuncu önerileri 1 (Yönetime Yaz listesi). Öneri paketlerinden (oyun_yonetim.yama) SONRA. Dakikalık iş: cron "oyuncu-onerileri".
   'zz_20261231_oyuncu_onerileri_1.sql',
-  'zz_20261231_oyuncu_onerileri_2.sql'];
+  'zz_20261231_oyuncu_onerileri_2.sql',
+  'zz_20261231_genelkurmay.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

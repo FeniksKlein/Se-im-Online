@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## TASLAK (dal: genelkurmay-hazir) · GENELKURMAY, RÜTBELER, ASKERÎ ŞÛRA (17) — ONAY BEKLİYOR, CANLIDA YOK
+Ercan ekranları görüp onaylamadan main'e alınmaz, canlıya SQL uygulanmaz. Sunucu `sql/zz_20261231_genelkurmay.sql` (modül `genelkurmay` kapalı kurulur, kapalıyken yönetici yalnız bakar), istemci `www/genelkurmay.js` (`window.GNK`).
+Sınama: `test/genelkurmay_sinama.sql` (40), `test/genelkurmay_arayuz.js` (tohum `genelkurmay_tohum.sql`). Yayın sırası: canlı migration → main'e birleştir → sürüm → modülü aç.
+
 ## 31.12.2026 — 2026.12.31-8 · OYUNCU ÖNERİLERİ 2 (11, 13, 14) — Ercan onayladı ("Yayına al")
 Sırada yalnız 17 Genelkurmay var: **kapalı kurulacak, ekranları Ercan'a gösterilmeden açılmayacak.**
 - **11 Avukata genel vekâlet** (Adliye › Avukatlar): sunucusu 27.12'de kurulmuş, depoda yoktu; artık `zz_20261231_oyuncu_onerileri_2.sql` içinde. Ekran `on3VekaletEkrani`. Müvekkile kişisel dava açılınca avukat kendiliğinden vekil olur (`tg_genel_vekalet_dava`); engel, çıkar çatışması ya da kurum davası varsa yalnız haber gider. Aç/kapa: `oyun.hukuk_ayar.genel_vekalet_acik`.

@@ -361,7 +361,7 @@
         '<button class="dm-btn" ' + (!yetkili || b ? 'disabled' : '') + ' onclick="dunyaTatbikat(\'' + tur + '\')">Düzenle</button></div>';
     };
     return '<section class="dm-kutu"><h3><span>Ordunun hazırlığı</span><small>' + sayi(hz, 0) + ' / 100</small></h3>' + duzCubuk(hz, hz >= 60 ? '#5fd39a' : hz >= 40 ? '#f0c35a' : '#ff7b7b') +
-      '<p class="alt" style="margin:8px 0 0;font-size:12.5px">Hazırlık her gün biraz erir; Milli Savunma kasasından günde ' + mr((v.kurallar || {}).bakim_gunluk) + ' bakım parası çıkar. Kasa yetmezse hazırlık daha hızlı düşer. 40\'ın altında halkın memnuniyeti azalır. Hazırlık yüksekken komşularla gerilim daha çabuk söner.</p></section>' +
+      '<p class="alt" style="margin:8px 0 0;font-size:12.5px">Hazırlık her gün biraz erir; Milli Savunma kasasından günde ' + mr((v.kurallar || {}).bakim_gunluk) + ' bakım parası çıkar. Kasa yetmezse hazırlık daha hızlı düşer. 40\'ın altında halkın memnuniyeti azalır. Hazırlık yüksekken komşularla gerilim daha çabuk söner.</p>' + (window.GNK ? GNK.dugme('ikinci') : '') + '</section>' +
       '<section class="dm-kutu"><h3><span>Tatbikatlar</span><small>Milli Savunma Bakanı</small></h3>' +
       satir('ulusal', 'Ulusal tatbikat', 'Ordunun hazırlığını artırır; bakan yardımcısı da düzenleyebilir.') +
       satir('ortak', 'Ortak tatbikat', 'Müttefik bir ülkeyle yapılır; hazırlık ve o ülkeyle ilişki artar.') +
