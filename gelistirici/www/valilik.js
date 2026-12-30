@@ -577,7 +577,7 @@
       ${KX() ? KX().sekmeler("vl", SEK, akt, "#4C7BD9") : ""}
       ${d.gorevim ? pano("gorev", gorevHtml(masa)) : ""}
       ${d.gorevim ? pano("makam", `<div id="vlAjanda"></div>` + makamHtml(d)) : ""}
-      ${yt && yt.vali ? pano("yetki", `<div id="vlYrdAjanda"></div>` + window.SO_VYT.yetkiHtml(yt)) : ""}
+      ${yt && yt.vali ? pano("yetki", `<div id="vlYrdAjanda"></div>` + (window.ON2 ? ON2.valiYer() : "") + window.SO_VYT.yetkiHtml(yt)) : ""}
       ${yt && yt.bakan ? pano("yasaklar", window.SO_VYT.yasaklarHtml(yt)) : ""}
       ${yt ? pano("il", window.SO_VYT.ilHtml(yt)) : ""}
       ${bv ? pano("butce", butceHtml(butce)) : ""}

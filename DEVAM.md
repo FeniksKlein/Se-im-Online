@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-7 · OYUNCU ÖNERİLERİ 1 (Yönetime Yaz'dan derlenen liste) — Ercan ön izlemeyi gördü, "Yayına al" dedi
+Listenin 14 maddesi onaylı: burada 1–7 ve 9. Sırada paket 2 (11 genel vekâlet, 13 yeni ihaleler, 14 il projeleri) ve paket 3 (17 Genelkurmay; **açmadan önce ekranları Ercan'a bir kez daha gösterilecek**). 8 ve 15 zaten oyundaydı.
+- **1 Yılbaşı hediyesi:** `oyun.hediye` / `hediye_alan`, `hediye_durum`, `hediye_al`. 31.12 18.00 – 02.01 23.59 giren herkese masaya konan kokina (`ust_kokina`; mağazada satılmaz). Para, kıdem, oy yok. Karakteri olmayanın hediyesi bekler, karakteri oluşunca gelir (`hediye_krk` tetiği). Yeni hediye = `oyun.hediye`ye satır.
+- **2 Geç gelen vekil:** salona giren `gk_salon_yoklama` tetiğiyle o gün var yazılır (eskiden 10 günde 21 vekil-gün kaçmıştı). `gk_bugun` kartı; bitişe 20–8 dk kala gelmeyen vekile tek hatırlatma.
+- **3 Toptancı kâr tablosu:** `toptanci_kar` (bugün / 7 gün).
+- **4 Kişiye özel not:** `kisi_notu`, 40 karakter, 300 kişi; yalnız yazan görür. **5** `oyuncu_arama_makam`. **6** valilik belgesi ekranı (`vali_takdir_ver` 09.12'den beri vardı) ve oyuncu kartında `takdir`. **7** %25/%50/%75/Hepsi düğmeleri. **9** `gazete_yazarlar.gunluk_sinir`, `gazete_yazar_sinir`.
+- **İstemci:** `www/oneri_iki.js` (`window.ON2`). **Cron:** `oyuncu-onerileri` (dakikada bir, `oyun.on2_tick`). Canlı migration `oyuncu_onerileri_1a/1b_20261231`; 18 işlevin özeti yerelle eşit.
+- **Sınama:** `test/oyuncu_onerileri_1_sinama.sql`, `test/oyuncu_onerileri_1_arayuz.js` (320/390/430).
+
 ## 31.12.2026 — 2026.12.31-6 · ÖNERİ PAKETİ 4 (33, 44, 58, 25) — Ercan'ın seçtiği 37 maddenin sonu
 Ercan: "Kuaför hariç yayına al." Kuaför (8) YAPILMADI, 49 zaten canlıydı; öbür 35 madde paket 1–4 ile yayında.
 - **33 Devam durumu** (Meclis): `devam_paneli`, `mazeret_bildir/karar`, `devam_hatirlat`. Mazeret en çok 3 gün, ayda 2; 24 saat bakılmazsa kabul. `oyun.mv_izinli` günleri `mv_devamsiz_gunler`, `vekil_devamsizlik` (maaş kesintisi) ve `gk_devam_durumum` içinde sayılmaz. Liste `devam_tablo` 5 dk önbellekli. Hatırlatma 24 saatte bir.

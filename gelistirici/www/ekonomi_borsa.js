@@ -111,11 +111,13 @@ async function borsaSirketEkrani(id){
           <span class="sag">${x.benim ? `<button class="btn tehlike yarim" style="margin:0;padding:8px 12px" onclick="borsaIptal(${x.id})">İptal</button>` : b.aktif && !b.devre_kesici ? `<button class="btn yarim" style="margin:0;padding:8px 12px" onclick="borsaAlModal(${x.id})">Al</button>` : ""}</span></div>`).join("")
         || '<p class="alt">Şu an satışta pay yok.</p>'}</div>
       ${satilabilir > 0 && b.aktif && !b.devre_kesici ? `<div class="kart"><h2>Pay sat</h2><p class="alt">Sahip olduğun %${fmt(b.benim_pay, 2)}; son 24 saatte aldığın ve henüz satılamayan %${fmt(b.kilitli_pay || 0, 2)}; satışta %${fmt(b.benim_satista, 2)}.</p>
-        <div class="alan"><label>Satılacak pay (%)</label><input id="brSatPay" type="number" min="0.1" max="${satilabilir}" step="0.1" value="${Math.min(satilabilir, 5)}"></div>
+        <div class="alan"><label>Satılacak pay (%)</label><input id="brSatPay" type="number" min="0.1" max="${satilabilir}" step="any" value="${Math.min(satilabilir, 5)}"></div>${window.ON2 ? ON2.oranHtml("brSatPay", satilabilir) : ""}<p class="kucuk" id="brSatOzet"></p>
         <div class="alan"><label>%1 pay fiyatı (₺)</label><input id="brSatFiyat" type="number" min="${Math.max(100,Math.round(+b.son*0.90))}" max="${Math.round(+b.son*1.10)}" step="100" value="${Math.max(100, Math.round(+b.son / 100) * 100)}"></div>
         <button class="btn altin" onclick="borsaSat()">Satış emri ver</button></div>` : ""}
       <div class="kart"><h2>Son işlemler</h2>${(b.islemler || []).map(x => `<div class="kv"><span>${tarihSaat(x.zaman)} · %${fmt(x.pay, 2)}<span class="kucuk" style="display:block">${e(x.satici)} → ${e(x.alici)}</span></span><b>${brTL(x.birim)}</b></div>`).join("") || '<p class="alt">Henüz işlem olmadı.</p>'}</div>
       <div class="kart"><h2>Ortaklar</h2>${(b.ortaklar || []).map(o => `<div class="kv"><span>${e(o.kad)}</span><b>%${fmt(o.pay, 2)}</b></div>`).join("")}</div>`, { geri: true });
+    const pg = $("#brSatPay"), fg = $("#brSatFiyat"), oz = $("#brSatOzet");
+    if (pg && fg && oz) { const y = () => { const p = +(pg.dataset.tam || pg.value) || 0; oz.textContent = p > 0 ? `Satılırsa eline yaklaşık ${brTL(p * (+fg.value || 0))} geçer. Elinde %${fmt(Math.max(0, b.benim_pay - p), 2)} kalır.` : ""; }; pg.oninput = fg.oninput = y; y(); }
   } catch (err) { brHata("Borsa", err); }
 }
 function borsaAlModal(emir){
@@ -136,7 +138,7 @@ function borsaAlModal(emir){
   };
 }
 async function borsaSat(){
-  const b = BR.sirket, p = Math.round((+$("#brSatPay").value || 0) * 100) / 100, f = Math.round(+$("#brSatFiyat").value || 0);
+  const b = BR.sirket, tam = +($("#brSatPay").dataset.tam || 0), p = tam > 0 ? tam : Math.round((+$("#brSatPay").value || 0) * 100) / 100, f = Math.round(+$("#brSatFiyat").value || 0);
   try { await API.rpc("borsa_sat", { p_sirket: b.id, p_pay: p, p_birim: f }); toast("Satış emrin borsada."); borsaSirketEkrani(b.id); }
   catch (err) { toast(hataCevir(err.message), true); }
 }

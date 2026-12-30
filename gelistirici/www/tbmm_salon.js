@@ -713,6 +713,7 @@
       if (B.grup_parti) d.push(cip('', esc(B.grup_kisa || '') + ' Grubu adına işlem yetkisi'));
       var dv = S.devam && S.devam.vekil ? S.devam : null, yz = function (n) { return String(Math.round(Number(n || 0) * 10) / 10).replace('.', ','); };
       if (dv && Number(dv.kesinti) > 0) d.push(cip('uy', 'Ödenek kesintisi %' + yz(dv.kesinti)));
+      if (B.vekil && window.ON2) h += ON2.gkHtml(); // 31.12.2026: bu akşam var yazıldın / henüz yok görünüyorsun
       h += '<div class="gk-sk"><div class="ks">TÜRKİYE BÜYÜK MİLLET MECLİSİ</div><div class="kim">' + (pp ? '<div class="pp">' + pp + '</div>' : '') + '<div class="orta"><b>Sayın ' + esc(ad) + '</b><small>' +
         esc(B.vekil ? (v && v.i ? v.i + ' Milletvekili' : 'Milletvekili') : 'Hükümet sıraları') + (parti ? ' · ' + esc(parti.kisa) : '') + '</small></div>' +
         (no ? '<div class="no"><b>' + no + '</b><small>SIRA NO</small></div>' : '') + '</div><div class="gk-dr">' + d.join('') + '</div></div>';

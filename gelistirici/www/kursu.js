@@ -133,6 +133,7 @@
   function gonderiAv(g, kurum, boy) {
     if (!kurum) { var kd = kisiPartiKademe(g); return (kd && partiLogoAv(g.parti, kd, boy)) || av(g.kad, partiRenk(g.parti), boy); }
     if (kurum.tur === 'bakanlik') return bakanlikAv(kurum, boy);
+    if (kurum.tur === 'valilik' && window.ON2 && ON2.amblem(kurum.kimlik)) return ON2.amblem(kurum.kimlik, boy);
     var l = kurum.tur === 'parti' && g.parti && String(g.parti.id) === String(kurum.kimlik) ? partiLogoAv(g.parti, partiKademe(kurum.rol), boy) : null;
     return l || '<span class="kr-kurum-av' + (boy < 30 ? ' kr-kurum-mini' : '') + '" style="width:' + boy + 'px;height:' + boy + 'px">' + esc(String(kurum.ad || 'K').slice(0, 1).toLocaleUpperCase('tr-TR')) + '</span>';
   }

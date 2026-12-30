@@ -3,7 +3,8 @@
 
   // Mevcut oyuncu kartini, ozel mesaj ve engelleme yetkilerini yeniden kullanir.
   const SAYFA_BOYU = 30;
-  let filtre = { ad: "", il: null, parti: null, gosterilen: 0 };
+  const MAKAM = [["", "Tüm oyuncular"], ["mv", "Milletvekili"], ["bel", "Belediye başkanı"], ["vali", "Vali"], ["bakan", "Bakan"], ["elci", "Büyükelçi"], ["gb", "Genel başkan"], ["il_bsk", "İl başkanı"], ["yargic", "Yüksek Mahkeme üyesi"], ["avukat", "Avukat"]];
+  let filtre = { ad: "", il: null, parti: null, makam: "", gosterilen: 0 };
   let istekNo = 0;
   let bekleme = null;
 
@@ -35,7 +36,7 @@
 
   window.oyuncuAramaAc = function (secim) {
     const s = secim || {};
-    filtre = { ad: "", il: gecerliFiltre(s.il), parti: gecerliFiltre(s.parti), gosterilen: 0 };
+    filtre = { ad: "", il: gecerliFiltre(s.il), parti: gecerliFiltre(s.parti), makam: MAKAM.some(m => m[0] === s.makam) ? s.makam : "", gosterilen: 0 };
     clearTimeout(bekleme);
     ++istekNo;
     if (document.getElementById("modal")) modalKapat();
@@ -50,10 +51,11 @@
 
     iskelet("Oyuncu Ara", `
       <div class="kart"><h2>Oyuncu bul</h2>
-        <p class="alt">Kullanıcı adıyla ara; istersen il ve parti seçerek sonuçları daralt. Oyuncuya dokunduğunda profili, mesaj ve engelleme seçenekleri açılır.</p>
+        <p class="alt">Ad soyad ya da kullanıcı adıyla ara; istersen makam, il ve parti seçerek sonuçları daralt. Oyuncuya dokunduğunda profili, mesaj ve engelleme seçenekleri açılır.</p>
         <form id="oaForm">
-          <div class="alan"><label for="oaAd">Kullanıcı adı</label>
+          <div class="alan"><label for="oaAd">Ad soyad ya da kullanıcı adı</label>
             <input id="oaAd" type="search" maxlength="40" placeholder="Örneğin ArvenTora" autocapitalize="off" autocomplete="off" spellcheck="false" value="${e(filtre.ad)}"></div>
+          <div class="alan"><label for="oaMakam">Makam</label><select id="oaMakam">${MAKAM.map(m => `<option value="${m[0]}" ${m[0] === filtre.makam ? "selected" : ""}>${m[1]}</option>`).join("")}</select></div>
           <div class="oa-grid">
             <div class="alan"><label for="oaIl">İl</label><select id="oaIl">
               <option value="">Tüm iller</option>
@@ -78,6 +80,7 @@
     const ad = document.getElementById("oaAd");
     const il = document.getElementById("oaIl");
     const parti = document.getElementById("oaParti");
+    const makam = document.getElementById("oaMakam");
     const liste = document.getElementById("oaListe");
     const daha = document.getElementById("oaDaha");
     const durum = document.getElementById("oaDurum");
@@ -86,6 +89,7 @@
       filtre.ad = ad.value.trim();
       filtre.il = gecerliFiltre(il.value);
       filtre.parti = gecerliFiltre(parti.value);
+      filtre.makam = makam.value;
       ++istekNo;
       clearTimeout(bekleme);
       bekleme = setTimeout(() => getir(false), 260);
@@ -102,24 +106,27 @@
       daha.style.display = "none";
       durum.textContent = devam ? "Diğer oyuncular yükleniyor…" : "Oyuncular aranıyor…";
       try {
-        const veri = await API.rpc("oyuncu_arama", {
+        const veri = await API.rpc(filtre.makam ? "oyuncu_arama_makam" : "oyuncu_arama", {
+          ...(filtre.makam ? { p_makam: filtre.makam } : {}),
           p_aranan: filtre.ad, p_il: filtre.il, p_parti: filtre.parti,
           p_limit: SAYFA_BOYU, p_offset: once
         });
         if (no !== istekNo || !liste.isConnected) return;
         const oyuncular = Array.isArray(veri.oyuncular) ? veri.oyuncular : [];
         const toplam = Number(veri.toplam) || 0;
-        const html = oyuncular.map(k => `
+        const notlu = !devam && window.ON2 && !filtre.makam ? ON2.notBul(filtre.ad).filter(x => !oyuncular.some(k => k.kad === x.kad)) : []; // 31.12.2026: kendi notuna göre bulunanlar
+        const html = notlu.map(x => `
+          <button type="button" class="oa-satir" data-oyuncu-kad="${e(x.kad)}">${typeof portre === "function" ? portre(x.kad, null, 44) : ""}<span class="oa-metin"><span class="oa-ad">${e(x.kad)}</span><span class="on2-not">${e(x.not)}</span></span><span class="oa-ok" aria-hidden="true">›</span></button>`).join("") + oyuncular.map(k => `
           <button type="button" class="oa-satir" data-oyuncu-kad="${e(k.kad)}" aria-label="${e(k.kad)} profilini göster">
             ${typeof portre === "function" ? portre(k.kad, k.parti && k.parti.renk, 44) : amblemKutu(k.parti, 44)}
-            <span class="oa-metin"><span class="oa-ad">${e(k.kad)}</span>
+            <span class="oa-metin"><span class="oa-ad">${e(k.ad || k.kad)}</span>${k.ad ? `<span class="oa-alt" style="display:block">${e(k.kad)}</span>` : ""}${window.ON2 ? ON2.notHtml(k.kad) : ""}
               <span class="oa-alt" style="display:block">${e(k.il_ad)} · ${e(k.parti ? k.parti.kisa : "Bağımsız")}${k.unvan ? ` · ${e(k.unvan)}` : ""}</span></span>
             <span class="oa-ok" aria-hidden="true">›</span>
           </button>`).join("");
         if (devam) liste.insertAdjacentHTML("beforeend", html);
         else liste.innerHTML = html || '<div class="bos">Bu filtrelere uygun oyuncu bulunamadı.</div>';
         filtre.gosterilen = once + oyuncular.length;
-        durum.textContent = toplam ? `${toplam} oyuncudan ${filtre.gosterilen} tanesi gösteriliyor.` : "Eşleşen oyuncu yok.";
+        durum.textContent = toplam ? `${toplam} oyuncudan ${filtre.gosterilen} tanesi gösteriliyor.` : notlu.length ? "Notuna göre bulunanlar gösteriliyor." : "Eşleşen oyuncu yok.";
         daha.style.display = filtre.gosterilen < toplam && oyuncular.length ? "block" : "none";
         if (typeof portreleriTazele === "function") portreleriTazele(liste).catch(() => {});
       } catch (err) {
@@ -142,13 +149,15 @@
       filtre.ad = ad.value.trim();
       filtre.il = gecerliFiltre(il.value);
       filtre.parti = gecerliFiltre(parti.value);
+      filtre.makam = makam.value;
       getir(false);
     });
     ad.addEventListener("input", guncelle);
     il.addEventListener("change", guncelle);
     parti.addEventListener("change", guncelle);
+    makam.addEventListener("change", guncelle);
     document.getElementById("oaTemizle").onclick = () => {
-      ad.value = ""; il.value = ""; parti.value = "";
+      ad.value = ""; il.value = ""; parti.value = ""; makam.value = "";
       guncelle();
     };
     daha.onclick = () => getir(true);

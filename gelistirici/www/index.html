@@ -623,6 +623,7 @@ const YUK = window.YUK = (function(){
   // 27.10.2026: bakanlık masası, devlet bütçesi, cüzdan hareketleri ve şirket inceleme raporu salt okunur
   ["bakanlik_masasi","bakanlik_etkinlikleri","yurutme_butce_masasi","cuzdan_hareketleri","sirket_satis_raporu","ilan_sirket_raporu"].forEach(f => OKU.add(f));
   OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
+  ["hediye_durum","gk_bugun","toptanci_kar","kisi_notlarim","oyuncu_arama_makam","vali_yetki_masa"].forEach(f => OKU.add(f)); // 31.12.2026: oyuncu önerileri
   ["carsi_vitrin","carsi_garaj"].forEach(f => OKU.add(f)); // 30.12.2026: Çarşı (carsi_vitrin yalnız önbellek yazar)
   ["cicek_vitrin","cicek_kapi","cicek_giden","cicek_kampanyalar","cicek_dukkanim","cicek_ozet","cicek_gelen"].forEach(f => OKU.add(f)); // 30.12.2026: Çiçekçi (cicek_ozet yalnız önbellek, cicek_gelen yalnız görüldü işareti yazar)
   ["devir_ozet","devir_torenler","devir_toren","devir_defterler","devir_defter","dizi_durum","dizi_bitti"].forEach(f => OKU.add(f)); // 30.12.2026: Devir Teslim, Ankara Koridorları (STABLE; dizi_bitti yalnız izledim işareti)
@@ -3267,6 +3268,7 @@ async function oyuncuKart(kad){
     ${kim && kim.aktif && (k.makamlar || k.unvan) ? `<div class="kucuk" style="margin-top:4px">${AKTIF_YAZI[kim.aktif] || ""}</div>` : ""}
     ${(k.rozetler || []).length || (k.itibar && k.itibar.toplam) || k.borclu || k.pasif ? `<div class="rozetler">${k.pasif ? `<span class="rozet" title="7 günden uzun süredir oyuna girmiyor; oyuna girdiği an kalkar">Pasif oyuncu</span>` : ""}${k.borclu ? `<span class="rozet kirmizi" title="Kredi borcunu ödemediği için yasal takipte">Takipteki borçlu</span>` : ""}${(k.rozetler || []).map(r => `<span class="rozet altin" title="${e(r.aciklama)}">★ ${e(r.ad)}</span>`).join("")}${itibarCip(k.itibar)}</div>` : ""}
     ${k.evi ? `<div class="kucuk" style="margin-top:6px">${e(k.evi)} ilinde kiralık evde oturuyor</div>` : ""}
+    ${window.ON2 ? ON2.kart(k) : ""}
     ${(k.karneler || []).length ? `<div class="kart" style="margin-top:12px"><h2>Vaat karnesi</h2>${k.karneler.map(karneHtml).join("")}<div class="kucuk" style="margin-top:6px">Seçimde verdiği ölçülebilir vaatleri görevdeyken yerine getirip getirmediği her gün otomatik kontrol edilir.</div></div>` : ""}
     <div class="kart" style="margin-top:12px"><h2>Siyasi geçmiş</h2>${k.gecmis.map(g => `<div class="kv"><span class="k">${e(g.makam)}</span><span class="v kucuk">${tarih(g.bas)}${g.bit ? " – " + tarih(g.bit) : " – görevde"}</span></div>`).join("") || `<div class="alt">Henüz görev almadı.</div>`}
       <div class="kucuk" style="margin-top:6px">Katılım: ${tarih(k.katilim)}</div></div>

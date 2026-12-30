@@ -267,7 +267,7 @@
       (sec ? '<span class="sh-k-kutu" aria-hidden="true">' + (secili ? I_SEC_TIK : '') + '</span>' : '') +
       '<span class="sh-k-av' + (aktifMi(x) ? ' cev' : '') + '">' + av(x.kad, renk, 54) + '</span>' +
       '<span class="sh-k-orta"><span class="sh-k-ust"><b>' + esc(adG(x)) + '</b>' + nickH(x) + nisan(x.unvan) + '<time>' + esc(listeZaman(x.zaman)) + '</time></span>' +
-      '<span class="sh-k-alt"><span class="sh-k-m">' + onizleme(x) + '</span>' + (yeni ? '<i class="sh-k-say">' + (yeni > 99 ? '99+' : yeni) + '</i>' : '') + '</span>' +
+      (window.ON2 ? ON2.notHtml(x.kad) : '') + '<span class="sh-k-alt"><span class="sh-k-m">' + onizleme(x) + '</span>' + (yeni ? '<i class="sh-k-say">' + (yeni > 99 ? '99+' : yeni) + '</i>' : '') + '</span>' +
       (x.unvan ? '<span class="sh-k-unv">' + esc(x.unvan) + (x.parti && x.parti.kisa ? ' · ' + esc(x.parti.kisa) : '') + '</span>' : '') + '</span></button>';
   }
   function hikayeler(liste) {
@@ -295,7 +295,7 @@
     if (!dm.length) return bosDm();
     var liste = dmSirala(dm).filter(function (x) {
       if (ST.yalnizYeni && !n(x.okunmamis)) return false;
-      return !q || String(x.kad).toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.ad || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.son || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.unvan || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0;
+      return !q || String(x.kad).toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.ad || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.son || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || String(x.unvan || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0 || (window.ON2 && ON2.not(x.kad).toLocaleLowerCase('tr-TR').indexOf(q) >= 0);
     });
     var yeni = dm.filter(function (x) { return n(x.okunmamis) > 0; }).length;
     var cevSay = dm.filter(aktifMi).length;
@@ -456,7 +456,7 @@
     }
   }
   async function veriGetir() {
-    var r = await Promise.all([API.rpc('ozel_liste'), API.rpc('sohbet_ozet'), API.rpc('sohbet_grup_kesfet', { p_ara: null, p_limit: 30 }).catch(function () { return null; }), window.ONP ? ONP.sohbetAl() : null]);
+    var r = await Promise.all([API.rpc('ozel_liste'), API.rpc('sohbet_ozet'), API.rpc('sohbet_grup_kesfet', { p_ara: null, p_limit: 30 }).catch(function () { return null; }), window.ONP ? ONP.sohbetAl() : null, window.ON2 ? ON2.notAl() : null]);
     ST.dm = Array.isArray(r[0]) ? r[0] : []; ST.oz = r[1] || { kanallar: [] }; ST.kesfet = r[2] || ST.kesfet || null;
     modSekmeYokla();
     try { SON_SOHBET_OZET(ST.oz); } catch (e) {}
@@ -609,6 +609,7 @@
       '<div class="sh-es-grup">' +
       '<button type="button" class="sh-es" data-es="ac">' + I.yeni + '<span>Konuşmayı aç</span></button>' +
       (window.ONP ? '<button type="button" class="sh-es" data-es="ust">' + ONP.igne + '<span>' + (ONP.ustMu('ozel:' + kad) ? 'Sabitlemeyi kaldır' : 'En üste sabitle') + '</span></button>' : '') +
+      (window.ON2 ? '<button type="button" class="sh-es" data-es="not">' + I.yeni + '<span>' + (ON2.not(kad) ? 'Notumu değiştir' : 'Kişiye özel not ekle') + '</span></button>' : '') +
       '<button type="button" class="sh-es" data-es="sec">' + I_SEC_TIK + '<span>Birden fazla seç</span></button>' +
       '<button type="button" class="sh-es kirmizi" data-es="sil">' + I_COP + '<span>Konuşmayı sil<small class="sh-es-alt">Yalnız senin kutundan silinir</small></span></button>' +
       '</div><button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');
@@ -617,6 +618,7 @@
       var k = b.getAttribute('data-es'); modalKapat();
       if (k === 'ac') ekranAc(function () { return ozelEkrani(kad); });
       else if (k === 'ust') ONP.ustDegis('ozel:' + kad).then(function () { govdeTazele(true); });
+      else if (k === 'not') ON2.notYaz(kad, function () { govdeTazele(true); });
       else if (k === 'sec') { ST.sec = {}; ST.sec[secAnahtar(kad)] = kad; govdeTazele(true); }
       else if (k === 'sil') sohbetiSil(kad, ad);
     });
@@ -1337,6 +1339,7 @@
       av: '<span class="shk-av' + (aktifMi(bilinen.kad ? bilinen : { kad: kad }) ? ' cev' : '') + '" id="shkAv">' + av(kad, bilinen.parti && bilinen.parti.renk, 40) + '</span>',
       alt: durumYazi(bilinen.aktif || kimlikAktif(kad), bilinen.unvan),
       sag: '<button type="button" class="shk-b" id="shkKart" aria-label="Oyuncu kartı">' + I.kart + '</button><button type="button" class="shk-b" id="dmMenu" aria-label="Seçenekler">' + I.menu + '</button>' });
+    if (window.ON2) ON2.sohbetBaslik(kad);
     var S = { ozel: true, kad: kad, ad: bilinen.ad || null, liste: [], sonId: null, okunduSon: null, bekleyen: 0,
       bosHtml: '<div class="shm-bos">' + av(kad, bilinen.parti && bilinen.parti.renk, 76) + '<b>' + esc(bilinen.ad || kad) + '</b><p>Bu konuşma yalnızca ikinizin arasında. Selam vererek başla.</p><div class="shm-hizli">' +
         ['Merhaba 👋', 'İttifak konuşalım mı?', 'Tebrikler! 🎉'].map(function (t) { return '<button type="button" data-hizli="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div></div>' };
@@ -1401,7 +1404,7 @@
   function dmMenu(kad) {
     var sat = function (k, ik, ad, cls) { return '<button type="button" class="sh-es' + (cls ? ' ' + cls : '') + '" data-es="' + k + '">' + ik + '<span>' + ad + '</span></button>'; };
     var md = modal('<div class="sh-sayfa"><div class="sh-sayfa-kisi">' + av(kad, null, 56) + '<b>' + esc(kad) + '</b></div>' +
-      '<div class="sh-es-grup">' + sat('kart', I.kart, 'Oyuncu kartı') + (typeof window.kursuProfilEkrani === 'function' ? sat('kursu', I.kursu, 'Kürsü profili') : '') + (window.ONP ? sat('ust', ONP.igne, ONP.ustMu('ozel:' + kad) ? 'Sabitlemeyi kaldır' : 'Sohbeti en üste sabitle') : '') + '</div>' +
+      '<div class="sh-es-grup">' + sat('kart', I.kart, 'Oyuncu kartı') + (typeof window.kursuProfilEkrani === 'function' ? sat('kursu', I.kursu, 'Kürsü profili') : '') + (window.ONP ? sat('ust', ONP.igne, ONP.ustMu('ozel:' + kad) ? 'Sabitlemeyi kaldır' : 'Sohbeti en üste sabitle') : '') + (window.ON2 ? sat('not', I.yeni, ON2.not(kad) ? 'Notumu değiştir' : 'Kişiye özel not ekle') : '') + '</div>' +
       '<div class="sh-es-grup">' + sat('sohbetSil', I_COP, 'Konuşmayı sil', 'kirmizi') + sat('engel', I.engel, 'Engelle', 'kirmizi') + sat('sikayet', I.bayrak, 'Oyuncuyu şikâyet et', 'kirmizi') + '</div>' +
       '<button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');
     avTazele(md);
@@ -1410,6 +1413,7 @@
       var k = b.getAttribute('data-es');
       if (k === 'vaz') modalKapat();
       if (k === 'ust') { modalKapat(); ONP.ustDegis('ozel:' + kad); }
+      if (k === 'not') ON2.notYaz(kad, function () { ON2.sohbetBaslik(kad); });
       if (k === 'kart') { modalKapat(); oyuncuKart(kad); }
       if (k === 'kursu') { modalKapat(); ekranAc(function () { return window.kursuProfilEkrani(kad); }); }
       if (k === 'sikayet') sikayetModal('oyuncu', null, kad, null);

@@ -839,7 +839,7 @@
     var ust = s.varlik === "sirket" ? x.ad + " · şirketin tamamı" : s.varlik === "hisse" ? x.ad + " · hisse satışı" : MEDYA[s.varlik] ? x.ad + " · " + MEDYA[s.varlik].ek(x) : (x.tip === "daire" ? "Daire" : x.tip === "dukkan" ? "Dükkân" : "Arsa") + " · " + x.il + " · " + x.alan_m2 + " m²";
     h += '<div class="im-varlik" style="border-top:0;padding-top:0"><span class="im-vk2">' + gorsel(s.varlik === "tapu" || s.varlik === "bolum" ? x.tip : s.varlik, x.id, F.pay) + '</span><span class="im-vo"><b>' + esc(ust) + '</b><small><button type="button" class="im-link" onclick="geriGit()">Başka varlık seç</button></small></span></div>';
     if (s.varlik === "hisse") {
-      h += '<div class="alan"><label for="ivPay">Satılacak pay (%) · en fazla ' + payYaz(x.kullanilabilir) + '</label><input id="ivPay" inputmode="decimal" value="' + String(F.pay).replace(".", ",") + '" oninput="imIvPay(this.value)"></div>';
+      h += '<div class="alan"><label for="ivPay">Satılacak pay (%) · en fazla ' + payYaz(x.kullanilabilir) + '</label><input id="ivPay" inputmode="decimal" value="' + String(F.pay).replace(".", ",") + '" oninput="imIvPay(this.value)"></div>' + (window.ON2 ? ON2.oranHtml('ivPay', x.kullanilabilir) : '');
     }
     h += '<div class="alan"><label for="ivFiyat">Fiyat (₺)</label><input id="ivFiyat" inputmode="numeric" value="' + sayi(F.fiyat) + '" oninput="imIvAlan(\'fiyat\',this.value)"></div>';
     h += '<p class="im-ipucu" id="ivBant">' + bantMetni(b) + '</p>';

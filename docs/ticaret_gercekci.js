@@ -792,7 +792,7 @@ async function tcToptanciDoldur(){
    el.innerHTML='<b>🏪 Toptancı Hali</b>'+(o.acik?' <small class="tc-not" style="display:inline">· açık, kendiliğinden çalışır</small>':' <small class="tc-not" style="display:inline">· şu anda kapalı</small>')+
     '<div class="tc-ozet-izgara" style="margin-top:8px"><div><small>Son 7 gün</small><b>'+tm(String(Number(g.adet)||0))+' satış</b></div><div><small>Toplam</small><b>'+money(g.ciro)+'</b></div></div>'+
     '<p class="tc-not">'+tm(String(o.bekleme_saat||3))+' saat satılmayan stoğunu maliyetinin %'+tm(String(o.marj||15))+' üstüne alır; haftalık kâr hakkın bitince maliyetine alır, böylece paran stokta kilitli kalmaz. Daha çok kazanmak için toptan fiyatını marketlerin alabileceği düzeyde tut.'+
-    (son?'<br>Son alım: '+tm(son.aciklama||"")+' · '+date(son.zaman):'')+'</p>';
+    (son?'<br>Son alım: '+tm(son.aciklama||"")+' · '+date(son.zaman):'')+'</p>'+(window.ON2?ON2.toptDugme(id):'');
   }catch(_){el.remove();}
  }
 }
