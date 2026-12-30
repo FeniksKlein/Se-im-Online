@@ -54,6 +54,7 @@
   /* İşlem Bul: kullanıcı hangi sekmede olduğuna bakmadan doğru işleme ulaşır. */
   var aramaIndeksi = {
     adliye:[
+      ["👩‍⚖️","Avukat ol","Hukuk Akademisi kaydı, sınav, staj ve ruhsat","avukatOlAc()","avukat nasıl olunur olurum olmak ruhsat ve eğitim hukuk akademisi kayıt sınav staj baro"],
       ["⚖️","Dava aç","Avukatla dava başvurusu, delil ve davalı","adlDavaModal()","mahkeme hukuk dava aç"],
       ["📂","Açık davalar","Devam eden yargılama ve duruşmalar","soMenuSec('adliye','acik')","dava dosya duruşma"],
       ["📜","Biten davalar","Kararlar ve kapanan dosyalar","soMenuSec('adliye','biten')","sonuç kesin hüküm"],
@@ -357,10 +358,11 @@
           link("📂","Açık davaları gör","Devam eden duruşmalar ve dosyalar.","soMenuSec('adliye','acik')")]);
         z+=blok.mahkeme.join("")||bos("Mahkeme paneli yüklenemedi.");
       }else if(s==="avukatlar"){
-        z=baslik("Avukatlar ve ruhsat","Ruhsat, kontenjan, hukuk akademisi, baro sicili ve gerçek dava başarıları.")
-          +grids([link("🏛️","Türkiye Barosu","Levhaya kayıt, disiplin ve adli yardım.","soMenuSec('adliye','baro')"),
-            link("🏢","Avukat ofisleri","Hukuk bürolarını ve kendi ofisini yönet.","soMenuSec('adliye','ofisler')")])
-          +(blok.avukatlar.join("")||bos("Avukatlık bilgileri şu anda getirilemiyor."));
+        z=""
+          // 30.12.2026 (Destek #4303): önce oyuncunun kendi adımı; Baro kısayolu üstteyken Baro ↔ Avukatlar arasında dönülüyordu
+          +(blok.avukatlar.join("")||bos("Avukatlık bilgileri şu anda getirilemiyor."))
+          +grids([link("🏢","Avukat ofisleri","Hukuk bürolarını ve kendi ofisini yönet.","soMenuSec('adliye','ofisler')"),
+            link("🏛️","Türkiye Barosu","Levhaya kayıt, disiplin ve adli yardım.","soMenuSec('adliye','baro')")]);
       }else if(s==="ofisler"){
         z=baslik("Avukat ofisleri","Bürolar, çalışan avukatlar ve temsil hizmetleri.")
           +grids([link("➕","Hukuk bürom / büro aç","Ruhsatın ve baro kaydın uygunsa büro işlemlerini yürüt.","soMenuGit('avukatBuroPanel')"),
@@ -376,11 +378,11 @@
       }else if(s==="baro"){
         z=baslik("Türkiye Barosu","Levhaya kayıt, meslek örgütü, avukatlık ve adli yardım.")
           +grids([link("🏛️","Baro binasına gir","Üyeysen pano, seçim, disiplin ve aidat işlemleri.","soMenuGit('baroAc')"),
-             link("⚖️","Ruhsat ve kontenjan","Akademi, sınav, ruhsat başvurusu.","soMenuSec('adliye','avukatlar')")])
+             link("⚖️","Avukat ol: ruhsat ve eğitim","Akademi kaydı, sınav, ruhsat başvurusu.","soMenuSec('adliye','avukatlar')")])
           +(blok.baro.join("")||bos("Baro verisi şu anda yüklenemedi."));
       }
-      if(gecerli("adliye",no))ciz("adliye",'<div class="so-menu-hero"><h2>'+esc(adliyeSekmeleri.find(function(x){return x[0]===s;})[1])+'</h2>'
-        +'<p>İlgili bütün kayıtlar ve işlemler bu bölümde.</p></div>'+z);
+      if(gecerli("adliye",no))ciz("adliye",(s==="avukatlar"?z:'<div class="so-menu-hero"><h2>'+esc(adliyeSekmeleri.find(function(x){return x[0]===s;})[1])+'</h2>'
+        +'<p>İlgili bütün kayıtlar ve işlemler bu bölümde.</p></div>'+z));   // Avukatlar: kayıt düğmesi küçük telefonda da ilk ekranda kalsın diye başlık yok
     }catch(err){
       if(gecerli("adliye",no))ciz("adliye",kart("Adliye yüklenemedi",'<p class="alt">'+esc(typeof hataCevir==="function"?hataCevir(err.message):err.message)+'</p>'
         +'<button class="btn ikinci" onclick="adliyeEkrani()">Yeniden dene</button>'));

@@ -69,6 +69,7 @@
     meclis: ["Meclis'e git", function () { sekme("meclis"); }],
     harita: ["Türkiye haritasını aç", function () { sekme("harita"); }],
     adliye: ["Adliye'ye git", function () { sekme("adliye"); }],
+    avukatol: ["Avukat olma adımlarını aç", function () { var f = fn("avukatOlAc"); if (f) f(); else sekme("adliye"); }],
     dernek: ["Derneklere git", function () { sekme("dernek"); }],
     ben: ["Profilime git", function () { sekme("ben"); }],
     yonetim: ["Yönetime yaz", function () { var y = fn("yonetimeYazEkrani"), e = fn("ekranAc"); if (y && e) e(function () { return y(); }); else sekme("ben"); }],
@@ -329,6 +330,12 @@
     "Küfür, hakaret, dolandırıcılık ya da hile: Profil › “Yardım ve destek · Yönetime yaz”. Bir görevli seninle özel olarak ilgilenir.",
     "Oyun içi hukuk yolu: Menü › Adliye'den avukat tutup dava açabilirsin."
   ], "Menü › Profilim › Yönetime yaz · Menü › Adliye", "yonetim", "şikayet dava haksızlık küfür hakaret dolandırıldım ihbar avukat mahkeme", ["adliye", "sohbet"], "adliye");
+  S("avukat", "devlet", "Nasıl avukat olurum?", [
+    "Adliye › Avukatlar bölümünün en üstündeki “Hukuk Akademisine kaydol” düğmesine dokun. Kayıt ücretsizdir.",
+    "Hesabın 7 günü doldurunca 20 soruluk sınava gir; en az 16 doğru yap. Ders notları aynı yerdedir.",
+    "İki staj vakasını çöz, sonra ruhsat başvurusu yap. Kontenjanda yer varsa ruhsatın hemen verilir; harç o sırada cüzdanından alınır.",
+    "Ruhsatın çıkınca Türkiye Barosu levhasına kaydol."
+  ], "Adliye › Avukatlar", "avukatol", "avukat nasıl olunur olurum olmak ruhsat ve eğitim hukuk akademisi kayıt kaydol sınav staj baro", ["adliye"]);
   S("dernek", "devlet", "Dernek ne işe yarar?", [
     "Dernekler basın açıklaması yapar, protesto düzenler, bağış toplar, partilere ve adaylara destek verir.",
     "Bir derneğe üye olmak ücretsizdir; kurmak için Vatandaş statüsü gerekir."

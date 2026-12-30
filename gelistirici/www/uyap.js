@@ -181,8 +181,8 @@ function uyapHtml(){
  var h='<div class="uy-ust"><div class="uy-logo"><i>⚖️</i><div><b>UYAP</b><small style="margin:0">Avukat Portalı · Av. '+es(a.ad||a.kad||"")+'</small></div></div>'+
   '<small>Bütün dosyaların, süreler, tebligatlar ve dilekçeler tek yerde.</small><div class="uy-rozetler">'+roz+'</div></div>';
  if(!a.ruhsatli){
-  return h+'<div class="kart"><h3>UYAP yalnız avukatlar içindir</h3><p class="alt">Avukatlık ruhsatı almak için Adliye › Avukatlık bölümünden sınava gir; ardından Türkiye Barosu levhasına kaydol. Bakanlık adına işlem yapıyorsan Bakanlık Hukuk Müşavirliği ekranını kullan.</p>'+
-   '<div class="uy-dug"><button class="btn ikinci" onclick="geriGit&&geriGit()">Adliye\'ye dön</button></div></div>';
+  return h+'<div class="kart"><h3>UYAP yalnız avukatlar içindir</h3><p class="alt">Avukatlık ruhsatı almak için önce Hukuk Akademisi’ne kaydol, sınavı ve stajı geç; ardından Türkiye Barosu levhasına kaydol. Bakanlık adına işlem yapıyorsan Bakanlık Hukuk Müşavirliği ekranını kullan.</p>'+
+   '<div class="uy-dug"><button class="btn altin" onclick="avukatOlAc()">Avukat olma adımlarına git</button><button class="btn ikinci" onclick="geriGit&&geriGit()">Geri dön</button></div></div>';
  }
  if(a.engel)h+='<div class="kart"><p class="alt" style="color:#ff8a7d"><b>Uyarı:</b> '+es(a.engel)+'</p></div>';
  else if(a.buro_engel&&!v.kadro)h+='<div class="kart"><p class="alt"><b>Not:</b> '+es(a.buro_engel)+'</p></div>';

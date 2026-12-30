@@ -28,6 +28,17 @@ function avukatKart(a){
   +'<div class="kucuk">'+h(a.burosu||'Bağımsız avukat')+' · '+Number(a.tamamlanan)+' sonuçlanan · '+Number(a.kazanilan)+' kazanılan'+disiplinRozet(a.disiplin)+'</div>'
   +'<div class="kucuk">Başarı: '+(a.oran==null?'Henüz kesinleşmiş dava yok':'%'+h(a.oran))+(a.ruhsat_at?' · Ruhsat: '+h(stamp(a.ruhsat_at)):'')+'</div></div></div>';
 }
+const AV_ILK=20;
+function avukatListe(l){
+ return l.slice(0,AV_ILK).map(avukatKart).join('')
+  +(l.length>AV_ILK?'<details><summary style="cursor:pointer;font-weight:700;font-size:14px;min-height:44px;display:flex;align-items:center">Kalan '+(l.length-AV_ILK)+' avukatı göster</summary>'+l.slice(AV_ILK).map(avukatKart).join('')+'</details>':'');
+}
+// Baro, UYAP, yardım ve aramadan doğrudan "avukat ol" adımlarına (Adliye › Avukatlar, kartın başı)
+window.avukatOlAc=function(){
+ if(typeof window.soMenuSec!=='function')return sekmeAc('adliye');
+ if(D.sekme!=='adliye'||(D.yigin||[]).length)sekmeAc('adliye');
+ window.soMenuSec('adliye','avukatlar');
+};
 function kontenjanHtml(s){
  const kb=s.kontenjan_bilgi||{},kota=Number(s.kontenjan)||0,aktif=Number(s.aktif_avukat)||0,dol=kota?Math.min(100,Math.round(aktif*100/kota)):100;
  const formul=kb.elle!=null?'Yönetici sabit kontenjan belirledi: '+h(kb.elle)
@@ -85,9 +96,10 @@ function ruhsatDurumHtml(s){
 }
 const OLAY={basvuru:'Başvuru',aktif:'Ruhsat',askida:'Askı',yenileme:'Yenileme',sinav:'Sınav',baro_kayit:'Baro',baro_ayrildi:'Baro',baro_silindi:'Baro',baro_baskan:'Baro',disiplin:'Disiplin'};
 function hukukCiz(s,primler){
- let z='<div class="kart"><h2>⚖️ Avukatlık ve Kontenjan</h2><p class="alt">Yol: Hukuk Akademisi (ilk günden katılabilirsin) → hesap 7 günü doldurunca 20 soruluk sınav (16 doğru) → iki staj vakası → kontenjanlı ruhsat → Türkiye Barosu levhasına kayıt. Hukuki savunmayı yalnız ruhsatlı, baroya kayıtlı ve dosyaya vekâlet almış avukat sunar.</p>';
- z+=kontenjanHtml(s);
- z+='<div style="margin-top:10px">'+ruhsatDurumHtml(s)+'</div>';
+ let z='<div class="kart"><h2>⚖️ Avukatlık ve Kontenjan</h2>';
+ // 30.12.2026 (Destek #4303): kayıt/sınav/ruhsat düğmesi kartın başında, kontenjan sayıları altında
+ z+='<div id="avukatAdimim" style="margin:10px 0 14px">'+ruhsatDurumHtml(s)+'</div>';
+ z+='<p class="alt">Yol: Hukuk Akademisi (ilk günden katılabilirsin) → hesap 7 günü doldurunca 20 soruluk sınav (16 doğru) → iki staj vakası → kontenjanlı ruhsat → Türkiye Barosu levhasına kayıt. Hukuki savunmayı yalnız ruhsatlı, baroya kayıtlı ve dosyaya vekâlet almış avukat sunar.</p>'+kontenjanHtml(s);
  if(s.yonetici)z+='<button class="btn ikinci" style="margin-top:10px" onclick="avukatKontenjanAyar()">⚙️ Kontenjan ayarı (yönetici)</button>';
  if((s.gecmis||[]).length)z+='<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Ruhsat geçmişim</summary>'
   +s.gecmis.map(g=>'<div class="liste-satir"><div class="orta"><b>'+h(OLAY[g.olay]||g.olay)+'</b><div class="kucuk">'+h(g.aciklama)+' · '+h(stamp(g.zaman))+'</div></div></div>').join('')+'</details>';
@@ -95,7 +107,7 @@ function hukukCiz(s,primler){
  if((primler||[]).length)z+='<div class="kart"><h3>Dava kazanma primi hesaplarım</h3>'+(primler||[]).map(k=>'<div class="liste-satir"><div class="orta"><b>Dava #'+k.dava+' · '+money(k.prim)+' prim</b><div class="kucuk">Ödenen: '+money(k.odenen)+' · Kalan: '+money(k.kalan)+' · '+h(k.muvekkil)+'</div></div>'+(k.ben_avukatim&&k.kalan>0?'<button class="btn ikinci" style="width:auto" onclick="avukatPrimTahsil('+k.id+')">Prim tahsil et</button>':'')+'</div>').join('')+'</div>';
  if(s.benim_burom)z+='<div class="kart"><h3>Hukuk bürom</h3><b>'+h(s.benim_burom.ad)+'</b>'+islemButon('Avukat davet et','"avukatDavet('+Number(s.benim_burom.id)+')"')+'</div>';
  const avukatlarHtml='<div class="kart"><h3>Avukatlar ('+(s.avukatlar||[]).length+')</h3><p class="alt">Başarı oranı yalnız kesinleşmiş, düşmemiş gerçek davalardan hesaplanır. Disiplin cezaları Türkiye Barosu kararlarıdır.</p>'
- +(s.avukatlar||[]).map(avukatKart).join('')+(!(s.avukatlar||[]).length?'<p class="alt">Henüz ruhsatlı avukat yok.</p>':'')+'</div>';
+ +avukatListe(s.avukatlar||[])+(!(s.avukatlar||[]).length?'<p class="alt">Henüz ruhsatlı avukat yok.</p>':'')+'</div>';
  const burolarHtml='<div class="kart"><h3>Hukuk büroları</h3>'
  +(s.burolar||[]).map(b=>'<div class="liste-satir"><div class="orta"><b>'+h(b.ad)+'</b><div class="kucuk">'+h(b.sehir_kisa||b.sehir)+' · Kurucu: '+h(b.kurucu)+' · '+b.uye_sayi+' avukat</div></div></div>').join('')
  +(!(s.burolar||[]).length?'<p class="alt">Henüz hukuk bürosu açılmamış.</p>':'')+'</div>';
@@ -103,7 +115,8 @@ function hukukCiz(s,primler){
  const ucretHtml=Array.isArray(s.kurum_ucretleri)?'<div class="kart" id="kurumAvukatUcret"><h3>Kurumların avukat ücretleri</h3>'
  +s.kurum_ucretleri.map(k=>'<div class="liste-satir"><div class="orta" style="min-width:0"><b>'+h(k.kurum)+'</b><div class="kucuk">'+h(k.avukat)+'</div></div><div style="text-align:right;flex:0 0 auto"><b>'+(Number(k.ucret)>0?money(k.ucret):'Ücretsiz')+'</b><div class="kucuk">'+h(k.birim)+'</div></div></div>').join('')
  +(!s.kurum_ucretleri.length?'<p class="alt">Şu anda avukatı olan kurum yok.</p>':'')+'</div>':'';
- return avukatlarHtml+burolarHtml+ucretHtml+z;
+ // 30.12.2026: oyuncunun kendi adımı önce; uzun avukat listesi en sonda (183 avukatta düğme 26 ekran aşağıda kalıyordu)
+ return z+burolarHtml+ucretHtml+avukatlarHtml;
 }
 // Mahkeme ve dava açma düğmesi en üstte kalır; meslek bölümü tam onların altına girer.
 function meslekYerlestir(govde,panel){

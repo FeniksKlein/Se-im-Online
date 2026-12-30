@@ -32,7 +32,7 @@ function baroKart(d){
    +(d.benim_durum==='silindi'?'<p class="alt" style="color:var(--warn)">Aidat borcu nedeniyle levhadan silinmiştin; yeniden kaydolabilirsin.</p>':'')
    +'<button class="btn altin" onclick="baroKaydol()">Levhaya kaydol</button>';
  }else{
-  z+='<p class="alt" style="margin-top:8px">🔒 Baro binasına yalnız ruhsatlı ve levhaya kayıtlı avukatlar girebilir. Avukat olmak için aşağıdaki Hukuk Akademisi adımlarını tamamla ve kontenjandan ruhsat al.</p>';
+  z+='<p class="alt" style="margin-top:8px">🔒 Baro binasına yalnız ruhsatlı ve levhaya kayıtlı avukatlar girebilir. Avukat olmak için Hukuk Akademisi adımlarını tamamla ve kontenjandan ruhsat al.</p><button class="btn altin" onclick="avukatOlAc()">Avukat olma adımlarına git</button>';
  }
  return z+'</div>';
 }
@@ -63,7 +63,7 @@ async function baroEkrani(){
  let d;
  try{const [x,isl]=await Promise.all([RPC('baro_durum'),RPC('hukuk_islerim').catch(()=>null)]);d=x;d.isler=isl;if(isl)window.HUKUK_ISLER=isl;SON=d;}catch(err){iskelet('Türkiye Barosu','<div class="bos">'+h(typeof hataCevir==='function'?hataCevir(err.message):err.message)+'</div>',{geri:true});return;}
  if(!d.icerde){iskelet('Türkiye Barosu','<div class="kart"><h2>🔒 Kapı kapalı</h2><p class="alt">Bu binaya yalnız ruhsatlı ve Türkiye Barosu levhasına kayıtlı avukatlar girebilir.</p>'
-  +(d.kayit_olabilir?'<button class="btn altin" onclick="baroKaydol()">Levhaya kaydol</button>':'<button class="btn ikinci" onclick="geriGit()">Adliye\'ye dön</button>')+'</div>',{geri:true});return;}
+  +(d.kayit_olabilir?'<button class="btn altin" onclick="baroKaydol()">Levhaya kaydol</button>':'<button class="btn altin" onclick="avukatOlAc()">Avukat olma adımlarına git</button><button class="btn ikinci" onclick="geriGit()">Geri dön</button>')+'</div>',{geri:true});return;}
  const sek=[['pano','Pano'],['davalar','Davalar'],['levha','Levha'],['secim','Seçim'],['disiplin','Disiplin'],['hesap','Hesabım']];
  const bekAdli=(d.adli_yardim||[]).filter(x=>x.durum==='bekliyor').length, bekDis=(d.disiplin||[]).filter(x=>x.karar_verebilirim).length;
  const bekIs=((d.isler||{}).acik||[]).length+((d.isler||{}).ustlendigim||[]).filter(j=>j.durum==='vekil_atandi').length;

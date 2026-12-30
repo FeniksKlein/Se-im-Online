@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-7 · AVUKAT OLMA YOLU: KAYIT DÜĞMESİ EN ÜSTTE (Destek #4303; Ercan: "Bunu düzelt yayına al")
+- **Şikâyet:** "Ruhsat ve eğitim kısmına basınca döngüye giriyor, ulaşamıyorum." 30.12'de Hukuk Akademisi'ne kendiliğinden kaydolan olmadı.
+- **Sebep:** ekran donmuyordu, sunucu da sağlamdı. Adliye › Avukatlar'da "Hukuk Akademisine kaydol" düğmesi 183 avukatlık listenin ALTINDA kalmıştı (390 pikselde 20.720 px aşağıda). Ekranın başındaki "Türkiye Barosu" ile Baro'daki "Ruhsat ve kontenjan" birbirine gönderiyordu; Baro kapısı ve UYAP da yalnız "Adliye'ye dön" diyordu.
+- **Kesin olmayan:** #4303'ün son 48 saatlik kaydında Adliye isteği yok; hangi düğmeye bastığı bilinmiyor (o adda bir düğme oyunda yoktu). 30.12 değişikliklerinin hiçbiri bu ekrana dokunmadı.
+- **Çözüm:** oyuncunun kendi adımı (kayıt, sınav, staj, ruhsat) kartın başında; avukat listesi en sonda, ilk 20 kişi + "Kalan N avukatı göster". `window.avukatOlAc()` tek giriş: Baro kartı, Baro kapısı, UYAP, menü araması ("Avukat ol"), yardım cevabı ("Nasıl avukat olurum?").
+- **Kural:** oyuncu sayısıyla büyüyen liste, oyuncunun yapacağı işin üstüne konmaz.
+- **Test:** `avukat_ol_arayuz.js` (390/320/430, kayıtsız oyuncu, 183 avukat, 9 yol, kayıt sonrası sınav) TAMAM; `hukuk_burolari`, `adliye_delil`, `meydan` TAMAM. Eski sürümde de aynı yerde kalanlar: baro, avukat_zorunlu, yardim_merkezi, alt_menu, menu_sade.
+
 ## 30.12.2026 — 2026.12.30-6 · GERİ DÜĞMESİ KAYDIRINCA KAYBOLMUYOR (Ercan: "Bu mod ekranından çıkış yok")
 - **Sebep:** Özel Defter onay ekranında (`hatira.js`) geri düğmesi yazılarla birlikte yukarı kayıyordu; uzun listede çıkış görünmüyordu.
 - **Çözüm:** başlık (`.ust`) üstte sabit; resimli ekranlarda (Anıtkabir, Meclis merdiveni, Çiçekçi, çiçek siparişi, Ankara Koridorları) geri düğmesi ekrana sabit. Defter ekranının başlık rengi de deftere uydu.
