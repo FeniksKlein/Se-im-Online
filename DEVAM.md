@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-1 · MASA SOHBETİ: 101 VE DÜZ OKEY (Ercan: "Oyunda 101 oyununa sohbet özelliği gelsin")
+- **Ne oldu:** masanın üst çubuğunda balon düğmesi. Aynı masada oynayanlar yazışır; hazır sözler, okunmadı sayısı, yeni yazı 5 sn başlığın yerinde belirir (taşların önüne bir şey gelmez), zil düğmesiyle susturulur. Sohbet açıkken sıra gelirse yeşil "Sıra sende, 32 sn. Oyuna dön" çıkar.
+- **Kim görür:** masadakilerin yazısını yalnız masadakiler, seyircininkini yalnız seyirciler (oyun bitene kadar). Bilgisayara karşı masada yok. Oyun bitince okunur, yazılmaz.
+- **Denetim:** küfür, tehdit, nefret süzgeci; 3 sn'de bir, dakikada 10 yazı; susturulan yazamaz; yazıya dokununca şikâyet ve engelle. Moderatör ekranında "masadaki yazışma" diye görünür.
+- **Sunucu:** `sql/zz_20261229_masa_yazisma.sql` (canlı migration `masa_yazisma_kapali_20261229`, 29.12'de kapalı kurulmuştu; depoya 30.12'de eklendi). okey'den SONRA çalışır. **parti_oyunlari, alti_oyun, okey ya da kiraathane yeniden çalışırsa bu dosya da ardından çalıştırılmalı.**
+- **Aç/kapat:** `update oyun.kht_ayar set masa_yazi = true;` / `false` (kapatınca düğme telefonlardan kendiliğinden kalkar). Tavlanın sunucu tarafı (`kht_masa_yaz`, `kht_json.yazi`) hazır, EKRANI YOK.
+- **Dar telefon:** 370 pikselin altında "?" düğmesi üst çubuktan kalkar, "Nasıl oynanır?" puan tablosu penceresindedir.
+- **Hâlâ kapalı:** `oyun.ok_ayar.seri13` (101'de 13'ten sonra 1 gelmez) sunucuda kapalı duruyor, `okey_kural.js` bunu bilmiyor; ekranı yazılmadan açılmasın.
+- **Test:** `masa_sohbet_sunucu.js`, `masa_sohbet_arayuz.js` (320-430 piksel, klavye, seyirci sızıntısı, kapatma); `okey_sunucu.js`, `okey_arayuz.js` 1-2-3 tek tek TAMAM (lobi sırasını denetleyen satır azinlik eklendiğinden beri eski; üç bölüm aynı anda çalıştırılmaz).
+
 ## 29.12.2026 — 2026.12.29-9 · MEYDAN 3B (Ercan: "3d model, procedural texture, normal map, pbr, instancing, emissive, reflection, particle system, volumetric fog, ray tracing" · "Yayına al telefon eskiyse kaldırmıyorsa otomatik düşür")
 - **Ne oldu:** ana ekrandaki şehir resim değil, gerçek zamanlı üç boyutlu maket. Sağa sola kaydırınca döner (adlar birlikte kayar, bırakınca yerine gelir), binaya dokununca kamera uçar ve bölüm açılır. Bina yerleri, adlar, alt menü, arama, iş satırı AYNI. Eylem, miting (partinin adı ve rengi), sandık kuyruğu, dev ekran yazısı, yılbaşı gecesi, havai fişek ve geri sayım 3B'de de var.
 - **Önce resim:** ekran her zaman bugünkü resimle açılır; 3B arkada iner (~1,3 MB, bir kez) ve hazır olunca yerine geçer. İnmezse resim kalır.

@@ -782,6 +782,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261229_salon_oda_kuran.sql',
   // 29.12.2026: Okey ve 101 Okey (ok_*). alti_oyun'dan SONRA: yo_* ve po_* işlevlerini yerinde yamalar.
   'zz_20261229_okey.sql',
+  // 29-30.12.2026: Masada yazışma (101, okey, tavla). okey'den SONRA: yo_json, po_json, kht_json ve salon_sikayet_et'i yerinde yamalar.
+  'zz_20261229_masa_yazisma.sql',
   // 29.12.2026: Azınlıkta Kal (azk_*). okey'den SONRA: salon_oyunlar, salon_sayilar ve push_konuya'yı yerinde yamalar.
   'zz_20261229_azinlikta_kal.sql',
   // 29.12.2026: Yaşayan Meydan (meydan_canli) — yalnız okur, sırası önemsiz.
