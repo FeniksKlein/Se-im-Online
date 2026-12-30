@@ -620,6 +620,7 @@ const YUK = window.YUK = (function(){
   // 27.10.2026: bakanlık masası, devlet bütçesi, cüzdan hareketleri ve şirket inceleme raporu salt okunur
   ["bakanlik_masasi","bakanlik_etkinlikleri","yurutme_butce_masasi","cuzdan_hareketleri","sirket_satis_raporu","ilan_sirket_raporu"].forEach(f => OKU.add(f));
   OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
+  ["carsi_vitrin","carsi_garaj"].forEach(f => OKU.add(f)); // 30.12.2026: Çarşı (carsi_vitrin yalnız önbellek yazar)
   ["cicek_vitrin","cicek_kapi","cicek_giden","cicek_kampanyalar","cicek_dukkanim","cicek_ozet","cicek_gelen"].forEach(f => OKU.add(f)); // 30.12.2026: Çiçekçi (cicek_ozet yalnız önbellek, cicek_gelen yalnız görüldü işareti yazar)
   ["devir_ozet","devir_torenler","devir_toren","devir_defterler","devir_defter","dizi_durum","dizi_bitti"].forEach(f => OKU.add(f)); // 30.12.2026: Devir Teslim, Ankara Koridorları (STABLE; dizi_bitti yalnız izledim işareti)
   ["yarisma_durum","yarisma_soru","yarisma_sonuc"].forEach(f => OKU.add(f)); // 09.12.2026: Siyaset Yarışması (STABLE)
