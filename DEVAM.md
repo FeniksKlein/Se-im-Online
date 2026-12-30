@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-1 · ÇİÇEKÇİDE NPC ALIMI YOK (Ercan: "Çiçekçiden npc alım yapamasın")
+- Her akşam 19.00'daki "Mahalleli aldı" satışı kaldırıldı; çiçekçiden yalnız gerçek oyuncular alır. Günlük 2.500 ₺ gider, solma ve 14 gün kuralı aynı.
+- Canlı migration `cicekci_npc_alim_kapat` (`oyun.ck_tick`); kaynak `sql/zz_20261230_cicekci.sql`. Dükkân ekranındaki iki açıklama yazısı düzeltildi. Test: `cicekci_sunucu.js` TAMAM.
+
 ## 30.12.2026 — 2026.12.30-9 · ÖNERİ PAKETİ 1 (Ercan 37 öneri seçti, ön izlemeyi görüp "Kuaför hariç yayına al" dedi)
 - **Kuaför (8) YAPILMAYACAK** (İttihatçı bıyığı da onun parçasıydı). Kalan 36 madde üç pakette çıkıyor; onaylanan kurallar aşağıda ve paketlerin SQL başlıklarında.
 - **Paket 1 canlıda:** 1 Yönetime Yaz'da soru yazarken rehber · 2 bildirim türleri (10 tür; para, ceza, görev teklifi kapatılamaz) · 7 taşınmadan önce 81 ilin rakip ve kazanç listesi · 10 sohbet sabitleme (en çok 5) · 12 gruba davetle girme (72 saat, ret 7 gün) · 13 parti sohbetinde gece kilidi (en çok 10 saat) · 16 takipçi çıkarma · 17 "Başkaları beni nasıl görüyor?" · 18 bildirim kısayolları · 21 il başkanı istifası (aynı ile 24 saat) · 22 il başkanlığı teklifi (48 saat, ilde en çok 3) · 23 üye hareketleri ekranı · 35 reddedilen AYNI teklif 14 / 30 gün · 36 fezleke kurası (taraf partileri dışarıda, partiden en çok 2) · 37 grup başkanvekilleri en önde · 38 söz sırası kutusu tek satır · 39 eski dava arama · 57 kitabı kimler almış. **49** (vali yardımcısı Kürsü'de) 29.12'de zaten açılmıştı.
@@ -53,7 +57,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **Ne oldu:** oyuncu oyuncuya tek gül, buket, orkide, çelenk, dev çelenk ya da siyah çelenk gönderir. Çelenkler alıcının **makam kapısında**, küçük çiçekler makam odasındaki masada durur; kapıyı bütün oyuncular gezer, alkışlar, çelenge 1.000 ₺'ye adını ekler (10 kişi olunca dev çelenge dönüşür). Alıcı teşekkür eder, karşılığında hayır kampanyasına bağış yapar, geri çevirir ya da çiçek almayı kapatır.
 - **Fiyat:** gül 500, buket 2.500, orkide 4.000 (7 gün), çelenk 7.500, dev 20.000, siyah 7.500 ₺; ötekiler 3 gün durur.
 - **Kurallar:** çiçek oy, kıdem, makam KAZANDIRMAZ. Siyah çelenk yalnız görevdeki makam sahibine, günde 1. Aynı kişiye günde 5, toplam 40. Yazılar `yo_suz` süzgecinden geçer. Bağış alıcının kendi cüzdanından (en az 10.000 ₺).
-- **Dükkân:** açılış 750.000 ₺ (600.000 Hazine'ye gider, geri gelmez; 150.000 kasa), Saygın Vatandaş (30 kıdem) şartı, kişi başı 1, ilde 3, toplam en az 15 (dünkü aktif/65). İlk 14 gün kasadan para çekilmez, dükkân DEVREDİLMEZ, kendi dükkânından ve aynı cihazdan sipariş yok, sahibi 14 gün girmezse kapanır ve kasa ona ödenir. Alış %65, fiyat %90-110, günlük gider 2.500 ₺, halk alımı 19.00.
+- **Dükkân:** açılış 750.000 ₺ (600.000 Hazine'ye gider, geri gelmez; 150.000 kasa), Saygın Vatandaş (30 kıdem) şartı, kişi başı 1, ilde 3, toplam en az 15 (dünkü aktif/65). İlk 14 gün kasadan para çekilmez, dükkân DEVREDİLMEZ, kendi dükkânından ve aynı cihazdan sipariş yok, sahibi 14 gün girmezse kapanır ve kasa ona ödenir. Alış %65, fiyat %90-110, günlük gider 2.500 ₺ (19.00). Halk (NPC) alımı 31.12'de kaldırıldı.
 - **Belediye Çiçekliği:** oyuncu dükkânında ürün yoksa %10 pahalı satar; özellik dükkân olmadan da çalışır.
 - **Yer:** Toplum › Eğlence › Çiçekçi; Ekonomi › Çiçekçi dükkânım; karakter ekranı › Kapısındaki çiçekler; çiçek gelince Meydan iş satırı.
 - **Dosyalar:** `sql/zz_20261230_cicekci.sql` (ck_*, cicek_*), `www/cicekci.js` (window.CCK, cicekciAc), görseller `docs/cicek/` (Pages'ten, pakete girmez), çizim kaynağı `gelistirici/cicek/`.

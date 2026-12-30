@@ -287,10 +287,7 @@ begin
     begin
       select * into d from oyun.ck_dukkan where id = r.id and aktif and gun < y::date for update skip locked; continue when d.id is null;
       if not exists (select 1 from oyun.profiller q where q.id = d.sahip and not (coalesce(q.yasakli, false) and q.engel_bitis is null) and q.son_gorulme > t - interval '14 days') then perform oyun.ck_kapat(d, t); perform oyun.bildir(d.sahip, format('14 gündür uğramadığın için "%s" adlı çiçekçin kapandı, kasasındaki para cüzdanına yattı.', d.ad), t); continue; end if;
-      k := 1 + (100 - d.carpan) / 25.0; g := 0; ne := '';
-      for u in select q.kod, q.ad, w.b from (values ('gul', 6), ('buket', 2), ('orkide', 1)) w(kod, b) join oyun.ck_urun q on q.kod = w.kod and q.aktif order by q.sira loop
-        n := least(floor(u.b * k)::int, coalesce((select sum(adet) from oyun.ck_stok where dukkan_id = d.id and tur = u.kod and bitis > t), 0)::int); if n > 0 and oyun.ck_dus(d.id, u.kod, n, t) then g := g + n * oyun.ck_fiyat(u.kod, d.carpan); ne := ne || case when ne = '' then '' else ', ' end || n || ' ' || lower(u.ad); end if; end loop;
-      if g > 0 then insert into oyun.ck_hareket(dukkan_id, zaman, tutar, tur, aciklama) values (d.id, t, g, 'halk', 'Mahalleli aldı: ' || ne); end if;
+      g := 0; /*NPC_YOK: çiçekçiden yalnız gerçek oyuncular alır*/
       k := least(d.kasa + g, a.gider); if k > 0 then insert into oyun.ck_hareket(dukkan_id, zaman, tutar, tur, aciklama) values (d.id, t, -k, 'gider', 'Kira, elektrik ve vergi'); end if;
       update oyun.ck_dukkan set kasa = kasa + g - k, ciro = ciro + g, gun = y::date where id = d.id;
     exception when others then raise warning 'ck_tick dükkân %: %', r.id, sqlerrm; update oyun.ck_dukkan set gun = y::date where id = r.id; end;
