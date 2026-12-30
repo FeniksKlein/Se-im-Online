@@ -352,7 +352,8 @@
       hiz('Rapor', 'gelir ve gider', 'smzBolum(' + id + ',\'finans\')') + '</div>';
     h += '<div class="smz-bas"><h3>Tüm bölümler</h3></div><div class="smz-liste">' +
       satirLink('Genel ayrıntılar', 'Merkez, yetki, ad değişikliği ve diğer ayarlar', 'smzBolum(' + id + ',\'genel\')') +
-      satirLink('Kasa ve sermaye', 'Kasaya para koy' + (n(s.kredi_borc) > 0 ? ' · kredi borcu ' + tl(s.kredi_borc) : ''), 'smzBolum(' + id + ',\'para\')') +
+      (s.sektor === 'ulasim' && window.ONP ? satirLink('Miting otobüsü ihaleleri', 'Partilerin seferlerine teklif ver, kazan', 'ONP.otobus(' + id + ')') : '') +
+      satirLink('Kasa ve sermaye', 'Kasaya para koy, payını büyüt, sermaye azalt' + (n(s.kredi_borc) > 0 ? ' · kredi borcu ' + tl(s.kredi_borc) : ''), 'smzBolum(' + id + ',\'para\')') +
       satirLink('Mal ve faaliyet', 'Stok, fiyat, tedarikçi, üretim', 'smzBolum(' + id + ',\'faaliyet\')') +
       satirLink('Şubeler', 'Yeni şube aç, şube raporu, şube kapat', 'smzBolum(' + id + ',\'sube\')') +
       (s.sektor === 'insaat' ? satirLink('Arsa ve inşaat', 'Arsa al, proje başlat, bölüm sat', 'smzBolum(' + id + ',\'insaat\')') : '') +
@@ -473,7 +474,7 @@
       } else {
         h += '<div class="smz-tehlike">' + (d.yol === 'hemen'
           ? 'Onay verdiğin an şirket kapanır ve <b>geri açılmaz</b>. Adı, şubeleri, ilanları ve çalışan sözleşmeleri biter; para ortakların cüzdanına geçer.'
-          : 'Ortaklara 24 saatlik kapatma oylaması açılır; senin oyun “evet” sayılır. Payların %75’i “evet” derse şirket kapanır ve <b>geri açılmaz</b>. 7 gündür girmeyen ortaklar 24 saatin sonunda sayılmaz, payları yine ödenir.') + '</div>' +
+          : 'Ortaklara kapatma oylaması açılır (24 saat); senin oyun “evet” sayılır. Payların %75’i “evet” derse şirket kapanır ve <b>geri açılmaz</b>. Girmeyen ortak varsa oylama 72 saat sürer ve süre sonunda o ortaklar sayılmaz, payları yine ödenir.') + '</div>' +
           '<button type="button" class="smz-sec' + (onayli ? ' on' : '') + '" id="smzAnladim" style="margin-top:12px" aria-pressed="' + onayli + '"><i>' + (onayli ? '✓' : '') + '</i><span><b>Anladım, bu işlem geri alınmaz</b></span></button>' +
           '<button type="button" class="smz-b kirdolu" id="smzSon"' + (onayli ? '' : ' disabled') + '>' + (d.yol === 'hemen' ? 'Evet, şirketi kapat' : 'Kapatma oylamasını başlat') + '</button>';
       }

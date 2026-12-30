@@ -162,6 +162,7 @@ async function ajansYonetimEkrani(id){
         <div class="alan"><label>Kalite</label><div class="pz-secim" id="ajK" style="--n:4">${[0, 1, 2, 3].map(k => `<button data-v="${k}" class="${k === y.kalite ? "aktif" : ""}" onclick="ajansSec('kalite',${k})">${AJ_KALITE[k]}</button>`).join("")}</div></div>
         <p class="pz-not">Kalite: reklam ${12}+8×kalite saat sürer (şu an ${fmt(y.reklam_saat)}), kalite 2 ve üstünde reklam başlarken bildirim gider; anket katılımcısına ${ajTL(y.anket_odul)} ödül. Kapasite = 1 + kalite + her 300.000 ₺ sermaye. Kalite gideri haftada sermayenin %1,2'si × kalite.</p>
         <button class="btn" id="ajKaydet" onclick="ajansKaydet()" disabled>Mevcut ayar</button></div>` : ""}
+      ${y.yonetici && y.aktif && window.ONP ? ONP.ajansYer(y.id) : ""}
       <div class="kart"><h2>Fiyat listen</h2><div class="pz-kaydir"><table class="pz-tablo"><tr><th>Hedef</th><th>Reklam</th><th>Anket</th></tr>
         <tr><td>Küçük il</td><td>${ajTL(y.fiyatlar.kucuk.reklam)}</td><td>${ajTL(y.fiyatlar.kucuk.anket)}</td></tr>
         <tr><td>Büyük il</td><td>${ajTL(y.fiyatlar.buyuk.reklam)}</td><td>${ajTL(y.fiyatlar.buyuk.anket)}</td></tr>

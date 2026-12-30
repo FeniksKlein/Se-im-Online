@@ -287,7 +287,7 @@
       </div>
 
       <div class="kart"><h2>Genel kurul</h2>
-        <p class="alt">Ortaklar paylarıyla oy kullanır. Önerge 24 saat açık kalır; payların yarısını aşan evet ya da hayır oyu sonucu hemen belirler. Tasfiye için %75 gerekir; 7 gündür girmeyen ortaklar 24 saatin sonunda bu hesaba katılmaz. Yeter sayı: payların dörtte biri.</p>
+        <p class="alt">Ortaklar paylarıyla oy kullanır. Önerge 24 saat açık kalır; payların yarısını aşan evet ya da hayır oyu sonucu hemen belirler. 14 gündür girmeyen ortağın payı sayılmaz. Tasfiye için %75 gerekir. Tasfiye ve sermaye azaltmada girmeyen ortak varsa süre 72 saattir. Yeter sayı: sayılan payların dörtte biri.</p>
         ${acikKurul.map(x => kurulKart(x, k)).join("")}
         ${k.aktif && (n(k.benim_pay) >= 5 || k.yonetici_mi) ? `<button class="btn" onclick="e3KurulModal(${+k.id})">Önerge ver</button>` : ""}
         ${kapali.length ? `<div class="e3-etiket" style="margin-top:12px">Geçmiş kararlar</div>${kapali.map(x => `<div class="kv"><span>${e(x.baslik)}<span class="kucuk" style="display:block">${e(x.sonuc || "")}</span></span><b>${x.durum === "kabul" ? '<span class="rozet yesil">Kabul</span>' : '<span class="rozet">Ret</span>'}</b></div>`).join("")}` : ""}
@@ -350,7 +350,7 @@
       kutu.innerHTML = tur === "temettu" ? `<div class="alan"><label>Dağıtılacak tutar (₺)</label><input id="e3Deger" type="number" min="1000" step="1000" placeholder="Kasa ${tl(k.kasa)}"></div><p class="kucuk">Kasanın en fazla %90'ı. Kâr payı stopajı kesilir ve hazineye gider; kalanı ortaklara pay oranında ödenir.</p>`
         : tur === "yonetici" ? `<div class="alan"><label>Yönetici olacak oyuncunun kullanıcı adı</label><input id="e3Deger" type="text" autocomplete="off" placeholder="kullanıcı adı"></div><p class="kucuk">Yönetici ortak olmak zorunda değil. Fiyat, kalite, reklam ve tür kararlarını verir; %50 ve üstü pay sahipleri yetkisini korur.</p>`
         : tur === "ad" ? `<div class="alan"><label>Yeni şirket adı</label><input id="e3Deger" type="text" maxlength="50" placeholder="3-50 karakter"></div><p class="kucuk">Gerçek şirket ve marka adları kullanılamaz.</p>`
-        : `<p class="e3-not" style="color:var(--al2)">Tasfiye kabul edilirse şirket kapanır, kasa ortaklara pay oranında dağıtılır. Geri alınamaz; payların %75'inin evet oyu gerekir. 7 gündür girmeyen ortaklar 24 saatin sonunda sayılmaz, payları yine ödenir.</p>`;
+        : `<p class="e3-not" style="color:var(--al2)">Tasfiye kabul edilirse şirket kapanır, kasa ortaklara pay oranında dağıtılır. Geri alınamaz; payların %75'inin evet oyu gerekir. girmeyen ortaklar süre sonunda sayılmaz, payları yine ödenir.</p>`;
     };
     $("#e3Tur", m).onchange = alanCiz; alanCiz();
     $("#e3Gonder", m).onclick = async () => {

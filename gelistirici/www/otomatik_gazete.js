@@ -100,7 +100,7 @@ function aliciBagisModal(tur, id, ad){
       const result=await API.rpc("serbest_bagis",{
         p_tur:tur,p_id:hedef,p_tutar:miktar,p_aciklama:aciklama||null});
       D._hayat=null;
-      toast(tlYaz(miktar)+" "+result.hedef+" hesabına gönderildi.");
+      toast(result.bekliyor?tlYaz(miktar)+" cüzdanından çıktı. "+result.alici+" 24 saat içinde kabul ederse ona geçer, etmezse sana döner.":tlYaz(miktar)+" "+result.hedef+" hesabına gönderildi.");
       try {await durumYenile();}catch(_){}
       if(tur==="parti")partiDetay(+hedef);
       else if(tur==="gazete")gazeteEkrani(+hedef);

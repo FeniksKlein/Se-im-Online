@@ -5,6 +5,17 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-2 · ÖNERİ PAKETİ 2, EKONOMİ (9 madde canlıda)
+- **4** 50.000 ₺ ve üstü oyuncudan oyuncuya para (havale, FAST, EFT, oyuncu bankası, hediye) `oyun.bekleyen_para`da bekler; alan kabul edince geçer, 24 saatte cevap yoksa çıktığı hesaba döner. Kabulde aktarım kaydı gönderildiği güne yazılır (günlük sınır iki kez düşmez), MASAK tetikleri o an çalışır. Servet hesabında gönderende sayılır.
+- **5 + 62** `genel_kurul` türü `sermaye_azalt` (30 günde bir, karardan 48 saat sonra `sermaye_iade` öder). 14 gündür girmeyen ortağın payı genel kurulda sayılmaz (`kurul_sayilan_pay`); tasfiyenin eski kuralı aynen durur. Tasfiye ve sermaye azaltmada pasif ortak varsa oylama 72 saat.
+- **6** `pay_artis`: para cüzdandan çıkar, öteki aktif ortakların payının yarısından fazlası kabul ederse kasaya girer; yeni pay `sirket_deger`e göre. Banka ve halka açık şirkette yok.
+- **26** `dernek_parti_yardim` (kurul çoğunluğu, haftada kasanın %10'u ve en çok 50.000 ₺, seçimden 48 saat önce kapalı, MASAK `parti_harcama`).
+- **31** `otobus_ihale`: otobüs eskisi gibi hemen kalkar ve ücret ödenir; o ücret 30 dakika ihalede kalır, fark ödeyene döner, kazananın parası miting başlayınca şirkete geçer.
+- **52** `tv_reyting_ode`: ilk ödeme 04.01.2027 12.00. İzlenme 150 ₺, ilk beşe 60/40/25/15/10 bin, kanal tavanı 150.000 ₺.
+- **63** `ajans_is.kendi`: haftada 2, marka puanı yok. **64** `daire_ilan`, `daire_sozlesme`: kira %70-130, kiracıya geçim indirimi +20 puan (`gelir_hesap`), kartta "kiralık evde oturuyor".
+- **Dakikalık iş:** cron `oneri-paketi` → `oyun.oneri_tick()`; hatası `tick_hata` (adım oneri_tick).
+- **Sınama:** `test/oneri_paketi_2_sinama.sql` (68), `test/oneri_paketi_2_arayuz.js`.
+
 ## 31.12.2026 — 2026.12.31-1 · ÇİÇEKÇİDE NPC ALIMI YOK (Ercan: "Çiçekçiden npc alım yapamasın")
 - Her akşam 19.00'daki "Mahalleli aldı" satışı kaldırıldı; çiçekçiden yalnız gerçek oyuncular alır. Günlük 2.500 ₺ gider, solma ve 14 gün kuralı aynı.
 - Canlı migration `cicekci_npc_alim_kapat` (`oyun.ck_tick`); kaynak `sql/zz_20261230_cicekci.sql`. Dükkân ekranındaki iki açıklama yazısı düzeltildi. Test: `cicekci_sunucu.js` TAMAM.

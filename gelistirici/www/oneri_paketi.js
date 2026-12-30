@@ -1,6 +1,6 @@
 /* =====================================================================
    30.12.2026 · ÖNERİ PAKETİ (window.ONP; Halil ile Dursun'un önerilerinden Ercan'ın seçtikleri)
-   - Sunucu: sql/zz_20261230_oneri_paketi_1.sql. Sunucu eskiyse ilgili parça sessizce görünmez.
+   - Sunucu: sql/zz_20261230_oneri_paketi_1.sql, zz_20261231_oneri_paketi_2.sql. Sunucu eskiyse ilgili parça sessizce görünmez.
    - Küçük ekran parçaları burada durur; büyük ekranlar (sohbet_tasarim, kursu, il_baskanligi_masasi, adliye, ekonomi_pazar, kitap_vitrini,
      bildirim_merkezi, meydan, index.html) buradaki işlevleri çağırır. Oyuncu yazıları hep esc ile basılır.
    ===================================================================== */
@@ -16,7 +16,7 @@
   var tl = function (n) { return (n < 0 ? '−' : '') + Math.abs(Math.round(+n || 0)).toLocaleString('tr-TR') + ' ₺'; };
   var say = function (n) { return Math.round(+n || 0).toLocaleString('tr-TR'); };
   var tar = function (z) { try { return new Date(z).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(/(\d\d):(\d\d)$/, '$1.$2'); } catch (_) { return ''; } };
-  var kalan = function (z) { var dk = Math.max(0, Math.round((new Date(z).getTime() - an()) / 60000)); return dk < 60 ? dk + ' dakika' : Math.floor(dk / 60) + ' saat ' + (dk % 60 ? dk % 60 + ' dakika' : ''); };
+  var kalan = function (z) { var dk = Math.max(0, Math.round((new Date(z).getTime() - an()) / 60000)); return dk < 60 ? dk + ' dakika' : Math.floor(dk / 60) + ' saat' + (dk % 60 ? ' ' + dk % 60 + ' dakika' : ''); };
   var yuz = function (kad, boy) { return typeof portre === 'function' ? portre(kad, null, boy || 44) : ''; };
   var tazele = function (k) { try { portreleriTazele(k); } catch (_) {} };
   var ben = function () { try { return D.durum.profil; } catch (_) { return {}; } };
@@ -201,6 +201,120 @@
     }, function (x) { y.innerHTML = '<div class="bos">' + esc(hata(x)) + '</div>'; });
   }
 
+  /* ================================================================ PAKET 2 · EKONOMİ (sql/zz_20261231_oneri_paketi_2.sql) */
+  function sayfa(ad, f, h) { stil(); ekran(function () { yukleniyor(ad); f().then(function (v) { iskelet(ad, '<div id="onpSy">' + h(v) + '</div>', { geri: true }); tazele(document.getElementById('icerik')); }, function (x) { iskelet(ad, '<div class="bos">' + esc(hata(x)) + '</div>', { geri: true }); }); }); }
+  function yerine(h) { var y = document.getElementById('onpSy'); if (y) { y.innerHTML = h; tazele(y); } }
+  var kv = function (a, b) { return '<div class="kv"><span class="k">' + a + '</span><span class="v">' + b + '</span></div>'; };
+  var yz = function (n) { return '%' + (Math.round(+n * 100) / 100).toLocaleString('tr-TR'); };
+
+  /* 4 · gelen para */
+  function paraHtml(v, kisa) {
+    var h = (v.gelen || []).map(function (x) {
+      return '<div class="onp-k"><h3>' + esc(x.ad || x.kim) + ' sana ' + tl(x.tutar) + ' gönderdi</h3><p>' + (x.not ? '“' + esc(x.not) + '”<br>' : '') + 'Cevap için ' + kalan(x.son) + ' var. Cevap vermezsen para geri döner.</p>' +
+        '<div class="onp-iki"><button type="button" class="btn altin" data-onp="para" data-id="' + (+x.id) + '" data-y="1">Kabul et</button><button type="button" class="btn ikinci" data-onp="para" data-id="' + (+x.id) + '" data-y="0">Geri gönder</button></div></div>';
+    }).join('');
+    if (kisa) return h;
+    var g = v.giden || [], DR = { bekliyor: ['onp-g', 'Bekliyor'], kabul: ['onp-y', 'Kabul edildi'], ret: ['onp-r', 'Geri gönderdi'], doldu: ['onp-r', 'Süre doldu'] };
+    return (h || '<div class="bos">Cevap bekleyen paran yok.</div>') + (g.length ? '<div class="kart"><h2>Senin gönderdiklerin</h2>' + g.map(function (x) { var d = DR[x.durum]; return '<div class="onp-s" style="cursor:default"><span><b>' + esc(x.kim) + '</b><small>' + tl(x.tutar) + ' · ' + tar(x.zaman) + '</small></span><em class="' + d[0] + '">' + d[1] + '</em></div>'; }).join('') + '</div>' : '') +
+      '<p class="kucuk" style="padding:0 4px">' + tl(v.esik) + ' ve üstü para, alan kabul edince geçer. Maaş, satış, kira ve kâr payı bu kurala girmez.</p>';
+  }
+  function gelenPara() { sayfa('Gelen para', function () { return rpc('gelen_paralarim'); }, paraHtml); }
+  function paraKart() { var no = D._ekranNo; rpc('gelen_paralarim').then(function (v) { var ic = document.getElementById('icerik'); if (!v || !(v.gelen || []).length || !ic || no !== D._ekranNo || document.getElementById('onpPara')) return; stil(); var d = document.createElement('div'); d.id = 'onpPara'; d.innerHTML = paraHtml(v, true); ic.insertBefore(d, ic.firstChild); }, function () {}); }
+  try { if (typeof bankaEkrani === 'function') { var eskiBanka = bankaEkrani; window.bankaEkrani = bankaEkrani = async function () { var r = await eskiBanka.apply(this, arguments); paraKart(); return r; }; } } catch (_) {}
+
+  /* 5, 6 · pay artışı ve sermaye azaltma (Şirketlerim › Para) */
+  function payYer(id) { stil(); setTimeout(function () { payYukle(id); }, 30); return '<div id="onpPay" data-s="' + (+id) + '"></div>'; }
+  function payYukle(id) { rpc('pay_artis_bilgi', { p_sirket: id }).then(function (v) { payCiz(id, v); }, function () {}); }
+  function payCiz(id, v) {
+    var y = document.getElementById('onpPay'); if (!y || +y.getAttribute('data-s') !== +id) return; var h = '', a = v.acik, z = v.azalt || {};
+    if (a) h += '<div class="kart"><h2>Oylanan pay artışı</h2><p class="alt">' + esc(a.kim) + ' kasaya ' + tl(a.tutar) + ' koyup payını ' + yz(a.yeni_pay) + ' yapmak istiyor. Kalan süre ' + kalan(a.bit) + '.</p>' + (a.benim ? '<p class="alt">Öteki ortakların cevabı bekleniyor. Kabul etmezlerse paran cüzdanına döner.</p>' :
+      '<p class="alt">Kabul edersen öteki ortakların payı aynı oranda küçülür, şirkete para girer.' + (a.oyum != null ? ' Oyun: ' + (a.oyum ? 'kabul' : 'ret') + '.' : '') + '</p><div class="onp-iki"><button class="btn altin" data-onp="payOy" data-id="' + a.id + '" data-s="' + id + '" data-y="1">Kabul</button><button class="btn ikinci" data-onp="payOy" data-id="' + a.id + '" data-s="' + id + '" data-y="0">Ret</button></div>') + '</div>';
+    else if (v.olur) h += '<div class="kart"><h2>Para koy, payın büyüsün</h2><p class="alt">Ortaklarına sorulur. 48 saat içinde öteki ortakların paylarının yarısından fazlası kabul ederse payın büyür, etmezse paran cüzdanına döner.</p>' + kv('Payın', yz(v.pay)) + kv('Şirketin değeri', tl(v.deger)) +
+      '<div class="alan"><label for="onpPt">Koyacağın para (₺)</label><input id="onpPt" type="number" inputmode="numeric" min="10000" step="1000" data-d="' + (+v.deger) + '" data-p="' + (+v.pay) + '"></div><p class="kucuk" id="onpPy" aria-live="polite">En az 10.000 ₺.</p><button class="btn altin" data-onp="payAc" data-s="' + id + '">Ortaklara sor</button></div>';
+    h += '<div class="kart"><h2>Sermayeyi azalt</h2><p class="alt">Şirkete konan fazla para, ortaklara payları oranında vergisiz geri döner. Genel kurul kararı gerekir, para karardan 48 saat sonra ödenir.</p>' + kv('Sermaye', tl(z.sermaye)) + kv('Kasa', tl(z.kasa)) +
+      (v.iade ? kv('Ödenecek', tl(v.iade.tutar) + ', ' + tar(v.iade.odeme)) : z.engel ? '<p class="alt">' + esc(z.engel) + '</p>' : kv('En çok', tl(z.en_cok)) + '<div class="onp-uy">Sermaye küçülünce şirketin satış ve kazanç tavanı da küçülür.</div><div class="alan"><label for="onpAz">Azaltılacak tutar (₺)</label><input id="onpAz" type="number" inputmode="numeric" min="10000" max="' + (+z.en_cok) + '" step="1000"></div><button class="btn ikinci" data-onp="azalt" data-s="' + id + '">Genel kurula sun</button>') + '</div>';
+    y.innerHTML = h;
+  }
+  document.addEventListener('input', function (ev) { var i = ev.target; if (!i || i.id !== 'onpPt') return; var y = document.getElementById('onpPy'), m = +i.value, d = Math.max(10000, +i.dataset.d), p = +i.dataset.p; if (y) y.textContent = m >= 10000 ? 'Payın yaklaşık ' + yz(p) + ' iken ' + yz((p / 100 * d + m) / (d + m) * 100) + ' olur.' : 'En az 10.000 ₺.'; });
+
+  /* 26 · dernekten partiye yardım */
+  function dernekHtml(v, id) {
+    var h = '';
+    if (v.kurul) h += '<div class="kart"><h2>Yardım öner</h2><p class="alt">Yönetim kurulunun çoğunluğu kabul edince para parti kasasına geçer. Haftada kasanın en çok yüzde 10’u ve en çok 50.000 ₺. Yardım Gündem’de ve parti defterinde görünür.</p>' + (v.engel ? '<div class="onp-uy">' + esc(v.engel) + '</div>' : kv('Bu hafta kalan', tl(v.kalan)) +
+      '<div class="alan"><label for="onpDp">Parti</label><select id="onpDp">' + (v.partiler || []).map(function (p) { return '<option value="' + (+p.id) + '">' + esc(p.kisa + ' · ' + p.ad) + '</option>'; }).join('') + '</select></div><div class="alan"><label for="onpDt">Tutar (₺)</label><input id="onpDt" type="number" inputmode="numeric" min="1000" step="500"></div><button class="btn altin" data-onp="derOner" data-d="' + id + '">Kurula sun</button>') + '</div>';
+    return h + ((v.liste || []).length ? '<div class="kart"><h2>Yardımlar</h2>' + v.liste.map(function (x) {
+      return '<div class="onp-s" style="cursor:default;flex-wrap:wrap"><span><b>' + esc(x.parti) + ' · ' + tl(x.tutar) + '</b><small>' + esc(x.oneren || '') + ' önerdi, ' + tar(x.zaman) + (x.durum === 'acik' ? ' · ' + x.evet + ' / ' + x.kurul + ' kabul, ' + kalan(x.bit) + ' kaldı' : x.sonuc ? ' · ' + esc(x.sonuc) : '') + '</small></span><em class="' + (x.durum === 'kabul' ? 'onp-y">Yapıldı' : x.durum === 'ret' ? 'onp-r">Olmadı' : 'onp-g">Oylanıyor') + '</em>' +
+        (x.durum === 'acik' && v.kurul && x.oyum == null ? '<div class="onp-iki" style="width:100%;margin:0 0 6px"><button class="btn altin" data-onp="derOy" data-d="' + id + '" data-id="' + x.id + '" data-y="1">Kabul</button><button class="btn ikinci" data-onp="derOy" data-d="' + id + '" data-id="' + x.id + '" data-y="0">Ret</button></div>' : '') + '</div>'; }).join('') + '</div>' : '<div class="bos">Bu dernek henüz bir partiye yardım yapmadı.</div>');
+  }
+  function dernek(id) { sayfa('Partiye yardım', function () { return rpc('dernek_yardim_durum', { p_dernek: id }); }, function (v) { return dernekHtml(v, id); }); }
+
+  /* 31 · miting otobüsü ihaleleri */
+  function otobusHtml(v, id) {
+    return '<div class="kart"><h2>Nasıl işler?</h2><p class="alt">Partiler miting otobüsü kaldırınca 30 dakika teklif toplanır, en ucuz teklif kazanır. Para miting başlayınca kasana geçer. Bu hafta daha ' + tl(v.kalan) + ' kazanabilirsin.</p></div>' +
+      ((v.acik || []).length ? v.acik.map(function (x) { return '<div class="onp-k"><h3>' + esc(x.nereden) + ' → ' + esc(x.nereye) + '</h3><p>' + esc(x.parti || 'Bağımsız aday') + ' mitingi, ' + x.adet + ' otobüs. En çok ' + tl(x.tavan) + '. ' + (x.teklif ? x.teklif + ' teklif var, ' : 'Henüz teklif yok, ') + kalan(x.bit) + ' kaldı.</p>' + (x.iliskili ? '<div class="onp-uy">Ortaklarından biri bu partinin yönetiminde olduğu için teklif veremezsin.</div>' :
+        '<div class="onp-ara"><input type="number" inputmode="numeric" class="yy-girdi" aria-label="Teklifin (₺)" placeholder="Teklifin (₺)" min="100" max="' + x.tavan + '" value="' + (x.benim ? +x.benim : '') + '"><button class="btn" data-onp="otTeklif" data-s="' + id + '" data-id="' + x.id + '">' + (x.benim ? 'Değiştir' : 'Teklif ver') + '</button></div>') + '</div>'; }).join('') : '<div class="bos">Şu an açık ihale yok. Yeni ihale açılınca bildirim gelir.</div>') +
+      ((v.kazanilan || []).length ? '<div class="kart"><h2>Kazandıkların</h2>' + v.kazanilan.map(function (x) { return kv(esc(x.nereden) + ' → ' + esc(x.nereye), tl(x.fiyat) + (x.odendi ? '' : ', miting başlayınca')); }).join('') + '</div>' : '');
+  }
+  function otobus(id) { sayfa('Miting otobüsü', function () { return rpc('otobus_ihaleler', { p_sirket: id }); }, function (v) { return otobusHtml(v, id); }); }
+
+  /* 52 · reyting geliri */
+  function tvKazanc() {
+    rpc('tv_reyting_kazanc').then(function (v) {
+      var y = document.getElementById('onpTv'); if (!y || !v) return; stil(); var l = (v.bu_hafta || []).slice(0, 8), sat = function (x) { return '<div class="onp-s" style="cursor:default"><span><b>' + (x.sira ? x.sira + '. ' : '') + esc(x.ad) + '</b><small>' + say(x.gecerli) + ' geçerli izlenme</small></span><em class="onp-y">' + tl(x.tutar) + '</em></div>'; };
+      y.innerHTML = '<section class="kart"><h2>Reyting geliri</h2><p class="alt">En az 3 dakika izleyen her oyuncu kanala 150 ₺ kazandırır. Haftanın ilk beş kanalı üstüne 60, 40, 25, 15 ve 10 bin ₺ alır. Para pazartesi 12.00’de kanal kasasına yatar.</p>' + (l.length ? '<h3 style="font-size:16px;margin:12px 0 0">Bu hafta şimdiye kadar</h3>' + l.map(sat).join('') : '<p class="alt">Bu hafta henüz geçerli izlenme yok.</p>') +
+        ((v.son || []).length ? '<details style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700">Son ödeme</summary>' + v.son.map(sat).join('') + '</details>' : '') + '<p class="kucuk">Sahip, sunucu, konuklar ve aynı cihazdaki hesaplar sayılmaz. İlk beş için en az 20 geçerli izlenme gerekir, bir kanal haftada en çok 150.000 ₺ alır.</p></section>';
+    }, function () {});
+  }
+
+  /* 63 · ajansın kendi araştırması */
+  function ajansYer(id) { stil(); setTimeout(function () { ajansYukle(id); }, 30); return '<div id="onpAj" data-s="' + (+id) + '"></div>'; }
+  function ajansYukle(id) {
+    rpc('ajans_kendi_bilgi', { p_sirket: id }).then(function (v) {
+      var y = document.getElementById('onpAj'); if (!y || !v) return;
+      y.innerHTML = '<div class="kart"><h2>Kendi araştırman</h2><p class="alt">Sipariş beklemeden anket yap ve yayımla. Bedeli şirket kasasından çıkar, marka puanı kazandırmaz, yayımlanınca “kendi araştırması” yazar.</p>' + (v.kalan ? '<button class="btn altin" data-onp="ajKendi" data-s="' + id + '" data-il="' + (+v.il_id) + '">' + esc(v.il_ad) + ' anketi, ' + tl(v.il) + '</button><button class="btn ikinci" data-onp="ajKendi" data-s="' + id + '" data-il="">Türkiye anketi, ' + tl(v.turkiye) + '</button><p class="kucuk">Bu hafta ' + v.kalan + ' hakkın var.</p>' : '<p class="alt">Bu haftaki 2 hakkını kullandın.</p>') +
+        (v.liste || []).map(function (x) { var p = x.sonuc && x.sonuc.partiler || []; return '<div class="onp-s" style="cursor:default"><span><b>' + esc(x.il) + '</b><small>' + (x.durum === 'yayinda' ? x.katilim + ' katılımcı, ' + kalan(x.bit) + ' kaldı' : p.slice(0, 3).map(function (q) { return esc(q.kisa) + ' ' + yz(q.yuzde); }).join(', ') || 'Katılım olmadı') + '</small></span>' + (x.durum === 'bitti' && !x.yayimlandi ? '<button class="btn" style="width:auto;margin:0;min-height:44px;padding:0 14px" data-onp="ajYayin" data-s="' + id + '" data-id="' + x.id + '">Yayımla</button>' : '<em class="onp-g">' + (x.yayimlandi ? 'Yayımlandı' : 'Sürüyor') + '</em>') + '</div>'; }).join('') + '</div>';
+    }, function () {});
+  }
+
+  /* 64 · ev kiralama */
+  var evIl = null;
+  function evHtml(v) {
+    var h = '<p class="kucuk" style="padding:0 4px 10px">Kirada oturanın günlük geçim masrafı yüzde 20 azalır, kartında oturduğu il yazar. Kira haftalık ve peşindir.</p>';
+    h += v.evim ? '<div class="onp-k"><h3>Evin ' + esc(v.evim.il) + ' ilinde</h3><p>Haftalık kira ' + tl(v.evim.kira) + ', ev sahibi ' + esc(v.evim.sahip) + '. Sıradaki ödeme ' + tar(v.evim.sonraki) + '.' + (v.evim.kacirilan ? ' <b class="onp-r">Son kiran ödenemedi, cüzdanına para koy.</b>' : '') + '</p><button class="btn ikinci" data-onp="evBirak" data-id="' + v.evim.id + '">Evden çık</button></div>' : '';
+    h += '<div class="kart"><h2>Kiralık evler</h2><div class="alan"><label for="onpEvIl">İl</label><select id="onpEvIl">' + '<option value="' + v.il + '">' + esc(v.il_ad) + '</option>' + (v.iller || []).filter(function (x) { return +x.id !== +v.il; }).map(function (x) { return '<option value="' + x.id + '">' + esc(x.ad) + ' (' + x.n + ')</option>'; }).join('') + '</select></div>' +
+      ((v.ilanlar || []).length ? v.ilanlar.map(function (x) { return '<div class="onp-s" style="cursor:default"><span><b>' + tl(x.kira) + ' / hafta</b><small>' + esc(x.yapi) + ', ' + x.m2 + ' m², ' + esc(x.sahip) + '</small></span>' + (x.benim ? '<em class="onp-g">Senin</em>' : '<button class="btn" style="width:auto;margin:0;min-height:44px;padding:0 14px" data-onp="evTut" data-id="' + x.id + '" data-k="' + x.kira + '"' + (v.evim ? ' disabled' : '') + '>Kirala</button>') + '</div>'; }).join('') : '<p class="alt">Bu ilde kiralık ev yok.' + ((v.iller || []).length ? ' Başka bir il seç.' : '') + '</p>') + '</div>';
+    return h + ((v.dairelerim || []).length ? '<div class="kart"><h2>Dairelerim</h2>' + v.dairelerim.map(function (x) {
+      var s = x.sozlesme; return '<div class="onp-s" style="cursor:default;flex-wrap:wrap"><span><b>' + esc(x.il) + ' · ' + esc(x.yapi) + '</b><small>' + (s ? 'Kiracın ' + esc(s.kiraci) + ', haftalık ' + tl(s.kira) + ', sıradaki ' + tar(s.sonraki) : x.ilan ? 'İlanda, haftalık ' + tl(x.ilan) : 'Kendiliğinden kira getiriyor') + '</small></span>' +
+        (s ? '<button class="btn ikinci" style="width:auto;margin:0;min-height:44px;padding:0 14px" data-onp="evBirak" data-id="' + s.id + '">Bitir</button>' : '<button class="btn ikinci" style="width:auto;margin:0;min-height:44px;padding:0 14px" data-onp="evIlan" data-id="' + x.id + '" data-o="' + x.olagan + '" data-k="' + (x.ilan || '') + '">' + (x.ilan ? 'İlanı değiştir' : 'İlana koy') + '</button>') + '</div>'; }).join('') + '</div>' : '');
+  }
+  function ev() { sayfa('Kiralık evler', function () { return rpc('daire_kira_panel', evIl ? { p_il: evIl } : {}); }, evHtml); }
+  document.addEventListener('change', function (ev2) { var i = ev2.target; if (!i || i.id !== 'onpEvIl') return; evIl = +i.value; rpc('daire_kira_panel', { p_il: evIl }).then(function (v) { yerine(evHtml(v)); }, function (x) { tst(hata(x), true); }); });
+  function evIlan(b) {
+    var o = +b.getAttribute('data-o'), k = b.getAttribute('data-k'), id = +b.getAttribute('data-id'), en = Math.ceil(o * .7), ust = Math.floor(o * 1.3);
+    var m = pencere('<h3 style="font-size:19px;font-weight:800">Daireni ilana koy</h3><p class="alt">Bu ilde olağan kira ' + tl(o) + '. Sen ' + tl(en) + ' ile ' + tl(ust) + ' arasında belirleyebilirsin. Kiradan yüzde 8 vergi kesilir.</p><div class="alan"><label for="onpEk">Haftalık kira (₺)</label><input id="onpEk" type="number" inputmode="numeric" min="' + en + '" max="' + ust + '" value="' + (k || Math.round(o)) + '"></div><button class="btn altin" id="onpEo">İlana koy</button>' + (k ? '<button class="btn ikinci" id="onpEs">İlanı kaldır</button>' : ''));
+    var yap = function (v, d) { d.disabled = true; rpc('daire_ilan_ver', { p_daire: id, p_kira: v }).then(function (r) { kapat(); tst(v ? 'İlanın yayında.' : 'İlan kaldırıldı.'); yerine(evHtml(r)); }, function (x) { d.disabled = false; tst(hata(x), true); }); };
+    m.querySelector('#onpEo').onclick = function () { yap(Math.round(+m.querySelector('#onpEk').value), this); }; var s = m.querySelector('#onpEs'); if (s) s.onclick = function () { yap(null, this); };
+  }
+  function sor(b, m, d) { return typeof onayla === 'function' ? onayla(b, m, d) : Promise.resolve(window.confirm(b)); }
+  /* Paket 2 düğmeleri: [istek, onay sorusu, sonra] */
+  var IS = {
+    para: function (b) { var y = b.getAttribute('data-y') === '1'; return { f: 'gelen_para_yanit', a: { p_id: +b.getAttribute('data-id'), p_kabul: y }, s: function (v) { tst(y ? 'Para hesabına geçti.' : 'Para geri gönderildi.'); var p = document.getElementById('onpPara'); if (p) p.innerHTML = paraHtml(v, true); else yerine(paraHtml(v)); } }; },
+    payAc: function (b) { var id = +b.getAttribute('data-s'), m = Math.round(+document.getElementById('onpPt').value); return { q: ['Ortaklara sorulsun mu?', tl(m) + ' cüzdanından çıkar ve 48 saat bekler. Kabul edilmezse geri döner.', 'Sor'], f: 'pay_artis_ac', a: { p_sirket: id, p_tutar: m }, s: function (v) { tst('Teklifin ortaklarına gitti.'); payCiz(id, v); } }; },
+    payOy: function (b) { var id = +b.getAttribute('data-s'); return { f: 'pay_artis_oyla', a: { p_id: +b.getAttribute('data-id'), p_oy: b.getAttribute('data-y') === '1' }, s: function () { tst('Oyun kaydedildi.'); payYukle(id); } }; },
+    azalt: function (b) { var id = +b.getAttribute('data-s'), m = Math.round(+document.getElementById('onpAz').value); return { q: ['Sermaye azaltılsın mı?', tl(m) + ' ortaklara payları oranında döner. Satış ve kazanç tavanı küçülür.', 'Genel kurula sun'], f: 'genel_kurul_ac', a: { p_sirket: id, p_tur: 'sermaye_azalt', p_veri: { tutar: m } }, s: function (r) { tst(r && r.durum === 'kabul' ? 'Kabul edildi. Para 48 saat sonra ödenecek.' : r && r.durum === 'ret' ? 'Önerge reddedildi.' : 'Önerge ortakların oyuna sunuldu.'); payYukle(id); } }; },
+    derOner: function (b) { var d = +b.getAttribute('data-d'); return { f: 'dernek_yardim_oner', a: { p_dernek: d, p_parti: +document.getElementById('onpDp').value, p_tutar: Math.round(+document.getElementById('onpDt').value) }, s: function (v) { tst('Öneri yönetim kuruluna sunuldu.'); yerine(dernekHtml(v, d)); } }; },
+    derOy: function (b) { var d = +b.getAttribute('data-d'); return { f: 'dernek_yardim_oy', a: { p_id: +b.getAttribute('data-id'), p_oy: b.getAttribute('data-y') === '1' }, s: function (v) { tst('Oyun kaydedildi.'); yerine(dernekHtml(v, d)); } }; },
+    otTeklif: function (b) { var id = +b.getAttribute('data-s'); return { f: 'otobus_teklif_ver', a: { p_ihale: +b.getAttribute('data-id'), p_sirket: id, p_fiyat: Math.round(+b.parentElement.querySelector('input').value) }, s: function (v) { tst('Teklifin kaydedildi.'); yerine(otobusHtml(v, id)); } }; },
+    ajKendi: function (b) { var id = +b.getAttribute('data-s'), il = b.getAttribute('data-il'); return { q: ['Araştırma başlasın mı?', b.textContent + '. Bedel şirket kasasından çıkar, anket 24 saat sürer.', 'Başlat'], f: 'ajans_kendi_anket', a: { p_sirket: id, p_il: il ? +il : null }, s: function () { tst('Araştırman başladı.'); ajansYukle(id); } }; },
+    ajYayin: function (b) { var id = +b.getAttribute('data-s'); return { f: 'ajans_anket_yayimla', a: { p_is: +b.getAttribute('data-id') }, s: function () { tst('Araştırma yayımlandı.'); ajansYukle(id); } }; },
+    evTut: function (b) { var k = +b.getAttribute('data-k'); return { q: ['Bu evi kirala', 'İlk haftanın kirası ' + tl(k) + ' şimdi ödenir. Sözleşme her hafta uzar, istediğin zaman çıkabilirsin.', 'Kirala'], f: 'daire_kirala', a: { p_daire: +b.getAttribute('data-id'), p_kira: k }, s: function (v) { tst('Yeni evin hayırlı olsun.'); yerine(evHtml(v)); } }; },
+    evBirak: function (b) { return { q: ['Sözleşme bitsin mi?', 'Kalan günlerin kirası geri ödenmez.', 'Bitir'], f: 'daire_sozlesme_birak', a: { p_id: +b.getAttribute('data-id') }, s: function (v) { tst('Sözleşme bitti.'); yerine(evHtml(v)); } }; }
+  };
+  document.addEventListener('click', async function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-onp]'); if (!b) return; var k = b.getAttribute('data-onp'); if (k === 'evIlan') return evIlan(b); if (!IS[k] || b.disabled) return;
+    var i = IS[k](b); b.disabled = true; try { if (i.q && !(await sor(i.q[0], i.q[1], i.q[2]))) return; i.s(await rpc(i.f, i.a)); } catch (x) { tst(hata(x), true); } finally { b.disabled = false; }
+  });
+
   /* ---------------------------------------------------------------- tek dinleyici */
   var kilit = false;
   document.addEventListener('click', function (ev) {
@@ -208,7 +322,7 @@
     if (k === 'uyeler') return uyeler(); if (k === 'gece') return geceAyar(b); if (k === 'ilIstifa') return istifa(b); if (k === 'takipci') { ev.stopPropagation(); return takipci(b); }
     if (k === 'yaz') { var kad = b.getAttribute('data-kad'); return kad === ben().kad ? null : ekran(function () { return ozelEkrani(kad); }); }
     if (k === 'rehber') return SO_YARDIM.cevap(b.getAttribute('data-id'));
-    if (kilit) return; kilit = true; b.disabled = true; var ac = function () { kilit = false; b.disabled = false; };
+    if (IS[k] || k === 'evIlan' || kilit) return; kilit = true; b.disabled = true; var ac = function () { kilit = false; b.disabled = false; };
     if (k === 'ust') ustDegis(b.getAttribute('data-a')).then(function () { ac(); kapat(); });
     else if (k === 'davet') { var y = b.getAttribute('data-y'); rpc('sohbet_davet_yanit', { p_id: +b.getAttribute('data-id'), p_yanit: y }).then(function (v) { al(v); ac(); tst(y === 'kabul' ? 'Gruba katıldın.' : y === 'ret' ? 'Davet reddedildi.' : 'Bu gruptan bir daha davet gelmeyecek.'); try { sekmeAc('sohbet'); } catch (_) {} }, function (x) { ac(); tst(hata(x), true); }); }
     else if (k === 'ilYanit') { var e = b.getAttribute('data-y') === '1'; rpc('il_baskan_teklif_yanit', { p_id: +b.getAttribute('data-id'), p_kabul: e }).then(function (l) { ac(); tst(e ? 'Görevin başladı, hayırlı olsun.' : 'Teklif geri çevrildi.'); var t = document.getElementById('onpTek'); if (t) t.innerHTML = (l || []).length ? teklifler(l) : ''; if (e && g('ilBaskanligiGiris')) ilBaskanligiGiris(); }, function (x) { ac(); tst(hata(x), true); }); }
@@ -216,7 +330,7 @@
   });
   document.addEventListener('change', function (ev) { var i = ev.target; if (!i || !i.hasAttribute || !i.hasAttribute('data-onp-tercih')) return; rpc('sohbet_davet_tercih', { p_dogrudan: i.checked }).then(function (v) { al(v); tst(S.dogrudan ? 'Artık herkes seni gruplara ekleyebilir.' : 'Artık gruba girmeden önce sana sorulur.'); }, function (x) { i.checked = !i.checked; tst(hata(x), true); }); });
 
-  window.ONP = { igne: ICN, turHtml: turHtml, sohbetAl: sohbetAl, get ust() { return S.ust; }, ustMu: ustMu, ustDegis: ustDegis, davetHtml: davetHtml, tercihHtml: tercihHtml, partiKart: partiKart, geceSohbet: geceSohbet, uyeler: uyeler,
+  window.ONP = { gelenPara: gelenPara, payYer: payYer, dernek: dernek, otobus: otobus, tvKazanc: tvKazanc, ajansYer: ajansYer, ev: ev, igne: ICN, turHtml: turHtml, sohbetAl: sohbetAl, get ust() { return S.ust; }, ustMu: ustMu, ustDegis: ustDegis, davetHtml: davetHtml, tercihHtml: tercihHtml, partiKart: partiKart, geceSohbet: geceSohbet, uyeler: uyeler,
     teklif: teklif, teklifKart: teklifKart, takipciDugme: takipciDugme, goz: goz, gozKart: gozKart, davaAraHtml: davaAraHtml, tasi: tasi, kitap: kitap, kitaplar: function () { ucYeniAc('kitap'); }, kitapVar: function () { return typeof ucYeniAc === 'function'; } };
   stil();
 })();

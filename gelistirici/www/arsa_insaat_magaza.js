@@ -144,6 +144,7 @@ function body(){
   for(const x of d.satilik||[])html+=box((x.tur==="daire"?"🏠 Daire":"🏬 Dükkân")+" #"+x.id,"Proje: "+safe(x.yapi)+" · "+x.m2+" m² · "+safe(x.sirket_ad)+"<br><b>Satış: "+para(x.fiyat)+"</b>",btn("Satın al","eaUnitBuy("+x.id+")")+(owned.has(Number(x.sirket))?btn("Fiyatı değiştir","eaPrice("+x.id+","+Number(x.fiyat)+")",true):""));
  }
  if(tab==="kira"){
+  if(window.ONP)html+=box("Kiralık evler","Oyuncuların kiraya verdiği daireler. Kirada oturanın günlük geçim masrafı %20 azalır.",btn("Evlere bak","ONP.ev()"));
   html+=box("Kiraya verilecek dükkânlar","Dükkân sahipleri haftalık kira belirler. Mağazalar bu yerleri kiralayarak ayrı şubeler açabilir.");
   if(!(d.kiralik||[]).length)html+=box("Kiralanabilir dükkân yok","Dükkân sahibi kiralık ilan açınca burada görünecek.");
   for(const x of d.kiralik||[])html+=box("🏬 "+x.yapi+" · #"+x.id,x.m2+" m² · Haftalık kira <b>"+para(x.kira)+"</b>",btn("Mağazamla kirala","eaRent("+x.id+")"));
@@ -155,6 +156,7 @@ function body(){
  }
  if(tab==="benim"){
   html+=box("Tapularım ve kiralarım","Satın alınan daireler ve dükkânlar burada görünür. Daireler her hafta kendiliğinden kira getirir (en çok 10 daire). Dükkânını haftalık kira karşılığı diğer oyuncuların mağazalarına verebilirsin.");
+  if(window.ONP)html+=box("Daireni oyuncuya kirala","Kirayı sen belirlersin. Kiracı bulunmazsa daire bugünkü gibi kendiliğinden kira getirir.",btn("Kiralık evler ve kiracılarım","ONP.ev()"));
   if(!(d.benim_mulklerim||[]).length)html+=box("Henüz tapun yok","Satılık Daire ve Dükkân bölümünden satın alabilirsin.");
   for(const x of d.benim_mulklerim||[])html+=box((x.tur==="daire"?"🏠 Daire":"🏬 Dükkân")+" #"+x.id,"Proje: "+safe(x.yapi)+" · "+x.m2+" m² · "+(Number(x.haftalik)>0?"Haftalık kira "+para(x.haftalik)+" (%8 vergi düşülür), kendiliğinden yatar"+(x.sonraki_kira?" · Sıradaki "+new Date(x.sonraki_kira).toLocaleDateString("tr-TR",{day:"numeric",month:"long"}):"")+(Number(x.toplam_kira)>0?" · Toplam gelir "+para(x.toplam_kira):""):x.kirada?"Kirada":x.kira?"Kiralık ilan: "+para(x.kira)+"/hafta":"Henüz kiraya verilmedi"),x.tur==="dukkan"&&!x.kirada?btn("Haftalık kira belirle","eaSetRent("+x.id+","+Number(x.kira||1000)+")"):"");
   if(EA.eskiler.length){

@@ -761,6 +761,7 @@ function baglarHtml(d) {
   if (typeof window.stkFaaliyetEkrani === "function") l.push(bag("el2", "#5fd8a4", "Sosyal faaliyetler", d.yetkili ? "Kampanya aç, proje ve hizmet başlat, gönüllü topla" : "Kampanyalar, projeler ve gönüllü etkinlikleri", "ekranAc(()=>stkFaaliyetEkrani(" + i + "))"));
   if (d.rolum && typeof window.stkUyeDestekEkrani === "function") l.push(bag("kalp", "#ff8fa8", "Üye yardımları", d.yetkili ? "Üyelerin destek başvurularını değerlendir" : "Dernekten ihtiyaç, taşınma ya da eğitim desteği iste", "ekranAc(()=>stkUyeDestekEkrani(" + i + "))"));
   if (d.rolum && typeof window.sosDernekPanel === "function") l.push(bag("sandik", "#6fb3ff", "Genel kurul ve seçimler", "Başkan ve yönetim seçimi, olağanüstü genel kurul", "ekranAc(()=>sosDernekPanel(" + i + "))"));
+  if (d.rolum && window.ONP) l.push(bag("kalp", "#F2B33D", "Partiye yardım", d.yetkili ? "Yönetim kurulu kararıyla bir partiye para yardımı yap" : "Derneğin partilere yaptığı yardımlar", "ONP.dernek(" + i + ")"));
   if (d.kapali || !l.length) return "";
   return '<div class="dv-bas"><h2>Derneğin diğer bölümleri</h2></div><div class="dv-baglar">' + l.join("") + '</div>';
 }

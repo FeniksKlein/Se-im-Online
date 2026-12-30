@@ -92,6 +92,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
   if(tab==='banka')return window.bankaYonetimEkrani(id);
   html+='<div class="sm-tabs">'+visible.map(p=>'<button class="btn ikinci'+(tab===p[0]?' sm-active':'')+
    '" onclick="sirketTekSirketEkrani('+id+',\''+p[0]+'\')">'+safe(p[1])+'</button>').join('')+'</div>';
+  if(s.sektor==='ulasim'&&manager&&window.ONP)html+='<button class="btn altin" onclick="ONP.otobus('+id+')">Miting otobüsü ihaleleri</button>';
   if(tab==='genel'){
     html+=sectionHeader('Şirket yönetim merkezi',
      '<p class="alt">Şirketin tüm işlemleri üstteki bölümlerde. Para yatırmak için başka menüye girmen gerekmiyor.</p>'+
@@ -123,6 +124,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
       '<div class="alan"><label>Yatırılacak tutar (₺)</label><input type="number" inputmode="numeric" id="sm_para" min="1" max="'+Math.min(room,100000000)+'" step="1" placeholder="Örneğin 500.000"></div>'+
       (room?'<button class="btn altin" id="sm_yatir" onclick="sirketMerkezParaYatir('+id+')">Parayı şirkete aktar</button>':'<p class="alt">Şirket 100 milyon TL sermaye sınırında.</p>')+
       '<p class="sm-note">Kasadan şahsi cüzdana para çekmek bu işlemle mümkün değildir. Kâr dağıtımı ve ortaklık işlemleri ayrı yetkilere tabidir.</p>');
+    if(window.ONP)html+=ONP.payYer(id); // 31.12.2026: pay artışı ve sermaye azaltma
   }else if(tab==='ortak'){
     html+=sectionHeader('Ortaklık ve hisse yönetimi',
      kv('Sana ait pay','%'+s.benim_pay)+

@@ -527,7 +527,7 @@
       try { d = await rpc("tv_reyting"); reytingOn = { t: Date.now(), d }; }
       catch (err) { kok.innerHTML = bos("Reyting tablosu şu an açılamadı: " + e(hataCevir(err.message))); return; }
     }
-    const k2 = document.getElementById("tvReytingK"); if (k2) k2.innerHTML = reytingHtml(d);
+    const k2 = document.getElementById("tvReytingK"); if (k2) { k2.innerHTML = (window.ONP ? '<div id="onpTv"></div>' : "") + reytingHtml(d); if (window.ONP) ONP.tvKazanc(); }
   };
   function reytingHtml(d) {
     const pr = d.programlar || [], ka = d.kanallar || [], su = d.sunucular || [], du = d.duellocular || [], ya = d.yarismacilar || [];
