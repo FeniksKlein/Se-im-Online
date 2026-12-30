@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — MAĞAZA SÜRÜMÜ 1.0.29 (37) TESLİM EDİLDİ, MAĞAZALARA HENÜZ YÜKLENMEDİ (Ercan: "Google ve apple a güncelleme vereceğim ama mağaza ürünleri de ekleyeceğim")
+- Paket kaynağı cd918b5, içinde oyun 2026.12.30-8; "Yenilikler" metni `mobil/SURUM_1_0_29.md`.
+- **İmza artık Ercan'ın bilgisayarında:** `gelistirici/imza/` → tek dosyalık, internetsiz `SecimOnline-imzala.html` (AAB + .p12 + şifre → imzalı AAB; anahtar izi BF:5C…6A:5C değilse uyarır). Anahtar ve şifre sohbete istenmez. Deneme anahtarlarıyla `jarsigner -verify` geçti; gerçek anahtarla denenmedi.
+- **Bekleyen:** Ercan `secimonline.appearance_change` ve `secimonline.party_history_reset` ürünlerini App Store Connect, Play Console ve RevenueCat'te açacak; onay haberi gelince `aktif=true`. İsteğe bağlı: `cash_2500000`, `cash_5000000`.
+
 ## 30.12.2026 — 2026.12.30-8 · BULUŞMA FOTOĞRAFLARI KÜRSÜ'DE (Ercan: "makam ziyareti vs gibi durumlar, görseller, buluşmalar, ziyaretler foto olarak kürsüde paylaşılabilsin")
 - **Ne:** makam ziyareti, randevu, heyet görüşmesi, planlı ziyaret (esnaf/halk/STK/teşkilat) ve devir teslim fotoğrafı tek dokunuşla Kürsü'ye konur. Fotoğraf telefonda çizilir, sunucuda resim yok (`ani_foto.tur` = makam, gorusme, ziyaret, devir; `kaynak_id`, `ek`).
 - **Kim ister:** görüşmede iki baştan biri ister, öbürü kabul eder (iki ret = kapanır); açık ziyarette ev sahibi çeker, yalnız söz alan konuklar görünür (en çok 24). Görüşme saatinde ya da sonraki 24 saatte. Makam ziyaretinde fotoğraf zaten kabulle çekilir, eskiler de paylaşılabilir. Törende yalnız bırakan ve devralan paylaşır.
