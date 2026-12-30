@@ -623,7 +623,7 @@ const YUK = window.YUK = (function(){
   // 27.10.2026: bakanlık masası, devlet bütçesi, cüzdan hareketleri ve şirket inceleme raporu salt okunur
   ["bakanlik_masasi","bakanlik_etkinlikleri","yurutme_butce_masasi","cuzdan_hareketleri","sirket_satis_raporu","ilan_sirket_raporu"].forEach(f => OKU.add(f));
   OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
-  ["hediye_durum","gk_bugun","toptanci_kar","kisi_notlarim","oyuncu_arama_makam","vali_yetki_masa"].forEach(f => OKU.add(f)); // 31.12.2026: oyuncu önerileri
+  ["hediye_durum","gk_bugun","toptanci_kar","kisi_notlarim","oyuncu_arama_makam","vali_yetki_masa","genel_vekalet_durum","il_projesi_durum"].forEach(f => OKU.add(f)); // 31.12.2026: oyuncu önerileri
   ["carsi_vitrin","carsi_garaj"].forEach(f => OKU.add(f)); // 30.12.2026: Çarşı (carsi_vitrin yalnız önbellek yazar)
   ["cicek_vitrin","cicek_kapi","cicek_giden","cicek_kampanyalar","cicek_dukkanim","cicek_ozet","cicek_gelen"].forEach(f => OKU.add(f)); // 30.12.2026: Çiçekçi (cicek_ozet yalnız önbellek, cicek_gelen yalnız görüldü işareti yazar)
   ["devir_ozet","devir_torenler","devir_toren","devir_defterler","devir_defter","dizi_durum","dizi_bitti"].forEach(f => OKU.add(f)); // 30.12.2026: Devir Teslim, Ankara Koridorları (STABLE; dizi_bitti yalnız izledim işareti)

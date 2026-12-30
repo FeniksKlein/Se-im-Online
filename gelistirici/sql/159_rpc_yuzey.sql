@@ -456,6 +456,7 @@ declare
     -- 30.12.2026 Öneri paketi 1 (sql/zz_20261230_oneri_paketi_1.sql)
     'pazar_tasi_iller', 'sohbet_ustlerim', 'sohbet_ust_ayarla', 'sohbet_davetlerim', 'sohbet_ekim', 'sohbet_davet_yanit', 'sohbet_davet_tercih', 'parti_gece_durum', 'parti_gece_ayar', 'kursu_takipci_cikar', 'il_baskan_tekliflerim', 'il_baskan_teklif_yanit', 'il_baskan_istifa', 'adliye_dava_ara', 'kitap_satis_dokum',
     -- 31.12.2026 Oyuncu önerileri 1 (sql/zz_20261231_oyuncu_onerileri_1.sql)
+    'genel_vekalet_durum', 'genel_vekalet_ver', 'genel_vekalet_yanit', 'genel_vekalet_bitir', 'genel_vekalet_ustlen', 'genel_vekalet_dava_ac', 'il_projesi_durum', 'il_projesi_baslat', 'il_projesi_ad_kaldir',
     'hediye_durum', 'hediye_al', 'gk_bugun', 'toptanci_kar', 'kisi_notlarim', 'kisi_notu_yaz', 'oyuncu_arama_makam', 'gazete_yazar_sinir', 'vali_takdir_ver', 'vali_yetki_masa',
     -- 31.12.2026 Öneri paketi 4 (sql/zz_20261231_oneri_paketi_4.sql)
     'devam_paneli', 'mazeret_bildir', 'mazeret_karar', 'devam_hatirlat', 'kardes_panel', 'kardes_teklif', 'kardes_yanit', 'kardes_surdur', 'kardes_proje_ac', 'kardes_katki_ver', 'kardes_bulusma_ac', 'kardes_katil', 'kitap_itirazlarim', 'kitap_itiraz_ac', 'kitap_itiraz_islem', 'bag_ofis_panel', 'bag_ofis_ac', 'bag_ofis_bagisla', 'bag_ofis_gonullu_ol',

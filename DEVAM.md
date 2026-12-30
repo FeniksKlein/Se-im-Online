@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-8 · OYUNCU ÖNERİLERİ 2 (11, 13, 14) — Ercan onayladı ("Yayına al")
+Sırada yalnız 17 Genelkurmay var: **kapalı kurulacak, ekranları Ercan'a gösterilmeden açılmayacak.**
+- **11 Avukata genel vekâlet** (Adliye › Avukatlar): sunucusu 27.12'de kurulmuş, depoda yoktu; artık `zz_20261231_oyuncu_onerileri_2.sql` içinde. Ekran `on3VekaletEkrani`. Müvekkile kişisel dava açılınca avukat kendiliğinden vekil olur (`tg_genel_vekalet_dava`); engel, çıkar çatışması ya da kurum davası varsa yalnız haber gider. Aç/kapa: `oyun.hukuk_ayar.genel_vekalet_acik`.
+- **13 Yeni bakanlık ihaleleri:** `kamu_ihale_proje`ye 16 satır; `sulama` açık olan Tarım-Çevre bakanlığına taşındı. Dünya fazı kilidi artık yalnız savunma ihalelerinde. İhale masasında seçilen projenin etkisi yazar.
+- **14 İlin projesi** (Şehir Yönetimi › Bütçe, en üst kart): `ilp_<il>` (8 günlük gelir, 4 gün, +3/+3) ve `ily_<il>` yenileme (3 günlük gelir, 2 gün, +1 memnuniyet, 60 günde bir) satırları olağan ihale düzeninden geçer; `il_projesi_durum/baslat/ad_kaldir`, `il_projesi_ihale` tetiği. Teklifsiz ya da iptal ihalede para döner, yeniden açılabilir. Tabela il sayfasında (`ilDetay`), uygunsuz adı moderatör kaldırır. Belediye seçimine 48 saat kala kapalı.
+- **İstemci:** `www/oneri_uc.js` (`window.ON3`). Canlı migration `oyuncu_onerileri_2a/2b_20261231`; 17 işlevin özeti yerelle eşit.
+- **Sınama:** `test/oyuncu_onerileri_2_sinama.sql`, `test/oyuncu_onerileri_2_arayuz.js` (tohum `on3_tohum.sql`).
+
 ## 31.12.2026 — 2026.12.31-7 · OYUNCU ÖNERİLERİ 1 (Yönetime Yaz'dan derlenen liste) — Ercan ön izlemeyi gördü, "Yayına al" dedi
 Listenin 14 maddesi onaylı: burada 1–7 ve 9. Sırada paket 2 (11 genel vekâlet, 13 yeni ihaleler, 14 il projeleri) ve paket 3 (17 Genelkurmay; **açmadan önce ekranları Ercan'a bir kez daha gösterilecek**). 8 ve 15 zaten oyundaydı.
 - **1 Yılbaşı hediyesi:** `oyun.hediye` / `hediye_alan`, `hediye_durum`, `hediye_al`. 31.12 18.00 – 02.01 23.59 giren herkese masaya konan kokina (`ust_kokina`; mağazada satılmaz). Para, kıdem, oy yok. Karakteri olmayanın hediyesi bekler, karakteri oluşunca gelir (`hediye_krk` tetiği). Yeni hediye = `oyun.hediye`ye satır.

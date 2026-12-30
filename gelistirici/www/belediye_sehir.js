@@ -34,7 +34,7 @@ async function belediyeSehirYonetimEkrani(){
  <div class="segment" style="display:flex;flex-wrap:wrap;gap:5px">${sekmeler.map(([k,ad])=>`<button class="${mode===k?"aktif":""}" onclick="belediyeSehirMod('${k}')">${ad}</button>`).join("")}</div></div>`;
  let icerik="";
  if(mode==="ozet"){
-  icerik=`<div class="kart"><h2>Şehrin güncel durumu</h2>
+  icerik=`${window.ON3?ON3.projeYer():""}<div class="kart"><h2>Şehrin güncel durumu</h2>
   <div class="gosterge"><div><div class="ad">Belediye kasası</div><div class="deger" style="font-size:20px">${kasaYaz(x.kasa)}</div></div><div><div class="ad">Memnuniyet</div><div class="deger">${fmt(x.memnuniyet,1)}</div></div><div><div class="ad">Gelişmişlik</div><div class="deger">${fmt(x.gelisim,1)}</div></div></div>
   ${dt?`<div class="kv"><span class="k">Hizmet karnesi ortalaması</span><span class="v" style="color:${karneRenk(dt.karne.ortalama)}">${fmt(dt.karne.ortalama,1)} / 100</span></div>`:""}
   ${borc>0?`<div class="kv"><span class="k">İller Bankası borcu</span><span class="v kotu">${kasaYaz(borc)}</span></div>`:""}

@@ -270,7 +270,7 @@ async function ihaleEkrani(){
     const liste = PZ.ihaleSekme === "acik" ? v.acik : PZ.ihaleSekme === "yapim" ? v.yapim : v.biten;
     iskelet("Kamu ihaleleri", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${PZ_IKON.ihale}</span><div><h2>Devletin işini sen yap</h2>
-        <p class="alt">Belediye başkanları ve bakanlar kendi kasalarından ihale açar. İnşaat şirketleri (savunma ihalelerinde sanayi ve bilişim şirketleri) kapalı zarfla teklif verir; en düşük geçerli teklif kazanır.</p></div></div>
+        <p class="alt">Belediye başkanları ve bakanlar kendi kasalarından ihale açar. İnşaat şirketleri (bazı ihalelerde sanayi ve bilişim şirketleri) kapalı zarfla teklif verir; en düşük geçerli teklif kazanır.</p></div></div>
         <p class="pz-not">Yapım maliyeti yaklaşık bedelin %70'idir; daha düşük teklif zarar ettirir. İhaleyi açan, ortağı olduğu şirkete ihale veremez. Kazanan şirket ve ortakları gazetede yayımlanır.</p>
         ${(v.insaat_sirketlerim || []).length ? "" : `<p class="pz-not">Teklif verebilmek için bir inşaat şirketin olmalı.</p><button class="btn ikinci" onclick="ekranAc(sirketYonetimEkrani)">İnşaat şirketi kur</button>`}</div>
       <div class="segment" style="margin-bottom:12px">${sek.map(([k, a]) => `<button class="${PZ.ihaleSekme === k ? "aktif" : ""}" onclick="PZ.ihaleSekme='${k}';ihaleEkrani()">${a}</button>`).join("")}</div>
@@ -312,10 +312,12 @@ function ihaleMasaHtml(v){
   const projeler = y.projeler || [];
   const bel = projeler.filter(p => p.kurum === "belediye"), bak = projeler.filter(p => p.kurum === "bakanlik");
   const ilSec = `<select id="ihIl">${[...VERI.iller].sort((a, b) => a.ad.localeCompare(b.ad, "tr")).map(i => `<option value="${i.id}">${e(i.ad)}</option>`).join("")}</select>`;
+  const projeBilgi = (p) => p ? `${e(p.aciklama || "")} Etkisi: ${[p.gelisim > 0 ? "+" + String(+p.gelisim).replace(".", ",") + " gelişim" : "", p.memnuniyet > 0 ? "+" + String(+p.memnuniyet).replace(".", ",") + " memnuniyet" : ""].filter(Boolean).join(", ") || "yok"}. Yapım ${fmt(p.sure_gun)} gün.` : ""; // 31.12.2026: yeni ihalelerle liste uzadı
+  window.ihProjeBilgi = (s) => { const y2 = s.parentNode.querySelector(".ih-bilgi"); if (y2) y2.innerHTML = projeBilgi(projeler.find(p => p.kod === s.value)); };
   const projeSatir = (p) => `<option value="${p.kod}">${e(p.ad)} · ${pzTL(p.tavan)} · ${pzMilyar(p.butce)}</option>`;
   return `
     ${y.belediye_il ? `<div class="kart"><h2>${e(y.belediye_il_ad)} Belediyesi</h2><div class="kv"><span>Belediye kasası</span><b>${pzMilyar(y.belediye_kasa)}</b></div>
-      <div class="alan"><label>Proje</label><select id="ihBelProje">${bel.map(projeSatir).join("")}</select></div>
+      <div class="alan"><label>Proje</label><select id="ihBelProje" onchange="ihProjeBilgi(this)">${bel.map(projeSatir).join("")}</select><p class="pz-not ih-bilgi">${projeBilgi(bel[0])}</p></div>
       <div class="alan"><label>Teklif süresi</label><select id="ihBelSaat"><option value="12">12 saat</option><option value="24" selected>24 saat</option><option value="48">48 saat</option></select></div>
       <p class="pz-not">Bütçe ihale açılınca kasadan ayrılır. Teklif gelmezse ya da ihaleyi iptal edersen geri döner; en düşük teklifle kalan fark da kasaya döner.</p>
       <button class="btn" onclick="ihaleAc('bel')">İhaleye çık</button></div>
@@ -324,7 +326,7 @@ function ihaleMasaHtml(v){
         <button class="btn ikinci" onclick="ihaleRuhsat()">Harcı uygula</button></div>` : ""}
     ${(y.bakanliklar || []).map(b => { const bp = bak.filter(p => p.bakanlik === b.kod); return `<div class="kart"><h2>${e(b.ad)}</h2>${y.vekalet ? `<p class="pz-not">Bakan atanmadığı için Cumhurbaşkanı olarak vekâleten yönetiyorsun.</p>` : ""}
       <div class="kv"><span>Bakanlık kasası</span><b>${pzMilyar(b.kasa)}</b></div>
-      ${bp.length ? `<div class="alan"><label>Proje</label><select id="ihBak_${b.kod}">${bp.map(projeSatir).join("")}</select></div>
+      ${bp.length ? `<div class="alan"><label>Proje</label><select id="ihBak_${b.kod}" onchange="ihProjeBilgi(this)">${bp.map(projeSatir).join("")}</select><p class="pz-not ih-bilgi">${projeBilgi(bp[0])}</p></div>
         <div class="alan"><label>Yapılacak il</label>${ilSec.replace('id="ihIl"', `id="ihBakIl_${b.kod}"`)}</div>
         <div class="alan"><label>Teklif süresi</label><select id="ihBakSaat_${b.kod}"><option value="12">12 saat</option><option value="24" selected>24 saat</option><option value="48">48 saat</option></select></div>
         <button class="btn" onclick="ihaleAc('${b.kod}')">İhaleye çık</button>` : ""}</div>`; }).join("")}

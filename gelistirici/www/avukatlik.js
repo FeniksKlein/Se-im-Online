@@ -104,6 +104,7 @@ function hukukCiz(s,primler){
  if((s.gecmis||[]).length)z+='<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Ruhsat geçmişim</summary>'
   +s.gecmis.map(g=>'<div class="liste-satir"><div class="orta"><b>'+h(OLAY[g.olay]||g.olay)+'</b><div class="kucuk">'+h(g.aciklama)+' · '+h(stamp(g.zaman))+'</div></div></div>').join('')+'</details>';
  z+='</div>';
+ if(window.ON3){z+=ON3.kart();setTimeout(ON3.kartDoldur,400);} // 31.12.2026: avukata genel vekâlet
  if((primler||[]).length)z+='<div class="kart"><h3>Dava kazanma primi hesaplarım</h3>'+(primler||[]).map(k=>'<div class="liste-satir"><div class="orta"><b>Dava #'+k.dava+' · '+money(k.prim)+' prim</b><div class="kucuk">Ödenen: '+money(k.odenen)+' · Kalan: '+money(k.kalan)+' · '+h(k.muvekkil)+'</div></div>'+(k.ben_avukatim&&k.kalan>0?'<button class="btn ikinci" style="width:auto" onclick="avukatPrimTahsil('+k.id+')">Prim tahsil et</button>':'')+'</div>').join('')+'</div>';
  if(s.benim_burom)z+='<div class="kart"><h3>Hukuk bürom</h3><b>'+h(s.benim_burom.ad)+'</b>'+islemButon('Avukat davet et','"avukatDavet('+Number(s.benim_burom.id)+')"')+'</div>';
  const avukatlarHtml='<div class="kart"><h3>Avukatlar ('+(s.avukatlar||[]).length+')</h3><p class="alt">Başarı oranı yalnız kesinleşmiş, düşmemiş gerçek davalardan hesaplanır. Disiplin cezaları Türkiye Barosu kararlarıdır.</p>'

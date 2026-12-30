@@ -60,6 +60,7 @@
       ["📜","Biten davalar","Kararlar ve kapanan dosyalar","soMenuSec('adliye','biten')","sonuç kesin hüküm"],
       ["📝","İtiraz edilen davalar","İstinaf, jüri ve seçim itirazları","soMenuSec('adliye','itiraz')","istinaf şikayet"],
       ["👩‍⚖️","Avukatlar","Ruhsat, kontenjan ve başarı yüzdeleri","soMenuSec('adliye','avukatlar')","hukuk akademi sınav staj"],
+      ["🤝","Genel vekâlet","Bir avukata 7, 14 ya da 30 günlük vekâlet ver","soMenuGit('on3VekaletEkrani')","vekalet vekaletname vekil avukat tut genel vekalet dava takip"],
       ["🏢","Avukat ofisleri","Hukuk büroları, vekalet ve ücretler","soMenuSec('adliye','ofisler')","büro vekil avukat"],
       ["🏛️","Türkiye Barosu","Levhaya kayıt, disiplin ve üyelik","soMenuSec('adliye','baro')","baro adli yardım aidat"],
       ["🔨","İcradan satılıklar","Elektronik haciz satışları, açık artırmalar","soMenuSec('adliye','icra')","haciz e-satış mal"],
@@ -250,6 +251,7 @@
       }
       /*ICRA_KART_MAHKEMEDE_20261220 (+ #3003): avukat_zorunlu.js kartı "İcradan satılıklar" başlığının altına taşıdığı için durum="icra" dalı onu çizilmeyen grup.icra'ya atıyordu. Bu kontrol artık durum dallarından ÖNCE.*/
       if(el.querySelector(":scope > details > summary") && /Kredi icra mahkemesi/i.test(el.textContent)){if(/Hakkında \d+ açık icra dosyası/.test(el.textContent))grup.mahkeme.unshift(el.outerHTML);else grup.mahkeme.push(el.outerHTML);return;}
+      if(el.id==="on3Vekalet"){grup.avukatlar.push(el.outerHTML);if(window.ON3)setTimeout(ON3.kartDoldur,400);return;}
       if(el.id==="hukukIslerimKart"){grup.mahkeme.push(el.outerHTML);return;}
       if(/(Avukatlar\s*\(|Avukatlık ve Kontenjan|Dava kazanma primi hesaplarım)/i.test(h)){grup.avukatlar.push(el.outerHTML);return;}
       if(/^(Hukuk büroları|Hukuk bürom|Kurumların avukat ücretleri)/i.test(h)){grup.ofisler.push(el.outerHTML);return;}
