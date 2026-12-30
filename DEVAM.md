@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-6 · GERİ DÜĞMESİ KAYDIRINCA KAYBOLMUYOR (Ercan: "Bu mod ekranından çıkış yok")
+- **Sebep:** Özel Defter onay ekranında (`hatira.js`) geri düğmesi yazılarla birlikte yukarı kayıyordu; uzun listede çıkış görünmüyordu.
+- **Çözüm:** başlık (`.ust`) üstte sabit; resimli ekranlarda (Anıtkabir, Meclis merdiveni, Çiçekçi, çiçek siparişi, Ankara Koridorları) geri düğmesi ekrana sabit. Defter ekranının başlık rengi de deftere uydu.
+- **Yeni tam ekran modül yazarken:** geri düğmesi kayan alanın içine `position:absolute` konmaz.
+- **Test:** `hatira_arayuz.js` (`geriDur`: en alta kaydırınca düğme ekranda ve dokunulur), `cicekci_arayuz.js`, `devir_teslim_arayuz.js`.
+
 ## 30.12.2026 — 2026.12.30-5 · MEYDAN'DA MAĞAZA, YILBAŞI KAMPANYASI, BAŞLANGIÇ PAKETİ (Ercan: "Hesabım zaten sağ altta var, oraya mağazayı al" · "yüzde 25 olsun, 3 Ocak'a kadar" · "İndirim şimdiden başlasın" · resimleri görünce "Gönder")
 - **Neden:** 30.12'de satış 8'e düştü (son günlerde aynı saatte ~32). Ödeme sağlam, giren oyuncu aynı; yeni kayıt azaldı. Son 3 günde giren 1.325 oyuncunun 1.174'ü Başlangıç Paketi almamış.
 - **Bina:** Meydan'ın sağ altındaki ev artık Mağaza (ışıklı tabela, tente, halı, hediye kutuları); Hesabım yalnız alt menüde. `meydan.js` `YER.magaza`, `MAGAZA`, `git('magaza')`. Resimler `sahne.py` `ev()` ile yeniden çizildi, `magaza_birlestir.py` eski ana resme yumuşak kenarla koyar. 3B'de `motor.js` `MGZ` kutuları ve `ledler.mgz` tabela; eski havuz gizlenir. `SUR` '2'.
