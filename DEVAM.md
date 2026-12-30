@@ -5,11 +5,24 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
-## 31.12.2026 — 2026.12.31-3 · ÖNERİ PAKETİ 3, GÖRÜNÜM (28, 66, 67, 68)
+## 31.12.2026 — 2026.12.31-4 · ÖNERİ PAKETİ 3, GÖRÜNÜM (28, 66, 67, 68)
 - **68** `e25`e Haki (renk 3), yeni yuva `sapka`: `esk`/`ksk` Kasket. Karakter kodu sona iki alan uzar: `…~göz~şapka` (göz seçilmemişse boş). Şapka baş ölçüsüne `karakter.js sapkaCiz` ile oturur; `giy/kasket_*` tam boy değil, 520×380 parça.
 - **66** Oda yeri `parti` (`bayrak_parti`) ve `sol_logo`, `sol_tugra`. Partinin rengi ve amblemi sunucudan `yerlesim._parti` olarak gelir (`oyun.krk_yer`), kaydedilmez; partisizde çizilmez. **67** `yerlesim.poz` = p2/p3/p4 (yoksa masanın başında); fotoğraf ve törenlerde uygulanmaz.
 - **28** `oyun.kurum_logo` (dernek şimdi, şirket 07.01.2027 12.00'de kendiliğinden açılır: `kurum_logo_acilis`). Dosyalar `parti-logo` kovasında `k/<id>/…`. Moderasyon › Parti logoları › "Dernek ve şirket". İstemci: `parti_logo.js` 2d, `window.kurumLogo(tur,id)`.
 - **Sınama:** `test/oneri_paketi_3_sinama.sql` (22), `test/oneri_paketi_3_arayuz.js`. Görsel üretimi: `karakter/oneri3/`.
+
+## 31.12.2026 — UYGULAMA SİMGESİ DEĞİŞTİ (Ercan: videodaki "Seçim Simülasyonu Online" armalı logo; "Bunu nasıl yapacağım uygulama logosu")
+- `mobil/assets/icon-only.png`, `icon-foreground.png`, `icon-background.png` yeni logo. Asıl dosya bulunamadı; Instagram ekran görüntüsünden temizlendi (konfeti, parlama, son "U" yeniden çizildi). Ercan asıl dosyayı bulursa bu üç dosya onunla değişir.
+- iOS'ta 1.0.29 (37) MacinCloud'da açıkken simge elle konuyor: `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`. Sürüm numarası değişmedi.
+
+## 31.12.2026 — 2026.12.31-3 · ÇARŞI: FOTOĞRAFLI ÜRÜNLER VE OYUNCU MAĞAZALARI (Ercan üç öneriye "Hepsi", ön izlemeyi görüp "Yayına al" dedi)
+- **Ne:** Ekonomi'nin başındaki Çarşı kartı → Ürünler (kategori, fotoğraf, en ucuz fiyat, kim kaça satıyor), Mağazalar (oyuncu dükkânları tek tek gezilir, sepet), İşletmem (stok ve fiyat fotoğraflı; artır, geri ver), kuyumcu/döviz karşılaştırma, galeriden kendine araç. Ev ve arsa kartları İlan Meydanı'na gider. Garajım/Garajı karakter ekranında.
+- **Kurallar:** işletme yalnız kendi alanındaki ürünü alır · kendi (ya da aynı cihazdaki) mağazadan alışveriş yok; kendi fabrikasından aktarma Üretim ve Ticaret ekranında sürer · hiçbir oyuncuda olmayan ürünü Devlet Toptancısı satar (maliyet + kâr payının %80'i, işletme başına günde ürün başına 200 adet) · stok geri verme maliyetin yarısı, hep zarar · araç en çok 3, geri satılamaz, vergisi galeriden kesilir · fiyat değiştiyse satış durur, sepet ya hep ya hiç.
+- **Sunucu:** `sql/zz_20261230_carsi.sql` (`oyun.crs_*`, `public.carsi_*`); var olan hiçbir işlevi değiştirmez, `eko_urun_toptan`, `npc_isletme_islem`, `eko_ticaret_islem`, `meslek_ticaret` kullanılır. Vitrin 20 sn önbellekli. Canlı migration `carsi_kapali_20261230`.
+- **İstemci:** `www/carsi.js` (`window.CRS`). Fotoğraflar kendi çizimimiz (Blender, marka yok): kaynak `gelistirici/urun/` (OKU.md), çıktı `docs/urun/*.webp`; görsel değişirse carsi.js'teki `?v=` artırılır.
+- **Aç/kapat:** `update oyun.uzaktan_modul_ayar set acik = false where kod = 'carsi';` Stok, şirket ve araçlar silinmez.
+- **Sınama:** `test/carsi_kur.sh` + `carsi_sunucu.js` TAMAM (eşzamanlı 10 alıcı dahil), `carsi_arayuz.js` 320/390/430 TAMAM, canlıda geri alınan deneme (48 ms / önbellekten 4 ms, 39 KB). `ekonomi_pazar`, `ekonomi_kurumlar`, `ekonomi3` arayüz testleri bu işten önce de aynı satırda kalıyordu.
+- **Yapılmadı:** oyuncunun kendine telefon, mobilya gibi eşya alması; ürünler yalnız işletme stoku içindir (araç hariç).
 
 ## 31.12.2026 — 2026.12.31-2 · ÖNERİ PAKETİ 2, EKONOMİ (9 madde canlıda)
 - **4** 50.000 ₺ ve üstü oyuncudan oyuncuya para (havale, FAST, EFT, oyuncu bankası, hediye) `oyun.bekleyen_para`da bekler; alan kabul edince geçer, 24 saatte cevap yoksa çıktığı hesaba döner. Kabulde aktarım kaydı gönderildiği güne yazılır (günlük sınır iki kez düşmez), MASAK tetikleri o an çalışır. Servet hesabında gönderende sayılır.

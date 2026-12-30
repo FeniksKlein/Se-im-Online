@@ -538,7 +538,7 @@
     // 10.12.2026 (Ercan): Mobil Şube üstteki kartta (ekonomiHero) tek; "Hemen işlem yap" en üste; Ekonomik Denge, Fiyat Tarifesi,
     // Piyasa panosu ve Ticaret Odası kartları küçültülüp onun altındaki "Göstergeler ve haklar" ızgarasına toplanır (ekoOzetYerlestir).
     var ozet='<section class="so-eko-ozet"><div class="so-econ-section-head"><h3>Göstergeler ve haklar</h3><small>Dokun, ayrıntısı açılsın</small></div><div class="so-eko-ozet-grid" id="soEkoOzetGrid"></div></section>';
-    return '<div class="so-econ-overview">'+islemler+ozet+yonet+durum+gosterge+'</div>';
+    return '<div class="so-econ-overview">'+(window.CRS?CRS.kart():'')+islemler+ozet+yonet+durum+gosterge+'</div>';
   }
   function bankalarGenel(){
     return mobilSubeOneCikar(true)
