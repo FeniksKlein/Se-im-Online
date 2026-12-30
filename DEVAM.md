@@ -5,6 +5,31 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-2 · ÇARŞI: FOTOĞRAFLI ÜRÜNLER VE OYUNCU MAĞAZALARI (Ercan üç öneriye "Hepsi", ön izlemeyi görüp "Yayına al" dedi)
+- **Ne:** Ekonomi'nin başındaki Çarşı kartı → Ürünler (kategori, fotoğraf, en ucuz fiyat, kim kaça satıyor), Mağazalar (oyuncu dükkânları tek tek gezilir, sepet), İşletmem (stok ve fiyat fotoğraflı; artır, geri ver), kuyumcu/döviz karşılaştırma, galeriden kendine araç. Ev ve arsa kartları İlan Meydanı'na gider. Garajım/Garajı karakter ekranında.
+- **Kurallar:** işletme yalnız kendi alanındaki ürünü alır · kendi (ya da aynı cihazdaki) mağazadan alışveriş yok; kendi fabrikasından aktarma Üretim ve Ticaret ekranında sürer · hiçbir oyuncuda olmayan ürünü Devlet Toptancısı satar (maliyet + kâr payının %80'i, işletme başına günde ürün başına 200 adet) · stok geri verme maliyetin yarısı, hep zarar · araç en çok 3, geri satılamaz, vergisi galeriden kesilir · fiyat değiştiyse satış durur, sepet ya hep ya hiç.
+- **Sunucu:** `sql/zz_20261230_carsi.sql` (`oyun.crs_*`, `public.carsi_*`); var olan hiçbir işlevi değiştirmez, `eko_urun_toptan`, `npc_isletme_islem`, `eko_ticaret_islem`, `meslek_ticaret` kullanılır. Vitrin 20 sn önbellekli. Canlı migration `carsi_kapali_20261230`.
+- **İstemci:** `www/carsi.js` (`window.CRS`). Fotoğraflar kendi çizimimiz (Blender, marka yok): kaynak `gelistirici/urun/` (OKU.md), çıktı `docs/urun/*.webp`; görsel değişirse carsi.js'teki `?v=` artırılır.
+- **Aç/kapat:** `update oyun.uzaktan_modul_ayar set acik = false where kod = 'carsi';` Stok, şirket ve araçlar silinmez.
+- **Sınama:** `test/carsi_kur.sh` + `carsi_sunucu.js` TAMAM (eşzamanlı 10 alıcı dahil), `carsi_arayuz.js` 320/390/430 TAMAM, canlıda geri alınan deneme (48 ms / önbellekten 4 ms, 39 KB). `ekonomi_pazar`, `ekonomi_kurumlar`, `ekonomi3` arayüz testleri bu işten önce de aynı satırda kalıyordu.
+- **Yapılmadı:** oyuncunun kendine telefon, mobilya gibi eşya alması; ürünler yalnız işletme stoku içindir (araç hariç).
+
+## 31.12.2026 — 2026.12.31-1 · ÇİÇEKÇİDE NPC ALIMI YOK (Ercan: "Çiçekçiden npc alım yapamasın")
+- Her akşam 19.00'daki "Mahalleli aldı" satışı kaldırıldı; çiçekçiden yalnız gerçek oyuncular alır. Günlük 2.500 ₺ gider, solma ve 14 gün kuralı aynı.
+- Canlı migration `cicekci_npc_alim_kapat` (`oyun.ck_tick`); kaynak `sql/zz_20261230_cicekci.sql`. Dükkân ekranındaki iki açıklama yazısı düzeltildi. Test: `cicekci_sunucu.js` TAMAM.
+
+## 30.12.2026 — 2026.12.30-9 · ÖNERİ PAKETİ 1 (Ercan 37 öneri seçti, ön izlemeyi görüp "Kuaför hariç yayına al" dedi)
+- **Kuaför (8) YAPILMAYACAK** (İttihatçı bıyığı da onun parçasıydı). Kalan 36 madde üç pakette çıkıyor; onaylanan kurallar aşağıda ve paketlerin SQL başlıklarında.
+- **Paket 1 canlıda:** 1 Yönetime Yaz'da soru yazarken rehber · 2 bildirim türleri (10 tür; para, ceza, görev teklifi kapatılamaz) · 7 taşınmadan önce 81 ilin rakip ve kazanç listesi · 10 sohbet sabitleme (en çok 5) · 12 gruba davetle girme (72 saat, ret 7 gün) · 13 parti sohbetinde gece kilidi (en çok 10 saat) · 16 takipçi çıkarma · 17 "Başkaları beni nasıl görüyor?" · 18 bildirim kısayolları · 21 il başkanı istifası (aynı ile 24 saat) · 22 il başkanlığı teklifi (48 saat, ilde en çok 3) · 23 üye hareketleri ekranı · 35 reddedilen AYNI teklif 14 / 30 gün · 36 fezleke kurası (taraf partileri dışarıda, partiden en çok 2) · 37 grup başkanvekilleri en önde · 38 söz sırası kutusu tek satır · 39 eski dava arama · 57 kitabı kimler almış. **49** (vali yardımcısı Kürsü'de) 29.12'de zaten açılmıştı.
+- **Dosyalar:** `sql/zz_20261230_oneri_paketi_1.sql`, `www/oneri_paketi.js` (`window.ONP`); ekranlar ONP'yi çağırır, ONP yoksa eskisi gibi çalışır. `oyun_yonetim.yama(işlev, eski, yeni)`: yürürlükteki işlevde tek yeri değiştirir, eskisini `fonksiyon_yedek`e yazar; yeni yamalarda bunu kullan.
+- **Bilerek farklı:** 35'te "aynı konu" değil "aynı içerik" beklenir; yoksa bir ret bütün vergi konusunu bir ay kilitlerdi. Genel seçimden sonra sayaç sıfırlanır.
+- **Sınama:** `test/oneri_paketi_1_sinama.sql` (68) ve `test/oneri_paketi_1_arayuz.js` + `test/tam_duzen.js`: canlının yapı kopyasında bütün çağrılar gerçek işlevlere gider. `bildirim_merkezi_arayuz.js` "Tüm öğeler listeye taşınmalı" hatası bu işten önce de vardı.
+
+## 30.12.2026 — MAĞAZA SÜRÜMÜ 1.0.29 (37) TESLİM EDİLDİ, MAĞAZALARA HENÜZ YÜKLENMEDİ (Ercan: "Google ve apple a güncelleme vereceğim ama mağaza ürünleri de ekleyeceğim")
+- Paket kaynağı cd918b5, içinde oyun 2026.12.30-8; "Yenilikler" metni `mobil/SURUM_1_0_29.md`.
+- **İmza artık Ercan'ın bilgisayarında:** `gelistirici/imza/` → tek dosyalık, internetsiz `SecimOnline-imzala.html` (AAB + .p12 + şifre → imzalı AAB; anahtar izi BF:5C…6A:5C değilse uyarır). Anahtar ve şifre sohbete istenmez. Deneme anahtarlarıyla `jarsigner -verify` geçti; gerçek anahtarla denenmedi.
+- **Bekleyen:** Ercan `secimonline.appearance_change` ve `secimonline.party_history_reset` ürünlerini App Store Connect, Play Console ve RevenueCat'te açacak; onay haberi gelince `aktif=true`. İsteğe bağlı: `cash_2500000`, `cash_5000000`.
+
 ## 30.12.2026 — 2026.12.30-8 · BULUŞMA FOTOĞRAFLARI KÜRSÜ'DE (Ercan: "makam ziyareti vs gibi durumlar, görseller, buluşmalar, ziyaretler foto olarak kürsüde paylaşılabilsin")
 - **Ne:** makam ziyareti, randevu, heyet görüşmesi, planlı ziyaret (esnaf/halk/STK/teşkilat) ve devir teslim fotoğrafı tek dokunuşla Kürsü'ye konur. Fotoğraf telefonda çizilir, sunucuda resim yok (`ani_foto.tur` = makam, gorusme, ziyaret, devir; `kaynak_id`, `ek`).
 - **Kim ister:** görüşmede iki baştan biri ister, öbürü kabul eder (iki ret = kapanır); açık ziyarette ev sahibi çeker, yalnız söz alan konuklar görünür (en çok 24). Görüşme saatinde ya da sonraki 24 saatte. Makam ziyaretinde fotoğraf zaten kabulle çekilir, eskiler de paylaşılabilir. Törende yalnız bırakan ve devralan paylaşır.
@@ -41,7 +66,7 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 - **Ne oldu:** oyuncu oyuncuya tek gül, buket, orkide, çelenk, dev çelenk ya da siyah çelenk gönderir. Çelenkler alıcının **makam kapısında**, küçük çiçekler makam odasındaki masada durur; kapıyı bütün oyuncular gezer, alkışlar, çelenge 1.000 ₺'ye adını ekler (10 kişi olunca dev çelenge dönüşür). Alıcı teşekkür eder, karşılığında hayır kampanyasına bağış yapar, geri çevirir ya da çiçek almayı kapatır.
 - **Fiyat:** gül 500, buket 2.500, orkide 4.000 (7 gün), çelenk 7.500, dev 20.000, siyah 7.500 ₺; ötekiler 3 gün durur.
 - **Kurallar:** çiçek oy, kıdem, makam KAZANDIRMAZ. Siyah çelenk yalnız görevdeki makam sahibine, günde 1. Aynı kişiye günde 5, toplam 40. Yazılar `yo_suz` süzgecinden geçer. Bağış alıcının kendi cüzdanından (en az 10.000 ₺).
-- **Dükkân:** açılış 750.000 ₺ (600.000 Hazine'ye gider, geri gelmez; 150.000 kasa), Saygın Vatandaş (30 kıdem) şartı, kişi başı 1, ilde 3, toplam en az 15 (dünkü aktif/65). İlk 14 gün kasadan para çekilmez, dükkân DEVREDİLMEZ, kendi dükkânından ve aynı cihazdan sipariş yok, sahibi 14 gün girmezse kapanır ve kasa ona ödenir. Alış %65, fiyat %90-110, günlük gider 2.500 ₺, halk alımı 19.00.
+- **Dükkân:** açılış 750.000 ₺ (600.000 Hazine'ye gider, geri gelmez; 150.000 kasa), Saygın Vatandaş (30 kıdem) şartı, kişi başı 1, ilde 3, toplam en az 15 (dünkü aktif/65). İlk 14 gün kasadan para çekilmez, dükkân DEVREDİLMEZ, kendi dükkânından ve aynı cihazdan sipariş yok, sahibi 14 gün girmezse kapanır ve kasa ona ödenir. Alış %65, fiyat %90-110, günlük gider 2.500 ₺ (19.00). Halk (NPC) alımı 31.12'de kaldırıldı.
 - **Belediye Çiçekliği:** oyuncu dükkânında ürün yoksa %10 pahalı satar; özellik dükkân olmadan da çalışır.
 - **Yer:** Toplum › Eğlence › Çiçekçi; Ekonomi › Çiçekçi dükkânım; karakter ekranı › Kapısındaki çiçekler; çiçek gelince Meydan iş satırı.
 - **Dosyalar:** `sql/zz_20261230_cicekci.sql` (ck_*, cicek_*), `www/cicekci.js` (window.CCK, cicekciAc), görseller `docs/cicek/` (Pages'ten, pakete girmez), çizim kaynağı `gelistirici/cicek/`.

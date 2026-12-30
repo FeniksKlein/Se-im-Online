@@ -77,6 +77,13 @@
     if (/devlet [›>] devir teslim/.test(t)) return "devir";   // 30.12.2026: Devir Teslim davetleri ve il tören bildirimi
     if (/meydan [›>] anitkabir|anitkabir ozel defteri/.test(t)) return "anitkabir";   // 30.12.2026: Anıtkabir ziyareti (hatira.js)
     if (/meclis [›>] meclis merdiveni/.test(t)) return "merdiven";
+    // 30.12.2026 (öneri 18): düğmesi olmayan bildirimler. Baştaki kalıba bakılır, kitap/şirket adındaki kelime rotayı saptırmasın.
+    if (/il baskanligini teklif etti/.test(t)) return "ilteklif";
+    if (/^.{1,40} partimize katildi|^.{1,40} partimizden ayrildi/.test(t)) return "uyeler";
+    if (/sohbet grubuna (cagiriyor|ekledi)/.test(t)) return "grup";
+    if (/^.{0,4}dunku kitap satislarin|kitabinin stoku tukendi|kitabinin stogu/.test(t)) return "kitap";
+    if (/ortagin %[\d.,]+ payi|^.{0,4}.{2,80}: .{0,60}(payin|ortaklik payi)/.test(t)) return "sirket";
+    if (/dernegin(e|den) (uye olmaya |uyelige )?(davet|cagir)/.test(t)) return "dernek";
     const yr = yolRota(t); if (yr) return yr;
     // 22.12.2026: Randevu ve Ziyaret bildirimleri (konu metnindeki kelimeler rotayı saptırmasın diye en başta)
     if (/randevu ve ziyaret ekran|randevu talebi:|gorusme daveti:|heyet gorusmesi talebi:|gorusme talebin|tarihli gorusme|gorusme kesinlesti|ziyaretin bitti|ziyaretindeki talebin|ziyareti iptal edildi|gorusme talebi kapandi|gorusmesi iptal oldu/.test(t)) return "randevu";
@@ -132,6 +139,10 @@
   window.bmKategori = kategori;
 
   const ROTA = {
+    ilteklif:{ ad: "Teklifi gör", ac: () => ONP.teklif(), var: () => !!window.ONP },
+    uyeler:  { ad: "Giren ve ayrılanları gör", ac: () => ONP.uyeler(), var: () => !!window.ONP },
+    grup:    { ad: "Sohbete git", ac: () => sekmeAc("sohbet"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.sohbet === "function" },
+    kitap:   { ad: "Kitaplara git", ac: () => ONP.kitaplar(), var: () => !!window.ONP && ONP.kitapVar() },
     destek:  { ad: "Talebimi aç", ac: () => ekranAc(yonetimeYazEkrani), var: () => typeof yonetimeYazEkrani === "function" },
     yonetim: { ad: "Yönetime git", ac: () => sekmeAc("yonetim"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.yonetim === "function" },
     adliye:  { ad: "Adliye'ye git", ac: () => sekmeAc("adliye"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.adliye === "function" },

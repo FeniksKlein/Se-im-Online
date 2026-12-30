@@ -800,6 +800,7 @@ window.soKitapDetay=function(kid){
  if(!k.aldim&&!k.yazar_benim&&stok>0)b.push('<button class="btn" onclick="soKitapSatinal('+id(k.id)+')">Satın al · '+e(para(k.fiyat))+'</button>');
  if(imza)b.push('<button class="btn altin" onclick="modalKapat();soKitapSekme(\'imza\')">İmza gününü gör</button>');
  else if(duz&&!duz.engel)b.push('<button class="btn altin" onclick="soImzaDuzenleAc('+id(k.id)+')">İmza günü düzenle</button>');
+ if(window.ONP&&(k.yazar_benim||benimYayinevleri().indexOf(id(k.yayinevi))>=0))b.push('<button class="btn ikinci" onclick="ONP.kitap('+id(k.id)+')">Kitabımı kimler almış?</button>');
  b.push('<button class="btn ikinci" onclick="modalKapat()">Kapat</button>');
  modal('<div class="kt-detay-ust">'+kapak(k,"l")+'<div class="bilgi"><span class="tur">'+e(k.tur||"Kitap")+'</span><h3>'+e(k.baslik)+'</h3>'+
   '<p>'+e(k.yazar||"Bilinmiyor")+'</p><p style="color:var(--mut)">'+e(k.yayinevi_ad||"—")+'</p>'+(roz.length?'<div class="kt-rozetler">'+roz.join("")+'</div>':'')+'</div></div>'+

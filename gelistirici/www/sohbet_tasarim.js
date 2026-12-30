@@ -248,8 +248,9 @@
      ===================================================================== */
   function aktifMi(x) { return (x.aktif || kimlikAktif(x.kad)) === 'cevrimici'; }
   function dmSirala(liste) {
+    var ust = window.ONP ? ONP.ust : [], yer = function (x) { var i = ust.indexOf('ozel:' + x.kad); return i < 0 ? 99 : i; }; /* 30.12: sabitlenen sohbetler */
     return (liste || []).slice().sort(function (a, b) {
-      return (n(b.okunmamis) > 0) - (n(a.okunmamis) > 0) || new Date(b.zaman).getTime() - new Date(a.zaman).getTime();
+      return yer(a) - yer(b) || (n(b.okunmamis) > 0) - (n(a.okunmamis) > 0) || new Date(b.zaman).getTime() - new Date(a.zaman).getTime();
     });
   }
   function onizleme(x) {
@@ -305,12 +306,20 @@
       '<span class="sh-cipler"><button type="button" class="sh-cip' + (!ST.yalnizYeni ? ' on' : '') + '" data-sh="suz" data-v="0">Tümü <small>' + dm.length + '</small></button>' +
       '<button type="button" class="sh-cip' + (ST.yalnizYeni ? ' on' : '') + '" data-sh="suz" data-v="1">Okunmamış <small>' + yeni + '</small></button></span></div>') +
       (cevSay && !q ? '<div class="sh-ipucu"><span class="sh-nokta"></span>' + cevSay + ' kişi şu an oyunda — yazarsan hemen görür.</div>' : '') +
-      '<div class="sh-liste" id="shDmListe">' + (liste.length ? liste.map(dmSatir).join('') :
+      '<div class="sh-liste" id="shDmListe">' + (liste.length || ustGrup().length && !q && !ST.yalnizYeni ? ustluListe(liste, q) :
         '<div class="sh-bos kucuk"><p>' + (q ? '“' + esc(ST.ara) + '” ile eşleşen konuşma yok.' : 'Okunmamış mesajın yok. Hepsini okudun.') + '</p>' +
         (q ? '<button type="button" class="sh-btn" data-sh="araOyuncu">' + I.ara + 'Oyuncularda ara</button>' : '') + '</div>') + '</div>' +
       /* 04.12.2026: gelen kutusunu boşalt (yalnız kendi kutundan; sunucu: ozel_kutu_bosalt) */
       (ST.sec ? secCubuk() : q ? '' : '<div class="sh-bosalt"><button type="button" class="sh-btn sh-btn-sil" data-sh="kutuBosalt">' + I_COP + 'Gelen kutusunu boşalt</button>' +
         '<small>Konuşmalar yalnız senin kutundan silinir; karşı taraf görmeye devam eder. İpucu: bir konuşmaya basılı tutarak da silebilirsin.</small></div>');
+  }
+  /* 30.12.2026: "Sabitlediklerin" (kişi ve grup, en çok 5) listenin başında durur */
+  function ustGrup() { return window.ONP ? gruplarim(ST.oz).filter(function (k) { return ONP.ustMu(k.kanal); }) : []; }
+  function ustluListe(liste, q) {
+    var O = window.ONP; if (!O || q || ST.yalnizYeni || ST.sec || !O.ust.length) return liste.map(dmSatir).join('');
+    var ust = O.ust.map(function (a) { var x = liste.find(function (y) { return 'ozel:' + y.kad === a; }); if (x) return dmSatir(x); var g = ustGrup().find(function (y) { return y.kanal === a; }); return g ? kanalSatir(g) : ''; }).join('');
+    var kalan = liste.filter(function (x) { return !O.ustMu('ozel:' + x.kad); });
+    return (ust ? '<div class="onp-ub">Sabitlediklerin</div>' + ust + (kalan.length ? '<div class="onp-ub">Öteki sohbetler</div>' : '') : '') + kalan.map(dmSatir).join('');
   }
   function kanalSatir(k, buyuk, istekSay, ekCip) {
     if (!k) return '';
@@ -374,7 +383,8 @@
     return !gor || ST.modSekme === false && !ST.modSoru;
   }
   function destekAl(en) { if (destekVar()) window.destekSekme.al(en).then(function (y) { if (y) govdeTazele(false); }).catch(function (err) { if (ST.seg === 'destek' && anaVar()) tst(hataYaz(err), true); }); }
-  function govdeHtml() { if (ST.seg === 'destek') { if (destekVar()) return window.destekSekme.html(ST.ara); if (ST.modSekme === true) ST.seg = 'kanal'; } return ST.seg === 'kanal' ? kanalGovde() : (ST.dm ? ozelGovde() : '<div class="sh-hikaye">' + '<span class="sh-hayal-h"></span>'.repeat(5) + '</div>' + iskeletSatir(6)); }
+  function govdeHtml() { return (window.ONP && ST.seg !== 'destek' && !ST.ara && !ST.sec ? ONP.davetHtml() : '') + govdeIc(); }
+  function govdeIc() { if (ST.seg === 'destek') { if (destekVar()) return window.destekSekme.html(ST.ara); if (ST.modSekme === true) ST.seg = 'kanal'; } return ST.seg === 'kanal' ? kanalGovde() : (ST.dm ? ozelGovde() : '<div class="sh-hikaye">' + '<span class="sh-hayal-h"></span>'.repeat(5) + '</div>' + iskeletSatir(6)); }
   function segHtml() {
     var a = dmOkunmamis(ST.dm), b = kanalOkunmamis(ST.oz);
     var mod = ST.modSekme === true && typeof mmNobet === 'function';
@@ -446,7 +456,7 @@
     }
   }
   async function veriGetir() {
-    var r = await Promise.all([API.rpc('ozel_liste'), API.rpc('sohbet_ozet'), API.rpc('sohbet_grup_kesfet', { p_ara: null, p_limit: 30 }).catch(function () { return null; })]);
+    var r = await Promise.all([API.rpc('ozel_liste'), API.rpc('sohbet_ozet'), API.rpc('sohbet_grup_kesfet', { p_ara: null, p_limit: 30 }).catch(function () { return null; }), window.ONP ? ONP.sohbetAl() : null]);
     ST.dm = Array.isArray(r[0]) ? r[0] : []; ST.oz = r[1] || { kanallar: [] }; ST.kesfet = r[2] || ST.kesfet || null;
     modSekmeYokla();
     try { SON_SOHBET_OZET(ST.oz); } catch (e) {}
@@ -598,6 +608,7 @@
     var md = modal('<div class="sh-sayfa"><div class="sh-sayfa-onizle"><b class="sh-sayfa-ad">' + esc(ad) + '</b><small>' + esc(String(x.son || '').slice(0, 120)) + '</small></div>' +
       '<div class="sh-es-grup">' +
       '<button type="button" class="sh-es" data-es="ac">' + I.yeni + '<span>Konuşmayı aç</span></button>' +
+      (window.ONP ? '<button type="button" class="sh-es" data-es="ust">' + ONP.igne + '<span>' + (ONP.ustMu('ozel:' + kad) ? 'Sabitlemeyi kaldır' : 'En üste sabitle') + '</span></button>' : '') +
       '<button type="button" class="sh-es" data-es="sec">' + I_SEC_TIK + '<span>Birden fazla seç</span></button>' +
       '<button type="button" class="sh-es kirmizi" data-es="sil">' + I_COP + '<span>Konuşmayı sil<small class="sh-es-alt">Yalnız senin kutundan silinir</small></span></button>' +
       '</div><button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');
@@ -605,6 +616,7 @@
       var b = ev.target.closest('[data-es]'); if (!b) return;
       var k = b.getAttribute('data-es'); modalKapat();
       if (k === 'ac') ekranAc(function () { return ozelEkrani(kad); });
+      else if (k === 'ust') ONP.ustDegis('ozel:' + kad).then(function () { govdeTazele(true); });
       else if (k === 'sec') { ST.sec = {}; ST.sec[secAnahtar(kad)] = kad; govdeTazele(true); }
       else if (k === 'sil') sohbetiSil(kad, ad);
     });
@@ -1389,7 +1401,7 @@
   function dmMenu(kad) {
     var sat = function (k, ik, ad, cls) { return '<button type="button" class="sh-es' + (cls ? ' ' + cls : '') + '" data-es="' + k + '">' + ik + '<span>' + ad + '</span></button>'; };
     var md = modal('<div class="sh-sayfa"><div class="sh-sayfa-kisi">' + av(kad, null, 56) + '<b>' + esc(kad) + '</b></div>' +
-      '<div class="sh-es-grup">' + sat('kart', I.kart, 'Oyuncu kartı') + (typeof window.kursuProfilEkrani === 'function' ? sat('kursu', I.kursu, 'Kürsü profili') : '') + '</div>' +
+      '<div class="sh-es-grup">' + sat('kart', I.kart, 'Oyuncu kartı') + (typeof window.kursuProfilEkrani === 'function' ? sat('kursu', I.kursu, 'Kürsü profili') : '') + (window.ONP ? sat('ust', ONP.igne, ONP.ustMu('ozel:' + kad) ? 'Sabitlemeyi kaldır' : 'Sohbeti en üste sabitle') : '') + '</div>' +
       '<div class="sh-es-grup">' + sat('sohbetSil', I_COP, 'Konuşmayı sil', 'kirmizi') + sat('engel', I.engel, 'Engelle', 'kirmizi') + sat('sikayet', I.bayrak, 'Oyuncuyu şikâyet et', 'kirmizi') + '</div>' +
       '<button type="button" class="sh-es-vaz" data-es="vaz">Vazgeç</button></div>');
     avTazele(md);
@@ -1397,6 +1409,7 @@
       var b = ev.target.closest('[data-es]'); if (!b) return;
       var k = b.getAttribute('data-es');
       if (k === 'vaz') modalKapat();
+      if (k === 'ust') { modalKapat(); ONP.ustDegis('ozel:' + kad); }
       if (k === 'kart') { modalKapat(); oyuncuKart(kad); }
       if (k === 'kursu') { modalKapat(); ekranAc(function () { return window.kursuProfilEkrani(kad); }); }
       if (k === 'sikayet') sikayetModal('oyuncu', null, kad, null);
@@ -1513,6 +1526,7 @@
       S.eskiYukle();
     }, { passive: true });
     asagiKur(akis, S); yazmaKur(S, akis);
+    if (kanal === 'parti' && window.ONP) ONP.geceSohbet();
     /* 24.11.2026: Genel Kurul söz hakkı (meclis_soz.js) */
     if (kanal === 'meclis' && r && r.yazabilir && typeof window.meclisSozKur === 'function') window.meclisSozKur(S);
     canliKur([r.sinyal || (window.CANLI && CANLI.sohbetAnahtari && CANLI.sohbetAnahtari(kanal))].filter(Boolean), function () { return S.yeniGetir().catch(function () {}); }, 5500);
@@ -2003,6 +2017,7 @@
     else h += '<button type="button" class="sh-gr-bos" data-sh="yeniGrup"><span class="sh-kik" style="--k:#2fc7a1;width:50px;height:50px">' + I.kisiler + '</span>' +
       '<span class="sh-k-orta"><b>Kendi sohbet grubunu kur</b><span>Grubuna ad koy, istediğin oyuncuları ekle. Konuşulanları yalnızca grup üyeleri görür.</span></span><span class="sh-ys-git">' + I.arti + '</span></button>';
     if (diger) h += '<div class="sh-gr-alt">Katılabileceğin gruplar</div><div class="sh-liste">' + diger + '</div>';
+ if (window.ONP) h += ONP.tercihHtml();
     if (K) h += '<button type="button" class="sh-btn sh-gr-tumu" data-sh="grupTumu">' + I.ara + (digerTum.length ? 'Tüm grupları gör ve ara' : 'Grup ara') + '</button>';
     return h;
   }
@@ -2180,6 +2195,7 @@
     $1('.sh-gb', m).innerHTML =
       '<div class="sh-gb-ust">' + kanalIkon(kanal, 64) + '<div><h3 id="shGbAd">' + esc(d.ad) + '</h3><small>' + n(d.uye_sayisi) + ' üye · Kurucu: ' + esc(d.kurucu || '') + '</small></div></div>' +
       '<p class="sh-gy-not">' + I.kilit + '<span>Bu grubun mesajlarını yalnızca üyeler görür. ' + (kur ? 'Grubu sen kurdun; üye ekleyebilir, çıkarabilir ve adını değiştirebilirsin.' : 'Üye ekleme ve çıkarma yetkisi grubu kuran ' + esc(d.kurucu || '') + ' adlı oyuncudadır.') + '</span></p>' +
+      (window.ONP ? '<button type="button" class="sh-btn sh-gb-tam" data-onp="ust" data-a="' + esc(kanal) + '">' + ONP.igne + (ONP.ustMu(kanal) ? 'Sabitlemeyi kaldır' : 'En üste sabitle') + '</button>' : '') +
       (!kur ? '<button type="button" class="sh-btn sh-gb-tehlike sh-gb-cik-ust" data-gb="ayril">' + I.cikis + 'Gruptan çık</button>' : '') +
       (kur && (d.istekler || []).length ? '<div class="sh-gb-kutu sh-gb-istekler"><div class="sh-gy-et">Katılma istekleri <small>' + d.istekler.length + ' bekliyor</small></div>' +
         d.istekler.map(function (i) {
@@ -2257,7 +2273,8 @@
         } else if (is === 'ekle') {
           b.disabled = true;
           await API.rpc('sohbet_grup_uye_ekle', { p_grup: id, p_kad: kad });
-          tst(kad + ' gruba eklendi.'); grupBilgi(kanal);
+          var gd = await API.rpc('sohbet_grup_detay', { p_grup: id }).catch(function () { return null; }), girdi = gd && (gd.uyeler || []).some(function (u) { return u.kad === kad; });
+          tst(girdi || !gd ? kad + ' gruba eklendi.' : kad + ' için davet gönderildi. Kabul edince gruba girer.'); grupBilgi(kanal);
         } else if (is === 'cikar') {
           if (!(await onayla('Gruptan çıkar', esc(kad) + ' adlı oyuncu “' + esc(d.ad) + '” grubundan çıkarılsın mı? Çıkarılan üye grubun mesajlarını artık göremez.', 'Çıkar', true))) { grupBilgi(kanal); return; }
           await API.rpc('sohbet_grup_uye_cikar', { p_grup: id, p_kad: kad });

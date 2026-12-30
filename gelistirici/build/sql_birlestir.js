@@ -805,7 +805,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 30.12.2026: Buluşma fotoğrafları Kürsü'de (ani_* genişler). hatira_foto, karakter_magaza, gorusme ve devir_teslim'den SONRA.
   'zz_20261230_bulusma_foto.sql',
   // 30.12.2026: Çarşı (crs_*, carsi_*). Var olan işlevleri değiştirmez; cicekci'den SONRA (ck_ayni_cihaz).
-  'zz_20261230_carsi.sql'];
+  'zz_20261230_carsi.sql',
+  // 30.12.2026: Öneri paketi 1. Var olan 10 işlevi yerinde yamalar (oyun_yonetim.yama); EN SONDA kalmalı.
+  'zz_20261230_oneri_paketi_1.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

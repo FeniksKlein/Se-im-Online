@@ -194,6 +194,7 @@ function pazarAyarKart(d){
       ${[1, 2, 3].map(f => `<tr><td>${PZ_FIYAT[f]}</td>${[0, 1, 2, 3].map(k => { const x = pazarSenaryo(f, k); return `<td id="pzT${f}${k}" style="color:${pzRenk(x && x.net)}">${x ? pzIsaret(x.net) : "-"}</td>`; }).join("")}</tr>`).join("")}</table></div></details>
     <div class="alan" style="margin-top:14px"><label>Başka ile taşı (bedel ${pzTL(d.tasima_bedel)}, marka %60 erir, 7 günde bir)</label>
       <select id="pzTasiIl">${[...VERI.iller].sort((a, b) => a.ad.localeCompare(b.ad, "tr")).map(i => `<option value="${i.id}" ${i.id === d.il_id ? "selected" : ""}>${e(i.ad)}</option>`).join("")}</select></div>
+    ${window.ONP ? `<button class="btn ikinci" onclick="ONP.tasi(${d.id})">Bütün illeri karşılaştır</button>` : ""}
     <button class="btn ikinci" onclick="pazarTasi()">Şirketi taşı</button></div>`;
 }
 const PZ_SAGLIK = { karda: ["yesil", "Kârda"], basabas: ["sari", "Başa baş"], zararda: ["kirmizi", "Zararda"], iflas_riski: ["kirmizi", "İflas riski"], iflas: ["kirmizi", "İflas etti"] };
