@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — UYGULAMA SİMGESİ DEĞİŞTİ (Ercan: videodaki "Seçim Simülasyonu Online" armalı logo; "Bunu nasıl yapacağım uygulama logosu")
+- `mobil/assets/icon-only.png`, `icon-foreground.png`, `icon-background.png` yeni logo. Asıl dosya bulunamadı; Instagram ekran görüntüsünden temizlendi (konfeti, parlama, son "U" yeniden çizildi). Ercan asıl dosyayı bulursa bu üç dosya onunla değişir.
+- iOS'ta 1.0.29 (37) MacinCloud'da açıkken simge elle konuyor: `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`. Sürüm numarası değişmedi.
+
 ## 31.12.2026 — 2026.12.31-3 · ÇARŞI: FOTOĞRAFLI ÜRÜNLER VE OYUNCU MAĞAZALARI (Ercan üç öneriye "Hepsi", ön izlemeyi görüp "Yayına al" dedi)
 - **Ne:** Ekonomi'nin başındaki Çarşı kartı → Ürünler (kategori, fotoğraf, en ucuz fiyat, kim kaça satıyor), Mağazalar (oyuncu dükkânları tek tek gezilir, sepet), İşletmem (stok ve fiyat fotoğraflı; artır, geri ver), kuyumcu/döviz karşılaştırma, galeriden kendine araç. Ev ve arsa kartları İlan Meydanı'na gider. Garajım/Garajı karakter ekranında.
 - **Kurallar:** işletme yalnız kendi alanındaki ürünü alır · kendi (ya da aynı cihazdaki) mağazadan alışveriş yok; kendi fabrikasından aktarma Üretim ve Ticaret ekranında sürer · hiçbir oyuncuda olmayan ürünü Devlet Toptancısı satar (maliyet + kâr payının %80'i, işletme başına günde ürün başına 200 adet) · stok geri verme maliyetin yarısı, hep zarar · araç en çok 3, geri satılamaz, vergisi galeriden kesilir · fiyat değiştiyse satış durur, sepet ya hep ya hiç.
