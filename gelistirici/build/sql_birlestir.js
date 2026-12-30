@@ -812,6 +812,7 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261231_oneri_paketi_2.sql',
   // 31.12.2026: Öneri paketi 3 (görünüm: kasket, haki palto, parti eşyaları, duruş, dernek logosu). Karakter mağazası, parti logosu ve çiçekçiden SONRA.
   'zz_20261231_oneri_paketi_3.sql',
+  // 31.12.2026: Öneri paketi 4 (devamsız vekiller, kardeş şehir, kitapta hak itirazı, bağımsız aday ofisi). Miting, pano ve kitap işlevlerini yamalar; EN SONDA kalmalı. Cron "oneri-paketi-4".
   'zz_20261231_oneri_paketi_4.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',

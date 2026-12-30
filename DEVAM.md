@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-6 · ÖNERİ PAKETİ 4 (33, 44, 58, 25) — Ercan'ın seçtiği 37 maddenin sonu
+Ercan: "Kuaför hariç yayına al." Kuaför (8) YAPILMADI, 49 zaten canlıydı; öbür 35 madde paket 1–4 ile yayında.
+- **33 Devam durumu** (Meclis): `devam_paneli`, `mazeret_bildir/karar`, `devam_hatirlat`. Mazeret en çok 3 gün, ayda 2; 24 saat bakılmazsa kabul. `oyun.mv_izinli` günleri `mv_devamsiz_gunler`, `vekil_devamsizlik` (maaş kesintisi) ve `gk_devam_durumum` içinde sayılmaz. Liste `devam_tablo` 5 dk önbellekli. Hatırlatma 24 saatte bir.
+- **44 Kardeş şehir** (Devlet): `kardes_*`. Bir belediyenin tek kardeşi, 30 gün; katkı ayda kasanın %5'i; proje 10.000–1.000.000 ₺, haftada bir, bitince iki ilde memnuniyet +1; yarım kalan projenin parası kasalara döner; başkan değişirse 7 gün içinde sürdür/bitir.
+- **58 Kitapta hak itirazı** (Kitaplar): `kitap_itiraz*`. Kitaptaki cümle aynen yazılmalı; yazar 24 saat, itiraz eden 72 saat; sonra Adliye tazminat davası, sonuç `kitap_itiraz_dava` tetiğiyle işlenir. 90 günde iki haksız itiraz → 30 gün yasak.
+- **25 Bağımsız aday ofisi** (Seçim): 14.01.2027 00.00'da kendiliğinden açılır (`oyun.bag_ofis_bas`). Kişi başı 25.000 ₺, kasa 500.000 ₺; para adaya geçmez, yalnız afiş, miting ve otobüste önce ofis kasası kullanılır (`bag_ofis_ode/iade`); kalan bağışçılara oranınca döner.
+- **Cron:** `oneri-paketi-4` (dakikada bir, `oyun.oneri_tick4`). Canlı migration `oneri_paketi_4a`, `oneri_paketi_4b`; 53 işlevin özeti yerelle eşit.
+- **Sınama:** `test/oneri_paketi_4_sinama.sql` (59), `test/oneri_paketi_4_arayuz.js`.
+
 ## 31.12.2026 — 2026.12.31-5 · PARTİLER EKRANI: SADE LİSTE EN ÜSTTE, KENARDA KÜÇÜK KATIL (Ercan: "incele katıl ekranını kaldır … kenarda küçük şık bir katıl olsun sadece" · "en üstte orası çıksın")
 - **Kalkan:** büyük İncele/Katıl düğmeli "Partileri incele" kutusu (`#ymPartiSec`) ve aynı adlı açılır pencere (`#ymPsListe`). Kısayollar (`SO_YARDIM.partiSec`, yardım cevabı) artık Partiler listesine gider.
 - **Yeni:** `index.html` `partilerEkrani`: `#ptTum` (başlık + `#ptListe`). Satıra dokununca parti sayfası, `.pt-katil` yalnız katılma onayını açar (`partiyeKatil`; başvurulu partide başvuru formu). Katıl yalnız partisi olmayana, kuruluştaki partide yok. Partilinin kendi partisi ilk satırda, "Partin" yazılı.
