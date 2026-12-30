@@ -1128,7 +1128,7 @@ function olayKarti(s){
       : s.bagimsiz_acik ? "Partinin Cumhurbaşkanı adayı gösterme hakkı yok (TBMM grubu ya da son genel seçimde %5 oy şartı sağlanmıyor). Seçmen imzasıyla bağımsız aday olabilirsin." : null;
     const cbB = s.cb_bagimsiz || {};
     if (s.bagimsiz_adayim || cbB.adayim) {
-      aksiyon = `<span class="rozet yesil">✓ Bağımsız adaylığın alındı</span><button class="btn ikinci" onclick="bagimsizAdayCek(${s.id})">Bağımsız adaylıktan çekil</button>`;
+      aksiyon = `<span class="rozet yesil">✓ Bağımsız adaylığın alındı</span><button class="btn ikinci" onclick="bagimsizAdayCek(${s.id})">Bağımsız adaylıktan çekil</button>${window.ONP && ONP.ofisAcik() ? `<button class="btn altin" onclick="ONP.ofis()">Seçim ofisim</button>` : ""}`;
     } else if (cbB.kampanyam) {
       aksiyon = `<span class="rozet yesil" style="margin-top:12px">✓ İmza kampanyan sürüyor</span><p class="alt" style="margin-top:8px">İmza hedefine ulaşınca adaylığın kesinleşir. Durumu aşağıdaki imza ekranından izleyebilirsin.</p>`;
     } else {

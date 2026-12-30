@@ -174,6 +174,7 @@
             { ad: 'Hukuk büroları', ik: 'canta', git: cagir('hukukSiralamaAc'), gor: function () { return var_('hukukSiralamaAc'); } }
           ] },
           { kurum: { etiket: 'İL İDARESİ', r: ['#2fb37a', '#0f3a2a'] }, ad: 'Valilik', alt: 'Vali sınavı, vali havuzu, atamalar ve il emirleri', ik: 'vali', git: pa('valilik'), gor: function () { return var_('valilikEkrani'); }, alt_kartlar: [
+            { ad: 'Kardeş şehir', ik: 'el', git: function () { ONP.kardes(); }, gor: function () { return !!window.ONP; } },
             { ad: 'CİMER başvurusu', ik: 'zarf', git: ekran('cimerEkrani'), gor: function () { return var_('cimerEkrani'); } },
             { ad: 'Halk Hareketleri', ik: 'miting', git: ekran('sokakHareketleriEkrani'), gor: function () { return var_('sokakHareketleriEkrani'); } }
           ] }
@@ -196,6 +197,7 @@
           { ad: 'Bugün Meclis\'te', alt: '21:00 Genel Kurul, yoklama, oylamalar, bekleyen işler', ik: 'takvim', git: ekran('siyasetArenasiEkrani'), gor: function () { return var_('siyasetArenasiEkrani'); } },
           { ad: 'TBMM Çalışmaları', alt: 'Soru önergesi, araştırma, denetim yolları', ik: 'meclis', git: cagir('tbmmMerkezAc'), gor: function () { return var_('tbmmMerkezAc'); } },
           { ad: 'Kanun teklifi ver', alt: 'Milletvekili olarak teklif hazırla', ik: 'dosya', git: ekran('kanunTeklifEkrani'), gor: function () { return makamVar('mv') && var_('kanunTeklifEkrani'); } },
+          { ad: 'Devam durumu', alt: 'Kaç birleşime gelmedin, mazeret bildir', ik: 'takvim', git: function () { ONP.devam(); }, gor: function () { return makamVar('mv') && !!window.ONP; } },
           { ad: 'Tutanak arşivi', alt: 'Genel Kurul tutanakları', ik: 'kitap', git: cagir('tbmmTutanakArsiviAc'), gor: function () { return var_('tbmmTutanakArsiviAc'); } },
           { ad: 'Halk buluşmaları', alt: 'Vekillerin seçmenle buluşmaları', ik: 'toplum', git: cagir('tbmmHalkBulusmalariAc'), gor: function () { return var_('tbmmHalkBulusmalariAc'); } }
         ]]
@@ -236,6 +238,7 @@
         ['Adaylar', [
           { ad: 'Aday Vitrini', alt: 'İl il milletvekili adayları, lansmanlar', ik: 'aday', git: pa('adayVitrini'), gor: function () { return var_('adayVitriniAc'); } },
           { ad: 'Belediye adayları', alt: 'Hangi ilde hangi parti kimi gösterdi', ik: 'bina', git: pa('belAdayVitrini'), gor: function () { return var_('belAdayVitriniAc'); } },
+          { ad: 'Bağımsız aday ofisleri', alt: 'Bağış yap, gönüllü ol ya da kendi ofisini aç', ik: 'bina', git: function () { ONP.ofis(); }, gor: function () { return !!window.ONP && ONP.ofisAcik(); } },
           { ad: 'Ara seçim', alt: 'Boş milletvekillikleri için başvuru', ik: 'oy', git: cagir('araSecimAc'), gor: function () { return var_('araSecimAc'); } }
         ]],
         ['Analiz', [

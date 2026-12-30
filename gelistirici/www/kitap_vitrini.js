@@ -300,7 +300,7 @@ function satirHtml(k){
   '<div class="kt-satir-eylem">'+eylemHtml(k)+'</div></div>';
 }
 function yazBtn(){
- return typeof window.ucYeniAc==="function"?'<button type="button" class="btn ikinci" onclick="ucYeniAc(\'kitap\')">Kitap yaz ya da yayınevini yönet</button>':'';
+ return (typeof window.ucYeniAc==="function"?'<button type="button" class="btn ikinci" onclick="ucYeniAc(\'kitap\')">Kitap yaz ya da yayınevini yönet</button>':'')+(window.ONP&&ONP.itirazlar?'<button type="button" class="btn ikinci" onclick="ONP.itirazlar()">Hak itirazları</button>':'');
 }
 function vitrinHtml(){
  var hepsi=kitaplar().slice().sort(function(a,b){return id(b.id)-id(a.id);});
@@ -801,6 +801,7 @@ window.soKitapDetay=function(kid){
  if(imza)b.push('<button class="btn altin" onclick="modalKapat();soKitapSekme(\'imza\')">İmza gününü gör</button>');
  else if(duz&&!duz.engel)b.push('<button class="btn altin" onclick="soImzaDuzenleAc('+id(k.id)+')">İmza günü düzenle</button>');
  if(window.ONP&&(k.yazar_benim||benimYayinevleri().indexOf(id(k.yayinevi))>=0))b.push('<button class="btn ikinci" onclick="ONP.kitap('+id(k.id)+')">Kitabımı kimler almış?</button>');
+ if(window.ONP&&ONP.itiraz)b.push(k.yazar_benim?'<button class="btn ikinci" onclick="modalKapat();ONP.itirazlar()">Hak itirazları</button>':'<button class="btn ikinci" onclick="ONP.itiraz('+id(k.id)+',this.getAttribute(\'data-ad\'))" data-ad="'+e(k.baslik)+'">Hak itirazı</button>');
  b.push('<button class="btn ikinci" onclick="modalKapat()">Kapat</button>');
  modal('<div class="kt-detay-ust">'+kapak(k,"l")+'<div class="bilgi"><span class="tur">'+e(k.tur||"Kitap")+'</span><h3>'+e(k.baslik)+'</h3>'+
   '<p>'+e(k.yazar||"Bilinmiyor")+'</p><p style="color:var(--mut)">'+e(k.yayinevi_ad||"—")+'</p>'+(roz.length?'<div class="kt-rozetler">'+roz.join("")+'</div>':'')+'</div></div>'+

@@ -1,6 +1,6 @@
 /* =====================================================================
    30.12.2026 · ÖNERİ PAKETİ (window.ONP; Halil ile Dursun'un önerilerinden Ercan'ın seçtikleri)
-   - Sunucu: sql/zz_20261230_oneri_paketi_1.sql, zz_20261231_oneri_paketi_2.sql. Sunucu eskiyse ilgili parça sessizce görünmez.
+   - Sunucu: sql/zz_20261230_oneri_paketi_1.sql, zz_20261231_oneri_paketi_2.sql, _3.sql, _4.sql. Sunucu eskiyse ilgili parça sessizce görünmez.
    - Küçük ekran parçaları burada durur; büyük ekranlar (sohbet_tasarim, kursu, il_baskanligi_masasi, adliye, ekonomi_pazar, kitap_vitrini,
      bildirim_merkezi, meydan, index.html) buradaki işlevleri çağırır. Oyuncu yazıları hep esc ile basılır.
    ===================================================================== */
@@ -37,6 +37,7 @@
       '.onp-cub{height:14px;border-radius:7px;background:#5a6fd0;overflow:hidden;margin:10px 0}.onp-cub i{display:block;height:100%;background:#F2B33D}',
       '.onp-ara{display:flex;gap:8px;margin-top:8px}.onp-ara input{flex:1;min-width:0;font-size:16px}.onp-ara .btn{flex:none;width:auto;margin:0;padding:0 18px;min-height:46px}',
       '.onp-saat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.onp-saat label{font-size:15px}.onp-saat select{width:100%;font-size:16px;min-height:46px}',
+      '#onpSy textarea,#modal .alan textarea{display:block;width:100%;box-sizing:border-box;font-size:16px}',
       '.onp-tk{display:block;margin:-4px 14px 10px auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:none;color:var(--txt2,#b9c3de);font:inherit;font-size:15px;cursor:pointer}',
       '.sh-es svg,.sh-gb-tam svg{flex:none}.onp-rh{margin:10px 0 0}.onp-rh>b{display:block;font-size:15px;margin-bottom:2px}'].join('\n');
     document.head.appendChild(s);
@@ -295,7 +296,91 @@
     var yap = function (v, d) { d.disabled = true; rpc('daire_ilan_ver', { p_daire: id, p_kira: v }).then(function (r) { kapat(); tst(v ? 'İlanın yayında.' : 'İlan kaldırıldı.'); yerine(evHtml(r)); }, function (x) { d.disabled = false; tst(hata(x), true); }); };
     m.querySelector('#onpEo').onclick = function () { yap(Math.round(+m.querySelector('#onpEk').value), this); }; var s = m.querySelector('#onpEs'); if (s) s.onclick = function () { yap(null, this); };
   }
+
+  /* ================= PAKET 4 ================= */
+  var gn = function (d) { try { return new Date(d + 'T12:00:00+03:00').toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long' }); } catch (_) { return ''; } };
+  var aralik = function (a, b) { return a === b ? gn(a) : gn(a) + ' ile ' + gn(b) + ' arası'; };
+  var cubuk = function (n, t, r) { return '<div style="height:12px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0 6px"><div style="height:100%;border-radius:6px;background:' + (r || '#34C98A') + ';width:' + Math.max(2, Math.min(100, t ? n / t * 100 : 0)) + '%"></div></div>'; };
+  var iki = function (a, b) { return '<div class="onp-iki">' + a + b + '</div>'; }, dg = function (ad, k, o, y) { return '<button type="button" class="btn ' + (y || 'altin') + '" data-onp="' + k + '"' + Object.keys(o || {}).map(function (x) { return ' data-' + x + '="' + esc(o[x]) + '"'; }).join('') + '>' + ad + '</button>'; };
+  var alan = function (id, ad, ic) { return '<div class="alan"><label for="' + id + '">' + ad + '</label>' + ic + '</div>'; }, deg = function (id) { var x = document.getElementById(id); return x ? x.value : ''; };
+
+  /* 33 · devam durumu ve mazeret */
+  var MD = { bekliyor: ['onp-g', 'Bekliyor'], kabul: ['onp-y', 'Kabul edildi'], ret: ['onp-r', 'Kabul edilmedi'], geri: ['onp-g', 'Geri çekildi'] };
+  function devamHtml(v) {
+    var h = '';
+    if (v.vekil) h += '<div class="onp-k"><h3>Son bir ayda ' + v.gunum + ' birleşime gelmedin</h3>' + cubuk(v.gunum, v.esik, v.gunum >= v.esik - 1 ? '#ff6b7d' : v.gunum >= v.esik - 2 ? '#F2B33D' : '#34C98A') + '<p>' + v.esik + ' olunca devamsızlık dosyan açılır. Genel Kurul her akşam 21.00’de toplanır.</p></div>';
+    if ((v.bekleyen || []).length) h += '<div class="kart"><h2>Karar bekleyen mazeretler</h2>' + v.bekleyen.map(function (x) { return '<div style="padding:12px 0;border-top:1px solid rgba(255,255,255,.09)"><b style="font-size:16px">' + esc(x.ad) + (x.kisa ? ' · ' + esc(x.kisa) : '') + '</b><p class="alt" style="overflow-wrap:anywhere">' + aralik(x.bas, x.bit) + '. ' + esc(x.sebep) + '</p><p class="kucuk">' + kalan(x.son) + ' içinde bakılmazsa kabul sayılır.</p>' + (x.ben ? '<p class="kucuk">Kendi mazeretine öteki Başkanlık üyeleri karar verir.</p>' : iki(dg('Kabul et', 'mazKarar', { id: x.id, y: 1 }), dg('Reddet', 'mazKarar', { id: x.id, y: 0 }, 'ikinci'))) + '</div>'; }).join('') + '</div>';
+    if (v.liste) h += '<div class="kart"><h2>' + (v.baskan ? 'Gelmeyen vekiller' : 'Grubunda gelmeyenler') + '</h2>' + (v.liste.length ? v.liste.slice(0, 200).map(function (x) {
+      return '<div class="onp-s" style="cursor:default"><span><b>' + esc(x.ad) + '</b><small>' + esc([x.il, x.kisa].filter(Boolean).join(' · ')) + (x.izin ? ' · mazeretli, ' + gn(x.izin) + ' dâhil' : x.son ? ' · son geliş ' + tar(x.son) : ' · hiç gelmedi') + '</small></span><em class="' + (x.izin ? 'onp-y">İzinli' : (x.gun >= v.esik - 1 ? 'onp-r' : 'onp-g') + '">' + x.gun + ' / ' + v.esik) + '</em></div>'; }).join('') +
+      (v.hatirlatma ? '<p class="kucuk">Hatırlatma gönderildi. Yenisi ' + tar(v.hatirlatma) + ' sonrası gönderilir.</p>' : dg('Sınıra yaklaşanlara hatırlat', 'devHat', {})) : '<p class="alt">Herkes geliyor, liste boş.</p>') + '</div>';
+    if (v.vekil) h += '<div class="kart"><h2>Mazeret bildir</h2><p class="alt">Mazeretin kabul edilirse o günler devamsızlık sayılmaz ve maaşından kesilmez. Bu ay ' + v.kalan + ' hakkın var, her biri en çok 3 gün.</p>' + (v.kalan > 0 ? alan('onpMs', 'Sebep', '<textarea id="onpMs" rows="3" maxlength="300" placeholder="Örnek: İki gün şehir dışındayım."></textarea>') + iki(alan('onpMb', 'Başlangıç', '<select id="onpMb">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var d = new Date(v.bugun + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + i); var k = d.toISOString().slice(0, 10); return '<option value="' + k + '">' + (i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : gn(k)) + '</option>'; }).join('') + '</select>'), alan('onpMg', 'Kaç gün?', '<select id="onpMg"><option value="1">1 gün</option><option value="2">2 gün</option><option value="3">3 gün</option></select>')) + dg('Başkanlığa gönder', 'mazVer', {}) : '') +
+      (v.mazeretim || []).map(function (x) { var d = MD[x.durum]; return '<div class="onp-s" style="cursor:default"><span><b>' + aralik(x.bas, x.bit) + '</b><small style="overflow-wrap:anywhere">' + esc(x.sebep) + '</small></span><em class="' + d[0] + '">' + d[1] + '</em></div>' + (x.durum === 'bekliyor' ? dg('Geri çek', 'mazKarar', { id: x.id, y: 0 }, 'ikinci') : ''); }).join('') + '</div>';
+    return h || '<div class="bos">Bu bölüm milletvekilleri içindir.</div>';
+  }
+  function devam() { sayfa('Devam durumu', function () { return rpc('devam_paneli'); }, devamHtml); }
+
+  /* 44 · kardeş şehir */
+  var kIl = null;
+  function kardesHtml(v) {
+    var k = v.kardes, h = '';
+    if (v.kilit && v.baskan) h += '<div class="onp-uy" style="margin-bottom:12px">' + esc(v.kilit) + '</div>';
+    if (k) {
+      var gun = Math.max(0, Math.ceil((new Date(k.bit).getTime() - an()) / 864e5)), gec = Math.max(1, Math.floor((an() - new Date(k.bas).getTime()) / 864e5) + 1), p = k.proje, b = k.bulusma;
+      h += '<div class="onp-k"><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center"><div style="min-width:0"><h3 style="font-size:22px">' + esc(v.il_ad) + '</h3><p>' + esc(k.baskan || 'Başkan yok') + '</p></div><b style="font-size:26px;color:#F2B33D">+</b><div style="min-width:0"><h3 style="font-size:22px">' + esc(k.il_ad) + '</h3><p>' + esc(k.obaskan || 'Başkan yok') + '</p></div></div><p style="text-align:center">Kardeşliğin ' + gec + '. günü, ' + gun + ' gün kaldı</p></div>';
+      if (k.surdur) h += '<div class="onp-k"><h3>Bu kardeşlik sürsün mü?</h3><p>Göreve yeni geldin. ' + tar(k.surdur) + ' tarihine kadar karar vermezsen kardeşlik biter.</p>' + iki(dg('Sürdür', 'kSurdur', { id: k.id, y: 1 }), dg('Bitir', 'kSurdur', { id: k.id, y: 0 }, 'ikinci')) + '</div>';
+      if (p) { var t = +p.ben + +p.o; h += '<div class="kart"><h2>' + esc(p.ad) + '</h2>' + kv(esc(v.il_ad), tl(p.ben)) + kv(esc(k.il_ad), tl(p.o)) + cubuk(t, p.hedef) + '<p class="alt">%' + Math.floor(t / p.hedef * 100) + ' tamamlandı, bedeli ' + tl(p.hedef) + '. Bitince iki ilde de memnuniyet artar.</p>' + (v.yonet && !k.surdur ? (k.kalan >= 100 ? alan('onpKt', 'Katkın (₺)', '<input id="onpKt" type="number" inputmode="numeric" min="100" step="100" max="' + Math.min(k.kalan, p.hedef - t) + '">') + '<p class="kucuk">Şu an en çok ' + tl(Math.min(k.kalan, p.hedef - t)) + ' verebilirsin (ayda kasanın yüzde 5’i).</p>' + dg('Projeye katkı ver', 'kKatki', { id: p.id }) : '<p class="kucuk">Bu ay verebileceğin katkının sınırına ulaştın.</p>') : '') + '</div>'; }
+      else if (v.yonet && !k.surdur) h += '<div class="kart"><h2>Ortak proje</h2>' + (k.yeni_proje ? '<p class="alt">Yeni proje ' + tar(k.yeni_proje) + ' sonrası açılabilir.</p>' : '<p class="alt">İki belediye birlikte öder, para yalnız projeye gider.</p>' + alan('onpPa', 'Projenin adı', '<input id="onpPa" maxlength="60" placeholder="Kadın üreticiler pazarı">') + alan('onpPh', 'Bedeli (₺)', '<input id="onpPh" type="number" inputmode="numeric" min="10000" max="1000000" step="1000" value="20000">') + dg('Projeyi aç', 'kProje', { id: k.id })) + '</div>';
+      if (b) h += '<div class="kart"><h2>' + esc(b.baslik) + '</h2><p class="alt">' + esc(b.il) + ', ' + tar(b.bas) + '. ' + b.n + ' kişi katılıyor.</p>' + (k.hemsehri ? dg(b.ben ? 'Katılmaktan vazgeç' : 'Katılıyorum', 'kKatil', { id: b.id }, b.ben ? 'ikinci' : 'altin') : '') + '</div>';
+      else if (v.yonet && !k.surdur && !k.bulusma_yeni) h += '<div class="kart"><h2>Halk buluşması düzenle</h2><p class="alt">İki ilin oyuncularına davet gider. Haftada bir yapılır.</p>' + alan('onpBb', 'Başlık', '<input id="onpBb" maxlength="80" placeholder="Kardeş şehirler buluşuyor">') + alan('onpBz', 'Gün ve saat', '<input id="onpBz" type="datetime-local">') + alan('onpBy', 'Nerede?', '<select id="onpBy"><option value="1">' + esc(v.il_ad) + '</option><option value="0">' + esc(k.il_ad) + '</option></select>') + dg('Davet gönder', 'kBulusma', { id: k.id }) + '</div>';
+      if ((k.biten || []).length) h += '<div class="kart"><h2>Biten projeler</h2>' + k.biten.map(function (x) { return kv(esc(x.ad), tl(x.hedef)); }).join('') + '</div>';
+      if (v.yonet && !k.surdur) h += dg('Kardeşliği bitir', 'kSurdur', { id: k.id, y: 0 }, 'ikinci');
+    } else if (v.baskan) {
+      h += (v.gelen || []).map(function (x) { return '<div class="onp-k"><h3>' + esc(x.il_ad) + ' kardeş şehir olmak istiyor</h3><p>Başkan ' + esc(x.baskan || '') + '. Cevap için ' + kalan(x.son) + ' kaldı.</p>' + iki(dg('Kabul et', 'kYanit', { id: x.id, y: 1 }), dg('Geri çevir', 'kYanit', { id: x.id, y: 0 }, 'ikinci')) + '</div>'; }).join('');
+      h += '<div class="kart"><h2>Kardeş şehir seç</h2><p class="alt">İki belediye 30 gün boyunca ortak proje yapar. Güçlü şehir, gelişen şehre destek olur.</p>' + (v.giden ? '<p class="alt">' + esc(v.giden.il_ad) + ' Belediyesinin cevabı bekleniyor, ' + kalan(v.giden.son) + ' kaldı.</p>' + dg('Teklifi geri çek', 'kYanit', { id: v.giden.id, y: 0 }, 'ikinci') : (v.iller || []).length ? alan('onpKi', 'İl', '<select id="onpKi">' + v.iller.map(function (x) { return '<option value="' + (+x.id) + '">' + esc(x.ad) + ' (gelişmişlik ' + x.gelisim + ')</option>'; }).join('') + '</select>') + dg('Teklif gönder', 'kTeklif', {}) : '<p class="alt">Şu an uygun belediye yok.</p>') + '</div>';
+    } else h += '<div class="bos">' + esc(v.il_ad) + ' ilinin şu an kardeş şehri yok. Teklifi belediye başkanı yapar.</div>';
+    return h + '<p class="kucuk" style="padding:0 4px">Destek yalnız ortak projeye gider, öteki belediyenin kasasına geçmez. Yarım kalan projenin parası kasalara döner.</p>';
+  }
+  function kardes(il) { kIl = il || null; sayfa('Kardeş şehir', function () { return rpc('kardes_panel', kIl ? { p_il: +kIl } : {}); }, kardesHtml); }
+
+  /* 58 · kitapta hak itirazı */
+  var ID = { bekliyor: ['onp-g', 'Yazarın cevabı bekleniyor'], cevap: ['onp-g', 'Yazar cevap verdi'], mahkeme: ['onp-g', 'Mahkemede'], duzeltildi: ['onp-y', 'Düzeltildi'], anlasma: ['onp-y', 'Anlaşıldı'], hakli: ['onp-y', 'İtiraz haklı bulundu'], haksiz: ['onp-r', 'İtiraz haksız bulundu'], geri: ['onp-g', 'Kapandı'] };
+  function itirazHtml(v) {
+    return (v.ceza ? '<div class="onp-uy" style="margin-bottom:12px">İki itirazın haksız bulunduğu için ' + tar(v.ceza) + ' tarihine kadar yeni itiraz açamazsın.</div>' : '') + ((v.liste || []).length ? v.liste.map(function (x) {
+      var d = ID[x.durum], doldu = new Date(x.son).getTime() <= an(), o = { id: x.id }, h = '<div class="kart"><h2 style="overflow-wrap:anywhere">' + esc(x.kitap) + '</h2><p class="kucuk">' + (x.yazarim ? esc(x.eden) + ' itiraz etti' : 'Yazan ' + esc(x.yazar)) + ' · ' + (x.tur === 'izinsiz' ? 'Yazım izinsiz kullanılmış' : 'Yalan ya da hakaret var') + '</p><p class="alt" style="overflow-wrap:anywhere">Kitaptaki cümle: “' + esc(x.alinti) + '”</p><p class="alt" style="overflow-wrap:anywhere">' + esc(x.metin) + '</p>' + (x.cevap ? '<p class="alt" style="overflow-wrap:anywhere"><b>Yazarın cevabı:</b> ' + esc(x.cevap) + '</p>' : '') + '<p class="' + d[0] + '" style="font-weight:700">' + d[1] + '</p>';
+      if (x.yazarim && x.durum === 'bekliyor') h += '<p class="kucuk">' + (doldu ? 'Cevap süren doldu, dosya mahkemeye gidebilir.' : 'Cevap için ' + kalan(x.son) + ' kaldı.') + '</p>' + alan('onpIc' + x.id, 'Cevabın ya da cümlenin yeni hâli', '<textarea id="onpIc' + x.id + '" rows="3" maxlength="1000"></textarea>') + dg('Cevap gönder', 'itCevap', o) + iki(dg('Cümleyi bununla değiştir', 'itDuzelt', o, 'ikinci'), dg('Kitabı satıştan kaldır', 'itKaldir', o, 'ikinci'));
+      if (x.benim && x.durum === 'cevap') h += '<p class="kucuk">' + kalan(x.son) + ' içinde karar ver, yoksa itiraz kapanır.</p>' + iki(dg('Cevabı kabul et', 'itKabul', o), dg('Mahkemeye götür', 'itMahkeme', o, 'ikinci'));
+      if (x.benim && x.durum === 'bekliyor') h += doldu ? '<p class="kucuk">Yazar 24 saatte cevap vermedi.</p>' + iki(dg('Mahkemeye götür', 'itMahkeme', o), dg('Geri çek', 'itGeri', o, 'ikinci')) : dg('Geri çek', 'itGeri', o, 'ikinci');
+      if (x.durum === 'mahkeme' && x.dava && g('adliyeDosya')) h += '<button type="button" class="btn ikinci" onclick="ekranAc(function(){return adliyeDosya(' + (+x.dava) + ')})">Dava dosyasını aç</button>';
+      return h + '</div>'; }).join('') : '<div class="bos">Hak itirazın yok. İtirazı kitabın sayfasındaki “Hak itirazı” düğmesinden açarsın.</div>');
+  }
+  function itirazlar() { sayfa('Hak itirazları', function () { return rpc('kitap_itirazlarim', {}); }, itirazHtml); }
+  function itiraz(id, ad) {
+    var m = pencere('<h3 style="font-size:19px;font-weight:800">Hak itirazı</h3><p class="alt" style="overflow-wrap:anywhere">' + esc(ad || '') + '. Yazarın cevap ya da düzeltme için 24 saati olur. Anlaşamazsanız mahkemeye gidersin. Yalnız adının geçmesi yetmez, haksız itirazı tekrarlayanın hakkı 30 gün kapanır.</p>' + alan('onpIt', 'İtirazın ne?', '<select id="onpIt"><option value="izinsiz">Yazım izinsiz kullanılmış</option><option value="hakaret">Hakkımda yalan ya da hakaret var</option></select>') + alan('onpIa', 'Kitaptaki cümle (aynen)', '<textarea id="onpIa" rows="3" maxlength="600"></textarea>') + alan('onpIm', 'Anlat', '<textarea id="onpIm" rows="3" maxlength="1000"></textarea>') + '<button class="btn altin" id="onpIg">Gönder</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
+    m.querySelector('#onpIg').onclick = function () { var b = this; b.disabled = true; rpc('kitap_itiraz_ac', { p_kitap: +id, p_tur: deg('onpIt'), p_alinti: deg('onpIa'), p_metin: deg('onpIm') }).then(function () { kapat(); tst('İtirazın yazara iletildi, 24 saati var.'); itirazlar(); }, function (x) { b.disabled = false; tst(hata(x), true); }); };
+  }
+
+  /* 25 · bağımsız aday seçim ofisi (14 Ocak 2027'de açılır) */
+  var OT = { mv: 'Milletvekili adayı', mv_ara: 'Milletvekili adayı', bel: 'Belediye başkan adayı', cb: 'Cumhurbaşkanı adayı', cb2: 'Cumhurbaşkanı adayı' };
+  function ofisHtml(v) {
+    if (v.acilis) return '<div class="bos">Bağımsız aday seçim ofisleri ' + tar(v.acilis).replace(/ 00\.00$/, '') + ' günü açılıyor.</div>';
+    var o = v.ofis, h = '';
+    if (v.acabilir) h += '<div class="kart"><h2>Seçim ofisini aç</h2><p class="alt">Oyuncular sana bağış yapar ve gönüllü olur. Para yalnız afiş, miting ve otobüste kullanılır, cüzdanına geçmez. Seçimden sonra kalan para bağışçılara döner.</p>' + dg('Ofisimi aç', 'ofAc', {}) + '</div>';
+    if (o) {
+      var k = o.aday || {}, m = o.miting;
+      h += '<div class="onp-k"><div style="display:flex;gap:12px;align-items:center">' + yuz(k.kad, 52) + '<div style="min-width:0"><h3>' + esc(k.ad || k.kad) + '</h3><p>' + (OT[o.secim] || 'Bağımsız aday') + (o.il ? ', ' + esc(o.il) : '') + '</p></div></div>' + kv('Kampanya kasası', tl(o.kasa)) + cubuk(o.kasa, 500000, '#F2B33D') + '<p>Üst sınır 500.000 ₺. ' + (o.durum === 'acik' ? 'Sandık ' + tar(o.oy_bas) + ' açılır.' : 'Ofis kapandı, kalan para bağışçılara döndü.') + '</p>' + kv('Gönüllü', o.gonullu + ' kişi') + (m ? kv('Sıradaki miting', esc(m.il) + ', ' + tar(m.bas)) : '') + '</div>';
+      if (o.durum === 'acik' && !o.benim) h += '<div class="kart"><h2>Destek ol</h2>' + (+o.bagisim < 25000 ? alan('onpOt', 'Bağışın (₺)', '<input id="onpOt" type="number" inputmode="numeric" min="100" max="' + (25000 - (+o.bagisim || 0)) + '" step="100">') + '<p class="kucuk">' + (o.bagisim ? 'Şimdiye kadar ' + tl(o.bagisim) + ' verdin. ' : '') + 'Bir kişi en çok 25.000 ₺ bağışlar. Adın ve tutar herkese görünür.</p>' + dg('Bağış yap', 'ofBagis', { id: o.id }) : '<p class="alt">En çok bağışı yaptın, teşekkürler.</p>') + dg(o.gonulluyum ? 'Gönüllülükten ayrıl' : 'Gönüllü ol', 'ofGonul', { id: o.id }, 'ikinci') + '</div>';
+      if (o.benim && o.durum === 'acik') h += '<p class="kucuk" style="padding:0 4px 10px">Afiş, miting ya da otobüs aldığında bedel önce ofis kasandan ödenir, yetmezse kalanı cüzdanından çıkar.</p>';
+      h += '<div class="kart"><h2>Bağışlar</h2>' + ((o.bagislar || []).length ? '<p class="alt">' + o.bagis_n + ' kişi, toplam ' + tl(o.toplam) + '</p>' + o.bagislar.map(function (x) { return kv(esc(x.ad), tl(x.tutar)); }).join('') : '<p class="alt">Henüz bağış yok.</p>') + '</div>' + ((o.giderler || []).length ? '<div class="kart"><h2>Harcamalar</h2>' + o.giderler.map(function (x) { return kv(esc(x.ne), (x.tutar < 0 ? '+' : '') + tl(Math.abs(x.tutar))); }).join('') + '</div>' : '');
+    }
+    var l = (v.liste || []).filter(function (x) { return !o || x.id !== o.id; });
+    if (l.length) h += '<div class="kart"><h2>Bağımsız aday ofisleri</h2>' + l.map(function (x) { return '<button type="button" class="onp-s" data-onp="ofGit" data-id="' + x.id + '">' + yuz(x.aday.kad, 42) + '<span><b>' + esc(x.aday.ad || x.aday.kad) + '</b><small>' + (OT[x.secim] || '') + (x.il ? ', ' + esc(x.il) : '') + ' · ' + x.gonullu + ' gönüllü</small></span><em class="onp-y">' + tl(x.kasa) + '</em></button>'; }).join('') + '</div>';
+    return h || '<div class="bos">Şu an açık bağımsız aday ofisi yok.</div>';
+  }
+  function ofis(id) { sayfa('Seçim ofisi', function () { return rpc('bag_ofis_panel', id ? { p_id: +id } : {}); }, ofisHtml); }
+  var ofisAcik = function () { return an() >= Date.parse('2027-01-14T00:00:00+03:00'); };
+
   function sor(b, m, d) { return typeof onayla === 'function' ? onayla(b, m, d) : Promise.resolve(window.confirm(b)); }
+  function itI(b, k, mt, q, son) { var id = b.getAttribute('data-id'); return { q: q, f: 'kitap_itiraz_islem', a: { p_id: +id, p_islem: k, p_metin: mt ? deg('onpIc' + id) : null }, s: function (v) { tst(son); yerine(itirazHtml(v)); } }; }
   /* Paket 2 düğmeleri: [istek, onay sorusu, sonra] */
   var IS = {
     para: function (b) { var y = b.getAttribute('data-y') === '1'; return { f: 'gelen_para_yanit', a: { p_id: +b.getAttribute('data-id'), p_kabul: y }, s: function (v) { tst(y ? 'Para hesabına geçti.' : 'Para geri gönderildi.'); var p = document.getElementById('onpPara'); if (p) p.innerHTML = paraHtml(v, true); else yerine(paraHtml(v)); } }; },
@@ -308,10 +393,26 @@
     ajKendi: function (b) { var id = +b.getAttribute('data-s'), il = b.getAttribute('data-il'); return { q: ['Araştırma başlasın mı?', b.textContent + '. Bedel şirket kasasından çıkar, anket 24 saat sürer.', 'Başlat'], f: 'ajans_kendi_anket', a: { p_sirket: id, p_il: il ? +il : null }, s: function () { tst('Araştırman başladı.'); ajansYukle(id); } }; },
     ajYayin: function (b) { var id = +b.getAttribute('data-s'); return { f: 'ajans_anket_yayimla', a: { p_is: +b.getAttribute('data-id') }, s: function () { tst('Araştırma yayımlandı.'); ajansYukle(id); } }; },
     evTut: function (b) { var k = +b.getAttribute('data-k'); return { q: ['Bu evi kirala', 'İlk haftanın kirası ' + tl(k) + ' şimdi ödenir. Sözleşme her hafta uzar, istediğin zaman çıkabilirsin.', 'Kirala'], f: 'daire_kirala', a: { p_daire: +b.getAttribute('data-id'), p_kira: k }, s: function (v) { tst('Yeni evin hayırlı olsun.'); yerine(evHtml(v)); } }; },
+    mazVer: function () { return { f: 'mazeret_bildir', a: { p_sebep: deg('onpMs'), p_bas: deg('onpMb'), p_gun: +deg('onpMg') }, s: function (v) { tst('Mazeretin Başkanlığa iletildi.'); yerine(devamHtml(v)); } }; },
+    mazKarar: function (b) { var y = b.getAttribute('data-y') === '1'; return { f: 'mazeret_karar', a: { p_id: +b.getAttribute('data-id'), p_kabul: y }, s: function (v) { tst('Kaydedildi.'); yerine(devamHtml(v)); } }; },
+    devHat: function () { return { q: ['Hatırlatma gitsin mi?', 'Sınıra iki gün ya da daha az kalan ve mazereti olmayan vekillere bildirim gider.', 'Gönder'], f: 'devam_hatirlat', a: {}, s: function (v) { tst(v.gonderilen + ' vekile hatırlatma gitti.'); yerine(devamHtml(v)); } }; },
+    kTeklif: function () { return { f: 'kardes_teklif', a: { p_il: +deg('onpKi') }, s: function (v) { tst('Teklifin gönderildi.'); yerine(kardesHtml(v)); } }; },
+    kYanit: function (b) { var y = b.getAttribute('data-y') === '1'; return { f: 'kardes_yanit', a: { p_id: +b.getAttribute('data-id'), p_kabul: y }, s: function (v) { tst(y ? 'Artık kardeş şehirsiniz.' : 'Kaydedildi.'); yerine(kardesHtml(v)); } }; },
+    kSurdur: function (b) { var y = b.getAttribute('data-y') === '1'; return { q: y ? null : ['Kardeşlik bitsin mi?', 'Yarım kalan ortak projenin parası iki belediyenin kasasına döner.', 'Bitir'], f: 'kardes_surdur', a: { p_id: +b.getAttribute('data-id'), p_surdur: y }, s: function (v) { tst(y ? 'Kardeşlik sürüyor.' : 'Kardeşlik bitti.'); yerine(kardesHtml(v)); } }; },
+    kProje: function (b) { return { f: 'kardes_proje_ac', a: { p_id: +b.getAttribute('data-id'), p_ad: deg('onpPa'), p_hedef: Math.round(+deg('onpPh')) }, s: function (v) { tst('Ortak proje açıldı.'); yerine(kardesHtml(v)); } }; },
+    kKatki: function (b) { var m = Math.round(+deg('onpKt')); return { q: ['Katkı verilsin mi?', tl(m) + ' belediye kasasından ortak projeye geçer.', 'Ver'], f: 'kardes_katki_ver', a: { p_proje: +b.getAttribute('data-id'), p_tutar: m }, s: function (v) { tst('Katkın projeye eklendi.'); yerine(kardesHtml(v)); } }; },
+    kBulusma: function (b) { var z = deg('onpBz'); return { q: ['Davet gitsin mi?', 'İki ilin oyuncularına bildirim gider.', 'Gönder'], f: 'kardes_bulusma_ac', a: { p_id: +b.getAttribute('data-id'), p_burada: deg('onpBy') === '1', p_baslik: deg('onpBb'), p_bas: z ? z + ':00+03:00' : null }, s: function (v) { tst('Davet gönderildi.'); yerine(kardesHtml(v)); } }; },
+    kKatil: function (b) { return { f: 'kardes_katil', a: { p_bulusma: +b.getAttribute('data-id') }, s: function (v) { tst('Kaydedildi.'); yerine(kardesHtml(v)); } }; },
+    itCevap: function (b) { return itI(b, 'cevap', 1, null, 'Cevabın iletildi.'); }, itDuzelt: function (b) { return itI(b, 'duzelt', 1, ['Cümle değişsin mi?', deg('onpIc' + b.getAttribute('data-id')).trim() ? 'İtiraz edilen cümlenin yerine yazdığın metin girer.' : 'Kutu boş olduğu için cümle kitaptan çıkar.', 'Değiştir'], 'Kitabın düzeltildi.'); },
+    itKaldir: function (b) { return itI(b, 'kaldir', 0, ['Kitap satıştan kalksın mı?', 'Elde kalan baskı satılamaz ve kitap başka yayınevine gönderilemez.', 'Kaldır'], 'Kitap satıştan kalktı.'); }, itKabul: function (b) { return itI(b, 'kabul', 0, null, 'İtiraz kapandı.'); }, itGeri: function (b) { return itI(b, 'geri', 0, null, 'İtirazını geri çektin.'); },
+    itMahkeme: function (b) { return itI(b, 'mahkeme', 0, ['Mahkemeye götür', 'Tazminat davası açılır, dava harcı cüzdanından çıkar. Haklı çıkarsan harç geri döner.', 'Dava aç'], 'Dava açıldı.'); },
+    ofAc: function () { return { f: 'bag_ofis_ac', a: {}, s: function (v) { tst('Ofisin açıldı, hayırlı olsun.'); yerine(ofisHtml(v)); } }; },
+    ofBagis: function (b) { var m = Math.round(+deg('onpOt')); return { q: ['Bağış yapılsın mı?', tl(m) + ' cüzdanından çıkar. Adın ve tutar herkese görünür.', 'Bağışla'], f: 'bag_ofis_bagisla', a: { p_id: +b.getAttribute('data-id'), p_tutar: m }, s: function (v) { tst('Bağışın ulaştı.'); yerine(ofisHtml(v)); } }; },
+    ofGonul: function (b) { return { f: 'bag_ofis_gonullu_ol', a: { p_id: +b.getAttribute('data-id') }, s: function (v) { tst('Kaydedildi.'); yerine(ofisHtml(v)); } }; },
     evBirak: function (b) { return { q: ['Sözleşme bitsin mi?', 'Kalan günlerin kirası geri ödenmez.', 'Bitir'], f: 'daire_sozlesme_birak', a: { p_id: +b.getAttribute('data-id') }, s: function (v) { tst('Sözleşme bitti.'); yerine(evHtml(v)); } }; }
   };
   document.addEventListener('click', async function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-onp]'); if (!b) return; var k = b.getAttribute('data-onp'); if (k === 'evIlan') return evIlan(b); if (!IS[k] || b.disabled) return;
+    var b = ev.target.closest && ev.target.closest('[data-onp]'); if (!b) return; var k = b.getAttribute('data-onp'); if (k === 'evIlan') return evIlan(b); if (k === 'ofGit') return ofis(b.getAttribute('data-id')); if (!IS[k] || b.disabled) return;
     var i = IS[k](b); b.disabled = true; try { if (i.q && !(await sor(i.q[0], i.q[1], i.q[2]))) return; i.s(await rpc(i.f, i.a)); } catch (x) { tst(hata(x), true); } finally { b.disabled = false; }
   });
 
@@ -322,7 +423,7 @@
     if (k === 'uyeler') return uyeler(); if (k === 'gece') return geceAyar(b); if (k === 'ilIstifa') return istifa(b); if (k === 'takipci') { ev.stopPropagation(); return takipci(b); }
     if (k === 'yaz') { var kad = b.getAttribute('data-kad'); return kad === ben().kad ? null : ekran(function () { return ozelEkrani(kad); }); }
     if (k === 'rehber') return SO_YARDIM.cevap(b.getAttribute('data-id'));
-    if (IS[k] || k === 'evIlan' || kilit) return; kilit = true; b.disabled = true; var ac = function () { kilit = false; b.disabled = false; };
+    if (IS[k] || k === 'evIlan' || k === 'ofGit' || kilit) return; kilit = true; b.disabled = true; var ac = function () { kilit = false; b.disabled = false; };
     if (k === 'ust') ustDegis(b.getAttribute('data-a')).then(function () { ac(); kapat(); });
     else if (k === 'davet') { var y = b.getAttribute('data-y'); rpc('sohbet_davet_yanit', { p_id: +b.getAttribute('data-id'), p_yanit: y }).then(function (v) { al(v); ac(); tst(y === 'kabul' ? 'Gruba katıldın.' : y === 'ret' ? 'Davet reddedildi.' : 'Bu gruptan bir daha davet gelmeyecek.'); try { sekmeAc('sohbet'); } catch (_) {} }, function (x) { ac(); tst(hata(x), true); }); }
     else if (k === 'ilYanit') { var e = b.getAttribute('data-y') === '1'; rpc('il_baskan_teklif_yanit', { p_id: +b.getAttribute('data-id'), p_kabul: e }).then(function (l) { ac(); tst(e ? 'Görevin başladı, hayırlı olsun.' : 'Teklif geri çevrildi.'); var t = document.getElementById('onpTek'); if (t) t.innerHTML = (l || []).length ? teklifler(l) : ''; if (e && g('ilBaskanligiGiris')) ilBaskanligiGiris(); }, function (x) { ac(); tst(hata(x), true); }); }
@@ -330,7 +431,7 @@
   });
   document.addEventListener('change', function (ev) { var i = ev.target; if (!i || !i.hasAttribute || !i.hasAttribute('data-onp-tercih')) return; rpc('sohbet_davet_tercih', { p_dogrudan: i.checked }).then(function (v) { al(v); tst(S.dogrudan ? 'Artık herkes seni gruplara ekleyebilir.' : 'Artık gruba girmeden önce sana sorulur.'); }, function (x) { i.checked = !i.checked; tst(hata(x), true); }); });
 
-  window.ONP = { gelenPara: gelenPara, payYer: payYer, dernek: dernek, otobus: otobus, tvKazanc: tvKazanc, ajansYer: ajansYer, ev: ev, igne: ICN, turHtml: turHtml, sohbetAl: sohbetAl, get ust() { return S.ust; }, ustMu: ustMu, ustDegis: ustDegis, davetHtml: davetHtml, tercihHtml: tercihHtml, partiKart: partiKart, geceSohbet: geceSohbet, uyeler: uyeler,
+  window.ONP = { devam: devam, kardes: kardes, itiraz: itiraz, itirazlar: itirazlar, ofis: ofis, ofisAcik: ofisAcik, gelenPara: gelenPara, payYer: payYer, dernek: dernek, otobus: otobus, tvKazanc: tvKazanc, ajansYer: ajansYer, ev: ev, igne: ICN, turHtml: turHtml, sohbetAl: sohbetAl, get ust() { return S.ust; }, ustMu: ustMu, ustDegis: ustDegis, davetHtml: davetHtml, tercihHtml: tercihHtml, partiKart: partiKart, geceSohbet: geceSohbet, uyeler: uyeler,
     teklif: teklif, teklifKart: teklifKart, takipciDugme: takipciDugme, goz: goz, gozKart: gozKart, davaAraHtml: davaAraHtml, tasi: tasi, kitap: kitap, kitaplar: function () { ucYeniAc('kitap'); }, kitapVar: function () { return typeof ucYeniAc === 'function'; } };
   stil();
 })();

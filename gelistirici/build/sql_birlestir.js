@@ -811,7 +811,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 31.12.2026: Öneri paketi 2 (ekonomi). Paket 1'den (oyun_yonetim.yama) SONRA. Dakikalık iş: cron "oneri-paketi".
   'zz_20261231_oneri_paketi_2.sql',
   // 31.12.2026: Öneri paketi 3 (görünüm: kasket, haki palto, parti eşyaları, duruş, dernek logosu). Karakter mağazası, parti logosu ve çiçekçiden SONRA.
-  'zz_20261231_oneri_paketi_3.sql'];
+  'zz_20261231_oneri_paketi_3.sql',
+  'zz_20261231_oneri_paketi_4.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

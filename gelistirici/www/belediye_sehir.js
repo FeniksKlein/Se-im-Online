@@ -43,6 +43,7 @@ async function belediyeSehirYonetimEkrani(){
   <p class="kucuk">Vergi geliri kasada 60 günlük gelire kadar birikir; bağış ve kredi parası bu sınıra takılmaz.${dt?` Oyuncu bağışları kamu kuruyla çevrilir: ${fmt(dt.tl_milyar)} ₺ bağış kasaya 1 milyar ₺ ekler.`:""}</p></div>
   <div class="kart"><h2>Başkanlık işlemleri</h2>${typeof belediyeYardimAc==="function"?`<button class="btn altin" onclick="belediyeYardimAc()">Merkezden gelen bütçe ve bakanlık yardımı</button>`:""}<button class="btn altin" onclick="ekranAc(belRuhsatMerkeziEkrani)">🏛️ Yatırım ruhsatları, onaylar ve belediye mali denetimi</button><button class="btn altin" onclick="ekranAc(belediyeEkrani)">Vergiler, sosyal yardımlar, hizmetler ve eski yatırımlar</button>
   ${typeof belediyeHizmetIhaleEkrani==="function"?`<button class="btn ikinci" onclick="ekranAc(belediyeHizmetIhaleEkrani)">Belediye şirket ihaleleri</button>`:""}
+  ${window.ONP&&ONP.kardes?`<button class="btn ikinci" onclick="ONP.kardes()">Kardeş şehir</button>`:""}
   <button class="btn ikinci" onclick="belediyeKarneModal(${x.il_id})">Halkın gördüğü belediye karnesi</button></div>`;
  }else if(mode==="karne"){
   const k=dt.karne;
