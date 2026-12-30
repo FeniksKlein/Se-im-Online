@@ -451,7 +451,9 @@ declare
     -- 27.12.2026 Karakter, mağaza, makam odası, albüm (sql/zz_20261227_karakter_magaza.sql)
     'krk_durum', 'krk_katalog', 'krk_olustur', 'krk_satin_al', 'krk_giy', 'krk_kombin', 'krk_oda', 'krk_makam', 'krk_foto_iste', 'krk_foto_yanit', 'krk_foto_ayar',
     -- 30.12.2026 Hatıra fotoğrafı (sql/zz_20261230_hatira_foto.sql)
-    'ani_anit', 'ani_heyet_oneri', 'ani_anit_basla', 'ani_oda', 'ani_gel', 'ani_iptal', 'ani_defter', 'ani_defter_yaz', 'ani_defter_bekleyen', 'ani_defter_karar', 'ani_merdiven', 'ani_grup_cagir', 'ani_tek', 'ani_liste', 'ani_album', 'ani_cik', 'ani_paylas', 'ani_ekler', 'ani_mod_kaldir',
+    'ani_anit', 'ani_heyet_oneri', 'ani_anit_basla', 'ani_oda', 'ani_gel', 'ani_iptal', 'ani_defter', 'ani_defter_yaz', 'ani_defter_bekleyen', 'ani_defter_karar', 'ani_merdiven', 'ani_grup_cagir', 'ani_tek', 'ani_liste', 'ani_album', 'ani_cik', 'ani_paylas', 'ani_ekler', 'ani_mod_kaldir', 'ani_gorusme', 'ani_gorusme_iste', 'ani_gorusme_yanit', 'ani_kaynak_paylas',
+    -- 30.12.2026 Öneri paketi 1 (sql/zz_20261230_oneri_paketi_1.sql)
+    'pazar_tasi_iller', 'sohbet_ustlerim', 'sohbet_ust_ayarla', 'sohbet_davetlerim', 'sohbet_ekim', 'sohbet_davet_yanit', 'sohbet_davet_tercih', 'parti_gece_durum', 'parti_gece_ayar', 'kursu_takipci_cikar', 'il_baskan_tekliflerim', 'il_baskan_teklif_yanit', 'il_baskan_istifa', 'adliye_dava_ara', 'kitap_satis_dokum',
     'krk_kutu', 'krk_album', 'krk_album_ekle', 'krk_album_kaldir', 'krk_foto_mod_kaldir', 'krk_biyografi',
     -- 27.12.2026 Onaylı üye alımı (sql/zz_20261227_uye_alim_onay.sql)
     'parti_uye_alim', 'parti_uye_alim_ayar', 'parti_uye_basvur', 'parti_uye_basvuru_geri_al', 'parti_uye_karar',

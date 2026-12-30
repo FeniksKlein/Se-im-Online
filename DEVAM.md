@@ -5,12 +5,27 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
-## 30.12.2026 — 2026.12.30-8 · ÖNERİ PAKETİ 1 (Ercan 37 öneri seçti, ön izlemeyi görüp "Kuaför hariç yayına al" dedi)
+## 30.12.2026 — 2026.12.30-9 · ÖNERİ PAKETİ 1 (Ercan 37 öneri seçti, ön izlemeyi görüp "Kuaför hariç yayına al" dedi)
 - **Kuaför (8) YAPILMAYACAK** (İttihatçı bıyığı da onun parçasıydı). Kalan 36 madde üç pakette çıkıyor; onaylanan kurallar aşağıda ve paketlerin SQL başlıklarında.
 - **Paket 1 canlıda:** 1 Yönetime Yaz'da soru yazarken rehber · 2 bildirim türleri (10 tür; para, ceza, görev teklifi kapatılamaz) · 7 taşınmadan önce 81 ilin rakip ve kazanç listesi · 10 sohbet sabitleme (en çok 5) · 12 gruba davetle girme (72 saat, ret 7 gün) · 13 parti sohbetinde gece kilidi (en çok 10 saat) · 16 takipçi çıkarma · 17 "Başkaları beni nasıl görüyor?" · 18 bildirim kısayolları · 21 il başkanı istifası (aynı ile 24 saat) · 22 il başkanlığı teklifi (48 saat, ilde en çok 3) · 23 üye hareketleri ekranı · 35 reddedilen AYNI teklif 14 / 30 gün · 36 fezleke kurası (taraf partileri dışarıda, partiden en çok 2) · 37 grup başkanvekilleri en önde · 38 söz sırası kutusu tek satır · 39 eski dava arama · 57 kitabı kimler almış. **49** (vali yardımcısı Kürsü'de) 29.12'de zaten açılmıştı.
 - **Dosyalar:** `sql/zz_20261230_oneri_paketi_1.sql`, `www/oneri_paketi.js` (`window.ONP`); ekranlar ONP'yi çağırır, ONP yoksa eskisi gibi çalışır. `oyun_yonetim.yama(işlev, eski, yeni)`: yürürlükteki işlevde tek yeri değiştirir, eskisini `fonksiyon_yedek`e yazar; yeni yamalarda bunu kullan.
 - **Bilerek farklı:** 35'te "aynı konu" değil "aynı içerik" beklenir; yoksa bir ret bütün vergi konusunu bir ay kilitlerdi. Genel seçimden sonra sayaç sıfırlanır.
 - **Sınama:** `test/oneri_paketi_1_sinama.sql` (68) ve `test/oneri_paketi_1_arayuz.js` + `test/tam_duzen.js`: canlının yapı kopyasında bütün çağrılar gerçek işlevlere gider. `bildirim_merkezi_arayuz.js` "Tüm öğeler listeye taşınmalı" hatası bu işten önce de vardı.
+
+## 30.12.2026 — MAĞAZA SÜRÜMÜ 1.0.29 (37) TESLİM EDİLDİ, MAĞAZALARA HENÜZ YÜKLENMEDİ (Ercan: "Google ve apple a güncelleme vereceğim ama mağaza ürünleri de ekleyeceğim")
+- Paket kaynağı cd918b5, içinde oyun 2026.12.30-8; "Yenilikler" metni `mobil/SURUM_1_0_29.md`.
+- **İmza artık Ercan'ın bilgisayarında:** `gelistirici/imza/` → tek dosyalık, internetsiz `SecimOnline-imzala.html` (AAB + .p12 + şifre → imzalı AAB; anahtar izi BF:5C…6A:5C değilse uyarır). Anahtar ve şifre sohbete istenmez. Deneme anahtarlarıyla `jarsigner -verify` geçti; gerçek anahtarla denenmedi.
+- **Bekleyen:** Ercan `secimonline.appearance_change` ve `secimonline.party_history_reset` ürünlerini App Store Connect, Play Console ve RevenueCat'te açacak; onay haberi gelince `aktif=true`. İsteğe bağlı: `cash_2500000`, `cash_5000000`.
+
+## 30.12.2026 — 2026.12.30-8 · BULUŞMA FOTOĞRAFLARI KÜRSÜ'DE (Ercan: "makam ziyareti vs gibi durumlar, görseller, buluşmalar, ziyaretler foto olarak kürsüde paylaşılabilsin")
+- **Ne:** makam ziyareti, randevu, heyet görüşmesi, planlı ziyaret (esnaf/halk/STK/teşkilat) ve devir teslim fotoğrafı tek dokunuşla Kürsü'ye konur. Fotoğraf telefonda çizilir, sunucuda resim yok (`ani_foto.tur` = makam, gorusme, ziyaret, devir; `kaynak_id`, `ek`).
+- **Kim ister:** görüşmede iki baştan biri ister, öbürü kabul eder (iki ret = kapanır); açık ziyarette ev sahibi çeker, yalnız söz alan konuklar görünür (en çok 24). Görüşme saatinde ya da sonraki 24 saatte. Makam ziyaretinde fotoğraf zaten kabulle çekilir, eskiler de paylaşılabilir. Törende yalnız bırakan ve devralan paylaşır.
+- **Kurallar:** görüşme fotoğrafı paylaşılana kadar yalnız içindekilere görünür; konu ve konuşma yazılmaz. İki kişilikte biri çıkarsa fotoğraf Kürsü'den kalkar, yeniden paylaşılamaz. Aynı kişi aynı fotoğrafı bir kez paylaşır. Para, kıdem, oy YOK. Yönetim albümden ya da Kürsü'den kaldırınca iki yerden de kalkar.
+- **Mekân:** iki kişi ev sahibinin kendi makam odasında; heyet `docs/hatira/salon.webp`, açık ziyaret `docs/hatira/carsi.webp`. Çizim kaynağı `gelistirici/hatira/salon.py`, `carsi.py` (kamera sayıları hatira.js KAM ile aynı kalmalı).
+- **Dosyalar:** `sql/zz_20261230_bulusma_foto.sql`; `hatira.js`, `randevu.js` (oda şeridi ve ayrıntı), `karakter_ekran.js`, `devir_teslim.js`. **hatira_foto dosyası yeniden çalışırsa bu dosya da ardından çalıştırılmalı.**
+- **Yan düzeltme:** Kürsü'de fotoğrafa dokununca arkada gönderi sayfası da açılıyordu; artık açılmıyor.
+- **Aç/kapat:** `update oyun.uzaktan_modul_ayar set acik = true where kod = 'bulusma_foto';` (false kapatır, Kürsü'deki bu fotoğraflar da gizlenir, silinmez; kapalıyken yalnız yönetici görür).
+- **Test:** `bulusma_kur.sh`, `bulusma_sunucu.js`, `bulusma_arayuz.js` (320/390/430).
 
 ## 30.12.2026 — 2026.12.30-7 · AVUKAT OLMA YOLU: KAYIT DÜĞMESİ EN ÜSTTE (Destek #4303; Ercan: "Bunu düzelt yayına al")
 - **Şikâyet:** "Ruhsat ve eğitim kısmına basınca döngüye giriyor, ulaşamıyorum." 30.12'de Hukuk Akademisi'ne kendiliğinden kaydolan olmadı.

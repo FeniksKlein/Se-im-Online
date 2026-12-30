@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Seçim Online · Google paketi imzalama</title>
+<style>body{margin:0;background:#0f1a30;color:#eef2fa;font:17px/1.5 system-ui,"Segoe UI",sans-serif}main{max-width:620px;margin:0 auto;padding:32px 20px 60px}h1{font-size:26px;margin:0 0 6px}p{margin:0 0 18px;color:#b9c5dd}label{display:block;background:#182644;border:1px solid #2b3d66;border-radius:12px;padding:16px;margin:0 0 14px;font-weight:600}label small{display:block;font-weight:400;color:#b9c5dd;margin:2px 0 10px}input{width:100%;box-sizing:border-box;font:inherit;color:inherit}input[type=password]{background:#0f1a30;border:1px solid #42568a;border-radius:8px;padding:10px}button{width:100%;font:600 18px system-ui,"Segoe UI",sans-serif;padding:14px;border:0;border-radius:12px;background:#e2b448;color:#1b1503;cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:3px solid #e2b448;outline-offset:2px}#sonuc{margin-top:18px;padding:16px;border-radius:12px;display:none;white-space:pre-line;overflow-wrap:anywhere}#sonuc.iyi{display:block;background:#143d2b}#sonuc.kotu{display:block;background:#571f28}#sonuc.bilgi{display:block;background:#182644}</style></head><body><main>
+<h1>Google paketini imzala</h1><p>Bu sayfa internete bağlanmaz. Seçtiğin dosyalar ve yazdığın şifre bu bilgisayardan çıkmaz.</p>
+<form id="f"><label>1. Oyun paketi<small>SecimOnline-1.0.29-imzasiz.aab</small><input type="file" id="aab" accept=".aab" required></label>
+<label>2. Yükleme anahtarın<small>SecimOnline-yukleme-anahtari.p12</small><input type="file" id="p12" accept=".p12,.pfx" required></label>
+<label>3. Anahtarın şifresi<small>Anahtarla birlikte sakladığın şifre</small><input type="password" id="sifre" autocomplete="off" required></label>
+<button id="b">İmzala ve indir</button></form><div id="sonuc" role="status"></div></main>
+<script>/*FORGE*/</script><script>/*JSZIP*/</script><script>
+const $=id=>document.getElementById(id),enc=new TextEncoder();
+const bin=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return s};
+const unbin=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function ozet(u){if(window.crypto&&crypto.subtle)return btoa(bin(new Uint8Array(await crypto.subtle.digest('SHA-256',u))));const m=forge.md.sha256.create();m.update(bin(u));return btoa(m.digest().bytes())}
+// JAR kuralı: satır en çok 72 bayt; devam satırı boşlukla başlar
+function satir(ad,d){const b=enc.encode(ad+': '+d);let out='',i=0,ilk=true;while(i<b.length){let n=Math.min(b.length-i,ilk?70:69);while(i+n<b.length&&(b[i+n]&0xC0)===0x80)n--;out+=(ilk?'':' ')+new TextDecoder().decode(b.subarray(i,i+n))+'\r\n';i+=n;ilk=false}return out}
+const TB=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=-1;for(const x of u)c=TB[(c^x)&255]^(c>>>8);return(c^-1)>>>0};
+function ekle(z,dosyalar){const v=new DataView(z.buffer,z.byteOffset,z.byteLength);let e=z.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('PAKET');
+ const adet=v.getUint16(e+10,true),mb=v.getUint32(e+12,true),mo=v.getUint32(e+16,true);if(adet===0xffff||mo===0xffffffff)throw Error('PAKET');
+ const g=[],m=[];let konum=mo,mt=0;for(const [ad,d] of dosyalar){const n=enc.encode(ad),c=crc(d),l=new DataView(new ArrayBuffer(30)),k=new DataView(new ArrayBuffer(46));
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(12,0x5c21,true);l.setUint32(14,c,true);l.setUint32(18,d.length,true);l.setUint32(22,d.length,true);l.setUint16(26,n.length,true);
+  k.setUint32(0,0x02014b50,true);k.setUint16(4,20,true);k.setUint16(6,20,true);k.setUint16(14,0x5c21,true);k.setUint32(16,c,true);k.setUint32(20,d.length,true);k.setUint32(24,d.length,true);k.setUint16(28,n.length,true);k.setUint32(42,konum,true);
+  g.push(new Uint8Array(l.buffer),n,d);m.push(new Uint8Array(k.buffer),n);konum+=30+n.length+d.length;mt+=46+n.length}
+ const s=new DataView(new ArrayBuffer(22));s.setUint32(0,0x06054b50,true);s.setUint16(8,adet+dosyalar.length,true);s.setUint16(10,adet+dosyalar.length,true);s.setUint32(12,mb+mt,true);s.setUint32(16,konum,true);
+ return new Blob([z.subarray(0,mo),...g,z.subarray(mo,mo+mb),...m,new Uint8Array(s.buffer)],{type:'application/octet-stream'})}
+async function imzala(aab,p12,sifre){
+ let anahtar,sert=[];
+ try{const p=forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(bin(p12)),sifre);const O=forge.pki.oids;
+  for(const t of [O.pkcs8ShroudedKeyBag,O.keyBag])for(const x of p.getBags({bagType:t})[t]||[])if(x.key)anahtar=x.key;sert=(p.getBags({bagType:O.certBag})[O.certBag]||[]).map(x=>x.cert).filter(Boolean)}catch(e){console.warn(e);throw Error('SIFRE')}
+ const s=anahtar&&sert.find(c=>c.publicKey.n&&c.publicKey.n.equals(anahtar.n));if(!s)throw Error('SIFRE');
+ const md=forge.md.sha256.create();md.update(forge.asn1.toDer(forge.pki.certificateToAsn1(s)).getBytes());const iz=md.digest().toHex().toUpperCase().match(/../g).join(':');
+ let zip;try{zip=await JSZip.loadAsync(aab)}catch(e){throw Error('PAKET')}
+ if(!zip.file('BundleConfig.pb'))throw Error('PAKET');const adlar=Object.values(zip.files).filter(x=>!x.dir).map(x=>x.name);
+ if(adlar.some(a=>/^META-INF\/[^/]+\.(SF|RSA|DSA|EC)$/i.test(a)||/^META-INF\/MANIFEST\.MF$/i.test(a)))throw Error('IMZALI');
+ const bas='Manifest-Version: 1.0\r\nCreated-By: 1.0 (Secim Online)\r\n\r\n';let mf=bas,sf='';
+ for(const a of adlar){const b=satir('Name',a)+satir('SHA-256-Digest',await ozet(await zip.file(a).async('uint8array')))+'\r\n';mf+=b;sf+=satir('Name',a)+satir('SHA-256-Digest',await ozet(enc.encode(b)))+'\r\n'}
+ const M=enc.encode(mf),S=enc.encode('Signature-Version: 1.0\r\nCreated-By: 1.0 (Secim Online)\r\n'+satir('SHA-256-Digest-Manifest',await ozet(M))+satir('SHA-256-Digest-Manifest-Main-Attributes',await ozet(enc.encode(bas)))+'\r\n'+sf);
+ const p7=forge.pkcs7.createSignedData();p7.content=forge.util.createBuffer(bin(S));p7.addCertificate(s);
+ p7.addSigner({key:anahtar,certificate:s,digestAlgorithm:forge.pki.oids.sha256});p7.sign({detached:true});
+ // İmza sahibi adı sertifikadaki haliyle birebir yazılır (Türkçe harfli adlarda kütüphane bozuyor)
+ const A=p7.toAsn1(),SD=A.value[1].value[0].value;SD[SD.length-1].value[0].value[1].value[0]=forge.pki.certificateToAsn1(s).value[0].value[3];
+ const R=unbin(forge.asn1.toDer(A).getBytes());
+ return{blob:ekle(aab,[['META-INF/MANIFEST.MF',M],['META-INF/SECIMONL.SF',S],['META-INF/SECIMONL.RSA',R]]),iz}}
+const YAZI={SIFRE:'Anahtar açılmadı. Şifreyi kontrol et ve .p12 dosyasını seçtiğinden emin ol.',PAKET:'Seçilen oyun paketi okunamadı. Sohbetten indirdiğin .aab dosyasını seç.',IMZALI:'Bu paket zaten imzalı. Doğrudan Play Console’a yükleyebilirsin.'};
+function yaz(t,s){$('sonuc').className=t;$('sonuc').textContent=s}
+$('f').addEventListener('submit',async o=>{o.preventDefault();$('b').disabled=true;yaz('bilgi','İmzalanıyor, birkaç saniye sürebilir…');await new Promise(r=>setTimeout(r,50));
+ try{const f=$('aab').files[0],oku=async x=>new Uint8Array(await x.arrayBuffer());const r=await imzala(await oku(f),await oku($('p12').files[0]),$('sifre').value);$('sifre').value='';
+  const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=f.name.replace(/( \(\d+\))?\.aab$/i,'').replace(/-imzasiz.*$/,'')+'-imzali.aab';document.body.append(a);a.click();a.remove();
+  const dogru=r.iz.startsWith('BF:5C:67:EB')&&r.iz.endsWith('6A:5C');
+  yaz(dogru?'iyi':'kotu',dogru?'Tamam. '+a.download+' İndirilenler klasörüne kaydedildi.\nPlay Console’a bu dosyayı yükle.':'Paket imzalandı ama bu anahtar önceki sürümlerde kullandığın anahtar değil. Google paketi reddedebilir. Doğru dosya: SecimOnline-yukleme-anahtari.p12\n\nSeçtiğin anahtarın izi: '+r.iz)}
+ catch(e){console.warn(e);yaz('kotu',YAZI[e.message]||'Beklenmeyen hata: '+e.message)}$('b').disabled=false});
+</script></body></html>

@@ -802,6 +802,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261230_cicekci.sql',
   // 30.12.2026: mağaza kampanyası (yılbaşı %25). odeme_isle ve magaza_durum'u yerinde yamalar; onlardan SONRA çalışır.
   'zz_20261230_magaza_kampanya.sql',
+  // 30.12.2026: Buluşma fotoğrafları Kürsü'de (ani_* genişler). hatira_foto, karakter_magaza, gorusme ve devir_teslim'den SONRA.
+  'zz_20261230_bulusma_foto.sql',
   // 30.12.2026: Öneri paketi 1. Var olan 10 işlevi yerinde yamalar (oyun_yonetim.yama); EN SONDA kalmalı.
   'zz_20261230_oneri_paketi_1.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
