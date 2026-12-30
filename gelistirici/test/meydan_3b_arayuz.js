@@ -56,10 +56,10 @@ const veri = require('./veri/gorunum_ornek.js');
   // oyuncu isterse yeniden açar, sonra kapatır
   await S(() => SO_M3D.degis()); await page.waitForFunction(() => SO_M3D.var(), null, { timeout: 180000 }); assert.strictEqual(await S(() => SO_M3D.durum().M.kademesi()), 2); assert(await renkli() > 12); await S(() => SO_M3D.degis()); await page.waitForTimeout(500); assert.strictEqual(await page.locator('#m3Tuval').count(), 0); assert.strictEqual((await L()).kapali, 1);
   // en alt kademe gerçekten çiziyor mu
-  await kur('2026-12-29T20:00:00+03:00', BOS, { m3: { v: '1', k: 3, tanit: 1 } }); assert(await renkli() > 10); await foto('9_en_alt_kademe');
+  await kur('2026-12-29T20:00:00+03:00', BOS, { m3: { v: '2', k: 3, tanit: 1 } }); assert(await renkli() > 10); await foto('9_en_alt_kademe');
   // çökme koruması
-  await kur('2026-12-29T20:00:00+03:00', BOS, { m3: { v: '1', k: 0, d: 5, tanit: 1 } }); assert.strictEqual(await S(() => SO_M3D.durum().M.kademesi()), 2); await page.waitForTimeout(7000); l = await L(); assert.strictEqual(l.d, 0); assert.strictEqual(l.c, 0);
-  await kur('2026-12-29T20:00:00+03:00', BOS, { m3: { v: '1', k: 2, d: 5, c: 1, tanit: 1 }, bekle: 5000 }); assert.strictEqual(await page.locator('#m3Tuval').count(), 0); assert((await L()).y > Date.now());
+  await kur('2026-12-29T20:00:00+03:00', BOS, { m3: { v: '2', k: 0, d: 5, tanit: 1 } }); assert.strictEqual(await S(() => SO_M3D.durum().M.kademesi()), 2); await page.waitForTimeout(7000); l = await L(); assert.strictEqual(l.d, 0); assert.strictEqual(l.c, 0);
+  await kur('2026-12-29T20:00:00+03:00', BOS, { m3: { v: '2', k: 2, d: 5, c: 1, tanit: 1 }, bekle: 5000 }); assert.strictEqual(await page.locator('#m3Tuval').count(), 0); assert((await L()).y > Date.now());
   // sistem ekran kartını geri alırsa resme dönülür
   await kur('2026-12-29T20:00:00+03:00', BOS); await S(() => { document.getElementById('m3Tuval').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); }); await page.waitForTimeout(1200); assert.strictEqual(await page.locator('#m3Tuval').count(), 0); assert.strictEqual(await S(() => getComputedStyle(document.querySelector('.md-sahne>img')).visibility), 'visible');
   // hiç denenmemesi gerekenler

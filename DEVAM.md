@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-5 · MEYDAN'DA MAĞAZA, YILBAŞI KAMPANYASI, BAŞLANGIÇ PAKETİ (Ercan: "Hesabım zaten sağ altta var, oraya mağazayı al" · "yüzde 25 olsun, 3 Ocak'a kadar" · "İndirim şimdiden başlasın" · resimleri görünce "Gönder")
+- **Neden:** 30.12'de satış 8'e düştü (son günlerde aynı saatte ~32). Ödeme sağlam, giren oyuncu aynı; yeni kayıt azaldı. Son 3 günde giren 1.325 oyuncunun 1.174'ü Başlangıç Paketi almamış.
+- **Bina:** Meydan'ın sağ altındaki ev artık Mağaza (ışıklı tabela, tente, halı, hediye kutuları); Hesabım yalnız alt menüde. `meydan.js` `YER.magaza`, `MAGAZA`, `git('magaza')`. Resimler `sahne.py` `ev()` ile yeniden çizildi, `magaza_birlestir.py` eski ana resme yumuşak kenarla koyar. 3B'de `motor.js` `MGZ` kutuları ve `ledler.mgz` tabela; eski havuz gizlenir. `SUR` '2'.
+- **Kampanya:** `oyun.uygulama_ayar` 'magaza_kampanya' = {ad, oran, bas, bit, son}. Fiyat değişmez; para paketleri ve Başlangıç Paketi %oran fazla oyun parası verir. Ölçü mağazadaki satın alma anı; iade hediyeyi de düşer. 04.01.2027 00:00'da kendiliğinden biter. Yeni kampanya: aynı satırın değerini değiştir. Kapatma: `update oyun.uygulama_ayar set deger='null' where anahtar='magaza_kampanya';`. `odeme_isle` mesajındaki "yılbaşı hediyesi" ve `magaza_durum` etiketindeki "Yılbaşı:" sözü sabittir, başka kampanyada değiştir.
+- **Başlangıç Paketi:** haritanın altında altın çerçeveli kart ve (bekleyen iş yoksa) alttaki iş satırı; alana bir daha çıkmaz. Kampanyada üstte bordo satır, çantada %25 işareti.
+- **Canlı migration:** `magaza_kampanya_yilbasi_20261230` (21.45). Kaynak `sql/zz_20261230_magaza_kampanya.sql`.
+- **Test:** `meydan_magaza_arayuz.js` (320/390/430, 3B akşam/gündüz/yılbaşı), `meydan_arayuz.js`, `meydan_3b_arayuz.js`, `meydan_canli_arayuz.js` TAMAM.
+
 ## 30.12.2026 — 2026.12.30-4 · ÇİÇEKÇİ (Ercan: "Çiçek çelenk vs hazırla, gönderdiğinin ve diğer oyuncuların görebileceği bir dinamik kuralım" · "Çiçekçi fiyatını arttıralım hemen kâra geçemesin" · "Yayına al")
 - **Ne oldu:** oyuncu oyuncuya tek gül, buket, orkide, çelenk, dev çelenk ya da siyah çelenk gönderir. Çelenkler alıcının **makam kapısında**, küçük çiçekler makam odasındaki masada durur; kapıyı bütün oyuncular gezer, alkışlar, çelenge 1.000 ₺'ye adını ekler (10 kişi olunca dev çelenge dönüşür). Alıcı teşekkür eder, karşılığında hayır kampanyasına bağış yapar, geri çevirir ya da çiçek almayı kapatır.
 - **Fiyat:** gül 500, buket 2.500, orkide 4.000 (7 gün), çelenk 7.500, dev 20.000, siyah 7.500 ₺; ötekiler 3 gün durur.

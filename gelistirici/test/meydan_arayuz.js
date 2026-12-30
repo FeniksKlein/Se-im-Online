@@ -55,7 +55,7 @@ const ADIM = [['maas', 'Maaşını topla'], ['kimlik', 'Portreni seç'], ['sohbe
     // levhalar üst üste binmesin
     const bin = await page.evaluate(() => { const a = [...document.querySelectorAll('.md-ad')].map(e => [e.textContent, e.getBoundingClientRect()]), o = []; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) { const x = a[i][1], y = a[j][1]; if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) o.push(a[i][0] + ' × ' + a[j][0]); } return o; }); assert.deepStrictEqual(bin, [], W + ' levha');
     // 2) Her bina doğru bölümü açar
-    for (const [k, sek] of [['gundem', 'gundem'], ['sohbet', 'sohbet'], ['ekonomi', 'ekonomi'], ['devlet', 'k_devlet'], ['meclis', 'k_meclis'], ['parti', 'k_parti'], ['secim', 'k_secim'], ['medya', 'k_medya'], ['toplum', 'k_toplum'], ['ben', 'k_ben']]) {
+    for (const [k, sek] of [['gundem', 'gundem'], ['sohbet', 'sohbet'], ['ekonomi', 'ekonomi'], ['devlet', 'k_devlet'], ['meclis', 'k_meclis'], ['parti', 'k_parti'], ['secim', 'k_secim'], ['medya', 'k_medya'], ['toplum', 'k_toplum']]) {
       await page.evaluate(k => document.querySelector('.md-b[data-md-b=' + k + ']').click(), k); await page.waitForTimeout(650);
       assert.strictEqual(await page.evaluate(() => D.sekme), sek); assert(!(await page.evaluate(() => document.getElementById('app').classList.contains('md-acik') || getComputedStyle(document.querySelector('header.ust')).display === 'none')), k + ' üst çubuk');
       if (['devlet', 'parti', 'medya', 'ben', 'gundem', 'ekonomi', 'secim'].includes(k)) await foto('4_' + k);
@@ -76,7 +76,7 @@ const ADIM = [['maas', 'Maaşını topla'], ['kimlik', 'Portreni seç'], ['sohbe
     // 7) Açık sandık
     await kur({ takvim: true, ls: { tanitim: 1 } }); assert(/Sandık açık.*kaldı.*Oy ver/.test(await durum()), await durum());
     // 8) Yeni oyuncu: ilk adımlar, hedef bina ve alt çubukta işaret
-    await kur({ yeni: true }); assert(/Maaşını topla.*Git/.test(await durum()), await durum()); assert.strictEqual(await page.locator('.md-ad.hedef').count(), 1); assert.strictEqual(await page.locator('nav.md-nav .hedef').count(), 1); await foto('11_yeni'); await tas('yeni'); await page.click('[data-md-e=git]'); await page.waitForTimeout(400); assert.strictEqual(await page.evaluate(() => D.sekme), 'hayat');
+    await kur({ yeni: true }); assert(/Maaşını topla.*Git/.test(await durum()), await durum()); assert.strictEqual(await page.locator('.md-ad.hedef').count(), 0); assert.strictEqual(await page.locator('nav.md-nav .hedef').count(), 1); await foto('11_yeni'); await tas('yeni'); await page.click('[data-md-e=git]'); await page.waitForTimeout(400); assert.strictEqual(await page.evaluate(() => D.sekme), 'hayat');
     // öğretici: Devlet görevi binayı gösterir
     await page.evaluate(() => { SO_OGRETICI.goster('devlet'); }); await page.waitForTimeout(1900); assert(await evde(), 'öğretici Meydan'); await foto('12_isik'); assert(await page.evaluate(() => /Devlet/.test((document.querySelector('.og-balon') || {}).innerText || ''))); await page.click('.og-balon [data-og=ileri]'); await page.waitForTimeout(600); assert.strictEqual(await page.evaluate(() => D.sekme), 'k_devlet');
     assert.strictEqual(await page.evaluate(() => SO_MEYDAN.yol('Alt menü › Devlet › Yönetim')), 'Meydan › Devlet › Yönetim');

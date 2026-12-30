@@ -43,7 +43,7 @@ def ekran(ad,a,b_,k):   # LED ekran: soyut haber görüntüsü
     M,n,l,b=yeni(ad);g=n.new('ShaderNodeNewGeometry');ns=n.new('ShaderNodeTexNoise');ns.inputs['Scale'].default_value=1.7;ns.inputs['Detail'].default_value=2;l.new(g.outputs['Position'],ns.inputs['Vector']);cr=n.new('ShaderNodeValToRGB');cr.color_ramp.elements[0].position=.4;cr.color_ramp.elements[1].position=.62;cr.color_ramp.elements[0].color=lin(a);cr.color_ramp.elements[1].color=lin(b_);l.new(ns.outputs[0],cr.inputs[0]);l.new(cr.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=k*(.8 if G else 1);b.inputs['Base Color'].default_value=(0,0,0,1);b.inputs['Roughness'].default_value=.2;return M
 def yayin(ad,yol,x0,w,z0,h,k):
     M,n,l,b=yeni(ad);g=n.new('ShaderNodeNewGeometry');mp=n.new('ShaderNodeMapping');mp.vector_type='TEXTURE';cb=n.new('ShaderNodeSeparateXYZ');cc=n.new('ShaderNodeCombineXYZ');l.new(g.outputs['Position'],cb.inputs[0]);l.new(cb.outputs[0],cc.inputs[0]);l.new(cb.outputs[2],cc.inputs[1]);mp.inputs[1].default_value=(x0,z0,0);mp.inputs[3].default_value=(w,h,1);l.new(cc.outputs[0],mp.inputs[0]);t=n.new('ShaderNodeTexImage');t.image=bpy.data.images.load(os.path.dirname(os.path.abspath(__file__))+'/'+yol);t.extension='EXTEND';l.new(mp.outputs[0],t.inputs[0]);l.new(t.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=k;b.inputs['Base Color'].default_value=(0,0,0,1);b.inputs['Roughness'].default_value=.25;return M
-MT['led']=yayin('led','led1.png',3.2-1.21,2.42,.59,.92,1.5 if G else 1.15);MT['ledg']=yayin('ledg','led2.png',-1.4-.4,.8,.57,.42,1.5 if G else 1.15);MT['led2']=ekran('led2','#7a0f16','#e8564a',2.6);MT['ledy']=duz('ledy','#ffffff',.3,0,1.5 if G else 6)
+MT['led']=yayin('led','led1.png',3.2-1.21,2.42,.59,.92,1.5 if G else 1.15);MT['ledg']=yayin('ledg','led2.png',-1.4-.4,.8,.57,.42,1.5 if G else 1.15);MT['led2']=ekran('led2','#7a0f16','#e8564a',2.6);MT['mgz']=yayin('mgz','magaza.png',1.62+.18-.61,1.22,.832,.24,1.4 if G else 2.0);MT['mgy']=duz('mgy','#e8b23a',.35,.3);MT['ledy']=duz('ledy','#ffffff',.3,0,1.5 if G else 6)
 mc=bpy.data.materials.new('scam');mc.use_nodes=True;n=mc.node_tree.nodes;l=mc.node_tree.links;n.clear();o=n.new('ShaderNodeOutputMaterial');mx=n.new('ShaderNodeMixShader');t=n.new('ShaderNodeBsdfTransparent');gl=n.new('ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.03;t.inputs[0].default_value=(.86,.93,.95,1);fr=n.new('ShaderNodeFresnel');fr.inputs[0].default_value=1.5;l.new(fr.outputs[0],mx.inputs[0]);l.new(t.outputs[0],mx.inputs[1]);l.new(gl.outputs[0],mx.inputs[2]);l.new(mx.outputs[0],o.inputs[0]);MT['scam']=mc
 # --- malzeme başına tek örgü
 V={};
@@ -368,7 +368,13 @@ def ev(x=1.62,y=11.2):
     box('ahsap',x+.6,y-.02,.05,.16,.02,.36)
     for i in range(9):box('metal',x-.2+i*.105,y-.17,.465,.006,.006,.09)
     box('metal',x+.22,y-.17,.555,.86,.008,.008)
-    box('meyd',x+.35,y-.62,.066,.86,.36,.01);box('havuz',x+.35,y-.62,.074,.78,.28,.006);nokta(x+.35,y-.62,.14,1.1 if not G else .01,'#7fd8ff',.1);nokta(x+.1,y-.12,.34,2.2,'#ffc27c',.06)
+    # 30.12.2026: Hesabım alt menüde zaten var, bina Mağaza oldu (Ercan). Çatıda ışıklı tabela, çizgili tente, kırmızı halı, hediye kutuları
+    box('kmetal',x+.18,y-.05,.825,1.24,.03,.262);box('mgz',x+.18,y-.069,.832,1.22,.006,.24);box('bronz',x+.18,y-.05,1.087,1.26,.045,.012)
+    for i in range(14):box('kirmizi' if i%2==0 else 'bezb',x-.66+i*.1,y-.25,.43,.1,.12,.012);box('kirmizi' if i%2==0 else 'bezb',x-.66+i*.1,y-.31,.375,.1,.008,.06)
+    box('bordo',x+.15,y-.56,.07,.24,.7,.006)
+    for q,r,s,m in((-.32,-.52,.13,'kirmizi'),(-.2,-.62,.09,'bezb'),(.56,-.5,.14,'bezb'),(.7,-.6,.1,'kirmizi'),(.5,-.66,.08,'mgy')):
+        box(m,x+q,y+r,.067,s,s,s*.8);k_='mgy' if m!='mgy' else 'kirmizi';box(k_,x+q,y+r,.066,s*.2,s*1.03,s*.83);box(k_,x+q,y+r,.066,s*1.03,s*.2,s*.83)
+    nokta(x+.15,y-.45,.36,3.2,'#ffd08a',.08);nokta(x+.18,y-.35,1.0,2.2,'#ffcf62',.1)
     for s in(-1,1):box('beton',x+s*.92,y-.05,.04,.03,1.8,.14)
     box('beton',x-.4,y-.94,.04,1.05,.03,.14);box('beton',x+.72,y-.94,.04,.42,.03,.14)
 MT['ahsap']=duz('ahsap','#6b4a2e',.5);MT['havuz']=duz('havuz','#1d6f86',.04,0,0 if G else .5,'#3fb6d6')
@@ -494,7 +500,7 @@ else:
         a=bpy.data.lights.new('p','POINT');a.energy=g*.36;a.color=lin(c)[:3];a.shadow_soft_size=r;o=bpy.data.objects.new('p',a);C.objects.link(o);o.location=(x,y,z)
 # --- kamera
 cd=bpy.data.cameras.new('k');k=bpy.data.objects.new('k',cd);C.objects.link(k);S.camera=k;cd.clip_end=1500
-YAK=dict(anitkabir=((8.6,48.2,6.0),(-1.6,69,5.05),45),atli=((2.7,30.6,1.35),(.25,33.95,1.62),40),aslanli=((-33.6,56.75,3.55),(-14,57.6,3.5),52),meclis=((3.3,28.0,2.2),(-.15,37.6,1.35),45),devlet=((-2.3,20.9,2.0),(-3.5,26.8,.85),46),medya=((1.5,21.7,2.1),(3.6,26.8,1.05),44),parti=((-1.0,15.6,1.9),(-2.75,19.2,1.0),40),secim=((1.5,15.9,1.5),(0,19.2,.62),36),toplum=((1.1,15.4,2.0),(2.8,19.2,.5),38),ekonomi=((-.75,11.3,1.6),(-2.25,14.7,.75),42),sohbet=((1.15,12.0,1.5),(2.25,14.75,.4),50),gundem=((-1.0,8.9,1.15),(-1.65,11.3,.56),40),ben=((1.05,8.7,1.25),(1.68,11.3,.32),40))
+YAK=dict(anitkabir=((8.6,48.2,6.0),(-1.6,69,5.05),45),atli=((2.7,30.6,1.35),(.25,33.95,1.62),40),aslanli=((-33.6,56.75,3.55),(-14,57.6,3.5),52),meclis=((3.3,28.0,2.2),(-.15,37.6,1.35),45),devlet=((-2.3,20.9,2.0),(-3.5,26.8,.85),46),medya=((1.5,21.7,2.1),(3.6,26.8,1.05),44),parti=((-1.0,15.6,1.9),(-2.75,19.2,1.0),40),secim=((1.5,15.9,1.5),(0,19.2,.62),36),toplum=((1.1,15.4,2.0),(2.8,19.2,.5),38),ekonomi=((-.75,11.3,1.6),(-2.25,14.7,.75),42),sohbet=((1.15,12.0,1.5),(2.25,14.75,.4),50),gundem=((-1.0,8.9,1.15),(-1.65,11.3,.56),40),ben=((1.05,8.7,1.25),(1.68,11.3,.32),40),magaza=((1.1,8.5,1.35),(1.72,11.2,.5),38))
 S.render.resolution_x=W;S.render.resolution_y=H
 if KAM=='ana':
     k.location=(0,0,10);k.rotation_euler=(math.radians(90-25),0,0);T=W*1664/1014;cd.sensor_fit='HORIZONTAL';cd.sensor_width=36;cd.lens=36*(T/2/math.tan(math.radians(21)))/W;cd.shift_y=(H-T)/2/W

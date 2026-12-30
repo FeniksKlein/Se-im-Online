@@ -68,6 +68,8 @@
   .mg-serit .mg-ikon{background:rgba(242,201,76,.16);color:#F2C94C}
   .mg-serit .orta{flex:1;min-width:0} .mg-serit b{display:block;font-size:16px} .mg-serit .kucuk{display:block}
   .mg-serit .ok{color:#F2C94C;font-size:22px;font-weight:700}
+  .mg-kmp{display:block;margin:0 0 12px;padding:14px 16px;border-radius:13px;background:#5b0f1c;color:#fff}.mg-kmp b{display:block;font-size:17px;line-height:1.3}.mg-kmp span{display:block;margin-top:3px;font-size:14.5px;line-height:1.4;color:#f3cdd2}
+  .mg-eski{margin-left:4px;font-size:13.5px;font-weight:500;opacity:.62;white-space:nowrap}.mg-ekhed{font-size:14px;font-weight:700;color:#F2C94C;line-height:1.35}
   .km-band + .serit{margin-top:0}
 
   /* App Store esintili, oyun temasını koruyan dar ve dokunmatik mağaza vitrini */
@@ -379,6 +381,9 @@
   // eski giriş noktaları yeni ekrana gider
   window.magazaModal = magazaModal = function () { modalKapat(); ekranAc(window.magazaEkrani); };
 
+  // 30.12.2026: süreli kampanya (sunucudaki oyun.uygulama_ayar 'magaza_kampanya'); tutarı sunucu hesaplar, burada yalnız gösterilir
+  const kampanya = (d) => d && d.kampanya && new Date(d.kampanya.bit).getTime() > Date.now() ? d.kampanya : null;
+  M.fiyat = (p) => { const u = URUN.find(x => x.identifier === p.urun_id); return u ? u.priceString : ""; };
   function fiyatDugme(p) {
     if (p.sahip) return `<span class="mg-sahip">Sende var</span>`;
     if (!p.alinabilir) return `<span class="mg-sahip">Alındı</span>`;
@@ -411,17 +416,19 @@
       : !yerel() ? `<div class="mg-kartdurum"><span class="mg-ikon">${SVG.kart}</span><div class="orta"><b>Satın alma telefonda</b><div class="kucuk">Ürünleri App Store ya da Google Play'deki Seçim Online uygulamasından alabilirsin. Aldıkların bu hesapta, web'de de geçerlidir.</div></div></div>` : "";
     const kartDurum = d.kart && d.kart.aktif ? `<div class="mg-kartdurum"><span class="mg-ikon">${SVG.kart}</span><div class="orta"><b>Siyaset Kartın aktif</b><div class="kucuk">${kalanGun(d.kart.bitis)} · her gün ${tl(gunluk)} · reklamsız ödüller</div></div>
       ${d.kart.odul_alinabilir ? `<button class="btn altin mg-fiyat" id="mgKartAl">${tl(gunluk)} al</button>` : `<span class="mg-sahip">Bugün alındı</span>`}</div>` : "";
+    const kmp = kampanya(d), basEk = kmp ? Number(bas && bas.kampanya_ek) || 0 : 0;
+    const kmpSerit = kmp && !MAGAZA_HATA ? `<section class="mg-kmp" id="mgKampanya"><b>${e(kmp.ad)}: %${e(kmp.oran)} fazla oyun parası</b><span>Bütün para paketlerinde. ${e(kmp.son)} biter.</span></section>` : "";
     const vitrinBas = bas && bas.alinabilir ? `<section class="mg-vitrin altin">
         <span class="mg-etiket">${e(bas.etiket || "Tek sefer")}</span><h2>${e(bas.ad)}</h2><p class="alt">Siyasete güçlü bir başlangıç. Hesap başına bir kez.</p>
         ${Number(bas.ikram) > 0 ? `<div class="kucuk" style="color:var(--gold2,#F2C94C);font-weight:800;margin:2px 0 8px">Hoş geldin ikramı: +${tl(bas.ikram)}${bas.ikram_bitis ? " · " + e(ikramKalan(bas.ikram_bitis)) : ""}</div>` : ""}
-        <ul class="mg-liste">${madde(Number(bas.ikram) > 0 ? `Cüzdanına <b>${tl(Number(bas.miktar) + Number(bas.ikram))}</b> (${tl(bas.miktar)} + ${tl(bas.ikram)} ikram)` : `Cüzdanına <b>${tl(bas.miktar)}</b>`)}${madde(`<b>${bas.gun} günlük</b> Siyaset Kartı: her gün ${tl(gunluk)}`)}${madde("Kart süresince reklamsız ödüller ve Kart rozeti")}</ul>
+        <ul class="mg-liste">${madde(Number(bas.ikram) > 0 || basEk > 0 ? `Cüzdanına <b>${tl(Number(bas.miktar) + Number(bas.ikram) + basEk)}</b> (${tl(bas.miktar)}${Number(bas.ikram) > 0 ? ` + ${tl(bas.ikram)} ikram` : ""}${basEk > 0 ? ` + ${tl(basEk)} yılbaşı hediyesi` : ""})` : `Cüzdanına <b>${tl(bas.miktar)}</b>`)}${madde(`<b>${bas.gun} günlük</b> Siyaset Kartı: her gün ${tl(gunluk)}`)}${madde("Kart süresince reklamsız ödüller ve Kart rozeti")}</ul>
         <div style="display:flex;justify-content:flex-end">${fiyatDugme(bas)}</div></section>` : "";
     const vitrinKart = kart ? `<section class="mg-vitrin">
         <span class="mg-etiket">${e(kart.etiket || "En avantajlı")}</span><h2>Siyaset Kartı</h2><p class="alt">${kart.gun} gün boyunca her gün kazandırır. Kartın varken alırsan süre üstüne eklenir.</p>
         <ul class="mg-liste">${madde(`Hemen <b>${tl(kart.miktar)}</b>`)}${madde(`Her gün <b>${tl(gunluk)}</b> Kart ödülü (${kart.gun} günde ${tl(kart.miktar + gunluk * kart.gun)})`)}${madde("Reklam izlemeden günlük reklam ödülleri")}${madde(`Adının yanında ${`<span class="mg-rz"><span class="mg-kart">Kart</span></span>`} rozeti`)}</ul>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="kucuk">${kart.gun} gün · otomatik yenilenmez</span>${fiyatDugme(kart)}</div></section>` : "";
     const paraListe = paralar.length ? `<div class="bolum-bas"><h2>Oyun parası</h2><span class="kucuk">Cüzdan: ${tl(d.para)}</span></div>
-      <div class="kart">${paralar.map(p => `<div class="mg-satir"><span class="mg-ikon">${SVG.para}</span><div class="orta"><div class="mg-miktar">${tl(p.miktar)}</div><div class="kucuk">${e(p.ad)}${p.etiket ? ` · <span style="color:var(--good);font-weight:700">${e(p.etiket)}</span>` : ""}</div></div>${fiyatDugme(p)}</div>`).join("")}</div>` : "";
+      <div class="kart">${paralar.map(p => `<div class="mg-satir"><span class="mg-ikon">${SVG.para}</span><div class="orta"><div class="mg-miktar">${kmp && Number(p.kampanya_ek) > 0 ? `${tl(Number(p.miktar) + Number(p.kampanya_ek))} <s class="mg-eski">${tl(p.miktar)}</s>` : tl(p.miktar)}</div>${kmp && Number(p.kampanya_ek) > 0 ? `<div class="mg-ekhed">+${tl(p.kampanya_ek)} hediye</div>` : ""}<div class="kucuk">${e(p.ad)}${p.etiket && !(kmp && Number(p.kampanya_ek) > 0) ? ` · <span style="color:var(--good);font-weight:700">${e(p.etiket)}</span>` : ""}</div></div>${fiyatDugme(p)}</div>`).join("")}</div>` : "";
     const kaliciListe = kalicilar.length ? `<div class="bolum-bas"><h2>Kalıcı</h2><span class="kucuk">Bir kez al, hep senin</span></div>
       <div class="kart">${kalicilar.map(p => `<div class="mg-satir"><span class="mg-ikon" ${p.hak !== "reklamsiz" ? 'style="color:#F2C94C;background:rgba(242,201,76,.14)"' : ""}>${ikon(p)}</span><div class="orta"><b>${e(p.ad)}</b>${p.etiket && p.etiket !== "Kalıcı" ? ` <span class="mg-etiket" style="font-size:11px;padding:2px 7px;background:#F2C94C;color:#1a1530">${e(p.etiket)}</span>` : ""}<div class="kucuk">${e(p.aciklama || "")}</div>${ek(p)}</div>${fiyatDugme(p)}</div>`).join("")}</div>` : "";
     const hizmetListe = hizmetler.length || adHak || gorHak || gecHak ? `<div class="bolum-bas"><h2>Hizmetler</h2><span class="kucuk">Kullandıkça biter</span></div>
@@ -431,7 +438,7 @@
       ${gecHak ? `<div class="mg-satir"><span class="mg-ikon">${SVG.isilti}</span><div class="orta"><b>${gecHak} parti geçmişi temizleme hakkın var</b><div class="kucuk">Eski partilerini kartından ve özgeçmişinden kaldır</div></div><button type="button" class="btn altin mg-fiyat" id="mgGecmis">Kullan</button></div>` : ""}</div>` : "";
     const yonetici = D.durum && D.durum.profil && D.durum.profil.yonetici ? `<div class="kart" id="mgSatis"><h2>Satış özeti · son 30 gün</h2><div class="kucuk">Yükleniyor…</div></div>` : "";
     const m2Ek = typeof window.M2_MAGAZA === "function" ? (function () { try { return window.M2_MAGAZA(d, fiyatDugme) || ""; } catch (_) { return ""; } })() : "";
-    iskelet("Mağaza", `<div class="mg-store"><div id="mgEkran"></div>${durumNot}${kartDurum}${vitrinBas}${vitrinKart}${paraListe}${kaliciListe}${hizmetListe}${m2Ek}
+    iskelet("Mağaza", `<div class="mg-store"><div id="mgEkran"></div>${durumNot}${kmpSerit}${kartDurum}${vitrinBas}${vitrinKart}${paraListe}${kaliciListe}${hizmetListe}${m2Ek}
       ${yerel() ? `<button class="btn ikinci" id="mgGeri">Satın alımları geri yükle</button>` : ""}
       <p class="mg-not">Ödeme Apple ya da Google hesabından alınır ve mağazanın onayından sonra birkaç saniye içinde hesabına işlenir. Oyun parası gerçek paraya çevrilemez, devredilemez. Oy, makam ve seçim sonucu satılmaz; satın alınan para da oyunun günlük bağış ve yayın sınırlarına tabidir. <a href="https://feniksklein.github.io/Se-im-Online/gizlilik.html" target="_blank" rel="noopener">Gizlilik</a></p>
       ${yonetici}</div>`, { geri: true });

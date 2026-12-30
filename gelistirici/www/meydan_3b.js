@@ -14,10 +14,10 @@
 (function () {
   'use strict';
   if (window.SO_M3D) return;
-  var UZAK = 'https://feniksklein.github.io/Se-im-Online/meydan/3b/', SUR = '1', GUN = 864e5;
+  var UZAK = 'https://feniksklein.github.io/Se-im-Online/meydan/3b/', SUR = '2', GUN = 864e5;
   var M = null, tuval = null, kap = null, hazir = false, yukleniyor = null, zmn = 0, dok = 0, kayip = 0, ucuyor = 0, olcu = [0, 0, 0], sonAci = 0, onayZ = 0, sonOlay = '', yer = null;
   var L = {}; try { L = JSON.parse(localStorage.getItem('so_m3') || '{}') || {}; } catch (_) { L = {}; }
-  if (L.v !== SUR) L = { v: SUR, kapali: L.kapali };   // motor yenilenince eski telefon kararı sıfırlanır
+  if (L.v !== SUR) L = { v: SUR, kapali: L.kapali, tanit: L.tanit };   // motor yenilenince eski telefon kararı sıfırlanır
   function yaz() { try { localStorage.setItem('so_m3', JSON.stringify(L)); } catch (_) {} }
   function g(ad) { return typeof window[ad] === 'function' ? window[ad] : null; }
   function canli() { return window.SO_MEYDAN_CANLI || null; }

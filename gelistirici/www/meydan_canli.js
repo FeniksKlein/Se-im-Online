@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   if (window.SO_MEYDAN_CANLI) return;
-  var UZAK = 'https://feniksklein.github.io/Se-im-Online/meydan/', SUR = '1';
+  var UZAK = 'https://feniksklein.github.io/Se-im-Online/meydan/', SUR = '2';
   // parçanın resimdeki yeri: sol %, üst %, genişlik %
   var KIR = { eylem: [36, 41, 28], miting: [30, 62, 44], kar_miting: [30, 54, 44], kuyruk: [28, 55, 44] };
   var GOK = 96;   // yılbaşında üstte açılan gökyüzü (piksel)

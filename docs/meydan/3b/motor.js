@@ -62,9 +62,24 @@ window.SO_M3 = { kur: function (tuval, o) {
   }
   ledler.led = ledCiz('led', 'TBMM', 'GENEL\nKURUL', 'Meclis, seçim ve ülke gündemi', 0);
   ledler.ledg = ledCiz('ledg', 'HABER', 'SON\nDAKİKA', 'Bugün ülkede ne oluyor?', 1);
+  // Mağaza tabelası (30.12.2026: Hesabım binası Mağaza oldu)
+  ledler.mgz = tuvalDoku(1024, 201, function (x, w, h) {
+    x.fillStyle = '#0d0a26'; x.fillRect(0, 0, w, h); x.strokeStyle = '#ffc64a'; x.lineWidth = 12; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = '#ffd05e'; x.font = '800 132px ' + YZ; var g = x.measureText('MAĞAZA').width, b = (w - g - 124) / 2; x.fillText('MAĞAZA', b + 124, h * .5 + 50);
+    x.fillRect(b, 76, 88, 86); x.strokeStyle = '#ffd05e'; x.lineWidth = 11; x.beginPath(); x.arc(b + 44, 78, 25, Math.PI, 0); x.stroke();
+  });
 
   /* ------------------------------------------------ ortak değerler */
   var kutI = coz(V.kut, Float32Array), NK = kutI.length / 8, kis = coz(V.kisik, Uint8Array);
+  // Mağaza: eski evin havuzu kalkar; tabela direği, çizgili tente, halı ve hediye kutuları eklenir (sahne.py ev() ile aynı ölçüler)
+  for (var hi = 0; hi < kutI.length; hi += 8) if (kutI[hi + 7] === V.M.havuz && Math.abs(kutI[hi] - 1.97) < .02 && Math.abs(kutI[hi + 1] - 10.58) < .02) kutI[hi + 3] = kutI[hi + 4] = kutI[hi + 5] = 0;
+  var MGZ = (function () {
+    var x = 1.62, y = 11.2, l = [], b = function (m, a, c, z, sx, sy, sz) { l.push(a, c, z, sx, sy, sz, 0, V.M[m]); }, i;
+    b('kmetal', x + .18, y - .05, .825, 1.24, .03, .262); b('bronz', x + .18, y - .05, 1.087, 1.26, .045, .012);
+    for (i = 0; i < 14; i++) { b(i % 2 ? 'bezb' : 'kirmizi', x - .66 + i * .1, y - .25, .43, .1, .12, .012); b(i % 2 ? 'bezb' : 'kirmizi', x - .66 + i * .1, y - .31, .375, .1, .008, .06); }
+    b('bordo', x + .15, y - .56, .07, .24, .7, .006);
+    [[-.32, -.52, .13, 'kirmizi'], [-.2, -.62, .09, 'bezb'], [.56, -.5, .14, 'bezb'], [.7, -.6, .1, 'kirmizi'], [.5, -.66, .08, 'kirmizi']].forEach(function (q) { var s = q[2]; b(q[3], x + q[0], y + q[1], .067, s, s, s * .8); b('pirinc', x + q[0], y + q[1], .066, s * .2, s * 1.03, s * .83); b('pirinc', x + q[0], y + q[1], .066, s * 1.03, s * .2, s * .83); });
+    return new Float32Array(l);
+  })();
   function veriDoku(d, w, h, f, t) { var x = new T.DataTexture(d, w, h, f, t); x.minFilter = x.magFilter = T.NearestFilter; x.needsUpdate = true; return x; }
   var bw = 2048, bh = Math.ceil(kis.length / 2 / bw), bd = new Uint8Array(bw * bh * 2); bd.set(kis);
   var tMat = veriDoku(coz(V.mat, Float32Array), 4, V.nmat, T.RGBAFormat, T.FloatType), tKis = veriDoku(bd, bw, bh, T.RGFormat, T.UnsignedByteType); R.initTexture && 0;
@@ -133,6 +148,7 @@ window.SO_M3 = { kur: function (tuval, o) {
   var uAna = { uMat: U.uVP }, uGol = { uMat: U.uGV };
   var S = new T.Scene(), SG = new T.Scene(), SP = new T.Scene(); S.matrixWorldAutoUpdate = SG.matrixWorldAutoUpdate = SP.matrixWorldAutoUpdate = false;
   function ekle(sah, g, m, sira) { var o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = sira || 0; sah.add(o); return o; }
+  ekle(S, kutuGeo(MGZ), mlz(KV, YUZEY, { uniforms: uAna, defines: { DINAMIK: 1 } }));
   var kg = kutuGeo(kutI); ekle(S, kg, mlz(KV, YUZEY, { uniforms: uAna })); ekle(SG, kg, mlz(KV, DERIN, { uniforms: uGol, side: T.DoubleSide }));
 
   // 2) serbest örgüler (sütun, kubbe, heykel, tepe)
@@ -259,7 +275,7 @@ window.SO_M3 = { kur: function (tuval, o) {
     ekle(S, g, mlz(ORTAK + 'in vec3 position;in vec4 iP;out vec2 vU;out vec3 vP,vN;void main(){vU=position.xy;float k=iP.w,f=iP.x*1.7,w=.54*k,h=.36*k,u=position.x,t=uT*(k>4.?1.5:2.6);float d=.075*k*u*sin(u*7.5-t*1.6+f)+.03*k*u*sin(u*13.-t*2.7+position.y*2.);float dd=.075*k*(sin(u*7.5-t*1.6+f)+u*7.5*cos(u*7.5-t*1.6+f));vP=vec3(iP.x+.02+w*u*(.97),iP.y+d-.03*k*u,iP.z-.03-h*(1.-position.y)-.05*k*u*u+.01*k*sin(u*6.-t)*u);vN=normalize(vec3(dd,-w,.12*w));gl_Position=uVP*vec4(vP,1.);}',
       ORTAK + 'uniform sampler2D tB;in vec2 vU;in vec3 vP,vN;out vec4 cik;void main(){vec3 n=normalize(vN);if(dot(n,uKam-vP)<0.)n=-n;vec3 b=pow(texture(tB,vU).rgb,vec3(2.2));vec3 al=b.g>.4?vec3(.82):vec3(.68,.012,.022);vec2 k=isikH(vP.xy,vP.y>50.?2.1:0.,3.);float g=.5+.5*n.x;vec3 e=uAmb*(.55+.5*g)+uSicak*(k.x*k.x*4.*.8+.2*uGece)+uGR*.3183*(.25+.75*max(dot(n,uGunes),0.)+.35*max(dot(-n,uGunes),0.));cik=vec4(al*e*(.72+.55*g),0.);}', { uniforms: { tB: { value: bayrakT } }, side: T.DoubleSide }));
     var EV = ORTAK + 'in vec3 position;in vec2 uv;out vec2 vU;void main(){vU=uv;gl_Position=uVP*vec4(position,1.);}', EF = ORTAK + 'uniform sampler2D tB;uniform float uK;in vec2 vU;out vec4 cik;void main(){vec3 b=pow(texture(tB,vU).rgb,vec3(2.2));vec2 q=fract(vU*vec2(220.,84.))-.5;float px=1.;float w=fwidth(vU.x*220.);if(w<.5)px=mix(1.,smoothstep(.5,.32,max(abs(q.x),abs(q.y)))*1.25,1.-w*2.);float ta=.93+.07*sin(vU.y*9.-uT*2.2);cik=vec4(b*px*ta*mix(.9,1.55,uGece)*mix(.45,1.,uIsima)*uK,0.);}';
-    [['led', 3.2, 25.765, .59, 2.42, .92], ['ledg', -1.4, 10.862, .57, .8, .42]].forEach(function (q) { var g = new T.PlaneGeometry(q[4], q[5]); g.rotateX(Math.PI / 2); g.translate(q[1], q[2], q[3] + q[5] / 2); ledM[q[0]] = ekle(S, g, mlz(EV, EF, { uniforms: { tB: { value: ledler[q[0]] }, uK: { value: 1 } } })); });
+    [['led', 3.2, 25.765, .59, 2.42, .92], ['ledg', -1.4, 10.862, .57, .8, .42], ['mgz', 1.8, 11.13, .832, 1.22, .24]].forEach(function (q) { var g = new T.PlaneGeometry(q[4], q[5]); g.rotateX(Math.PI / 2); g.translate(q[1], q[2], q[3] + q[5] / 2); ledM[q[0]] = ekle(S, g, mlz(EV, EF, { uniforms: { tB: { value: ledler[q[0]] }, uK: { value: 1 } } })); });
     var pg = new T.PlaneGeometry(1.36, .8); pg.rotateX(Math.PI / 2); pg.translate(0, 16.62, .6); ledM.perde = ekle(S, pg, mlz(EV, EF, { uniforms: { tB: { value: ledler.led }, uK: { value: .5 } } })); ledM.perde.visible = false;
   })();
   var camG = new T.BoxGeometry(1.12, 1.12, 1.05); camG.translate(0, 19.2, .7);
@@ -344,7 +360,7 @@ window.SO_M3 = { kur: function (tuval, o) {
 
   /* ------------------------------------------------ kamera: ana görünüm bugünkü Meydan'ın kamerasıyla aynı */
   var TA = .2339, ANA = { p: v3(0, 0, 10), h: v3(0, 10 / Math.tan(25 * Math.PI / 180), 0), tx: TA, ust: 0 };
-  var YAK = { meclis: [[3.1, 27.6, 2.3], [-.1, 37.6, 1.35], .47], devlet: [[-1.9, 20.9, 2.0], [-3.5, 26.8, .9], .47], medya: [[1.5, 21.3, 2.0], [3.55, 26.6, .95], .46], parti: [[-1.0, 15.7, 1.8], [-2.72, 19.2, 1.05], .42], secim: [[1.2, 15.95, 1.35], [0, 19.2, .7], .36], toplum: [[1.25, 15.95, 1.6], [2.8, 19.2, .6], .4], ekonomi: [[-.6, 12.15, 1.55], [-2.25, 14.7, .8], .42], sohbet: [[.75, 12.2, 1.35], [2.25, 14.75, .5], .45], gundem: [[-.85, 8.7, 1.2], [-1.65, 11.3, .6], .4], ben: [[.85, 8.5, 1.25], [1.68, 11.3, .42], .4], anitkabir: [[7.5, 42, 7.2], [0, 70, 4.6], .34] };
+  var YAK = { meclis: [[3.1, 27.6, 2.3], [-.1, 37.6, 1.35], .47], devlet: [[-1.9, 20.9, 2.0], [-3.5, 26.8, .9], .47], medya: [[1.5, 21.3, 2.0], [3.55, 26.6, .95], .46], parti: [[-1.0, 15.7, 1.8], [-2.72, 19.2, 1.05], .42], secim: [[1.2, 15.95, 1.35], [0, 19.2, .7], .36], toplum: [[1.25, 15.95, 1.6], [2.8, 19.2, .6], .4], ekonomi: [[-.6, 12.15, 1.55], [-2.25, 14.7, .8], .42], sohbet: [[.75, 12.2, 1.35], [2.25, 14.75, .5], .45], gundem: [[-.85, 8.7, 1.2], [-1.65, 11.3, .6], .4], magaza: [[1.1, 8.5, 1.35], [1.72, 11.2, .55], .36], anitkabir: [[7.5, 42, 7.2], [0, 70, 4.6], .34] };
   var kam = { p: ANA.p.clone(), h: ANA.h.clone(), tx: TA, m: 0 }, uc = null, yaw = 0, yawH = 0, hed = null, PM = new T.Matrix4(), VM = new T.Matrix4(), oran = 2060 / 1014;
   function kurveri(k) { var y = YAK[k]; if (!y) return { p: ANA.p, h: ANA.h, tx: TA, m: 0 }; return { p: v3().fromArray(y[0]), h: v3().fromArray(y[1]), tx: y[2], m: 1 }; }
   function ucus(k, ani, sure) { hed = k || null; if (ani) { var q = kurveri(k); kam.p.copy(q.p); kam.h.copy(q.h); kam.tx = q.tx; kam.m = q.m; uc = null; return; } uc = { s: sure || 1.35, a: { p: kam.p.clone(), h: kam.h.clone(), tx: kam.tx, m: kam.m }, b: kurveri(k), t: 0 }; }
