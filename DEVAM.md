@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-5 · PARTİLER EKRANI: SADE LİSTE EN ÜSTTE, KENARDA KÜÇÜK KATIL (Ercan: "incele katıl ekranını kaldır … kenarda küçük şık bir katıl olsun sadece" · "en üstte orası çıksın")
+- **Kalkan:** büyük İncele/Katıl düğmeli "Partileri incele" kutusu (`#ymPartiSec`) ve aynı adlı açılır pencere (`#ymPsListe`). Kısayollar (`SO_YARDIM.partiSec`, yardım cevabı) artık Partiler listesine gider.
+- **Yeni:** `index.html` `partilerEkrani`: `#ptTum` (başlık + `#ptListe`). Satıra dokununca parti sayfası, `.pt-katil` yalnız katılma onayını açar (`partiyeKatil`; başvurulu partide başvuru formu). Katıl yalnız partisi olmayana, kuruluştaki partide yok. Partilinin kendi partisi ilk satırda, "Partin" yazılı.
+- **En üstte tutma:** başka modüller ekranın başına kart eklediği için `yardim_merkezi.js` `partilerUygula` `#ptTum`'u her çizimde ilk sıraya alır. Bağımsız/parti afişi, hızlı düğmeler, Aday Vitrini, ittifaklar ve ideolojiler listenin altında durur.
+- **Test:** `partiler_liste_arayuz.js` (390/320/430/1120), `meydan_arayuz.js`, `uye_alim_arayuz.js`, `avukat_ol_arayuz.js` TAMAM. `yardim_merkezi_arayuz.js` yeni düzene göre yazıldı; sondaki "sayfa hataları" satırı eski sürümde de aynıydı.
+
 ## 31.12.2026 — 2026.12.31-4 · ÖNERİ PAKETİ 3, GÖRÜNÜM (28, 66, 67, 68)
 - **68** `e25`e Haki (renk 3), yeni yuva `sapka`: `esk`/`ksk` Kasket. Karakter kodu sona iki alan uzar: `…~göz~şapka` (göz seçilmemişse boş). Şapka baş ölçüsüne `karakter.js sapkaCiz` ile oturur; `giy/kasket_*` tam boy değil, 520×380 parça.
 - **66** Oda yeri `parti` (`bayrak_parti`) ve `sol_logo`, `sol_tugra`. Partinin rengi ve amblemi sunucudan `yerlesim._parti` olarak gelir (`oyun.krk_yer`), kaydedilmez; partisizde çizilmez. **67** `yerlesim.poz` = p2/p3/p4 (yoksa masanın başında); fotoğraf ve törenlerde uygulanmaz.

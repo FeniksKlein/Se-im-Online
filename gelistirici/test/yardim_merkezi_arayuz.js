@@ -136,19 +136,13 @@ const shot = process.argv[2];
     await cek('cevap-panosu');
     await page.click('#ymKatman [data-ym="kapat"]');
 
-    // 3c) Parti seçici: Gündem'den iki dokunuşla partiye katıl
+    // 3c) "Partileri incele" ayrı pencere açmaz; Partiler listesine götürür (30.12.2026, partiler_liste_arayuz.js)
     await page.click('#ymUlke .ym-us:last-child button');
-    await page.waitForSelector('#ymKatman #ymPsListe .ym-pk');
-    assert.match(await page.textContent('#ymKatman'), /Katılmak zorunlu değil; bağımsız kalabilirsin/, et('zorunlu değil notu'));
-    assert.ok(await page.evaluate(() => calls.some(c => c.ad === 'rehber_isaretle' && c.a.p_anahtar === 'ipucu:parti_bakti')), et('partileri incelemek adımı tamamlar'));
-    assert.equal(await page.$$eval('#ymPsListe .ym-pk', l => l.length), 6, et('6 parti'));
-    const ps = await page.textContent('#ymPsListe');
-    assert.match(ps, /Sosyal demokrat · Kemalist/, et('ideoloji adı'));
-    assert.match(ps, /467 üye · 228 milletvekili/, et('üye ve vekil'));
-    assert.match(ps, /Millet İttifakı/, et('ittifak'));
-    assert.deepEqual(await tasma('#ymKatman *'), [], et('parti seçici taşma'));
-    await cek('parti-secici');
-    await page.click('#ymPsListe [data-ym-katil="2"]');
+    await page.waitForSelector('#ptListe .pt-katil');
+    assert.equal(await page.evaluate(() => D.sekme), 'parti', et('Partiler sekmesi'));
+    assert.equal(await page.$('#ymKatman'), null, et('ayrı pencere yok'));
+    await page.waitForFunction(() => calls.some(c => c.ad === 'rehber_isaretle' && c.a.p_anahtar === 'ipucu:parti_bakti'));
+    await page.click('#ptListe .liste-satir:nth-child(2) .pt-katil');
     await page.waitForSelector('#modal #evet');
     await page.click('#modal #evet');
     await page.waitForFunction(() => calls.some(c => c.ad === 'partiye_katil' && c.a.p_parti === 2));
@@ -157,21 +151,11 @@ const shot = process.argv[2];
     assert.match(await page.textContent('#ymNiyet .ym-kutu'), /Partim: MBP/, et('niyet kutusu Partim oldu'));
     await cek('sade-gundem-partili', true);
 
-    // 3d) Partiler ekranı: partisi olmayana seçici en üstte; partiliye yok
+    // 3d) Partiler ekranı: partiliye Katıl yok, partisize var
     await page.evaluate(() => sekmeAc('parti'));
-    await page.waitForFunction(() => /Tüm partiler/.test(document.getElementById('icerik').textContent));
-    await page.waitForTimeout(500);
-    assert.equal(await page.$('#ymPartiSec'), null, et('partiliye seçici çıkmaz'));
-    await page.evaluate(() => { D.durum.profil.parti = null; sekmeAc('parti'); });
-    await page.waitForSelector('#icerik > #ymPartiSec:first-child .ym-pk');
-    assert.equal(await page.$$eval('#ymPartiSec .ym-pk', l => l.length), 6, et('Partiler ekranında 6 parti kartı'));
-    assert.deepEqual(await tasma('#ymPartiSec, #ymPartiSec *'), [], et('Partiler seçici taşma'));
-    await cek('partiler-ustte-secici');
-    await page.evaluate(() => { window.partiDetay = (id) => iskelet('Parti ' + id, '<div class="kart">parti sayfası</div>', { geri: true }); });   // parti sayfasının kendi verisi bu testin konusu değil
-    await page.click('#ymPartiSec [data-ym-incele="1"]');
-    await page.waitForFunction(() => D.yigin.length === 1);
-    await page.evaluate(() => sekmeAc('parti'));
-    await page.waitForSelector('#icerik > #ymPartiSec');
+    await page.waitForSelector('#ptListe'); assert.equal(await page.$('#ptListe .pt-katil'), null, et('partiliye Katıl çıkmaz'));
+    await page.evaluate(() => { D.durum.profil.parti = null; });
+    await page.evaluate(() => sekmeAc('parti')); await page.waitForSelector('#ptListe .liste-satir');
 
     // 4) ? düğmesi (ana sekme) → Nasıl yapılır? ekranı, bu ekranla ilgili sorular
     await page.waitForSelector('header.ust .rh-soru');

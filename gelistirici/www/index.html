@@ -152,6 +152,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .parti{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .parti .nok{width:10px;height:10px;border-radius:2px;flex:none}
 .liste-satir{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pt-sag{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}.pt-sag>span{font-family:var(--disp);font-weight:700;font-size:18px;line-height:1.1}
+.pt-katil{position:relative;min-width:60px;height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(154,130,255,.55);background:rgba(123,97,255,.16);color:#CFC4FF;font:inherit;font-size:13.5px;font-weight:700;line-height:1;cursor:pointer}
+.pt-katil::after{content:"";position:absolute;inset:-7px -8px}.pt-katil:active{background:var(--ink,#7B61FF);color:#fff}#ptListe .orta b{white-space:normal;overflow:visible;overflow-wrap:anywhere}.pt-benim{font-style:normal;font-size:12.5px;font-weight:700;color:var(--gold2)}.pt-not{margin:-4px 2px 10px}
 .liste-satir:last-child{border-bottom:0}
 .liste-satir .orta{flex:1;min-width:0}
 .liste-satir .orta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2570,6 +2573,7 @@ async function bakanIstifa(){
 /* =====================================================================
    9) PARTİLER
    ===================================================================== */
+// 30.12.2026 (Ercan): ekran doğrudan sade "Tüm partiler" listesiyle açılır; partisi olmayana satır kenarında küçük Katıl
 async function partilerEkrani(){
   yukleniyor("Partiler");
   let l, kim = []; try { [l, kim] = await Promise.all([API.rpc("partiler"), API.rpc("parti_kimlikleri").catch(() => [])]); PARTI_ON = l; await durumYenile(); } catch (err) { iskelet("Partiler", `<div class="bos">${e(hataCevir(err.message))}</div>`); return; }
@@ -2580,6 +2584,10 @@ async function partilerEkrani(){
   const aktifIttifaklar = [...ittifakHaritasi.values()];
   iskelet("Partiler", `
     ${cbTeklifleri.length ? `<div class="kart" style="border:1px solid var(--gold2)"><h3>Cumhurbaşkanlığı adaylık tekliflerin</h3><p class="alt">Parti genel başkanının adını vermesi adaylık oluşturmaz. Kabul veya ret kararını kendin verirsin.</p>${cbTeklifleri.map(x => `<div class="liste-satir"><div class="orta"><b>${e(x.parti)}</b><div class="kucuk">Seçim dönemi: ${e(x.donem)}</div></div></div><div class="vit-dugme"><button class="btn altin" onclick="cbAdayTeklifCevap('${encodeURIComponent(x.donem).replace(/'/g,'%27')}',${x.parti_id},true)">Kabul et</button><button class="btn ikinci" onclick="cbAdayTeklifCevap('${encodeURIComponent(x.donem).replace(/'/g,'%27')}',${x.parti_id},false)">Reddet</button></div>`).join('')}</div>` : ''}
+    <section id="ptTum"><div class="bolum-bas" id="ptBas"><h2>Tüm partiler</h2><span class="kucuk">${l.length} parti</span></div>
+    ${benim ? "" : `<p class="kucuk pt-not">İncelemek için partiye dokun. Katılmak zorunlu değil, bağımsız da kalabilirsin.</p>`}
+    <div class="kart" id="ptListe">${(benim ? [...l.filter(p => p.id === benim.id), ...l.filter(p => p.id !== benim.id)] : l).map(p => { const k = (kim || []).find(x => x.parti.id === p.id); return `<div class="liste-satir" onclick="ekranAc(()=>partiDetay(${p.id}))" style="cursor:pointer">${amblemKutu(p)}
+      <div class="orta"><b>${e(p.ad)}</b>${p.kurulus_bit ? ` <span class="rozet altin">Kuruluşta</span>` : ""}<div class="kucuk">${k && k.ideolojiler && k.ideolojiler.length ? e(ideolojiYaz(k.ideolojiler)) + " · " : ""}${p.uye} üye${p.aktif_uye != null ? ` (${p.aktif_uye} aktif)` : ""} · ${p.vekil} vekil · ${p.belediye} belediye</div>${p.ittifak ? `<div class="kucuk" style="margin-top:3px;color:var(--gold2)">İttifak: ${e(p.ittifak.ad)} · ${(p.ittifak.uyeler||[]).map(u=>e(u.kisa)).join(" + ")}</div>` : ""}</div><div class="pt-sag"><span style="color:${e(p.renk)}">${e(p.kisa)}</span>${!benim && !p.kurulus_bit ? `<button type="button" class="pt-katil" aria-label="${e(p.ad)} partisine katıl" onclick="event.stopPropagation();partiyeKatil(${p.id})">Katıl</button>` : benim && benim.id === p.id ? `<em class="pt-benim">Partin</em>` : ""}</div></div>`; }).join("")}</div></section>
     <div class="kart"><button class="btn altin" onclick="oyuncuAramaAc()">Partiye göre oyuncu ara</button><p class="kucuk">İstediğin partiyi seçerek üyelerini ve profillerini bul.</p></div>
     ${benim ? `<div class="kart cizgili" onclick="ekranAc(()=>partiDetay(${benim.id}))" style="cursor:pointer;display:flex;gap:12px;align-items:center;--parti:${e(benim.renk)}">${amblemKutu(benim, 48)}<div style="flex:1"><div class="kucuk">Partin</div><b style="font-family:var(--disp);font-size:22px">${e(benim.ad)}</b></div><span style="font-size:22px;color:var(--mut)">›</span></div>` : ""}
     <div class="kart"><h2>İttifaklar</h2>
@@ -2598,9 +2606,6 @@ async function partilerEkrani(){
         '<p class="alt">Henüz ideolojisi açıklanan parti yok.</p>'}
     </div>
     <button class="btn altin" onclick="kurucuDavetModal()" style="margin:0 0 12px">Kurucular kurulu · Gelen davetler</button>
-    <div class="bolum-bas"><h2>Tüm partiler</h2><span class="kucuk">${l.length} parti</span></div>
-    <div class="kart">${l.map(p => { const k = (kim || []).find(x => x.parti.id === p.id); return `<div class="liste-satir" onclick="ekranAc(()=>partiDetay(${p.id}))" style="cursor:pointer">${amblemKutu(p)}
-      <div class="orta"><b>${e(p.ad)}</b>${p.kurulus_bit ? ` <span class="rozet altin">Kuruluşta</span>` : ""}<div class="kucuk">${k && k.ideolojiler && k.ideolojiler.length ? e(ideolojiYaz(k.ideolojiler)) + " · " : ""}${p.uye} üye${p.aktif_uye != null ? ` (${p.aktif_uye} aktif)` : ""} · ${p.vekil} vekil · ${p.belediye} belediye</div>${p.ittifak ? `<div class="kucuk" style="margin-top:3px;color:var(--gold2)">İttifak: ${e(p.ittifak.ad)} · ${(p.ittifak.uyeler||[]).map(u=>e(u.kisa)).join(" + ")}</div>` : ""}</div><span style="color:${e(p.renk)};font-family:var(--disp);font-weight:700;font-size:18px">${e(p.kisa)}</span></div>`; }).join("")}</div>
     <button class="btn ikinci" style="margin:0 0 12px" onclick="ekranAc(partiKurEkrani)">Yeni parti kur</button>`);
 }
 async function gbUslen(id){

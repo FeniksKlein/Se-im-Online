@@ -506,20 +506,6 @@
       ".ym-us button.dolu{background:var(--ink,#7B61FF);border-color:var(--ink,#7B61FF);color:#fff}",
       ".ym-us button.acil{background:#d8425e;border-color:#d8425e;color:#fff}",
       /* Parti seçici */
-      ".ym-ps{margin:0 0 14px;padding:14px;border-radius:18px;border:1px solid rgba(123,97,255,.5);background:linear-gradient(180deg,rgba(123,97,255,.12),transparent 120px),var(--panel,#141c3a)}",
-      ".ym-ps h2{font-size:20px;margin:0 0 4px;font-family:var(--disp,inherit)}",
-      ".ym-ps > p{margin:0 0 6px;font-size:14.5px;line-height:1.45;color:var(--txt2,#C9D1E6)}",
-      ".ym-pk{padding:12px 0;border-top:1px solid var(--line2,rgba(164,184,255,.16))}",
-      ".ym-pk-ust{display:flex;gap:10px;align-items:center}",
-      ".ym-pk-ust .amb{flex:none}",
-      ".ym-pk-ust > div:last-child{flex:1;min-width:0}",
-      ".ym-pk-ust b{display:block;font-size:16.5px;line-height:1.25}",
-      ".ym-pk-ust span{display:block;font-size:14px;line-height:1.35;color:var(--pr,#A895FF);font-weight:700;margin-top:1px}",
-      ".ym-pk q{display:block;quotes:none;font-size:14.5px;line-height:1.4;color:var(--txt2,#C9D1E6);margin:8px 0 0;font-style:italic;overflow-wrap:anywhere}",
-      ".ym-pk small{display:block;font-size:13.5px;line-height:1.4;color:var(--mut,#98A4C4);margin-top:6px}",
-      ".ym-pk-dugme{display:flex;gap:8px;margin-top:10px}",
-      ".ym-pk-dugme button{flex:1;min-height:46px;border-radius:12px;font-size:15.5px;font-weight:800;border:1px solid var(--line2,rgba(164,184,255,.3));background:transparent;color:var(--txt,#EEF1F8)}",
-      ".ym-pk-dugme button.katil{flex:1.4;background:var(--ink,#7B61FF);border-color:var(--ink,#7B61FF);color:#fff}",
       ".ym-pano.genis{max-height:90vh}",
       /* Menü çekmecesindeki giriş */
       ".ym-cekmece{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:60px;padding:10px 14px;margin:0 0 12px;border-radius:16px;border:1px solid rgba(123,97,255,.5);background:linear-gradient(135deg,rgba(123,97,255,.2),rgba(216,66,94,.12));color:#EEF1F8;text-align:left}",
@@ -795,63 +781,21 @@
   }
   function ulkeImza() { var pr = partim(), so = secimOzet(), m = V.meclis; return [tarz(), pr ? pr.id : 0, so.baslik, so.alt, m ? m.dolu : "-", oyHakki() ? 1 : 0].join("|"); }
 
-  /* ------------------------------------------------------------------ Parti seçici */
-  function ideoYaz(l) { try { if (typeof ideolojiYaz === "function") return ideolojiYaz(l); } catch (_) {} return (l || []).join(" · "); }
-  function ambHtml(p) { try { if (typeof amblemKutu === "function") return amblemKutu(p, 46); } catch (_) {} return '<div class="amb" style="width:46px;height:46px;border-radius:12px;background:' + esc(p.renk) + '"></div>'; }
-  function partiListeHtml(pl, kim) {
-    return (pl || []).filter(function (p) { return !p.kurulus_bit; }).map(function (p) {
-      var k = (kim || []).filter(function (x) { return x.parti && x.parti.id === p.id; })[0] || {};
-      var ide = k.ideolojiler && k.ideolojiler.length ? ideoYaz(k.ideolojiler) : "";
-      return '<div class="ym-pk" style="--pr:' + esc(p.renk) + '"><div class="ym-pk-ust">' + ambHtml(p) + "<div><b>" + esc(p.ad) + " (" + esc(p.kisa) + ")</b>" + (ide ? "<span>" + esc(ide) + "</span>" : "") + "</div></div>" +
-        (k.slogan ? "<q>“" + esc(k.slogan) + "”</q>" : "") +
-        "<small>" + (+p.uye || 0) + " üye · " + (+p.vekil || 0) + " milletvekili" + (p.gb ? " · Genel başkan: " + esc(p.gb) : "") + (p.ittifak && p.ittifak.ad ? " · " + esc(p.ittifak.ad) : "") + "</small>" +
-        '<div class="ym-pk-dugme"><button type="button" data-ym-incele="' + (+p.id) + '">İncele</button><button type="button" class="katil" data-ym-katil="' + (+p.id) + '">Katıl</button></div></div>';
-    }).join("");
-  }
-  function partiBagla(kok) {
-    kok.querySelectorAll("[data-ym-incele]").forEach(function (b) { b.onclick = function () { var id = +b.getAttribute("data-ym-incele"), f = fn("partiDetay"), e = fn("ekranAc"); panoKapat(); if (f && e) e(function () { return f(id); }); else sekme("parti"); }; });
-    kok.querySelectorAll("[data-ym-katil]").forEach(function (b) { b.onclick = function () { var id = +b.getAttribute("data-ym-katil"), f = fn("partiyeKatil"); panoKapat(); if (f) { V.z.partiler = 0; f(id); } else sekme("parti"); }; });
-  }
-  var PS_BAS = "<h2>Partileri incele</h2><p>Katılmak zorunlu değil; bağımsız kalabilirsin. Katılırsan üyelik ücretsizdir ve istediğin zaman değiştirebilirsin. Üyeler genel başkanı seçer, adayları belirler.</p>";
   function partiBakti() { try { if (window.REHBER && REHBER.isaretle && !(REHBER.goruldu && REHBER.goruldu("parti_bakti"))) REHBER.isaretle("ipucu:parti_bakti"); } catch (_) {} }
-  function partiSecAc() {
+  function partiSecAc() {   // 30.12.2026 (Ercan): ayrı "Partileri incele" penceresi kalktı; doğrudan Partiler listesi açılır
     if (partim()) return partimAc();
-    partiBakti();
-    css(); panoKapat();
-    try { var mk = fn("soPaMenuKapat"); if (mk) mk(); } catch (_) {}
-    var a = document.createElement("div"); a.id = "ymKatman"; a.className = "ym-katman"; a.setAttribute("role", "dialog"); a.setAttribute("aria-modal", "true");
-    a.innerHTML = '<div class="ym-pano genis"><div class="ym-ust"><span>Partiler</span><button type="button" data-ym="kapat">Kapat</button></div>' + PS_BAS + '<div id="ymPsListe"><p style="padding:18px 0;color:var(--mut,#98A4C4)">Partiler yükleniyor…</p></div></div>';
-    a.addEventListener("click", function (ev) { if (ev.target === a) panoKapat(); });
-    a.querySelector('[data-ym="kapat"]').onclick = panoKapat;
-    document.body.appendChild(a);
-    Promise.all([oku("partiler", "partiler"), oku("parti_kimlikleri", "kimlik")]).then(function (r) {
-      var l = document.getElementById("ymPsListe"); if (!l) return;
-      if (!r[0] || !r[0].length) { l.innerHTML = '<p style="padding:14px 0">Partiler şu an yüklenemedi.</p><button type="button" class="btn" data-ym-git="parti">Partiler ekranını aç ›</button>'; gitBagla(l); return; }
-      l.innerHTML = partiListeHtml(r[0], r[1]); partiBagla(l);
-    });
+    panoKapat(); try { var mk = fn("soPaMenuKapat"); if (mk) mk(); } catch (_) {}
+    sekme("parti");
   }
   function partimAc() { var pr = partim(), f = fn("partiDetay"), e = fn("ekranAc"); panoKapat(); if (pr && f && e) e(function () { return f(pr.id); }); else sekme("parti"); }
-  /* Partiler ekranı: partisi olmayana seçici en üstte */
-  var psBekliyor = false;
+  /* Partiler ekranı: "Tüm partiler" listesi hep en üstte (başka modüller üstüne kart eklese de; Ercan, 30.12.2026).
+     Ekranı açan partisiz oyuncunun "Partileri incele" adımı da tamamlanır. */
+  var psBakildi = false;
   function partilerUygula() {
-    var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
-    var var_ = document.getElementById("ymPartiSec");
-    if (dx.sekme !== "parti" || (dx.yigin && dx.yigin.length) || partim()) { if (var_) var_.remove(); return; }
-    var ic = document.getElementById("icerik"); if (!ic) return;
-    if (var_) { if (var_.parentNode === ic && ic.firstElementChild !== var_) ic.insertAdjacentElement("afterbegin", var_); return; }   // başka modüller üstüne kart eklediyse yeniden en üste
-    if (psBekliyor) return;
-    if (ic.querySelector(".yukleniyor") || ic.querySelectorAll(".kart").length < 2) return;      // ekran daha çizilmedi
-    psBekliyor = true;
-    var pl = null; try { if (typeof PARTI_ON !== "undefined" && PARTI_ON && PARTI_ON.length) pl = PARTI_ON; } catch (_) {}
-    Promise.all([pl ? Promise.resolve(pl) : oku("partiler", "partiler"), oku("parti_kimlikleri", "kimlik")]).then(function (r) {
-      psBekliyor = false;
-      var d2 = Dx(), ic2 = document.getElementById("icerik");
-      if (!ic2 || !d2 || d2.sekme !== "parti" || (d2.yigin && d2.yigin.length) || partim() || document.getElementById("ymPartiSec") || !r[0] || !r[0].length) return;
-      css();
-      var k = document.createElement("section"); k.id = "ymPartiSec"; k.className = "ym-ps";
-      k.innerHTML = PS_BAS + partiListeHtml(r[0], r[1]);
-      ic2.insertAdjacentElement("afterbegin", k); partiBagla(k); partiBakti();
-    }).catch(function () { psBekliyor = false; });
+    var dx = Dx(), t = document.getElementById("ptTum"); if (!t || !dx || dx.sekme !== "parti") return;
+    var ic = document.getElementById("icerik"); if (ic && t.parentNode === ic && ic.firstElementChild !== t) ic.insertAdjacentElement("afterbegin", t);
+    if (psBakildi || !dx.durum || !dx.durum.profil || partim()) return;
+    psBakildi = true; partiBakti();
   }
 
   function sadeTemizle(ic) {
