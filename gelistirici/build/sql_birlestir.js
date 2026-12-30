@@ -792,7 +792,10 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 29.12.2026: Meclis Salonu (meclis_salonu) — kanun oylarını okur, sırası önemsiz.
   'zz_20261229_meclis_salonu.sql',
   // 29.12.2026: Yılbaşı Tombalası (tmb_*). azinlikta_kal'dan SONRA, listenin EN SONUNDA: salon_oyunlar, salon_sayilar ve rozetler'i yerinde yamalar.
-  'zz_20261229_yilbasi_tombala.sql'];
+  'zz_20261229_yilbasi_tombala.sql',
+  // 30.12.2026: Devir Teslim (dt_*, devir_*) ve Ankara Koridorları (dz_*, dizi_*). Var olan işlevleri yamalamaz; alti_oyun'dan (yo_suz, osk_*) SONRA çalışsın yeter.
+  'zz_20261230_devir_teslim.sql',
+  'zz_20261230_ankara_koridorlari.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

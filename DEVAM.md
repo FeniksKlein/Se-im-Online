@@ -5,6 +5,20 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-2 · DEVİR TESLİM TÖRENİ VE ANKARA KORİDORLARI (Ercan: "İkisini de yap belediye başkanı ve valide de devir teslim olsun")
+- **Devir Teslim ne:** makamı bırakan yerine gelene veda notu ve masada bir hatıra bırakır; o akşam 21.00'de tören olur (eski konuşur, yeni konuşur, tokalaşma fotoğrafı, alkış). Not makam defterine geçer, herkes okur. Yazılmazsa "not bırakmadan ayrıldı" yazar.
+- **Hangi makamlar:** Cumhurbaşkanı ve yardımcısı, bakan, TBMM Başkanı, büyükelçi, belediye başkanı, vali, parti genel başkanı. Milletvekili YOK. En az 24 saat görev; 1 saatten kısa görev deftere girmez.
+- **Ne zaman:** görev bittikten en az 20 saat, yenisi başladıktan en az 1 saat sonraki ilk 21.00. Yeni gelen yoksa tören bekler. Vali ve belediye töreninin bildirimi yalnız o ildekilere, akşam başına tek bildirim.
+- **Defter:** eski görevler kayıtlardan ad ve tarihle dolu; o dönemin notu yok. Notlar 30.12.2026'dan sonra biten görevlerle başlar.
+- **Denetim:** küfür süzgeci (`yo_suz`), susturma, gözaltı; moderatör `devir_kaldir`.
+- **Ankara Koridorları ne:** haftalık siyaset dizisi, pazar 21.00 yeni bölüm, çarşamba 22.00'ye kadar oylama; en çok oy alan seçenek sonraki bölümü belirler. İlk bölüm 3 Ocak 2027.
+- **BÖLÜM METNİ BU DEPOYA YAZILMAZ** (depo herkese açık, sonraki bölüm sızar). Metin yalnız canlı `oyun.dz_bolum`'de. Yeni bölüm `onay=false` girilir; Ercan onaylayınca `onay=true`.
+- **Dosyalar:** `sql/zz_20261230_devir_teslim.sql` (dt_*, devir_*), `sql/zz_20261230_ankara_koridorlari.sql` (dz_*, dizi_*), `www/devir_teslim.js` (`window.DVT`), `www/ankara_koridorlari.js` (`window.DIZI`), görseller `docs/devir/`, `docs/dizi/` (Pages'ten, pakete girmez), çizim kaynağı `gelistirici/dizi/`.
+- **Zamanlayıcı:** `zamanlayici_adim` 'devir_teslim' (5 dk), 'ankara_koridorlari' (1 dk).
+- **Aç/kapat:** `update oyun.dt_ayar set acik = true;` / `update oyun.dz_ayar set acik = true;` (false kapatır, menüden de kalkar).
+- **Yer:** Devlet › Yüz yüze › Devir Teslim; Medya › Yayın ve tartışma › Ankara Koridorları; tören ve yeni bölüm gününde Gündem'in en üstünde satır.
+- **Test:** `devir_teslim_sunucu.js`, `devir_teslim_arayuz.js` (320/390/430) TAMAM. Eski sürümde de kalan testler: alt_menu_arayuz, menu_sade_arayuz, bildirim_merkezi_arayuz, oyun_salonu_arayuz, sponsor_yeri_arayuz.
+
 ## 30.12.2026 — 2026.12.30-1 · MASA SOHBETİ: 101 VE DÜZ OKEY (Ercan: "Oyunda 101 oyununa sohbet özelliği gelsin")
 - **Ne oldu:** masanın üst çubuğunda balon düğmesi. Aynı masada oynayanlar yazışır; hazır sözler, okunmadı sayısı, yeni yazı 5 sn başlığın yerinde belirir (taşların önüne bir şey gelmez), zil düğmesiyle susturulur. Sohbet açıkken sıra gelirse yeşil "Sıra sende, 32 sn. Oyuna dön" çıkar.
 - **Kim görür:** masadakilerin yazısını yalnız masadakiler, seyircininkini yalnız seyirciler (oyun bitene kadar). Bilgisayara karşı masada yok. Oyun bitince okunur, yazılmaz.

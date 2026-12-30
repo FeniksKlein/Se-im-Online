@@ -470,6 +470,8 @@
     anket: function () { var f = g('anketlerAc'); f ? f() : hata(); },
     gorevMasasi: function () { var f = g('gorevMasasiAc'); f ? f() : hata(); },
     ilToplanti: function () { var f = g('ilToplantiAc'); f ? f() : hata(); },
+    devirTeslim: function () { var f = g('devirTeslimAc'); f ? f() : hata(); },
+    ankaraKoridorlari: function () { var f = g('ankaraKoridorlariAc'); f ? f() : hata(); },
     krizMasasi: function () { var f = g('krizMasasiAc'); f ? f() : hata(); },
     onur: function () { var f = g('destekciOnurAc'); f ? f() : hata(); },
     kariyer: function () { var f = g('kariyerKartiAc'); f ? f() : hata(); },
@@ -989,6 +991,8 @@
     if (g('anketlerAc')) e('parti', '#8b6cff', 'Anketler', 'Partinin, baronun ve derneğinin anketleri: oyunu kullan, anket aç, sonuçları gör', ['anket'], 'anket oylama görüş oy kullan parti içi anket baro anketi dernek oylaması yüksek mahkeme adayı anket aç sonuç genel başkan il başkanı', 'Parti');
     if (g('gorevMasasiAc')) e('devlet', '#e0ad45', 'Görev Masam', 'Makamının görevleri: genel başkan yardımcısı, il başkanı, vali ve belediye başkan yardımcısı, oda ve baro başkanı, büyükelçi', ['gorevMasasi'], 'görev masası makam görev program ajanda yardımcı il başkanı genel başkan yardımcısı cumhurbaşkanı yardımcısı vali yardımcısı belediye başkan yardımcısı ticaret odası başkanı baro başkanı büyükelçi konsolosluk rapor berat', 'Devlet');
     if (g('ilToplantiAc')) e('parti', '#2f7fe0', 'İl Başkanları Toplantısı', 'Genel başkan il başkanlarını toplantıya çağırır; çağrıldıysan buradan katıl', ['ilToplanti'], 'il başkanları toplantısı toplantı il başkanı çağır genel başkan teşkilat toplantı odası katıl', 'Parti');
+    if (window.DVT && DVT.varMi()) e('devlet', '#e8d9b0', 'Devir Teslim', 'Törenler, veda notları ve makam defterleri', ['devirTeslim'], 'devir teslim töreni makam defteri veda notu hatıra eski bakan vali belediye başkanı görevi bıraktı devraldı tören', 'Devlet');
+    if (window.DIZI && DIZI.varMi()) e('tv', '#c8322b', 'Ankara Koridorları', 'Haftalık siyaset dizisi: izle, devamını oyla', ['ankaraKoridorlari'], 'ankara koridorları dizi bölüm izle oyla defne nihat 214 siyaset dizisi', 'Medya');
     if (g('krizMasasiAc')) e('devlet', '#e8283c', 'Kriz Masası', 'Cumhurbaşkanının acil toplantıları: çağrıldıysan katıl, kararları oku', ['krizMasasi'], 'kriz masası acil toplantı cumhurbaşkanı çağırdı katıl karar bakanlar valiler belediye başkanları toplantı odası imza şerh', 'Devlet');
     if (g('siyasetMuzesiAc')) e('devlet', '#d9b56a', 'Siyaset Müzesi', 'Cumhurbaşkanları, TBMM Başkanları, ilkler ve rekorlar', ['muze'], 'müze tarih onur galerisi cumhurbaşkanları tbmm başkanı ilk rekor kariyer kartı paylaş', 'Devlet');
     if (g('kariyerKartiAc')) e('ben', '#d9b56a', 'Kariyer kartım', 'Makamların, zaferlerin ve rozetlerin tek görselde; paylaş', ['kariyer'], 'kariyer kartı paylaş görsel instagram x twitter rozet zafer', 'Profilim');

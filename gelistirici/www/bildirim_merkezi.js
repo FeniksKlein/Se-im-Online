@@ -73,6 +73,7 @@
     // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (belediye "kriz masası" bildirimleriyle karışmasın diye en başta)
     if (/cumhurbaskanligi kriz masasi|kriz masan |topladigin kriz masasi/.test(t)) return "krizmasa";
     if (/hesabim [›>] makam odam|albumundeki bir fotograf/.test(t)) return "karakter";   // 27.12.2026: fotoğraf istekleri ve albüm
+    if (/devlet [›>] devir teslim/.test(t)) return "devir";   // 30.12.2026: Devir Teslim davetleri ve il tören bildirimi
     const yr = yolRota(t); if (yr) return yr;
     // 22.12.2026: Randevu ve Ziyaret bildirimleri (konu metnindeki kelimeler rotayı saptırmasın diye en başta)
     if (/randevu ve ziyaret ekran|randevu talebi:|gorusme daveti:|heyet gorusmesi talebi:|gorusme talebin|tarihli gorusme|gorusme kesinlesti|ziyaretin bitti|ziyaretindeki talebin|ziyareti iptal edildi|gorusme talebi kapandi|gorusmesi iptal oldu/.test(t)) return "randevu";
@@ -135,6 +136,7 @@
     salon:   { ad: "Oyun Salonu’na git", ac: () => SALON.ac(), var: () => !!window.SALON && SALON.varMi() },
     kursu:   { ad: "Kürsü’ye git", ac: () => ekranAc(() => kursuEkrani("bildirim")), var: () => typeof kursuEkrani === "function" },
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
+    devir:   { ad: "Devir Teslim’e git", ac: () => DVT.ac(), var: () => !!window.DVT && DVT.varMi() },
     randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },
     karakter: { ad: "Fotoğraflarımı aç", ac: () => KRKE.ac("kutu"), var: () => typeof KRKE === "object" },
     anket:   { ad: "Anketlere git", ac: () => anketlerAc(), var: () => typeof anketlerAc === "function" },

@@ -26,6 +26,8 @@
           if (window.STC && STC.geri()) return;     // Satranç
           if (window.IKM && IKM.geri()) return;     // Dama, Amiral Battı, Adam Asmaca
           if (window.SALON && SALON.geri()) return; // Oyun Salonu
+          if (window.DVT && DVT.geri()) return;     // Devir Teslim ve makam defterleri
+          if (window.DIZI && DIZI.geri()) return;   // Ankara Koridorları
           if (window.KRKE && KRKE.geri()) return;   // karakter, mağaza ve makam ekranları
           var gbmKat = document.querySelector(".gbm-kat"); if (gbmKat) { gbmKat.remove(); return; }
           if (document.querySelector("#modal")) { modalKapat(); return; }

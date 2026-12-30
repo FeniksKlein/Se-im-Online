@@ -145,6 +145,8 @@
           // 26.12.2026 (Destek #3728): bildirimler "Devlet › Protokol" diyordu ama menüde bu ad yoktu
           { ad: 'Protokol', alt: 'Açık törenlere ve parti toplantılarına katıl, kıdem kazan', ik: 'takvim', git: ekran('protokolEkrani'), gor: function () { return var_('protokolEkrani'); }, one: true },
           // 22.12.2026: Cumhurbaşkanlığı Kriz Masası — Cumhurbaşkanı makamları acil toplantıya çağırır; çağrılan buradan katılır
+          // 30.12.2026: görevi bırakanın notu, tören ve makamların kalıcı defteri
+          { ad: 'Devir Teslim', alt: 'Tören izle, veda notu bırak, makamların defterini oku', ik: 'kitap', git: cagir('devirTeslimAc'), gor: function () { return !!window.DVT && window.DVT.varMi(); }, rz: function () { var n = window.DVT ? window.DVT.is() : 0; return n ? 'Not bekliyor' : ''; }, one: true },
           { ad: 'Kriz Masası', alt: 'Cumhurbaşkanının acil toplantıları: çağrıldıysan buradan katıl, kararları oku', ik: 'kriz', git: cagir('krizMasasiAc'), gor: function () { return var_('krizMasasiAc') && !!window.SO_KRIZ_MASASI && window.SO_KRIZ_MASASI.acik(); }, one: true }
         ]],
         ['Makamların', [
@@ -254,6 +256,7 @@
         { ad: 'Müzik', etiket: 'MÜZİK', alt: 'Şarkı söyle, albüm çıkar, menajer ol, konser ver', ik: 'muzik', res: 'muzik', r: ['#b05cf0', '#34124d'], cip: ['Şarkıcı ol', 'Albüm', 'Menajerlik', 'Konser', 'Listeler'], canli: function (v) { return v.mz_eser ? [sayiTr(v.mz_eser) + ' şarkı yayında' + (v.mz_konser ? ' · ' + v.mz_konser + ' konser yakında' : ''), true] : v.mz_sarkici ? [v.mz_sarkici + ' şarkıcı sahnede', true] : ['İlk hiti sen yap', false, 'yeni']; }, git: pa('muzik'), gor: function () { return var_('muzikSektoruAc'); }, kapali: function () { if (var_('muzikSektoruAcik')) muzikSektoruAcik(); return var_('muzikSektoruKapali') && muzikSektoruKapali(); } }
       ], bolumler: [
         ['Yayın ve tartışma', [
+          { ad: 'Ankara Koridorları', alt: 'Haftalık siyaset dizisi: izle, devamını oyla', ik: 'sinema', git: cagir('ankaraKoridorlariAc'), gor: function () { return !!window.DIZI && window.DIZI.varMi(); }, rz: function () { return window.DIZI ? window.DIZI.rozet() : ''; }, one: true },
           { ad: 'Türkiye Gündem', alt: 'Ücretsiz, otomatik ulusal gazete', ik: 'akis', git: cagir('soYayinGit', 'turkiye'), gor: function () { return var_('soYayinGit') && var_('otomatikGazeteEkrani'); } },
           { ad: 'Karikatür dergileri', alt: 'Dergi rafı, sayılar, mizah', ik: 'dergi', git: ekran('dergiRafEkrani'), gor: function () { return var_('dergiRafEkrani'); } },
           { ad: 'Röportajlar', alt: 'Gazeteci röportajları ve cevap hakkı', ik: 'kursu', git: ekran('sosEkran', 'roportaj'), gor: function () { return var_('sosEkran'); } },
