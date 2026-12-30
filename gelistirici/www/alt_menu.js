@@ -569,6 +569,8 @@
       (k === 'secim' && var_('secimHaritasi') ? '<h3 style="margin:4px 2px 10px;font-family:var(--disp);font-size:22px;font-weight:800;color:var(--txt)">Seçim takvimi</h3>' : '') +
       // 29.12.2026: Meclis Salonu'nun kapısı (meclis_salonu.js). Oyuncu Meydan'dan önce bu sayfaya gelir; oylama kartlarının hemen üstünde durur.
       (k === 'meclis' && window.SO_MECLIS_SALONU ? SO_MECLIS_SALONU.kapi() : '') +
+      // 30.12.2026: Meclis merdiveni, vekillerin grup ve tek fotoğrafı (hatira.js). Sunucuda kapalıyken görünmez.
+      (k === 'meclis' && window.ANI ? ANI.meclisKapi() : '') +
       '<div class="am-canli" id="amCanli"></div>' + (k === 'ben' ? hesabimUst() : '');
     if (m.vitrin) {
       var vk = m.vitrin.filter(function (x) { try { return !x.gor || x.gor(); } catch (_) { return false; } });

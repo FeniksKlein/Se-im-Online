@@ -358,7 +358,7 @@
   /* ---------------------------------------------------------------- Anıtkabir */
   function anitkabirEkrani() {
     stil();
-    g('iskelet')('Anıtkabir', '<div class="md-ek md-an"><div class="md-an-f"><img src="' + foto('anitkabir') + '" alt="Anıtkabir mozolesi ve tören meydanı"><div><h2>Anıtkabir</h2><p>' + ANIT_ALT + '</p></div></div><blockquote>“Yurtta sulh, cihanda sulh.”<cite>K. Atatürk</cite></blockquote><h3>Atatürk ve Cumhuriyet</h3><dl>' +
+    g('iskelet')('Anıtkabir', '<div class="md-ek md-an"><div class="md-an-f"><img src="' + foto('anitkabir') + '" alt="Anıtkabir mozolesi ve tören meydanı"><div><h2>Anıtkabir</h2><p>' + ANIT_ALT + '</p></div></div><blockquote>“Yurtta sulh, cihanda sulh.”<cite>K. Atatürk</cite></blockquote>' + (window.ANI ? ANI.anitKapi() : '') + '<h3>Atatürk ve Cumhuriyet</h3><dl>' +
       TARIH.map(function (t) { return '<div><dt>' + t[0] + '</dt><dd>' + t[1] + '</dd></div>'; }).join('') + '</dl><figure><img src="' + foto('atli') + '" alt="Meclis önündeki atlı Atatürk Anıtı" loading="lazy"><figcaption>Meclis’in önündeki Atatürk Anıtı. Cephede onun sözü yazar: “Egemenlik kayıtsız şartsız milletindir.”</figcaption></figure></div>', { geri: true });
   }
 

@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-3 · HATIRA FOTOĞRAFI: ANITKABİR ZİYARETİ + MECLİS MERDİVENİ (Ercan: "bunu resmet" · "Olur" · videoyu görünce "Ekle yayına al")
+- **Kurallar:** çekim saatinde gelmeyen vekil fotoğrafta yok; karakteri olmayan önce oluşturur. Ziyaretin puanı, parası, ödülü yok, satılmaz. Çelenkte kurumun adı yazar (Ercan onayı); mozolenin ve lahdin üstüne hiçbir şey çizilmez. Saygı duruşunda düğme ve sohbet yok. Özel Defter yazısı yönetim onayından sonra görünür.
+- **Dosyalar:** `sql/zz_20261230_hatira_foto.sql`, `www/hatira.js` (window.ANI), `KRK.az` (karakter.js), `docs/hatira/`, `docs/karakter/az/` (üçte bir boy katmanlar), sahne kaynakları `gelistirici/hatira/`. **Yeni kıyafet, yüz ya da saç eklenince `python3 gelistirici/hatira/az.py` çalıştır**, yoksa grup fotoğrafında o kişi çıkmaz.
+- **Aç/kapat:** canlı migration `hatira_foto_20261230`. `update oyun.uzaktan_modul_ayar set acik=true where kod='hatira_foto'` (false kapatır). Kapalıyken düğmeleri yalnız yönetici görür.
+- **Sınama:** `test/hatira_sunucu.js`, `test/hatira_arayuz.js` (320-430 px).
+
 ## 30.12.2026 — 2026.12.30-2 · DEVİR TESLİM TÖRENİ VE ANKARA KORİDORLARI (Ercan: "İkisini de yap belediye başkanı ve valide de devir teslim olsun")
 - **Devir Teslim ne:** makamı bırakan yerine gelene veda notu ve masada bir hatıra bırakır; o akşam 21.00'de tören olur (eski konuşur, yeni konuşur, tokalaşma fotoğrafı, alkış). Not makam defterine geçer, herkes okur. Yazılmazsa "not bırakmadan ayrıldı" yazar.
 - **Hangi makamlar:** Cumhurbaşkanı ve yardımcısı, bakan, TBMM Başkanı, büyükelçi, belediye başkanı, vali, parti genel başkanı. Milletvekili YOK. En az 24 saat görev; 1 saatten kısa görev deftere girmez.

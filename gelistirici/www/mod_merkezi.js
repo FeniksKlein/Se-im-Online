@@ -79,6 +79,7 @@
     kayit:   { ad: "Kayıt başvuruları", alt: "Onay bekleyen yeni oyuncular", ik: "kimlik", renk: "#5b8def", sla: 30,    ac: () => ekranAc(mmKayit) },
     sikayet: { ad: "Sohbet şikâyetleri", alt: "Mesaj, özel mesaj ve oyuncu şikâyetleri", ik: "sikayet", renk: "#c86cd8", sla: 240, ac: () => ekranAc(mmSikayet) },
     salon:   { ad: "Oyun Salonu şikâyetleri", alt: "Oyunlarda yazılan yazılar ve çizimler", ik: "sikayet", renk: "#e8a13a", sla: 240, ac: () => ekranAc(mmSalon) },
+    defter:  { ad: "Anıtkabir Özel Defteri", alt: "Onay bekleyen ziyaretçi yazıları", ik: "gazete", renk: "#b08d57", sla: 720, ac: () => ANI.onayAc() },
     kursu:   { ad: "Kürsü şikâyetleri", alt: "Şikâyet edilen Kürsü paylaşımları", ik: "megafon", renk: "#f07f3c", sla: 240,  ac: () => ekranAc(mmKursu) },
     medya:   { ad: "Medya denetimi", alt: "Pano şikâyetleri, TV, gazete, yayın durdurma", ik: "gazete", renk: "#4fc1d6", sla: 240, ac: () => { MD.sekme = "sikayet"; ekranAc(mmMedya); } },
     kutu:    { ad: "Destek talepleri", alt: "Yönetime Yaz kutusu", ik: "destek", renk: "#9a7bff", sla: 240,         ac: () => ekranAc(mmKutu) },
@@ -285,6 +286,9 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     // 28.12.2026 Oyun Salonu şikâyetleri (sql/zz_20261228_alti_oyun.sql osk_*); yetkisi olmayana null döner
     try { M.salon = await API.rpc("mod_salon_sayi"); } catch (_) { M.salon = null; }
     if (M.salon && M.salon.sayi && M.kuyruk) M.kuyruk.salon = { sayi: M.salon.sayi, en_eski: M.salon.en_eski };
+    // 30.12.2026 Anıtkabir Özel Defteri yazıları (hatira.js); bölüm kapalıyken ya da yetkisi olmayana görünmez
+    M.defter = null; if (window.ANI && ANI.acik()) try { M.defter = (await API.rpc("ani_anit")).onay; } catch (_) {}
+    if (M.defter && M.kuyruk) M.kuyruk.defter = { sayi: M.defter };
     return M;
   }
   function sayfa(baslik, govde) { css(); iskelet(baslik, govde, { geri: true }); }
@@ -331,6 +335,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
         yv("sikayet") ? A("tv", "TV yayınları", "Canlı yayını kes, kanalı kapat", "tv", (q.medya || {}).canli ? "canlı" : 0) : null,
         yv("sikayet") ? A("sikayet", "Anket denetimi", "Parti, baro ve dernek anketlerini oku, uygunsuz olanı kaldır", "anket") : null,
         M.salon ? A("sikayet", "Oyun Salonu şikâyetleri", "Oyunlarda yazılanlar, kararlar ve süzgecin durdurdukları", "oyunsalonu", M.salon.sayi) : null,
+        M.defter != null ? A("gazete", "Anıtkabir Özel Defteri", "Ziyaretçilerin yazılarını oku, deftere işle ya da geri çevir", "ozeldefter", M.defter) : null,
         typeof window.modPartiLogoEkrani === "function" ? A("kalkan", "Parti logoları", "Genel başkanların yüklediği logoları onayla / reddet", "partilogo", M.logo_sayi) : null,
         typeof window.modPartiSosyalEkrani === "function" ? A("megafon", "Sosyal medya hesapları", "Parti ve kurumların X / Instagram hesaplarını onayla / reddet", "partisosyal", M.sosyal_sayi) : null
       ]],
@@ -415,6 +420,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       if (a === "kisit") return ekranAc(mmKisitlar);
       if (a === "partilogo") return ekranAc(window.modPartiLogoEkrani);
       if (a === "oyunsalonu") return ekranAc(mmSalon);
+      if (a === "ozeldefter") return ANI.onayAc();
       if (a === "partisosyal") return ekranAc(window.modPartiSosyalEkrani);
       if (a === "cihaz") return ekranAc(mmCihaz);
       if (a === "kutu") return ekranAc(mmKutu);

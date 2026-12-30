@@ -234,7 +234,7 @@
       '</span> · ' + esc(kurum.rol || 'Yetkili') + '</div>' : altSatir(g);
     var avatarAt = kurum ? '' : ' ' + adAt;
     var yanitNot = g.yanit_kad ? '<div class="kr-yanitnot"><span data-kr="profil" data-kad="' + esc(g.yanit_kad) + '">@' + esc(g.yanit_kad) + '</span> kişisine yanıt</div>' : '';
-    var metin = '<div class="kr-metin metin"' + (uyum ? ' data-konu="' + g.id + '"' : '') + '>' + metinHtml(g.metin, uyum) + '</div>';
+    var metin = '<div class="kr-metin metin"' + (uyum ? ' data-konu="' + g.id + '"' : '') + '>' + metinHtml(g.metin, uyum) + '</div>' + (window.ANI ? ANI.kursuYer(g) : '');   // 30.12.2026: 📷 paylaşımın hatıra fotoğrafı (hatira.js)
     var istat = '';
     if (odak) {
       var ps = [];

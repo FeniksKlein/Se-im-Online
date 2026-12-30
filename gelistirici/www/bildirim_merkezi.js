@@ -74,6 +74,8 @@
     if (/cumhurbaskanligi kriz masasi|kriz masan |topladigin kriz masasi/.test(t)) return "krizmasa";
     if (/hesabim [›>] makam odam|albumundeki bir fotograf/.test(t)) return "karakter";   // 27.12.2026: fotoğraf istekleri ve albüm
     if (/devlet [›>] devir teslim/.test(t)) return "devir";   // 30.12.2026: Devir Teslim davetleri ve il tören bildirimi
+    if (/meydan [›>] anitkabir|anitkabir ozel defteri/.test(t)) return "anitkabir";   // 30.12.2026: Anıtkabir ziyareti (hatira.js)
+    if (/meclis [›>] meclis merdiveni/.test(t)) return "merdiven";
     const yr = yolRota(t); if (yr) return yr;
     // 22.12.2026: Randevu ve Ziyaret bildirimleri (konu metnindeki kelimeler rotayı saptırmasın diye en başta)
     if (/randevu ve ziyaret ekran|randevu talebi:|gorusme daveti:|heyet gorusmesi talebi:|gorusme talebin|tarihli gorusme|gorusme kesinlesti|ziyaretin bitti|ziyaretindeki talebin|ziyareti iptal edildi|gorusme talebi kapandi|gorusmesi iptal oldu/.test(t)) return "randevu";
@@ -138,6 +140,8 @@
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
     devir:   { ad: "Devir Teslim’e git", ac: () => DVT.ac(), var: () => !!window.DVT && DVT.varMi() },
     randevu: { ad: "Randevu ve Ziyaret’e git", ac: () => randevuAc(), var: () => typeof randevuAc === "function" },
+    anitkabir: { ad: "Anıtkabir’e git", ac: () => ANI.anit(), var: () => !!window.ANI && ANI.acik() },
+    merdiven: { ad: "Meclis merdivenine git", ac: () => ANI.merdiven(), var: () => !!window.ANI && ANI.acik() },
     karakter: { ad: "Fotoğraflarımı aç", ac: () => KRKE.ac("kutu"), var: () => typeof KRKE === "object" },
     anket:   { ad: "Anketlere git", ac: () => anketlerAc(), var: () => typeof anketlerAc === "function" },
     iltoplanti:{ ad: "Toplantı ekranına git", ac: () => ilToplantiAc(), var: () => typeof ilToplantiAc === "function" },

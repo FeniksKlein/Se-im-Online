@@ -42,7 +42,7 @@
   function yukle(yol) {
     if (resim.has(yol)) { var v = resim.get(yol); resim.delete(yol); resim.set(yol, v); return v; }
     var s = indir(yol, 'blob').then(function (b) { return new Promise(function (ok, no) { var i = new Image(), a = URL.createObjectURL(b); i.onload = function () { ok(i); setTimeout(function () { URL.revokeObjectURL(a); }, 4000); }; i.onerror = no; i.src = a; }); }).catch(function () { resim.delete(yol); return null; });
-    resim.set(yol, s); if (resim.size > 180) resim.delete(resim.keys().next().value); return s;
+    resim.set(yol, s); if (resim.size > 260) resim.delete(resim.keys().next().value); return s;
   }
   function katman() { return KATMAN ? Promise.resolve(KATMAN) : (bekle.k = bekle.k || indir('katman.json', 'json').then(function (j) { KATMAN = j; j.urun.forEach(function (u) { URUN[u.id] = u; }); return j; }).catch(function (e) { bekle.k = null; throw e; })); }
   /* mağazaya sonradan eklenen bir ürün telefondaki listede yoksa liste bir kez tazelenir; yine yoksa parça temel kıyafetle çizilir (karakter boş kalmaz) */
@@ -132,8 +132,30 @@
     });
     hazir.set(kod, s); s.catch(function () { hazir.delete(kod); }); if (hazir.size > 5) hazir.delete(hazir.keys().next().value); return s;
   }
+  /* ---------------------------------------------------------------- küçük boy: 300×600 (30.12.2026, kalabalık fotoğraflar: hatira.js).
+     Aynı katmanların üçte bir boyu (docs/karakter/az, gelistirici/hatira/az.py). 100 kişilik fotoğraf ~1 MB iner; göz rengi bu boyda seçilmediği için işlenmez. */
+  function az(kod) {
+    return katman().then(function () { return hazirK(kod); }).then(function (k) {
+      var K = KATMAN, p = parcalar(k), G = function (a) { return a ? yukle('az/giy/' + a + '.webp') : null; }, u = function (B) { return [B[0] / 3, B[1] / 3, Math.round(B[2] / 3), Math.round(B[3] / 3)]; };
+      return Promise.all([G(p.s), G(p.a), G(p.f), G(p.t), yukle(kafaYol(k, p, 'az/kafa/')), k.sakal ? yukle('az/kafa/' + k.yuz + '_b_' + k.sakal + '.webp') : null, G(p.kolye), G(p.kravat), G(p.gozluk)]).then(function (r) {
+        if (!r[0] || !r[1] || !r[3] || !r[4]) throw new Error('görsel');
+        var C = tuval(300, 600), x = C.getContext('2d'), B = u(p.ortu ? K.kutu_ortu : K.kutu), w = 200, h = 400, alt = tuval(w, h), y = alt.getContext('2d'); x.imageSmoothingQuality = 'high';
+        [[r[0], p.s], [r[1], p.a], [r[2], p.f]].forEach(function (q) { if (q[0]) y.drawImage(K.tenli[q[1]] ? tenBoya(q[0], w, h, w, 0, 100, 200, k) : q[0], 0, 0, w, h, 0, 0, w, h); });
+        y.globalCompositeOperation = 'source-atop'; y.drawImage(r[3], 200, 133.3, 200, 200, 0, 133.3, 200, 200); y.globalCompositeOperation = 'source-over';
+        var T = tenBoya(r[3], w, h, 400, 0, 100, 200, k), Yk = tuval(200, 133), yy = Yk.getContext('2d'); yy.drawImage(T, 0, 0); yy.globalCompositeOperation = 'destination-in'; yy.drawImage(r[3], 200, 0, 200, 133, 0, 0, 200, 133);
+        var dolu = p.ortu ? null : kiyafetDolu(B[2], B[3], function (q) { q.drawImage(r[3], 0, 0, w, h, -B[0], -B[1], 300, 600); }, function (q) { q.drawImage(r[3], 400, 0, 100, 200, -B[0], -B[1], 300, 600); }),
+          H = kafaBoya(r[4], B[2], B[3], k, p.ortu && K.ortu[p.ortu], 0, dolu, 100 - B[1], 124 - B[1]), arka = !p.ortu && K.uzun.indexOf(k.sac) >= 0;
+        x.drawImage(alt, 0, 0, 300, 600); if (arka) x.drawImage(H, B[0], B[1]); x.drawImage(T, 0, 0, 300, 600);
+        if (arka) { var H2 = tuval(B[2], B[3]), z = H2.getContext('2d'); z.drawImage(H, 0, 0); z.globalCompositeOperation = 'destination-out'; var gr = z.createLinearGradient(0, K.omuz[0] / 3, 0, K.omuz[1] / 3); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); z.fillStyle = gr; z.fillRect(0, 0, B[2], B[3]); x.drawImage(H2, B[0], B[1]); } else x.drawImage(H, B[0], B[1]);
+        if (r[5]) { var S = u(K.kutu_sakal); x.drawImage(kafaBoya(r[5], S[2], S[3], k, null, 1), S[0], S[1]); }
+        if (r[6]) x.drawImage(r[6], 0, 0, w, h, 0, 0, 300, 600); if (!p.ortu) x.drawImage(Yk, 0, 0, 300, 199.5); if (r[7]) x.drawImage(r[7], 0, 0, w, h, 0, 0, 300, 600);
+        if (r[8]) { x.save(); x.scale(1 / 3, 1 / 3); gozlukCiz(x, r[8], k, 1.5, 0, 0, K, [200, 400]); x.restore(); }
+        x.clearRect(296, 0, 4, 600); return C;   /* yandaki maske sütunundan sızan ince çizgi */
+      });
+    });
+  }
   /* gözlük k01/e01 yüzüne göre çizildi; göz konumuna ve aralığına oturtulur (o: 600'lük birimden hedefe ölçek) */
-  function gozlukCiz(x, im, k, o, ox, oy, K) { var a = K.goz[k.c + '01'], b = K.goz[k.yuz] || a, m = function (g) { return [(g[0][0] + g[1][0]) / 3, (g[0][1] + g[1][1]) / 3]; }, A = m(a), G = m(b), z = Math.max(.94, Math.min(1.06, (b[1][0] - b[0][0]) / (a[1][0] - a[0][0]))); x.drawImage(im, 0, 0, 600, 1200, (G[0] - A[0] * z) * o + ox, (G[1] - A[1] * z) * o + oy, 600 * z * o, 1200 * z * o); }
+  function gozlukCiz(x, im, k, o, ox, oy, K, kay) { var a = K.goz[k.c + '01'], b = K.goz[k.yuz] || a, m = function (g) { return [(g[0][0] + g[1][0]) / 3, (g[0][1] + g[1][1]) / 3]; }, A = m(a), G = m(b), z = Math.max(.94, Math.min(1.06, (b[1][0] - b[0][0]) / (a[1][0] - a[0][0]))); x.drawImage(im, 0, 0, kay ? kay[0] : 600, kay ? kay[1] : 1200, (G[0] - A[0] * z) * o + ox, (G[1] - A[1] * z) * o + oy, 600 * z * o, 1200 * z * o); }
 
   /* ---------------------------------------------------------------- küçük portre: 132×146 */
   var kucuk = new Map(), MW = 132, MH = 146;
@@ -223,5 +245,5 @@
   }
   function isimYaz(x, ad, tur) { ad = ad.toLocaleUpperCase('tr-TR'); if (ad.length > 26) ad = ad.slice(0, 25).trim() + '…'; var I = KATMAN && KATMAN.isimlik || [325, 925, 212, 40, .012]; x.save(); x.translate(I[0], I[1]); x.rotate(I[4] || 0); x.textAlign = 'center'; x.textBaseline = 'middle'; var b = 34; do { x.font = '700 ' + b + 'px "Kurul Display","Arial Narrow",sans-serif'; b--; } while (x.measureText(ad).width > I[2] && b > 9); var kr_ = tur === 'ust_kristal'; x.fillStyle = kr_ ? 'rgba(20,16,30,.55)' : 'rgba(255,226,160,.45)'; x.fillText(ad, 0, 1.4); x.fillStyle = kr_ ? 'rgba(255,255,255,.95)' : 'rgba(52,28,6,.94)'; x.fillText(ad, 0, 0); x.restore(); }
 
-  window.KRK = { buyuk: buyuk, adres: window.KRK_ADRES || ADRES, coz: coz, kodYap: kodYap, kodMu: kodMu, katman: katman, svg: svg, mini: mini, kur: kur, ciz: ciz, sahne: sahne, oda: oda, doldur: doldur, yukle: yukle, URUN: URUN, SAC_AD: SAC_AD, SAC_ORNEK: SAC_ORNEK, TEN: TEN, TEN_AD: TEN_AD, GOZ: GOZ, GOZ_AD: GOZ_AD, SAC_SIRA: SAC_SIRA, TEN_SIRA: TEN_SIRA };
+  window.KRK = { az: az, buyuk: buyuk, adres: window.KRK_ADRES || ADRES, coz: coz, kodYap: kodYap, kodMu: kodMu, katman: katman, svg: svg, mini: mini, kur: kur, ciz: ciz, sahne: sahne, oda: oda, doldur: doldur, yukle: yukle, URUN: URUN, SAC_AD: SAC_AD, SAC_ORNEK: SAC_ORNEK, TEN: TEN, TEN_AD: TEN_AD, GOZ: GOZ, GOZ_AD: GOZ_AD, SAC_SIRA: SAC_SIRA, TEN_SIRA: TEN_SIRA };
 })();
