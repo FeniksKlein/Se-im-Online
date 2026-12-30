@@ -615,7 +615,7 @@
     try {
       var l = await rpc('kursu_takip_listesi', { p_kad: kad, p_tur: tur });
       if (!aktif('liste')) return;
-      ciz('liste', baslik(esc(kad)), bas() + (l.length ? l.map(kisiSatir).join('') : bosHtml(tur === 'takipci' ? 'Henüz takipçi yok' : 'Henüz kimseyi takip etmiyor', tur === 'takipci' ? 'Takip edenler burada listelenir.' : 'Takip edilen hesaplar burada listelenir.')));
+      ciz('liste', baslik(esc(kad)), bas() + (l.length ? l.map(function (k) { return kisiSatir(k) + (window.ONP && tur === 'takipci' ? ONP.takipciDugme(kad, k.kad) : ''); }).join('') : bosHtml(tur === 'takipci' ? 'Henüz takipçi yok' : 'Henüz kimseyi takip etmiyor', tur === 'takipci' ? 'Takip edenler burada listelenir.' : 'Takip edilen hesaplar burada listelenir.')));
     } catch (err) { hata(err); }
   };
 

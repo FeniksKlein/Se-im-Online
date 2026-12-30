@@ -302,6 +302,7 @@
       '.gk-md{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}.gk-md:first-of-type{border-top:0}.gk-md .n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;background:#232b4f;color:var(--txt2)}',
       '.gk-md .n svg{width:16px;height:16px}.gk-md .orta{flex:1;min-width:0}.gk-md .orta b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.gk-md .orta small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px;letter-spacing:.03em}',
       '.gk-md.aktif .n{background:var(--gold);color:#1a1405}.gk-md.aktif .orta b{color:#f4e6c0}.gk-md.aktif .orta small{color:var(--gold2);font-weight:800}.gk-md.bitti .orta b{color:var(--txt2);font-weight:600}.gk-md.bitti .n{background:#1d3a2c;color:#6ee7a6}',
+      '.gk-dar{display:flex;align-items:center;justify-content:space-between;gap:10px}.gk-dar span{min-width:0}.gk-dar b{display:block;font-size:16px}.gk-dar small{display:block;font-size:14px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gk-dar button{flex:none;min-height:44px;padding:0 16px}',
       '.gk-alt-b{font-size:12.5px;letter-spacing:.08em;color:var(--mut);margin:14px 0 4px;text-transform:uppercase;font-weight:800}',
       '.gk-sk{position:relative;border-radius:16px;padding:14px;margin-bottom:10px;background:linear-gradient(150deg,#232c56,#141a36 70%);border:1px solid var(--gold);overflow:hidden}',
       '.gk-sk:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#c99a3b,#f1d48a,#c99a3b)}.gk-sk .ks{font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--gold2)}',
@@ -840,17 +841,19 @@
         '<button type="button" class="gk-sablon-d" data-eylem="sablon">' + I.kalem + 'Hitap şablonları</button>' +
         '<div class="gk-iki"><button type="button" class="gk-d altin" data-eylem="konus">' + I.mik + 'Konuş</button><button type="button" class="gk-d cizgi" data-eylem="bitir">Sözümü bitir</button></div>';
     }
+    if (B.bekleyen && !S.dockAc) return '<div class="gk-dar"><span><b>' + B.bekleyen.sira + '. sıradasın</b><small>' + esc(B.bekleyen.ad) + '</small></span><button type="button" class="gk-mini altin" data-eylem="dock" aria-expanded="false">Büyüt</button></div>'; /* 30.12: sırada beklerken tek satır, tutanak rahat okunur; söz gelince kendiliğinden açılır */
     if (B.bekleyen) {
       return '<div class="bas"><span><b>Söz sırasındasın · ' + B.bekleyen.sira + '. sıra</b><br>' + esc(B.bekleyen.ad) + ' · en çok ' + B.bekleyen.kelime + ' kelime. Konuşmanı şimdiden hazırlayabilirsin.</span></div>' +
         '<textarea id="gkMetin" maxlength="1500" placeholder="Konuşmanı hazırla; söz sana gelince gönder." aria-label="Konuşma taslağı"></textarea>' +
         '<button type="button" class="gk-sablon-d" data-eylem="sablon">' + I.kalem + 'Hitap şablonları</button>' +
-        '<button type="button" class="gk-d cizgi" data-eylem="geri">Söz istemimi geri al</button>';
+        '<div class="gk-iki"><button type="button" class="gk-d cizgi" data-eylem="geri">Söz istemimi geri al</button><button type="button" class="gk-d cizgi" data-eylem="dock">Küçült</button></div>';
     }
     var lafVar = acik && G.kursu && G.kursu.kullanilan > 0 && !(G.kursu.kisi && G.kursu.kisi.kad === benim());
     var bekle = B.bekleme_bitis && new Date(B.bekleme_bitis).getTime() > simdiMs();
     h += '<div class="gk-iki"><button type="button" class="gk-d altin" data-eylem="soziste"' + (acik ? '' : ' disabled') + '>' + I.el + 'Söz iste</button><button type="button" class="gk-d cizgi" data-eylem="diger">Diğer</button></div>';
     if (bekle) h += '<div class="gk-not">Az önce konuştun; <b data-geri="' + new Date(B.bekleme_bitis).getTime() + '"></b> sonra yeniden söz isteyebilirsin.</div>';
-    if (lafVar) {
+    if (lafVar && !S.lafAc) h = h.replace('gk-iki', 'gk-uc').replace('<button type="button" class="gk-d cizgi" data-eylem="diger">', '<button type="button" class="gk-d cizgi" data-eylem="lafac">Söz at</button><button type="button" class="gk-d cizgi" data-eylem="diger">');
+    if (lafVar && S.lafAc) {
       var lafBekle = B.laf_bitis && new Date(B.laf_bitis).getTime() > simdiMs();
       h += '<div style="display:flex;gap:8px;align-items:flex-end"><input id="gkLaf" maxlength="90" placeholder="Sıralardan söz at (en çok 12 kelime)" aria-label="Sıralardan söz at" style="flex:1"' + (B.laf_kalan === 0 ? ' disabled' : '') + '>' +
         '<button type="button" class="gk-mini altin" data-eylem="laf" style="min-height:46px"' + (B.laf_kalan === 0 || lafBekle ? ' disabled' : '') + '>At</button></div>' +
@@ -944,7 +947,7 @@
   /* ---------------------------------------------------------- veri */
   async function haritaAl(zorla) {
     if (!zorla && S.H && Date.now() - S.Ht < 120e3) return S.H;
-    try { S.H = await rpc('gk_salon_harita'); S.Ht = Date.now(); } catch (_) { S.H = S.H || { toplam: 600, partiler: [], vekiller: [] }; }
+    try { S.H = await rpc('gk_salon_harita'); if (window.SO_MECLIS_SALONU && SO_MECLIS_SALONU.sirala) SO_MECLIS_SALONU.sirala(S.H); S.Ht = Date.now(); } catch (_) { S.H = S.H || { toplam: 600, partiler: [], vekiller: [] }; }
     return S.H;
   }
   async function yokla(zorla) {
@@ -1067,6 +1070,8 @@
         var dy = $1('#gkDaraltY'); if (dy) dy.textContent = S.salonKapali ? 'Salonu göster' : 'Salonu gizle';
         return;
       case 'diger': return digerMenu();
+      case 'dock': S.dockAc = !S.dockAc; yerlestir('gkDock', dockHtml(), true); return;
+      case 'lafac': S.lafAc = true; yerlestir('gkDock', dockHtml(), true); { var lfa = $1('#gkLaf'); if (lfa) lfa.focus(); } return;
       case 'geri': return cagir('gk_soz_geri', {}, 'Söz istemin geri alındı.');
       case 'buradayim': el && (el.disabled = true); try { var r = await cagir('gk_buradayim', {}, 'Buradasın. Yoklamaya katıldın.'); if (r && r.kidem) bildir('Buradasın · +' + String(r.kidem).replace('.', ',') + ' kıdem'); } catch (_) { if (el) el.disabled = false; } return;
       case 'oy': return cagir('gk_oy', { p_oylama: id, p_oy: el.getAttribute('data-oy') }, 'Oyun kaydedildi.');

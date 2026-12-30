@@ -371,7 +371,7 @@
       }else if(s==="acik"){
         z=davalarHtml(acik,"Açık davalar")+(blok.mahkeme.filter(function(x){return x.includes('id="hukukIslerimKart"');}).join(""));
       }else if(s==="biten"){
-        z=davalarHtml(biten,"Sonuçlanan davalar");
+        z=(window.ONP?ONP.davaAraHtml():"")+davalarHtml(biten,"Sonuçlanan davalar"); // 30.12.2026: listeden düşen eski dava numarayla açılır
       }else if(s==="itiraz"){
         z=await itirazHtml();if(!gecerli("adliye",no))return;
         z+=blok.itiraz.filter(function(x){return !x.includes("adliyeItirazListesiAc");}).join("");

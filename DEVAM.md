@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 30.12.2026 — 2026.12.30-8 · ÖNERİ PAKETİ 1 (Ercan 37 öneri seçti, ön izlemeyi görüp "Kuaför hariç yayına al" dedi)
+- **Kuaför (8) YAPILMAYACAK** (İttihatçı bıyığı da onun parçasıydı). Kalan 36 madde üç pakette çıkıyor; onaylanan kurallar aşağıda ve paketlerin SQL başlıklarında.
+- **Paket 1 canlıda:** 1 Yönetime Yaz'da soru yazarken rehber · 2 bildirim türleri (10 tür; para, ceza, görev teklifi kapatılamaz) · 7 taşınmadan önce 81 ilin rakip ve kazanç listesi · 10 sohbet sabitleme (en çok 5) · 12 gruba davetle girme (72 saat, ret 7 gün) · 13 parti sohbetinde gece kilidi (en çok 10 saat) · 16 takipçi çıkarma · 17 "Başkaları beni nasıl görüyor?" · 18 bildirim kısayolları · 21 il başkanı istifası (aynı ile 24 saat) · 22 il başkanlığı teklifi (48 saat, ilde en çok 3) · 23 üye hareketleri ekranı · 35 reddedilen AYNI teklif 14 / 30 gün · 36 fezleke kurası (taraf partileri dışarıda, partiden en çok 2) · 37 grup başkanvekilleri en önde · 38 söz sırası kutusu tek satır · 39 eski dava arama · 57 kitabı kimler almış. **49** (vali yardımcısı Kürsü'de) 29.12'de zaten açılmıştı.
+- **Dosyalar:** `sql/zz_20261230_oneri_paketi_1.sql`, `www/oneri_paketi.js` (`window.ONP`); ekranlar ONP'yi çağırır, ONP yoksa eskisi gibi çalışır. `oyun_yonetim.yama(işlev, eski, yeni)`: yürürlükteki işlevde tek yeri değiştirir, eskisini `fonksiyon_yedek`e yazar; yeni yamalarda bunu kullan.
+- **Bilerek farklı:** 35'te "aynı konu" değil "aynı içerik" beklenir; yoksa bir ret bütün vergi konusunu bir ay kilitlerdi. Genel seçimden sonra sayaç sıfırlanır.
+- **Sınama:** `test/oneri_paketi_1_sinama.sql` (68) ve `test/oneri_paketi_1_arayuz.js` + `test/tam_duzen.js`: canlının yapı kopyasında bütün çağrılar gerçek işlevlere gider. `bildirim_merkezi_arayuz.js` "Tüm öğeler listeye taşınmalı" hatası bu işten önce de vardı.
+
 ## 30.12.2026 — 2026.12.30-7 · AVUKAT OLMA YOLU: KAYIT DÜĞMESİ EN ÜSTTE (Destek #4303; Ercan: "Bunu düzelt yayına al")
 - **Şikâyet:** "Ruhsat ve eğitim kısmına basınca döngüye giriyor, ulaşamıyorum." 30.12'de Hukuk Akademisi'ne kendiliğinden kaydolan olmadı.
 - **Sebep:** ekran donmuyordu, sunucu da sağlamdı. Adliye › Avukatlar'da "Hukuk Akademisine kaydol" düğmesi 183 avukatlık listenin ALTINDA kalmıştı (390 pikselde 20.720 px aşağıda). Ekranın başındaki "Türkiye Barosu" ile Baro'daki "Ruhsat ve kontenjan" birbirine gönderiyordu; Baro kapısı ve UYAP da yalnız "Adliye'ye dön" diyordu.

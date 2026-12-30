@@ -266,6 +266,7 @@ function renderBooks(){
    if(k.durum==="yayinda")acts+=(k.icerik?btn("📖 Oku","ucBookModal('oku',"+k.id+")",true):"")+
       (!k.aldim&&!k.yazar_benim&&k.stok>0?btn("📕 "+TL(k.fiyat)+" · Satın al","ucBookModal('satinal',"+k.id+")"):"")+
       (k.aldim?note("✅ Kitaplığında · İstediğin zaman okuyabilirsin."):(!k.yazar_benim&&k.stok<=0?note("Stok tükendi; yayınevi yeni baskı yaptığında satın alabilirsin."):"")); 
+   if(window.ONP&&(k.yazar_benim||own)&&k.durum==="yayinda")acts+=btn("Kitabı kimler almış?","ONP.kitap("+k.id+")",true);
    if(k.yazar_benim && (k.durum==="teklif"||k.durum==="yayinda"))acts+=btn("💰 Fiyatı belirle / değiştir","ucBookModal('fiyat',"+k.id+")",true);
    if(k.yazar_benim&&k.durum==="yayinda"&&k.geri_alma){   // 06.12.2026: baskı tükenince haklarını geri alma
      if(k.geri_alma.uygun)acts+=note("📕 "+k.geri_alma.neden)+btn("📕 Haklarını geri al","ucBookModal('haklar',"+k.id+")");

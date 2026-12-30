@@ -2708,6 +2708,7 @@ async function partiDetay(id){
       ${gbyim ? `<button class="btn ikinci" onclick="gbyModal(${p.id})">Yardımcıları ata</button><button class="btn ikinci" onclick="gbyGorevModal(${p.id})">Yardımcılara görev ver</button><button class="btn ikinci" onclick="partiAdModal(${p.id})">Parti adını değiştir</button><button class="btn altin" onclick="ucretModal(${p.id})">Adaylık ücretlerini değiştir</button><button class="btn tehlike" onclick="makamIstifa('gb')">Genel başkanlıktan istifa et</button>` : ""}
       ${p.uyesiyim && ben.gby ? `<button class="btn tehlike" onclick="gbyIstifa()">Yardımcılıktan istifa et</button>` : ""}<button class="btn ikinci" onclick="ekranAc(()=>partiTuzukEkrani(${p.id}))">Parti tüzüğü ve üye oylamaları</button></div>
     ${p.uyesiyim ? `<button class="btn tehlike" style="margin:0 0 12px" onclick="partidenAyril()">${gbyim ? "Genel başkanlığı bırak ve partiden ayrıl" : "Partiden ayrıl"}</button>` : `<button class="btn" style="margin:0 0 12px" onclick="partiyeKatil(${p.id})">Partiye katıl</button>`}
+    ${p.uyesiyim ? `<div id="onpParti"></div>` : ""}
     <div class="kart"><h2>Parti içi yaşam</h2><button class="btn ikinci" onclick="ekranAc(()=>grupToplantiEkrani(${p.id}))">Grup toplantıları / Konuşmalar</button><button class="btn ikinci" onclick="ekranAc(()=>partiDisiplinEkrani(${p.id}))">MYK ve Disiplin Kurulu</button>${p.uyesiyim ? `<button class="btn ikinci" onclick="ekranAc(partiSirkulerEkrani)">📨 Sirkülerler</button>` : ""}</div>${p.uyesiyim ? `<div id="partiMitingKart"></div>` : ""}<div id="teskilatKart"></div>
     <div id="kasaKart"></div>
     <div id="ittifakKart"></div>
@@ -2719,6 +2720,7 @@ async function partiDetay(id){
   partiKasaCiz(p.id);
   partiIlUyeleriCiz(p.id);
   teskilatKartCiz(p.id);
+  if (p.uyesiyim && window.ONP) ONP.partiKart();
   if (p.uyesiyim && typeof partiMitingKartCiz === "function") partiMitingKartCiz(p.id);
   if (typeof gbyGorevCiz === "function") gbyGorevCiz(p.id);
 }
@@ -2924,6 +2926,7 @@ async function benEkrani(){
   iskelet("Profilim", `
     <div class="kart"><div style="display:flex;gap:14px;align-items:center;margin-bottom:6px">${typeof portre === "function" ? portre(p.kad, p.parti && p.parti.renk, 72) : ""}<div style="min-width:0"><h3>${e(p.kad)}</h3>${kim && kim.biyografi ? `<div class="alt">${e(kim.biyografi)}</div>` : `<div class="alt">Henüz biyografin yok.</div>`}</div></div>
       <button class="btn altin" onclick="portreModal()">Portreni ve biyografini düzenle</button>
+      <button class="btn ikinci" onclick="window.ONP&&ONP.goz()">Başkaları beni nasıl görüyor?</button>
       <div class="kv"><span class="k">Ad soyad</span><span class="v" id="profAdSoyad">…</span></div>
       <div class="kv"><span class="k">İl</span><span class="v">${e(p.il_ad)}</span></div>
       <div class="kv"><span class="k">Parti</span><span class="v">${partiRozet(p.parti)}</span></div>
@@ -2948,6 +2951,7 @@ async function benEkrani(){
     <div class="kart"><h2>Bildirimler</h2>
       ${[["secim","Seçim hatırlatmaları","Başvurular, sandık açılışı ve sonuçlar"],["ozel","Özel mesajlar","Biri sana yazınca"],["propaganda","Propaganda ve duyurular","Adaylar, parti yönetimi, cumhurbaşkanı ve bakanlar"],["kisisel","Sana özel gelişmeler","Atama, seçilme, kanun ve ittifak bildirimleri"]]
         .map(([k, a, alt]) => `<label class="anahtar"><span><b>${a}</b><div class="kucuk">${alt}</div></span><input type="checkbox" data-ayar="${k}" ${(p.bildirim_ayar || {})[k] !== false ? "checked" : ""} onchange="bildirimAyarKaydet()"></label>`).join("")}
+      ${window.ONP ? ONP.turHtml(p.bildirim_ayar || {}) : ""}
       <p class="kucuk" style="margin-top:6px">${PUSH.eklenti() ? "Telefon bildirimleri açık. Telefon ayarlarından da kapatabilirsin." : "Telefona bildirimler uygulama telefonda kurulduğunda gelir."}</p></div>
     ${p.yonetici || (p.yetkiler && p.yetkiler.moderator) ? `<button class="btn altin" onclick="ekranAc(yoneticiEkrani)">${p.yonetici ? "Yönetici paneli" : "Moderatör paneli"}</button>` : ""}
     <button class="btn ikinci" onclick="cikisYap()">Çıkış yap</button>
@@ -3238,7 +3242,7 @@ function itibarCip(i){
 }
 async function oyuncuKart(kad){
   const m = modal(`<div class="yukleniyor">Yükleniyor…</div>`);
-  let k; try { k = await API.rpc("oyuncu_kart", { p_kad: kad }); } catch (err) { m.querySelector(".modal").innerHTML = `<div class="bos">${e(hataCevir(err.message))}</div>`; return; }
+  let k; try { k = await API.rpc("oyuncu_kart", { p_kad: kad }); if (window.ONP) k = ONP.gozKart(k, m); } catch (err) { m.querySelector(".modal").innerHTML = `<div class="bos">${e(hataCevir(err.message))}</div>`; return; }
   if (typeof kimlikYukle === "function") { KIMLIK.delete(String(k.kad).toLocaleLowerCase("tr")); await kimlikYukle([k.kad]); }
   const adSoyadP = API.rpc("oyuncu_ad_soyad", { p_kad: k.kad }).catch(() => null);
   setTimeout(async () => { const a = await adSoyadP, el = m.querySelector("[data-adsoyad]"); if (!el) return; if (a) el.textContent = a;
@@ -3914,6 +3918,7 @@ async function yoneticiKayitCiz(){
 }
 async function bildirimAyarKaydet(){
   const ayar = {}; document.querySelectorAll("[data-ayar]").forEach(i => ayar[i.dataset.ayar] = i.checked);
+  const turler = document.querySelectorAll("[data-ayar-t]"); if (turler.length) { ayar.t = {}; turler.forEach(i => ayar.t[i.dataset.ayarT] = i.checked); }
   try { await API.rpc("bildirim_ayar_kaydet", { p_ayar: ayar }); await durumYenile(); PUSH.konulariGuncelle(); toast("Bildirim tercihlerin kaydedildi."); }
   catch (err) { toast(hataCevir(err.message), true); }
 }

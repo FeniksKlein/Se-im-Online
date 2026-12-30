@@ -177,6 +177,7 @@
       '<div><b>+' + (+st.yeni_7g || 0) + '</b><small>bu hafta katılan</small></div><div><b>' + (+st.mv || 0) + '/' + (+m.il.mv || 0) + '</b><small>milletvekili</small></div></div>' +
       (m.teskilat ? '<div class="im-karne"><div class="puan" style="--p:' + puan + '"><span>' + puan + '</span></div><div class="orta"><b>İl karnesi: ' + puan + '/100</b><br>' +
         'Partinin ' + (+k.toplam || 0) + ' il örgütü içinde <b>' + (+k.sira || 0) + '.</b> sırada. Son 14 gün: ' + (+k.miting || 0) + ' miting, ' + (+k.stant || 0) + ' stant, ' + (+k.aciklama || 0) + ' açıklama, ' + (+k.karar || 0) + ' karar.</div></div>' : '') +
+      (m.rol === 'baskan' && window.ONP ? '<button type="button" class="btn ikinci" data-onp="ilIstifa" data-il="' + esc(m.il.ad) + '" data-st="' + esc(b && b.statu || '') + '" style="margin-top:10px">Görevden istifa et</button>' : '') +
       '</section>';
   }
 
@@ -534,11 +535,11 @@
     var d = m.detay || {}, b = d.baskan, k = m.kasa || {};
     var secilmisKilit = m.yontem === 'secim' && b && b.statu === 'secilmis';
     return '<div class="kart im-form" id="imGm"><h3 style="font-size:17px;font-weight:800;margin:0">Genel merkez işlemleri · ' + esc(m.il.ad) + '</h3>' +
-      '<p class="alt" style="margin:6px 0 0">' + (m.yontem === 'atama' ? 'Partin atama yönteminde: il başkanını doğrudan atayabilir, değiştirebilir ya da görevden alabilirsin.' :
+      '<p class="alt" style="margin:6px 0 0">' + (m.yontem === 'atama' ? 'Partin atama yönteminde: il başkanlığını bir üyeye teklif eder, kabul edince atarsın. Bir ile aynı anda en çok 3 teklif gönderebilirsin; ilk kabul eden il başkanı olur.' :
         'Partin seçim yönteminde: il başkanlığı boşsa ya da geçiciyse geçici il başkanı görevlendirebilirsin; seçilmiş başkan ancak gerekçeli görevden almayla (olağanüstü kongre) değişir.') + '</p>' +
       (!secilmisKilit && (m.uyeler || []).length ? '<label for="imGmAta">' + (m.yontem === 'atama' ? 'İl başkanı ata' : 'Geçici il başkanı görevlendir') + '</label><select id="imGmAta">' +
         (m.uyeler || []).filter(function (u) { return !u.baskan; }).map(function (u) { return '<option value="' + esc(u.kad) + '">' + esc(u.ad) + (u.ad !== u.kad ? ' (' + esc(u.kad) + ')' : '') + '</option>'; }).join('') + '</select>' +
-        '<button type="button" class="btn altin" id="imGmAtaOk">' + (m.yontem === 'atama' ? 'İl başkanı olarak ata' : 'Geçici il başkanı yap') + '</button>' : '') +
+        '<button type="button" class="btn altin" id="imGmAtaOk">' + (m.yontem === 'atama' ? 'İl başkanlığını teklif et' : 'Geçici il başkanlığını teklif et') + '</button>' : '') +
       (b ? '<label for="imGmGer">Görevden alma gerekçesi</label><textarea id="imGmGer" maxlength="300" style="min-height:80px" placeholder="En az ' + (m.yontem === 'atama' ? 10 : 20) + ' karakter"></textarea>' +
         '<button type="button" class="btn ikinci" id="imGmAl">' + esc(b.ad || b.kad) + ' görevden al' + (m.yontem === 'secim' ? ' (olağanüstü kongre açılır)' : '') + '</button>' : '') +
       (m.mali && m.teskilat ? '<label for="imGmOd">İl kasasına ödenek (parti kasası: ' + tl(k.parti_kasa) + ')</label><input id="imGmOd" type="number" inputmode="numeric" min="1000" step="1000" placeholder="Örn. 25000">' +
@@ -550,8 +551,8 @@
     var q = function (id) { return x.querySelector('#' + id); };
     var ata = q('imGmAtaOk'); if (ata) ata.onclick = function () {
       var kad = q('imGmAta').value; if (!kad) return;
-      if (!window.confirm(m.il.ad + ' il başkanlığına bu üyeyi ' + (m.yontem === 'atama' ? 'atamak' : 'geçici olarak görevlendirmek') + ' istiyor musun? Mevcut il yönetim kurulu dağılır.')) return;
-      islemYap(ata, function () { return rpc('il_baskan_ata', { p_il: m.il.id, p_kad: kad }); }, 'İl başkanı görevlendirildi.', sonuc);
+      if (!window.confirm(m.il.ad + ' il başkanlığına bu üyeyi ' + (m.yontem === 'atama' ? 'atamak' : 'geçici olarak görevlendirmek') + ' istiyor musun? Önce kendisine teklif gider, 48 saat içinde kabul ederse görevi başlar ve mevcut il yönetim kurulu dağılır. O zamana kadar bugünkü başkan görevde kalır.')) return;
+      islemYap(ata, function () { return rpc('il_baskan_ata', { p_il: m.il.id, p_kad: kad }); }, 'Teklif gönderildi. Kabul edince görevi başlar.', sonuc);
     };
     var al = q('imGmAl'); if (al) al.onclick = function () {
       var g = q('imGmGer').value.trim(), en = m.yontem === 'atama' ? 10 : 20;
@@ -671,7 +672,7 @@
       try {
         if (baslik === 'Partiler') {
           var x = ic();
-          benimGetir(false).then(function (b) { if (ic() === x && x) { css(); ekle('imParti', girisKart(b), x); } }).catch(function () {});
+          benimGetir(false).then(function (b) { if (ic() === x && x) { css(); ekle('imParti', girisKart(b), x); if (window.ONP) ONP.teklifKart(x); } }).catch(function () {});
         }
       } catch (_) {}
       return sonuc;

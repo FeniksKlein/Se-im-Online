@@ -54,6 +54,21 @@
     return KOL;
   }
 
+  /* 30.12.2026 (öneri 37): grup başkanvekilleri partilerinin en ön sırasında, bloğun ortasında oturur. Partilerin yeri değişmez. */
+  function sirala(H) {
+    var V = H && H.vekiller; if (!V || H._sira || V.length > koltuklar().length || !V.some(function (v) { return v.g; })) return H; H._sira = 1;
+    var K = koltuklar(), Y = [], b = 0;
+    while (b < V.length) {
+      var p = V[b].p || 0, s = b; while (s < V.length && (V[s].p || 0) === p) s++;
+      var orta = (K[b].a + K[s - 1].a) / 2, yer = []; for (var i = b; i < s; i++) yer.push(i);
+      yer.sort(function (x, y) { return K[x].k - K[y].k || Math.abs(K[x].a - orta) - Math.abs(K[y].a - orta); });
+      var blok = V.slice(b, s), on = blok.filter(function (v) { return v.g; }), ark = blok.filter(function (v) { return !v.g; }), al = yer.slice(0, on.length);
+      on.forEach(function (v, j) { Y[al[j]] = v; }); for (i = b; i < s; i++) if (!Y[i]) Y[i] = ark.shift();
+      b = s;
+    }
+    H.vekiller = Y; return H;
+  }
+
   /* ---------------------------------------------------------------- resimler */
   var RS = { salon: null, koltuk: null, soz: null };
   function resimler() {
@@ -128,6 +143,7 @@
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = e[1]; c.shadowColor = e[1]; c.shadowBlur = 7 * d; c.font = '800 ' + Math.round(yk * .8) + 'px Inter,system-ui,sans-serif'; c.fillText(e[0], (x0 + x1) / 2, (y0 + y1) / 2 + yk * .04, x1 - x0); c.shadowBlur = 0;
     });
     this.isik = this.isik.filter(function (s) { var z = (n - s.t) / 1100; if (z >= 1) return false; suren = true; var k = K[s.i]; c.globalAlpha = 1 - z; c.strokeStyle = s.h; c.lineWidth = 2.4 * d; c.beginPath(); c.arc(k.x * W, k.y * H, (4 + 24 * Math.sqrt(z)) * d, 0, 7); c.stroke(); c.globalAlpha = 1; return true; });
+    for (var gi = 0; gi < this.V.length; gi++) if (this.V[gi] && this.V[gi].g) this.halka(c, gi, '#F2B33D', 1.7 * d, 1.45);
     if (this.kon >= 0) { this.halka(c, this.kon, '#ffd76a', 2 * d, 1.7); }
     if (this.ben >= 0) {
       this.halka(c, this.ben, '#fff', 1.8 * d, 1.55); var kb = K[this.ben], gz = this.benT ? (n - this.benT) / 2400 : 1;
@@ -166,7 +182,7 @@
     var h, i = this.sec, v = this.V[i], k = koltuklar()[i];
     if (i >= 0 && v) {
       var p = this.P[v.p == null ? 0 : v.p] || {}, d = this.v && this.v.durum ? this.v.durum(v) : null;
-      h = (typeof portre === 'function' ? '<span class="msl-foto">' + portre(v.k, p.renk || '#8E97B5', 44) + '</span>' : '') + '<span class="msl-kim"><b>' + esc(v.a || v.k) + (i === this.ben ? ' <em>Sen</em>' : '') + '</b><small><i style="background:' + esc(p.renk || '#8E97B5') + '"></i>' + esc(p.kisa || 'Bağımsız') + (v.i ? ' · ' + esc(v.i) : '') + '</small></span>' +
+      h = (typeof portre === 'function' ? '<span class="msl-foto">' + portre(v.k, p.renk || '#8E97B5', 44) + '</span>' : '') + '<span class="msl-kim"><b>' + esc(v.a || v.k) + (i === this.ben ? ' <em>Sen</em>' : '') + '</b><small><i style="background:' + esc(p.renk || '#8E97B5') + '"></i>' + esc(p.kisa || 'Bağımsız') + (v.i ? ' · ' + esc(v.i) : '') + (v.g ? ' · Grup başkanvekili' : '') + '</small></span>' +
         (d ? '<span class="msl-oy" style="--c:' + d[1] + '">' + esc(d[0]) + '</span>' : '') + '<button type="button" class="msl-git" data-kad="' + esc(v.k) + '">Kartı aç</button>';
     } else if (i >= 0) h = '<span class="msl-kim"><b>Boş koltuk</b><small>Bu sandalyede şu an milletvekili yok.</small></span>';
     else if (this.not_) h = this.not_;
@@ -210,7 +226,7 @@
   var E = { s: null, H: null, Ht: 0, l: [], id: null, imza: null, oy: [], ben: {}, gor: 'oy', parti: null, oyn: 0, t: 0, istek: 0 };
   function $(q) { var k = document.getElementById('mslEkran'); return k && k.querySelector(q); }
   function secili() { return E.l.filter(function (x) { return x.id === E.id; })[0] || null; }
-  async function harita() { if (E.H && Date.now() - E.Ht < 120e3) return E.H; try { E.H = await rpc('gk_salon_harita'); E.Ht = Date.now(); } catch (e) { if (!E.H) throw e; } return E.H; }
+  async function harita() { if (E.H && Date.now() - E.Ht < 120e3) return E.H; try { E.H = sirala(await rpc('gk_salon_harita')); E.Ht = Date.now(); } catch (e) { if (!E.H) throw e; } return E.H; }
   function oyMap() { var m = {}; E.oy.forEach(function (x) { m[x[0]] = x[1]; }); return m; }
   function oyCoz(s) { return s ? s.split(',').map(function (x) { return [+x.slice(0, -1), x.slice(-1)]; }) : []; }
   function kalanY(b) { var k = new Date(b).getTime() - an(); return k <= 0 ? 'süre doldu' : typeof kalan === 'function' ? kalan(k) : Math.ceil(k / 6e4) + ' dk'; }
@@ -371,5 +387,5 @@
     if (h && !h.some(function (x) { return x[1] === 'Meclis Salonu'; })) h.unshift(['🏛️', 'Meclis Salonu', '600 koltuk: kim nerede oturuyor, kanunlara kim ne oy veriyor', 'meclisSalonuAc()', 'meclis salon koltuk vekil canlı oylama kanun oy kabul ret']);
   }
   kapilar(); setTimeout(kapilar, 1800);
-  window.SO_MECLIS_SALONU = { ac: window.meclisSalonuAc, gkTak: gkTak, gkVer: gkVer, acik: acik, kapi: function () { return acik() ? kapiHtml() : ''; }, renk: R, _E: E, _koltuklar: koltuklar };
+  window.SO_MECLIS_SALONU = { sirala: sirala, ac: window.meclisSalonuAc, gkTak: gkTak, gkVer: gkVer, acik: acik, kapi: function () { return acik() ? kapiHtml() : ''; }, renk: R, _E: E, _koltuklar: koltuklar };
 })();

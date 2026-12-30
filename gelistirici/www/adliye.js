@@ -193,7 +193,7 @@ async function adliyeHtml(){
   +adlSiyasiHtml()
   +'<div class="bolum-bas"><h2>Açık davalar ('+acik.length+')</h2></div>'
   +(acik.length?acik.map(x=>adlDavaKart(x)).join(""):'<div class="kart"><p class="alt">Şu anda açık dava yok.</p></div>')
-  +'<div class="bolum-bas"><h2>Karara bağlanan davalar</h2></div>'
+  +'<div class="bolum-bas"><h2>Karara bağlanan davalar</h2></div>'+(window.ONP?ONP.davaAraHtml():'')
   +(bitmis.length?bitmis.map(x=>adlDavaKart(x)).join(""):'<div class="kart"><p class="alt">Henüz karar verilmiş dava yok.</p></div>')
   +(d.aflar.length?'<div class="bolum-bas"><h2>Af kararları</h2></div><div class="kart">'+d.aflar.slice(0,8).map(a=>'<div class="liste-satir"><div class="orta"><b>'+e(a.tur==="genel"?"Genel af":"Bireysel af #"+a.dava_id)+'</b><div class="kucuk">'+e(a.cb)+' · '+e(a.gerekce)+' · '+adlTarih(a.zaman)+' · '+a.affedilen+' karar</div></div></div>').join("")+'</div>':'')
   +(d.atamalar.length?'<div class="bolum-bas"><h2>Yargıç atama ve görevden almalar</h2></div><div class="kart">'+d.atamalar.slice(0,8).map(a=>'<p class="alt">'+e(a.yapan)+' · '+e(a.yeni||"Görevden alma")+' · '+e(a.gerekce||"")+' · '+adlTarih(a.zaman)+'</p>').join("")+'</div>':'')
@@ -270,7 +270,8 @@ async function adliyeDosya(id){
  yukleniyor("Dava #"+id);
  try{
   ADL=await API.rpc("adliye_durum");
-  const d=ADL.davalar.find(x=>x.id===id);
+  let d=ADL.davalar.find(x=>x.id===id);
+  if(!d){const bulunan=await API.rpc("adliye_dava_ara",{p_q:String(id)}).catch(()=>[]);d=(bulunan||[])[0];if(d)ADL.davalar.push(d);}
   if(!d){iskelet("Adliye",'<div class="bos">Dava bulunamadı veya listede yer almıyor.</div>',{geri:true});return;}
   const [r,ek,mah,mus]=await Promise.all([API.rpc("adliye_detay",{p_dava:id}),API.rpc("adliye_dava_ek",{p_dava:id}).catch(()=>null),API.rpc("adliye_mahkeme").catch(()=>null),API.rpc("adliye_musadere_durum",{p_dava:id}).catch(()=>null)]);
   ADL.mahkeme=mah;

@@ -91,6 +91,7 @@
         <input class="yy-girdi" id="yyHedef" maxlength="40" autocapitalize="off" autocomplete="off" placeholder="Kullanıcı adı" value="${esc(on && on.hedef || "")}">
         <label class="yy-alan" for="yyMetin">Ne oldu?</label>
         <textarea class="yy-girdi" id="yyMetin" maxlength="2000" placeholder="Ne oldu, nerede (sohbet, Kürsü, özel mesaj, pano, banka…), ne zaman? Ne kadar ayrıntı verirsen o kadar hızlı çözülür.">${esc(on && on.metin || "")}</textarea>
+        <div id="yyRehber" aria-live="polite"></div>
         <button class="btn" id="yyGonder" style="margin-top:10px">Talebi gönder</button>
         <button class="btn ikinci" id="yyVazgec" style="margin-top:8px">Vazgeç</button>
         <p class="kucuk" style="margin-top:8px">Tek bir mesajı ya da paylaşımı bildirmek için içeriğin üzerindeki <b>Şikâyet et</b> düğmesi daha hızlıdır. Asılsız ihbar yaptırım sebebidir.</p>`
