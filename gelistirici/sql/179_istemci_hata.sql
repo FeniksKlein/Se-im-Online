@@ -11,6 +11,7 @@ create table if not exists oyun.istemci_hata (
   tarayici text
 );
 create index if not exists istemci_hata_zaman_idx on oyun.istemci_hata (zaman desc);
+create index if not exists istemci_hata_oyuncu_idx on oyun.istemci_hata (oyuncu, zaman desc);
 alter table oyun.istemci_hata enable row level security;
 
 create or replace function public.istemci_hata_kaydet(p_ekran text, p_mesaj text, p_yigin text default null, p_tarayici text default null)
@@ -25,6 +26,9 @@ begin
   -- Kötüye kullanım sınırı: oyuncu başına saatte en çok 30 kayıt
   select count(*) into v_say from oyun.istemci_hata where oyuncu = v_uid and zaman > now() - interval '1 hour';
   if v_say >= 30 then return jsonb_build_object('tamam', false, 'sinir', true); end if;
+  -- 31.12.2026: kayıt bütün ekranlardan gelir (www/hata_kaydi.js). Aynı oyuncunun aynı hatası günde bir kez; hepsi birden saatte en çok 3000.
+  if exists (select 1 from oyun.istemci_hata where oyuncu = v_uid and zaman > now() - interval '24 hours' and mesaj = left(coalesce(p_mesaj, ''), 500) and ekran = left(coalesce(p_ekran, ''), 80)) then return jsonb_build_object('tamam', true, 'ayni', true); end if;
+  if (select count(*) from (select 1 from oyun.istemci_hata where zaman > now() - interval '1 hour' limit 3000) x) >= 3000 then return jsonb_build_object('tamam', false, 'sinir', true); end if;
   insert into oyun.istemci_hata (oyuncu, ekran, mesaj, yigin, tarayici)
   values (v_uid, left(coalesce(p_ekran, ''), 80), left(coalesce(p_mesaj, ''), 500), left(p_yigin, 3000), left(p_tarayici, 300));
   -- Tablo şişmesin: 14 günden eski kayıtları temizle

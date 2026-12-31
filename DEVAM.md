@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-23 · HATA KAYDI BÜTÜN EKRANLARDA, DEVRALMA KONUŞMASI 280 HARF (Ercan: "Düzelt yayına al")
+- **Neden:** `oyun.istemci_hata` yalnız Halk Hareketleri ekranından doluyordu; başka ekran çökünce haber gelmiyordu. Önceki sürümlerde bu tablonun boş olması "hata yok" demek DEĞİLDİ.
+- **Şimdi:** `www/hata_kaydi.js` (`window.HATAK`, `<head>`'de) yakalanmamış çökmeleri, `hataCevir`'den geçen teknik hataları, bozuk sunucu işlevlerini (P0001 dışı kod) ve Android'de 4 sn'yi aşan donmayı yazar. `ekran` sütunu türle başlar: `cokme:`, `yakalanan:`, `sunucu:`, `donma:`. `tarayici` sütunu sürümle başlar.
+- **Yazılmaz:** oyunun kendi uyarıları, internet kopması. Adreslerin sorgu kısmı, e-posta ve oturum anahtarı silinir.
+- **Sınır:** açılış başına 6 farklı hata; aynı oyuncunun aynı hatası günde bir; oyuncu başına saatte 30; hepsi birden saatte 3000; 14 gün saklanır.
+- **Bakmak için:** `select ekran, mesaj, count(distinct oyuncu) kisi, max(zaman) son, max(tarayici) from oyun.istemci_hata where zaman > now() - interval '1 day' group by 1,2 order by 3 desc;`
+- **Devir Teslim:** konuşma sınırı 200 → 280; kaydedilen konuşma tören saatine kadar "konuşmanı düzelt" düğmesiyle değişir (`devir_ozet.konusmam`). Veda notu mühürlüdür, değişmez.
+- **Test:** `hata_kaydi_arayuz.js`, `devir_teslim_sunucu.js`, `devir_teslim_arayuz.js` TAMAM. Değişiklikten önce de kalanlar: `yilin_enleri_arayuz.js` (Yılbaşı Kutusu kartı en üstte), `meydan_arayuz.js` (bu bilgisayarda süre yetmiyor).
 ## 31.12.2026 — 2026.12.31-22 · TAVLAYA MASA SOHBETİ (Ercan: "Tavlaya da sohbet getir")
 - **Ne oldu:** tavlada adının yanındaki balon düğmesi artık masa sohbetini açar: yazma, geçmiş yazılar, 10 hazır söz, okunmadı sayısı, sessize alma. Rakibin yazısı 5 sn rakibin adının yerinde belirir (tahtanın önüne bir şey gelmez), dokununca sohbet açılır. Sohbet açıkken sıra gelirse yeşil "Sıra sende, 32 sn. Oyuna dön" çıkar.
 - **Kim görür:** yazıları yalnız iki oyuncu. Hazır söz ayrıca `kht_soz` ile gider; izleyiciler ve eski ekranlı rakip de görür (rakipte iki kez belirmez, `sozAl`). İzleyicide ve antrenmanda düğme eskisi gibi "Söz söyle".

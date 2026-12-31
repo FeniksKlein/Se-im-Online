@@ -157,7 +157,7 @@ body{letter-spacing:.05px;text-rendering:optimizeLegibility}
   }
   function hataYumusat(kok) {
     kok.querySelectorAll('.bos, .hata-metin, #icerik > p, .kart > p.alt').forEach((el) => {
-      if (el.children.length === 0 && TEKNIK.test(el.textContent.trim())) el.textContent = DOSTCA;
+      if (el.children.length === 0 && TEKNIK.test(el.textContent.trim())) { if (window.HATAK) HATAK.yakala(el.textContent.trim()); el.textContent = DOSTCA; }
     });
   }
   function ortala() {

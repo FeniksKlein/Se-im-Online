@@ -131,6 +131,8 @@ begin
     'notlarim', coalesce((select jsonb_agg(jsonb_build_object('id', n.id, 'ad', oyun.dt_ad(n.koltuk), 'koltuk', n.koltuk, 'son', coalesce(o.tarih, n.bit + interval '7 days'), 'tarih', o.tarih) order by n.bit desc)
       from oyun.dt_not n left join oyun.dt_toren o on o.id = n.toren_id where n.user_id = p.id and n.yazildi is null and case when o.id is not null then o.durum = 'bekliyor' and o.tarih > t else n.bit > t - interval '7 days' end), '[]'),
     'sozlerim', coalesce((select jsonb_agg(jsonb_build_object('id', o.id, 'ad', oyun.dt_ad(o.koltuk), 'tarih', o.tarih) order by o.tarih) from oyun.dt_toren o where o.yeni = p.id and o.durum = 'bekliyor' and o.tarih > t and o.soz is null), '[]'),
+    -- 31.12.2026: kaydedilmiş konuşma tören saatine kadar düzeltilebilir
+    'konusmam', coalesce((select jsonb_agg(jsonb_build_object('id', o.id, 'ad', oyun.dt_ad(o.koltuk), 'tarih', o.tarih, 'soz', o.soz) order by o.tarih) from oyun.dt_toren o where o.yeni = p.id and o.durum = 'bekliyor' and o.tarih > t and o.soz is not null and not o.soz_kalkti), '[]'),
     'torenler', coalesce((select jsonb_agg(oyun.dt_toren_json(o, p.id, m, false) order by o.durum = 'acik' desc, (o.il_id is null) desc, o.tarih desc, o.id desc) from (select * from oyun.dt_toren q where q.durum <> 'iptal' and q.tarih > t - interval '26 hours' and (q.il_id is null or q.il_id = p.il_id or q.yeni = p.id or exists (select 1 from oyun.dt_not z where z.toren_id = q.id and z.user_id = p.id)) order by q.durum = 'acik' desc, (q.il_id is null) desc, q.tarih desc limit 12) o), '[]'));
 end $f$;
 create or replace function public.devir_torenler(p_once bigint default null) returns jsonb language plpgsql stable security definer set search_path = '' as $f$
@@ -166,7 +168,7 @@ declare p oyun.profiller := oyun.dt_oyuncu(); o oyun.dt_toren; x text;
 begin
   select * into o from oyun.dt_toren where id = p_id and yeni = p.id and durum <> 'iptal' for update; if o.id is null then raise exception 'Bu törende konuşma yazamazsın.'; end if;
   if o.durum <> 'bekliyor' or o.tarih <= oyun.simdi() then raise exception 'Tören başladı, konuşma artık yazılamaz.'; end if;
-  x := oyun.dt_yazi(p, p_metin, 200, 5); update oyun.dt_toren set soz = x where id = o.id; return public.devir_ozet();
+  x := oyun.dt_yazi(p, p_metin, 280, 5); update oyun.dt_toren set soz = x where id = o.id; return public.devir_ozet();
 end $f$;
 create or replace function public.devir_alkis(p_id bigint) returns jsonb language plpgsql volatile security definer set search_path = '' as $f$
 declare p oyun.profiller := oyun.dt_oyuncu(); v boolean := true; n int;

@@ -29,7 +29,7 @@ const {Pool}=require('pg'),assert=require('assert/strict');const h=new Pool({hos
  // törenden önce not sızmaz
  for(const k of['dv2','dv25']){const j=JSON.stringify([await c(k,'devir_toren',{p_id:tid}),await c(k,'devir_defter',{p_koltuk:'bakan:saglik'}),await c(k,'devir_ozet')]);assert.ok(!j.includes('Bütçeyi')&&!j.includes('"saat", "')&&!/"hatira":\s*"saat"/.test(j));}
  assert.equal((await c('dv1','devir_toren',{p_id:tid})).metin,'Bütçeyi sana bıraktım, "önce dinle" <b>.');
- await hata(c('dv3','devir_soz_yaz',{p_id:tid,p_metin:'ben konuşayım'}),/yazamazsın/);o=await c('dv2','devir_soz_yaz',{p_id:tid,p_metin:'Emeğiniz için teşekkürler.'});assert.equal(o.sozlerim.length,0);await hata(c('dv12','devir_alkis',{p_id:tid}),/başlamadı/);
+ await hata(c('dv3','devir_soz_yaz',{p_id:tid,p_metin:'ben konuşayım'}),/yazamazsın/);o=await c('dv2','devir_soz_yaz',{p_id:tid,p_metin:'y'.repeat(3)+' uzun konuşma '.repeat(21).slice(0,277).trim()});assert.ok(o.konusmam[0].soz.length>200);await hata(c('dv2','devir_soz_yaz',{p_id:tid,p_metin:'uzun konuşma '.repeat(30)}),/./);o=await c('dv2','devir_soz_yaz',{p_id:tid,p_metin:'Emeğiniz için teşekkürler.'});assert.equal(o.sozlerim.length,0);assert.equal(o.konusmam[0].soz,'Emeğiniz için teşekkürler.');assert.equal((await c('dv1','devir_ozet')).konusmam.length,0);await hata(c('dv12','devir_alkis',{p_id:tid}),/başlamadı/);
  assert.equal((await c('dv25','devir_toren',{p_id:tid})).soz,null);
  // gb notu mühürlü
  await c('dv9','devir_not_yaz',{p_id:TR['gb:7'].id,p_metin:'Partinin sırrı burada saklı.',p_gizli:true,p_hatira:'kahve'});

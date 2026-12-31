@@ -278,6 +278,8 @@ for(const d of['oyun_ortak.js','duvar.js','parti_oyun.js','tek_muhur.js','satran
 // 31.12.2026: Seçim Ofisi (secim_ofisi.js · window.OFS, ofs_*): MV ve belediye adaylarının ofisi. oyun_ortak.js ve karakter.js'ten SONRA. Görseller Pages'ten (docs/ofis/).
 for(const m of ['devir_teslim.js','ankara_koridorlari.js','cicekci.js','oneri_paketi.js','carsi.js','oneri_iki.js','oneri_uc.js','parti_binasi.js','parti_binasi_oda.js','kulliye.js','makam_odalari.js','secim_ofisi.js','yilbasi_kutusu.js','devlet_satisi.js','tam_duyuru.js']) html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
+// 31.12.2026: Hata kaydı (hata_kaydi.js), <head>'de sürüm satırından hemen sonra: açılış hatalarını da yakalasın.
+{const s=html.indexOf('window.UYGULAMA_SURUM = "__SURUM__"'),i=html.indexOf('</script>',s)+9;if(s<0||i<9)throw new Error('hata_kaydi: sürüm satırı bulunamadı');html=html.slice(0,i)+'\n<script>'+fs.readFileSync(path.join(kok,'www','hata_kaydi.js'),'utf8')+'</script>'+html.slice(i);}
 // 26.12.2026: Açılış ekranı (dört görselden rastgele biri, en az 2 sn) — <body>'nin EN BAŞINDA; oyun arkasında yüklenir. Görseller docs/acilis/.
 if (!html.includes('\n<body>\n')) throw new Error('acilis_ekrani: <body> bulunamadı');
 html=html.replace('\n<body>\n',()=>'\n<body>\n<script>'+fs.readFileSync(path.join(kok,'www','acilis_ekrani.js'),'utf8')+'</script>\n');
