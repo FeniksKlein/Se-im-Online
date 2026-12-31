@@ -25,7 +25,7 @@ window.AYAR = {
   APP_STORE:   "https://apps.apple.com/",
   GOOGLE_PLAY: "https://play.google.com/store/apps"
 };
-window.UYGULAMA_SURUM = "2026.12.31-25";   // derleme sırasında SURUM dosyasından yazılır
+window.UYGULAMA_SURUM = "2027.01.01-1";   // derleme sırasında SURUM dosyasından yazılır
 </script>
 <script>/* 31.12.2026 (Ercan: "Düzelt yayına al") · HATA KAYDI, BÜTÜN EKRANLAR
    Bir ekran çökerse, düğme çalışmazsa, sunucu işlevi bozulursa ya da ekran 4 saniyeden uzun donarsa teknik nedeni
@@ -49925,19 +49925,25 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
     if (!M) try { await merkezYukle(); } catch (_) {}
     const sekme = `<div class="mm-sekme" id="mmSl">${[["acik", "Bekleyen"], ["karar", "Kararlar"], ["suzgec", "Süzgeç"]].map(x => `<button class="${sk === x[0] ? "on" : ""}" data-s="${x[0]}">${x[1]}${x[0] === "acik" && sk === "acik" && l.length ? " " + l.length : ""}</button>`).join("")}</div>`;
     const baglam = (x) => (x.baglam || []).length ? `<div style="margin-top:8px;display:grid;gap:3px">${x.baglam.map(b => `<div style="display:grid;grid-template-columns:minmax(0,7em) 1fr;gap:8px;padding:6px 10px;border-radius:10px;font-size:14.5px;overflow-wrap:anywhere;${b.v ? "background:rgba(229,87,79,.16);box-shadow:inset 3px 0 0 #e5574f;font-weight:700" : ""}"><span class="mm-alt" style="font-size:14px">${esc(b.ad)}</span><span>${esc(b.m)}</span></div>`).join("")}</div>` : "";
-    const kart = (x, i) => { const g = x.gecmis || {}, teh = (x.nedenler || []).includes("tehdit");
+    /* 31.12.2026: önü arkası (sunucu osk_an): oyuncudan istenen, yazdığı, o turda yazılan ötekiler. Eski sunucuda an gelmez, eski satırlar görünür. */
+    const slSatir = (b) => `<div style="display:grid;grid-template-columns:minmax(0,7.5em) 1fr;gap:8px;align-items:${b.c ? "start" : "baseline"};padding:5px 10px;border-radius:9px;font-size:15px;overflow-wrap:anywhere;${b.v ? "background:rgba(229,87,79,.16);box-shadow:inset 3px 0 0 #e5574f;font-weight:700" : "background:rgba(255,255,255,.035)"}"><span class="mm-alt" style="font-size:14px;font-weight:400">${esc(b.ad)}${b.s ? "<br>" + esc(b.s) : ""}</span>${b.c ? `<div style="width:130px">${slCizim(b.c).replace("width:min(240px,70%);margin:8px auto", "width:100%;margin:2px 0").replace("Şikâyet edilen çizim", "Yanındaki sayfanın çizimi")}</div>` : `<span>${esc(b.m)}${+b.n > 1 ? ` <span class="mm-alt" style="font-weight:400">(${+b.n} kez)</span>` : ""}</span>`}</div>`;
+    const slBas = (t) => `<div class="mm-alt" style="margin:12px 0 5px;font-weight:700;font-size:14px">${esc(t)}</div>`;
+    const onuArkasi = (x) => (x.an.g || []).filter(g => (g.s || []).length).map(g => `${slBas(g.b)}<div style="display:grid;gap:4px">${g.s.map(slSatir).join("")}</div>`).join("");
+    const kart = (x, i) => { const g = x.gecmis || {}, teh = (x.nedenler || []).includes("tehdit"), an = x.an, suzN = an && an.suz || [];
       return `<div class="mm-kart ${teh || dkGecti(x.ilk) > 240 && sk === "acik" ? "vurgu" : ""}" style="--c:#e5574f" data-i="${i}">
         <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:16px">${esc(x.kim.ad)} <span class="mm-alt">@${esc(x.kim.kad)}</span></b><span class="mm-etiket" style="--c:${x.kaynak === "suzgec" ? "#e0a43a" : "#e5574f"};white-space:nowrap">${x.kaynak === "suzgec" ? "süzgeç" : x.say + " şikâyet"}</span></div>
         <div class="mm-alt" style="margin-top:2px">${esc(x.oyun)} · ${esc(x.yer)} · ${once(x.ilk)}</div>
         ${(x.nedenler || []).length ? `<div class="mm-alt" style="margin-top:2px">Neden: ${x.nedenler.map(n => SLN[n] || n).join(", ")}</div>` : ""}
-        ${x.cizim ? slCizim(x.cizim) : x.yazi ? `<div class="mm-baloncuk">${esc(x.yazi)}</div>` : ""}
+        ${suzN.length ? `<div class="mm-alt" style="margin-top:2px">Süzgecin nedeni: ${suzN.map(n => esc(SLN[n] || n)).join(", ")}</div>` : ""}
+        ${an && an.soru ? `${slBas("Oyuncudan istenen")}<div class="mm-sl-soru" style="padding:10px 12px;border-radius:12px;background:rgba(99,132,255,.13);font-size:16px;line-height:1.4;overflow-wrap:anywhere">${esc(an.soru)}</div>` : ""}
+        ${suzN.length ? "" : (an ? slBas(x.cizim ? "Çizdiği" : "Yazdığı") : "") + (x.cizim ? slCizim(x.cizim) : x.yazi ? `<div class="mm-baloncuk"${an ? ' style="margin-top:0"' : ""}>${esc(x.yazi)}</div>` : "")}
         ${(x.notlar || []).map(n => `<div class="mm-alt" style="margin-top:4px">Şikâyet eden: “${esc(n)}”</div>`).join("")}
-        ${baglam(x)}
+        ${an && (an.g || []).length ? onuArkasi(x) : baglam(x)}
         <div class="mm-alt" style="margin-top:8px">Son 30 gün: ${g.sikayet ? g.sikayet + " başka şikâyet" : "başka şikâyet yok"}${g.ceza ? ", " + g.ceza + " karar" : ""}${x.susturma ? ". Şu an susturulmuş" : ""}</div>
         ${sk === "karar" ? `<div class="mm-kilit" style="margin-top:6px">${IK.terazi}${esc(x.karar_ad)}${x.veren ? " · " + esc(x.veren) : ""} · ${once(x.karar_at)}</div><div class="mm-aksiyon">${x.geri ? `<button data-geri="1">Kararı geri al</button>` : ""}<button data-dosya="1">Dosya</button></div>`
           : `<div class="mm-aksiyon"><button class="y" data-k="sorunyok">Sorun yok</button>${x.kaynak === "suzgec" ? "" : `<button data-k="gizle">Yazıyı gizle</button>`}<button data-k="uyar">${x.kaynak === "suzgec" ? "Uyar" : "Gizle ve uyar"}</button><button data-sure="sustur">Sustur</button><button data-sure="uzaklastir">Salondan uzaklaştır</button><button class="k" data-talep="1">Yaptırım talebi</button><button data-dosya="1">Dosya</button></div>`}
       </div>`; };
-    const suz = (x) => `<div class="mm-kart"><div style="display:flex;gap:8px;justify-content:space-between"><b>${esc(x.kim.ad)} <span class="mm-alt">@${esc(x.kim.kad)}</span></b><span class="mm-etiket" style="--c:#e0a43a">${SLN[x.tur] || x.tur}</span></div><div class="mm-baloncuk">${esc(x.yazi)}</div><div class="mm-alt">${esc(x.oyun)} · ${once(x.zaman)} · kimseye gitmedi</div></div>`;
+    const suz = (x) => `<div class="mm-kart"><div style="display:flex;gap:8px;justify-content:space-between"><b>${esc(x.kim.ad)} <span class="mm-alt">@${esc(x.kim.kad)}</span></b><span class="mm-etiket" style="--c:#e0a43a">${SLN[x.tur] || x.tur}</span></div><div class="mm-baloncuk">${esc(x.yazi)}</div><div class="mm-alt">${esc(x.oyun)}${x.yer ? ", " + esc(x.yer) : ""} · ${once(x.zaman)} · kimseye gitmedi</div></div>`;
     const ust = sk === "acik" ? `<div class="mm-uyari sari">${IK.destek}<div>Oyun kendiliğinden ceza vermez, kararı sen verirsin. Şikâyet edenin adı gizli tutulur.</div></div>`
       : sk === "suzgec" ? `<div class="mm-kart"><b>Süzgeci dene</b><p class="mm-alt" style="margin:4px 0 8px">Bir yazının oyunda geçip geçmeyeceğini gör. Denediğin yazı kaydedilmez.</p><input class="mm-girdi" id="mmSlD" maxlength="200" placeholder="Yazıyı buraya yaz" style="font-size:16px"><button class="mm-btn cizgi" id="mmSlB" style="margin-top:8px">Dene</button><p id="mmSlR" class="mm-alt" role="status" style="margin-top:8px;font-size:15px"></p></div>` : "";
     sayfa("Oyun Salonu şikâyetleri", sekme + ust + (l.map(sk === "suzgec" ? suz : kart).join("") || (sk === "suzgec" ? bos("Durdurulan yazı yok", "Son 7 günde süzgeç hiçbir yazıyı durdurmadı.") : sk === "karar" ? bos("Henüz karar yok", "Verdiğiniz kararlar burada listelenir.") : bos("Bekleyen şikâyet yok", "Oyuncular bir yazıyı ya da çizimi bildirdiğinde burada görünür."))));
@@ -49950,7 +49956,7 @@ textarea.mm-girdi{min-height:88px;resize:vertical;line-height:1.45}
       kt.querySelectorAll("[data-sure]").forEach(b => b.onclick = () => { const st = b.dataset.sure === "sustur"; let v = st ? 1 : 24;
         const md = sheet(`<h3 style="font-size:19px;font-weight:800;margin:0">${st ? "Sustur" : "Salondan uzaklaştır"} · ${esc(x.kim.ad)}</h3><p class="mm-alt" style="margin:4px 0 8px">${st ? "Bu sürede hiçbir yerde yazı yazamaz. Yazı da gizlenir." : "Bu sürede Oyun Salonu'na giremez, oyunun geri kalanını oynar. Yazı da gizlenir."} Oyuncuya bildirim gider.</p><div class="mm-filtre" id="mmSlS">${(st ? [[1, "1 saat"], [6, "6 saat"], [24, "1 gün"], [72, "3 gün"], [168, "7 gün"]] : [[24, "1 gün"], [72, "3 gün"], [168, "7 gün"], [720, "30 gün"]]).map(s => `<button data-v="${s[0]}" class="${s[0] === v ? "on" : ""}">${s[1]}</button>`).join("")}</div><button class="mm-btn mor" style="margin-top:12px" id="mmSlO">Uygula</button><button class="mm-btn cizgi" style="margin-top:8px" id="mmSlV">Vazgeç</button>`);
         cipSec($("#mmSlS", md), z => v = +z); $("#mmSlV", md).onclick = modalKapat; $("#mmSlO", md).onclick = () => { modalKapat(); karar(x, b.dataset.sure, v); }; });
-      q("[data-talep]", () => talepAc(x.kim.kad, { kanit: `Oyun Salonu, ${x.oyun}, ${x.yer}: ${x.yazi || "çizim"}` })); q("[data-dosya]", () => mmDosyaAc(x.kim.kad));
+      q("[data-talep]", () => talepAc(x.kim.kad, { kanit: `Oyun Salonu, ${x.oyun}, ${x.yer}: ${x.yazi || "çizim"}${x.an && x.an.soru ? ` (İstenen: ${x.an.soru})` : ""}` })); q("[data-dosya]", () => mmDosyaAc(x.kim.kad));
       q("[data-geri]", async (b) => { b.disabled = true; try { await API.rpc("mod_salon_geri", { p_id: x.id }); toast("Karar geri alındı, şikâyet yeniden bekliyor."); mmSalon(); } catch (err) { b.disabled = false; hata(err); } });
     });
   }
