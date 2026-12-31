@@ -72,6 +72,29 @@
   .mg-eski{margin-left:4px;font-size:13.5px;font-weight:500;opacity:.62;white-space:nowrap}.mg-ekhed{font-size:14px;font-weight:700;color:#F2C94C;line-height:1.35}
   .km-band + .serit{margin-top:0}
 
+  /* 31.12.2026: en üstte yeni gelenler */
+  .mg-yeni{margin:0 0 16px}
+  .mg-yeni>h2{font-size:19px;letter-spacing:-.35px;line-height:1.2;margin:2px 2px 10px}
+  .mg-yeni-iz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .mg-yn{display:flex;flex-direction:column;min-width:0;border-radius:18px;overflow:hidden;background:var(--panel2);border:1px solid var(--line2)}
+  .mg-yn-res{height:112px;display:flex;align-items:center;justify-content:center;gap:6px;background:#e9e2d3;color:#3a2f1c}
+  .mg-yn-res .portre{width:54px;height:54px;border-radius:50%;flex:none}
+  .mg-yn-res .portre.yeni{width:70px;height:70px;box-shadow:0 0 0 3px #b8860b}
+  .mg-yn-res>svg.ok{width:18px;height:18px;flex:none}
+  .mg-yn-gec{width:calc(100% - 24px);max-width:170px;display:grid;gap:5px}
+  .mg-yn-gec span{display:block;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mg-yn-gec .es{background:rgba(58,47,28,.1);color:#75684f;text-decoration:line-through}
+  .mg-yn-gec .si{background:#fff;color:#2a2214;box-shadow:0 1px 4px rgba(58,47,28,.22)}
+  .mg-yn-ic{flex:1;display:flex;flex-direction:column;padding:11px 12px 3px}
+  .mg-yn-ic b{font-size:15px;line-height:1.25;letter-spacing:-.15px}
+  .mg-yn-ic p{margin:5px 0 0;font-size:13px;line-height:1.4;color:var(--txt2);overflow-wrap:anywhere}
+  .mg-yn-ic .mg-yn-not{color:#F2C94C;font-weight:600}
+  .mg-yn-alt{margin-top:auto;padding-top:10px;display:grid;gap:2px}
+  .mg-store .mg-yn .mg-fiyat{width:100% !important;max-width:none;min-width:0;min-height:44px;font-size:14.5px;white-space:normal}
+  .mg-store .mg-yn .mg-sahip{text-align:center;white-space:normal;padding:8px 0;line-height:1.35;color:var(--mut)}
+  .mg-yn-bilgi{min-height:44px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  @media(max-width:350px){.mg-yn-res{gap:4px}.mg-yn-res .portre{width:44px;height:44px}.mg-yn-res .portre.yeni{width:58px;height:58px}.mg-yn-ic{padding:10px 9px 3px}.mg-yn-gec{width:calc(100% - 16px)}.mg-store .mg-yn .mg-fiyat{font-size:13px;max-width:none;white-space:normal}}
+
   /* App Store esintili, oyun temasını koruyan dar ve dokunmatik mağaza vitrini */
   .mg-store{width:100%;max-width:760px;min-width:0;margin:0 auto;padding:0 2px 28px;box-sizing:border-box}
   .mg-store .bolum-bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 2px 10px}
@@ -391,13 +414,62 @@
     if (u) return `<button class="btn altin mg-fiyat" data-urun="${e(p.urun_id)}">${e(u.priceString)}</button>`;
     return `<button class="btn ikinci mg-fiyat" disabled title="Satın alma telefondaki uygulamada">${e(p.fiyat || "—")}</button>`;
   }
+  /* ---------- Yeni gelenler (31.12.2026): başlık, ürünler ve bitiş sunucudan (oyun.uygulama_ayar 'magaza_yeni') ---------- */
+  const yeniBolum = (d) => {
+    const y = d && d.yeni; if (!y || !(y.urunler || []).length || (y.bit && new Date(y.bit).getTime() <= Date.now())) return null;
+    const l = y.urunler.map(id => (d.paketler || []).find(p => p.urun_id === id)).filter(p => p && (p.hak === "gorunum_degis" || p.hak === "parti_gecmis_sil"));
+    return l.length ? { ...y, l } : null;
+  };
+  const gunAy = (z) => new Date(z).toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
+  function yeniResim(p, y) {
+    if (p.hak === "gorunum_degis") {
+      const ok = '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+      const K = window.KRK, ben = (K && K.kodMu(y.kod) && K.coz(y.kod)) ? y.kod : "K1~e01~2~yan~1~~e7.0~ea1.0~es1.0~~~~~";
+      if (!K) return SVG.isilti;
+      const b = ben.split("~"), kadin = b[1].charAt(0) === "k";   // aynı kıyafet, başka yüz ve saç
+      const [yuz, sac, renk, sakal] = kadin ? (b[1] === "k08" ? ["k19", "omuz", "3", ""] : ["k08", "uzundalga", "3", ""]) : (b[1] === "e05" ? ["e12", "geri", "0", "kisa"] : ["e05", "modern", "3", "kisa"]);
+      const n = b.slice(); n[1] = yuz; n[3] = sac; n[4] = renk; n[5] = sakal;
+      return K.svg(ben, { ad: "Şimdiki görünüşün", renk: "#8d8069" }) + ok + K.svg(n.join("~"), { ad: "Yeni görünüş örneği", renk: "#5b0f1c" }).replace('class="portre"', 'class="portre yeni"');
+    }
+    const pr = (D.durum && D.durum.profil && D.durum.profil.parti) || null;
+    return `<div class="mg-yn-gec" aria-hidden="true"><span class="es">Eski parti</span><span class="es">Eski parti</span><span class="si">${e(pr ? pr.kisa || pr.ad || "Şimdiki partin" : "Bağımsız")}</span></div>`;
+  }
+  function yeniMetin(p, y, d) {
+    const hak = Number(d.jetonlar && d.jetonlar[p.hak]) || 0, kullan = (id, t) => `<button type="button" class="btn altin mg-fiyat" id="${id}">${t}</button>`;
+    if (p.hak === "gorunum_degis") {
+      const s = "Yüzünü, saçını, tenini ve göz rengini baştan seç.";
+      if (hak) return { s, not: `${hak} hakkın var.`, dugme: kullan("mgGorunum", "Kullan") };
+      if (y.gorunum === "ucretsiz") return { s, not: "Ücretsiz bir hakkın duruyor, önce onu kullan.", dugme: kullan("mgGorunum", "Ücretsiz değiştir") };
+      if (y.gorunum === "yok") return { s, not: "Karakterin henüz yok. İlk seçimin ücretsiz.", dugme: kullan("mgGorunum", "Karakter oluştur") };
+      return { s, dugme: fiyatDugme(p) };
+    }
+    const n = Number(y.eski_parti) || 0;
+    const s = n ? `Kartında ${n} eski partin görünüyor. Tek dokunuşla gizle.` : "Eski partilerin kartında ve özgeçmişinde görünmez.";
+    const kilit = y.kilit_bit ? `Seçim süreci sürüyor. ${gunAy(y.kilit_bit)} gecesinden sonra kullanılır.`
+      : y.kilit_bas && new Date(y.kilit_bas).getTime() - Date.now() < 10 * 86400000 ? `${gunAy(new Date(y.kilit_bas).getTime() - 60000)} gece yarısına kadar kullanılır, sonra seçim bitince açılır.` : "";
+    if (hak) return { s, not: kilit || `${hak} hakkın var.`, dugme: kullan("mgGecmis", "Kullan") };
+    if (!n) return { s, dugme: `<span class="mg-sahip">Temizlenecek eski partin yok</span>` };
+    return { s, not: kilit, dugme: fiyatDugme(p) };
+  }
+  function yeniHtml(y, d) {
+    if (!y) return "";
+    return `<section class="mg-yeni" id="mgYeni"><h2>${e(y.baslik || "Mağazaya yeni geldi")}</h2><div class="mg-yeni-iz">${y.l.map(p => { const m = yeniMetin(p, y, d);
+      return `<article class="mg-yn"><div class="mg-yn-res">${yeniResim(p, y)}</div><div class="mg-yn-ic"><b>${e(p.ad)}</b><p>${e(m.s)}</p>${m.not ? `<p class="mg-yn-not">${e(m.not)}</p>` : ""}
+        <div class="mg-yn-alt">${m.dugme}<button type="button" class="mg-yn-bilgi" data-yeni-bilgi="${e(p.urun_id)}">Nasıl çalışır?</button></div></div></article>`; }).join("")}</div></section>`;
+  }
+  function yeniBilgi(p) {
+    const l = p.hak === "gorunum_degis"
+      ? ["Yüzünü, tenini, saçını, sakalını ve göz rengini bir kez yeniden seçersin.", "Cinsiyetin değişmez. Kıyafetlerin ve eşyaların sende kalır.", "Kaydedene kadar eski hâlin durur."]
+      : GECMIS_MADDE;
+    modal(`<h3>${e(p.ad)}</h3><ul class="mg-liste">${l.map(t => `<li>${SVG.tik}<span>${t}</span></li>`).join("")}</ul><button type="button" class="btn ikinci" onclick="modalKapat()" style="min-height:48px">Tamam</button>`);
+  }
   function magazaCiz() {
-    const d = M.durum, P = d.paketler || [];
+    const d = M.durum, P = d.paketler || [], yeni = MAGAZA_HATA ? null : yeniBolum(d), yeniMi = (hak) => !!(yeni && yeni.l.some(p => p.hak === hak));
     const bul = (id) => P.find(p => p.urun_id === id);
     // 09.12.2026: Başlangıç Paketi sunucudan "baslangic" işaretiyle gelir (ürün kimliği secimonline.starter_pack); para listesinde ikinci kez gösterilmez.
     const basMi = (p) => !!(p.baslangic || p.tur === "paket" || p.urun_id === "baslangic_paketi");
-    const bas = P.find(basMi), kart = P.find(p => p.tur === "kart"), paralar = P.filter(p => p.tur === "para" && !basMi(p)), kalicilar = P.filter(p => p.tur === "kalici"), hizmetler = P.filter(p => p.tur === "jeton");
-    const adHak = Number(d.jetonlar && d.jetonlar.ad_degis) || 0, gorHak = Number(d.jetonlar && d.jetonlar.gorunum_degis) || 0, gecHak = Number(d.jetonlar && d.jetonlar.parti_gecmis_sil) || 0;
+    const bas = P.find(basMi), kart = P.find(p => p.tur === "kart"), paralar = P.filter(p => p.tur === "para" && !basMi(p)), kalicilar = P.filter(p => p.tur === "kalici"), hizmetler = P.filter(p => p.tur === "jeton" && !yeniMi(p.hak)); // üst bölümde olan ürün burada yinelenmez
+    const adHak = Number(d.jetonlar && d.jetonlar.ad_degis) || 0, gorHak = yeniMi("gorunum_degis") ? 0 : Number(d.jetonlar && d.jetonlar.gorunum_degis) || 0, gecHak = yeniMi("parti_gecmis_sil") ? 0 : Number(d.jetonlar && d.jetonlar.parti_gecmis_sil) || 0;
     const ikon = (p) => p.hak === "reklamsiz" ? SVG.reklam : p.hak === "kurucu" ? SVG.hediye : p.hak === "imza" ? SVG.kalem : p.hak === "kampanya_tasarim" ? SVG.firca : p.hak === "parti_kimlik" ? SVG.bina : String(p.hak || "").startsWith("rozet_") ? SVG.isilti : SVG.yildiz;
     const ek = (p) => {
       if (p.satis_bit && !p.sahip) return `<div class="kucuk" style="color:var(--gold2,#F2C94C);font-weight:700">Satış bitimine ${e(kalanGun(p.satis_bit).replace(" kaldı", ""))} kaldı</div>`;
@@ -438,7 +510,7 @@
       ${gecHak ? `<div class="mg-satir"><span class="mg-ikon">${SVG.isilti}</span><div class="orta"><b>${gecHak} parti geçmişi temizleme hakkın var</b><div class="kucuk">Eski partilerini kartından ve özgeçmişinden kaldır</div></div><button type="button" class="btn altin mg-fiyat" id="mgGecmis">Kullan</button></div>` : ""}</div>` : "";
     const yonetici = D.durum && D.durum.profil && D.durum.profil.yonetici ? `<div class="kart" id="mgSatis"><h2>Satış özeti · son 30 gün</h2><div class="kucuk">Yükleniyor…</div></div>` : "";
     const m2Ek = typeof window.M2_MAGAZA === "function" ? (function () { try { return window.M2_MAGAZA(d, fiyatDugme) || ""; } catch (_) { return ""; } })() : "";
-    iskelet("Mağaza", `<div class="mg-store"><div id="mgEkran"></div>${durumNot}${kmpSerit}${kartDurum}${vitrinBas}${vitrinKart}${paraListe}${kaliciListe}${hizmetListe}${m2Ek}
+    iskelet("Mağaza", `<div class="mg-store"><div id="mgEkran"></div>${durumNot}${yeniHtml(yeni, d)}${kmpSerit}${kartDurum}${vitrinBas}${vitrinKart}${paraListe}${kaliciListe}${hizmetListe}${m2Ek}
       ${yerel() ? `<button class="btn ikinci" id="mgGeri">Satın alımları geri yükle</button>` : ""}
       <p class="mg-not">Ödeme Apple ya da Google hesabından alınır ve mağazanın onayından sonra birkaç saniye içinde hesabına işlenir. Oyun parası gerçek paraya çevrilemez, devredilemez. Oy, makam ve seçim sonucu satılmaz; satın alınan para da oyunun günlük bağış ve yayın sınırlarına tabidir. <a href="https://feniksklein.github.io/Se-im-Online/gizlilik.html" target="_blank" rel="noopener">Gizlilik</a></p>
       ${yonetici}</div>`, { geri: true });
@@ -450,6 +522,7 @@
     const adb = document.querySelector("#mgAdDegis"); if (adb) adb.onclick = adDegisModal;
     const grb = document.querySelector("#mgGorunum"); if (grb) grb.onclick = gorunumKullan;
     const gcb = document.querySelector("#mgGecmis"); if (gcb) gcb.onclick = gecmisModal;
+    document.querySelectorAll("[data-yeni-bilgi]").forEach(b => b.onclick = () => yeniBilgi(P.find(p => p.urun_id === b.dataset.yeniBilgi)));
     if (yonetici) satisOzeti();
     if (typeof window.M2_MAGAZA_BAGLA === "function") { try { window.M2_MAGAZA_BAGLA(d); } catch (_) {} }
   }
@@ -521,9 +594,10 @@
     if (!o || !o.acik) { toast("Karakter ekranı şu an kapalı. Hakkın duruyor.", true); return; }
     KRKE.ac(o.karakter ? "yenile" : "hub"); // karakteri yoksa önce ücretsiz oluşturur, hak durur
   }
+  const GECMIS_MADDE = ["Eski partilerin ve eski partilerdeki görevlerin oyuncu kartında ve özgeçmişinde görünmez.", "Şimdiki partin, görevlerin, kıdemin ve seçim sonuçların kalır.", "Genel başkanların gördüğü özgeçmişte <b>“Parti geçmişi temizlendi”</b> notu çıkar.", "Oyun yönetimi kayıtları görmeye devam eder. Parti değiştirme kuralları değişmez.", "Adayken ve seçim sürecinde kullanılamaz."];
   function gecmisModal() {
     const m = modal(`<h3>Parti geçmişini temizle</h3>
-      <ul class="mg-liste">${["Eski partilerin ve eski partilerdeki görevlerin oyuncu kartında ve özgeçmişinde görünmez.", "Şimdiki partin, görevlerin, kıdemin ve seçim sonuçların kalır.", "Genel başkanların gördüğü özgeçmişte <b>“Parti geçmişi temizlendi”</b> notu çıkar.", "Oyun yönetimi kayıtları görmeye devam eder. Parti değiştirme kuralları değişmez.", "Adayken ve seçim sürecinde kullanılamaz."].map(t => `<li>${SVG.tik}<span>${t}</span></li>`).join("")}</ul>
+      <ul class="mg-liste">${GECMIS_MADDE.map(t => `<li>${SVG.tik}<span>${t}</span></li>`).join("")}</ul>
       <p class="kucuk">Bu işlem geri alınamaz ve bir hakkını kullanır.</p>
       <button type="button" class="btn altin" id="mgGecmisOnay" style="min-height:48px">Geçmişimi temizle</button>`);
     const b = m.querySelector("#mgGecmisOnay");
