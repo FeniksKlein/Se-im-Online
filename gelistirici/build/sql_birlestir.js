@@ -826,7 +826,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 31.12.2026: Parti Binası, 2. adım (8 oda)
   'zz_20261231_parti_binasi_2.sql',
   // 31.12.2026: Cumhurbaşkanlığı makam odaları ve Başdanışman (makamlar_tur_check'in son hâli burada)
-  'zz_20261231_kulliye.sql'];
+  'zz_20261231_kulliye.sql',
+  // 31.12.2026: Devlet Satışı (dvs_*, devlet_satis_*). Var olan işlevleri değiştirmez; öneri paketleri ve ban_pay_devir'den SONRA. Dakikalık iş: cron "devlet-satisi".
+  'zz_20261231_devlet_satisi.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

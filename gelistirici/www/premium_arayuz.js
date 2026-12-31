@@ -1031,6 +1031,7 @@
     e('para', '#1f9e86', 'Para gönder', 'Başka bir oyuncuya para gönder', ['kod', 'paraGonderModal()'], 'para gönder transfer havale fast', 'Para');
     e('ilan', '#d99a2b', 'İlan Meydanı', 'Satılık ev, dükkân, arsa, şirket, hisse', ['ilan'], 'ilan satılık ev daire dükkan arsa emlak tapu şirket hisse sahibinden', 'Para');
     if (g('muzayedeEkrani')) e('cekic', '#c99a3a', 'Müzayede Evi', 'Koleksiyon eserlerine pey ver, sergile, sat', ['muzayede'], 'müzayede açık artırma pey koleksiyon eser tablo sikke pul antika saat mücevher halı otomobil sergi müze', 'Para');
+    if (window.DVS && DVS.acik()) e('cekic', '#3f6db5', 'Devlet Satışı', 'Sahipsiz kalan şirketler açık artırmada', ['kod', 'DVS.ac()'], 'devlet satışı sahipsiz şirket açık artırma ihale teklif satılık özelleştirme tmsf kayyum', 'Para');
     e('magaza', '#7a5af0', 'Mağaza', 'Siyaset Kartı ve ₺ paketleri', ['magaza'], 'mağaza satın al paket siyaset kartı rozet', 'Para');
     e('gorev', '#8a68f2', 'Görevler', 'Günlük, haftalık ve kalıcı görevler', ['gorev'], 'görev ödül', 'Hayat');
     if (g('ekIslerEkrani')) e('canta', '#1f9e86', 'Ek İşler', 'Bir iş seç, çalış; süre dolunca ücretini al', ['ekis'], 'ek iş meslek çalış para kazan garson kurye taksi yazılım günlük hak', 'Hayat');

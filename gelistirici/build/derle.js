@@ -274,7 +274,7 @@ for(const d of['oyun_ortak.js','duvar.js','parti_oyun.js','tek_muhur.js','satran
 // 31.12.2026: Cumhurbaşkanlığı makam odaları ve Başdanışman (kulliye.js · window.KLY; kulliye_odalar, basd_*). randevu.js (window.RV) ve karakter.js'ten SONRA. Görseller Pages'ten (docs/kulliye/).
 // 30.12.2026: Öneri paketi (oneri_paketi.js · window.ONP): bildirim türleri, sohbet sabitleme, grup daveti, gece kilidi, il başkanı teklifi/istifası, üye hareketleri…
 // 31.12.2026: Seçim Ofisi (secim_ofisi.js · window.OFS, ofs_*): MV ve belediye adaylarının ofisi. oyun_ortak.js ve karakter.js'ten SONRA. Görseller Pages'ten (docs/ofis/).
-for(const m of ['devir_teslim.js','ankara_koridorlari.js','cicekci.js','oneri_paketi.js','carsi.js','oneri_iki.js','oneri_uc.js','parti_binasi.js','parti_binasi_oda.js','kulliye.js','secim_ofisi.js','yilbasi_kutusu.js']) html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
+for(const m of ['devir_teslim.js','ankara_koridorlari.js','cicekci.js','oneri_paketi.js','carsi.js','oneri_iki.js','oneri_uc.js','parti_binasi.js','parti_binasi_oda.js','kulliye.js','secim_ofisi.js','yilbasi_kutusu.js','devlet_satisi.js']) html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www',m),'utf8')+'</script></body>');
 html=html.replace('</body>',()=>'<script>'+fs.readFileSync(path.join(kok,'www','canli_guncelleme.js'),'utf8')+'</script></body>');
 // 26.12.2026: Açılış ekranı (dört görselden rastgele biri, en az 2 sn) — <body>'nin EN BAŞINDA; oyun arkasında yüklenir. Görseller docs/acilis/.
 if (!html.includes('\n<body>\n')) throw new Error('acilis_ekrani: <body> bulunamadı');

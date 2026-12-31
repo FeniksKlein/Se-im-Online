@@ -111,6 +111,8 @@
       return "bakanlik";
     }
     if (/^muzayede:/.test(t)) return "muzayede";
+    if (/^devlet satisi: .{1,80} artik senin!/.test(t)) return "sirket";
+    if (/^devlet satisi:/.test(t)) return "dsatis";
     // 27.11.2026: aday vitrini ve aday tanıtım lansmanları
     if (/aday vitrini|aday lansmani|aday tanitim lansmanina|lansmani bitti/.test(t)) return "aday";
     if (/\[genel merkez\]|genel merkez insaat fonu|genel merkezi (bronz|gumus|altin) donanim/.test(t)) return "gmerkez";
@@ -166,6 +168,7 @@
     banka:   { ad: "Bankaya git", ac: () => ekranAc(bankaEkrani), var: () => typeof bankaEkrani === "function" },
     salon:   { ad: "Oyun Salonu’na git", ac: () => SALON.ac(), var: () => !!window.SALON && SALON.varMi() },
     kursu:   { ad: "Kürsü’ye git", ac: () => ekranAc(() => kursuEkrani("bildirim")), var: () => typeof kursuEkrani === "function" },
+    dsatis:  { ad: "Devlet Satışı’na git", ac: () => DVS.ac(), var: () => !!window.DVS && DVS.acik() },
     muzayede:{ ad: "Müzayede’ye git", ac: () => ekranAc(muzayedeEkrani), var: () => typeof muzayedeEkrani === "function" },
     cicekci: { ad: "Çiçekçi’ye git", ac: () => CCK.ac({ gelen: 1 }), var: () => !!window.CCK && CCK.acik() },
     devir:   { ad: "Devir Teslim’e git", ac: () => DVT.ac(), var: () => !!window.DVT && DVT.varMi() },

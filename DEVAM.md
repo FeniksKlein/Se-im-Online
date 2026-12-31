@@ -5,6 +5,18 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-15 · DEVLET SATIŞI (Ercan: "Bunları kapatmak mı doğru olur yoksa ihale gibi satmak mı" → kuralı gördü, "Tamam yap")
+Bütün ortakları kalıcı engelli olan ya da hesabını silmiş 34 şirket sahipsizdi (22'si kendini silmiş, 12'si engelli); `banli_sirket_devir` aktif ortak olmadığı için devredemiyordu.
+- **Kural:** 7 gün bekleme → her akşam 20.00'de en çok 5 şirket, 24 saat açık artırma → 1. tur değerin %70'i, 2. tur %50'si, yine satılmazsa kapanır. Kişi başı 30 günde 1, aynı anda 1 teklif, şirket hakkı dolu olan ve eski sahiple bağlantılı (telefon, internet, davet, bedelsiz devir) alamaz. Ayarlar `oyun.dvs_ayar`.
+- **Taban hiçbir zaman tasfiye değerinin altına inmez:** yoksa alan kişi şirketi hemen kapatıp bedava para kazanırdı (Devletoglu: 130 bine alıp 510 bin almak mümkündü).
+- **Para:** yatırım kredisi yetiyorsa kapatılır; 3 günlük gider (en az 50.000 ₺) bırakılır, fazlası Hazine'ye. Satış bedelinden önce eski sahibin oyuncu bankasına açık kredisi ödenir. Sahip geri dönerse satış iptal olur, teklif ve alınan kasa geri verilir (`dvs_sahip_dondu`).
+- **Dokunulmaz:** hesabı açık olan kimsenin şirketi (uzun süredir girmeyen dahil), bankalar, halka açık ve hacizli şirketler.
+- **`ticaret_devir_kayit`'e yazılmaz:** tetiği satıcının cüzdanından devir vergisi keser. Kayıt `dvs_lot`, `dvs_teklif`, `ban_pay_devir` (tur `devlet_satisi`), `dvs_kapanan`.
+- **`dvs_takip.bekle = true`** olan sıraya girmez: Yetimler (#535) kasası 0 görünse de değeri var, Ercan'ın kararı bekleniyor.
+- **Sunucu:** `zz_20261231_devlet_satisi.sql`; canlı migration `devlet_satisi_1…4_20261231`, 17 işlevin özeti yerelle eşit; canlıda geri alınan deneme TAMAM. Cron `devlet-satisi`. Aç/kapa: Canlı Oyun Yönetimi › "Devlet Satışı".
+- **Ekran:** `www/devlet_satisi.js` (`window.DVS`): Ekonomi › Hemen işlem yap, arama, "Devlet satışı:" bildirimleri.
+- **Sınama:** `test/devlet_satisi_sinama.sql` (42, canlının yapı kopyasında, bütün tetiklerle), `test/devlet_satisi_arayuz.js` (320/390). `bildirim_merkezi_arayuz.js` "uyeler" hatası bu işten önce de vardı.
+
 ## 31.12.2026 — MAĞAZA › HİZMETLER SIRASI (yalnız sunucu; Ercan: "Parti geçmişi temizlemeyi ve görünüm değiştirmeyi … hizmetlerde en üste al")
 - `oyun.paketler.sira`: `party_history_reset` -2, `appearance_change` -1 (önce 34 ve 33). Sürüm yok, mağaza açılınca görünür. İki ürün de satışta (`aktif=true`). Kaynak dosyada da aynı numaralar.
 

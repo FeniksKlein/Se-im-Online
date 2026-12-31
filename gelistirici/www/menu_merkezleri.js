@@ -529,6 +529,7 @@
       (typeof window.isciSendikaEkrani==="function"?eTile("✊","İşçi sendikaları","Zam, grev, miting, uzlaşma","soMenuGit('isciSendikaEkrani')"):""),
       eTile("🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket, gazete, TV ve dergi","soMenuGit('ilanMeydaniEkrani')"),
       eTile("🔨","Müzayede Evi","Koleksiyon eserlerine pey ver","soMenuGit('muzayedeEkrani')"),
+      (window.DVS&&DVS.acik()?eTile("🏛️","Devlet Satışı","Sahipsiz kalan şirketler açık artırmada","soMenuGit('devletSatisEkrani')"):""),
       eTile("🤝","Ortaklık işlemleri","Davetler, ortaklık, hisse devri","soMenuGit('ortaklikEkrani')"),
       eTile("📋","İhaleye katıl","Kamu ihalesine teklif ver","soMenuGit('ihaleEkrani')")
     ]);
