@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-22 · TAVLAYA MASA SOHBETİ (Ercan: "Tavlaya da sohbet getir")
+- **Ne oldu:** tavlada adının yanındaki balon düğmesi artık masa sohbetini açar: yazma, geçmiş yazılar, 10 hazır söz, okunmadı sayısı, sessize alma. Rakibin yazısı 5 sn rakibin adının yerinde belirir (tahtanın önüne bir şey gelmez), dokununca sohbet açılır. Sohbet açıkken sıra gelirse yeşil "Sıra sende, 32 sn. Oyuna dön" çıkar.
+- **Kim görür:** yazıları yalnız iki oyuncu. Hazır söz ayrıca `kht_soz` ile gider; izleyiciler ve eski ekranlı rakip de görür (rakipte iki kez belirmez, `sozAl`). İzleyicide ve antrenmanda düğme eskisi gibi "Söz söyle".
+- **Sunucu DEĞİŞMEDİ:** `kht_masa_yaz` ve `kht_json.yazi` 29.12'den beri hazırdı (`zz_20261229_masa_yazisma.sql`). Maç bitince `yazi` null gelir, pencere yerini sonuca bırakır.
+- **Şikâyet:** yazıya dokununca `sikayet_et` (seyirci sohbetiyle aynı yol, "tavla masadaki yazışmada (masa N)") ve engelle.
+- **Aç/kapat:** okeyle ortak: `update oyun.kht_ayar set masa_yazi = false;` (tavlada düğme "Söz söyle"ye döner).
+- **Sınama:** `test/tavla_sohbet_arayuz.js` (320/360/390/430, yatay, klavye, yarım hamle bozulmaz, izleyici sızıntısı, kapatma); `kiraathane_arayuz.js`, `kiraathane_baglanti.js` TAMAM.
+
 ## 31.12.2026 — 2026.12.31-21 · MAKAM ODALARI: BAKANLAR, VALİ, BELEDİYE, İL BAŞKANI, MECLİS, KURUMLAR (Ercan: "Bakanlara makam odası gelmedi mi" → "Hemen hazırla yayına al. Ayrıca belediye başkanı vali il başkanları vs bunlara da makamlar oluştur görevlerine yakışır şekilde")
 - **26 oda:** 13 bakanlık + yeni kurulan bakanlık için genel oda; vali, belediye başkanı, il başkanı (partinin renginde), milletvekili, TBMM Başkanı, Yüksek Mahkeme, Merkez Bankası, Baro, büyükelçi, ticaret odası, sendika, dernek. Genel başkan ve yardımcılarının odası Parti Binası'nda olduğu için burada yok.
 - **Ekran:** `www/makam_odalari.js` (`window.MKO`, `makamOdalariAc(grup)`): Devlet › Makam odaları, Devlet › Hükümet kartı, "Makamların" altında "Resmî makam odam", oyuncu kartında "Resmî makamına git", Cumhurbaşkanlığı odalarının altında geçiş. Bölümler: Bakanlar, İller (il seçilir), Kurumlar, Dernekler (arama). Herkes gezer; makam sahibi kendi karakteriyle durur, boşsa "Makam boş". Sahibine "Makamındaki işler" (kendi masası, Görev Masası, randevu).
@@ -261,7 +269,7 @@ Ercan: "Kuaför hariç yayına al." Kuaför (8) YAPILMADI, 49 zaten canlıydı; 
 - **Kim görür:** masadakilerin yazısını yalnız masadakiler, seyircininkini yalnız seyirciler (oyun bitene kadar). Bilgisayara karşı masada yok. Oyun bitince okunur, yazılmaz.
 - **Denetim:** küfür, tehdit, nefret süzgeci; 3 sn'de bir, dakikada 10 yazı; susturulan yazamaz; yazıya dokununca şikâyet ve engelle. Moderatör ekranında "masadaki yazışma" diye görünür.
 - **Sunucu:** `sql/zz_20261229_masa_yazisma.sql` (canlı migration `masa_yazisma_kapali_20261229`, 29.12'de kapalı kurulmuştu; depoya 30.12'de eklendi). okey'den SONRA çalışır. **parti_oyunlari, alti_oyun, okey ya da kiraathane yeniden çalışırsa bu dosya da ardından çalıştırılmalı.**
-- **Aç/kapat:** `update oyun.kht_ayar set masa_yazi = true;` / `false` (kapatınca düğme telefonlardan kendiliğinden kalkar). Tavlanın sunucu tarafı (`kht_masa_yaz`, `kht_json.yazi`) hazır, EKRANI YOK.
+- **Aç/kapat:** `update oyun.kht_ayar set masa_yazi = true;` / `false` (kapatınca düğme telefonlardan kendiliğinden kalkar). Tavlanın ekranı 31.12.2026'da eklendi.
 - **Dar telefon:** 370 pikselin altında "?" düğmesi üst çubuktan kalkar, "Nasıl oynanır?" puan tablosu penceresindedir.
 - **Hâlâ kapalı:** `oyun.ok_ayar.seri13` (101'de 13'ten sonra 1 gelmez) sunucuda kapalı duruyor, `okey_kural.js` bunu bilmiyor; ekranı yazılmadan açılmasın.
 - **Test:** `masa_sohbet_sunucu.js`, `masa_sohbet_arayuz.js` (320-430 piksel, klavye, seyirci sızıntısı, kapatma); `okey_sunucu.js`, `okey_arayuz.js` 1-2-3 tek tek TAMAM (lobi sırasını denetleyen satır azinlik eklendiğinden beri eski; üç bölüm aynı anda çalıştırılmaz).
