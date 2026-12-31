@@ -1,0 +1,2 @@
+psql:/home/claude/oyun/gelistirici/test/parti_binasi_sinama.sql:11: ERROR:  duplicate key value violates unique constraint "partiler_pkey"
+DETAIL:  Key (id)=(900) already exists.

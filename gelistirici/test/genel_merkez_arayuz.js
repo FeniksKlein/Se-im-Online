@@ -176,7 +176,7 @@ const shot = process.argv[2];
 
     // 6) Parti sayfası kartı, menü, bildirim rotası
     await page.evaluate(() => { calls.length = 0; ekranAc(() => partiDetay(1)); });
-    await page.waitForSelector('#gmzParti .gmz-svg');
+    await page.waitForSelector('#gmzParti :is(.gmz-svg,.pbn-kc)');
     assert.match(await page.textContent('#gmzParti'), /CYP Genel Merkezi/, et('parti sayfası kartı'));
     assert.equal(await page.$$eval('.m2-gm', x => x.length), 0, et('eski kampanya kartı çizilmiyor'));
     assert.ok(await page.$eval('#gmzParti', el => el.getBoundingClientRect().right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1), et('parti sayfası kartı taşmıyor'));

@@ -225,7 +225,12 @@
   }
 
   /* ------------------------------------------------ EKRAN */
+  /* 31.12.2026: yeni Parti Binası (parti_binasi.js) açıksa önce o; kapalıysa ya da hata verirse bu ekran. */
   function ekran(pid) {
+    if (window.PBN) return PBN.ekran(pid).then(function (a) { if (!a) return eskiEkran(pid); }, function () { return eskiEkran(pid); });
+    return eskiEkran(pid);
+  }
+  function eskiEkran(pid) {
     css(); S.onK = null; S.onP = null;
     if (typeof iskelet === 'function') iskelet('Genel Merkez', '<div class="yukleniyor">Yükleniyor…</div>', { geri: true });
     return rpc('genel_merkez_panel', { p_parti: pid == null ? null : +pid }).then(ciz)
@@ -279,8 +284,9 @@
   function fonKart(v) {
     var f = v.fon || {}, sn = v.kademe.sonraki, pa = v.parti, ls = f.liste || [];
     var h = '<div class="kart gmz-form" id="gmzFon"><h3 class="gmz-bas">İnşaat fonu ve bağışçılar</h3>' +
-      '<div class="gmz-fon">' + esc(tl(f.bakiye)) + '</div><p class="alt" style="margin:0">Fon yalnız genel merkez inşaatına harcanır. Bugüne kadar ' + n(f.bagisci) + ' kişi toplam ' + esc(tl(f.toplam)) + ' bağışladı.' + (n(f.benim) ? ' Senin bağışın: <b>' + esc(tl(f.benim)) + '</b>.' : '') + '</p>';
-    if (sn) h += '<label for="gmzBTut">Bağış tutarı (₺)</label><input id="gmzBTut" type="number" inputmode="numeric" min="100" max="10000000" step="100" placeholder="Örn. 25000">' +
+      '<div class="gmz-fon">' + esc(tl(f.bakiye)) + '</div><p class="alt" style="margin:0">Fon yalnız genel merkez binasına ve odalarına harcanır. Bugüne kadar ' + n(f.bagisci) + ' kişi toplam ' + esc(tl(f.toplam)) + ' bağışladı.' + (n(f.benim) ? ' Senin bağışın: <b>' + esc(tl(f.benim)) + '</b>.' : '') + '</p>';
+    var binaAcik = !!(window.PBN && window.UZAKTAN && UZAKTAN.durum && UZAKTAN.durum.moduller && UZAKTAN.durum.moduller.parti_binasi); /* 31.12: odalar da fondan ödenir; son kademede fon açık kalır */
+    if (sn || binaAcik) h += '<label for="gmzBTut">Bağış tutarı (₺)</label><input id="gmzBTut" type="number" inputmode="numeric" min="100" max="10000000" step="100" placeholder="Örn. 25000">' +
       '<div class="gmz-hizli"><button type="button" data-gmzb="10000">10 bin</button><button type="button" data-gmzb="50000">50 bin</button><button type="button" data-gmzb="250000">250 bin</button></div>' +
       '<div class="hata-metin" id="gmzBHata"></div><button type="button" class="btn altin" id="gmzBOk">' + esc(pa.kisa) + ' inşaat fonuna bağışla</button>' +
       '<p class="kucuk" style="margin:8px 0 0">Bağış cüzdanından düşer. Mağazadaki Genel Merkez Kampanyası da bu fonu büyütür; mağazadan katkı verenler listede <b class="gmz-sari">sarı</b> görünür.</p>';
@@ -343,7 +349,7 @@
       h += '<div class="gmz-hedef"><div class="ust"><span>' + esc(pr.sonraki_ad) + ' için</span><b>' + n(pr.katki) + ' / ' + n(pr.sonraki) + ' katkı</b></div><div class="gmz-cubuk"><i style="width:' + Math.max(3, o) + '%;background:' + TRIM[Math.min(3, s + 1)] + '"></i></div></div>';
     } else h += '<p style="margin:10px 0 0;font-size:15px"><b>En üst donanıma ulaşıldı</b> · ' + n(pr.katki) + ' katkı</p>';
     if (pr.urun_acik) {
-      h += '<p class="kucuk" style="margin:8px 0 0">Her katkı inşaat fonuna ' + tl(pr.tutar) + ' koyar (bina tamamlandıysa parti kasasına); donanım kazanıldığında bütün üyelere rozet verilir.</p>';
+      h += '<p class="kucuk" style="margin:8px 0 0">Her katkı inşaat fonuna ' + tl(pr.tutar) + ' koyar; donanım kazanıldığında bütün üyelere rozet verilir.</p>';
       if (v.uyeyim && g('magazaEkrani')) h += pr.katki_verebilir ? '<button type="button" class="btn altin" id="gmzMagaza" style="margin-top:10px">Mağazada Genel Merkez Kampanyası</button>'
         : '<div class="gmz-not">Katkı verebilmek için hesabın en az ' + n(pr.hesap_gun) + ' günlük olmalı.</div>';
     } else h += '<div class="gmz-not">Genel Merkez Kampanyası yakında mağazada. O zamana kadar donanımları yukarıdan önizleyebilirsin.</div>';
@@ -439,7 +445,7 @@
   /* ------------------------------------------------ girişler */
   function partiKart(v) {
     var p = n(v.prestij.seviye), pa = v.parti;
-    return '<button type="button" class="gmz-pkart p' + p + '" id="gmzParti"><span class="k">' + bina(v.kademe.no, p, pa.renk, pa.kisa) + '</span><span class="alt"><span class="orta"><b>' + esc(pa.kisa) + ' Genel Merkezi</b>' +
+    return '<button type="button" class="gmz-pkart p' + p + '" id="gmzParti"><span class="k">' + (window.PBN ? PBN.kart(v.kademe.no, pa.renk) : bina(v.kademe.no, p, pa.renk, pa.kisa)) + '</span><span class="alt"><span class="orta"><b>' + esc(pa.kisa) + ' Genel Merkezi</b>' +
       '<small>' + esc(v.kademe.ad) + (p ? ' · ' + esc(PRESTIJ[p]) : '') + (v.sehir ? ' · ' + esc(v.sehir.ad) : '') + '</small></span><span class="ok" aria-hidden="true">›</span></span></button>';
   }
   if (typeof partiDetay === 'function' && !partiDetay._gmz) {
@@ -453,7 +459,7 @@
         var ilk = kok.querySelector('.kart'), kap = document.createElement('div'); kap.innerHTML = partiKart(v);
         var el = kap.firstChild;
         if (ilk && ilk.parentNode) ilk.parentNode.insertBefore(el, ilk.nextSibling); else kok.appendChild(el);
-        el.onclick = function () { ac(function () { S.onK = null; S.onP = null; if (typeof iskelet === 'function') iskelet('Genel Merkez', '<div class="yukleniyor">Yükleniyor…</div>', { geri: true }); ciz(v); }); };
+        el.onclick = function () { ac(function () { ekran(+id); }); }; if (window.PBN) PBN.hazirla(el);
       } catch (_) {}
       return r;
     };
@@ -462,6 +468,6 @@
     window.partiDetay = partiDetay = yeniParti;
   }
 
-  window.gmzEkrani = ekran;
+  window.gmzEkrani = ekran; window.gmzEski = eskiEkran;
   window.genelMerkezAc = function (pid) { ac(function () { ekran(pid); }); };
 })();

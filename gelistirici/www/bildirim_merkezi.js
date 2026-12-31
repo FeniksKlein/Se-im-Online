@@ -98,6 +98,8 @@
     // 22.12.2026: Dernek Merkezi bildirimleri
     if (/dernekler [›>] kampanyalar/.test(t)) return "dkampanya";
     if (/dernekler ekranindan 72 saat|dernekler [›>] .{1,120}[›>] (gundem|yayinlar)|yonetim kurulu teklifini kabul|yonetim kurulundaki gorevin guncellendi|imza kampanyan? /.test(t)) return "dernek";
+    // 31.12.2026: Parti Binası (oda inşaatı, bağış hedefi, buluşma)
+    if (/genel merkezinde .{2,40} (insaati basladi|acildi|buyudu)|genel merkez [›>] |bagis hedefini tamamladi|^[“"].{1,90}[”"] bulusmasi iptal edildi|\(arayan: [^)]*\)$/.test(t)) return "gmerkez";
     if (/meclis arastirma/.test(t)) return "m_arastirma";
     // 27.10.2026: bakanlık masası bildirimleri
     if (/^bakanlik: /.test(t)) {

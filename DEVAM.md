@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-9 · PARTİ BİNASI, 1. ADIM — Ercan ön izlemeyi gördü, "Yayına al" dedi
+Genel Merkez ekranı artık içi görünen bina. **2. adım sırada:** `myk, gby, basin, hukuk, arge, akademi, genclik, muze` odalarının içi. Katalogda `acik=false` ("Yakında"): önerilir, yapılamaz, para alınmaz. İçi hazır olan oda `update oyun.gmo_katalog set acik=true where kod=...` ile açılır.
+- **Çalışan 10 oda:** `karsilama`, `gb` (hazır gelir), `lokal` (masalar ayrı sohbet, kanal `oda:lokal-N`), `konferans` ve `teras` (yer ayırt, söz iste; kanal `oda:konferans`, `oda:teras`; teras seçim gecesi 21.30–01.00 herkese açık), `secim`, `medya` (pano %3/5/8), `mali` (bağış hedefi, gelir gider), `cagri`, `garaj` (parti kasasından otobüs %20/35/50).
+- **Kurallar:** oda hakkı kademeye göre 4/8/12/16 + ek kat başına 2 (en çok 2; 1,5 ve 3 milyon ₺). Bedel ×1 / ×1,6 / ×3; süre 24/48/72 saat; aynı anda 3 inşaat. Para önce `gm_fon`, eksiği parti kasası. El verme günde bir, süre en çok yarıya iner. Haftalık gider %2, pazartesi 12.00 (ilk hafta yok); ödenmezse oda `kapali` olur, silinmez. Para oy, delege, makam vermez; yalnız gerçek parayla açılan oda yok.
+- **Ön izlemeden farkı:** Garaj 700.000 → 250.000 ₺, indirim 5/8/12 → 20/35/50 (eski hâli kendini çıkarmıyordu).
+- **Fon:** modül açıkken en büyük kademede de bağış alır (`genel_merkez_bagis`, `m2_gm_uygula` yamalı).
+- **Sunucu:** `zz_20261231_parti_binasi.sql` (`gmo_*` tablolar ve yardımcılar, `gm_*` çağrılar); canlı migration `parti_binasi_1a…1d_20261231`, 58 işlevin özeti yerelle eşit. Cron `parti-binasi` (dakikada bir, `oyun.gmo_tick`). Aç/kapa: Canlı Oyun Yönetimi › "Parti Binası"; kapalıyken eski ekran.
+- **İstemci:** `www/parti_binasi.js` (`window.PBN`); `genel_merkez.js` önce ona sorar, eski ekran `gmzEski`. Görseller `docs/bina/`, çizim kaynağı `gelistirici/bina/OKU.md`.
+- **Sınama:** `test/parti_binasi_sinama.sql` (75), `test/parti_binasi_arayuz.js` (320/390/430, tohum `parti_binasi_tohum.sql`).
+
 ## 31.12.2026 — 2026.12.31-8 · OYUNCU ÖNERİLERİ 2 (11, 13, 14) — Ercan onayladı ("Yayına al")
 Sırada yalnız 17 Genelkurmay var: **kapalı kurulacak, ekranları Ercan'a gösterilmeden açılmayacak.**
 - **11 Avukata genel vekâlet** (Adliye › Avukatlar): sunucusu 27.12'de kurulmuş, depoda yoktu; artık `zz_20261231_oyuncu_onerileri_2.sql` içinde. Ekran `on3VekaletEkrani`. Müvekkile kişisel dava açılınca avukat kendiliğinden vekil olur (`tg_genel_vekalet_dava`); engel, çıkar çatışması ya da kurum davası varsa yalnız haber gider. Aç/kapa: `oyun.hukuk_ayar.genel_vekalet_acik`.
