@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-16 · MAĞAZANIN EN ÜSTÜNDE "MAĞAZAYA YENİ GELDİ" (Ercan: "Oyuncular … bunu bilemiyorlar", "Mağazaya en üste … koysak nasıl olur" → görüntüyü gördü, "Yayına al")
+Görünüm değiştirme ve parti geçmişi temizleme satıştaydı ama hiç satılmamıştı; Hizmetler listesinde, sayfanın altındaydılar.
+- **Ekran:** `magaza.js` `yeniBolum / yeniHtml`: iki kutu, kampanya şeridinin üstünde. Bölümde olan ürün Hizmetler'de yinelenmez; bölüm kapanınca oraya döner. Hakkı olan aynı kutudan "Kullan" der.
+- **Boşa satış yok:** ücretsiz görünüm hakkı olana "Ücretsiz değiştir", karakteri olmayana "Karakter oluştur", eski partisi olmayana düğme yok. Seçim kilidinin tarihi kutuda yazar.
+- **Ayar sunucuda:** `oyun.uygulama_ayar` `magaza_yeni` (`acik`, `baslik`, `urunler`, `bit` = 01.02.2027 00.00). Kapatma: `update oyun.uygulama_ayar set deger = deger || '{"acik":false}' where anahtar='magaza_yeni';` Bölüm şimdilik yalnız bu iki hakkı çizebilir (`gorunum_degis`, `parti_gecmis_sil`).
+- **Başlıkta "fırsat" yok:** fiyatta indirim olmadığı için.
+- **Sunucu:** `zz_20261231_magaza_yeni_gelenler.sql`; canlı migration `magaza_yeni_gelenler_20261231` (`magaza_durum`'a `yeni` alanı).
+- **Bekleyen:** oyunculara oyun içi bildirim önerildi, Ercan'ın onayı alınmadan gönderilmez.
+- **Sınama:** `test/magaza_yeni_gelenler_arayuz.js` (390/360/320). `magaza_paket2_arayuz` bu işten önce de kalıyordu.
+
 ## 31.12.2026 — 2026.12.31-15 · DEVLET SATIŞI (Ercan: "Bunları kapatmak mı doğru olur yoksa ihale gibi satmak mı" → kuralı gördü, "Tamam yap")
 Bütün ortakları kalıcı engelli olan ya da hesabını silmiş 34 şirket sahipsizdi (22'si kendini silmiş, 12'si engelli); `banli_sirket_devir` aktif ortak olmadığı için devredemiyordu.
 - **Kural:** 7 gün bekleme → her akşam 20.00'de en çok 5 şirket, 24 saat açık artırma → 1. tur değerin %70'i, 2. tur %50'si, yine satılmazsa kapanır. Kişi başı 30 günde 1, aynı anda 1 teklif, şirket hakkı dolu olan ve eski sahiple bağlantılı (telefon, internet, davet, bedelsiz devir) alamaz. Ayarlar `oyun.dvs_ayar`.
