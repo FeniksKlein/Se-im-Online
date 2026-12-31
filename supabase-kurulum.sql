@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2026.12.31-24', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2026.12.31-25', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -157700,7 +157700,7 @@ begin
   for o in select * from oyun.yms_oylama x where not x.iptal and not x.sonuc and x.bas <= t order by x.id for update skip locked loop
     if not o.acilis_bildirildi then
       if t < o.bit then
-        perform oyun.ye_aktife_bildir(format('🛡️ %s oylaması başladı! Sana en çok yardımcı olan moderatöre görev koduyla oy ver. 1 oy hakkın var. Gündem''in üstündeki karta dokun; kartı görmüyorsan oyunu tamamen kapatıp yeniden aç. Sonuç %s''te açıklanacak.', o.ad, to_char(o.bit at time zone 'Europe/Istanbul', 'HH24:MI')), t);
+        perform oyun.ye_aktife_bildir(format('🛡️ %s oylaması başladı! Sana en çok yardımcı olan moderatöre görev koduyla oy ver. 1 oy hakkın var. Gündem''in üstündeki karta dokun; kartı görmüyorsan oyunu tamamen kapatıp yeniden aç. Oylama %s''de bitiyor.', o.ad, to_char(o.bit at time zone 'Europe/Istanbul', 'DD.MM HH24:MI')), t);
       end if;
       update oyun.yms_oylama set acilis_bildirildi = true where id = o.id;
     end if;
