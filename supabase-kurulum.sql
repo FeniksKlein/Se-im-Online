@@ -146496,9 +146496,9 @@ alter table oyun.parti_gecmis_temizlik enable row level security;
 revoke all on oyun.parti_gecmis_temizlik from public, anon, authenticated;
 
 insert into oyun.paketler(urun_id, ad, miktar, sira, tur, gun, hak, aciklama, fiyat, aktif) values
-  ('secimonline.appearance_change', 'Görünüm Değiştirme', 0, 33, 'jeton', 0, 'gorunum_degis',
+  ('secimonline.appearance_change', 'Görünüm Değiştirme', 0, -1, 'jeton', 0, 'gorunum_degis',
    'Karakterinin yüzünü, tenini, saçını, sakalını ve göz rengini bir kez yeniden seçersin. Cinsiyet değişmez; kıyafetlerin ve eşyaların sende kalır.', '₺79,99', false),
-  ('secimonline.party_history_reset', 'Parti Geçmişini Temizleme', 0, 34, 'jeton', 0, 'parti_gecmis_sil',
+  ('secimonline.party_history_reset', 'Parti Geçmişini Temizleme', 0, -2, 'jeton', 0, 'parti_gecmis_sil',
    'Eski partilerin oyuncu kartında ve özgeçmişinde görünmez. Şimdiki partin ve görevlerin kalır; özgeçmişinde "Parti geçmişi temizlendi" notu çıkar. Adayken ve seçim sürecinde kullanılamaz.', '₺149,99', false)
 on conflict (urun_id) do update set ad = excluded.ad, sira = excluded.sira, tur = excluded.tur, hak = excluded.hak, aciklama = excluded.aciklama;
 
