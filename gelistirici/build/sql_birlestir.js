@@ -835,7 +835,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 31.12.2026: Valilik önce teklif olarak gider (vali_teklif). vali_gorevlendir, vali_durum, vali_havuz_oto_donus_tick ve bekleyen_islerim_asil'i yamalar; öneri paketlerinden SONRA.
   'zz_20261231_vali_teklif.sql',
   // 31.12.2026: Makam odaları (yalnız okur)
-  'zz_20261231_makam_odalari.sql'];
+  'zz_20261231_makam_odalari.sql',
+  // 31.12.2026: Oyun Salonu şikâyetlerinde önü arkası. alti_oyun, okey ve masa_yazisma'dan SONRA: yo_hata ve mod_salon_liste'nin son hâli, yo_gonder'i yamalar.
+  'zz_20261231_salon_sikayet_baglam.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

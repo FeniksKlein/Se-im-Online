@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-24 · OYUN SALONU ŞİKÂYETİNDE ÖNÜ ARKASI (Ercan: "Önü arkası ne mesajın sorunun falan oyunlarda anlaşılmıyor" → görüntüyü gördü, "Al")
+- **Neden:** süzgeç durdurduğu yazının turunu ve hanesini kaydetmiyordu; kartta yalnız yazı ve oda numarası vardı.
+- **Şimdi kartta:** "Oyuncudan istenen" (harf ve hane, madde, iki kelime, gizli kelime, liderin sözü…), süzgecin nedeni, oyuncunun o turda yazdıkları, ötekilerin yazdıkları, Manşet'te yandaki çizim, sohbette 8 önceki ve 8 sonraki yazı. Aynı yazı tekrarlandıysa "(2 kez)". Süzgeç sekmesinde de yeri yazar.
+- **Sunucu:** `zz_20261231_salon_sikayet_baglam.sql` = `migrations/20261231_salon_sikayet_baglam.sql`; canlı migration `salon_sikayet_baglam_20261231` (8 işlevin özeti yerelle eşit). `oyun.osk_an(osk)` tek kaynak; açık şikâyette canlı okunur, açılışta ve kararda `osk.an`'a yazılır (`osk_an_yaz` tetikleyicisi; hata verse de hamle ve karar geçer). `yo_suzgec.tur_no`, `hane`. `yo_hata` 6 parametreli oldu, 5'li ona yönlenir. **alti_oyun, okey ya da masa_yazisma yeniden çalışırsa bu dosya da ardından çalıştırılmalı.**
+- **Eski kayıtlar:** tur ve kesin bilinen haneler dolduruldu (bilinmeyen boş).
+- **Karar bekleyen:** "Fethullah" İsim listesinde (`yo_liste` kat 0) geçerli, süzgeç ise nefret sayıyor; Ercan'a soruldu, değiştirilmedi. Süre bitince kendiliğinden giden kâğıt durdurulan yazıyı bir kez daha sayıyor.
+- **Sınama:** `test/salon_sikayet_baglam_sunucu.js` (yedi oyun ve seyirci sohbeti, oda silinince), `masa_sohbet_sunucu.js` TAMAM; ekran 390/320.
 ## 31.12.2026 — 2026.12.31-23 · HATA KAYDI BÜTÜN EKRANLARDA, DEVRALMA KONUŞMASI 280 HARF (Ercan: "Düzelt yayına al")
 - **Neden:** `oyun.istemci_hata` yalnız Halk Hareketleri ekranından doluyordu; başka ekran çökünce haber gelmiyordu. Önceki sürümlerde bu tablonun boş olması "hata yok" demek DEĞİLDİ.
 - **Şimdi:** `www/hata_kaydi.js` (`window.HATAK`, `<head>`'de) yakalanmamış çökmeleri, `hataCevir`'den geçen teknik hataları, bozuk sunucu işlevlerini (P0001 dışı kod) ve Android'de 4 sn'yi aşan donmayı yazar. `ekran` sütunu türle başlar: `cokme:`, `yakalanan:`, `sunucu:`, `donma:`. `tarayici` sütunu sürümle başlar.
