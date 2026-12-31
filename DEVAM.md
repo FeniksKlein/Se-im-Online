@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — 2027.01.01-1 · OYUN SALONU ŞİKÂYETİNDE ÖNÜ ARKASI (Ercan: "Önü arkası ne mesajın sorunun falan oyunlarda anlaşılmıyor" → görüntüyü gördü, "Al")
+- **Neden:** süzgeç durdurduğu yazının turunu ve hanesini kaydetmiyordu; kartta yalnız yazı ve oda numarası vardı.
+- **Şimdi kartta:** "Oyuncudan istenen" (harf ve hane, madde, iki kelime, gizli kelime, liderin sözü…), süzgecin nedeni, oyuncunun o turda yazdıkları, ötekilerin yazdıkları, Manşet'te yandaki çizim, sohbette 8 önceki ve 8 sonraki yazı. Aynı yazı tekrarlandıysa "(2 kez)". Süzgeç sekmesinde de yeri yazar.
+- **Sunucu:** `zz_20261231_salon_sikayet_baglam.sql` = `migrations/20261231_salon_sikayet_baglam.sql`; canlı migration `salon_sikayet_baglam_20261231` (8 işlevin özeti yerelle eşit). `oyun.osk_an(osk)` tek kaynak; açık şikâyette canlı okunur, açılışta ve kararda `osk.an`'a yazılır (`osk_an_yaz` tetikleyicisi; hata verse de hamle ve karar geçer). `yo_suzgec.tur_no`, `hane`. `yo_hata` 6 parametreli oldu, 5'li ona yönlenir. **alti_oyun, okey ya da masa_yazisma yeniden çalışırsa bu dosya da ardından çalıştırılmalı.**
+- **Eski kayıtlar:** tur ve kesin bilinen haneler dolduruldu (bilinmeyen boş).
+- **Karar bekleyen:** "Fethullah" İsim listesinde (`yo_liste` kat 0) geçerli, süzgeç ise nefret sayıyor; Ercan'a soruldu, değiştirilmedi. Süre bitince kendiliğinden giden kâğıt durdurulan yazıyı bir kez daha sayıyor.
+- **Sınama:** `test/salon_sikayet_baglam_sunucu.js` (yedi oyun ve seyirci sohbeti, oda silinince), `masa_sohbet_sunucu.js` TAMAM; ekran 390/320.
 ## 31.12.2026 — 2026.12.31-25 · YILIN MODERATÖRÜ OYLAMASI (Ercan ön izlemeyi gördü: "Yayına al oyuna")
 - **Ne:** 13 moderatör yalnız görev koduyla (G-01…G-13) listelenir; herkes tek kişiye oy verir, oy değişmez. Oy sayıları anket gibi canlı ve herkese açık. Kapanış ve sonuç 01.01.2027 22.00 (önce 31.12 23.45 idi; Ercan 22.33'te uzattı).
 - **Gizlilik (Ercan: "nickleri, masa adı yazmasın, sadece G-12"):** sunucu moderatör için yalnız `kod, oy, kazandi` döndürür. Ad, masa, rütbe yok. Kazanana profil rozeti VERİLMEZ (kim olduğunu açık ederdi); yalnız kendisine bildirim, haberde yalnız kod.
