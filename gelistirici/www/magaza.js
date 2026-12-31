@@ -114,6 +114,7 @@
   .mg-store .mg-fiyat.btn.ikinci{background:rgba(32,123,255,.13) !important;color:#8fbeff !important;border-color:rgba(84,151,255,.28) !important;box-shadow:none}
   .mg-store .mg-fiyat:disabled{opacity:.82;cursor:not-allowed}
   .mg-store .mg-sahip{font-size:12.5px;text-align:right}
+  .mg-store .mg-yakinda{color:var(--mut)}
   .mg-store .mg-etiket{font-size:11px;padding:3px 8px}
   .mg-store .mg-vitrin{border-radius:22px;padding:19px 18px 17px;margin-bottom:13px}
   .mg-store .mg-vitrin h2{font-size:21px;line-height:1.25;letter-spacing:-.4px}
@@ -412,6 +413,9 @@
     if (!p.alinabilir) return `<span class="mg-sahip">Alındı</span>`;
     const u = URUN.find(x => x.identifier === p.urun_id);
     if (u) return `<button class="btn altin mg-fiyat" data-urun="${e(p.urun_id)}">${e(u.priceString)}</button>`;
+    // 31.12.2026: App Store ürünü göndermiyorsa (onay bekliyor) basılamayan fiyat yerine açıklama; onay gelince düğme kendiliğinden açılır.
+    // Hiç ürün gelmediyse (bağlantı, mağaza hatası) eskisi gibi gri fiyat kalır.
+    if (URUN.length && yerel() && window.Capacitor && window.Capacitor.getPlatform() === "ios") return `<span class="mg-sahip mg-yakinda">iPhone'da yakında</span>`;
     return `<button class="btn ikinci mg-fiyat" disabled title="Satın alma telefondaki uygulamada">${e(p.fiyat || "—")}</button>`;
   }
   /* ---------- Yeni gelenler (31.12.2026): başlık, ürünler ve bitiş sunucudan (oyun.uygulama_ayar 'magaza_yeni') ---------- */

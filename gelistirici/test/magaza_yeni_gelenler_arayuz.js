@@ -49,6 +49,13 @@ const TIP = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image
     assert.match(await metin(), /13 Ocak gecesinden sonra/); assert.equal(await p.$$eval('#mgGorunum', l => l.length), 1); assert.equal(await p.$$eval('#mgGecmis', l => l.length), 1); await cek('4_hak');
     await p.evaluate(() => { KRKE.ac = x => { window.__ac = x; }; }); await p.$eval('#mgGorunum', x => x.click()); await p.waitForFunction(() => window.__ac === 'yenile');
     await p.$eval('#mgGecmis', x => x.click()); await p.waitForSelector('#mgGecmisOnay'); await p.$eval('#mgGecmisOnay', x => x.click()); await p.waitForFunction(() => calls.some(x => x.ad === 'parti_gecmis_temizle'));
+    // App Store'da onay bekleyen ürün: iPhone'da "yakında", basılacak düğme yok; öbür ürünler satışta. Android ve hiç ürün gelmemesi eskisi gibi.
+    const gelen = (pl, ids) => p.evaluate(async ([pl, ids]) => { window.Capacitor = { getPlatform: () => pl }; ODEME.urunler = async l => l.filter(x => ids.includes(x)).map(x => ({ identifier: x, priceString: '₺1' })); await magazaEkrani(); }, [pl, ids]);
+    const YK = ['secimonline.party_history_reset', 'secimonline.appearance_change'], OB = ['secimonline.politics_card_30d', 'secimonline.cash_60000', 'secimonline.username_change'];
+    await ac(Y()); await gelen('ios', OB); assert.equal(await p.$$eval('#mgYeni .mg-yakinda', l => l.length), 2); assert.equal(await p.$('#mgYeni button.mg-fiyat'), null); assert.equal(await p.$$eval('[data-urun]', l => l.length), 3); assert.ok(await tasma(), 'yakında taşma ' + gen); await cek('5_iphone_yakinda');
+    await gelen('ios', [...YK, ...OB]); assert.equal(await p.$('.mg-yakinda'), null); assert.equal(await p.$$eval('#mgYeni [data-urun]', l => l.length), 2);
+    await gelen('android', OB); assert.equal(await p.$('.mg-yakinda'), null); assert.equal(await p.$$eval('#mgYeni button.mg-fiyat:disabled', l => l.length), 2);
+    await gelen('ios', []); assert.equal(await p.$('.mg-yakinda'), null);
     assert.deepEqual(hata, []); await p.close();
   }
   await b.close(); console.log('magaza_yeni_gelenler_arayuz TAMAM');

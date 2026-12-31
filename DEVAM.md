@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-18 · IPHONE'DA ONAY BEKLEYEN ÜRÜN "IPHONE'DA YAKINDA" (Ercan: "Cevabı gönder yazıyı yayına al")
+- **Neden:** `party_history_reset` ve `appearance_change` App Store'da 31.12 15.42'de "Waiting for Review". App Store ürünü göndermediği için iPhone'da gri, basılamayan fiyat görünüyordu (Destek #4362).
+- **Ekran:** `magaza.js` `fiyatDugme`: iPhone'da öbür ürünler gelmiş ama bu ürün gelmemişse gri fiyat yerine "iPhone'da yakında". Onay gelince düğme kendiliğinden açılır, yapılacak iş yok. Hiç ürün gelmezse, Android'de ve web'de eskisi gibi.
+- **Sunucu:** değişiklik yok. **Sınama:** `test/magaza_yeni_gelenler_arayuz.js`.
+
 ## 31.12.2026 — 2026.12.31-16 · MAĞAZANIN EN ÜSTÜNDE "MAĞAZAYA YENİ GELDİ" (Ercan: "Oyuncular … bunu bilemiyorlar", "Mağazaya en üste … koysak nasıl olur" → görüntüyü gördü, "Yayına al")
 Görünüm değiştirme ve parti geçmişi temizleme satıştaydı ama hiç satılmamıştı; Hizmetler listesinde, sayfanın altındaydılar.
 - **Ekran:** `magaza.js` `yeniBolum / yeniHtml`: iki kutu, kampanya şeridinin üstünde. Bölümde olan ürün Hizmetler'de yinelenmez; bölüm kapanınca oraya döner. Hakkı olan aynı kutudan "Kullan" der.
