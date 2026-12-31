@@ -12,7 +12,7 @@ Görünüm değiştirme ve parti geçmişi temizleme satıştaydı ama hiç sat�
 - **Ayar sunucuda:** `oyun.uygulama_ayar` `magaza_yeni` (`acik`, `baslik`, `urunler`, `bit` = 01.02.2027 00.00). Kapatma: `update oyun.uygulama_ayar set deger = deger || '{"acik":false}' where anahtar='magaza_yeni';` Bölüm şimdilik yalnız bu iki hakkı çizebilir (`gorunum_degis`, `parti_gecmis_sil`).
 - **Başlıkta "fırsat" yok:** fiyatta indirim olmadığı için.
 - **Sunucu:** `zz_20261231_magaza_yeni_gelenler.sql`; canlı migration `magaza_yeni_gelenler_20261231` (`magaza_durum`'a `yeni` alanı).
-- **Bekleyen:** oyunculara oyun içi bildirim önerildi, Ercan'ın onayı alınmadan gönderilmez.
+- **-17 (Ercan: "Gönder"):** "Mağazaya…" ile başlayan bildirimde "Mağazaya git" düğmesi (`bildirim_merkezi.js` rota `magaza`). Bildirim telefonu çaldırmaz: metnin başı `oyun.push_ayar.dusuk_oncelik` kalıbına eklendi. Son 7 günde giren, engelli olmayan oyunculara bir kez gönderildi; **tekrar gönderme.**
 - **Sınama:** `test/magaza_yeni_gelenler_arayuz.js` (390/360/320). `magaza_paket2_arayuz` bu işten önce de kalıyordu.
 
 ## 31.12.2026 — 2026.12.31-15 · DEVLET SATIŞI (Ercan: "Bunları kapatmak mı doğru olur yoksa ihale gibi satmak mı" → kuralı gördü, "Tamam yap")
