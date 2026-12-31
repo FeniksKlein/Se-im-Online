@@ -5,8 +5,8 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
-## 31.12.2026 — 2026.12.31-24 · YILIN MODERATÖRÜ OYLAMASI (Ercan ön izlemeyi gördü: "Yayına al oyuna")
-- **Ne:** 13 moderatör yalnız görev koduyla (G-01…G-13) listelenir; herkes tek kişiye oy verir, oy değişmez. Oy sayıları anket gibi canlı ve herkese açık. Kapanış ve sonuç 31.12 23.45.
+## 31.12.2026 — 2026.12.31-25 · YILIN MODERATÖRÜ OYLAMASI (Ercan ön izlemeyi gördü: "Yayına al oyuna")
+- **Ne:** 13 moderatör yalnız görev koduyla (G-01…G-13) listelenir; herkes tek kişiye oy verir, oy değişmez. Oy sayıları anket gibi canlı ve herkese açık. Kapanış ve sonuç 01.01.2027 22.00 (önce 31.12 23.45 idi; Ercan 22.33'te uzattı).
 - **Gizlilik (Ercan: "nickleri, masa adı yazmasın, sadece G-12"):** sunucu moderatör için yalnız `kod, oy, kazandi` döndürür. Ad, masa, rütbe yok. Kazanana profil rozeti VERİLMEZ (kim olduğunu açık ederdi); yalnız kendisine bildirim, haberde yalnız kod.
 - **Kurallar:** hesap en az 24 saatlik, cihaz başına bir kişi (`ye_cihazlar`), moderatör kendine oy veremez, kapatılmış hesabın oyu sayılmaz, eşitlikte ödül paylaşılır.
 - **Sunucu:** `zz_20261231_yilin_moderatoru.sql` = `migrations/20261231_yilin_moderatoru.sql`; canlı migration `yilin_moderatoru_20261231`; tablolar `oyun.yms_oylama, yms_aday, yms_oy`; dakikalık iş `zamanlayici_adim` 'yilin_moderatoru'. **Açmak:** `select oyun.yms_baslat('bitiş zamanı');` **Kapatmak:** `update oyun.yms_oylama set iptal = true where yil = 2026;`
