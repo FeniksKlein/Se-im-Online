@@ -59,7 +59,7 @@ const SINIF = [
   ['Parti sözcülüğü göreviniz sona erdi. Yeni davalarda parti adına temsil yetkiniz bulunmuyor.', 'ozel', 'adliye'],
   ['Cumhurbaşkanı Yardımcısı Ece: NATO Zirvesi Öncesi Kulis (#2). Yanıtını Devlet > Hükümet bölümünden ver.', 'acil', 'devlet'],
   ['İstanbul Belediyesi kur_fabrika ruhsat başvurunu onayladı.', 'ozel', null],
-  ['Ece partimizden ayrıldı (İstanbul milletvekilliği).', 'meclis', null],
+  ['Ece partimizden ayrıldı (İstanbul milletvekilliği).', 'meclis', 'uyeler'],
   ['Sirketiniz İstanbul Belediyesi hizmet ihalesini kazandi. 72 saat icinde teslim etmeniz gerekiyor.', 'acil', null],
   ['Ece basın toplantısı düzenliyor: "Bütçe hakkında". Gazeteci olarak 30 dakika içinde soru sorabilirsin.', 'duyuru', null],
   ['Türk Gelişim Partisi genel başkanı parti ideolojilerini oylamaya sundu. 48 saat içinde oyunu kullan.', 'acil', null],
@@ -67,7 +67,9 @@ const SINIF = [
   ['Ece paylaşımına yanıt verdi: Tebrikler!', 'ozel', 'kursu'], // 26.10.2026'dan beri Kürsü bildirimlerine gider
   ['Uzun süredir oyuna girmedin. İki gün içinde girmezsen seçildiğin görevden düşeceksin ve olağanüstü seçim yapılacak.', 'acil', null],
   ['3 gündür oyuna girmediğin için genel başkan yardımcılığın sona erdi.', 'ozel', null],
-  ['Cumhurbaşkanı seni Adalet Bakanlığı görevinden aldı.', 'ozel', null]
+  ['Cumhurbaşkanı seni Adalet Bakanlığı görevinden aldı.', 'ozel', null],
+  // 31.12.2026: mağaza duyurusu Mağaza'yı açar
+  ['Mağazaya iki yeni hizmet geldi. Görünüm Değiştirme ile karakterinin yüzünü ve saçını yeniden seçebilir, Parti Geçmişini Temizleme ile eski partilerini kartından kaldırabilirsin. Parti geçmişi 3 Ocak gece yarısına kadar temizlenebilir, sonra seçim bitince yeniden açılır.', 'duyuru', 'magaza']
 ];
 
 const saat = 36e5, gun = 864e5, simdi = Date.now();
@@ -120,6 +122,7 @@ const kutu = [
         if (ad === 'rozetler') return window.__rozet;
         if (['yayin_haklari', 'bakan_tekliflerim', 'cb_yardimcisi_tekliflerim'].includes(ad)) return [];
         if (ad === 'bildirim_hedefleri') return {};
+        if (ad === 'resmi_kabul_davetlerim') return { gelen: [], giden: [] };
         if (ad === 'bildirim_yayin_ozet') return null;
         return v.rpc[ad] ?? null;
       } };

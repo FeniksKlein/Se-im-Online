@@ -68,6 +68,7 @@
   function rotaBul(t) {
     // 24.12.2026: destek yanıtı bildirimi, cevabın içindeki kelimeye göre Banka/Meclis/Adliye'ye götürüyordu (en başta kalmalı)
     if (/^(destek yaniti \(talep #|talebine yanit geldi|destek talebin #|talebin #\d|oyun yonetiminden (mesaj|uyari) \()/.test(t)) return "destek";
+    if (/^magaza(ya|da|:)/.test(t)) return "magaza";   // 31.12.2026: mağazaya yeni gelen hizmetler
     // 23.12.2026: İl Başkanları Toplantısı (konu metni rotayı saptırmasın diye en başta)
     if (/^il baskanlari toplantisi/.test(t)) return "iltoplanti";
     // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (belediye "kriz masası" bildirimleriyle karışmasın diye en başta)
@@ -152,6 +153,7 @@
   window.bmKategori = kategori;
 
   const ROTA = {
+    magaza:  { ad: "Mağazaya git", ac: () => ekranAc(magazaEkrani), var: () => typeof magazaEkrani === "function" },
     ilteklif:{ ad: "Teklifi gör", ac: () => ONP.teklif(), var: () => !!window.ONP },
     devam:   { ad: "Devam durumunu aç", ac: () => ONP.devam(), var: () => !!window.ONP },
     kardes:  { ad: "Kardeş şehri aç", ac: () => ONP.kardes(), var: () => !!window.ONP },
@@ -462,7 +464,7 @@
       alt.className = "bildirim-alt";
       const zs = alt.querySelector(":scope > span"); if (zs) zs.remove();
     }
-    const git = rotaVar(k.rota) && (k.kat === "acil" || k.kat === "ozel");
+    const git = rotaVar(k.rota) && (k.kat === "acil" || k.kat === "ozel" || k.rota === "magaza");
     if (git && alt && !alt.querySelector(".bm-git"))
       alt.insertAdjacentHTML("beforeend", `<button type="button" class="bildirim-goster bm-git" onclick="event.stopPropagation();bmRotaGit('${k.rota}')">${kac(ROTA[k.rota].ad)} ›</button>`);
     const p = basAyir(x.metin), z = kac(saatSade(x.zaman));
