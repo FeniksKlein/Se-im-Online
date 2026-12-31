@@ -60,7 +60,7 @@
     sohbet: ["Sohbet'e git", function () { sekme("sohbet"); }],
     kahve: ["Genel sohbete git", function () { if (window.REHBER && REHBER.git) REHBER.git("sohbet"); else sekme("sohbet"); }],
     ara: ["Oyuncu ara", function () { var f = fn("oyuncuAramaAc"); if (f) f(); else sekme("sohbet"); }],
-    karakter: ["Karakterimi aç", function () { if (window.KRKE) KRKE.ac("hub"); else sekme("ben"); }],
+    karakter: ["Makamım ve profilimi aç", function () { if (window.KRKE) KRKE.ac("hub"); else sekme("ben"); }],
     giyin: ["Giyin Kuşan'ı aç", function () { if (window.KRKE) KRKE.ac("magaza"); else sekme("ben"); }],
     carsi: ["Çarşı'yı aç", function () { if (window.CRS && CRS.acik()) CRS.ac(); else sekme("ekonomi"); }],
     cicekci: ["Çiçekçi'yi aç", function () { if (window.CCK && CCK.acik()) CCK.ac(); else sekme("k_toplum"); }],
@@ -115,21 +115,28 @@
     "Alt menüde Hesabım'a, sonra “Karakterimi oluştur” düğmesine dokun.",
     "Kadın ya da erkek seç; yüz, ten, saç, saç rengi, göz rengi ve erkeklerde sakal ile bıyık seç. Üstteki resim her seçimde değişir.",
     "“Devam et”e basınca özet çıkar. “Eminim, kaydet” dediğinde cinsiyetin ve görünüşün kalıcı olur, bir daha değiştirilemez.",
-    "Karakterini yeni yüz ve saçlar gelmeden önce oluşturduysan Karakterim ekranında “Yeniden seç” düğmesi görünür. Bu hakkı bir kez kullanırsın; cinsiyetin değişmez, kıyafetlerin kalır.",
+    "Karakterini yeni yüz ve saçlar gelmeden önce oluşturduysan Hesabım › Makamım ve profilim › Profilim'de “Yeniden seç” düğmesi görünür. Bu hakkı bir kez kullanırsın; cinsiyetin değişmez, kıyafetlerin kalır.",
     "Kıyafetini, kombinlerini, biyografini ve makam odanı istediğin zaman değiştirebilirsin."
-  ], "Hesabım › Karakterim", "karakter", "avatar karakter portre yüz saç ten göz sakal bıyık cinsiyet yeniden seç değiştir görünüş biyografi profil resmi", ["ben", "gundem"]);
+  ], "Hesabım › Makamım ve profilim", "karakter", "avatar karakter portre yüz saç ten göz sakal bıyık cinsiyet yeniden seç değiştir görünüş biyografi profil resmi", ["ben", "gundem"]);
   S("giyim", "hesap", "Kıyafet nasıl alırım ve giyerim?", [
     "Hesabım › Giyin Kuşan'ı aç. Ürüne dokunup “Üstümde gör” ile kendi karakterinde dene.",
     "Beğendiğini sepete ekle, sepetten satın al. Para cüzdanından düşer, parça gardırobuna girer.",
-    "Hesabım › Karakterim › Gardırobum'da parçalara dokunarak giyin; “Kombini kaydet” ile sakla, sonra tek dokunuşla giy.",
+    "Hesabım › Makamım ve profilim › Envanter › Kombin yap'ta parçalara dokunarak giyin; “Kombini kaydet” ile sakla, sonra tek dokunuşla giy.",
     "Başörtüsü takılıyken mağazada ve gardıropta yalnız onunla giyilebilen parçalar seçilebilir. Kravat, klasik takım ceketiyle takılır."
   ], "Hesabım › Giyin Kuşan", "giyin", "kıyafet giyim elbise takım ayakkabı gözlük kravat başörtüsü mağaza gardırop kombin giyinmek satın al", ["ben", "ekonomi"], "karakter");
   S("makamodasi", "hesap", "Makam odamı nasıl döşerim, başkasının makamını nasıl ziyaret ederim?", [
-    "Eşyaları Giyin Kuşan'ın “Oda” bölümünden al; Hesabım › Makam odam › Odanı döşe'den yerleştir.",
+    "Eşyaları Giyin Kuşan'ın “Oda” bölümünden al; Hesabım › Makamım ve profilim › Odamı düzenle'den yerleştir.",
     "Birini ziyaret etmek için adına dokun, oyuncu kartında “Makamını ziyaret et”e bas.",
     "Makamında “Birlikte fotoğraf iste” dersen ev sahibine istek gider; kabul ederse karakterleriniz yan yana fotoğraf çektirir.",
     "Çekilen fotoğrafları Hesabım › Albümüm'de yayınlar, altına yazı ekler ya da kaldırırsın. Yayınlamadığın fotoğrafı yalnız ikiniz görürsünüz."
-  ], "Hesabım › Makam odam", "makamodam", "makam oda döşe mobilya masa koltuk dekor ziyaret misafir fotoğraf albüm", ["ben"], "giyin");
+  ], "Hesabım › Makamım ve profilim", "makamodam", "makam oda döşe mobilya masa koltuk dekor ziyaret misafir fotoğraf albüm", ["ben"], "giyin");
+  // 31.12.2026: envanter ve gelen çiçekler
+  S("envanter", "hesap", "Kıyafetlerimi, makam eşyalarımı ve gelen çiçekleri nerede görürüm?", [
+    "Hesabım'ı aç, en üstlerdeki “Makamım ve profilim” kartına dokun.",
+    "“Makamım” ve “Profilim” bölümleri başkalarının seni nasıl gördüğünü gösterir.",
+    "“Envanter”de bütün kıyafetlerin ve makam eşyaların durur. Birine dokunup giy, çıkar, odana koy ya da kaldır.",
+    "“Çiçekler”de sana kimin ne gönderdiğini görür, teşekkür edersin. Çelenkler makam kapında, küçük çiçekler masanda durur."
+  ], "Hesabım › Makamım ve profilim", "karakter", "envanter dolap gardırop eşya çiçek çelenk gelen makam profil nasıl görünüyorum", ["ben"], "makamodasi");
   }
   if (window.CRS ? CRS.acik() : true) {   // 30.12.2026: Çarşı (carsi.js)
   S("carsi", "para", "Çarşı'dan nasıl mal alırım?", [

@@ -303,7 +303,7 @@
 
       ben: { baslik: 'Hesabım', alt: 'Profilin, paran, görevlerin ve yardım.', bolumler: [
         ['Öne çıkan', [
-          { ad: 'Profilim', alt: 'Kimlik, portre, biyografi ve ayarlar', ik: 'ben', git: sekme('ben'), one: true },
+          { ad: 'Profilim', alt: 'Hesap ayarları: ad değiştir, taşın, çıkış yap', ik: 'ben', git: sekme('ben'), one: true },
           { ad: 'Hayat', alt: 'Maaş, kıdem, statü ve görevler', ik: 'para', git: sekme('hayat'), one: true, rz: function () { var c = profil().cuzdan || {}; return c.dolu || c.gunun_ilki ? 'Maaş hazır' : ''; } }
         ]],
         ['Para ve iş', [
@@ -316,8 +316,8 @@
         ]],
         ['Ben ve diğerleri', [
           // 27.12.2026 (Ercan): karakter, gardırop, makam odası ve albüm (karakter_ekran.js)
-          { ad: 'Karakterim', alt: 'Kıyafetlerin, kombinlerin, biyografin', ik: 'ben', git: function () { window.KRKE.ac('hub'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
-          { ad: 'Makam odam', alt: 'Odanı döşe, misafirlerini gör', ik: 'bina', git: function () { window.KRKE.ac('makamim'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
+          // 31.12.2026 (Ercan): Karakterim ve Makam odam tek ekranda birleşti: Makamım, Profilim, Envanter, Çiçekler (üstteki kartla aynı ekran)
+          { ad: 'Makamım ve profilim', alt: 'Karakterin, makam odan, envanterin, çiçeklerin', ik: 'bina', git: function () { window.KRKE.ac('hub'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
           { ad: 'Albümüm', alt: 'Makam ziyaretlerinden fotoğraflar', ik: 'kart', git: function () { window.KRKE.ac('albumum'); }, gor: function () { return !!window.KRKE && window.KRKE.varMi(); } },
           { ad: 'Bildirimler', alt: 'Davetler, oylamalar, süreli işler', ik: 'zil', git: pa('bildirim'), gor: function () { return var_('bildirimEkrani'); }, rz: function () { var d = Dx(); var n = d && d.okunmamis && +d.okunmamis.bildirim || 0; return n > 0 ? (n > 99 ? '99+' : String(n)) : ''; }, rzKirmizi: true },
           { ad: 'Kariyer kartım', alt: 'Makamların ve rozetlerin tek görselde', ik: 'kart', git: pa('kariyer'), gor: function () { return var_('kariyerKartiAc'); } },

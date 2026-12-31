@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-14 · HESABIM: MAKAMIM VE PROFİLİM — Ercan ön izlemeyi gördü, "Yayına al" dedi (Ercan: "Hesabım bölümünde makamımın nasıl gözüktüğü, profilimin nasıl gözüktüğü, kıyafet ve makam için envanterim, bunları düzenleme menüsü, gelen çiçekler vs gözüken bir kullanışlı yer olsun")
+- **Ekran:** `karakter_ekran.js` `hub` artık dört bölüm: `oda` Makamım, `prof` Profilim, `env` Envanter, `cic` Çiçekler (`KRKE.ac('hub', bölüm)`). Hesabım'da tek kart (`karakter_baglanti.js` `krk-vt`) ve tek menü kutusu; "Karakterim" ve "Makam odam" kutuları kalktı. Düzenleme ekranları (`gardirop`, `oda`) aynen durur.
+- **Odada çiçek:** `KRK.oda` `sec.celenk / celenkYaz / cicek` alır; resimleri `CCK.odaEk` verir. Makam ziyaretinde de artık çiçekler görünür (`cicek_kapi` bir kez okunur). Çiçekçinin oda resmi de aynı çizimi kullanır, seçilen duruş orada da görünür.
+- **Çiçekler:** `cicek_gelen` yalnız bölüm açılınca okunur (rozet o an sıfırlanır). Çiçekçi modülü kapalıyken bölüm ve düğme görünmez. Çiçekçi kapanınca `cck-kapandi` olayı.
+- **Sunucu:** değişiklik yok, yeni çağrı yok.
+- **Sınama:** `test/hesabim_vitrin_arayuz.js` (320/360/390/430), `karakter_arayuz.js` yeni düzene uyduruldu; `cicekci_arayuz`, `meydan_arayuz` TAMAM. Önceden de kalanlar: alt_menu, yardim_merkezi, menu_sade, ogretici.
+
 ## 31.12.2026 — 2026.12.31-13 · CUMHURBAŞKANLIĞI MAKAM ODALARI VE BAŞDANIŞMAN — Ercan ön izlemeyi gördü, "Al" dedi (Ercan: "cb ninki çok şaşalı olsun" · "cb başdanışmanı diye makam oluştur … randevuları görüşmeleri ayarlayabilsin … kabul et reddet olsun başka görevi olmasın veya görevden istifa etme hakkı olsun … yeni görev ve makam anlatılsın")
 - **Ekran:** `www/kulliye.js` (`window.KLY`, `kulliyeAc(oda)`): Devlet › Cumhurbaşkanlığı, Devlet › Hükümet kartı, oyuncu kartında "Resmî makamına git", Gündem'de `#klyGundem` (yalnız Cumhurbaşkanı ve başdanışman). Dört oda: `cb`, `cby1`, `cby2`, `basd`; makam sahibi kendi karakteriyle görünür, herkes gezer. Oyuncunun kendi döşediği makam odası (krk_oda) aynen durur.
 - **Makam:** `cb_basdanisman`, tek kişi. `basd_ata` → 48 saat → `basd_yanit(teklif, kabul, istifa)`. Tek görev: `oyun.basd_gorevler` listesi; `oto` olanlar kabulde bırakılır, genel başkan / Yüksek Mahkeme / Merkez Bankası / Baro başkanı önce ayrılır. Sonradan görev alan `basd_tek_gorev` tetiğiyle düşer; Cumhurbaşkanı değişince biter. Maaş 280.000 × endeks.

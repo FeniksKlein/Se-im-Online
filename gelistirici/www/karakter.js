@@ -262,12 +262,14 @@
   var POZ = { p2: [790, 270, .68], p3: [640, 250, .98], p4: [400, 300, .66] };
   function pozKoy(x, ana, P) { var g = tuval(1000, 1120), f = g.getContext('2d'); f.imageSmoothingQuality = 'high'; f.drawImage(ana, P[0] - 450 * P[2], P[1], 900 * P[2], 1800 * P[2]); f.globalCompositeOperation = 'source-atop'; f.fillStyle = SAHNE.oda[4]; f.fillRect(0, 0, 1000, 1120); x.drawImage(g, 0, 0); }
   var ARKA = ['duvar', 'perde', 'sol', 'orta', 'yer', 'parti', 'bayrak'], ON = ['masa', 'masa_orta', 'masa_sol', 'masa_sag', 'isimlik', 'masa_on'];
+  /* sec.celenk: duvarın önünde, koltuğun arkasında duran çelenk resmi (sec.celenkYaz: kuşağını yazar); sec.cicek: masadaki çiçek. Resimler cicekci.js odaEk'ten gelir. */
   function oda(cv, y, l, sec) {
-    sec = sec || {}; y = y || {}; var pz = !sec.foto && l && l.length === 1 && POZ[y.poz] ? y.poz : '', PR = y._parti && y._parti.amblem ? y._parti : null, A = sec.foto || pz === 'p4' ? ARKA : ARKA.concat('koltuk'), O = sec.foto || pz === 'p4' ? [] : ON, al = function (L) { return Promise.all(L.map(function (a) { return y[a] ? yukle('oda/' + String(y[a]).replace(/[^a-z_]/g, '') + '.webp') : null; })); };
+    sec = sec || {}; y = y || {}; if (sec.celenk || sec.cicek) { y = Object.assign({}, y); if (sec.celenk) delete y.yer; if (sec.cicek) delete y.masa_sol; } var pz = !sec.foto && l && l.length === 1 && POZ[y.poz] ? y.poz : '', PR = y._parti && y._parti.amblem ? y._parti : null, A = sec.foto || pz === 'p4' ? ARKA : ARKA.concat('koltuk'), O = sec.foto || pz === 'p4' ? [] : ON, al = function (L) { return Promise.all(L.map(function (a) { return y[a] ? yukle('oda/' + String(y[a]).replace(/[^a-z_]/g, '') + '.webp') : null; })); };
     return Promise.all([al(A), al(O), kisiler(l)]).then(function (r) {
       if (!r[0][0]) return false; var t = tuval(1000, 1120), x = t.getContext('2d'), kisi = function () { (l || []).forEach(function (q, i) { if (!r[2][i]) return; if (pz) pozKoy(x, r[2][i], POZ[pz]); else kisiKoy(x, r[2][i], q.kod, 'oda', q); }); }, lg = y.sol === 'sol_logo';
-      return A.reduce(function (s, a, n) { return s.then(function () { var i = r[0][n]; if (a === 'parti' && i || a === 'sol' && lg) return PR && i ? partiCiz(x, y, PR, a === 'parti' ? i : null, a === 'sol' ? i : null) : null; if (i) x.drawImage(i, 0, 0); }); }, Promise.resolve()).then(function () {
-      if (pz !== 'p3') kisi(); r[1].forEach(function (i) { if (i) x.drawImage(i, 0, 0); });
+      var ckn = 0, ck = function () { if (ckn || !sec.celenk) return; ckn = 1; x.drawImage(sec.celenk, 0, 0); if (sec.celenkYaz) sec.celenkYaz(x); };
+      return A.reduce(function (s, a, n) { return s.then(function () { var i = r[0][n]; if (a === 'koltuk') ck(); if (a === 'parti' && i || a === 'sol' && lg) return PR && i ? partiCiz(x, y, PR, a === 'parti' ? i : null, a === 'sol' ? i : null) : null; if (i) x.drawImage(i, 0, 0); }); }, Promise.resolve()).then(function () {
+      ck(); if (pz !== 'p3') kisi(); r[1].forEach(function (i) { if (i) x.drawImage(i, 0, 0); }); if (O.length && sec.cicek) x.drawImage(sec.cicek, 0, 0);
       if (O.length && y.isimlik && sec.isim) isimYaz(x, String(sec.isim), y.isimlik); if (pz === 'p3') kisi(); bas(cv, t, y.orta || pz === 'p3' ? [0, 0, 1000, 1120] : sec.kes, !!y.orta || pz === 'p3'); return t; });
     });
   }
