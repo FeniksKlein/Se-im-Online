@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-24 · YILIN MODERATÖRÜ OYLAMASI (Ercan ön izlemeyi gördü: "Yayına al oyuna")
+- **Ne:** 13 moderatör yalnız görev koduyla (G-01…G-13) listelenir; herkes tek kişiye oy verir, oy değişmez. Oy sayıları anket gibi canlı ve herkese açık. Kapanış ve sonuç 31.12 23.45.
+- **Gizlilik (Ercan: "nickleri, masa adı yazmasın, sadece G-12"):** sunucu moderatör için yalnız `kod, oy, kazandi` döndürür. Ad, masa, rütbe yok. Kazanana profil rozeti VERİLMEZ (kim olduğunu açık ederdi); yalnız kendisine bildirim, haberde yalnız kod.
+- **Kurallar:** hesap en az 24 saatlik, cihaz başına bir kişi (`ye_cihazlar`), moderatör kendine oy veremez, kapatılmış hesabın oyu sayılmaz, eşitlikte ödül paylaşılır.
+- **Sunucu:** `zz_20261231_yilin_moderatoru.sql` = `migrations/20261231_yilin_moderatoru.sql`; canlı migration `yilin_moderatoru_20261231`; tablolar `oyun.yms_oylama, yms_aday, yms_oy`; dakikalık iş `zamanlayici_adim` 'yilin_moderatoru'. **Açmak:** `select oyun.yms_baslat('bitiş zamanı');` **Kapatmak:** `update oyun.yms_oylama set iptal = true where yil = 2026;`
+- **Ekran:** `www/yilin_moderatoru.js` (`window.YMD`, `yilinModeratoruAc`), Gündem'de `#ymdKartYer` (genel anketin altında). Sonuçtan 48 saat sonra kendiliğinden kalkar.
+- **Sınama:** `test/yilin_moderatoru_sunucu.sql` (yerel, taklit tablolarla), `test/yilin_moderatoru_arayuz.js` (320/390/430) TAMAM.
 ## 31.12.2026 — 2026.12.31-23 · HATA KAYDI BÜTÜN EKRANLARDA, DEVRALMA KONUŞMASI 280 HARF (Ercan: "Düzelt yayına al")
 - **Neden:** `oyun.istemci_hata` yalnız Halk Hareketleri ekranından doluyordu; başka ekran çökünce haber gelmiyordu. Önceki sürümlerde bu tablonun boş olması "hata yok" demek DEĞİLDİ.
 - **Şimdi:** `www/hata_kaydi.js` (`window.HATAK`, `<head>`'de) yakalanmamış çökmeleri, `hataCevir`'den geçen teknik hataları, bozuk sunucu işlevlerini (P0001 dışı kod) ve Android'de 4 sn'yi aşan donmayı yazar. `ekran` sütunu türle başlar: `cokme:`, `yakalanan:`, `sunucu:`, `donma:`. `tarayici` sütunu sürümle başlar.

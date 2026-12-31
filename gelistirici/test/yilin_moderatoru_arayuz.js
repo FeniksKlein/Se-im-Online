@@ -1,0 +1,37 @@
+// Yılın Moderatörü ekran sınaması: derlenmiş oyunla, sahte RPC; canlıya bağlanmaz. NODE_PATH=$(npm root -g) node gelistirici/test/yilin_moderatoru_arayuz.js [klasör]
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
+const html = fs.readFileSync(path.join(__dirname, '../dist/index.html'), 'utf8').replace(/<script src="https:[^"]+"><\/script>/g, ''), DOCS = path.join(__dirname, '../../docs'), kl = process.argv[2] || '/tmp/ymd', veri = require('./veri/gorunum_ornek.js'); fs.mkdirSync(kl, { recursive: true });
+(async () => {
+  const br = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] }), hata = [];
+  const ac = async (w, h, o) => {
+    const p = await br.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' }); p.on('pageerror', e => hata.push(w + ': ' + e.message));
+    await p.route('**/*', r => { const u = r.request().url().split('?')[0]; if (u === 'http://oyun.test/') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }); const m = u.match(/(?:Se-im-Online|oyun\.test)\/(.+)$/), d = m && path.join(DOCS, m[1]); if (d && !/3b\//.test(d) && fs.existsSync(d) && fs.statSync(d).isFile()) return r.fulfill({ body: fs.readFileSync(d), contentType: 'image/webp', headers: { 'access-control-allow-origin': '*' } }); return r.abort(); });
+    await p.goto('http://oyun.test/'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('so_meydan', '{"tanitim":1}'); }); await p.goto('http://oyun.test/');
+    await p.evaluate(async ({ veri, o }) => {
+      const t0 = Date.now(), iso = x => new Date(x).toISOString(); window.PROFIL = Object.assign({ id: 'x1' }, veri.profil, { cuzdan: { para: 125000 } }); window.CAGRI = []; let oyum = o.oyum || null;
+      const OY = [21, 34, 58, 96, 40, 77, 12, 30, 25, 28, 19, 131, 16];
+      const durum = () => { if (o.evre === 'yok') return { var: false }; let l = OY.map((_, i) => ({ kod: 'G-' + String(i + 1).padStart(2, '0') }));
+        l.forEach((a, i) => { a.oy = OY[i] + (oyum === a.kod ? 1 : 0); a.kazandi = o.evre === 'sonuc' && i === 11; }); if (o.evre === 'sonuc') { l.sort((a, b) => b.oy - a.oy); }
+        return { var: true, id: 1, ad: 'Yılın Moderatörü 2026', bas: iso(t0 - 36e5), bit: iso(o.evre === 'sonuc' ? '2026-12-31T19:30:00Z' : new Date('2026-12-31T20:45:00Z')), simdi: iso(new Date('2026-12-31T19:40:00Z').getTime() + Date.now() - t0), sonuc: o.evre === 'sonuc', oyum, toplam: OY.reduce((x, y) => x + y, 0) + (oyum ? 1 : 0), engel: o.engel || null, adaylar: l }; };
+      const ozel = { durum: { simdi: iso(t0), profil: PROFIL, takvim: [], okunmamis: { bildirim: 0, ozel: 0, sohbet: 0 } }, rozetler: { bildirim: 0, ozel: 0, sohbet: 0 }, kimlikler: {}, partiler: [], kanunlar: [], dernekler: [], sohbet_ozet: [], bildirim_kutusu: [], haberler: [], bekleyen_islerim: [], ilk_adimlar: { yeni: false, adimlar: [], rehber: { karsilama: true } }, meydan_canli: { eylem: [], miting: [] }, hediye_durum: { var: false }, yilbasi_kutu_durum: { var: false }, yilin_enleri_durum: { var: false } };
+      API = { rpc: async (ad, a) => { CAGRI.push([ad, a]); if (ad === 'yilin_moderatoru_durum') { if (o.evre === 'sunucu_yok') throw new Error('Could not find the function'); return durum(); }
+        if (ad === 'yilin_moderatoru_oyla') { if (o.red) throw new Error(o.red); oyum = a.p_kod; return durum(); }
+        if (ozel[ad]) return JSON.parse(JSON.stringify(ozel[ad])); return veri.rpc[ad] ? JSON.parse(JSON.stringify(veri.rpc[ad])) : null; }, oturum: async () => ({ user: { id: 'x' } }) };
+      window.oturumKaydet = async () => {}; try { oturumKaydet = window.oturumKaydet; } catch (_) {} if (window.SO_ACILIS) SO_ACILIS.kapat(); await basla();
+    }, { veri: { profil: veri.profil, rpc: veri.rpc }, o });
+    await p.waitForSelector('.md-ad'); await p.waitForTimeout(2500); await p.evaluate(() => sekmeAc('gundem')); await p.waitForTimeout(1800); return p;
+  };
+  const foto = async (p, n, f) => { await p.waitForTimeout(900); return p.screenshot({ path: path.join(kl, n + '.png'), fullPage: !!f }); };
+  const denetle = async (p, n) => { assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#ymdKap *,.ymd-kart *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg') && (r.right > innerWidth + 1 || r.left < -1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map(e => e.className + e.textContent.slice(0, 30))), [], n + ' taşma'); };
+  for (const [w, h] of [[390, 844], [320, 640], [430, 932]]) {
+    const p = await ac(w, h, { evre: 'oy' }), n = w + '_'; await p.waitForSelector('#ymdKartYer .ymd-kart'); assert.equal(await p.evaluate(() => [...document.querySelector('#icerik').children].filter(x => x.offsetHeight)[0].id), 'ymdKartYer', 'kart en üstte değil'); await denetle(p, n); await foto(p, n + '1_gundem');
+    await p.click('.ymd-kart'); await p.waitForSelector('.ymd-sat'); assert.equal(await p.locator('button.ymd-sat').count(), 13); assert.match(await p.textContent('[data-ymd-oy="G-12"]'), /131 oy/); assert.doesNotMatch(await p.textContent('#ymdKap'), /Masası|talebi/); await denetle(p, n); await foto(p, n + '2_liste'); 
+    await p.click('[data-ymd-oy="G-12"]'); await p.waitForSelector('#evet'); await foto(p, n + '3_onay'); await p.click('#hayir'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => CAGRI.filter(x => x[0] === 'yilin_moderatoru_oyla').length), 0, 'vazgeçince oy gitti');
+    await p.click('[data-ymd-oy="G-12"]'); await p.click('#evet'); await p.waitForSelector('.ymd-ben'); assert.match(await p.textContent('.ymd-ben'), /132 oy/); assert.equal(await p.locator('button.ymd-sat').count(), 0); assert.deepEqual(await p.evaluate(() => CAGRI.filter(x => x[0] === 'yilin_moderatoru_oyla').map(x => x[1].p_kod)), ['G-12']); await denetle(p, n); await p.evaluate(() => document.querySelector('.ymd-ben').scrollIntoView({ block: 'center' })); await foto(p, n + '4_verildi'); await p.close();
+    const s = await ac(w, h, { evre: 'sonuc', oyum: 'G-04' }); assert.match(await s.textContent('.ymd-kart'), /Kazanan: G-12/); await foto(s, n + '5_gundem_sonuc'); await s.click('.ymd-kart'); await s.waitForSelector('.ymd-kaz'); assert.equal(await s.locator('.ymd-sat').count(), 13); await denetle(s, n); await foto(s, n + '6_sonuc'); await s.close();
+  }
+  { const p = await ac(390, 844, { evre: 'oy', engel: 'Oy vermek için hesabın en az 24 saatlik olmalı. Hesabın 01.01 19:40 itibarıyla hazır.' }); await p.click('.ymd-kart'); await p.waitForSelector('.ymd-uy'); assert.equal(await p.locator('button.ymd-sat').count(), 0); await foto(p, 'engel'); await p.close(); }
+  { const p = await ac(390, 844, { evre: 'oy', red: 'Kendine oy veremezsin.' }); await p.click('.ymd-kart'); await p.click('[data-ymd-oy="G-01"]'); await p.click('#evet'); await p.waitForTimeout(400); assert.match(await p.evaluate(() => document.body.innerText), /Kendine oy veremezsin/); assert.equal(await p.locator('button.ymd-sat').count(), 13); await p.close(); }
+  for (const e of ['yok', 'sunucu_yok']) { const p = await ac(390, 844, { evre: e }); assert.equal(await p.locator('.ymd-kart').count(), 0, e); await p.close(); }
+  await br.close(); assert.deepEqual(hata, []); console.log('TAMAM', kl);
+})().catch(e => { console.error(e); process.exit(1); });
