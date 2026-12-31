@@ -305,7 +305,7 @@
       '<button type="button" class="md-para' + (cz.dolu || cz.gunun_ilki ? ' dolu' : '') + '" data-md-x="para" aria-label="Cüzdan">' + (g('paraKisa') ? paraKisa(cz.para) : '') + '</button>' +
       (g('magazaEkrani') ? '<button type="button" class="md-ik" data-md-x="magaza" aria-label="Mağaza">' + I.canta + '<i id="mdMgzRz"></i></button>' : '') +
       '<button type="button" class="md-ik" data-md-x="zil" aria-label="Bildirimler">' + I.zil + '<span id="zilSayi">' + rozetSayi((d.okunmamis || {}).bildirim) + '</span></button></div>' +
-      '<button type="button" class="md-araB" data-md-x="ara">' + I.ara + '<span>Ne yapmak istiyorsun?</span></button></div><div class="md-durum" id="mdDurum"></div>');
+      '<button type="button" class="md-araB" data-md-x="ara">' + I.ara + '<span>Ne yapmak istiyorsun?</span></button>' + (window.YBK ? YBK.meydan() : '') + '</div><div class="md-durum" id="mdDurum"></div>');
     app.classList.toggle('asagi', ic.scrollTop > 30);
     ic.addEventListener('scroll', function () { app.classList.toggle('asagi', ic.scrollTop > 30); }, { passive: true });
     ic.querySelector('.md').onclick = tikla; document.getElementById('mdUst').onclick = tikla;
@@ -454,6 +454,6 @@
     setInterval(function () { if (document.hidden || !app.classList.contains('md-acik')) return; if (!acik()) { g('sekmeAc')('gundem'); return; } levhalar(); serit(); magazaTaze(); tazele(); }, 6000);
     isle();
   }
-  window.SO_MEYDAN = { acik: acik, navKur: navKur, ekran: meydanEkrani, arama: aramaEkrani, anitkabir: anitkabirEkrani, mod: modSec, sec: sec, secHtml: secHtml, yer: yer, yerSec: yerSec, yol: yolCevir, ev: function () { return acik() ? 'meydan' : 'gundem'; } };
+  window.SO_MEYDAN = { boy: boy, acik: acik, navKur: navKur, ekran: meydanEkrani, arama: aramaEkrani, anitkabir: anitkabirEkrani, mod: modSec, sec: sec, secHtml: secHtml, yer: yer, yerSec: yerSec, yol: yolCevir, ev: function () { return acik() ? 'meydan' : 'gundem'; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur); else kur();
 })();

@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-11 · YILBAŞI KUTUSU — Ercan tabloyu onayladı ("11 gibi yayına alacağız, 1 Ocak gecesi sona erecek")
+Meydan'ın üstünde ve Gündem'in en başında kırmızı düğme; herkes bir kere açar. Süre `oyun.yk_ayar` (31.12 11.00 – 02.01 00.00; `acik=false` ile kapanır).
+- **Ödüller** `oyun.yk_odul` (şans toplamı 99,75; en düşük para ve çek 25.000 ₺). **Büyük ödüller** `oyun.yk_buyuk`: 1 × 1.000.000, 4 × 250.000; kaçıncı kutudan çıkacağı (`sira`) rastgele, gelinmezse 01.01 17.00–23.00 arasında (`en_gec`) sıradaki kutudan. Yöneticiye ve moderatöre çıkmaz. Sayaç `oyun.yk_no` (deneme çekilişi yapılırsa `setval` ile geri alınmalı: sıra numarası geri alınan işlemde dönmez).
+- **Kurallar:** hesap başına bir, telefon başına bir (`yk_acan.cihaz` = `son_cihaz`, tekil dizin). Kutu başladıktan sonra açılan hesap: kokina ve +1 kıdem. Karakteri olmayana çek/eşya yerine para. Kıdem azalan çarpana girmez (`oyun.kidem_ham`).
+- **Çek** `oyun.yk_cek`: `krk_satin_al` önce çeki düşer, kalanı cüzdandan alır; `krk_ozet.cek`, sepette "Hediye çekin" satırı.
+- **Kokina** da kutudan çıkar (`hediye_alan`); açmayana 18.00 penceresi kutu bitince çıkar.
+- **Rozet** "2027'nin Şanslısı": `oyuncu_hak` `rozet_sansli27` + satışa kapalı `paketler` satırı.
+- **Sunucu:** `zz_20261231_yilbasi_kutusu.sql`; canlı migration `yilbasi_kutusu_20261231`. **İstemci:** `www/yilbasi_kutusu.js` (`window.YBK`).
+- **Sınama:** yerel PostgreSQL'de 20.000 açılış (oranlar, para, kıdem, çek, tek telefon, süre) TAMAM; `test/yilbasi_kutusu_arayuz.js` (320/390/430) TAMAM. Canlı veritabanındaki geri alınan deneme henüz yapılmadı.
+
 ## 31.12.2026 — 2026.12.31-10 · SEÇİM OFİSİ — Ercan ön izlemeyi gördü, fiyatları ve bağımsız aday ofisiyle birleşmeyi onayladı ("Evet")
 Milletvekili ve belediye başkanı adayı parayla ofis açar; misafir ağırlar, halkla ve basınla buluşur, vaadini açıklar, ofisi eşyayla güzelleştirir. Giriş: Seçim sekmesi (kart ve menü), aday kartı "Seçim ofisim", bildirim, arama.
 - **Kalıcı kural:** oya, kıdeme, paraya etkisi yoktur. Ofis tek seçimliktir, sandık kapanınca kapanır, para dönmez; eşya oyuncuda kalır.

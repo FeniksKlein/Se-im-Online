@@ -820,7 +820,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 31.12.2026: Parti Binası (odalar, inşaat, buluşmalar)
   'zz_20261231_parti_binasi.sql',
   // 31.12.2026: Seçim Ofisi (ofs_*). oneri_paketi_4 (bag_ofis_*), bulusma_foto ve randevu_push_tick'ten SONRA; bag_ofis_panel/ac ve ani_foto tür listesini burada genişletir.
-  'zz_20261231_secim_ofisi.sql'];
+  'zz_20261231_secim_ofisi.sql',
+  // 31.12.2026: Yılbaşı Kutusu (yk_*). krk_satin_al ve krk_ozet'i yamalar; oyuncu_onerileri_1'den SONRA.
+  'zz_20261231_yilbasi_kutusu.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

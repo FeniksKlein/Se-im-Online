@@ -1,0 +1,35 @@
+// Yılbaşı Kutusu ekran sınaması: derlenmiş oyunla, sahte RPC; canlıya bağlanmaz. NODE_PATH=$(npm root -g) node gelistirici/test/yilbasi_kutusu_arayuz.js [klasör]
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), assert = require('assert');
+const html = fs.readFileSync(path.join(__dirname, '../dist/index.html'), 'utf8').replace(/<script src="https:[^"]+"><\/script>/g, ''), DOCS = path.join(__dirname, '../../docs'), kl = process.argv[2] || '/tmp/ybk', veri = require('./veri/gorunum_ornek.js'); fs.mkdirSync(kl, { recursive: true });
+const oran = [['25.000 ₺', 30], ['50.000 ₺', 6], ['100.000 ₺', 1.5], ['25.000 ₺ giyim ve makam çeki', 22], ['50.000 ₺ giyim ve makam çeki', 8], ['Sürpriz makam eşyası', 9], ['+2 kıdem', 9], ['+3 kıdem', 6], ['+5 kıdem', 3], ['2027\'nin Şanslısı rozeti ve 25.000 ₺ çek', 2], ['7 günlük Siyaset Kartı', 2], ['İsim değiştirme hakkı', 1.25]].map(x => ({ ad: x[0], sans: x[1] }));
+(async () => {
+  const br = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] }), hata = [];
+  const ac = async (w, h, o) => {
+    const p = await br.newPage({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' }); p.on('pageerror', e => hata.push(w + ': ' + e.message));
+    await p.route('**/*', r => { const u = r.request().url().split('?')[0]; if (u === 'http://oyun.test/') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }); const m = u.match(/(?:Se-im-Online|oyun\.test)\/(.+)$/), d = m && path.join(DOCS, m[1]); if (d && !/3b\//.test(d) && fs.existsSync(d) && fs.statSync(d).isFile()) return r.fulfill({ body: fs.readFileSync(d), contentType: 'image/webp', headers: { 'access-control-allow-origin': '*' } }); return r.abort(); });
+    await p.goto('http://oyun.test/'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('so_meydan', '{"tanitim":1}'); }); await p.goto('http://oyun.test/');
+    await p.evaluate(async ({ veri, o, oran }) => {
+      window.PROFIL = Object.assign({ id: 'x1' }, veri.profil, { cuzdan: { para: 125000 } }); window.CAGRI = []; let actim = o.actim || null;
+      const ozel = { durum: { simdi: o.simdi, profil: PROFIL, takvim: [], okunmamis: { bildirim: 0, ozel: 0, sohbet: 0 } }, rozetler: { bildirim: 0, ozel: 0, sohbet: 0 }, kimlikler: {}, partiler: [], kanunlar: [], dernekler: [], sohbet_ozet: [], bildirim_kutusu: [], haberler: [], bekleyen_islerim: [], ilk_adimlar: { yeni: false, adimlar: [], rehber: { karsilama: true } }, meydan_canli: { eylem: [], miting: [] }, hediye_durum: { var: true, kod: 'yilbasi2027', baslik: 'Yeni yılın kutlu olsun', metin: 'x', urun: 'ust_kokina', karakter: true } };
+      API = { rpc: async ad => { CAGRI.push(ad); if (ad === 'yilbasi_kutu_durum') return o.yok ? (() => { throw new Error('function does not exist') })() : { var: true, basladi: true, bas: '2026-12-31T08:00:00Z', bit: '2027-01-01T21:00:00Z', yeni: !!o.yeni, actim, buyuk: [{ tutar: 1000000, ad: null }, { tutar: 250000, ad: 'Mehmet Alparslan Karahanoğulları' }, { tutar: 250000, ad: null }, { tutar: 250000, ad: null }, { tutar: 250000, ad: null }], oranlar: oran };
+        if (ad === 'yilbasi_kutu_ac') { if (o.engel) throw new Error('Bu telefondan Yılbaşı Kutusu zaten açıldı. Her telefondan bir kutu açılabilir.'); actim = o.cikan; return Object.assign({ para: 175000 }, o.cikan); }
+        if (ozel[ad]) return JSON.parse(JSON.stringify(ozel[ad])); return veri.rpc[ad] ? JSON.parse(JSON.stringify(veri.rpc[ad])) : null; }, oturum: async () => ({ user: { id: 'x' } }) };
+      window.oturumKaydet = async () => {}; try { oturumKaydet = window.oturumKaydet; } catch (_) {} if (window.SO_ACILIS) SO_ACILIS.kapat(); await basla();
+    }, { veri: { profil: veri.profil, rpc: veri.rpc }, o: Object.assign({ simdi: '2026-12-31T08:30:00Z' }, o), oran });
+    await p.waitForSelector('.md-ad'); await p.waitForTimeout(3500); return p;
+  };
+  const foto = (p, n) => p.screenshot({ path: path.join(kl, n + '.png') }), tas = p => p.evaluate(() => [...document.querySelectorAll('.ybk-b,.ybk-s,.ybk-p *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg') && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className + e.textContent.slice(0, 30)));
+  const cik = { para: { kod: 'p50', tur: 'para', deger: 50000, metin: '50.000 ₺ cüzdanına yattı.' }, esya: { kod: 'esya', tur: 'esya', deger: 25000, urun: 'sol_bogaz', metin: 'Tablo: Boğaz’da akşam makam odanın eşyalarına kondu.' }, cek: { kod: 'c50', tur: 'cek', deger: 50000, metin: '50.000 ₺ çekin hazır. Giyin Kuşan mağazasında ödemende kendiliğinden düşer.' }, buyuk: { kod: 'buyuk', tur: 'para', deger: 1000000, metin: '1.000.000 ₺ cüzdanına yattı.' } };
+  for (const [w, h, c] of [[390, 844, 'para'], [320, 640, 'esya'], [430, 932, 'cek'], [390, 844, 'buyuk']]) {
+    const p = await ac(w, h, { cikan: cik[c] }), n = w + '_' + c; assert(await p.isVisible('#mdUst .ybk-b'), 'Meydan düğmesi yok ' + n); await foto(p, n + '_1meydan');
+    await p.click('#mdUst .ybk-b'); await p.waitForTimeout(400); await foto(p, n + '_2kutu'); assert.deepStrictEqual(await tas(p), []);
+    await p.click('.ybk-or summary'); await p.waitForTimeout(200); assert.deepStrictEqual(await tas(p), []); if (w === 320) { await p.evaluate(() => { const m = document.querySelector('.modal'); m.scrollTop = 9999; }); await foto(p, n + '_2oran'); }
+    await p.evaluate(() => { const b = document.querySelector('.ybk-ac'); b.click(); b.click(); }); await p.waitForSelector('.ybk-od', { timeout: 6000 }); await p.waitForTimeout(600); await foto(p, n + '_3sonuc'); assert.deepStrictEqual(await tas(p), []);
+    assert.strictEqual(await p.evaluate(() => CAGRI.filter(x => x === 'yilbasi_kutu_ac').length), 1); assert.strictEqual(await p.evaluate(() => CAGRI.filter(x => x === 'hediye_durum').length), 0, 'kokina penceresi ayrıca soruldu');
+    await p.click('[data-y=kapa]'); assert(!(await p.$('#mdUst .ybk-b')), 'açılınca düğme kalkmadı'); await p.evaluate(() => sekmeAc('gundem')); await p.waitForTimeout(1800); assert(await p.isVisible('#ybkKart .ybk-s')); assert.strictEqual(await p.evaluate(() => document.querySelector('#icerik').children[0].id), 'ybkKart'); await foto(p, n + '_4gundem'); await p.close();
+  }
+  { const p = await ac(390, 844, { cikan: cik.para }); await p.evaluate(() => sekmeAc('gundem')); await p.waitForTimeout(1800); assert(await p.isVisible('#ybkKart .ybk-b')); await foto(p, 'gundem_acilmamis'); await p.close(); }
+  { const p = await ac(390, 844, { engel: 1 }); await p.click('#mdUst .ybk-b'); await p.click('.ybk-ac'); await p.waitForTimeout(700); assert(!(await p.$('.ybk-b')) && !(await p.$('#modal'))); await foto(p, 'telefon_engeli'); await p.close(); }
+  { const p = await ac(390, 844, { yok: 1 }); assert(!(await p.$('.ybk-b')), 'sunucu yokken düğme göründü'); await p.close(); }
+  await br.close(); assert.deepStrictEqual(hata, []); console.log('TAMAM');
+})().catch(e => { console.error(e); process.exit(1); });

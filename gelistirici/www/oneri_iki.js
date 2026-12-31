@@ -39,7 +39,7 @@
   /* ---------------------------------------------------------------- 1 · hediye */
   var H = { bak: false, z: null };
   function hediyeBak() {
-    if (H.bak || !ben().id) return; H.bak = true;
+    if (H.bak || !ben().id) return; if (window.YBK && YBK.bekliyor()) return; /* kokina Yılbaşı Kutusu'ndan çıkar */ H.bak = true;
     rpc('hediye_durum').then(function (h) {
       if (h && h.var) return hediyeGoster(h, 0);
       var s = h && h.sonraki ? new Date(h.sonraki).getTime() - an() : 0;

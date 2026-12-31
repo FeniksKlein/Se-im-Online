@@ -461,7 +461,7 @@ declare
     -- 31.12.2026 Seçim Ofisi (sql/zz_20261231_secim_ofisi.sql)
     'ofs_ozet', 'ofs_liste', 'ofs_gir', 'ofs_akis', 'ofs_cik', 'ofs_ac', 'ofs_esya_al', 'ofs_slogan', 'ofs_kapi', 'ofs_kisiler', 'ofs_davet_et', 'ofs_davet_yanit', 'ofs_basin_liste', 'ofs_etkinlik_ac', 'ofs_gelecegim', 'ofs_etkinlik_bitir', 'ofs_yaz', 'ofs_cevap', 'ofs_ikram', 'ofs_defter', 'ofs_cikar', 'ofs_kaldir', 'ofs_vaat_acikla', 'ofs_foto',
     'genel_vekalet_durum', 'genel_vekalet_ver', 'genel_vekalet_yanit', 'genel_vekalet_bitir', 'genel_vekalet_ustlen', 'genel_vekalet_dava_ac', 'il_projesi_durum', 'il_projesi_baslat', 'il_projesi_ad_kaldir',
-    'hediye_durum', 'hediye_al', 'gk_bugun', 'toptanci_kar', 'kisi_notlarim', 'kisi_notu_yaz', 'oyuncu_arama_makam', 'gazete_yazar_sinir', 'vali_takdir_ver', 'vali_yetki_masa',
+    'yilbasi_kutu_durum', 'yilbasi_kutu_ac', 'hediye_durum', 'hediye_al', 'gk_bugun', 'toptanci_kar', 'kisi_notlarim', 'kisi_notu_yaz', 'oyuncu_arama_makam', 'gazete_yazar_sinir', 'vali_takdir_ver', 'vali_yetki_masa',
     -- 31.12.2026 Öneri paketi 4 (sql/zz_20261231_oneri_paketi_4.sql)
     'devam_paneli', 'mazeret_bildir', 'mazeret_karar', 'devam_hatirlat', 'kardes_panel', 'kardes_teklif', 'kardes_yanit', 'kardes_surdur', 'kardes_proje_ac', 'kardes_katki_ver', 'kardes_bulusma_ac', 'kardes_katil', 'kitap_itirazlarim', 'kitap_itiraz_ac', 'kitap_itiraz_islem', 'bag_ofis_panel', 'bag_ofis_ac', 'bag_ofis_bagisla', 'bag_ofis_gonullu_ol',
     -- 31.12.2026 Öneri paketi 3 (sql/zz_20261231_oneri_paketi_3.sql)
