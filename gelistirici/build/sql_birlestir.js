@@ -833,7 +833,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 31.12.2026: Mağazanın en üstünde "Yeni gelenler" (magaza_durum'u yamalar; gorunum_ve_parti_gecmisi ve magaza_kampanya'dan SONRA).
   'zz_20261231_magaza_yeni_gelenler.sql',
   // 31.12.2026: Valilik önce teklif olarak gider (vali_teklif). vali_gorevlendir, vali_durum, vali_havuz_oto_donus_tick ve bekleyen_islerim_asil'i yamalar; öneri paketlerinden SONRA.
-  'zz_20261231_vali_teklif.sql'];
+  'zz_20261231_vali_teklif.sql',
+  // 31.12.2026: Makam odaları (yalnız okur)
+  'zz_20261231_makam_odalari.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

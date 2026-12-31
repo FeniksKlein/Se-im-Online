@@ -67,17 +67,23 @@
   /* ---------------------------------------------------------------- oda çizimi */
   var im = {};
   function al(y) { return im[y] || (im[y] = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { delete im[y]; ok(null); }; i.src = ADR + y + '.webp?v=' + SUR; })); }
-  function ciz(c, oda, kod, yakin) {
-    var K = KAM[oda], H = K[0], no = c._no = (c._no || 0) + 1;
-    Promise.all([al(oda), al(oda + '_on'), kod && KRK.kodMu(kod) ? KRK.az(kod).catch(function () { return null; }) : null]).then(function (r) {
+  function boyaYap(maske, renk, H) {
+    var h = String(renk).replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    var n = [0, 2, 4].map(function (i) { return Math.max(34, parseInt(h.substr(i, 2), 16)); }), k = document.createElement('canvas'); k.width = EN; k.height = H; var q = k.getContext('2d');
+    q.drawImage(maske, 0, 0, EN, H); q.globalCompositeOperation = 'source-in'; q.fillStyle = 'rgb(' + n.join(',') + ')'; q.fillRect(0, 0, EN, H); return k;
+  }
+  function ciz(c, oda, kod, yakin, renk) {   /* renk: parti renginin geleceği yüzeyler (<oda>_p.webp) boyanır; yalnız il başkanı odası */
+    var K = KAM[oda] || KAM.cby1, H = K[0], no = c._no = (c._no || 0) + 1;
+    Promise.all([al(oda), al(oda + '_on'), kod && KRK.kodMu(kod) ? KRK.az(kod).catch(function () { return null; }) : null, renk ? al(oda + '_p') : null]).then(function (r) {
       if (c._no !== no || !r[0]) { if (!r[0] && c.parentNode) c.parentNode.style.minHeight = '120px'; return; }
-      var t = document.createElement('canvas'); t.width = EN; t.height = H; var x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r[0], 0, 0, EN, H);
+      var t = document.createElement('canvas'); t.width = EN; t.height = H; var x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r[0], 0, 0, EN, H); var boya = r[3] ? boyaYap(r[3], renk, H) : null; if (boya) { x.globalCompositeOperation = 'multiply'; x.drawImage(boya, 0, 0); x.globalCompositeOperation = 'source-over'; }
       if (r[2]) {
         var pm = EN / (GEN * (K[3] - KY) / (2.4 - KY)), yer = H / 2 - (K[2] - KZ) * pm + K[1] * EN, k = document.createElement('canvas'); k.width = EN; k.height = H; var q = k.getContext('2d'); q.imageSmoothingQuality = 'high';
         var hr = String(kod).charAt(3) === 'e' ? .909 : .8686, o = pm / 878; q.drawImage(r[2], EN / 2 - 450 * o, yer - hr * pm - 900 * o, 900 * o, 1800 * o); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,205,150,.09)'; q.fillRect(0, 0, EN, H);
         x.drawImage(k, 0, 0); k.width = 1;
       }
-      if (r[1]) x.drawImage(r[1], 0, 0, EN, H);
+      if (r[1] && boya) { var f = document.createElement('canvas'); f.width = EN; f.height = H; var fx = f.getContext('2d'); fx.drawImage(r[1], 0, 0, EN, H); fx.globalCompositeOperation = 'multiply'; fx.drawImage(boya, 0, 0); fx.globalCompositeOperation = 'destination-in'; fx.drawImage(r[1], 0, 0, EN, H); x.drawImage(f, 0, 0); f.width = 1; boya.width = 1; }
+      else if (r[1]) x.drawImage(r[1], 0, 0, EN, H);
       /* yakın: masa ve makam sahibi */
       var w = yakin ? 640 : EN, h = Math.round(w * H / EN), sx = (EN - w) / 2, sy = yakin ? Math.max(0, Math.min(H - h, H * (oda === 'cb' ? .665 : .62) - h * .56)) : 0; c.width = yakin ? 960 : EN; c.height = Math.round(c.width * H / EN); var z = c.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(t, sx, sy, w, h, 0, 0, c.width, c.height); t.width = 1; c.classList.add('var');
     });
@@ -110,6 +116,7 @@
       (varF('krizMasasiAc') ? sat('kriz', 'Kriz Masası', 'Bakan, vali ve başkanları acil toplantıya çağır') : '') + sat('hukumet', 'Kabine, kararname ve ekonomi', 'Atamalar, kanun onayları, ekonomi masası') + '</div>';
     if (/^cby/.test(S.oda) && o.ben) h += '<div class="kly-k"><h3>Makamındaki işler</h3>' + sat('hukumet', 'Yardımcılık masası', 'Görev dosyaları, toplantılar, takip ettiğin alan') + (varF('randevuAc') ? sat('randevu', 'Randevu ve Ziyaret', 'Sana gelen talepler ve görüşmelerin') : '') + '</div>';
     if (S.oda === 'basd') h += basdHtml(v, o, kisi);
+    if (window.MKO && MKO.acik()) h += '<div class="kly-k"><h3>Diğer makamlar</h3>' + '<button type="button" class="kly-sat" data-mko="ac"><span><b>Makam odaları</b><small>Bakanlar, valiler, belediye başkanları, il başkanları, Meclis</small></span><i>›</i></button></div>';
     k.innerHTML = h; ciz(document.getElementById('klyOda'), S.oda, o.kod, S.yakin);
   }
   function basdHtml(v, o, kisi) {
@@ -252,6 +259,6 @@
       var r = await eskiK.apply(this, arguments); try { if (!acik()) return r; var md = document.querySelector('#modal .modal'); if (!md || md.querySelector('#klyKart')) return r; if (!/Cumhurbaşkanı/.test(md.textContent)) return r; await getir(false); var o = (S.v.odalar || []).filter(function (q) { return q.kisi && String(q.kisi.kad).toLocaleLowerCase('tr') === String(kad).toLocaleLowerCase('tr'); })[0]; if (!o || !md.isConnected) return r;
         var y = md.querySelector('#krkMakam') || md.querySelector('button.btn.ikinci[onclick*="modalKapat"]'); if (!y) return r; var b = document.createElement('button'); b.type = 'button'; b.id = 'klyKart'; b.className = 'btn altin'; b.textContent = 'Resmî makamına git'; b.onclick = function () { ac(o.oda); }; y.insertAdjacentElement(y.id ? 'beforebegin' : 'beforebegin', b); } catch (_) {} return r; }; }
   } catch (_) {}
-  window.KLY = { ac: ac, masa: masaAc, acik: acik, bekleyen: function () { return S.v && S.v.gelen || 0; }, _ciz: ciz };
+  window.KLY = { ac: ac, masa: masaAc, acik: acik, bekleyen: function () { return S.v && S.v.gelen || 0; }, _ciz: ciz, stil: stil, ADR: ADR, SUR: SUR, EN: EN };
   window.kulliyeAc = function (o) { ac(typeof o === 'string' ? o : null); };
 })();

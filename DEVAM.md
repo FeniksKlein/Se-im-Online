@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-21 · MAKAM ODALARI: BAKANLAR, VALİ, BELEDİYE, İL BAŞKANI, MECLİS, KURUMLAR (Ercan: "Bakanlara makam odası gelmedi mi" → "Hemen hazırla yayına al. Ayrıca belediye başkanı vali il başkanları vs bunlara da makamlar oluştur görevlerine yakışır şekilde")
+- **26 oda:** 13 bakanlık + yeni kurulan bakanlık için genel oda; vali, belediye başkanı, il başkanı (partinin renginde), milletvekili, TBMM Başkanı, Yüksek Mahkeme, Merkez Bankası, Baro, büyükelçi, ticaret odası, sendika, dernek. Genel başkan ve yardımcılarının odası Parti Binası'nda olduğu için burada yok.
+- **Ekran:** `www/makam_odalari.js` (`window.MKO`, `makamOdalariAc(grup)`): Devlet › Makam odaları, Devlet › Hükümet kartı, "Makamların" altında "Resmî makam odam", oyuncu kartında "Resmî makamına git", Cumhurbaşkanlığı odalarının altında geçiş. Bölümler: Bakanlar, İller (il seçilir), Kurumlar, Dernekler (arama). Herkes gezer; makam sahibi kendi karakteriyle durur, boşsa "Makam boş". Sahibine "Makamındaki işler" (kendi masası, Görev Masası, randevu).
+- **Çizim `kulliye.js` `ciz(c, oda, kod, yakin, renk)`:** KAM'da olmayan oda `cby1` kamerasını kullanır; `renk` verilirse `<oda>_p.webp` maskesi parti rengine boyanır.
+- **Sunucu yalnız okur:** `makam_odalari(grup, il, ara)`, `makam_odam(kad)`; tek kaynak `oyun.mko_liste`. Hiçbir makam, para, yetki değişmedi. Bakanlık kodu → oda eşlemesi `mko_liste` içinde; kodu tanınmayan bakanlık `bk_genel` alır.
+- **Dosya:** `zz_20261231_makam_odalari.sql` = `migrations/20261231_makam_odalari.sql`; canlı migration `makam_odalari_20261231`, `makam_odalari_2_arama_20261231`; dört işlevin özeti yerelle eşit.
+- **Aç/kapa:** Canlı Oyun Yönetimi › "Makam odaları (bakan, vali, belediye, il başkanı…)" (`makam_odalari`).
+- **Sınama:** `test/makam_odalari_sinama.sql` (canlıda, geri alınarak: TAMAM), `test/makam_odalari_arayuz.js` (320/360/390/430). Çizim: `gelistirici/makam/OKU.md`.
+
 ## 31.12.2026 — 2026.12.31-20 · TAM EKRAN YÖNETİM DUYURUSU: KAÇUV BAĞIŞI (Ercan: "bağış kağıdını ve metni oyuna ilk girişte tam ekran duyuru olarak" → görüntüyü gördü, "Yayına al")
 - **Ekran:** `www/tam_duyuru.js` (`window.SO_TAM_DUYURU`). Her oyuncuya telefonunda bir kez çıkar; başka pencere, öğretici ya da yazı yazma sürerken bekler, açıkken `data-tam-ekran` ile kokina penceresini bekletir. Android geri tuşu kapatır.
 - **İçerik sunucuda:** `oyun.uygulama_ayar` `tam_duyuru` (herkese açık): `kod, acik, bas, bit, resim, resim_alt, baslik, metin[], vurgu, imza, dugme`. Yeni duyuru = aynı satıra yeni `kod` ve içerik, `docs/duyuru/` içine `.webp`; ekran sürümü gerekmez. Bitiş 04.01.2027 00.00.

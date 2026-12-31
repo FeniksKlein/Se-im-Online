@@ -147,12 +147,15 @@
           { ad: 'Protokol', alt: 'Açık törenlere ve parti toplantılarına katıl, kıdem kazan', ik: 'takvim', git: ekran('protokolEkrani'), gor: function () { return var_('protokolEkrani'); }, one: true },
           // 31.12.2026: Cumhurbaşkanlığı makam odaları ve başdanışman (kulliye.js)
           { ad: 'Cumhurbaşkanlığı', alt: 'Cumhurbaşkanı, yardımcıları ve başdanışmanın makam odaları', ik: 'hukumet', git: cagir('kulliyeAc'), gor: function () { return !!window.KLY && window.KLY.acik(); }, one: true },
+          // 31.12.2026 (Ercan): bakan, vali, belediye, il başkanı ve kurumların makam odaları (makam_odalari.js)
+          { ad: 'Makam odaları', alt: 'Bakanlar, valiler, belediye ve il başkanları makamında', ik: 'bina', git: cagir('makamOdalariAc'), gor: function () { return !!window.MKO && window.MKO.acik(); }, one: true },
           // 22.12.2026: Cumhurbaşkanlığı Kriz Masası — Cumhurbaşkanı makamları acil toplantıya çağırır; çağrılan buradan katılır
           // 30.12.2026: görevi bırakanın notu, tören ve makamların kalıcı defteri
           { ad: 'Devir Teslim', alt: 'Tören izle, veda notu bırak, makamların defterini oku', ik: 'kitap', git: cagir('devirTeslimAc'), gor: function () { return !!window.DVT && window.DVT.varMi(); }, rz: function () { var n = window.DVT ? window.DVT.is() : 0; return n ? 'Not bekliyor' : ''; }, one: true },
           { ad: 'Kriz Masası', alt: 'Cumhurbaşkanının acil toplantıları: çağrıldıysan buradan katıl, kararları oku', ik: 'kriz', git: cagir('krizMasasiAc'), gor: function () { return var_('krizMasasiAc') && !!window.SO_KRIZ_MASASI && window.SO_KRIZ_MASASI.acik(); }, one: true }
         ]],
         ['Makamların', [
+          { ad: 'Resmî makam odam', alt: 'Görevinin odası: seni ziyaret edenler burayı görür', ik: 'bina', git: function () { window.MKO.benimAc(); }, gor: function () { return !!window.MKO && window.MKO.acik() && window.MKO.benimVar(); }, one: true },
           // 22.12.2026: Görev Masası — bütün makamların görevleri ve kısayolları tek ekranda
           { ad: 'Görev Masam', alt: 'Makamının görevleri, programları ve kısayolları tek ekranda', ik: 'gorev', git: cagir('gorevMasasiAc'), gor: function () { return var_('gorevMasasiAc') && !!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.rolVar(); }, one: true },
           { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var s2 = g('sekmeAc'); if (s2) s2('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (_) { return false; } }, one: true },

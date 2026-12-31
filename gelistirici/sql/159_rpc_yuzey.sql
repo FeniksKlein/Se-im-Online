@@ -170,6 +170,7 @@ declare
     -- 31.12.2026: Parti Binası
     'gm_bina', 'gm_oda', 'gm_defter', 'gm_oda_yap', 'gm_ek_kat', 'gm_el_ver', 'gm_oda_oner', 'gm_hedef', 'gm_cagri', 'gm_sandiga_cagir', 'gm_bulusma_kur', 'gm_bulusma', 'gm_gider_ode', 'gm_yazi', 'gm_ders_bitir', 'gm_kol',
     -- 31.12.2026: Cumhurbaşkanlığı makam odaları ve Başdanışman
+    'makam_odalari', 'makam_odam',
     'kulliye_odalar', 'basd_adaylari', 'basd_ata', 'basd_teklif_geri', 'basd_yanit', 'basd_istifa', 'basd_gorevden_al', 'basd_saat_ayarla', 'basd_masa', 'basd_randevu_yanit', 'basd_randevu_iste', 'basd_oneri_yanit', 'basd_randevu_iptal', 'basd_program_ilet', 'basd_tanitim_gordum',
     -- 29.11.2026: İşçi sendikaları
     'isen_panel', 'isen_detay', 'isen_kur', 'isen_katil', 'isen_ayril', 'isen_bagis', 'isen_baskan_islem', 'isen_aday_ol', 'isen_aday_cekil', 'isen_oy_ver', 'isen_tis_ac', 'isen_tis_isveren', 'isen_tis_arabulucu', 'isen_tis_sendika', 'isen_grev_oy', 'isen_grev_ertele', 'isen_eylem_ac', 'isen_eylem_katil', 'isen_eylem_mudahale', 'isen_uzlasma_talep', 'isen_uzlasma_hukumet', 'isen_uzlasma_sendika', 'isen_yonetim_kapat', 'isen_borc_ode',

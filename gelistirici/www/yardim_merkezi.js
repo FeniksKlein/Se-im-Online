@@ -64,6 +64,7 @@
     giyin: ["Giyin Kuşan'ı aç", function () { if (window.KRKE) KRKE.ac("magaza"); else sekme("ben"); }],
     carsi: ["Çarşı'yı aç", function () { if (window.CRS && CRS.acik()) CRS.ac(); else sekme("ekonomi"); }],
     cicekci: ["Çiçekçi'yi aç", function () { if (window.CCK && CCK.acik()) CCK.ac(); else sekme("k_toplum"); }],
+    makamodalari: ["Makam odalarını gez", function () { if (window.MKO && MKO.acik()) MKO.ac("bakan"); else sekme("k_devlet"); }],
     makamodam: ["Makam odamı aç", function () { if (window.KRKE) KRKE.ac("makamim"); else sekme("ben"); }],
     kursu: ["Kürsü'yü aç", function () { if (!ac("kursuEkrani")) sekme("gundem"); }],
     devlet: ["Devlet'e git", function () { sekme("devlet"); }],
@@ -130,6 +131,13 @@
     "Makamında “Birlikte fotoğraf iste” dersen ev sahibine istek gider; kabul ederse karakterleriniz yan yana fotoğraf çektirir.",
     "Çekilen fotoğrafları Hesabım › Albümüm'de yayınlar, altına yazı ekler ya da kaldırırsın. Yayınlamadığın fotoğrafı yalnız ikiniz görürsünüz."
   ], "Hesabım › Makamım ve profilim", "makamodam", "makam oda döşe mobilya masa koltuk dekor ziyaret misafir fotoğraf albüm", ["ben"], "giyin");
+  // 31.12.2026: bakan, vali, belediye, il başkanı ve kurumların resmî makam odaları
+  S("resmimakam", "devlet", "Bakanın, valinin ya da il başkanının makam odasını nasıl gezerim?", [
+    "Devlet › Makam odaları'na gir. Üstten Bakanlar, İller, Kurumlar ya da Dernekler'i seç.",
+    "İller bölümünde ilini seçince valinin, belediye başkanının, il başkanlarının ve milletvekillerinin odaları çıkar.",
+    "Odadaki “Randevu iste” ile o makamdan görüşme isteyebilirsin. Bir makamın varsa “Resmî makam odam” seni kendi odana götürür.",
+    "Resmî oda makama aittir: görev değişince oda yeni sahibine geçer. Kendi döşediğin oda ise sende kalır."
+  ], "Devlet › Makam odaları", "makamodalari", "bakan vali belediye başkanı il başkanı milletvekili resmî makam odası gez ziyaret randevu bakanlık", ["devlet"], "makamodasi");
   // 31.12.2026: envanter ve gelen çiçekler
   S("envanter", "hesap", "Kıyafetlerimi, makam eşyalarımı ve gelen çiçekleri nerede görürüm?", [
     "Hesabım'ı aç, en üstlerdeki “Makamım ve profilim” kartına dokun.",
