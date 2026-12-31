@@ -5,6 +5,9 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — MAĞAZA › HİZMETLER SIRASI (yalnız sunucu; Ercan: "Parti geçmişi temizlemeyi ve görünüm değiştirmeyi … hizmetlerde en üste al")
+- `oyun.paketler.sira`: `party_history_reset` -2, `appearance_change` -1 (önce 34 ve 33). Sürüm yok, mağaza açılınca görünür. İki ürün de satışta (`aktif=true`). Kaynak dosyada da aynı numaralar.
+
 ## 31.12.2026 — 2026.12.31-14 · HESABIM: MAKAMIM VE PROFİLİM — Ercan ön izlemeyi gördü, "Yayına al" dedi (Ercan: "Hesabım bölümünde makamımın nasıl gözüktüğü, profilimin nasıl gözüktüğü, kıyafet ve makam için envanterim, bunları düzenleme menüsü, gelen çiçekler vs gözüken bir kullanışlı yer olsun")
 - **Ekran:** `karakter_ekran.js` `hub` artık dört bölüm: `oda` Makamım, `prof` Profilim, `env` Envanter, `cic` Çiçekler (`KRKE.ac('hub', bölüm)`). Hesabım'da tek kart (`karakter_baglanti.js` `krk-vt`) ve tek menü kutusu; "Karakterim" ve "Makam odam" kutuları kalktı. Düzenleme ekranları (`gardirop`, `oda`) aynen durur.
 - **Odada çiçek:** `KRK.oda` `sec.celenk / celenkYaz / cicek` alır; resimleri `CCK.odaEk` verir. Makam ziyaretinde de artık çiçekler görünür (`cicek_kapi` bir kez okunur). Çiçekçinin oda resmi de aynı çizimi kullanır, seçilen duruş orada da görünür.
