@@ -139,6 +139,7 @@
    var genelAnket=bul("#gaKartYer"); // 17.12.2026: yönetimin genel anketi (genel_anket.js) Gündem'in EN ÜSTÜNDE
    var yilinEnleri=bul("#yeKartYer"); // 22.12.2026: Yılın Enleri kartı (yilin_enleri.js) genel anketin hemen altında; etkinlik yokken boş ve görünmez
    var devir=bul("#dvtKart"),dizi=bul("#diziKart"); // 30.12.2026: Devir Teslim ve Ankara Koridorları satırları; iş yokken boş ve görünmez
+   var makam=bul("#klyGundem"); // 31.12.2026: Cumhurbaşkanlığı randevu masası kartı (kulliye.js); yalnız Cumhurbaşkanı ve başdanışmanında dolu
    var anket=bul("#gAnketKart"); // 10.12.2026: haftalık siyasi anket görünür yerde (duvarın altında)
    var duvar=bul("#m2Gundem"); // 09.12.2026: Destekçiler Duvarı (boşken tek satır) manşetin hemen altında; sıralamada yoktu, en alta düşüyordu
    var yarisma=bul("#syGirisYer"); // 09.12.2026: Siyaset Yarışması kartı, manşetin altında
@@ -166,7 +167,7 @@
    var hafta=bul(".sm-gundem");
    var pano=bul("#rpSerit"); // 10.12.2026 (Ercan): reklam panoları Kürsü (Akış) bölümünün hemen altında
    // Akış her zaman Siyasi hafta kartından önce gelir; ikisi farklı zamanlarda yüklenebilir.
-   var ust=[bul("#ybkKart"),genelAnket,yilinEnleri,devir,dizi,magaza].concat(reklamlar,[kayan,sandik,karakter,manset,hesaplar,duvar,anket,yarisma,sinema,secim,yayin,sponsor,akis,pano,hafta]).filter(Boolean);
+   var ust=[bul("#ybkKart"),genelAnket,yilinEnleri,makam,devir,dizi,magaza].concat(reklamlar,[kayan,sandik,karakter,manset,hesaplar,duvar,anket,yarisma,sinema,secim,yayin,sponsor,akis,pano,hafta]).filter(Boolean);
    if(ust.every(function(el,i){return icerik.children[i]===el;}))return;
    soSiralamada=true;
    try{

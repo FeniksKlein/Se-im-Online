@@ -145,6 +145,8 @@
           { ad: 'Randevu ve Ziyaret', alt: 'Makamlardan randevu, kurum adına heyet görüşmesi, ilindeki ziyaretler', ik: 'takvim', git: pa('randevu'), gor: function () { return var_('randevuAc'); }, one: true },
           // 26.12.2026 (Destek #3728): bildirimler "Devlet › Protokol" diyordu ama menüde bu ad yoktu
           { ad: 'Protokol', alt: 'Açık törenlere ve parti toplantılarına katıl, kıdem kazan', ik: 'takvim', git: ekran('protokolEkrani'), gor: function () { return var_('protokolEkrani'); }, one: true },
+          // 31.12.2026: Cumhurbaşkanlığı makam odaları ve başdanışman (kulliye.js)
+          { ad: 'Cumhurbaşkanlığı', alt: 'Cumhurbaşkanı, yardımcıları ve başdanışmanın makam odaları', ik: 'hukumet', git: cagir('kulliyeAc'), gor: function () { return !!window.KLY && window.KLY.acik(); }, one: true },
           // 22.12.2026: Cumhurbaşkanlığı Kriz Masası — Cumhurbaşkanı makamları acil toplantıya çağırır; çağrılan buradan katılır
           // 30.12.2026: görevi bırakanın notu, tören ve makamların kalıcı defteri
           { ad: 'Devir Teslim', alt: 'Tören izle, veda notu bırak, makamların defterini oku', ik: 'kitap', git: cagir('devirTeslimAc'), gor: function () { return !!window.DVT && window.DVT.varMi(); }, rz: function () { var n = window.DVT ? window.DVT.is() : 0; return n ? 'Not bekliyor' : ''; }, one: true },

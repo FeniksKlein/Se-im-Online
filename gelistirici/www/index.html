@@ -625,6 +625,7 @@ const YUK = window.YUK = (function(){
   OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
   ["yilbasi_kutu_durum","hediye_durum","gk_bugun","toptanci_kar","kisi_notlarim","oyuncu_arama_makam","vali_yetki_masa","genel_vekalet_durum","il_projesi_durum"].forEach(f => OKU.add(f)); // 31.12.2026: oyuncu önerileri
   ["ofs_ozet","ofs_liste","ofs_gir","ofs_akis","ofs_kisiler","ofs_basin_liste"].forEach(f => OKU.add(f)); // 31.12.2026: Seçim Ofisi (ofs_gir yalnız "içeride" işareti yazar)
+  ["kulliye_odalar","basd_masa","basd_adaylari"].forEach(f => OKU.add(f)); // 31.12.2026: Cumhurbaşkanlığı makam odaları (STABLE)
   ["carsi_vitrin","carsi_garaj"].forEach(f => OKU.add(f)); // 30.12.2026: Çarşı (carsi_vitrin yalnız önbellek yazar)
   ["cicek_vitrin","cicek_kapi","cicek_giden","cicek_kampanyalar","cicek_dukkanim","cicek_ozet","cicek_gelen"].forEach(f => OKU.add(f)); // 30.12.2026: Çiçekçi (cicek_ozet yalnız önbellek, cicek_gelen yalnız görüldü işareti yazar)
   ["devir_ozet","devir_torenler","devir_toren","devir_defterler","devir_defter","dizi_durum","dizi_bitti"].forEach(f => OKU.add(f)); // 30.12.2026: Devir Teslim, Ankara Koridorları (STABLE; dizi_bitti yalnız izledim işareti)
@@ -832,7 +833,7 @@ const TUR = {
   bel:      { ad: "İl Belediye Başkanlığı Seçimi", kisa: "Belediye seçimi" },
   kurultay: { ad: "Kurultay — Genel Başkan Seçimi", kisa: "Kurultay", aday: "Genel başkanlığa aday ol" }
 };
-const MAKAM_AD = { mv: "Milletvekili", bel: "İl Belediye Başkanı", cb: "Cumhurbaşkanı", cb_yardimcisi: "Cumhurbaşkanı Yardımcısı", hukumet_sozcu: "Hükümet Sözcüsü", cb_sozcu: "Cumhurbaşkanlığı Sözcüsü", bakan: "Bakan", tbmm: "TBMM Başkanı", bskv: "TBMM Başkanvekili", grup_bskv: "Grup Başkanvekili" };
+const MAKAM_AD = { mv: "Milletvekili", bel: "İl Belediye Başkanı", cb: "Cumhurbaşkanı", cb_yardimcisi: "Cumhurbaşkanı Yardımcısı", hukumet_sozcu: "Hükümet Sözcüsü", cb_sozcu: "Cumhurbaşkanlığı Sözcüsü", cb_basdanisman: "Cumhurbaşkanı Başdanışmanı", bakan: "Bakan", tbmm: "TBMM Başkanı", bskv: "TBMM Başkanvekili", grup_bskv: "Grup Başkanvekili" };
 const makamYaz = (m) => m.tur === "bakan" ? (m.bakanlik_ad || "Bakanlık").replace("Bakanlığı", "Bakanı") : m.tur === "Vali" ? (m.il_ad ? m.il_ad + " Valisi" : "Vali") : (MAKAM_AD[m.tur] || m.tur) + (m.il_ad ? " · " + m.il_ad : "");
 
 /* =====================================================================
@@ -2897,7 +2898,7 @@ function gorevCakisma(yeni){
   const p = D.durum.profil, roller = p.makamlar.map(m => m.tur).concat(p.gb ? ["gb"] : [], p.gby ? ["gby"] : []);
   const uyumlu = (a, b) => (a === b && (a === "gb" || a === "gby")) || [["mv","gby"],["gby","mv"],["gb","cb"],["cb","gb"],["gb","mv"],["mv","gb"]].some(c => c[0] === a && c[1] === b);
   const AD = { mv: "milletvekilliğin", bel: "belediye başkanlığın", cb: "cumhurbaşkanlığın", bakan: "bakanlığın", Vali: "valiliğin", gb: "genel başkanlığın", gby: "genel başkan yardımcılığın",
-    cb_yardimcisi: "Cumhurbaşkanı Yardımcılığın", hukumet_sozcu: "Hükümet Sözcülüğün", cb_sozcu: "Cumhurbaşkanlığı Sözcülüğün", elci: "büyükelçiliğin",
+    cb_yardimcisi: "Cumhurbaşkanı Yardımcılığın", hukumet_sozcu: "Hükümet Sözcülüğün", cb_sozcu: "Cumhurbaşkanlığı Sözcülüğün", cb_basdanisman: "Cumhurbaşkanı Başdanışmanlığın", elci: "büyükelçiliğin",
     tbmm: "TBMM Başkanlığın", bskv: "Meclis Başkanvekilliğin", grup_bskv: "grup başkanvekilliğin" };
   return [...new Set(roller.filter(r => !uyumlu(r, yeni)).map(r => AD[r]).filter(Boolean))];
 }
@@ -3378,9 +3379,9 @@ function bildirimGoster(tur, id) {
 // 16.12.2026: Bakanlık / CB yardımcılığı kabul edilince milletvekilliği gibi bağdaşmayan görevler düşer (Anayasa m.106).
 // Oyuncu kabul etmeden önce neyi kaybedeceğini açıkça görsün.
 const MAKAM_KAYIP_AD = { mv: "milletvekilliğin", tbmm: "TBMM Başkanlığın", bskv: "Meclis Başkanvekilliğin", grup_bskv: "grup başkanvekilliğin",
-  bel: "belediye başkanlığın", hukumet_sozcu: "Hükümet Sözcülüğün", cb_sozcu: "Cumhurbaşkanlığı Sözcülüğün", bakan: "bakanlığın", cb_yardimcisi: "Cumhurbaşkanı Yardımcılığın" };
+  bel: "belediye başkanlığın", hukumet_sozcu: "Hükümet Sözcülüğün", cb_sozcu: "Cumhurbaşkanlığı Sözcülüğün", cb_basdanisman: "Cumhurbaşkanı Başdanışmanlığın", bakan: "bakanlığın", cb_yardimcisi: "Cumhurbaşkanı Yardımcılığın" };
 function bagdasmazGorevlerim(yeniTur){
-  const dus = ["mv", "tbmm", "bskv", "grup_bskv", "bel", "hukumet_sozcu", "cb_sozcu", yeniTur === "bakan" ? "cb_yardimcisi" : "bakan"];
+  const dus = ["mv", "tbmm", "bskv", "grup_bskv", "bel", "hukumet_sozcu", "cb_sozcu", "cb_basdanisman", yeniTur === "bakan" ? "cb_yardimcisi" : "bakan"];
   const m = (D.durum && D.durum.profil && D.durum.profil.makamlar) || [];
   return [...new Set(m.filter(x => dus.includes(x.tur)).map(x => MAKAM_KAYIP_AD[x.tur]))];
 }

@@ -824,7 +824,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 31.12.2026: Yılbaşı Kutusu (yk_*). krk_satin_al ve krk_ozet'i yamalar; oyuncu_onerileri_1'den SONRA.
   'zz_20261231_yilbasi_kutusu.sql',
   // 31.12.2026: Parti Binası, 2. adım (8 oda)
-  'zz_20261231_parti_binasi_2.sql'];
+  'zz_20261231_parti_binasi_2.sql',
+  // 31.12.2026: Cumhurbaşkanlığı makam odaları ve Başdanışman (makamlar_tur_check'in son hâli burada)
+  'zz_20261231_kulliye.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -296,6 +296,7 @@
     iskelet('Randevu ve Ziyaret', '<div id="rvKap"><div class="yukleniyor">Yükleniyor…</div></div>', { geri: true });
     merkezYukle();
   };
+  window.RV = { stil: stil, zamanHtml: zamanHtml, zamanOku: zamanOku, muhatapSec: muhatapSec };
   window.randevuAc = function () { try { if (typeof modalKapat === 'function') modalKapat(); } catch (e) {} ekranAc(window.randevuEkrani); };
 
   document.addEventListener('click', function (ev) {
@@ -327,7 +328,7 @@
   }
 
   /* ---------------------------------------------------------------- muhatap seçimi */
-  function muhatapSec() {
+  function muhatapSec(sec) {   /* 31.12.2026: sec(kad, sifat, ad, makam) verilirse seçileni ona bildirir (kulliye.js) */
     stil();
     var m = modal('<h3 class="rv-h3">Kiminle görüşmek istiyorsun?</h3><p class="rv-p">Makam sahibini seç. Başka bir oyuncuyu arıyorsan oyuncu kartındaki “Randevu / görüşme iste” düğmesini de kullanabilirsin.</p>' +
       '<div class="rv-tab" role="tablist"><button type="button" class="aktif" data-rv-tab="devlet">Devlet</button><button type="button" data-rv-tab="ilim">İlim</button><button type="button" data-rv-tab="parti">Partiler</button><button type="button" data-rv-tab="kurum">Kurumlar</button></div>' +
@@ -357,7 +358,7 @@
       var t = ev.target.closest('[data-rv-tab]'); if (t) { sekmeAc_(t.getAttribute('data-rv-tab')); return; }
       var p = ev.target.closest('[data-rv-parti]'); if (p) { yukle('parti', p.getAttribute('data-rv-parti')); return; }
       if (ev.target.closest('[data-rv-geri]')) { yukle('parti'); return; }
-      var s = ev.target.closest('[data-rv-kad]'); if (s) window.randevuIste(s.getAttribute('data-rv-kad'), s.getAttribute('data-rv-sifat'));
+      var s = ev.target.closest('[data-rv-kad]'); if (s && typeof sec === 'function') { var q = s.querySelector('b'), w = s.querySelector('small'); return sec(s.getAttribute('data-rv-kad'), s.getAttribute('data-rv-sifat'), q ? q.textContent : '', w ? w.textContent : ''); } if (s) window.randevuIste(s.getAttribute('data-rv-kad'), s.getAttribute('data-rv-sifat'));
     });
     sekmeAc_('devlet');
   }
@@ -388,7 +389,7 @@
         '<label for="rvKonu">Görüşmenin konusu</label><input id="rvKonu" maxlength="120" placeholder="Örn. İlimizdeki okul servisi ücretleri" autocomplete="off">' +
         '<label for="rvNot">Not (isteğe bağlı)</label><textarea id="rvNot" maxlength="500" placeholder="Karşı tarafın önceden bilmesini istediğin ayrıntı"></textarea>' +
         zamanHtml('rvZ', v.ayar.en_erken_dk, v.ayar.en_gec_gun) +
-        '<small class="ip">Karşı taraf kabul edebilir, başka saat önerebilir ya da reddedebilir. Kabul edilirse o saatte yalnız size özel görüşme odası açılır; süre dolunca oda yazmaya kapanır.</small></div>' +
+        '<small class="ip">Karşı taraf kabul edebilir, başka saat önerebilir ya da reddedebilir. Kabul edilirse o saatte yalnız size özel görüşme odası açılır; süre dolunca oda yazmaya kapanır.' + (hs.some(function (s) { return s.sifat === 'cb'; }) && window.KLY && KLY.acik() ? ' Cumhurbaşkanının başdanışmanı varsa talebini o da görür ve yanıtlayabilir.' : '') + '</small></div>' +
         '<button type="button" class="rv-b" id="rvGonder" style="margin-top:14px">Talebi gönder</button><button type="button" class="btn ikinci" onclick="modalKapat()">Vazgeç</button>';
       var bsEl = md.querySelector('#rvBS'), heyet = md.querySelector('#rvHeyet');
       function heyetCiz() {

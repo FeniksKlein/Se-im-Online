@@ -72,6 +72,8 @@
     if (/^il baskanlari toplantisi/.test(t)) return "iltoplanti";
     // 22.12.2026: Cumhurbaşkanlığı Kriz Masası (belediye "kriz masası" bildirimleriyle karışmasın diye en başta)
     if (/cumhurbaskanligi kriz masasi|kriz masan |topladigin kriz masasi/.test(t)) return "krizmasa";
+    // 31.12.2026: Cumhurbaşkanlığı makam odaları ve başdanışman (konu metni rotayı saptırmasın)
+    if (/devlet [›>] cumhurbaskanligi makam odalari/.test(t)) return /^(cumhurbaskanindan randevu istendi|cumhurbaskani adina istenen|basdanismanin .{1,80}: )/.test(t) ? "kulliyemasa" : "kulliye";
     if (/toplum [›>] cicekci|cicekcin kapandi/.test(t)) return "cicekci";   // 30.12.2026: gelen çiçek, teşekkür, siyah çelenk (not metni rotayı saptırmasın)
     if (/hesabim [›>] makam odam|albumundeki bir fotograf/.test(t)) return "karakter";   // 27.12.2026: fotoğraf istekleri ve albüm
     if (/devlet [›>] devir teslim/.test(t)) return "devir";   // 30.12.2026: Devir Teslim davetleri ve il tören bildirimi
@@ -173,6 +175,8 @@
     karakter: { ad: "Fotoğraflarımı aç", ac: () => KRKE.ac("kutu"), var: () => typeof KRKE === "object" },
     anket:   { ad: "Anketlere git", ac: () => anketlerAc(), var: () => typeof anketlerAc === "function" },
     iltoplanti:{ ad: "Toplantı ekranına git", ac: () => ilToplantiAc(), var: () => typeof ilToplantiAc === "function" },
+    kulliye: { ad: "Makam odalarına git", ac: () => KLY.ac("basd"), var: () => !!window.KLY && KLY.acik() },
+    kulliyemasa: { ad: "Randevu masasına git", ac: () => KLY.masa(), var: () => !!window.KLY && KLY.acik() },
     krizmasa:{ ad: "Kriz Masası’na git", ac: () => krizMasasiAc(), var: () => typeof krizMasasiAc === "function" },
     dernek:  { ad: "Derneklere git", ac: () => sekmeAc("dernek"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.dernek === "function" },
     dkampanya: { ad: "Kampanyalara git", ac: () => dernekKampanyalariAc(), var: () => typeof dernekKampanyalariAc === "function" },
