@@ -238,7 +238,8 @@
         ['Adaylar', [
           { ad: 'Aday Vitrini', alt: 'İl il milletvekili adayları, lansmanlar', ik: 'aday', git: pa('adayVitrini'), gor: function () { return var_('adayVitriniAc'); } },
           { ad: 'Belediye adayları', alt: 'Hangi ilde hangi parti kimi gösterdi', ik: 'bina', git: pa('belAdayVitrini'), gor: function () { return var_('belAdayVitriniAc'); } },
-          { ad: 'Bağımsız aday ofisleri', alt: 'Bağış yap, gönüllü ol ya da kendi ofisini aç', ik: 'bina', git: function () { ONP.ofis(); }, gor: function () { return !!window.ONP && ONP.ofisAcik(); } },
+          { ad: 'Seçim Ofisi', alt: 'Adayların ofislerini gez, soru sor; adaysan kendi ofisini aç', ik: 'bina', git: function () { OFS.ac(); }, gor: function () { return !!window.OFS && OFS.acik(); } },   // 31.12.2026: secim_ofisi.js
+          { ad: 'Bağımsız aday ofisleri', alt: 'Bağış yap, gönüllü ol ya da kendi ofisini aç', ik: 'bina', git: function () { ONP.ofis(); }, gor: function () { return !!window.ONP && ONP.ofisAcik() && !(window.OFS && OFS.acik()); } },
           { ad: 'Ara seçim', alt: 'Boş milletvekillikleri için başvuru', ik: 'oy', git: cagir('araSecimAc'), gor: function () { return var_('araSecimAc'); } }
         ]],
         ['Analiz', [
@@ -569,6 +570,8 @@
       // 10.12.2026 (Ercan): Seçim sonuçları, arama kutusunun hemen altında 24 saat (secim_sonuc_vitrini.js)
       // 12.12.2026 (Ercan): üstteki büyük kutu varken alttaki sonuç kartları gösterilmez (aynı sonuçlar iki kez olmasın)
       (k === 'secim' && var_('secimSonucVitrini') && !var_('secimSonucDev') ? '<div id="amSonuc"></div>' : '') +
+      // 31.12.2026: Seçim Ofisi kapısı (secim_ofisi.js). Sunucuda kapalıyken ve gösterecek bir şey yokken görünmez.
+      (k === 'secim' && window.OFS ? OFS.kart() : '') +
       // 12.12.2026 (Ercan): Türkiye haritası Seçim sekmesinin içinde, sonuçların altında (secim_harita.js)
       (k === 'secim' && var_('secimHaritasi') ? '<div id="amHarita"></div>' : '') +
       (k === 'secim' && var_('secimGecmisi') ? '<div id="amGecmis"></div>' : '') +

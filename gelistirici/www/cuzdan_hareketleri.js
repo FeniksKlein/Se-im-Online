@@ -32,7 +32,7 @@
     tahvil: ["Tahvil", "belediye"], kira: ["Kira geliri", "mülk"], emlak: ["Emlak vergisi", "belediye"], servet: ["Servet vergisi", "devlet"],
     tasinma: ["Taşınma", "il değiştirme"], bagis: ["Bağış", "kalkınma / kişi"], dernek: ["Dernek", "bağış / aidat"],
     parti_destek: ["Parti desteği", "parti"], parti_kur: ["Parti kuruluşu", "parti"], parti_kur_iade: ["Parti kuruluş iadesi", "parti"],
-    teskilat: ["Teşkilat", "parti"], aday: ["Adaylık", "harç / iade"], miting: ["Miting", "kampanya"], kampanya: ["Kampanya", "reklam siparişi"],
+    teskilat: ["Teşkilat", "parti"], aday: ["Adaylık", "harç / iade"], miting: ["Miting", "kampanya"], secim_ofisi: ["Seçim ofisi", "kampanya"], kampanya: ["Kampanya", "reklam siparişi"],
     reklam: ["Propaganda / reklam", "kampanya"], reklam_odul: ["Reklam ödülü", "reklam izle"], adliye: ["Adliye", "harç, dava, iade"],
     muzayede: ["Müzayede", "pey / iade"], iade: ["İade", "çeşitli"], piyango: ["Milli Piyango", "şans oyunları"], kazikazan: ["Kazı Kazan", "şans oyunları"],
     gazete_gelir: ["Gazete geliri", "basın"], gazete_kur: ["Gazete kuruluşu", "basın"], havale: ["Havale", "oyuncuya / oyuncudan"],

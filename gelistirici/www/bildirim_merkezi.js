@@ -83,6 +83,7 @@
     if (/devam durumu|^mazeretin /.test(t)) return "devam";
     if (/kardes sehir|kardessehir|kardesligi bitti/.test(t)) return "kardes";
     if (/hak itiraz/.test(t)) return "itiraz";
+    if (/secim ofisinde fotografin cekildi/.test(t)) return "ofisfoto";   // 31.12.2026: Seçim Ofisi
     if (/secim ofis/.test(t)) return "ofis";
     if (/^miting otobusu ihalesi/.test(t)) return "sirket";
     if (/^.{1,40} partimize katildi|^.{1,40} partimizden ayrildi/.test(t)) return "uyeler";
@@ -151,7 +152,8 @@
     devam:   { ad: "Devam durumunu aç", ac: () => ONP.devam(), var: () => !!window.ONP },
     kardes:  { ad: "Kardeş şehri aç", ac: () => ONP.kardes(), var: () => !!window.ONP },
     itiraz:  { ad: "İtirazı aç", ac: () => ONP.itirazlar(), var: () => !!window.ONP },
-    ofis:    { ad: "Ofisi aç", ac: () => ONP.ofis(), var: () => !!window.ONP },
+    ofisfoto: { ad: "Fotoğrafı aç", ac: () => ANI.album(D.durum.profil.kad, D.durum.profil.ad_soyad || D.durum.profil.kad), var: () => !!window.ANI },
+    ofis:    { ad: "Ofisi aç", ac: () => window.OFS && OFS.acik() ? OFS.ac() : ONP.ofis(), var: () => !!window.OFS || !!window.ONP },
     gelenpara:{ ad: "Parayı gör", ac: () => ONP.gelenPara(), var: () => !!window.ONP },
     uyeler:  { ad: "Giren ve ayrılanları gör", ac: () => ONP.uyeler(), var: () => !!window.ONP },
     grup:    { ad: "Sohbete git", ac: () => sekmeAc("sohbet"), var: () => typeof EKRAN === "object" && EKRAN && typeof EKRAN.sohbet === "function" },

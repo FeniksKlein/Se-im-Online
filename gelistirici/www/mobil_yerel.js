@@ -14,6 +14,7 @@
     if (P.App && typeof P.App.addListener === "function") {
       P.App.addListener("backButton", function () {
         try {
+          if (window.OFS && OFS.geri()) return;     // Seçim Ofisi
           if (window.CRS && CRS.geri()) return;     // Çarşı
           if (window.CCK && CCK.geri()) return;     // Çiçekçi, makam kapısı
           if (window.ANI && ANI.geri()) return;     // Anıtkabir ziyareti, Meclis merdiveni

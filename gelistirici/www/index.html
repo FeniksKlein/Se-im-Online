@@ -624,6 +624,7 @@ const YUK = window.YUK = (function(){
   ["bakanlik_masasi","bakanlik_etkinlikleri","yurutme_butce_masasi","cuzdan_hareketleri","sirket_satis_raporu","ilan_sirket_raporu"].forEach(f => OKU.add(f));
   OKU.add("sandik_ozet"); // 28.11.2026: salt okunur (STABLE)
   ["hediye_durum","gk_bugun","toptanci_kar","kisi_notlarim","oyuncu_arama_makam","vali_yetki_masa","genel_vekalet_durum","il_projesi_durum"].forEach(f => OKU.add(f)); // 31.12.2026: oyuncu önerileri
+  ["ofs_ozet","ofs_liste","ofs_gir","ofs_akis","ofs_kisiler","ofs_basin_liste"].forEach(f => OKU.add(f)); // 31.12.2026: Seçim Ofisi (ofs_gir yalnız "içeride" işareti yazar)
   ["carsi_vitrin","carsi_garaj"].forEach(f => OKU.add(f)); // 30.12.2026: Çarşı (carsi_vitrin yalnız önbellek yazar)
   ["cicek_vitrin","cicek_kapi","cicek_giden","cicek_kampanyalar","cicek_dukkanim","cicek_ozet","cicek_gelen"].forEach(f => OKU.add(f)); // 30.12.2026: Çiçekçi (cicek_ozet yalnız önbellek, cicek_gelen yalnız görüldü işareti yazar)
   ["devir_ozet","devir_torenler","devir_toren","devir_defterler","devir_defter","dizi_durum","dizi_bitti"].forEach(f => OKU.add(f)); // 30.12.2026: Devir Teslim, Ankara Koridorları (STABLE; dizi_bitti yalnız izledim işareti)
@@ -1113,6 +1114,7 @@ function secimTakvimAdi(s){
   if (s.ara_neden === "mv_ara") return '<span class="rozet kirmizi" style="margin-right:5px">Ara seçim</span>Milletvekili Ara Seçimi' + hedef;   // 02.12.2026
   return (s.ara ? '<span class="rozet kirmizi" style="margin-right:5px">' + (s.ara_neden === "erken_secim" ? "Erken" : "Olağanüstü") + '</span>' : "") + e(tur.ad) + hedef;   // 12.12.2026: erken seçim "Erken" (canlı yayınla aynı)
 }
+const ofisDugme = () => window.OFS && OFS.acik() ? `<button class="btn altin" onclick="OFS.ac()">Seçim ofisim</button>` : "";   // 31.12.2026: Seçim Ofisi (secim_ofisi.js)
 function olayKarti(s){
   const p = D.durum.profil, tur = TUR[s.tur];
   const sa = siradakiAn(s);
@@ -1132,12 +1134,12 @@ function olayKarti(s){
       : s.bagimsiz_acik ? "Partinin Cumhurbaşkanı adayı gösterme hakkı yok (TBMM grubu ya da son genel seçimde %5 oy şartı sağlanmıyor). Seçmen imzasıyla bağımsız aday olabilirsin." : null;
     const cbB = s.cb_bagimsiz || {};
     if (s.bagimsiz_adayim || cbB.adayim) {
-      aksiyon = `<span class="rozet yesil">✓ Bağımsız adaylığın alındı</span><button class="btn ikinci" onclick="bagimsizAdayCek(${s.id})">Bağımsız adaylıktan çekil</button>${window.ONP && ONP.ofisAcik() ? `<button class="btn altin" onclick="ONP.ofis()">Seçim ofisim</button>` : ""}`;
+      aksiyon = `<span class="rozet yesil">✓ Bağımsız adaylığın alındı</span><button class="btn ikinci" onclick="bagimsizAdayCek(${s.id})">Bağımsız adaylıktan çekil</button>${s.bagimsiz_adayim && s.tur !== "cb_on" ? ofisDugme() : window.ONP && ONP.ofisAcik() ? `<button class="btn altin" onclick="ONP.ofis()">Seçim ofisim</button>` : ""}`;
     } else if (cbB.kampanyam) {
       aksiyon = `<span class="rozet yesil" style="margin-top:12px">✓ İmza kampanyan sürüyor</span><p class="alt" style="margin-top:8px">İmza hedefine ulaşınca adaylığın kesinleşir. Durumu aşağıdaki imza ekranından izleyebilirsin.</p>`;
     } else {
     aksiyon = s.adayim
-      ? `<div class="satir"><span class="rozet yesil" style="margin-top:12px">✓ Başvurun alındı</span></div><button class="btn altin" onclick="ekranAc(bildirimEkrani)">${IKON.megafon} Propaganda yap</button><button class="btn ikinci" onclick="vaatModal(${s.id})">Seçim bildirgeni yaz</button><button class="btn ikinci" onclick="adaylikCek(${s.id})">Başvuruyu geri çek</button>`
+      ? `<div class="satir"><span class="rozet yesil" style="margin-top:12px">✓ Başvurun alındı</span></div><button class="btn altin" onclick="ekranAc(bildirimEkrani)">${IKON.megafon} Propaganda yap</button><button class="btn ikinci" onclick="vaatModal(${s.id})">Seçim bildirgeni yaz</button>${/^(mv|bel)/.test(s.tur) ? ofisDugme() : ""}<button class="btn ikinci" onclick="adaylikCek(${s.id})">Başvuruyu geri çek</button>`
       : partiIci ? `<p class="alt" style="margin-top:10px">${partiIci}</p>${['mv_on','bel_on','cb_on'].includes(s.tur) ? `<button class="btn altin" onclick="bagimsizAdayOl(${s.id},'${s.tur}',${s.bagimsiz_ucret || 0})">${{mv_on:'Bağımsız milletvekili adayı ol',bel_on:'Bağımsız belediye başkanı adayı ol',cb_on:'Bağımsız Cumhurbaşkanı adayı ol'}[s.tur]}</button>` : ''}` : `<button class="btn altin" onclick="adayOl('${s.tur}')">${tur.aday}</button>`;
     }
     if (s.tur === "cb_on") aksiyon += `<button class="btn ikinci" onclick="cbBagimsizImzaEkrani(${s.id})">Bağımsız aday imzalarını gör / İmza ver</button>`;
@@ -1145,7 +1147,7 @@ function olayKarti(s){
     return "";  // GB'nin kararı ayrı kartta
   } else if (s.asama === "oy") {
     cls = "oy"; etiket = `<span class="rozet kirmizi">Sandık açık</span>`;
-    aksiyon = (s.adayim ? `<button class="btn ikinci" onclick="vaatModal(${s.id})">Seçim bildirgeni düzenle</button>` : "") + (s.oy_verdim ? `<span class="rozet yesil" style="margin-top:12px">✓ Oyunu kullandın</span>`
+    aksiyon = (s.adayim ? `<button class="btn ikinci" onclick="vaatModal(${s.id})">Seçim bildirgeni düzenle</button>${/^(mv|bel)/.test(s.tur) ? ofisDugme() : ""}` : "") + (s.oy_verdim ? `<span class="rozet yesil" style="margin-top:12px">✓ Oyunu kullandın</span>`
       : s.oy_engeli ? `<p class="alt" style="margin-top:10px">${e(s.oy_engeli)}</p>`
       : `<button class="btn" onclick="ekranAc(()=>secimEkrani(${s.id}))">${IKON.sandik.replace("<svg", '<svg width="20" height="20"')} Oy ver</button>`);
   } else if (s.asama === "sayim") {

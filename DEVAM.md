@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-10 · SEÇİM OFİSİ — Ercan ön izlemeyi gördü, fiyatları ve bağımsız aday ofisiyle birleşmeyi onayladı ("Evet")
+Milletvekili ve belediye başkanı adayı parayla ofis açar; misafir ağırlar, halkla ve basınla buluşur, vaadini açıklar, ofisi eşyayla güzelleştirir. Giriş: Seçim sekmesi (kart ve menü), aday kartı "Seçim ofisim", bildirim, arama.
+- **Kalıcı kural:** oya, kıdeme, paraya etkisi yoktur. Ofis tek seçimliktir, sandık kapanınca kapanır, para dönmez; eşya oyuncuda kalır.
+- **Fiyat** (`oyun.ofs_duzey`, `ofs_urun`, `ofs_ayar`): 12.000 / 30.000 / 75.000 ₺, büyütmede yalnız fark; halk ve basın buluşması 2.500 ₺, 30 dakika, 24 saatte bir. 13 eşya; Türk bayrağı, Atatürk portresi, parti bayrağı ücretsiz.
+- **Sınırlar:** günlük davet = misafir hakkı × 4; bir oyuncuya günde en çok 5 davet, 3 halk duyurusu. Basında 5 kuruluş (kürsüyle 10). Aynı ilde aynı seçim 3 gün içinde yinelenirse ücretsiz açılır. Adaylık düşerse 24 saat sonra kapanır (ön seçim ile liste arası boşluk için).
+- **Bağımsız aday:** MV ve belediyede bağış kasası ve gönüllüler (`bag_ofis_*`) bu ofisin içinde, ofisle birlikte açılır. Bağımsız CB adayının ofisi ayrıdır, 14.01.2027'de açılır.
+- **Sunucu:** `zz_20261231_secim_ofisi.sql`; canlı migration `secim_ofisi_1…5`, işlev özetleri yerelle eşit. Dakikalık iş `zamanlayici_adim` "secim_ofisi" (`oyun.ofs_tick`). Aç/kapa: Canlı Oyun Yönetimi › "Seçim Ofisi".
+- **İstemci:** `www/secim_ofisi.js` (`window.OFS`). Hatıra fotoğrafında tür `ofis` (hatira.js → `OFS.fotoCiz`). Görseller `docs/ofis/`, çizim kaynağı `gelistirici/ofis/OKU.md`.
+- **Sınama:** `test/secim_ofisi_sinama.sql` (100), `test/secim_ofisi_arayuz.js` (320/390/430, tohum `ofs_tohum.sql`, `tam_duzen.js`; kopyada `auth.uid()` de `t.u` ayarını okumalı).
+
 ## 31.12.2026 — 2026.12.31-9 · PARTİ BİNASI, 1. ADIM — Ercan ön izlemeyi gördü, "Yayına al" dedi
 Genel Merkez ekranı artık içi görünen bina. **2. adım sırada:** `myk, gby, basin, hukuk, arge, akademi, genclik, muze` odalarının içi. Katalogda `acik=false` ("Yakında"): önerilir, yapılamaz, para alınmaz. İçi hazır olan oda `update oyun.gmo_katalog set acik=true where kod=...` ile açılır.
 - **Çalışan 10 oda:** `karsilama`, `gb` (hazır gelir), `lokal` (masalar ayrı sohbet, kanal `oda:lokal-N`), `konferans` ve `teras` (yer ayırt, söz iste; kanal `oda:konferans`, `oda:teras`; teras seçim gecesi 21.30–01.00 herkese açık), `secim`, `medya` (pano %3/5/8), `mali` (bağış hedefi, gelir gider), `cagri`, `garaj` (parti kasasından otobüs %20/35/50).

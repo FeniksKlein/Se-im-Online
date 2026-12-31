@@ -1,0 +1,14 @@
+-- Seçim Ofisi arayüz sınamasının oyuncuları (canlının yapı kopyasında; gerçek oyuncu verisi yok). on2_tohum üstüne.
+\ir on2_tohum.sql
+set session_replication_role = replica;
+update oyun.uzaktan_modul_ayar set acik = true where kod in ('secim_ofisi','hatira_foto','bulusma_foto');
+insert into public.oyun_kontrol_sinyali(id, rev, tur, zaman) values (1, 1, 'x', now()) on conflict do nothing;
+update oyun.profiller set il_id = 35; update oyun.profiller set parti_id = null where kad = 'deneme4';
+insert into oyun.secimler(id, tur, donem, basvuru_bas, basvuru_bit, oy_bas, oy_bit, sonuc_at, durum) overriding system value values (7001, 'bel_on', 's', now() - interval '3 days', now() - interval '1 day', now() + interval '1 day', now() + interval '1 day 14 hours', now() + interval '2 days', 'bekliyor'), (7002, 'bel', 's', null, null, now() + interval '3 days', now() + interval '3 days 14 hours', now() + interval '4 days', 'bekliyor'), (7003, 'mv', 's', null, null, now() + interval '5 days', now() + interval '5 days 14 hours', now() + interval '6 days', 'bekliyor');
+insert into oyun.adaylar(secim_id, user_id, parti_id, il_id, basvuru_at) select 7001, id, 901, 35, now() from oyun.profiller where kad = 'deneme1'; insert into oyun.adaylar(secim_id, user_id, parti_id, il_id, basvuru_at) select 7003, id, null, 35, now() from oyun.profiller where kad = 'deneme4';
+delete from oyun.krk; insert into oyun.krk(user_id, cins, yuz, ten, sac, sac_renk, sakal, olusturma) select p.id, case when n % 2 = 1 then 'e' else 'k' end, case when n % 2 = 1 then 'e' else 'k' end || lpad((n * 2 + 1)::text, 2, '0'), n % 5, case when n % 2 = 1 then 'kisa' else 'omuz' end, n % 8, '', now() from oyun.profiller p, lateral (select substr(p.kad, 7)::int n) x where n <> 9;
+insert into oyun.krk_giyim(user_id, giy, kod, guncelleme) select k.user_id, '{}', 'K1~' || k.yuz || '~' || k.ten || '~' || k.sac || '~' || k.sac_renk || '~~' || case k.cins when 'e' then (array['e1.0~ea1.0~es1.0~~ekr.1~~~','e7.0~ea1.0~es1.0~~~~~','e2.0~ea1.0~es1.0~~ekr.2~~~'])[1 + k.ten % 3] else (array['k1.0~ka1.0~ks4.0~~~~~','k2.1~ka2.0~ks4.0~~~~~','k22.0~ka8.0~ks6.0~~~~~'])[1 + k.ten % 3] end, now() from oyun.krk k on conflict (user_id) do update set kod = excluded.kod;
+insert into oyun.tv_kanal(id, ad, sahip, kasa, aktif, kurulus) overriding system value select 9001, 'Deneme TV', id, 0, true, now() from oyun.profiller where kad = 'deneme6'; update oyun.oyuncu_gazeteleri set sahip = (select id from oyun.profiller where kad = 'deneme7') where id = 9001;
+insert into oyun.moderatorler(user_id, yetkiler, zaman, ana_gorev) select id, array['sikayet'], now(), 'icerik' from oyun.profiller where kad = 'deneme12' on conflict do nothing;
+update oyun.profiller set yonetici = true where kad = 'deneme13';
+set session_replication_role = origin;
