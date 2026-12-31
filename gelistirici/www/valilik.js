@@ -25,7 +25,7 @@
     ["Kamu düzeni ve afet", "Vali bir toplantı ya da gösteri yürüyüşünü en çok bir ay erteleyebilir; kamu düzeni için ildeki belirli yerlere giriş ve çıkışı en çok 15 gün sınırlayabilir. İlde afet ve acil durum yönetiminin sorumlusu validir."],
     ["İl özel idaresi", "Büyükşehir olmayan illerde il özel idaresinin başı validir. Büyükşehir olan illerde il özel idaresi kaldırılmış, yerine valiye bağlı Yatırım İzleme ve Koordinasyon Başkanlığı kurulmuştur. Bir ilin kurulması, kaldırılması ya da adının değiştirilmesi kanunla yapılır."],
     ["Olağanüstü hâl", "Olağanüstü hâli Cumhurbaşkanı ilan eder; süresi altı ayı geçemez ve karar TBMM'nin onayına sunulur."],
-    ["Oyundaki kurallar", "Vali olabilmek için valilik sınavını geçip vali havuzuna girmek gerekir. Akademiye başvurduktan sonra 24 saat eğitim görülür; sınav 20 sorudur, en az 16 doğru gerekir; başarısız olan 24 saat sonra yeniden girer. Havuzdaki adayı Cumhurbaşkanı dilediği ile atar, dilediği zaman görevden alır ya da başka ile atar. Bir ilde tek vali olur. Milletvekili, bakan ya da belediye başkanı gibi seçilmiş/siyasi makam sahipleri vali olamaz. Havuzda bekleyen aday dilediğinde çıkar ve sınava yeniden girmeden geri dönebilir; görevdeki vali havuzdan çıkmak için önce istifa etmelidir. Vali, ilindeki toplumsal olaylarda kamu düzeni için sert önlem alabilir ve milletvekili maaşı düzeyinde günlük maaş alır."]
+    ["Oyundaki kurallar", "Vali olabilmek için valilik sınavını geçip vali havuzuna girmek gerekir. Akademiye başvurduktan sonra 24 saat eğitim görülür; sınav 20 sorudur, en az 16 doğru gerekir; başarısız olan 24 saat sonra yeniden girer. Cumhurbaşkanı ya da İçişleri Bakanı havuzdaki adaya valilik teklif eder; aday 24 saat içinde kabul ederse göreve başlar, etmezse hiçbir şey değişmez. Görevdeki vali dilediği zaman görevden alınabilir ya da başka ile atanabilir. Bir ilde tek vali olur. Milletvekili, bakan ya da belediye başkanı gibi seçilmiş/siyasi makam sahipleri vali olamaz. Havuzda bekleyen aday dilediğinde çıkar ve sınava yeniden girmeden geri dönebilir; görevdeki vali havuzdan çıkmak için önce istifa etmelidir. Vali, ilindeki toplumsal olaylarda kamu düzeni için sert önlem alabilir ve milletvekili maaşı düzeyinde günlük maaş alır."]
   ];
 
   const KX = () => window.SO_KX;
@@ -153,7 +153,7 @@
         <button class="btn ikinci" style="margin-top:10px" onclick="vlHavuzCik(true)">Görevi bırak ve havuzdan çık</button>`;
     } else if (h && h.durum === "aday") {
       no = 3;
-      ic = `<p class="alt">Vali havuzundasın. Cumhurbaşkanı seni dilediği ile atayabilir; atama için onayın beklenmez. Atanmak istemiyorsan havuzdan çıkabilirsin.</p>
+      ic = `<p class="alt">Vali havuzundasın. Cumhurbaşkanı ya da İçişleri Bakanı sana valilik teklif edebilir. Sen kabul etmeden atanmazsın; kabul edersen partin ve partideki görevlerin düşer.</p>
         ${kv("Havuza giriş", tarihSaat(h.giris))}${kv("Toplam atama", h.atama_sayisi)}${kv("Sınav puanın", a.son_puan + " / 20")}
         ${d.siyasi_engel ? `<p class="kucuk" style="color:var(--bad);margin-top:8px">Şu an ${e(d.siyasi_engel)} görevindesin; bu makamı bırakmadan vali atanamazsın.</p>` : ""}
         <button class="btn ikinci" style="margin-top:10px" onclick="vlHavuzCik()">Havuzdan çık</button>`;
@@ -163,6 +163,21 @@
         <button class="btn altin" onclick="vlHavuzGir()">Havuza dön</button>`;
     }
     return `<section class="vlx-kart"><h2>Valilik kariyerim</h2>${KX() ? KX().adimlar(["Akademi kaydı", "24 saat eğitim", "Sınav", "Vali havuzu", "Göreve atanma"], no) : ""}${ic}</section>`;
+  }
+
+  /* 31.12.2026: Valilik önce teklif olarak gelir (vali_teklif_yanit). Kart sayfanın en üstünde durur; neyin biteceği açıkça yazar. */
+  const sonKalan = x => { const dk = Math.max(1, Math.ceil((new Date(x).getTime() - simdi()) / 6e4)); return dk < 60 ? dk + " dakika" : Math.floor(dk / 60) + " saat"; };
+  function teklifHtml(x) {
+    if (!x) return "";
+    const k = x.kayip || [];
+    return `<section class="vlx-kart vlx-makam" id="vlTeklif"><div class="vlx-m-ust"><span class="vlx-plaka">${plaka(x.il_id)}</span><div style="min-width:0"><h2>${e(x.il)} Valiliği teklifi</h2><span class="kucuk">${e(x.makam)} ${e(x.eden)} · cevap için ${sonKalan(x.son)} kaldı</span></div></div>
+      ${k.length ? `<div class="vlx-bekle"><b>Kabul edersen şunlar sona erer:</b><ul style="margin:6px 0 0;padding-left:18px">${k.map(a => `<li>${e(a)}</li>`).join("")}</ul></div>` : ""}
+      <p class="alt">${x.ikamet ? `İkametin ${e(x.ikamet)} ilinden ${e(x.il)} iline taşınır. ` : ""}${x.avukat ? "Görevin boyunca avukatlık yapamazsın. " : ""}Vali olduğun sürece partiye giremez, aday olamazsın. Geri çevirirsen ya da cevap vermezsen hiçbir şey değişmez.</p>
+      <div class="vl-iki" style="margin-top:12px"><button class="btn altin" onclick="vlTeklifYanit(${Number(x.id)},true)">Kabul et</button><button class="btn ikinci" onclick="vlTeklifYanit(${Number(x.id)},false)">Geri çevir</button></div></section>`;
+  }
+  function gidenTeklifHtml(d) {
+    const l = d.teklifler || []; if (!l.length) return "";
+    return `<section class="vlx-kart"><h2>Cevap bekleyen teklifler <span class="kucuk">${n(l.length)}</span></h2>${l.map(x => `<div class="vl-satir"><span class="vlx-plaka" aria-hidden="true">${plaka(x.il_id)}</span><div class="vlx-s-g"><b>${e(x.il)}</b> · ${e(x.kad)}<span class="kucuk">${e(x.makam)} teklif etti · ${sonKalan(x.son)} kaldı</span></div><button class="btn ikinci" onclick="vlTeklifGeri(${Number(x.id)})">Geri çek</button></div>`).join("")}</section>`;
   }
 
   /* ------------------------------------------------------------------ 03.12.2026 · Görev masası, İl Koordinasyon Kurulu, karne */
@@ -429,36 +444,38 @@
     (d.valiler || []).forEach(v => { vali[v.il_id] = v; });
     const adaylar = (d.adaylar || []).filter(a => !a.engel && !/^Silinmis_/i.test(a.kad || "")).slice().sort((x, y) => TRK.compare(x.kad || "", y.kad || ""));
     const iller = (d.iller || []).slice().sort((x, y) => TRK.compare(x.ad || "", y.ad || ""));
-    return { adaylar, iller, vali };
+    const tek = {}, tekIl = {}; (d.teklifler || []).forEach(x => { tek[x.kad] = x; tekIl[x.il_id] = x; });
+    return { adaylar, iller, vali, tek, tekIl };
   }
   function adayListeHtml() {
-    const { adaylar } = atamaVeri(), f = window._vlAtaF, q = ara(f.adayAra), sec = (document.getElementById("vlAday") || {}).value || "";
+    const { adaylar, tek } = atamaVeri(), f = window._vlAtaF, q = ara(f.adayAra), sec = (document.getElementById("vlAday") || {}).value || "";
     const l = adaylar.filter(a => (f.aday === "hepsi" || (f.aday === "bekleyen" ? !a.il : !!a.il)) && (!q || ara(a.kad).includes(q) || ara(a.il).includes(q) || ara(a.ev_il).includes(q)));
     return (l.length ? l.map(a => `<button type="button" class="vla-oge" role="option" aria-selected="${a.kad === sec}" data-kad="${e(a.kad)}" onclick="vlAdaySec(this.dataset.kad)">
-        <span class="vla-tik" aria-hidden="true"></span><span class="vla-g"><b>${e(a.kad)}</b><small>${a.il ? e(a.il) + " Valisi" : "Atama bekliyor"}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</small></span>
-        ${a.il ? `<span class="vla-etk">görevde</span>` : `<span class="vla-etk bos">bekliyor</span>`}</button>`).join("")
+        <span class="vla-tik" aria-hidden="true"></span><span class="vla-g"><b>${e(a.kad)}</b><small>${a.il ? e(a.il) + " Valisi" : tek[a.kad] ? e(tek[a.kad].il) + " teklifine cevap bekleniyor" : "Atama bekliyor"}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</small></span>
+        ${a.il ? `<span class="vla-etk">görevde</span>` : `<span class="vla-etk bos">${tek[a.kad] ? "teklif gitti" : "bekliyor"}</span>`}</button>`).join("")
       : `<div class="bos" style="padding:14px 12px">${q ? "Aramana uyan aday yok." : "Bu filtrede aday yok."}</div>`) ;
   }
   function ilListeHtml() {
-    const { iller, vali } = atamaVeri(), f = window._vlAtaF, q = ara(f.ilAra), sec = Number((document.getElementById("vlIl") || {}).value) || 0;
+    const { iller, vali, tekIl } = atamaVeri(), f = window._vlAtaF, q = ara(f.ilAra), sec = Number((document.getElementById("vlIl") || {}).value) || 0;
     const l = iller.filter(i => (f.il === "hepsi" || (f.il === "bos" ? !vali[i.id] : !!vali[i.id])) && (!q || ara(i.ad).includes(q) || plaka(i.id) === q.padStart(2, "0") || (vali[i.id] && ara(vali[i.id].vali).includes(q))));
     return l.length ? l.map(i => `<button type="button" class="vla-oge" role="option" aria-selected="${Number(i.id) === sec}" onclick="vlIlSec(${Number(i.id)})">
-        <span class="vlx-plaka" aria-hidden="true">${plaka(i.id)}</span><span class="vla-g"><b>${e(i.ad)}</b><small>${vali[i.id] ? "Vali: " + e(vali[i.id].vali) : "Valisi yok"}</small></span>
+        <span class="vlx-plaka" aria-hidden="true">${plaka(i.id)}</span><span class="vla-g"><b>${e(i.ad)}</b><small>${vali[i.id] ? "Vali: " + e(vali[i.id].vali) : "Valisi yok"}${tekIl[i.id] ? " · teklif gitti: " + e(tekIl[i.id].kad) : ""}</small></span>
         <span class="vla-tik" aria-hidden="true"></span></button>`).join("")
       : `<div class="bos" style="padding:14px 12px">${q ? "Aramana uyan il yok." : "Bu filtrede il yok."}</div>`;
   }
   function atamaOzetHtml() {
-    const { adaylar, iller, vali } = atamaVeri(), k = (document.getElementById("vlAday") || {}).value || "", id = Number((document.getElementById("vlIl") || {}).value) || 0;
+    const { adaylar, iller, vali, tekIl } = atamaVeri(), k = (document.getElementById("vlAday") || {}).value || "", id = Number((document.getElementById("vlIl") || {}).value) || 0;
     const a = adaylar.find(x => x.kad === k), il = iller.find(x => Number(x.id) === id), v = il && vali[il.id];
     if (!a && !il) return `<div class="vla-ozet">Önce bir aday, sonra bir il seç.</div>`;
     return `<div class="vla-ozet${a && il ? " hazir" : ""}"><b>${a ? e(a.kad) : "Aday seçilmedi"}</b> → <b>${il ? e(il.ad) + " Valiliği" : "il seçilmedi"}</b>
-      ${a && a.il ? `<br><span class="kucuk">${e(a.il)} Valiliğinden ayrılıp yeni iline geçer.</span>` : ""}${v ? `<br><span class="kucuk">${e(il.ad)} Valisi ${e(v.vali)} görevden alınmış olur.</span>` : ""}</div>`;
+      ${a && a.il ? `<br><span class="kucuk">${e(a.il)} Valiliğinden ayrılıp yeni iline geçer.</span>` : ""}${a && !a.il ? `<br><span class="kucuk">Önce teklif gider. ${e(a.kad)} 24 saat içinde kabul ederse göreve başlar.</span>` : ""}${v ? `<br><span class="kucuk">${a && a.il ? `${e(il.ad)} Valisi ${e(v.vali)} görevden alınmış olur.` : `Kabul edilene kadar ${e(il.ad)} Valisi ${e(v.vali)} görevinde kalır.`}</span>` : ""}${a && !a.il && il && tekIl[il.id] ? `<br><span class="kucuk">${e(tekIl[il.id].kad)} adına bu il için bekleyen teklif geri çekilir.</span>` : ""}</div>`;
   }
   function atamaYenile(ne) {
     const L = id => document.getElementById(id);
     if ((!ne || ne === "aday") && L("vlAdayListe")) L("vlAdayListe").innerHTML = adayListeHtml();
     if ((!ne || ne === "il") && L("vlIlListe")) L("vlIlListe").innerHTML = ilListeHtml();
     if (L("vlAtaOzet")) L("vlAtaOzet").innerHTML = atamaOzetHtml();
+    if (L("vlAtaDug")) { const s = (L("vlAday") || {}).value || "", a = atamaVeri().adaylar.find(x => x.kad === s); L("vlAtaDug").textContent = a && a.il ? "Bu ile ata" : "Valilik teklif et"; }
     document.querySelectorAll("[data-vla-f]").forEach(b => { const [t, v] = b.dataset.vlaF.split(":"); b.setAttribute("aria-pressed", String(window._vlAtaF[t] === v)); });
   }
   window.vlAtaFiltre = (t, v) => { window._vlAtaF[t] = v; atamaYenile(t); };
@@ -484,8 +501,8 @@
     if (f.il === "bos" && !bosIl) f.il = "hepsi";
     const sec = Number(window._vlSecIl) || 0;
     const fb = (t, v, ad, say) => `<button type="button" data-vla-f="${t}:${v}" aria-pressed="${f[t] === v}" onclick="vlAtaFiltre('${t}','${v}')">${ad} (${n(say)})</button>`;
-    return kararnameHtml(window._vlKararname) + `<section class="vlx-kart" style="box-shadow:inset 0 0 0 1.5px rgba(76,123,217,.55)"><h2>Vali ataması</h2>
-      <p class="alt">Havuzdaki bir adayı seç, sonra atanacağı ili seç. Atama hemen yürürlüğe girer.</p>
+    return gidenTeklifHtml(d) + kararnameHtml(window._vlKararname) + `<section class="vlx-kart" style="box-shadow:inset 0 0 0 1.5px rgba(76,123,217,.55)"><h2>Vali ataması</h2>
+      <p class="alt">Havuzdaki bir adayı seç, sonra ili seç. Adaya teklif gider, 24 saat içinde kabul ederse göreve başlar. Görevdeki bir valiyi başka ile atarsan hemen geçer.</p>
       <div class="vlx-ozet"><b>${n(bosIl)}</b><span>ilde vali yok<br>${n(bekleyen)} aday atama bekliyor</span></div>
       ${adaylar.length ? `<input type="hidden" id="vlAday" value=""><input type="hidden" id="vlIl" value="${sec || ""}">
         <div class="vla-adim"><i>1</i>Aday seç</div>
@@ -497,7 +514,7 @@
         <div class="vla-fil">${fb("il", "bos", "Valisi yok", bosIl)}${fb("il", "dolu", "Valisi var", doluIl)}${fb("il", "hepsi", "81 il", iller.length)}</div>
         <div id="vlIlListe" class="vla-liste" role="listbox" aria-label="İller"></div>
         <div id="vlAtaOzet"></div>
-        <button class="btn altin" onclick="vlAta()">Vali olarak ata</button>` : bos("Havuzda atanabilecek aday yok. Oyuncular valilik sınavını geçince burada görünür.")}</section>`;
+        <button class="btn altin" id="vlAtaDug" onclick="vlAta()">Valilik teklif et</button>` : bos("Havuzda atanabilecek aday yok. Oyuncular valilik sınavını geçince burada görünür.")}</section>`;
   }
 
   /* ------------------------------------------------------------------ Devlet › Hükümet: öne çıkan Valilik kartı (60 sn önbellek) */
@@ -568,6 +585,7 @@
     const pano = (k, h) => KX() ? KX().pano("vl", k, akt, h) : h;
     const kisiSatir = (ad, alt, sag) => `<div class="vl-satir"><span class="vlx-harf" style="--h:${KX() ? KX().ton(ad) : 220}" aria-hidden="true">${e(KX() ? KX().harfler(ad, 1) : "?")}</span><div class="vlx-s-g">${alt}</div>${sag || ""}</div>`;
     iskelet("Valilik", `<div id="vlKok" class="vlx">
+      ${teklifHtml(d.teklifim)}
       <section class="vlx-kapak"><h2>Türkiye valilikleri</h2><p>Valiyi Cumhurbaşkanı ya da İçişleri Bakanı atar; il genel idaresinin ve kamu düzeninin başıdır.</p>
         ${haritaHtml(d)}
         <div class="vlx-lejant"><span><i style="background:#4C7BD9"></i>Vali görevde</span><span><i style="background:#24305A;box-shadow:inset 0 0 0 1px #3a4778"></i>Vali yok</span>${d.gorevim ? '<span><i style="background:#F2B33D"></i>Senin ilin</span>' : ""}${Number(((D.durum || {}).profil || {}).il_id) && !(d.gorevim && Number(d.gorevim.il_id) === Number(D.durum.profil.il_id)) ? '<span><i style="background:#33437A;box-shadow:inset 0 0 0 1px #4a5c9a"></i>İkamet ilin</span>' : ""}</div>
@@ -592,7 +610,7 @@
       ${pano("havuz", `<section class="vlx-kart"><h2>Vali havuzu <span class="kucuk">${adaylar.length} aday</span></h2>
         <p class="alt">Valilik sınavını geçen oyuncular. Cumhurbaşkanı ya da İçişleri Bakanı bu listeden atama yapar.</p>
         ${adaylar.slice().sort((x, y) => TRK.compare(x.kad || "", y.kad || "")).map(a => kisiSatir(a.kad, `${kisi(a)}<span class="kucuk">${a.il ? e(a.il) + " Valisi" : "atama bekliyor"} · havuza giriş ${tarih(a.giris)}${a.atama_sayisi ? " · " + a.atama_sayisi + " atama" : ""}${a.engel ? " · siyasi görevde, atanamaz" : ""}${a.ev_il ? " · ikamet " + e(a.ev_il) : ""}</span>`,
-          d.cb && !a.engel ? `<button class="btn ikinci" onclick="vlAdayAta('${e(a.kad)}')">Ata</button>` : "")).join("") || bos("Havuz boş.")}</section>`)}
+          d.cb && !a.engel ? `<button class="btn ikinci" onclick="vlAdayAta('${e(a.kad)}')">${a.il ? "Ata" : "Teklif et"}</button>` : "")).join("") || bos("Havuz boş.")}</section>`)}
       ${pano("kararlar", `<section class="vlx-kart"><h2>Son kararlar</h2>${(d.gecmis || []).map(g => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(g.kisi || "")}</b> · ${e(OLAY[g.olay] || g.olay)}${g.il ? " · " + e(g.il) : ""} <span class="kucuk">${tarihSaat(g.zaman)}</span>${g.aciklama ? `<span class="kucuk">${e(g.aciklama)}</span>` : ""}</div></div>`).join("") || bos("Henüz karar yok.")}</section>`)}
     </div>`, { geri: D.yigin.length > 0 });
     if (d.cb) atamaYenile();
@@ -627,7 +645,14 @@
     if (!k) return toast("Önce listeden bir aday seç.", true);
     if (!il) return toast("Atanacağı ili seç.", true);
     const ad = ((window._vlDurum || {}).iller || []).find(i => Number(i.id) === il)?.ad || "";
-    if (!await onayla("Vali ataması", `${e(k)}, ${e(ad)} Valiliğine atanacak. Atama hemen yürürlüğe girer.`, "Ata")) return; return calis(() => rpc("vali_ata", { p_kad: k, p_il: il }), "Atama yapıldı."); };
+    const vd = atamaVeri(), gorevde = (vd.adaylar.find(x => x.kad === k) || {}).il, v = vd.vali[il];
+    if (!await onayla(gorevde ? "Vali ataması" : "Valilik teklifi", gorevde ? `${e(k)}, ${e(gorevde)} Valiliğinden ${e(ad)} Valiliğine geçecek. Atama hemen yürürlüğe girer.${v ? ` ${e(ad)} Valisi ${e(v.vali)} görevden alınır.` : ""}`
+      : `${e(k)} adlı oyuncuya ${e(ad)} Valiliği teklif edilecek. 24 saat içinde kabul ederse göreve başlar.${v ? ` O zamana kadar ${e(v.vali)} görevinde kalır.` : ""}`, gorevde ? "Ata" : "Teklif gönder")) return;
+    return calis(() => rpc("vali_ata", { p_kad: k, p_il: il }), gorevde ? "Atama yapıldı." : "Teklif gönderildi."); };
+  window.vlTeklifYanit = async (id, kabul) => { const x = (window._vlDurum || {}).teklifim || {}, k = x.kayip || [];
+    if (!await onayla(kabul ? "Valiliği kabul ediyor musun?" : "Teklif geri çevrilsin mi?", kabul ? `${e(x.il || "")} Valisi olacaksın.${k.length ? ` Şunlar hemen sona erer: <b>${k.map(e).join(", ")}</b>. Bu geri alınamaz.` : ""}` : "Teklifi yapana kabul etmediğin bildirilir. Vali havuzunda kalırsın.", kabul ? "Kabul et" : "Geri çevir", !kabul || k.length > 0)) return;
+    return calis(() => rpc("vali_teklif_yanit", { p_id: id, p_kabul: !!kabul }), kabul ? `Hayırlı olsun, ${x.il || ""} Valisi oldun.` : "Teklifi geri çevirdin."); };
+  window.vlTeklifGeri = async id => { if (!await onayla("Teklif geri çekilsin mi?", "Oyuncuya teklifin geri çekildiği bildirilir.", "Geri çek", true)) return; return calis(() => rpc("vali_teklif_geri", { p_id: id }), "Teklif geri çekildi."); };
   window.vlGorevdenAl = async (il, ad, vali) => { if (!await onayla("Görevden al", `${e(ad)} Valisi ${e(vali)} görevden alınacak ve vali havuzuna dönecek.`, "Görevden al", true)) return; return calis(() => rpc("vali_gorevden_al", { p_il: il, p_gerekce: null }), "Vali görevden alındı."); };
   window.vlEmirVer = async id => { const g = ($("#vlGerekce").value || "").trim(); if (g.length < 25) return toast("Gerekçe en az 25 karakter olmalı.", true);
     const tur = $("#vlEmir").value, b = window._vlButce || {};

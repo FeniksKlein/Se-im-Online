@@ -87,6 +87,7 @@
   window.saIsGit = function (i) {
     var l = (A.v.isler || []).slice().sort(function (a, b) { return (a.oncelik || 9) - (b.oncelik || 9); }), x = l[i]; if (!x) return;
     if (x.git === 'dava') { if (typeof adliyeDosya === 'function') return ekranAc(function () { return adliyeDosya(x.id); }); try { return sekmeAc('adliye'); } catch (_) { return; } }
+    if (x.git === 'vali_teklif' && typeof window.valilikEkrani === 'function') return ekranAc(window.valilikEkrani);
     if (x.git === 'adliye') { try { return sekmeAc('adliye'); } catch (_) { return; } }
     if (x.git === 'meclis') return saSekme('bugun');
     if (x.git === 'golge') return saSekme('golge');

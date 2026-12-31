@@ -168,12 +168,13 @@
   var ADIM_YER = { maas: 'ben', kimlik: 'ben', sohbet: 'sohbet', parti: 'parti', ek_is: 'ben', anket: 'secim', oy: 'secim' };
   function hedefBolum() { var v = ia(); if (!v || v.odul_hazir || (Dx() || {})._secimRozet === 'canli') return null; var a = siradaki(v); return a && ADIM_YER[a.kod] || null; }
   function kalan(x) { var dk = Math.max(0, Math.round((new Date(x).getTime() - Date.now()) / 60000)); return dk < 60 ? dk + ' dakika' : dk < 2880 ? Math.floor(dk / 60) + ' saat' : Math.floor(dk / 1440) + ' gün'; }
-  var IS_DUG = { juri: 'Oy ver', heyet: 'Karar ver', aym: 'Oy ver', secim_itiraz: 'Karar ver', oylama: 'Oy ver', odenek: 'Karar ver', kurucu: 'Yanıtla', ittifak: 'Yanıtla', il_teklif: 'Yanıtla', gelen_para: 'Yanıtla', kitap_itiraz: 'Yanıtla', mazeret: 'Karar ver', kardes: 'Yanıtla', golge: 'Kur', hedef: 'Bak' };
+  var IS_DUG = { juri: 'Oy ver', heyet: 'Karar ver', aym: 'Oy ver', secim_itiraz: 'Karar ver', oylama: 'Oy ver', odenek: 'Karar ver', kurucu: 'Yanıtla', ittifak: 'Yanıtla', il_teklif: 'Yanıtla', vali_teklif: 'Yanıtla', gelen_para: 'Yanıtla', kitap_itiraz: 'Yanıtla', mazeret: 'Karar ver', kardes: 'Yanıtla', golge: 'Kur', hedef: 'Bak' };
   function temiz(x) { return String(x || '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim(); }
   function isGit(x) {
     var ek = g('ekranAc'), sa = g('sekmeAc');
     if (x.git === 'dava' && g('adliyeDosya')) return ek(function () { return adliyeDosya(x.id); });
     if (x.git === 'il_teklif' && window.ONP) return ONP.teklif();
+    if (x.git === 'vali_teklif' && g('valilikEkrani')) return ek(window.valilikEkrani);
     if (x.git === 'gelen_para' && window.ONP) return ONP.gelenPara();
     if (window.ONP && { kitap_itiraz: 1, devam: 1, kardes: 1 }[x.git]) return x.git === 'devam' ? ONP.devam() : x.git === 'kardes' ? ONP.kardes() : ONP.itirazlar();
     if (x.git === 'adliye') return sa('adliye');

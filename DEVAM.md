@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-19 · VALİLİK ÖNCE TEKLİF OLARAK GİDER (Ercan: "Orhan'a soru gitmedi mi" → "Bunları uygula")
+**Olay:** TÜİP Genel Başkanı Orhan 28.12'de kendiliğinden vali havuzuna dönmüştü; 31.12 09.19'da Cumhurbaşkanı onu sorulmadan Bartın valisi atadı, üyeliği, genel başkanlığı ve ikameti düştü, 14 sn sonra yerine başkası atandı.
+- **Kural:** `vali_ata` artık vali olmayana 24 saatlik teklif yollar (`oyun.vali_teklif`); kabul edilince `vali_gorevlendir` çalışır. O zamana kadar ilin valisi görevde kalır. **Görevdeki vali başka ile eskisi gibi hemen atanır.** İl başına ve kişi başına tek bekleyen teklif; aynı ile yeni teklif eskisini geri çeker. Havuzdan çıkanın teklifi düşer.
+- **Kayıplar yazılı:** `oyun.vali_teklif_kayip` (genel başkanlık, üyelik, parti görevleri, oda/sendika/dernek başkanlığı) hem bildirimde hem kartta. `vali_bagimsiz_yap` / `vali_diger_gorevleri_birak` değişirse bu liste de değişmeli.
+- **Genel başkan havuza kendiliğinden dönmez** (`vali_havuz_oto_donus_tick`); genel başkanlığı bitince döner. Elle girebilir.
+- **Dokunulmayan:** Valiler Kararnamesi, yönetim panelinden atama, İçişleri Komuta teklifi. `icisleri_atama.durum='teklif'` kullanılmadı: il başına tek satır (teklif ya da aktif) dizini var.
+- **Ekran:** `valilik.js` `teklifHtml` (en üstte kart), `gidenTeklifHtml`, atama düğmesi; `meydan.js` ve `siyaset_arenasi.js` git `vali_teklif`.
+- **Sunucu:** `zz_20261231_vali_teklif.sql`; canlı migration `vali_teklif_20261231` (19 maddelik sınama kurulumun içinde, geri alınarak çalıştı). **Sınama:** `test/vali_teklif_sinama.sql`, `test/vali_teklif_arayuz.js` (390/320).
+- **Orhan (tek seferlik veri işlemi):** genel başkanlık, üyelik tarihi (18.12), Antalya ikameti, wtfÇARMAN'ın yardımcılığı ve 7 yetkisi geri verildi; kurultay 481774 ve devir teslim töreni 14 iptal. Ulaskonu16'nın 155.475 ₺ başvuru ücretini **tamamen siyasi katılım fonu ödemişti** (cüzdan hareketi 0 ₺), bu yüzden iade yapılmadı; tutar parti kasasında.
+
 ## 31.12.2026 — 2026.12.31-18 · IPHONE'DA ONAY BEKLEYEN ÜRÜN "IPHONE'DA YAKINDA" (Ercan: "Cevabı gönder yazıyı yayına al")
 - **Neden:** `party_history_reset` ve `appearance_change` App Store'da 31.12 15.42'de "Waiting for Review". App Store ürünü göndermediği için iPhone'da gri, basılamayan fiyat görünüyordu (Destek #4362).
 - **Ekran:** `magaza.js` `fiyatDugme`: iPhone'da öbür ürünler gelmiş ama bu ürün gelmemişse gri fiyat yerine "iPhone'da yakında". Onay gelince düğme kendiliğinden açılır, yapılacak iş yok. Hiç ürün gelmezse, Android'de ve web'de eskisi gibi.
