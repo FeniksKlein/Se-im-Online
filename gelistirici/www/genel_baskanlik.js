@@ -766,6 +766,7 @@
     s.push('son 30 günde aktiflik oranı %' + (a.oran || 0));
     if (c.ayrilma_sayisi) s.push(c.parti_sayisi + ' ayrı partide bulundu, ' + c.ayrilma_sayisi + ' kez parti bıraktı'); else if (c.parti && !c.parti_temiz) s.push('partisini hiç değiştirmedi');
     if (c.parti_temiz) s.push('parti geçmişi ' + gunAyYil(c.parti_temiz) + ' tarihinde temizlendi');
+    if ((c.akademi || []).length) s.push('siyaset akademisinde ' + c.akademi.length + ' ders bitirdi'); /* 31.12.2026: parti binası */
     if (c.aday_sayisi) s.push(c.aday_sayisi + ' kez aday oldu' + (c.zafer ? ', ' + c.zafer + ' seçim kazandı' : ', henüz seçim kazanmadı'));
     return basHarf(s.join('; ')) + '.';
   }

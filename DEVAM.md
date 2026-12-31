@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-12 · PARTİ BİNASI, 2. ADIM (8 oda) — ekranlar yayında, ODALAR HENÜZ KAPALI
+**Canlıda eksik:** `parti_binasi_2a_20261231` uygulandı; **2b** (`gmo_yazi_json` … `gm_yazi`) ve **2c** (`gm_ders_bitir` … sonuna kadar) uygulanmadı: veritabanı aracı Ercan'dan onay istedi, cevap gelmeden süre doldu. Metinlerin tamamı `zz_20261231_parti_binasi_2.sql` içinde. Sıra: 2b → 2c → işlev özetlerini yerelle karşılaştır → `update oyun.gmo_katalog set acik = true where not acik`. O ana kadar 8 oda "Yakında" görünür, para alınmaz.
+- **myk** toplantı (yalnız davetli; `oda:myk`), 48 saatlik karar oylaması, numaralı karar defteri · **gby** kapı çalma, görev, aylık çizelge, 3. seviyede haftalık rapor · **basin** Siyaset Merkezi'nin canlı yayını: günlük hak 1/2/3, gazeteciye 3/4/5 soru, saat verme · **hukuk** kadro 1/2/4, gizli soru, parti davaları · **arge** fikir, ortak taslak 1/3/6, vekil taslağı `kanun_teklif`e çevirir · **akademi** 10 ders (metin `parti_binasi_oda.js`, cevap `gmo_ders`), canlı ders, özgeçmişe yazılır · **genclik** 08.2026'dan beri ekransız duran kollar (`gm_kol`), gönüllü projesi · **muze** herkese açık; geçmiş, vitrin 6/15/40, ziyaretçi defteri.
+- Yazılar tek tabloda (`gmo_yazi`), tek çağrı `gm_yazi(p_islem,…)`. Şikâyet `sikayet_et('oyuncu')`; moderatör `sil` ile kaldırır. Hiçbiri para, oy, makam vermez.
+- **Düzeltme:** buluşma formu bazen 10 dakikadan yakın saat öneriyordu.
+- **Not:** `METIN.kurallar` içindeki aylık takvim eski (genel seçim artık 13'ünde); derslere bu yüzden tarih yazılmadı.
+- **Sınama:** `test/parti_binasi_2_sinama.sql` (84), `test/parti_binasi_2_arayuz.js` (tohum `parti_binasi_2_tohum.sql`).
+
 ## 31.12.2026 — 2026.12.31-11 · YILBAŞI KUTUSU — Ercan tabloyu onayladı ("11 gibi yayına alacağız, 1 Ocak gecesi sona erecek")
 Meydan'ın üstünde ve Gündem'in en başında kırmızı düğme; herkes bir kere açar. Süre `oyun.yk_ayar` (31.12 11.00 – 02.01 00.00; `acik=false` ile kapanır).
 - **Ödüller** `oyun.yk_odul` (şans toplamı 99,75; en düşük para ve çek 25.000 ₺). **Büyük ödüller** `oyun.yk_buyuk`: 1 × 1.000.000, 4 × 250.000; kaçıncı kutudan çıkacağı (`sira`) rastgele, gelinmezse 01.01 17.00–23.00 arasında (`en_gec`) sıradaki kutudan. Yöneticiye ve moderatöre çıkmaz. Sayaç `oyun.yk_no` (deneme çekilişi yapılırsa `setval` ile geri alınmalı: sıra numarası geri alınan işlemde dönmez).

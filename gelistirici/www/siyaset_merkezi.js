@@ -281,7 +281,7 @@
     if (!D._smOda || D._smOda.id !== id) yukleniyor("Canlı yayın");
     let d; try { d = await rpc("canli_yayin_detay", { p_yayin: id, p_son_id: 0 }); } catch (err) { return hata("Canlı yayın", err); }
     D._smOda = { id, yanit: null }; D._smRol = d.rolum; D._smCanli = d.durum === "canli";
-    const yazabilir = d.durum === "canli" && (["sahip", "konuk"].includes(d.rolum) || (d.rolum === "gazeteci" && d.sorum < 2));
+    const yazabilir = d.durum === "canli" && (["sahip", "konuk"].includes(d.rolum) || (d.rolum === "gazeteci" && d.sorum < (d.soru_hak || 2)));
     const kabul = d.konuklar.filter(k => k.durum === "kabul");
     const oylanir = d.tur === "program" && ["canli", "bitti"].includes(d.durum) && !["sahip", "konuk"].includes(d.rolum) && kabul.length
       && simdi() < new Date(d.bit).getTime() + 15 * 60e3;
@@ -293,7 +293,7 @@
         ${d.konuklar.length ? `<div class="kucuk" style="margin-top:4px">Konuklar: ${d.konuklar.map(k => `${e(k.kad)}${k.durum === "kabul" ? "" : k.durum === "davet" ? " (davetli)" : " (katılmıyor)"}${d.tur === "program" && k.durum === "kabul" ? ` · ${k.oy} oy` : ""}`).join(" · ")}</div>` : ""}</div>
       ${d.rolum === "davetli" ? `<div class="kart"><b>Bu programa davetlisin.</b><div class="sm-dugmeler" style="margin-top:8px"><button class="btn altin" onclick="window.smDavetYanit(${d.id},true)">Katılıyorum</button><button class="btn ikinci" onclick="window.smDavetYanit(${d.id},false)">Katılamam</button></div></div>` : ""}
       <div class="kart"><div class="sm-oda" id="smOda">${d.mesajlar.map(m => mesajHtml(m, d.mesajlar)).join("") || bos(d.durum === "yakinda" ? "Yayın başlamadı." : "Henüz söz alınmadı.")}</div></div>
-      ${yazabilir ? `<div class="kart"><div id="smYanitBilgi" class="kucuk"></div><textarea class="sm-metin" id="smYaz" maxlength="1500" placeholder="${d.rolum === "gazeteci" ? `Sorunu yaz (kalan hak: ${2 - d.sorum})` : "Söz al…"}"></textarea>
+      ${yazabilir ? `<div class="kart"><div id="smYanitBilgi" class="kucuk"></div><textarea class="sm-metin" id="smYaz" maxlength="1500" placeholder="${d.rolum === "gazeteci" ? `Sorunu yaz (kalan hak: ${(d.soru_hak || 2) - d.sorum})` : "Söz al…"}"></textarea>
         <button class="btn altin" id="smYazB">${d.rolum === "gazeteci" ? "Soruyu sor" : "Gönder"}</button></div>` : ""}
       ${tepkiAcik ? `<div class="sm-dugmeler" style="margin-bottom:10px"><button class="btn ${d.tepkim === "alkis" ? "altin" : "ikinci"}" onclick="window.smTepki(${d.id},'alkis')">Alkışla</button><button class="btn ${d.tepkim === "yuh" ? "tehlike" : "ikinci"}" onclick="window.smTepki(${d.id},'yuh')">Yuhala</button></div>` : ""}
       ${oylanir ? `<div class="kart"><h2>En ikna edici kim?</h2>${kabul.map(k => `<button class="btn ${d.oyum === k.kad ? "altin" : "ikinci"}" onclick="window.smOyla(${d.id},'${e(k.kad)}')">${e(k.kad)} · ${k.oy} oy</button>`).join("")}<p class="kucuk">Oylama program bittikten 15 dakika sonra kapanır.</p></div>` : ""}
