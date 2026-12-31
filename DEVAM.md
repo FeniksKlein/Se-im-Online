@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 31.12.2026 — 2026.12.31-20 · TAM EKRAN YÖNETİM DUYURUSU: KAÇUV BAĞIŞI (Ercan: "bağış kağıdını ve metni oyuna ilk girişte tam ekran duyuru olarak" → görüntüyü gördü, "Yayına al")
+- **Ekran:** `www/tam_duyuru.js` (`window.SO_TAM_DUYURU`). Her oyuncuya telefonunda bir kez çıkar; başka pencere, öğretici ya da yazı yazma sürerken bekler, açıkken `data-tam-ekran` ile kokina penceresini bekletir. Android geri tuşu kapatır.
+- **İçerik sunucuda:** `oyun.uygulama_ayar` `tam_duyuru` (herkese açık): `kod, acik, bas, bit, resim, resim_alt, baslik, metin[], vurgu, imza, dugme`. Yeni duyuru = aynı satıra yeni `kod` ve içerik, `docs/duyuru/` içine `.webp`; ekran sürümü gerekmez. Bitiş 04.01.2027 00.00.
+- **Kapatma:** `update oyun.uygulama_ayar set deger = deger || '{"acik":false}' where anahtar='tam_duyuru';` **Gören sayısı:** `oyun.tanitim_okundu` `anahtar='kacuv_2027'`.
+- **Sunucu:** işlev değişmedi, yalnız ayar satırı. **Sınama:** `test/tam_duyuru_arayuz.js` (320/390/430/1120), içerik `test/veri/tam_duyuru_kacuv.json`.
+
 ## 31.12.2026 — 2026.12.31-19 · VALİLİK ÖNCE TEKLİF OLARAK GİDER (Ercan: "Orhan'a soru gitmedi mi" → "Bunları uygula")
 **Olay:** TÜİP Genel Başkanı Orhan 28.12'de kendiliğinden vali havuzuna dönmüştü; 31.12 09.19'da Cumhurbaşkanı onu sorulmadan Bartın valisi atadı, üyeliği, genel başkanlığı ve ikameti düştü, 14 sn sonra yerine başkası atandı.
 - **Kural:** `vali_ata` artık vali olmayana 24 saatlik teklif yollar (`oyun.vali_teklif`); kabul edilince `vali_gorevlendir` çalışır. O zamana kadar ilin valisi görevde kalır. **Görevdeki vali başka ile eskisi gibi hemen atanır.** İl başına ve kişi başına tek bekleyen teklif; aynı ile yeni teklif eskisini geri çeker. Havuzdan çıkanın teklifi düşer.

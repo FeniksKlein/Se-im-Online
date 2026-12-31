@@ -14,6 +14,7 @@
     if (P.App && typeof P.App.addListener === "function") {
       P.App.addListener("backButton", function () {
         try {
+          if (window.SO_TAM_DUYURU && SO_TAM_DUYURU.geri()) return; // Tam ekran duyuru
           if (window.OFS && OFS.geri()) return;     // Seçim Ofisi
           if (window.CRS && CRS.geri()) return;     // Çarşı
           if (window.CCK && CCK.geri()) return;     // Çiçekçi, makam kapısı
