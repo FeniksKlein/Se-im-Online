@@ -25,7 +25,7 @@ window.AYAR = {
   APP_STORE:   "https://apps.apple.com/",
   GOOGLE_PLAY: "https://play.google.com/store/apps"
 };
-window.UYGULAMA_SURUM = "2026.12.31-24";   // derleme sırasında SURUM dosyasından yazılır
+window.UYGULAMA_SURUM = "2026.12.31-25";   // derleme sırasında SURUM dosyasından yazılır
 </script>
 <script>/* 31.12.2026 (Ercan: "Düzelt yayına al") · HATA KAYDI, BÜTÜN EKRANLAR
    Bir ekran çökerse, düğme çalışmazsa, sunucu işlevi bozulursa ya da ekran 4 saniyeden uzun donarsa teknik nedeni
@@ -84043,7 +84043,7 @@ const OFS=window.OFS={acik,ozet,kart,fotoCiz,yerlesim,sahne,acikMi:()=>!!K,ac(){
 })();
 </script><script>/* 31.12.2026 · YILIN MODERATÖRÜ OYLAMASI (window.YMD) — Ercan: "İçinde tüm modların da olduğu (G-1, G-2…) oylama"
    Gündem'de tek kart (#ymdKartYer; sırası gundem_yayin_makam.js soGundemDomSirala) + tek ekran (yilinModeratoruAc). Oylama yokken hiçbir şey görünmez.
-   Moderatörler yalnız görev koduyla geçer; ad, kullanıcı adı, rütbe sunucudan da gelmez. Oy sayıları anket gibi canlı görünür; kazanan kapanışta (31.12 23.45) açıklanır.
+   Moderatörler yalnız görev koduyla geçer; ad, kullanıcı adı, rütbe sunucudan da gelmez. Oy sayıları anket gibi canlı görünür; kazanan kapanışta açıklanır (Ercan 22.33'te uzattı: 1 Ocak 22.00).
    Sunucu: sql/zz_20261231_yilin_moderatoru.sql (yilin_moderatoru_durum, yilin_moderatoru_oyla). */
 (function () {
   'use strict';
@@ -84054,7 +84054,7 @@ const OFS=window.OFS={acik,ozet,kart,fotoCiz,yerlesim,sahne,acikMi:()=>!!K,ac(){
   function ms(x) { return new Date(x).getTime(); }
   function an() { return Date.now() + S.fark; }
   function sayi(n) { return Number(n || 0).toLocaleString('tr-TR'); }
-  function saat(x) { return new Date(x).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }); }
+  function saat(x) { return new Date(x).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); }
   function ileti(err) { var m = String(err && err.message || err); return typeof hataCevir === 'function' ? hataCevir(m) : m; }
   function kalan(m) {
     var s = Math.max(0, Math.floor(m / 1000)), g = Math.floor(s / 86400), sa = Math.floor(s % 86400 / 3600), dk = Math.floor(s % 3600 / 60), sn = s % 60;
@@ -84119,7 +84119,7 @@ const OFS=window.OFS={acik,ozet,kart,fotoCiz,yerlesim,sahne,acikMi:()=>!!K,ac(){
     var l = d.adaylar || [], top = l.reduce(function (t, a) { return t + Number(a.oy || 0); }, 0);
     var metin = e === 'sonuc' ? (kazanan() ? 'Oyuncuların seçimi: <b>' + k(kazanan()) + '</b>. Bütün ekibe yıl boyunca verdiği emek için teşekkürler.' : 'Oylama sonuçlandı.')
       : e === 'sayim' ? 'Oylama kapandı. Oylar sayılıyor, sonuç birazdan burada.'
-      : d.oyum ? 'Oyun ' + k(d.oyum) + ' için kaydedildi. Kazanan ' + saat(d.bit) + '\'te burada açıklanacak.' : 'Yıl boyunca sana en çok yardımcı olan moderatörü seç. 1 oy hakkın var, sonradan değiştirilemez. Kazanan ' + saat(d.bit) + '\'te açıklanacak.';
+      : d.oyum ? 'Oyun ' + k(d.oyum) + ' için kaydedildi. Sonuç burada açıklanacak: ' + saat(d.bit) + '.' : 'Yıl boyunca sana en çok yardımcı olan moderatörü seç. 1 oy hakkın var, sonradan değiştirilemez. Sonuç: ' + saat(d.bit) + '.';
     kap.innerHTML = '<div class="ymd-bas">' + kalkan() + '<h2>' + k(d.ad) + '</h2><p>' + metin + '</p><span class="ymd-sure">' + (e === 'oy' ? 'Kalan süre: ' + sure() : e === 'sonuc' ? sayi(top) + ' oy sayıldı' : '') + '</span></div>'
       + (e === 'oy' && d.engel ? '<div class="ymd-uy">' + k(d.engel) + '</div>' : '') + l.map(function (a) { return satir(a, e, top); }).join('')
       + '<p class="ymd-dip">' + (e === 'oy' ? 'Şimdiye kadar ' + sayi(d.toplam) + ' oyuncu oy verdi; sayılar canlı yenilenir. ' : '') + 'Moderatörler yalnız görev kodlarıyla yer alır. Her cihazdan bir kişi oy verebilir.</p>';
