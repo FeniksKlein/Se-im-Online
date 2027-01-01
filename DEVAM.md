@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — 2027.01.01-5 · MASANDAKİ İŞLER: BELEDİYE BAŞKANI, BAKAN, MİLLETVEKİLİ — **YAYINDA DEĞİL, Ercan'ın "Yayınla" demesi bekleniyor** (dal `masa-isleri`)
+- **Ne:** valideki listenin aynısı üç makama. Sunucu `masa_isleri` (yalnız okur, STABLE), ekran `www/masa_isleri.js` (`window.MSI`, `masamAc()`).
+- **Yerler:** tam liste Makamım (`yonetimEkrani`) ve Görev Masası'nda; tek satırlık şerit Meclis, Bakanlık masası, Şehir Yönetimi'nde; Devlet › Makamların kartı; makam odası › Makamındaki işler.
+- **Hata (düzeltildi):** bakanın "Soru önergeleri" düğmesi `bakan_sorulari`'nı açıyordu; o yalnız son 100 soruyu verir, cevapsız 108 sorunun 71'i bakana hiç görünmüyordu. Artık TBMM › Soru önergeleri › Bana gelen (`tbmmMerkez.git('bana')`).
+- **Yayına alma sırası:** (1) canlı migration `masa_isleri_20270101` = `migrations/20270101_masa_isleri.sql`; (2) `node gelistirici/build/derle.js`, dist → docs/www index.html (docs'ta halk-org-davet etiketi korunur); (3) dalı main'e al. Kapatmak: `update oyun.uzaktan_modul_ayar set acik = false where kod = 'masa_isleri'`.
+- **Sınama:** canlıda geri alınan işlemle 221 makam sahibi: hata 0, ortalama 5,5 ms, en uzun 26 ms. `test/masa_isleri_arayuz.js` 390/320 TAMAM; komşu testler TAMAM (`alt_menu_arayuz.js` önceden de başarısız).
+
 ## 01.01.2027 — 2027.01.01-4 · VALİNİN MASASI TEK YERDE, BİLDİRİMDE ÖTEKİLER KALIYOR (Destek #4501, TUGAYB · Ercan: "Mantıklı olanları düzelt düzeltince oyuncuya cevap yaz talebi kapat")
 - **Yalnız ekran;** sunucuda değişiklik yok.
 - **Valilik › "Masandaki işler" (`valilik.js`, `masamHtml`):** sayfanın en üstünde, yalnız görevdeki valiye. Görüşmeler, gelen talepler, halk buluşmasında yanıtsız talepler, halktan haber, CİMER, görevler, hakediş, davetler, okunmamış özel mesaj tek listede; süresi yakın olan önce. Satır doğrudan o işi açar. Altında kısayollar ve "Yapılan ve kaçırılan işler". Kaynak: `vali_masa`, `vali_yetki_durum`, `gorusme_merkez`, `resmi_kabul_davetlerim`.

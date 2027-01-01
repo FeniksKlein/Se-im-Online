@@ -132,6 +132,7 @@
   }
   function git(ad) {
     var E = { kom: komisyonlarEkrani, soru: sorularEkrani, gg: ggEkrani, ar: arastirmaEkrani, dil: dilekceEkrani, hb: hbEkrani, karne: karneEkrani };
+    if (ad === 'bana') { soruF = 'bana'; return ekranAc(sorularEkrani); } // 01.01.2027: bakanın kendisine gelen sorular
     if (ad === 'arsiv') { if (window.tbmmTutanakArsiviAc) window.tbmmTutanakArsiviAc(); return; }
     if (ad === 'gensoru') {
       if (ozetC.v && ozetC.v.gensoru_acik) { try { if (D) D.devletSekme = 'hukumet'; } catch (_) {} sekmeAc('devlet'); return; }
@@ -515,7 +516,7 @@
   window.tbmmGenelGorusmeAc = function () { ekranAc(ggEkrani); };
   window.tbmmHalkBulusmalariAc = function () { ekranAc(hbEkrani); };
   window.tbmmVekilKarnesiAc = function (kad) { ekranAc(function () { return karneEkrani(kad); }); };
-  window.tbmmMerkez = { git: git, ozet: ozetAl };
+  window.tbmmMerkez = { git: git, ozet: ozetAl, kanun: function (id) { ekranAc(function () { return komKanunEkrani(id); }); }, arastirma: function (id) { ekranAc(function () { return arastirmaDetay(id); }); } };
 
   /* ---------------------------------------------------------- Meclis sekmesine bağla */
   function bagla() {

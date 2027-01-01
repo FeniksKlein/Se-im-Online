@@ -29,7 +29,7 @@ async function belediyeSehirYonetimEkrani(){
  const bn=x.binalar||[],pg=x.programlar||[],hareket=x.hareketler||[];
  const gel=Number(x.temel_gelir)+Number(x.bina_gelir),gider=Number(x.temel_gider)+Number(x.bina_gider);
  const borc=dt?Number(dt.kredi.toplam_borc)||0:0;
- const ana=`<div class="kart"><h2>${e(x.il_ad)} Belediye Başkanlığı</h2><p class="alt">Bütçe, hizmet karnesi, krizler, binalar ve borçlanma.</p>
+ const ana=`<div class="msSerit"></div><div class="kart"><h2>${e(x.il_ad)} Belediye Başkanlığı</h2><p class="alt">Bütçe, hizmet karnesi, krizler, binalar ve borçlanma.</p>
  ${dt&&dt.kriz?`<div onclick="belediyeSehirMod('kriz')" style="cursor:pointer;margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--albg);color:var(--al2);font-weight:700;font-size:14px">Kriz masası: ${e(dt.kriz.baslik)} · karar için ${kalanSure(dt.kriz.son)}</div>`:""}
  <div class="segment" style="display:flex;flex-wrap:wrap;gap:5px">${sekmeler.map(([k,ad])=>`<button class="${mode===k?"aktif":""}" onclick="belediyeSehirMod('${k}')">${ad}</button>`).join("")}</div></div>`;
  let icerik="";
@@ -108,6 +108,7 @@ async function belediyeSehirYonetimEkrani(){
   icerik=`<div class="kart"><h2>Son belediye mali hareketleri</h2><p class="alt">Yatırımlar, bakım giderleri, bina kazançları, bağışlar, krediler ve kriz kararları.</p>${hareket.map(v=>`<div class="kv"><span class="k">${e(v.aciklama)}<small class="kucuk" style="display:block">${tarihSaat(v.zaman)}</small></span><span class="v ${Number(v.tutar)>=0?"iyi":"kotu"}">${BM(v.tutar)}</span></div>`).join("")||'<p class="alt">Henüz kayıt yok.</p>'}</div>`;
  }
  iskelet("Şehir Yönetimi",ana+icerik,{geri:D.yigin.length>0});
+ try{window.MSI&&MSI.yaz();}catch(_){}
 }
 function belediyeSehirMod(k){D._belediyeSehirMod=k;belediyeSehirYonetimEkrani();}
 async function belediyeSehirBina(kod,tur){

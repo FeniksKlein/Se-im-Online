@@ -620,8 +620,9 @@
   }
   function ciz() {
     var v = BM.v; if (!v) return;
-    var h = '<div class="bkm bmv" id="bmMasa" style="' + renkStil(v.kod) + '">' + kunyeHtml(v) + sekmeler(v) + '<div id="bmGovde">' + govdeHtml(v) + '</div></div>';
+    var h = '<div class="bkm bmv" id="bmMasa" style="' + renkStil(v.kod) + '">' + kunyeHtml(v) + (v.yetki === "bakan" ? '<div class="msSerit"></div>' : "") + sekmeler(v) + '<div id="bmGovde">' + govdeHtml(v) + '</div></div>';
     iskelet(kisaAd(v.ad), h, { geri: true });
+    try { window.MSI && MSI.yaz(); } catch (_) {}
     sonrasi(v);
   }
   function sonrasi(v) {
@@ -967,7 +968,7 @@
     islemYap("bakanlik_gorev_odul_al", { p_kod: BM.kod, p_gorev: kod }, function (r) { return "+" + sayi(r && r.kazanilan, 1) + " kıdem kazandın."; });
   };
   window.bmCimer = function () { if (typeof CIMER === "object" && CIMER) CIMER.sekme = "gelen"; if (typeof cimerEkrani === "function") ekranAc(cimerEkrani); };
-  window.bmSorular = function () { if (typeof bakanSoruEkrani === "function") ekranAc(bakanSoruEkrani); else bildir("Soru önergeleri ekranı yüklenemedi.", true); };
+  window.bmSorular = function () { if (window.tbmmMerkez) return tbmmMerkez.git("bana"); /* 01.01.2027: eski ekran yalnız son 100 soruyu gösteriyordu, bakan eskileri göremiyordu */ if (typeof bakanSoruEkrani === "function") ekranAc(bakanSoruEkrani); else bildir("Soru önergeleri ekranı yüklenemedi.", true); };
   window.bmIhale = function () { if (typeof PZ === "object" && PZ) PZ.ihaleSekme = "masa"; ekranAc(ihaleEkrani); };
 
   window.bmEtkinlikModal = function (turKod) {

@@ -77,8 +77,8 @@
   function sat(a, b, k) { return '<button type="button" class="kly-sat" data-mko="is" data-k="' + a + '"><span><b>' + b + '</b><small>' + k + '</small></span><i>›</i></button>'; }
   /* makam sahibine: işini gördüğü ekranlar */
   var IS = {
-    bakan: [['bakanlik', 'Bakanlık masam', 'İcraat, etkinlik, bütçe ve karne', 'bakanlikMasamAc']], vali: [['vali', 'Valilik makamı', 'İl emirleri ve makam programı', 'valilikEkrani']], bel: [['bel', 'Belediyem', 'Şehir yönetimi, bütçe, binalar ve ihaleler', 'soMakamGit']],
-    il_bsk: [['ilb', 'İl Başkanlığı Masası', 'Kurul, karar, miting, il kongresi', 'ilBaskanligiGiris']], mv: [['meclis', 'Meclis', 'Oylamalar, kanunlar, gruplar', 'sekmeAc'], ['kanun', 'Kanun teklifi ver', 'Teklifini hazırla', 'kanunTeklifEkrani']], tbmm: [['salon', 'Genel Kurul Salonu', 'Oturum, söz ve oylama', 'tbmmSalonAc'], ['meclis', 'Meclis', 'Başkanlık, gruplar, yasama', 'sekmeAc']],
+    bakan: [['masa', 'Masandaki işler', 'Bekleyen her şey tek listede', 'masamAc'], ['bakanlik', 'Bakanlık masam', 'İcraat, etkinlik, bütçe ve karne', 'bakanlikMasamAc']], vali: [['vali', 'Valilik makamı', 'İl emirleri ve makam programı', 'valilikEkrani']], bel: [['masa', 'Masandaki işler', 'Bekleyen her şey tek listede', 'masamAc'], ['bel', 'Belediyem', 'Şehir yönetimi, bütçe, binalar ve ihaleler', 'soMakamGit']],
+    il_bsk: [['ilb', 'İl Başkanlığı Masası', 'Kurul, karar, miting, il kongresi', 'ilBaskanligiGiris']], mv: [['masa', 'Masandaki işler', 'Bekleyen her şey tek listede', 'masamAc'], ['meclis', 'Meclis', 'Oylamalar, kanunlar, gruplar', 'sekmeAc'], ['kanun', 'Kanun teklifi ver', 'Teklifini hazırla', 'kanunTeklifEkrani']], tbmm: [['salon', 'Genel Kurul Salonu', 'Oturum, söz ve oylama', 'tbmmSalonAc'], ['meclis', 'Meclis', 'Başkanlık, gruplar, yasama', 'sekmeAc']],
     ym: [['adliye', 'Yüksek Mahkeme', 'Davalar ve kararlar', 'sekmeAc']], tcmb: [['tcmb', 'Merkez Bankası', 'Faiz kararı ve göstergeler', 'merkezBankasiEkrani']], baro: [['baro', 'Türkiye Barosu', 'Avukatlar, adli yardım, disiplin', 'baroAc']], elci: [['elci', 'Dünya masası', 'Görev ülken ve ilişkiler', 'dunyaMasasiEkrani']],
     oda: [['oda', 'Ticaret odası', 'Üyeler, aidat ve icraat', 'ticaretOdasiEkrani']], isen: [['isen', 'Sendikam', 'Üyeler, toplu sözleşme, eylem', 'isciSendikaDetay']], sendika: [['sendika', 'Sendikam', 'Üyeler ve sendika işleri', 'sendikaEkrani']], dernek: [['dernek', 'Dernekler', 'Derneğinin işleri', 'sekmeAc']]
   };
@@ -87,7 +87,7 @@
     switch (k) {
       case 'bakanlik': return bakanlikMasamAc(); case 'vali': window._vlIlkSekme = 'makam'; return ekranAc(valilikEkrani); case 'bel': return soMakamGit('bel'); case 'ilb': return ilBaskanligiGiris(); case 'meclis': return sekmeAc('meclis'); case 'kanun': return ekranAc(kanunTeklifEkrani);
       case 'salon': return tbmmSalonAc(); case 'adliye': return sekmeAc('adliye'); case 'tcmb': return ekranAc(merkezBankasiEkrani); case 'baro': return baroAc(); case 'elci': return ekranAc(dunyaMasasiEkrani); case 'oda': return ekranAc(function () { return ticaretOdasiEkrani(id); });
-      case 'isen': return ekranAc(function () { return isciSendikaDetay(id); }); case 'sendika': return ekranAc(function () { return sendikaEkrani(id); }); case 'dernek': return sekmeAc('dernek'); case 'gorev': return gorevMasasiAc(); case 'randevu': return randevuAc();
+      case 'isen': return ekranAc(function () { return isciSendikaDetay(id); }); case 'sendika': return ekranAc(function () { return sendikaEkrani(id); }); case 'dernek': return sekmeAc('dernek'); case 'masa': return masamAc(); case 'gorev': return gorevMasasiAc(); case 'randevu': return randevuAc();
     }
   }
   function sahneHtml(o) {

@@ -844,7 +844,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 01.01.2027: Toplu otomatik üretim/stok, otomasyon sırası, sohbette kaldığı yer (sohbet_ac, ozel_ac). eko_otomasyon_tick'i yamalar; 161'den SONRA.
   'zz_20270101_toplu_uretim_sohbet_kaldigin.sql',
   // 01.01.2027: Yarım kalan kayda ertesi gün bir hatırlatma; cihaz_kaydet'in son hâli. zz_20261204_yeni_oyuncu_yolculuk'tan SONRA.
-  'zz_20270101_kayit_hatirlatma.sql'];
+  'zz_20270101_kayit_hatirlatma.sql',
+  // 01.01.2027: Masandaki işler (masa_isleri; yalnız okur)
+  'zz_20270101_masa_isleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

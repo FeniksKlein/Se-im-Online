@@ -66,7 +66,7 @@ async function yonetimEkrani(){
   else if (p.gb_vekaleten) etiketler.push("Genel Başkan (vekâleten)");
   if (p.gby) etiketler.push("Genel Başkan Yardımcısı");
   let h = `<div class="kart"><h2>Makamların</h2><p class="alt">Görev yaptığın her makamın işlemleri aşağıda.</p>
-    <div class="ynt-makamlar">${etiketler.map(x => `<span>${e(x)}</span>`).join("")}</div></div>`;
+    <div class="ynt-makamlar">${etiketler.map(x => `<span>${e(x)}</span>`).join("")}</div></div><div class="msTam"></div>`;
 
   // CİMER: makama gelen başvurular
   if (cimerMakamVar()) {
@@ -105,7 +105,7 @@ async function yonetimEkrani(){
   if (bakan) {
     h += `<div class="kart ynt-bolum"><h2>Bakanlık yönetim masası</h2><p class="alt">Bu kararlar yalnızca görevli olduğun bakanlıklara aittir. İcraat bedeli bakanlık kasasından karşılanır.</p>
       ${ihaleVar ? `<button class="btn ikinci" onclick="PZ.ihaleSekme='masa';ekranAc(ihaleEkrani)">Kamu ihalesi aç / yönet</button>` : ""}
-      ${typeof bakanSoruEkrani === "function" ? `<button class="btn ikinci" onclick="ekranAc(bakanSoruEkrani)">Soru önergeleri</button>` : ""}
+      ${typeof bakanSoruEkrani === "function" ? `<button class="btn ikinci" onclick="window.bmSorular?bmSorular():ekranAc(bakanSoruEkrani)">Soru önergeleri</button>` : ""}
       ${typeof bakanlikEtkinlikleriEkrani === "function" ? `<button class="btn ikinci" onclick="ekranAc(bakanlikEtkinlikleriEkrani)">Bakanlık etkinlikleri</button>` : ""}</div>`;
     h += D._bakanPanelleri.length && typeof bakanPanelHtml === "function"
       ? D._bakanPanelleri.map(pn => bakanPanelHtml(pn, false)).join("")
@@ -145,6 +145,7 @@ async function yonetimEkrani(){
   }
 
   iskelet("Yönetim", h);
+  try { window.MSI && MSI.yaz(); } catch (_) {} // 01.01.2027: Masandaki işler
   if (bakan && typeof politikaBagla === "function") politikaBagla();
 }
 

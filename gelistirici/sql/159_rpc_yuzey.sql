@@ -494,6 +494,7 @@ declare
     'kriz_masasi_merkez', 'kriz_masasi_adaylar', 'kriz_masasi_kur', 'kriz_masasi_detay', 'kriz_masasi_yanit', 'kriz_masasi_gir',
     'kriz_karar_yaz', 'kriz_karar_tutum', 'kriz_masasi_uzat', 'kriz_masasi_bitir', 'kriz_masasi_iptal',
     'mod_kurum_anketler', 'mod_dernek_oylama_kaldir',
+    'masa_isleri', -- 01.01.2027 (sql/zz_20270101_masa_isleri.sql)
     'makam_dosyam', 'makam_dosya_cevap', -- 25.12.2026 Masandaki Dosya (sql/zz_20261225_makam_gorevleri.sql)
     -- 22.12.2026 Yılın Enleri (sql/zz_20261222_yilin_enleri.sql) + Siyasi Pusula (sql/zz_20261222_siyasi_pusula.sql)
     'yilin_moderatoru_durum', 'yilin_moderatoru_oyla', -- 31.12.2026 (sql/zz_20261231_yilin_moderatoru.sql)

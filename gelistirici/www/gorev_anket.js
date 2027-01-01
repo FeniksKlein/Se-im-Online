@@ -504,7 +504,7 @@
     } else {
       h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>' + esc(roller.length === 1 ? m.unvan : roller.length + ' makamın var') + '</h2>' +
         '<p>Makamının sana verdiği işler tek ekranda. Her görevin bir bekleme süresi var; “Düzenlenebilir” yazanları şimdi yapabilirsin. Yaptığın her iş resmî kayda geçer.</p>' +
-        '<div class="ga-kpi"><div><b>' + hazir + '</b><small>hazır görev</small></div><div><b>' + acik.length + '</b><small>açık program</small></div><div><b>' + bek + '</b><small>oy bekleyen anket</small></div></div></div><div class="mdYer"></div>';
+        '<div class="ga-kpi"><div><b>' + hazir + '</b><small>hazır görev</small></div><div><b>' + acik.length + '</b><small>açık program</small></div><div><b>' + bek + '</b><small>oy bekleyen anket</small></div></div></div><div class="msTam"></div><div class="mdYer"></div>';
       if (roller.length > 1) h += '<div class="ga-tab">' + roller.map(function (r, i) { return '<button type="button" class="' + (i === S.rol ? 'aktif' : '') + '" data-ga-rol="' + i + '">' + esc(r.unvan || '') + '</button>'; }).join('') + '</div>';
       var bilgi = ROL[m.makam] || { ad: 'Makam', tanim: '', kisa: [['Randevu ve Ziyaret', 'randevu']] };
       var kisa = (m.makam === 'vali' ? [['Valilik › Makamım', 'valilik'], ['Randevu ve Ziyaret', 'randevu']] : bilgi.kisa).filter(function (k) { return GIT[k[1]] && GIT[k[1]].v(); });
@@ -528,6 +528,7 @@
     kap.innerHTML = h;
     try { if (window.SO_DK && SO_DK.tazele) SO_DK.tazele(kap); } catch (_) {}
     try { if (window.makamDosyaYukle) window.makamDosyaYukle(); } catch (_) {}
+    try { window.MSI && MSI.yaz(); } catch (_) {}
   }
   function masaYukle(hazir) {
     var kap = document.getElementById('gaMasa'); if (!kap) return Promise.resolve();

@@ -156,6 +156,8 @@
         ]],
         ['Makamların', [
           { ad: 'Resmî makam odam', alt: 'Görevinin odası: seni ziyaret edenler burayı görür', ik: 'bina', git: function () { window.MKO.benimAc(); }, gor: function () { return !!window.MKO && window.MKO.acik() && window.MKO.benimVar(); }, one: true },
+          // 01.01.2027: belediye başkanı, bakan ve milletvekilinin bekleyen işleri tek listede (masa_isleri.js)
+          { ad: 'Masandaki işler', alt: 'Oylamalar, başvurular, krizler ve görüşmeler tek listede', ik: 'gorev', git: cagir('masamAc'), gor: function () { return !!window.MSI && window.MSI.var(); }, one: true },
           // 22.12.2026: Görev Masası — bütün makamların görevleri ve kısayolları tek ekranda
           { ad: 'Görev Masam', alt: 'Makamının görevleri, programları ve kısayolları tek ekranda', ik: 'gorev', git: cagir('gorevMasasiAc'), gor: function () { return var_('gorevMasasiAc') && !!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.rolVar(); }, one: true },
           { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var s2 = g('sekmeAc'); if (s2) s2('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (_) { return false; } }, one: true },
