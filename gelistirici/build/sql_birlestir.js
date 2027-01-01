@@ -840,7 +840,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20261231_yilin_moderatoru.sql',
   // 31.12.2026: Oyun Salonu şikâyetlerinde önü arkası. alti_oyun, okey ve masa_yazisma'dan SONRA: yo_hata ve mod_salon_liste'nin son hâli, yo_gonder'i yamalar.
   'zz_20261231_salon_sikayet_baglam.sql',
-  'zz_20270101_sube_onizleme_merkez.sql'];
+  'zz_20270101_sube_onizleme_merkez.sql',
+  // 01.01.2027: Toplu otomatik üretim/stok, otomasyon sırası, sohbette kaldığı yer (sohbet_ac, ozel_ac). eko_otomasyon_tick'i yamalar; 161'den SONRA.
+  'zz_20270101_toplu_uretim_sohbet_kaldigin.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -764,6 +764,60 @@
     return $1('#akis');
   }
   function altta(akis) { return akis.scrollHeight - akis.scrollTop - akis.clientHeight < 90; }
+
+  /* ---------- KALDIĞIN YER (01.01.2027, Destek #4471) ----------
+     Okunmamış mesajı olan sohbet en alttan değil, ilk okunmamış mesajdan açılır. Sunucu: sohbet_ac / ozel_ac
+     (mesajlar + kaldigin {ilk, say}); eski sunucuda sohbet_oku / ozel_oku'ya düşer. Oyuncu okumayı yarıda
+     bırakırsa son gördüğü mesaj telefonda tutulur, sonraki açılışta oradan devam eder. */
+  var AC_YOK = false;
+  async function sohbetAc(yeni, yArg, eski, eArg) {
+    if (!AC_YOK) {
+      try { var r = await API.rpc(yeni, yArg); if (r && r.mesajlar) return r; }
+      catch (err) { if (!/could not find|schema cache|PGRST202|does not exist/i.test(String((err && (err.code + ' ' + err.message)) || ''))) throw err; }
+      AC_YOK = true;
+    }
+    return API.rpc(eski, eArg);
+  }
+  function kalAnahtar(kanal) { return 'shKal:' + ((D.durum && D.durum.profil && D.durum.profil.kad) || '') + ':' + kanal; }
+  function kalOku(kanal) {
+    try { var x = JSON.parse(localStorage.getItem(kalAnahtar(kanal)) || 'null'); return x && n(x.id) > 0 && Date.now() - x.z < 3 * 864e5 ? n(x.id) : null; } catch (e) { return null; }
+  }
+  function kalYaz(kanal, id) {
+    try { if (id) localStorage.setItem(kalAnahtar(kanal), JSON.stringify({ id: id, z: Date.now() })); else localStorage.removeItem(kalAnahtar(kanal)); } catch (e) {}
+  }
+  function ayracKur(S, r) {
+    var k = r && r.kaldigin; S.ayrac = null;
+    if (!k || !(n(k.ilk) > 0) || !(n(k.say) > 0)) return;
+    var m = S.liste.find(function (x) { return n(x.id) >= n(k.ilk) && !x.benim; }); if (!m) return;
+    S.ayrac = m.id; S.ayracSay = n(k.say);
+    if (document.getElementById('shKalStil')) return;
+    var st = document.createElement('style'); st.id = 'shKalStil';
+    st.textContent = '.shm-kal{display:flex;align-items:center;gap:10px;margin:14px 4px 10px;color:#cbbfff;font-size:13.5px;font-weight:700;line-height:1.3;text-align:center}' +
+      '.shm-kal::before,.shm-kal::after{content:"";flex:1;min-width:14px;height:1px;background:rgba(168,149,255,.5)}';
+    document.head.appendChild(st);
+  }
+  function ayracaGit(akis, S) {
+    var el = akis.querySelector('#shKal');
+    if (!el) { akis.scrollTop = akis.scrollHeight; return; }
+    akis.scrollTop += el.getBoundingClientRect().top - akis.getBoundingClientRect().top - 52;
+    if (!altta(akis)) { S.bekleyen = S.ayracSay; asagiSay(S); }
+  }
+  /* Okunmamışları okurken bırakılan yer: ekranda sonuna kadar görünen en alttaki mesaj */
+  function kalIzle(akis, S) {
+    if (!S.ayrac || !S.kanal) return;
+    var z = 0, enSon = 0;
+    var bak = function () {
+      z = 0; if (!akis.isConnected || !S.kanal) return;
+      if (altta(akis)) { kalYaz(S.kanal, null); enSon = Infinity; return; }
+      var dip = akis.getBoundingClientRect().bottom, L = akis.querySelectorAll('.shm[data-id]');
+      for (var i = L.length - 1; i >= 0; i--) {
+        var id = n(L[i].getAttribute('data-id'));
+        if (id > 0 && L[i].getBoundingClientRect().bottom <= dip + 2) { if (id > enSon) { enSon = id; kalYaz(S.kanal, id); } return; }
+      }
+    };
+    akis.addEventListener('scroll', function () { if (!z) z = setTimeout(bak, 250); }, { passive: true });
+    bak();
+  }
   function asagiKur(akis, S) {
     var b = $1('#shkAsagi'), say = $1('#shkAsagiSay');
     akis.addEventListener('scroll', function () {
@@ -792,7 +846,10 @@
       }
       var kim = m.benim ? '__ben' : String(m.kad || S.kad || '');
       var ayni = function (a, b) { return a && b && !!a.gorevli === !!b.gorevli && (a.benim ? '__ben' : String(a.kad || S.kad || '')) === (b.benim ? '__ben' : String(b.kad || S.kad || '')) && Math.abs(new Date(b.zaman) - new Date(a.zaman)) < 5 * 60e3 && gunAnahtar(a.zaman) === gunAnahtar(b.zaman); };
-      var ilk = !ayni(onceki, m), son = !ayni(m, sonraki);
+      if (S.ayrac && String(m.id) === String(S.ayrac)) {
+        h += '<div class="shm-kal" id="shKal" role="separator"><span>Kaldığın yer · ' + (S.ayracSay > 200 ? '200\'den fazla' : S.ayracSay) + ' yeni mesaj</span></div>'; onceki = null;
+      }
+      var ilk = !ayni(onceki, m), son = !ayni(m, sonraki) || !!(S.ayrac && sonraki && String(sonraki.id) === String(S.ayrac));
       h += balon(m, S, ilk, son);
       onceki = m;
     }
@@ -846,11 +903,11 @@
     var eskiY = akis.scrollHeight, eskiTop = akis.scrollTop, dipte = altta(akis);
     akis.innerHTML = akisHtml(S);
     avTazele(akis);
-    if (mod === 'ilk') akis.scrollTop = akis.scrollHeight;
+    tepkiCiz(akis, S); // kaydırma yeri hesaplanmadan önce: tepki satırları yüksekliği değiştirir
+    if (mod === 'ilk') ayracaGit(akis, S);
     else if (mod === 'basa') akis.scrollTop = eskiTop + (akis.scrollHeight - eskiY);
     else if (mod === 'ben' || dipte) akis.scrollTop = akis.scrollHeight;
     else akis.scrollTop = eskiTop;
-    tepkiCiz(akis, S);
   }
 
   /* ---------- TEPKİLER (30.10.2026): her mesaja emoji tepkisi ---------- */
@@ -873,12 +930,25 @@
       eski.innerHTML = h; kap.classList.add('tp-var');
     });
   }
-  async function tepkiYukle(S, akis) {
+  async function tepkiYukle(S, akis, hepsi) {
     try {
-      var ids = S.liste.filter(function (x) { return !x._bekle && !x._hata && n(x.id) > 0; }).slice(-80).map(function (x) { return n(x.id); });
+      var ids = S.liste.filter(function (x) { return !x._bekle && !x._hata && n(x.id) > 0; }).map(function (x) { return n(x.id); });
       if (!ids.length) return;
-      var r = await API.rpc('mesaj_tepkileri', { p_kanal: tpKanal(S), p_idler: ids });
-      S.tepki = r || {}; tepkiCiz(akis, S);
+      // Kaldığı yerden açılan uzun listede ilk sefer hepsi istenir (sunucu bir istekte en çok 150 alır)
+      var parca = hepsi ? [ids.slice(-300, -150), ids.slice(-150)] : [ids.slice(-80)];
+      for (var i = 0; i < parca.length; i++) {
+        if (!parca[i].length) continue;
+        var r = (await API.rpc('mesaj_tepkileri', { p_kanal: tpKanal(S), p_idler: parca[i] })) || {};
+        S.tepki = S.tepki || {};
+        parca[i].forEach(function (id) { if (r[id]) S.tepki[id] = r[id]; else delete S.tepki[id]; });
+      }
+      // Üstteki mesajlara tepki eklenince okunan yer kaymasın
+      var ust = akis.getBoundingClientRect().top, ref = null, y0 = 0, dipte = altta(akis);
+      if (hepsi && !dipte) ref = [].find.call(akis.querySelectorAll('.shm[data-id]'), function (el) { return el.getBoundingClientRect().bottom > ust; });
+      if (ref) y0 = ref.getBoundingClientRect().top;
+      tepkiCiz(akis, S);
+      if (ref) akis.scrollTop += ref.getBoundingClientRect().top - y0;
+      else if (dipte) akis.scrollTop = akis.scrollHeight;
     } catch (e) {}
   }
   function tepkiPatlat(el, em) {
@@ -1278,6 +1348,7 @@
     await gercektenGonder(S, akis, m);
   }
   async function gercektenGonder(S, akis, m) {
+    S.ayrac = null;
     try {
       await S.yaz(m.metin, m);
       await S.yeniGetir();
@@ -1306,7 +1377,7 @@
       ev.stopPropagation(); ev.preventDefault();
       var m = b.closest('.shm'); if (m) tepkiVer(S, akis, m.getAttribute('data-id'), b.getAttribute('data-tp'));
     }, true);
-    S._tpSay = 0; tepkiYukle(S, akis);
+    S._tpSay = 0; tepkiYukle(S, akis, !!S.ayrac);
     if (typeof S.yeniGetir === 'function' && !S.yeniGetir._tp) {
       var eskiYG = S.yeniGetir;
       S.yeniGetir = async function () { var r = await eskiYG.apply(this, arguments); S._tpSay = (S._tpSay + 1) % 2; if (!S._tpSay) tepkiYukle(S, akis); return r; };
@@ -1349,7 +1420,7 @@
       return y ? API.rpc('ozel_yanitla', { p_kad: kad, p_metin: metin, p_yanit: y }) : API.rpc('ozel_yaz', { p_kad: kad, p_metin: metin });
     };
     S.yeniGetir = async function () {
-      var r = await API.rpc('ozel_oku', { p_kad: kad, p_sonra: S.sonId });
+      var r = ilk ? await sohbetAc('ozel_ac', { p_kad: kad }, 'ozel_oku', { p_kad: kad, p_sonra: null }) : await API.rpc('ozel_oku', { p_kad: kad, p_sonra: S.sonId });
       if (!$1('.shk-dm')) return;
       if (r.okundu_son !== undefined && r.okundu_son !== S.okunduSon) {
         S.okunduSon = r.okundu_son;
@@ -1374,7 +1445,7 @@
       var r = await S.yeniGetir();
       if (!$1('.shk-dm')) return;
       ilk = false;
-      S.liste = r.mesajlar || [];
+      S.liste = r.mesajlar || []; ayracKur(S, r);
       if (r.ad) S.ad = r.ad;
       $1('#sbBaslik').innerHTML = esc(adG(r)) + nickH(r) + nisan(r.unvan);
       var aktif = r.aktif;
@@ -1469,11 +1540,11 @@
       return r;
     };
     try {
-      var r = await API.rpc('sohbet_oku', { p_kanal: kanal, p_once: null, p_sonra: null });
+      var r = await sohbetAc('sohbet_ac', { p_kanal: kanal, p_kal: kalOku(kanal) }, 'sohbet_oku', { p_kanal: kanal, p_once: null, p_sonra: null });
       if (!$1('.shk-kanal')) return;
       $1('#sbBaslik').textContent = r.baslik || (oz && oz.baslik) || 'Sohbet';
       if (OG) grupTemaKur(kanal, r.baslik || (oz && oz.baslik) || 'Sohbet grubu');
-      S.liste = r.mesajlar || [];
+      S.liste = r.mesajlar || []; ayracKur(S, r); if (!S.ayrac) kalYaz(kanal, null);
       if (r.mesaj_silme) S.silinebilir = true;
       if (r.mesaj_duzenleme) { S.duzen = r.mesaj_duzenleme; duzenStil(); }
       if (S.liste.length) { S.sonId = S.liste[S.liste.length - 1].id; S.ilkId = S.liste[0].id; }
@@ -1529,7 +1600,7 @@
       if (akis.scrollTop > 60) return;
       S.eskiYukle();
     }, { passive: true });
-    asagiKur(akis, S); yazmaKur(S, akis);
+    asagiKur(akis, S); yazmaKur(S, akis); kalIzle(akis, S);
     if (kanal === 'parti' && window.ONP) ONP.geceSohbet();
     /* 24.11.2026: Genel Kurul söz hakkı (meclis_soz.js) */
     if (kanal === 'meclis' && r && r.yazabilir && typeof window.meclisSozKur === 'function') window.meclisSozKur(S);

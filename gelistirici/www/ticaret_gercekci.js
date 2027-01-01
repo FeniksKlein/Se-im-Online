@@ -433,7 +433,7 @@ function tcAutoProduction(id,preferred){
   choices("tcApItem","Ürün",products.map(x=>[x.kod,x.ad]))+
   field("tcApMin","Üretim başlatma stok eşiği",50,0,5000)+
   field("tcApQty","Üretim partisi (adet)",20,1,500)+
-  field("tcApBudget","Günlük azami üretim harcaması (TL)",5000,100,100000000)+
+  field("tcApBudget","Bu ürün için günlük azami harcama (TL)",5000,100,100000000)+
   '<p id="tcApInfo" class="tc-hint"></p>',
   "Otomatik üretimi aç / güncelle",async root=>{
    const p=item(sel(root,"tcApItem")),min=Number(sel(root,"tcApMin"));
@@ -461,6 +461,110 @@ function tcAutoProduction(id,preferred){
  };
  m.querySelector("#tcApItem").onchange=update;update();
 }
+/* 01.01.2027 (Destek #4471): bütün ürünlere tek seferde otomatik üretim / kendi fabrikasından otomatik stok. Sunucu: eko_otomasyon_toplu. */
+const tl2=x=>Number(x)||0;
+function tcSecimListesi(list,acik,alt){
+ return '<div class="tct-ust"><b id="tctSay"></b><span><button type="button" class="tct-mini" data-tct="hepsi">Hepsini seç</button><button type="button" class="tct-mini" data-tct="hic">Seçimi kaldır</button></span></div>'+
+  '<div class="tct-liste">'+list.map(p=>'<label class="tct-satir"><input type="checkbox" value="'+tm(p.kod)+'" checked><span><b>'+tm(p.ad)+'</b><small>'+tm(alt(p))+'</small></span>'+(acik(p.kod)?'<i>Açık</i>':'')+'</label>').join("")+'</div>';
+}
+const tcSecilen=m=>[...m.querySelectorAll(".tct-liste input:checked")].map(x=>x.value);
+function tcSecimKur(m,degis){
+ m.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-tct]");if(!b)return;
+  m.querySelectorAll(".tct-liste input").forEach(x=>{x.checked=b.dataset.tct==="hepsi";});degis();
+ });
+ m.addEventListener("input",degis);m.addEventListener("change",degis);degis();
+}
+async function tcTopluGonder(tur,veri,mesaj){
+ try{
+  const r=await API.rpc("eko_otomasyon_toplu",{p_tur:tur,p_veri:veri});
+  if(typeof modalKapat==="function")modalKapat();
+  toast(mesaj(tl2(r&&r.adet)));
+  await ticaretMerkezEkrani();
+ }catch(err){toast(typeof hataCevir==="function"?hataCevir(err.message):String(err.message),true);}
+}
+function tcTopluUretim(id){
+ const s=mine(id);
+ if(!s||s.tur!=="fabrika"||!s.yonetici){toast("Fabrika yönetim yetkin yok.",true);return;}
+ const list=(TC.veri?.urunler||[]).filter(x=>x.grup===s.grup);
+ if(!list.length){toast("Bu fabrikanın ürün kataloğu boş.",true);return;}
+ const oto=(TC.otoVeri?.uretim||[]).filter(x=>Number(x.sirket)===Number(id)&&x.aktif);
+ const acik=kod=>oto.some(x=>x.urun===kod),carpan=uretimCarpani(s),kasa=Math.max(0,tl2(s.kasa));
+ const birim=p=>tl2(p.maliyet)*carpan;
+ const tur=(kodlar,adet)=>list.filter(p=>kodlar.includes(p.kod)).reduce((t,p)=>t+Math.round(birim(p)*Math.min(adet,500,tcBatchCapacity(s,p))),0);
+ const kasayaGore=kodlar=>{const t=list.filter(p=>kodlar.includes(p.kod)).reduce((a,p)=>a+birim(p),0);return Math.max(1,Math.min(500,t?Math.floor(kasa*.95/t):1));};
+ const hepsi=list.map(p=>p.kod),ilkAdet=kasa?Math.min(100,kasayaGore(hepsi)):50;
+ const tavan=tl2(TC.otoVeri?.tavan?.[String(id)])||Math.min(100000000,Math.max(1000,Math.ceil(tur(hepsi,ilkAdet)*3/1000)*1000));
+ const m=popup("Toplu otomatik üretim",
+  '<p class="alt">'+tm(s.ad)+': seçtiğin bütün ürünlerde otomatik üretim tek seferde açılır. Bir ürünün stoğu eşiğe düşünce yeni parti kendiliğinden başlar; maliyeti fabrika kasasından ödenir.</p>'+
+  tcSecimListesi(list,acik,p=>"Birim maliyet "+money(birim(p))+" · "+p.dakika+" dk")+
+  field("tctEsik","Stok bu sayıya düşünce üret",50,0,5000)+
+  field("tctAdet","Her seferinde üretilecek adet",ilkAdet,1,500)+
+  field("tctTavan","Fabrikanın günlük toplam harcama sınırı (TL)",tavan,100,100000000)+
+  '<p id="tctBilgi" class="tc-hint" aria-live="polite"></p><button type="button" class="btn ikinci" id="tctKasa">Adedi kasadaki paraya göre ayarla</button>'+
+  '<button type="button" class="btn ikinci" id="tctDur">Seçili ürünlerde otomatik üretimi durdur</button>',
+  "Seçili ürünlerde otomatik üretimi aç",async root=>{
+   const urunler=tcSecilen(root),esik=Number(sel(root,"tctEsik")),adet=Number(sel(root,"tctAdet")),t=Number(sel(root,"tctTavan"));
+   if(!urunler.length){toast("En az bir ürün seç.",true);return;}
+   if(!Number.isInteger(esik)||esik<0||esik>5000||!Number.isInteger(adet)||adet<1||adet>500){toast("Eşik 0-5.000, adet 1-500 arasında tam sayı olmalı.",true);return;}
+   if(!(t>=100&&t<=100000000)){toast("Günlük sınır 100 ile 100.000.000 TL arasında olmalı.",true);return;}
+   await tcTopluGonder("uretim",{sirket:Number(id),urunler,esik,adet,tavan:t,aktif:true},n=>n+" üründe otomatik üretim açıldı. İlk partiler 10 dakika içinde başlar.");
+  });
+ const degis=()=>{
+  const k=tcSecilen(m),adet=Math.max(0,Math.floor(Number(sel(m,"tctAdet"))||0)),t=tur(k,adet),sinir=Number(sel(m,"tctTavan"))||0;
+  m.querySelector("#tctSay").textContent=k.length+" / "+list.length+" ürün seçili";
+  const b=m.querySelector("#tctBilgi");
+  b.innerHTML="Hepsinden birer parti: <b>"+money(t)+"</b> · Kasada: <b>"+money(kasa)+"</b>"+
+   (t>kasa?'<br><span class="tc-uyari">Kasadaki para hepsine yetmiyor. Yettiği kadar ürün üretilir; kalanlar kasaya para girdikçe sırayla başlar.</span>':"")+
+   (t>sinir?'<br><span class="tc-uyari">Günlük sınır bir turluk üretimden düşük; bazı ürünler ertesi güne kalır.</span>':"");
+  m.querySelector("#tctDur").hidden=!oto.length;
+ };
+ m.querySelector("#tctKasa").onclick=()=>{const k=tcSecilen(m);if(k.length){m.querySelector("#tctAdet").value=kasayaGore(k);degis();}};
+ m.querySelector("#tctDur").onclick=()=>{const k=tcSecilen(m).filter(acik);if(!k.length){toast("Seçtiğin ürünlerde açık otomatik üretim yok.",true);return;}
+  tcTopluGonder("uretim",{sirket:Number(id),urunler:k,aktif:false},n=>n+" üründe otomatik üretim durduruldu.");};
+ tcSecimKur(m,degis);
+}
+function tcTopluStok(id){
+ const s=mine(id),fabrikalar=own("fabrika").filter(f=>(TC.veri?.urunler||[]).some(x=>x.grup===f.grup));
+ if(!s||s.tur!=="magaza"||!s.yonetici){toast("Market yönetim yetkin yok.",true);return;}
+ if(!fabrikalar.length){toast("Toplu stok için önce yönettiğin bir fabrikan olmalı.",true);return;}
+ const urunler=f=>(TC.veri?.urunler||[]).filter(x=>x.grup===f.grup);
+ const acik=(f,kod)=>(TC.otoVeri?.kendi||[]).some(x=>Number(x.magaza)===Number(id)&&Number(x.fabrika)===Number(f.id)&&x.urun===kod&&x.aktif);
+ const hazir=(f,kod)=>tl2((TC.veri?.stok||[]).find(x=>Number(x.sirket)===Number(f.id)&&x.urun===kod)?.adet);
+ const liste=f=>tcSecimListesi(urunler(f),kod=>acik(f,kod),p=>"Fabrikada hazır: "+hazir(f,p.kod)+" adet");
+ const secF=root=>fabrikalar.find(x=>Number(x.id)===Number(sel(root,"tctFab")))||fabrikalar[0];
+ const m=popup("Toplu otomatik stok",
+  '<p class="alt">'+tm(s.ad)+': seçtiğin bütün ürünler kendi fabrikandan otomatik alınır. Stok eşiğe düşünce sipariş verilir; toptan bedel mağaza kasasından fabrika kasasına geçer. Ayrıca abonelik ücreti yoktur.</p>'+
+  choices("tctFab","Fabrikan",fabrikalar.map(x=>[x.id,x.ad+" · "+x.grup]))+'<div id="tctKap">'+liste(fabrikalar[0])+'</div>'+
+  field("tctEsik","Stok bu sayıya düşünce al",30,0,5000)+field("tctAdet","Her seferinde alınacak adet",50,1,500)+
+  '<button type="button" class="btn ikinci" id="tctDur">Seçili ürünlerde otomatik alımı durdur</button>',
+  "Seçili ürünlerde otomatik stoğu aç",async root=>{
+   const k=tcSecilen(root),esik=Number(sel(root,"tctEsik")),adet=Number(sel(root,"tctAdet"));
+   if(!k.length){toast("En az bir ürün seç.",true);return;}
+   if(!Number.isInteger(esik)||esik<0||esik>5000||!Number.isInteger(adet)||adet<1||adet>500){toast("Eşik 0-5.000, adet 1-500 arasında tam sayı olmalı.",true);return;}
+   await tcTopluGonder("kendi",{sirket:Number(id),fabrika:Number(secF(root).id),urunler:k,esik,adet,aktif:true},n=>n+" üründe otomatik stok açıldı.");
+  });
+ const degis=()=>{
+  const f=secF(m);
+  m.querySelector("#tctSay").textContent=tcSecilen(m).length+" / "+urunler(f).length+" ürün seçili";
+  m.querySelector("#tctDur").hidden=!urunler(f).some(p=>acik(f,p.kod));
+ };
+ m.querySelector("#tctFab").onchange=()=>{m.querySelector("#tctKap").innerHTML=liste(secF(m));degis();};
+ m.querySelector("#tctDur").onclick=()=>{const f=secF(m),k=tcSecilen(m).filter(x=>acik(f,x));if(!k.length){toast("Seçtiğin ürünlerde açık otomatik alım yok.",true);return;}
+  tcTopluGonder("kendi",{sirket:Number(id),fabrika:Number(f.id),urunler:k,aktif:false},n=>n+" üründe otomatik alım durduruldu.");};
+ tcSecimKur(m,degis);
+}
+/* Açık otomasyonlar: uzun kart dizisi yerine tek, açılır liste */
+function tcOtoListe(anahtar,baslik,satirlar){
+ if(!satirlar.length)return "";
+ const uyari=satirlar.filter(x=>x.hata).length;
+ return '<details class="tc-biten" data-tcd="'+anahtar+'"><summary>⚙️ '+baslik+': '+satirlar.length+' ürün açık'+(uyari?' · '+uyari+' uyarı':'')+'</summary>'+
+  satirlar.map(x=>'<div class="tct-oto"><span><b>'+tm(x.ad)+'</b><small>'+tm(x.alt)+'</small>'+(x.hata?'<small class="tc-uyari">'+tm(tcHataTr(x.hata))+'</small>':'')+'</span>'+
+   '<button type="button" class="tct-mini" onclick="'+x.dur+'">Durdur</button></div>').join("")+'</details>';
+}
+const tcHataTr=h=>({"Fabrika kasasi yetersiz.":"Fabrika kasasındaki para bu partiye yetmedi.","Market kasasi yetersiz.":"Mağaza kasasındaki para yetmedi.",
+ "Gunluk uretim butcesi doldu.":"Günlük üretim bütçesi doldu.","Fabrika satis fiyati belirlenen ust limiti asti.":"Fabrikanın satış fiyatı belirlediğin üst sınırı aştı.",
+ "Ortak yonetim veya faaliyet durumu degisti.":"Şirket yönetimi ya da faaliyeti değişti."}[h]||h);
 function tcOwnSupply(id){
  const s=mine(id),factories=own("fabrika");
  if(!s||s.tur!=="magaza"||!s.yonetici){toast("Market yönetim yetkin yok.",true);return;}
@@ -609,19 +713,16 @@ function panel(){
    '<div class="tc-ozet" data-tcth="'+Number(s.id)+'"><small class="tc-not">Toptancı Hali bilgisi yükleniyor…</small></div>'+
    bekleyen.map(q=>emirKart(q,"")).join(""),
    button("Üretim emri ver","tcProduce("+s.id+")")+
-   secondary("⚙️ Otomatik üretim ayarla","tcAutoProduction("+s.id+")")+
+   button("⚙️ Tüm ürünlerde otomatik üretim","tcTopluUretim("+s.id+")")+
+   secondary("Tek ürün için otomatik üretim","tcAutoProduction("+s.id+")")+
    (s.il&&typeof window.ilEkoDetay==="function"?secondary("Şehir ekonomisi","ilEkoDetay("+Number(s.il)+")"):""));
-   for(const a of (TC.otoVeri?.uretim||[]).filter(a=>Number(a.sirket)===Number(s.id)&&a.aktif)){
-    const code=String(a.urun||"");if(!/^[a-z0-9_]+$/.test(code))continue;
-    html+=card("⚙️ Otomatik üretim · "+(item(code)?.ad||code),
-      "Eşik "+a.esik+" adet · Parti "+a.miktar+" adet · Günlük bütçe "+money(a.gunluk_butce)+
-      (a.son_islem?" · Son üretim "+date(a.son_islem):"")+
-      (a.son_hata?" · Uyarı: "+tm(a.son_hata):""),
-      secondary("Otomatik üretimi durdur","tcDisableProduction("+s.id+",'"+code+"')"));
-   }
-   for(const x of st)html+=card((item(x.urun)?.ad||x.urun)+" · "+x.adet+" adet",
+   html+=tcOtoListe("oto-"+Number(s.id),"Otomatik üretim",(TC.otoVeri?.uretim||[]).filter(a=>Number(a.sirket)===Number(s.id)&&a.aktif&&/^[a-z0-9_]+$/.test(String(a.urun||""))).map(a=>({
+    ad:item(a.urun)?.ad||a.urun,alt:"Eşik "+a.esik+" · Parti "+a.miktar+" adet"+(a.son_islem?" · Son üretim "+date(a.son_islem):""),hata:a.son_hata,
+    dur:"tcDisableProduction("+Number(s.id)+",'"+a.urun+"')"})));
+   const stokKart=st.map(x=>card((item(x.urun)?.ad||x.urun)+" · "+x.adet+" adet",
    "Birim stok maliyeti "+money(x.maliyet)+" · Toptan satış "+money(x.fiyat),
-   secondary("Toptan fiyatı belirle","tcPrice("+s.id+",'"+x.urun+"',"+Number(x.fiyat)+")"));
+   secondary("Toptan fiyatı belirle","tcPrice("+s.id+",'"+x.urun+"',"+Number(x.fiyat)+")"))).join("");
+   html+=st.length>6?'<details class="tc-biten" data-tcd="stok-'+Number(s.id)+'"><summary>📦 Stok ve toptan fiyatlar: '+st.length+' ürün</summary>'+stokKart+'</details>':stokKart;
   }
   const firmaAd=id=>(TC.veri?.sirketler||[]).find(x=>Number(x.id)===Number(id))?.ad||"";
   const aktifEmir=(d.uretim||[]).filter(x=>!x.tamam).sort((a,b)=>new Date(a.hazir)-new Date(b.hazir));
@@ -629,10 +730,10 @@ function panel(){
   html+=title("Üretim süreçleri",aktifEmir.length?aktifEmir.length+" emir sürüyor":"son 60 parti");
   if(!aktifEmir.length&&!bitenEmir.length)html+=card("Henüz üretim emri yok","Bir fabrikadan üretim emri verdiğinde süresi, bitiş saati ve stoğa geçişi burada görünür.");
   if(aktifEmir.length)html+='<section class="kart tc-card">'+aktifEmir.map(q=>emirKart(q,firmaAd(q.sirket))).join("")+'</section>';
-  if(bitenEmir.length)html+='<details class="tc-biten"><summary>Stoğa geçen son '+Math.min(20,bitenEmir.length)+' üretim</summary>'+
+  if(bitenEmir.length)html+='<details class="tc-biten" data-tcd="biten"><summary>Stoğa geçen son '+Math.min(20,bitenEmir.length)+' üretim</summary>'+
    bitenEmir.slice(0,20).map(q=>emirKart(q,firmaAd(q.sirket))).join("")+'</details>';
   html+=title("Üretilebilen ürünler",""+(d.urunler||[]).length+" çeşit");
-  html+='<details class="tc-products"><summary style="padding:14px;border-radius:12px;background:var(--panel);color:var(--txt);cursor:pointer">Tüm ürünleri göster / gizle</summary><div style="padding-top:10px">';
+  html+='<details class="tc-products" data-tcd="urunler"><summary style="padding:14px;border-radius:12px;background:var(--panel);color:var(--txt);cursor:pointer">Tüm ürünleri göster / gizle</summary><div style="padding-top:10px">';
   for(const p of d.urunler||[]){
    const f=factory.find(x=>x.grup===p.grup);
    const code=String(p.kod||"");
@@ -667,7 +768,8 @@ function panel(){
     (homeCook?button("Kendi ürünümü hazırla","tcKitchen("+s.id+")"):
       button("Fabrikadan ürün satın al","tcWholesale("+s.id+")"))+
     secondary("İşletme türü","tcType("+s.id+")")+
-    secondary("🏭 Kendi fabrikamdan otomatik al","tcOwnSupply("+s.id+")")+
+    (own("fabrika").length?button("🏭 Tüm ürünlerde otomatik stok","tcTopluStok("+s.id+")"):"")+
+    secondary("Tek ürün: kendi fabrikamdan al","tcOwnSupply("+s.id+")")+
     secondary("⚙️ Dış üreticiden otomatik al","tcAutomation("+s.id+")")+
     secondary((TC.otoVeri?.satis||[]).find(x=>Number(x.sirket)===Number(s.id))?.aktif===false?
       "▶️ Otomatik satışı aç":"⏸️ Otomatik satışı durdur",
@@ -681,16 +783,9 @@ function panel(){
      "Ürün maliyeti "+money(x.maliyet)+" · Raf satış fiyatı "+money(x.fiyat),
      secondary("Raf fiyatını değiştir","tcPrice("+s.id+",'"+code+"',"+Number(x.fiyat)+")"));
    }
-   for(const a of (TC.otoVeri?.kendi||[]).filter(a=>Number(a.magaza)===Number(s.id)&&a.aktif)){
-    const code=String(a.urun||"");if(!/^[a-z0-9_]+$/.test(code))continue;
-    const fac=mine(a.fabrika);
-    html+=card("🏭 Kendi fabrikamdan · "+(item(code)?.ad||code),
-      "Fabrika: "+tm(fac?.ad||String(a.fabrika))+" · Yenileme eşiği "+
-      a.esik+" · Alınacak "+a.miktar+" adet"+
-      (a.son_islem?" · Son alım "+date(a.son_islem):"")+
-      (a.son_hata?" · Uyarı: "+tm(a.son_hata):""),
-      secondary("Kendi fabrikamdan alımı kapat","tcDisableOwn("+s.id+","+Number(a.fabrika)+",'"+code+"')"));
-   }
+   html+=tcOtoListe("kendi-"+Number(s.id),"Kendi fabrikamdan otomatik stok",(TC.otoVeri?.kendi||[]).filter(a=>Number(a.magaza)===Number(s.id)&&a.aktif&&/^[a-z0-9_]+$/.test(String(a.urun||""))).map(a=>({
+    ad:item(a.urun)?.ad||a.urun,alt:(mine(a.fabrika)?.ad||"Fabrika "+a.fabrika)+" · Eşik "+a.esik+" · "+a.miktar+" adet"+(a.son_islem?" · Son alım "+date(a.son_islem):""),hata:a.son_hata,
+    dur:"tcDisableOwn("+Number(s.id)+","+Number(a.fabrika)+",'"+a.urun+"')"})));
    for(const x of (d.oto||[]).filter(x=>Number(x.sirket)===Number(s.id)&&x.aktif))
     html+=card("Otomatik tedarik · "+(item(x.urun)?.ad||x.urun),
      "Stok eşiği "+x.esik+" · Sipariş "+x.miktar+" adet · Bitiş "+date(x.bitis),
@@ -744,8 +839,11 @@ function panel(){
  return html;
 }
 async function ticaretMerkezEkrani(tab){
+ const eski=TC.sekme,kok=document.getElementById("tcPanelKok");
  if(tab&&["uretim","magaza","zincir","rapor"].includes(tab))TC.sekme=tab;
- yukleniyor("Üretim ve Ticaret");
+ // 01.01.2027: aynı sekme tazelenirken ekran boşaltılmaz; kaydırma yeri ve açık listeler korunur (başa atmaz)
+ const yerinde=!!kok&&TC.sekme===eski,acikListe=yerinde?[...kok.querySelectorAll("details[data-tcd][open]")].map(x=>x.dataset.tcd):[];
+ if(!yerinde)yukleniyor("Üretim ve Ticaret");
  try{
   [TC.veri,TC.otoVeri]=await Promise.all([API.rpc("eko_ticaret_panel"),API.rpc("eko_otomasyon_panel").catch(()=>({uretim:[],kendi:[],satis:[]}))]);
   if(TC.veri&&TC.veri.simdi){const f=new Date(TC.veri.simdi).getTime()-Date.now();TC.saatFark=Math.abs(f)<6*3600000?f:0;}
@@ -768,13 +866,24 @@ async function ticaretMerkezEkrani(tab){
    '.tc-ozet{margin:12px 0;padding:12px;border-radius:14px;background:var(--panel2)}'+
    '.tc-ozet-izgara{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tc-ozet-izgara small{display:block;font-size:12px;color:var(--mut,#98a4c4)}.tc-ozet-izgara b{font-size:16px}.tc-ozet-izgara .uyari b{color:#f0704b}'+
    '.tc-not{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--mut,#98a4c4)}.tc-uyari{margin:8px 0 0;font-size:13px;color:#f0704b}'+
+   '.tct-ust{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 8px}.tct-ust b{font-size:15px}.tct-ust span{display:flex;gap:6px}'+
+   '.tct-mini{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font-size:14px;flex:0 0 auto}'+
+   '.tct-liste{max-height:264px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line2);border-radius:12px;margin-bottom:12px}'+
+   '.tct-satir{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 12px;border-top:1px solid var(--line);cursor:pointer;box-sizing:border-box}.tct-satir:first-child{border-top:0}'+
+   '.tct-satir input{flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:#7a63ff}.tct-satir span{flex:1;min-width:0}.tct-satir b{display:block;font-size:15px}.tct-satir small{display:block;font-size:13px;color:var(--mut,#98a4c4)}'+
+   '.tct-satir i{flex:0 0 auto;font-style:normal;font-size:12.5px;color:#34c98a}'+
+   '.tct-oto{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.tct-oto span{flex:1;min-width:0}.tct-oto b{display:block;font-size:15px}.tct-oto small{display:block;font-size:13px;color:var(--mut,#98a4c4)}.tct-oto small.tc-uyari{margin:2px 0 0;color:#f0704b}'+
    '.tc-kapasite summary{cursor:pointer;margin-top:8px;font-size:12.5px;color:var(--txt)}</style>'+
    '<section class="tc-hero"><h2>🏭 Üretim ve Ticaret</h2><p>Üret · Tedarik et · Sanal müşterilere sat · Franchise zinciri kur</p></section>'+
    '<div class="tc-tabs">'+tabs.map(([key,label])=>'<button class="'+(key===TC.sekme?"tc-selected":"")+
    '" onclick="ticaretMerkezEkrani(\''+key+'\')">'+label+'</button>').join("")+'</div>'+
    (typeof window.ilEkonomileriEkrani==="function"?'<button class="btn ikinci" style="margin:0 0 10px" onclick="ekranAc(ilEkonomileriEkrani)">Şehir ekonomileri: 81 ilde kuruluş gideri ve müşteri</button>':'')+
    '<div id="tcPanelKok">'+panel()+'</div>';
+  if(yerinde&&!kok.isConnected)return; // oyuncu bu arada başka ekrana geçti
+  const icerik=document.getElementById("icerik"),yer=yerinde&&icerik?icerik.scrollTop:0;
   iskelet("Üretim ve Ticaret",html,{geri:true});
+  for(const k of acikListe){const d=document.querySelector('#tcPanelKok details[data-tcd="'+k+'"]');if(d)d.open=true;}
+  if(yer)document.getElementById("icerik").scrollTop=yer;
   tcToptanciDoldur();
   if(tcSaatZaman)clearInterval(tcSaatZaman);
   tcSaatZaman=setInterval(tcSaatGuncelle,10000);
@@ -799,6 +908,7 @@ async function tcToptanciDoldur(){
 window.ticaretMerkezEkrani=ticaretMerkezEkrani;
 window.tcConvert=convert;window.tcProduce=produce;window.tcPrice=price;window.tcWholesale=wholesale;
 window.tcAutomation=automation;window.tcDisable=offAuto;window.tcType=storeType;
+window.tcTopluUretim=tcTopluUretim;window.tcTopluStok=tcTopluStok;
 window.tcAutoProduction=tcAutoProduction;window.tcOwnSupply=tcOwnSupply;
 window.tcDisableProduction=tcDisableProduction;window.tcDisableOwn=tcDisableOwn;
 window.tcToggleSales=tcToggleSales;
