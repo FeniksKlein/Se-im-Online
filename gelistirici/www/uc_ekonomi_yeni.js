@@ -231,7 +231,9 @@ function waitInfo(k){   // yazarın bekleyen dosyası: ne zamandır inceleniyor,
  return {can:now>=limit,text:"Gönderim: "+DT(k.gonderim)+" · "+since+" inceleniyor."+(now>=limit?" 24 saatlik inceleme süresi doldu; kitabını başka yayınevine taşıyabilirsin.":" Yanıt gelmezse "+DT(limit)+" sonrasında başka yayınevine taşıyabilirsin.")};
 }
 let bookFilter="";   // 03.12.2026 (Destek #759): yayınevi yöneticisi yüzlerce kitap arasında kaydırmasın
-window.ucBookFilter=f=>{bookFilter=f;if(tab==="kitap"&&cache)paint();else open("kitap");};
+let bookSay=40;
+window.ucKitapDevam=()=>{const i=document.getElementById("icerik"),a=i?i.scrollTop:0,y=window.scrollY;bookSay+=40;paint();const j=document.getElementById("icerik");if(j)j.scrollTop=a;window.scrollTo(0,y);};
+window.ucBookFilter=f=>{bookFilter=f;bookSay=40;if(tab==="kitap"&&cache)paint();else open("kitap");};
 function bookFilterBar(manages){
  const all=cache?.kitaplar||[],mine=all.filter(k=>k.yazar_benim);
  const press=all.filter(k=>manages.some(id=>Number(id)===Number(k.yayinevi))&&(k.durum==="yayinda"||k.durum==="teklif"));
@@ -256,7 +258,8 @@ function renderBooks(){
    bookFilter==="stok"?isPress(k)&&k.durum==="yayinda"&&Number(k.stok)<=0:true);
  if(bookFilter==="yayinevim")shown=shown.slice().sort((a,b)=>(a.durum==="teklif"?-1:0)-(b.durum==="teklif"?-1:0)||(Number(a.stok)||0)-(Number(b.stok)||0));
  if(!shown.length&&(cache?.kitaplar||[]).length)out+=card("Bu listede kitap yok",bookFilter==="stok"?"Stoğu biten kitabın yok.":bookFilter==="benim"?"Henüz kitap yazmadın.":"Yayınevinde bekleyen ya da yayımlanmış kitap yok.");
- for(const k of shown){
+ // 01.01.2027: 1.800 kitap birden çizilince telefon donuyordu; 40'ar 40'ar gösterilir
+ for(const k of shown.slice(0,bookSay)){
    const own=manages.some(id=>Number(id)===Number(k.yayinevi));
    const wait=k.yazar_benim&&k.durum==="teklif"?waitInfo(k):null;
    const detail="Yazar: "+E(k.yazar)+" · Yayınevi: "+E(k.yayinevi_ad)+(k.yayinevi_sahip?" (sahibi "+E(k.yayinevi_sahip)+")":"")+"<p>"+E(k.ozet)+"</p>"+
@@ -291,6 +294,7 @@ function renderBooks(){
    if(own&&k.durum==="yayinda")acts+=btn("Yeni baskı","ucBookModal('yenibaski',"+k.id+")");
    out+=card(k.baslik,detail,acts);
  }
+ if(shown.length>bookSay)out+=btn("Daha fazla göster ("+(shown.length-bookSay)+" kitap daha)","ucKitapDevam()",true);
  if(!(cache?.kitaplar||[]).length)out+=card("Henüz kitap yok","İlk eserini yayınevine gönderebilirsin.");
  return out;
 }

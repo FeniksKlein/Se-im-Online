@@ -770,7 +770,7 @@
   function oku(ad, alan) {
     if (V[alan] && Date.now() - (V.z[alan] || 0) < 120000) return Promise.resolve(V[alan]);
     if (V.bekle[alan]) return V.bekle[alan];
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(V[alan]);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(V[alan]);
     V.bekle[alan] = API.rpc(ad).then(function (v) { if (v) { V[alan] = v; V.z[alan] = Date.now(); } return V[alan]; }).catch(function () { return V[alan]; }).then(function (v) { V.bekle[alan] = null; return v; });
     return V.bekle[alan];
   }

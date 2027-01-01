@@ -1461,6 +1461,7 @@
     } catch (err) {
       akis.innerHTML = '<div class="shm-bos"><p>' + esc(hataYaz(err)) + '</p></div>'; var yb = $1('#yazbar'); if (yb) yb.remove(); return;
     }
+    if (!$1('.shk-dm') || !akis.isConnected || !$1('#dmMenu')) return; // oyuncu bu arada başka ekrana geçti
     $1('#dmMenu').onclick = function () { dmMenu(kad); };
     $1('#shkKart').onclick = function () { oyuncuKart(kad); };
     $1('#shkKim').onclick = function () { oyuncuKart(kad); };

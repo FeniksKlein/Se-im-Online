@@ -198,7 +198,7 @@
     if (!hazir) { if (acilisDeneme < 60) setTimeout(acilis, 2500); return; }
     ozetAl(true);
   })();
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) ozetAl(false); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && typeof API !== 'undefined' && API && API.rpc) ozetAl(false); });
 
   /* ---------------------------------------------------------------- kartlar */
   function kisiSatir(k, unvan, boy) {

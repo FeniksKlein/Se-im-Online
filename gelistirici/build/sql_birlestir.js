@@ -856,7 +856,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 01.01.2027: Oto galeriler gerçek oyuncuya satar (stok, sabit alış, kira, otomatik sipariş); araba_kapali'dan SONRA
   'zz_20270101_oto_bayi.sql',
   // 01.01.2027: Galeriden kiralama kapalı (kiralama şirketleri yapacak); oto_bayi'den SONRA
-  'zz_20270101_araba_kira_kapali.sql', 'zz_20270101_otomotiv.sql', 'zz_20270101_parti_araba.sql'];
+  'zz_20270101_araba_kira_kapali.sql', 'zz_20270101_otomotiv.sql', 'zz_20270101_parti_araba.sql',
+  // 01.01.2027: Hata listesinden iki düzeltme (kitap_rekabet_asil son 12 imza günü, oda_uye_esitle çakışması); yama_tek ile, ikisinden de SONRA
+  'zz_20270101_hata_duzeltmeleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

@@ -60,7 +60,7 @@
   function durumAl(zorla) {
     if (S.istek) return S.istek;
     if (!zorla && S.d && Date.now() - S.at < 45000) return Promise.resolve(S.d);
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(null);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(null);
     var b = Date.now();
     S.istek = API.rpc("genel_anket_durum").then(function (v) {
       var son = Date.now(); if (v && v.simdi) S.fark = ms(v.simdi) - (b + son) / 2;

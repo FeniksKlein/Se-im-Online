@@ -367,7 +367,7 @@
     if (!zorla && G.d && Date.now() - G.zaman < 60000) return Promise.resolve(G.d);
     // Zorla okumada süren eski istek beklenir, sonra YENİ istek atılır (eski yanıt ödül/ziyaret sonrası durumu ezmesin)
     if (G.okunuyor) return zorla ? G.okunuyor.then(function () { return durumAl(true); }) : G.okunuyor;
-    if (typeof API === 'undefined' || !API.rpc) return Promise.resolve(null);
+    if (typeof API === 'undefined' || !API || !API.rpc) return Promise.resolve(null);
     G.okunuyor = API.rpc('ogretici_durum').then(function (v) { G.d = v && typeof v === 'object' ? v : { aktif: false }; G.zaman = Date.now(); return G.d; })
       .catch(function () { G.d = G.d || { aktif: false }; G.zaman = Date.now(); return G.d; })
       .then(function (v) { G.okunuyor = null; return v; });
@@ -390,7 +390,7 @@
     var x = gorevBul(kod); if (!x || x.g.tur !== 'ziyaret') return;
     G.yapilan[kod] = 1; x.g.tamam = true;
     if (x.b.gorevler.every(function (g) { return g.tamam || !g.zorunlu; }) && !x.b.odul_alindi) x.b.hazir = true;
-    if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: kod }).catch(function () { delete G.yapilan[kod]; x.g.tamam = false; });
+    if (typeof API !== 'undefined' && API && API.rpc) API.rpc('ogretici_isaretle', { p_kod: kod }).catch(function () { delete G.yapilan[kod]; x.g.tamam = false; });
     setTimeout(function () { bildir('✓ Görev tamam: ' + x.g.ad + (x.b.hazir ? ' · Bölüm ödülün hazır!' : '')); }, 400);
   }
   var SEKME_ZIYARET = { meclis: 'meclis', devlet: 'devlet', harita: 'harita', adliye: 'adliye', dernek: 'dernek', hayat: 'hayat', ekonomi: 'ekonomi' };
@@ -567,8 +567,8 @@
     bolum: function (no) { G.secili = no; kartYenile(); },
     odulAl: odulAl,
     hesabimaGit: function () { hesabimaGit(); },
-    kartGizle: function () { if (G.d) G.d.gizli = true; kartYenile(); if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'gizle' }).catch(function () {}); bildir('Kart gizlendi. ? › Nasıl yapılır? ya da Gündem\'den yeniden açabilirsin.'); },
-    kartGoster: function () { if (G.d) G.d.gizli = false; kartYenile(); if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'goster' }).catch(function () {}); },
+    kartGizle: function () { if (G.d) G.d.gizli = true; kartYenile(); if (typeof API !== 'undefined' && API && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'gizle' }).catch(function () {}); bildir('Kart gizlendi. ? › Nasıl yapılır? ya da Gündem\'den yeniden açabilirsin.'); },
+    kartGoster: function () { if (G.d) G.d.gizli = false; kartYenile(); if (typeof API !== 'undefined' && API && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'goster' }).catch(function () {}); },
     durum: function () { return G.d; },
     yenile: function () { return durumAl(true).then(kartYenile); },
     _test: { bul: bul, ziyaret: ziyaret, TUR: TUR, GOSTER: GOSTER }

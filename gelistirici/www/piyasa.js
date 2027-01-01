@@ -19,7 +19,7 @@ function kazikazanCiz(d,son){
 async function kazikazanOyna(){
   if(!await onayla("Kazı Kazan","100 ₺ tutarında sanal kart açılacak. Boş çıkabilir. Onaylıyor musun?","Kartı aç"))return;
   try{var sonuc=await API.rpc("kazikazan_oyna");kazikazanCiz(await API.rpc("kazikazan_durum"),sonuc);}
-  catch(err){bildir(hataCevir(err.message),true);}
+  catch(err){toast(hataCevir(err.message),true);}
 }
 function piyasaMiniGrafik(arr){
   if(!Array.isArray(arr)||arr.length<2)return '<p class="kucuk">Grafik için fiyat geçmişi oluşuyor.</p>';
@@ -88,9 +88,9 @@ function piyasaEmir(kod,yon){
      '<p class="kucuk">Yaklaşık azami işlem: '+tlYaz(max)+'</p><button class="btn altin" id="pOk">İşlemi onayla</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
   $("#pOk",m).onclick=async function(){
     var tutar=Math.round(Number($("#pTutar",m).value)),b=$("#pOk",m);
-    if(!Number.isFinite(tutar)||tutar<100||tutar>max){bildir("Tutar 100 ₺ ile kullanılabilir bakiye arasında olmalı.",true);return;}
+    if(!Number.isFinite(tutar)||tutar<100||tutar>max){toast("Tutar 100 ₺ ile kullanılabilir bakiye arasında olmalı.",true);return;}
     b.disabled=true;
-    try{var r=await API.rpc("piyasa_emir",{p_kod:kod,p_yon:yon,p_tutar:tutar});modalKapat();bildir((yon==='al'?'Alış':'Satış')+' gerçekleşti. Komisyon: '+tlYaz(r.komisyon));piyasaEkrani();}
-    catch(err){b.disabled=false;bildir(hataCevir(err.message),true);}
+    try{var r=await API.rpc("piyasa_emir",{p_kod:kod,p_yon:yon,p_tutar:tutar});modalKapat();toast((yon==='al'?'Alış':'Satış')+' gerçekleşti. Komisyon: '+tlYaz(r.komisyon));piyasaEkrani();}
+    catch(err){b.disabled=false;toast(hataCevir(err.message),true);}
   };
 }

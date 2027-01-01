@@ -73,7 +73,7 @@
     var gomulu = !document.querySelector('#icerik .ms-ekran'), v = (gomulu ? S.gomulu : S.v) || {};
     var donem = gomulu || v.guncel ? null : v.donem;
     var p = id === 'bagimsiz' ? null : ((v.partiler || []).filter(function (x) { return x.id === id; })[0] || { id: id });
-    ekranAc(function () { return listeEkrani({ donem: donem, parti: id === 'bagimsiz' ? null : id, bagimsiz: id === 'bagimsiz', partiAd: id === 'bagimsiz' ? 'Bağımsız milletvekilleri' : p.ad, renk: p.renk }); });
+    ekranAc(function () { return listeEkrani({ donem: donem, parti: id === 'bagimsiz' ? null : id, bagimsiz: id === 'bagimsiz', partiAd: id === 'bagimsiz' ? 'Bağımsız milletvekilleri' : p.ad, renk: p ? p.renk : null }); });
   };
   window.msListe = function (donem) { ekranAc(function () { return listeEkrani({ donem: donem }); }); };
 

@@ -233,11 +233,27 @@ function kapak(k,boy){
 }
 
 /* ---------- Veri yardımcıları ---------- */
-function kitaplar(){
- return (Array.isArray(veri&&veri.kitaplar)?veri.kitaplar:[]).filter(function(k){return k&&k.durum==="yayinda"&&id(k.id);});
+/* 01.01.2027: 1.800 kitapta ekran telefonu 4-15 sn donduruyordu. Liste ve haritalar veri değişmedikçe bir kez kurulur; katalog parça parça çizilir. */
+var KON={v:null,l:[],m:{}},HON={r:null,m:{}};
+function kitapKur(){
+ if(KON.v===veri)return KON;
+ var l=(Array.isArray(veri&&veri.kitaplar)?veri.kitaplar:[]).filter(function(k){return k&&k.durum==="yayinda"&&id(k.id);}),m={};
+ l.forEach(function(k){if(!m[id(k.id)])m[id(k.id)]=k;});
+ KON={v:veri,l:l,m:m,yeni:null,ara:null};return KON;
 }
-function kitapBul(x){var n=id(x);return kitaplar().find(function(k){return id(k.id)===n;});}
-function haftaMap(){var m={};((rek&&rek.haftalik)||[]).forEach(function(x){m[id(x.kitap_id)]=x;});return m;}
+function kitaplar(){return kitapKur().l.slice();}
+function kitapBul(x){return kitapKur().m[id(x)];}
+function haftaMap(){if(HON.r!==rek){var m={};((rek&&rek.haftalik)||[]).forEach(function(x){m[id(x.kitap_id)]=x;});HON={r:rek,m:m};}return HON.m;}
+var KAT_ADIM=40,katSon=KAT_ADIM,katZ=0;
+function aramaYazi(k){return [k.baslik,k.yazar,k.tur,k.yayinevi_ad].join(" ").toLocaleLowerCase("tr-TR");}
+function katListe(){
+ var o=kitapKur(),a=arama.trim().toLocaleLowerCase("tr-TR");
+ if(!o.yeni)o.yeni=o.l.slice().sort(function(x,y){return id(y.id)-id(x.id);});
+ if(!a)return o.yeni;
+ if(!o.ara)o.ara=o.yeni.map(aramaYazi);
+ return o.yeni.filter(function(k,i){return o.ara[i].indexOf(a)>=0;});
+}
+function katDevam(l){return l.length>katSon?'<button type="button" class="btn ikinci" id="soKitapDevam" style="margin-top:10px" onclick="soKitapDevam()">Daha fazla göster ('+e(sayi(l.length-katSon))+' kitap daha)</button>':'';}
 function gecenMap(){var m={};((rek&&rek.gecen)||[]).forEach(function(x){m[id(x.kitap_id)]=x;});return m;}
 function imzaliMi(kid){return ((rek&&rek.imzali)||[]).some(function(x){return id(x)===id(kid);});}
 function imzalar(){return Array.isArray(rek&&rek.imza)?rek.imza:[];}
@@ -294,7 +310,7 @@ function sayilarHtml(){
 }
 function satirHtml(k){
  var hm=haftaMap()[id(k.id)];
- return '<div class="kt-satir" role="button" tabindex="0" data-kt-ara="'+e([k.baslik,k.yazar,k.tur,k.yayinevi_ad].join(" ").toLocaleLowerCase("tr-TR"))+'" onclick="soKitapDetay('+id(k.id)+')" onkeydown="if(event.key===\'Enter\')soKitapDetay('+id(k.id)+')">'+
+ return '<div class="kt-satir" role="button" tabindex="0" onclick="soKitapDetay('+id(k.id)+')" onkeydown="if(event.key===\'Enter\')soKitapDetay('+id(k.id)+')">'+
   kapak(k,"s")+'<div class="kt-satir-bilgi"><h3>'+e(k.baslik)+'</h3><p>'+e(k.yazar||"Bilinmiyor")+' · '+e(k.yayinevi_ad||"—")+'</p>'+
   '<div class="kt-mini"><span><b>'+e(sayi(k.satilan))+'</b> satış</span>'+(hm?'<span><b>'+e(sayi(hm.adet))+'</b> bu hafta</span>':'')+'<span>'+e(k.tur||"Kitap")+'</span></div></div>'+
   '<div class="kt-satir-eylem">'+eylemHtml(k)+'</div></div>';
@@ -303,12 +319,12 @@ function yazBtn(){
  return (typeof window.ucYeniAc==="function"?'<button type="button" class="btn ikinci" onclick="ucYeniAc(\'kitap\')">Kitap yaz ya da yayınevini yönet</button>':'')+(window.ONP&&ONP.itirazlar?'<button type="button" class="btn ikinci" onclick="ONP.itirazlar()">Hak itirazları</button>':'');
 }
 function vitrinHtml(){
- var hepsi=kitaplar().slice().sort(function(a,b){return id(b.id)-id(a.id);});
+ var hepsi=kitapKur().l,kat=katListe();
  return dosyaAfisHtml()+afisHtml()+rafHtml()+sayilarHtml()+
   '<div class="kt-bolum"><div class="kt-bolum-bas"><h2>Katalog</h2><span>'+e(sayi(hepsi.length))+' kitap</span></div>'+
   '<div class="kt-ara">'+SVG.ara+'<input type="search" id="soKitapAra" aria-label="Kitap, yazar veya yayınevi ara" placeholder="Kitap, yazar ya da yayınevi ara" value="'+e(arama)+'" oninput="soKitapFiltre(this.value)"></div>'+
-  '<div class="kt-liste kt-iki" id="soKitapKatalog">'+(hepsi.length?hepsi.map(satirHtml).join(""):'<div class="kt-bos">Katalogda henüz kitap yok.</div>')+'</div>'+
-  '<p class="kt-not" id="soKitapAraBos" hidden style="margin-top:10px">Aramana uyan kitap yok.</p></div>'+
+  '<div class="kt-liste kt-iki" id="soKitapKatalog">'+(hepsi.length?kat.slice(0,katSon).map(satirHtml).join(""):'<div class="kt-bos">Katalogda henüz kitap yok.</div>')+'</div><div id="soKitapDevamYer">'+katDevam(kat)+'</div>'+
+  '<p class="kt-not" id="soKitapAraBos"'+(kat.length||!hepsi.length?' hidden':'')+' style="margin-top:10px">Aramana uyan kitap yok.</p></div>'+
   '<div style="margin-top:16px">'+yazBtn()+'</div>';
 }
 function geriSayimHtml(){
@@ -553,7 +569,7 @@ function yvDurum(k){var s=Number(k.stok)||0;return s<=0?"bitti":s<=YV_AZ?"az":"v
 function yvSatir(k){
  var hm=haftaMap()[id(k.id)],d=yvDurum(k),s=Number(k.stok)||0;
  return '<div class="kt-satir" role="button" tabindex="0" data-kt-yv="'+e([k.baslik,k.yazar,k.tur].join(" ").toLocaleLowerCase("tr-TR"))+'" onclick="soKitapDetay('+id(k.id)+')" onkeydown="if(event.key===\'Enter\')soKitapDetay('+id(k.id)+')">'+
-  kapak(k,"s")+'<div class="kt-satir-bilgi"><h3>'+e(k.baslik)+'</h3><p>'+e(k.yazar||"Bilinmiyor")+(yvYayinevleri().length>1?' · '+e(k.yayinevi_ad||""):'')+'</p>'+
+  kapak(k,"s")+'<div class="kt-satir-bilgi"><h3>'+e(k.baslik)+'</h3><p>'+e(k.yazar||"Bilinmiyor")+(benimYayinevleri().length>1?' · '+e(k.yayinevi_ad||""):'')+'</p>'+
   '<div class="kt-mini"><span class="kt-yvs-stok '+d+'">'+(d==="bitti"?"Stok bitti":"Stok "+e(sayi(s)))+'</span><span><b>'+e(sayi(k.satilan))+'</b> satış</span>'+
   (hm?'<span><b>'+e(sayi(hm.adet))+'</b> bu hafta</span>':'')+'<span>'+e(para(k.fiyat))+'</span></div></div>'+
   '<div class="kt-satir-eylem"><button type="button" class="kt-yvs-baski'+(d==="var"?" ikinci":"")+'" onclick="event.stopPropagation();soYvBaski('+id(k.id)+')">Yeni baskı</button></div></div>';
@@ -728,7 +744,6 @@ function gorunum(){
 }
 function ciz(){
  iskelet("Kitaplar ve yayınevleri",gorunum(),{geri:true});
- if(arama)window.soKitapFiltre(arama);
  if(yvAra&&sekme==="yayinevim")window.soKitapYvFiltreUygula();
  if(sekme==="kutuphane"){if(kutAra)window.soKutFiltre(kutAra);if(!kut)kutYukle();}
  sayacBaslat();
@@ -747,18 +762,23 @@ function sayacBaslat(){
 window.soKitapSekme=function(k){
  sekme=["vitrin","kutuphane","dosya","yayinevim","liste","yayinevi","imza"].indexOf(k)>=0?k:"vitrin";sekmeSecildi=true;
  try{sessionStorage.setItem("kt_sekme",sekme);}catch(_){}
+ katSon=KAT_ADIM;
  var g=document.getElementById("ktGovde");
  if(!g||!veri){ciz();return;}
  ciz();
  var ic=document.getElementById("icerik");if(ic)ic.scrollTop=0;
 };
 window.soKitapFiltre=function(q){
- arama=String(q||"");
- var a=arama.trim().toLocaleLowerCase("tr-TR"),n=0;
- document.querySelectorAll("#soKitapKatalog [data-kt-ara]").forEach(function(el){
-  var g=!a||el.getAttribute("data-kt-ara").indexOf(a)>=0;el.hidden=!g;el.style.display=g?"":"none";if(g)n++;
- });
- var b=document.getElementById("soKitapAraBos");if(b)b.hidden=n>0||!a;
+ arama=String(q||"");katSon=KAT_ADIM;clearTimeout(katZ);
+ katZ=setTimeout(function(){
+  var y=document.getElementById("soKitapKatalog"),d=document.getElementById("soKitapDevamYer"),b=document.getElementById("soKitapAraBos");if(!y||!kitapKur().l.length)return;
+  var l=katListe();y.innerHTML=l.slice(0,katSon).map(satirHtml).join("");if(d)d.innerHTML=katDevam(l);if(b)b.hidden=l.length>0;
+ },120);
+};
+window.soKitapDevam=function(){
+ var y=document.getElementById("soKitapKatalog"),d=document.getElementById("soKitapDevamYer");if(!y)return;
+ var l=katListe(),b=katSon;katSon+=KAT_ADIM;
+ y.insertAdjacentHTML("beforeend",l.slice(b,katSon).map(satirHtml).join(""));if(d)d.innerHTML=katDevam(l);
 };
 window.soKitapVitriniAc=async function(){
  var n=++istek;

@@ -1236,6 +1236,7 @@ function onaylanacakHtml(onaylanacak){ return onaylanacak.length ? `<div class="
 async function gundemEkrani(){
   if (!D.durum) yukleniyor("Gündem");
   let DUR; try { DUR = await durumYenile(); } catch (err) { iskelet("Gündem", `<div class="bos">${e(hataCevir(err.message))}</div>`); return; }
+  if (!DUR || !DUR.profil) return; // oturum kapandı
   const pp = DUR.profil, mvMi = pp.makamlar.some(x => x.tur === "mv"), cbMi = pp.makamlar.some(x => x.tur === "cb");
   // Bütün veriler paralel yüklenir; biri hata verirse ekranın geri kalanı yine çizilir
   const iste = (fn, args, varsay) => API.rpc(fn, args).catch(() => varsay);
@@ -1468,6 +1469,7 @@ function pusulaHtml(s){
     <button class="btn" id="muhurle" disabled>Mühürle ve zarfa koy</button><p class="kucuk" style="margin-top:8px;text-align:center">Tercih ettiğin yere dokun. Oyun gizlidir ve geri alınamaz.</p></div>`;
 }
 function pusulaBagla(s){
+  if (!$("#muhurle")) return; // aday yok ya da ekran değişti
   let secili = null;
   document.querySelectorAll(".pusula-secenek").forEach(el => el.onclick = () => {
     document.querySelectorAll(".pusula-secenek").forEach(x => x.classList.remove("secili"));
@@ -4119,6 +4121,7 @@ function hayatCiz(h){
       <div class="kv"><span class="k">Başka ile taşınma</span><span class="v">${tlYaz(h.fiyat.tasinma)}${h.ulke.tasinma_destek ? ` <span class="kucuk">(devlet %${fmt(h.ulke.tasinma_destek)} karşılıyor)</span>` : ""}</span></div></div>
     ${(h.mulkler || []).length ? `<div class="kart"><h2>Mülklerim</h2>${h.mulkler.map(m2 => `<div class="kv"><span class="k">${e(m2.il)} · arsa <span class="kucuk">(${tlYaz(m2.bedel)})</span></span><span class="v iyi">+${tlYaz(m2.gunluk)}/gün</span></div>`).join("")}<div class="kucuk">Kira geliri her gün ilk toplamada cüzdanına yatar.</div></div>` : ""}
     <div class="kart"><h2>Hesap hareketleri</h2>${h.hareketler.map(x => `<div class="hareket"><div style="min-width:0"><div>${TUR_IK[x.tur] || "•"} ${e(x.aciklama)}</div><div class="kucuk">${tarihSaat(x.zaman)}${x.vergi ? ` · vergi ${tlYaz(x.vergi)}` : ""}</div></div><span class="t ${x.tutar >= 0 ? "iyi" : "kotu"}">${x.tutar >= 0 ? "+" : ""}${tlYaz(x.tutar)}</span></div>`).join("") || `<div class="bos">Henüz hareket yok. İlk maaşını topla!</div>`}</div>`);
+  if (!$("#hTopla")) return; // oyuncu bu arada başka ekrana geçti
   $("#hTopla").onclick = async () => {
     try { const r = await API.rpc("topla"); hayatCiz(r); const s2 = r.sonuc;
       toast(`+${tlYaz(s2.maas)} maaş${s2.destek ? ` + ${tlYaz(s2.destek)} destek` : ""}${s2.ilk && s2.seri > 1 ? ` · ${s2.seri}. gün` : ""}${s2.statu_atladi ? " · Statün yükseldi!" : ""}`);

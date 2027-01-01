@@ -74,7 +74,7 @@
   function iaAl(zorla) {
     if (!zorla && R.ia && Date.now() - R.iaZaman < 60000) return Promise.resolve(R.ia);
     if (R.okunuyor) return R.okunuyor;
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(null);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(null);
     R.okunuyor = API.rpc("ilk_adimlar").then(function (v) { iaGuncelle(v); return v; }).catch(function () { return null; }).then(function (v) { R.okunuyor = null; return v; });
     return R.okunuyor;
   }
@@ -149,7 +149,7 @@
     else if (anahtar.indexOf("ipucu:") === 0) { R.yerel.ipucu = R.yerel.ipucu || {}; R.yerel.ipucu[anahtar.slice(6)] = 1; }
     else if (anahtar === "ipucu_sifirla") R.yerel = {};
     yerelYaz();
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(null);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(null);
     return API.rpc("rehber_isaretle", { p_anahtar: anahtar }).then(function (r) { if (R.ia && r) R.ia.rehber = r; return r; }).catch(function () { return null; });
   }
 
