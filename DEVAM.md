@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 · 2027.01.01-13 · PARTİ ARABALARI
+- Ekonomi › Otomotiv › parti arabaları (`ARB.ac({parti:1})`). Genel başkan ya da mali yetkili GBY parti kasasıyla bayiden araba alır, üyeye tahsis eder, geri alır, hızlı satar. Kurallar: sql/zz_20270101_parti_araba.sql başında (canlıda). `crs_arac.sahip_parti`, RPC'ler `oto_parti*`.
+- otomotiv.sql, parti_araba.sql'den sonra TEK BAŞINA yeniden çalıştırılmaz (yamalar zincirli).
+
 ## 01.01.2027 · 2027.01.01-11 · OTOMOTİV MENÜSÜ
 - Arabalar Çarşı'dan çıktı: Ekonomi › Otomotiv (`ARB.ac({oto:1})`, www/araba.js). Üç bölüm: sıfır araç bayileri, 2. el pazarı, araç kiralama; altında Garajım ve kendi bayin/filon. `ARB.ac({filo:id})`, `{el2:1}`, `{kira:1}`, `{bayi:id}`.
 - Sunucu: sql/zz_20270101_otomotiv.sql (canlıda). Kurallar dosyanın başında. 2. el ilanları İlan Meydanı'nın kendisi (varlik `arac`, kategori `otomobil`); ilan formu, teklif, düzenleme ilan_meydani.js'te.

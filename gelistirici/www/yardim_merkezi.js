@@ -164,6 +164,12 @@
     "Kira peşin kasana girer. İçindeki yıpranma payı yeni araba almak için kasada ayrılır, kalan kâr her akşam 20.00'de ortaklara dağıtılır.",
     "Eskiyen arabayı 2. el pazarında satabilirsin. Kendi şirketinden araba alamaz ve kiralayamazsın."
   ], "Ekonomi › Otomotiv", "otomotiv", "oto galeri bayi araç kiralama şirketi rent a car filo kira yıpranma kâr sipariş stok", ["ekonomi"], "sirketlerim");
+  S("partiaraba", "para", "Parti nasıl araba alır, üyelere nasıl verir?", [
+    "Ekonomi › Otomotiv'de partinin arabaları düğmesine bas. Genel başkan ve mali yetkisi olan genel başkan yardımcısı, kasadaki para yettiği kadar sıfır araba alabilir.",
+    "Arabayı istediği üyeye verir, istediği zaman geri alır ya da başka üyeye aktarır. Bir üyede aynı anda bir parti arabası olur; kendi garajındaki 3 araba sınırına sayılmaz.",
+    "Üye arabayla makamlara gider, plakası varsa takılır. Parti arabasını satamaz. Partiden ayrılınca araba partiye döner, plaka üyede kalır.",
+    "Haftalık vergi ve bakımı parti kasası öder. Kasada para yoksa araba, ödenene kadar makama gelmez. Bütün alımlar parti kasa defterinde görünür."
+  ], "Ekonomi › Otomotiv", "otomotiv", "parti arabası araç tahsis ver geri al genel başkan kasa bütçe üye mali", ["ekonomi"], "sirketlerim");
   S("plaka", "para", "Plaka nasıl alınır, nasıl takılır?", [
     "Plaka Mağaza'dan alınır. Araban varsa kendiliğinden takılır, yoksa araba alınca takılır. Sohbette de adının yanında yazar.",
     "Garajım'da plakayı arabadan çıkarabilir, başka arabana takabilirsin. Bir arabada tek plaka olur. Plakan yoksa araban plakasız görünür."
