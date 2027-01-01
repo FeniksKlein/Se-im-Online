@@ -25,7 +25,7 @@ window.AYAR = {
   APP_STORE:   "https://apps.apple.com/",
   GOOGLE_PLAY: "https://play.google.com/store/apps"
 };
-window.UYGULAMA_SURUM = "2027.01.01-14";   // derleme sırasında SURUM dosyasından yazılır
+window.UYGULAMA_SURUM = "2027.01.01-15";   // derleme sırasında SURUM dosyasından yazılır
 </script>
 <script>/* 31.12.2026 (Ercan: "Düzelt yayına al") · HATA KAYDI, BÜTÜN EKRANLAR
    Bir ekran çökerse, düğme çalışmazsa, sunucu işlevi bozulursa ya da ekran 4 saniyeden uzun donarsa teknik nedeni
@@ -11244,9 +11244,11 @@ function gvHata(baslik, err){ iskelet(baslik, `<div class="kart">${e(hataCevir(e
 async function seffaflikEkrani(){
   yukleniyor("Şeffaflık");
   try {
-    const sek = `<div class="segment" style="margin-bottom:12px">${[["parti", "Parti kasaları"], ["hediye", "Yönetim hediyeleri"]].map(([k, a]) => `<button class="${GV.sekme === k ? "aktif" : ""}" onclick="GV.sekme='${k}';seffaflikEkrani()">${a}</button>`).join("")}</div>`;
+    // 01.01.2027 (Ercan: "Kaldır"): Yönetim hediyeleri sekmesi yalnız yöneticide; sunucu da yalnız ona açıyor
+    const yon = !!(D.durum && D.durum.profil && D.durum.profil.yonetici); if (!yon) GV.sekme = "parti";
+    const sek = !yon ? "" : `<div class="segment" style="margin-bottom:12px">${[["parti", "Parti kasaları"], ["hediye", "Yönetim hediyeleri"]].map(([k, a]) => `<button class="${GV.sekme === k ? "aktif" : ""}" onclick="GV.sekme='${k}';seffaflikEkrani()">${a}</button>`).join("")}</div>`;
     const ust = `<div class="kart"><div class="pz-bas"><span class="pz-logo">${GV_IKON}</span><div><h2>Herkes görsün</h2>
-      <p class="alt">Partilerin kasasına giren ve çıkan her kuruş, yönetimin dağıttığı hediyeler ve haksız kazanca el koyma kararları burada herkese açık.</p></div></div>
+      <p class="alt">Partilerin kasasına giren ve çıkan her kuruş burada herkese açık.</p></div></div>
       <p class="pz-not">Aynı cihazda açılmış hesaplar birbirleriyle alım-satım, ihale, sipariş ve anket işlemi yapamaz. Borsa, şirket ve emlak satışlarında fiyat bandı vardır. Şüpheli işlemleri MASAK inceler.</p></div>`;
     if (GV.sekme === "hediye") {
       const h = await API.rpc("yonetim_hediyeleri");
@@ -11762,7 +11764,7 @@ window.masakIncelemeyeAl = masakIncelemeyeAl;
   window.iskelet = iskelet = function(baslik){
     const r = eski.apply(this, arguments);
     try {
-      if (baslik === "Ekonomi merkezi") { const g = $(".br-git"); if (g && !g.querySelector(".gv-git")) g.insertAdjacentHTML("beforeend", `<button class="gv-git" onclick="ekranAc(seffaflikEkrani)" style="grid-column:span 2">${GV_IKON}<span><b>Şeffaflık</b><small>Parti kasa defterleri, yönetim hediyeleri, el koyma kararları</small></span></button>`); }
+      if (baslik === "Ekonomi merkezi") { const g = $(".br-git"); if (g && !g.querySelector(".gv-git")) g.insertAdjacentHTML("beforeend", `<button class="gv-git" onclick="ekranAc(seffaflikEkrani)" style="grid-column:span 2">${GV_IKON}<span><b>Şeffaflık</b><small>Parti kasa defterleri</small></span></button>`); }
       if (baslik === "Yönetici paneli" || baslik === "Moderatör paneli") { const ic = $("#icerik"); if (ic && !ic.querySelector(".gv-ek")) ic.insertAdjacentHTML("afterbegin", `<div class="kart gv-ek"><h2>MASAK</h2><p class="alt">Şüpheli para hareketlerini incele; temiz, ihtar ya da el koyma kararı ver. Oyuncuyu incelemeye alıp yaptıklarını yakından izle. Moderatörlere "MASAK (ekonomi denetimi)" yetkisiyle açılır.</p><div class="vit-dugme"><button class="btn altin yarim" onclick="GV.masakSekme='dosya';ekranAc(masakEkrani)">Şüpheli işlemler</button><button class="btn ikinci yarim" onclick="GV.masakSekme='inceleme';ekranAc(masakEkrani)">İncelemedeki oyuncular</button></div></div>`); }
     } catch (_) {}
     return r;
