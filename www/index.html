@@ -25,7 +25,7 @@ window.AYAR = {
   APP_STORE:   "https://apps.apple.com/",
   GOOGLE_PLAY: "https://play.google.com/store/apps"
 };
-window.UYGULAMA_SURUM = "2027.01.01-3";   // derleme sırasında SURUM dosyasından yazılır
+window.UYGULAMA_SURUM = "2027.01.01-4";   // derleme sırasında SURUM dosyasından yazılır
 </script>
 <script>/* 31.12.2026 (Ercan: "Düzelt yayına al") · HATA KAYDI, BÜTÜN EKRANLAR
    Bir ekran çökerse, düğme çalışmazsa, sunucu işlevi bozulursa ya da ekran 4 saniyeden uzun donarsa teknik nedeni
@@ -19440,7 +19440,7 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
   const DUYURU_ONCE = /^(cumhurbaskanligi karari|haftanin ozeti|haftalik anket|sponsorlu|yuksek mahkeme)/;
   const KACTI = /karar vermedin|kacirdin|suresi doldu|suresi gecti/;
   // Başkasının mitingi / basın toplantısı: isteğe bağlı davet, süreli iş sayılmaz.
-  const GENEL_DAVET = /meydaninda|mitinge katilip|mitingi basladi|basin toplantisi|canli izle/;
+  const GENEL_DAVET = /meydaninda|mitinge katilip|mitingi basladi|basin toplantisi|canli izle|protokol ekranindan katilabilirsin/;
   // Hissedar oylamaları süreli ama sık; "Sana özel"de kalır, Dikkat kartını doldurmaz.
   const HISSEDAR = /genel kuruluna onerge geldi/;
   const ACIL = /saat icinde|gun icinde|karar ver|savunma|jurisine|istinafa basv|davada hakkinizda|davalidir|odenemedi|gecikmede|gecikme|yasal takip|haciz|icra takib|icra satis|girmezsen|gorevden alinacak|davet etti|davet ediyor|teklif etti|yanitla(?!nd)|yanitini .{0,40}ver|ruhsat merkezi|onayini bekliyor|onay bekliyor|yanitini bekliyor|iflas edebilir|zarar ediyor|mitingin basladi|teslim etmeniz|kriz masasi.{0,3}na cagirdi|kriz masasi basladi|kriz masasi \d+ dakika icinde/;
@@ -19468,6 +19468,10 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
   function rotaBul(t) {
     // 24.12.2026: destek yanıtı bildirimi, cevabın içindeki kelimeye göre Banka/Meclis/Adliye'ye götürüyordu (en başta kalmalı)
     if (/^(destek yaniti \(talep #|talebine yanit geldi|destek talebin #|talebin #\d|oyun yonetiminden (mesaj|uyari) \()/.test(t)) return "destek";
+    // 01.01.2027 (Destek #4501): CİMER başvurusu "… Valiliği" kelimesi yüzünden Valilik'e, halktan haber de Yetkiler yerine Görevler'e açılıyordu
+    if (/^cimer:/.test(t)) return /kurumuna yeni/.test(t) ? "cimergelen" : "cimer";
+    if (/valilik [›>] yetkiler/.test(t)) return "valiyetki";
+    if (/devlet [›>] protokol/.test(t)) return "protokol";
     if (/^magaza(ya|da|:)/.test(t)) return "magaza";   // 31.12.2026: mağazaya yeni gelen hizmetler
     // 23.12.2026: İl Başkanları Toplantısı (konu metni rotayı saptırmasın diye en başta)
     if (/^il baskanlari toplantisi/.test(t)) return "iltoplanti";
@@ -19591,6 +19595,10 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
     tv:      { ad: "TV Kanalları’na git", ac: () => ekranAc(tvKanallariEkrani), var: () => typeof tvKanallariEkrani === "function" },
     oda:     { ad: "Ticaret Odası’na git", ac: () => ekranAc(() => ticaretOdasiEkrani()), var: () => typeof ticaretOdasiEkrani === "function" },
     valilik: { ad: "Valiliğe git", ac: () => ekranAc(valilikEkrani), var: () => typeof valilikEkrani === "function" },
+    valiyetki: { ad: "Karar ver", ac: () => { window._vlIlkSekme = "yetki"; ekranAc(valilikEkrani); }, var: () => typeof valilikEkrani === "function" },
+    cimergelen: { ad: "Başvuruyu aç", ac: () => { try { CIMER.sekme = "gelen"; } catch (_) {} ekranAc(cimerEkrani); }, var: () => typeof cimerEkrani === "function" },
+    cimer:   { ad: "CİMER’i aç", ac: () => { try { CIMER.sekme = "benim"; } catch (_) {} ekranAc(cimerEkrani); }, var: () => typeof cimerEkrani === "function" },
+    protokol: { ad: "Protokole git", ac: () => ekranAc(protokolEkrani), var: () => typeof protokolEkrani === "function" },
     gozalti: { ad: "Gözaltı ve Avukat", ac: () => ekranAc(gozaltiMerkeziEkrani), var: () => typeof gozaltiMerkeziEkrani === "function" },
     sirket:  { ad: "Şirketlerime git", ac: () => { sekmeAc("ekonomi"); setTimeout(() => { try { soMenuSec("ekonomi", "sirketlerim"); } catch (_) {} }, 60); }, var: () => typeof soMenuSec === "function" && typeof EKRAN === "object" && EKRAN && typeof EKRAN.ekonomi === "function" },
     ilan:    { ad: "İlan Meydanı’na git", ac: () => ekranAc(ilanMeydaniEkrani), var: () => typeof ilanMeydaniEkrani === "function" },
@@ -19644,7 +19652,7 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
 .bm-d-oge{padding:11px 0 12px;border-top:1px solid rgba(255,255,255,.065)}
 .bm-d-metin{cursor:pointer}
 .bm-d-bas{display:block;font-size:14.5px;font-weight:750;color:var(--txt);line-height:1.35}
-.bm-d-govde{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:14px;line-height:1.45;color:var(--txt2);overflow-wrap:anywhere}
+.bm-d-govde{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:14px;line-height:1.45;color:var(--txt2);overflow-wrap:anywhere}
 .bm-d-oge.acik .bm-d-govde{display:block;-webkit-line-clamp:unset;user-select:text;-webkit-user-select:text}
 .bm-d-metin.tek .bm-d-govde{margin-top:0;color:var(--txt);font-size:14.5px}
 .bm-d-alt{display:flex;align-items:center;gap:6px;margin-top:10px}
@@ -19673,6 +19681,8 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
 .bm-cip.secili{background:var(--panel2);color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 14px -8px rgba(0,0,0,.7)}
 .bm-cip .bm-nokta{position:absolute;top:6px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--al)}
 /* Liste */
+.bm-tumoku{display:block;margin:4px 0 0 auto;min-height:44px;padding:0 6px;background:none;border:0;color:var(--ink2);font-size:14px;font-weight:750}
+.bm-tumoku[hidden]{display:none}
 .bm-gun{margin:16px 6px 8px;font-size:12px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .bm-liste > .bm-gun:first-child{margin-top:10px}
 .bm-grup{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -19931,6 +19941,27 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
     return `<div class="bm-bos"><div class="bm-bos-ik">${SIM.tamam.replace(/width="19" height="19"/, 'width="26" height="26"')}</div><b>${kac(baslik)}</b>${kac(alt)}</div>`;
   }
 
+  /* 01.01.2027 (Destek #4501): ekran açılınca sunucu hepsini okundu sayıyor, birine dokunup dönünce ötekilerin "yeni" işareti
+     kayboluyordu. Dokunulmayan bildirim bu telefonda 3 gün "yeni" kalır; "Tümünü okundu say" hepsini kapatır. */
+  const okAd = () => { try { return "bm_okunmadi_v1:" + D.durum.profil.kad; } catch (_) { return "bm_okunmadi_v1"; } };
+  const okKim = (x) => x.tur + ":" + x.id;
+  function okunmadiKur(liste, dugumler) {
+    const sinir = (typeof simdi === "function" ? simdi() : Date.now()) - 3 * 864e5;
+    const k = yerel.oku(okAd(), {}), y = {};
+    liste.forEach((x, i) => {
+      const a = okKim(x);
+      if (!x.yeni && !k[a]) return;
+      if (!x.yeni && new Date(x.zaman).getTime() < sinir) return;
+      y[a] = 1; x.yeni = true; dugumler[i].classList.add("yeni");
+    });
+    yerel.yaz(okAd(), y);
+  }
+  function okunduYap(l) {
+    const k = yerel.oku(okAd(), {});
+    l.forEach(o => { delete k[okKim(o.x)]; o.x.yeni = false; o.n.classList.remove("yeni"); });
+    yerel.yaz(okAd(), k);
+  }
+
   function duzenle(liste) {
     const ic = document.getElementById("icerik");
     if (!ic) return;
@@ -19943,6 +19974,7 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
     }
     const dugumler = [...ic.querySelectorAll(":scope > .yayin, :scope > .kisisel")];
     if (dugumler.length !== liste.length) return; // beklenmeyen düzen: orijinal ekran olduğu gibi kalır
+    okunmadiKur(liste, dugumler);
     const ogeler = liste.map((x, i) => {
       const n = dugumler[i];
       if (x.tur === "yayin") { const o = { x, n, kat: "yayin", ust: "yayin" }; yayinSatir(o); return o; }
@@ -20004,13 +20036,18 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
       const basBtn = isler.querySelector("button.bm-isler-bas");
       if (basBtn) basBtn.onclick = () => { islerAcik = !islerAcik; islerCiz(); };
       islerCiz();
-      isler.querySelectorAll(".bm-d-metin").forEach(m => m.onclick = () => m.parentElement.classList.toggle("acik"));
+      isler.querySelectorAll(".bm-d-metin").forEach(m => m.onclick = () => {
+        // 01.01.2027: gidilecek ekran varsa metne dokunmak da oraya götürür; yoksa yazıyı açar.
+        const o = dikkat.find(q => String(q.x.id) === m.parentElement.dataset.id);
+        if (o && rotaVar(o.rota)) { okunduYap([o]); return rotaGit(o.rota); }
+        m.parentElement.classList.toggle("acik");
+      });
     }
 
     const kap = document.createElement("div");
     kap.className = "bm-kap";
     kap.innerHTML = `<div class="bm-cipler"><div class="bm-seg" role="tablist" aria-label="Bildirim türü"></div></div>
-      <div class="bm-liste"></div><button type="button" class="bm-daha" hidden></button><div class="bm-sakli" hidden></div>`;
+      <button type="button" class="bm-tumoku" hidden>Tümünü okundu say</button><div class="bm-liste"></div><button type="button" class="bm-daha" hidden></button><div class="bm-sakli" hidden></div>`;
     ic.insertBefore(kap, dugumler[0]);
     const liEl = kap.querySelector(".bm-liste"), cipEl = kap.querySelector(".bm-seg"), dahaEl = kap.querySelector(".bm-daha");
     // Görünmeyen satırlar sayfadan kopmaz: başka modüller (Siyaset Arenası, Ekonomi rehberi) bağlantı düğmelerini hepsine ekleyebilir.
@@ -20052,6 +20089,15 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
       const s = cipEl.querySelector(".secili");
       if (s && (s.offsetLeft < cipEl.scrollLeft || s.offsetLeft + s.offsetWidth > cipEl.scrollLeft + cipEl.clientWidth)) cipEl.scrollLeft = Math.max(0, s.offsetLeft - 12);
     }
+    const tumEl = kap.querySelector(".bm-tumoku");
+    const sayiTazele = () => {
+      const n = liste.filter(x => x.yeni).length, r = document.querySelector(".ust .bm-ust-yeni");
+      tumEl.hidden = !n; if (r) { if (n) r.textContent = n + " yeni"; else r.remove(); }
+    };
+    // Yalnız dokunulan okundu olur (yakalama aşamasında: satırın kendi işi ekranı değiştirmeden önce).
+    ogeler.forEach(o => o.n.addEventListener("click", () => { if (o.x.yeni) { okunduYap([o]); sayiTazele(); } }, true));
+    tumEl.onclick = () => { okunduYap(ogeler.filter(o => o.x.yeni)); sayiTazele(); ciz(false); };
+    sayiTazele();
     dahaEl.onclick = () => { gosterilen += SAYFA; ciz(false); };
     // Hiç ilgili öğe yoksa kayıtlı filtre boş liste göstermesin
     if (filtre !== "tumu" && !ogeler.some(o => o.ust === filtre)) filtre = "tumu";
@@ -20083,10 +20129,14 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
 
   /* ---------------- Yeni süreli bildirim bandı ---------------- */
   let sonSayi = -1, kontrolSuruyor = false, bantKapali = false;
-  function bantKapat() { const b = document.getElementById("bmBant"); if (b) b.remove(); }
-  function bantGoster(ogeler) {
-    if (!ogeler.length || ekranBizimMi()) return;
-    bantKapat();
+  let bantKuyruk = [], bantSaat = null;
+  function bantKapat() { const b = document.getElementById("bmBant"); if (b) b.remove(); bantKuyruk = []; clearTimeout(bantSaat); }
+  // 01.01.2027 (Destek #4501): birine basınca "+2 tane daha" denenler de kayboluyordu; artık sıradaki gelir.
+  function bantSonraki(bekle) { const l = bantKuyruk.slice(1); bantKapat(); if (l.length) bantSaat = setTimeout(() => bantGoster(l), bekle); return l; }
+  function bantGoster(yeniler) {
+    if (!yeniler.length || ekranBizimMi()) return;
+    const ogeler = yeniler.concat(bantKuyruk.filter(q => !yeniler.some(y => String(y.id) === String(q.id))));
+    bantKapat(); bantKuyruk = ogeler;
     const o = ogeler[0], ek = ogeler.length - 1;
     const b = document.createElement("div");
     b.id = "bmBant"; b.setAttribute("role", "alert");
@@ -20095,9 +20145,9 @@ window.avukatKarsiTeklifModal=(id,dava)=>{
       ${o.rota && ROTA[o.rota] && ROTA[o.rota].var() ? `<button type="button" class="bm-dugme" data-git="${o.rota}">${kac(ROTA[o.rota].ad)}</button>` : ""}
       <button type="button" class="bm-dugme" data-ac="1">Bildirimleri aç</button></div>
       <button type="button" class="bm-b-kapat" aria-label="Kapat">×</button>`;
-    b.querySelector(".bm-b-kapat").onclick = bantKapat;
+    b.querySelector(".bm-b-kapat").onclick = () => bantSonraki(250);
     b.querySelector("[data-ac]").onclick = () => { bantKapat(); try { if (typeof modalKapat === "function") modalKapat(); ekranAc(window.bildirimEkrani); } catch (_) {} };
-    const g = b.querySelector("[data-git]"); if (g) g.onclick = () => rotaGit(g.dataset.git);
+    const g = b.querySelector("[data-git]"); if (g) { const git = () => { const l = bantSonraki(0); clearTimeout(bantSaat); rotaGit(g.dataset.git); if (l.length) bantSaat = setTimeout(() => bantGoster(l), 2500); }; g.onclick = git; const p = b.querySelector("p"); p.style.cursor = "pointer"; p.onclick = git; }
     document.body.appendChild(b);
   }
   async function yeniKontrol(sayi) {
@@ -45453,6 +45503,69 @@ document.addEventListener('click',async ev=>{
       </section>
       <section class="vlx-kart"><h2>Son görevler</h2>${(m.gecmis || []).map(g => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(g.baslik)}</b><span class="kucuk">${g.durum === "tamam" ? "✓ tamamlandı " + tarihSaat(g.tamam_at) : "✗ kaçırıldı · son " + tarihSaat(g.son)}</span></div></div>`).join("") || bos("Henüz kapanan görev yok.")}</section>`;
   }
+  /* ------------------------------------------------------------------ 01.01.2027 · Masandaki işler (Destek #4501, TUGAYB)
+     Randevu, halk buluşması talebi, CİMER, halktan haber, görev, davet ve mesajlar ayrı ekranlardaydı; vali hepsini burada görür,
+     satıra dokununca doğrudan o işe gider. Yeni sunucu işlevi yok: vali_masa, vali_yetki_durum, gorusme_merkez, resmi_kabul_davetlerim. */
+  window.vlMasaGit = k => { if (!KX()) return; KX().gec("vl", k); const b = document.querySelector('[data-kx="vl"]'); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); };
+  window.vlMasaAc = (ne, id) => {
+    if (ne === "cimer") { if (typeof cimerEkrani !== "function") return; try { CIMER.sekme = "gelen"; } catch (_) {} return ekranAc(cimerEkrani); }
+    if (ne === "sohbet") return ekranAc(() => window.sohbetEkrani("il"));
+    if (ne === "ozel") return sekmeAc("sohbet");
+    if (ne === "davet") return ekranAc(bildirimEkrani);
+    if (ne === "oda") return window.randevuOda(Number(id));
+    if (ne === "gorusme") return window.randevuDetay(Number(id));
+    return window.randevuAc();
+  };
+  function masaIsleri(m, yt, gr, dv) {
+    const t = simdi(), l = [], ek = (ik, b, k, js, son, canli) => l.push({ ik, b, k, js, son: son ? new Date(son).getTime() : Infinity, canli });
+    const kim = g => { const x = g.benim_taraf === "acan" ? g.muhatap : g.acan, u = g.benim_taraf === "acan" ? g.muhatap_unvan : g.acan_unvan; return x ? (x.ad || x.kad) + (u && u !== "Vatandaş" ? " · " + u : "") : ""; };
+    const rv = typeof window.randevuAc === "function" && gr && gr.acik !== false;
+    if (rv) {
+      const erken = ((gr.ayar || {}).erken_giris_dk || 5) * 6e4;
+      (gr.yaklasan || []).forEach(g => { const bas = new Date(g.bas).getTime(), gir = bas - t < erken;
+        ek("🗓", g.konu, `${g.tur === "ziyaret" ? "Halk buluşman" : "Görüşme · " + kim(g)} · ${gir ? (bas <= t ? "şu an sürüyor" : "birazdan başlıyor") : tarihSaat(g.bas)}`, `vlMasaAc('${gir ? "oda" : "gorusme"}',${Number(g.id)})`, g.bas, gir); });
+      (gr.gelen || []).forEach(g => ek("🤝", g.konu, `Görüşme talebi · ${kim(g)} · ${tarihSaat(g.bas)} için`, "vlMasaAc('randevu')", g.son_tarih));
+      (gr.giden || []).filter(g => g.durum === "karsi").forEach(g => ek("🤝", g.konu, `Yeni saat önerildi · ${kim(g)}`, "vlMasaAc('randevu')", g.son_tarih));
+      (gr.gecmis || []).filter(g => Number(g.yanitsiz_talep) > 0).forEach(g => ek("💬", `${n(g.yanitsiz_talep)} halk talebi yanıt bekliyor`, `Buluşman: ${g.konu}`, `vlMasaAc('gorusme',${Number(g.id)})`, new Date(g.bit).getTime() + 48 * 36e5));
+    }
+    if (yt && yt.halk) ek("📣", yt.halk.baslik, "Halktan haber · karar ver", "vlMasaGit('yetki')", yt.halk.son);
+    if (yt && yt.proje && !(new Date(yt.proje.sonraki).getTime() > t)) ek("🏗", yt.proje.ad, "İl yatırımı · hakediş ödenebilir", "vlMasaGit('yetki')", yt.proje.durum === "durdu" ? null : yt.proje.son);
+    const cm = Number(m.cimer_bekleyen) || 0, cg = (m.acik || []).filter(g => g.kod === "cimer").map(g => g.son).sort()[0];
+    if (cm) ek("✉", `${n(cm)} CİMER başvurusu yanıt bekliyor`, "Vatandaşın talep ve şikâyetleri", "vlMasaAc('cimer')", cg);
+    (m.acik || []).forEach(g => { if (g.kod === "cimer" && cm) return;
+      ek(GIKON[g.kod] || "•", g.baslik, "Valilik görevi", g.elle ? `vlGorevAc(${Number(g.id)})` : g.kod === "kurul" ? "vlKurulForm()" : g.kod === "cimer" ? "vlMasaAc('cimer')" : g.kod === "himaye" && g.kaynak === "etkinlik" && g.kaynak_id ? `vlHimaye(${Number(g.kaynak_id)})` : "vlMasaGit('gorev')", g.son); });
+    const dg = ((dv || {}).gelen || []).length; if (dg) ek("🏛", `${n(dg)} davet ve teklif yanıt bekliyor`, "Kabul et ya da reddet", "vlMasaAc('davet')");
+    const oz = Number(((D.okunmamis || {}).ozel)) || 0; if (oz) ek("✉", `${n(oz)} okunmamış özel mesaj`, "Sohbet", "vlMasaAc('ozel')");
+    return l.sort((a, b) => (b.canli ? 1 : 0) - (a.canli ? 1 : 0) || (a.son === b.son ? 0 : a.son - b.son));
+  }
+  function masaYapilan(m, yt, gr) {
+    const l = [];
+    (m.gecmis || []).forEach(g => l.push([g.durum === "tamam", g.baslik, "Görev", g.tamam_at || g.son]));
+    ((yt || {}).halk_son || []).forEach(h => l.push([!!h.karar, h.baslik, h.karar || "Yanıtsız kaldı", h.zaman]));
+    ((gr || {}).gecmis || []).filter(g => g.durum === "bitti").forEach(g => l.push([g.sonuc === "gerceklesti", g.konu, g.tur === "ziyaret" ? "Halk buluşması" : "Görüşme", g.bit]));
+    return l.filter(x => x[3]).sort((a, b) => new Date(b[3]) - new Date(a[3])).slice(0, 10);
+  }
+  function masamHtml(d, m, yt, gr, dv) {
+    if (!d.gorevim || !m) return "";
+    gorevStil();
+    if (!document.getElementById("vlMasamStil")) { const s = document.createElement("style"); s.id = "vlMasamStil";
+      s.textContent = `.vlm-l{margin:10px 0 0}.vlm-l button{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:9px 11px;margin:0 0 8px;border:0;border-radius:13px;text-align:left;font:inherit;color:var(--txt);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}
+        .vlm-l button.acil{box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.6)}.vlm-l button.canli{box-shadow:inset 0 0 0 2px #e8283c}
+        .vlm-l i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:17px;background:rgba(76,123,217,.2)}
+        .vlm-l span{flex:1;min-width:0;overflow-wrap:anywhere}.vlm-l b{display:block;font-size:15px;line-height:1.3}.vlm-l small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--txt2)}
+        .vlm-l em{display:block;margin-top:2px;font-style:normal;font-size:13px;color:#FFD98C}.vlm-l u{flex:none;text-decoration:none;font-size:20px;color:var(--mut)}
+        .vlm-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}.vlm-k button{min-height:46px;padding:8px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:700;color:var(--txt);background:rgba(255,255,255,.07)}
+        .vlm-y summary{min-height:46px;display:flex;align-items:center;font-size:14.5px;font-weight:700;cursor:pointer;margin-top:6px}`; document.head.appendChild(s); }
+    const l = masaIsleri(m, yt, gr, dv), y = masaYapilan(m, yt, gr), t = simdi();
+    const satir = x => `<button type="button" class="${x.canli ? "canli" : x.son - t < 6 * 36e5 ? "acil" : ""}" onclick="${x.js}"><i aria-hidden="true">${x.ik}</i><span><b>${e(x.b || "")}</b><small>${e(x.k)}</small>${!x.canli && x.son < Infinity ? `<em>kalan ${kalanYazi(x.son)}</em>` : ""}</span><u aria-hidden="true">›</u></button>`;
+    const kis = [[typeof window.randevuAc === "function", "Randevularım", "vlMasaAc('randevu')"], [typeof cimerEkrani === "function", "CİMER", "vlMasaAc('cimer')"], [typeof window.sohbetEkrani === "function", "İl sohbeti", "vlMasaAc('sohbet')"], [!!(yt && yt.vali), "İl yatırımları", "vlMasaGit('yetki')"]].filter(x => x[0]);
+    return `<section class="vlx-kart vlx-makam" id="vlMasam"><h2>Masandaki işler <span class="kucuk">${l.length}</span></h2>
+      <p class="alt">Randevular, halkın talepleri, CİMER, görevler ve mesajlar tek listede. Dokununca o işe gidersin.</p>
+      <div class="vlm-l">${l.slice(0, 6).map(satir).join("") || bos("Masan temiz, bekleyen işin yok.")}</div>
+      ${l.length > 6 ? `<details class="vlm-y"><summary>${n(l.length - 6)} iş daha</summary><div class="vlm-l">${l.slice(6).map(satir).join("")}</div></details>` : ""}
+      <div class="vlm-k">${kis.map(x => `<button type="button" onclick="${x[2]}">${x[1]}</button>`).join("")}</div>
+      ${y.length ? `<details class="vlm-y"><summary>Yapılan ve kaçırılan işler</summary>${y.map(x => `<div class="vl-satir"><div class="vlx-s-g"><b>${x[0] ? "✓" : "✗"} ${e(x[1] || "")}</b><span class="kucuk">${e(x[2])} · ${tarihSaat(x[3])}</span></div></div>`).join("")}</details>` : ""}</section>`;
+  }
   function davetHtml(list) {
     if (!(list || []).length) return "";
     gorevStil();
@@ -45756,9 +45869,10 @@ document.addEventListener('click',async ev=>{
     let d; try { d = await rpc("vali_durum"); } catch (err) { return iskelet("Valilik", `<div class="bos">${e(hataCevir(err.message))}</div><button class="btn ikinci" onclick="yenidenCiz()">Tekrar dene</button>`, { geri: true }); }
     window._vlDurum = d;
     window._vlKararname = d.cb ? await rpc("vali_kararname_durum").catch(() => null) : null;
-    const [masa, karneler, davetler] = await Promise.all([
+    const [masa, karneler, davetler, grm, dvt] = await Promise.all([
       d.gorevim ? rpc("vali_masa").catch(() => null) : Promise.resolve(null),
-      rpc("vali_karneler").catch(() => null), rpc("vali_kurul_davetlerim").catch(() => [])]);
+      rpc("vali_karneler").catch(() => null), rpc("vali_kurul_davetlerim").catch(() => []),
+      d.gorevim ? rpc("gorusme_merkez").catch(() => null) : null, d.gorevim ? rpc("resmi_kabul_davetlerim").catch(() => null) : null]);
     window._vlMasa = masa;
     const butce = await rpc("valilik_butce").catch(() => null);
     window._vlButce = butce;
@@ -45784,6 +45898,7 @@ document.addEventListener('click',async ev=>{
     const kisiSatir = (ad, alt, sag) => `<div class="vl-satir"><span class="vlx-harf" style="--h:${KX() ? KX().ton(ad) : 220}" aria-hidden="true">${e(KX() ? KX().harfler(ad, 1) : "?")}</span><div class="vlx-s-g">${alt}</div>${sag || ""}</div>`;
     iskelet("Valilik", `<div id="vlKok" class="vlx">
       ${teklifHtml(d.teklifim)}
+      ${masamHtml(d, masa, yt, grm, dvt)}
       <section class="vlx-kapak"><h2>Türkiye valilikleri</h2><p>Valiyi Cumhurbaşkanı ya da İçişleri Bakanı atar; il genel idaresinin ve kamu düzeninin başıdır.</p>
         ${haritaHtml(d)}
         <div class="vlx-lejant"><span><i style="background:#4C7BD9"></i>Vali görevde</span><span><i style="background:#24305A;box-shadow:inset 0 0 0 1px #3a4778"></i>Vali yok</span>${d.gorevim ? '<span><i style="background:#F2B33D"></i>Senin ilin</span>' : ""}${Number(((D.durum || {}).profil || {}).il_id) && !(d.gorevim && Number(d.gorevim.il_id) === Number(D.durum.profil.il_id)) ? '<span><i style="background:#33437A;box-shadow:inset 0 0 0 1px #4a5c9a"></i>İkamet ilin</span>' : ""}</div>
@@ -84444,6 +84559,5 @@ const OFS=window.OFS={acik,ozet,kart,fotoCiz,yerlesim,sahne,acikMi:()=>!!K,ac(){
     if (C.Plugins.App && C.Plugins.App.addListener) C.Plugins.App.addListener('resume', function () { setTimeout(kontrol, 3000); });
   } catch (_) {}
 })();
-</script><script defer src="halk-org-davet.js?v=20261113-3"></script>
-</body>
+</script><script defer src="halk-org-davet.js?v=20261113-3"></script></body>
 </html>

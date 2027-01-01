@@ -5,6 +5,15 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — 2027.01.01-4 · VALİNİN MASASI TEK YERDE, BİLDİRİMDE ÖTEKİLER KALIYOR (Destek #4501, TUGAYB · Ercan: "Mantıklı olanları düzelt düzeltince oyuncuya cevap yaz talebi kapat")
+- **Yalnız ekran;** sunucuda değişiklik yok.
+- **Valilik › "Masandaki işler" (`valilik.js`, `masamHtml`):** sayfanın en üstünde, yalnız görevdeki valiye. Görüşmeler, gelen talepler, halk buluşmasında yanıtsız talepler, halktan haber, CİMER, görevler, hakediş, davetler, okunmamış özel mesaj tek listede; süresi yakın olan önce. Satır doğrudan o işi açar. Altında kısayollar ve "Yapılan ve kaçırılan işler". Kaynak: `vali_masa`, `vali_yetki_durum`, `gorusme_merkez`, `resmi_kabul_davetlerim`.
+- **Hata 1 (bant):** üstteki "Bekleyen iş" bandında birine basınca "+N" denen ötekiler kayboluyordu. Artık sıradaki gelir (`bantKuyruk`, `bantSonraki`).
+- **Hata 2 ("yeni" işareti):** Bildirimler açılınca hepsi okundu sayılıyordu. Dokunulmayan, telefonda 3 gün "yeni" kalır (`bm_okunmadi_v1:<kad>`); "Tümünü okundu say" düğmesi var. Zildeki sayı eskisi gibi ekran açılınca sıfırlanır.
+- **Hata 3 (yanlış ekran):** halktan haber Görevler'e, valiliğe gelen CİMER başvurusu Valilik'e açılıyordu; artık Yetkiler sekmesi ve CİMER › Makamıma gelen (`valiyetki`, `cimergelen`, `cimer`, `protokol`). Bekleyen işin metnine dokunmak da ekranı açar. "… Protokol ekranından katılabilirsin" davetleri artık "Bekleyen işler"e girmez, Duyuru'da durur.
+- **Yapılmadı:** aynı masa öteki makamlarda yok (onların Görev Masası var).
+- **Sınama:** `test/vali_masa_bildirim_arayuz.js` 390/320 TAMAM; vali_ajanda_tasima, vali_yetkileri, randevu, bildirim_rota_sirket TAMAM. `bildirim_merkezi_arayuz.js` değişiklikten önce de "Başlık/gövde ayrımı"nda başarısızdı.
+
 ## 01.01.2027 — 2027.01.01-3 · KISA KAYIT FORMU, YARIM KAYIT HATIRLATMASI, İLK SAATTE TEK YOL (Ercan ön izlemeyi gördü: "Al")
 - **Neden:** 21 Aralık'tan beri hesapların %14'ü formu bitirmedi, hiçbirinin cihazı kayıtlı değildi. 21-24 Aralık'ta ilk saatte giden 310 kişinin 282'si ışıklı turu görmüş, yalnız 49'u genel sohbete yazmıştı (kalanlarda 343/476).
 - **Form (`profilOlusturEkrani`):** ad soyad + il. Kullanıcı adı addan önerilir (`kadOner`), "Değiştir" ile açılır; öneri alınmışsa sonuna sayı eklenip en çok 3 kez denenir. İl listesi A-Z, üstte 5 fırsat ili. Taslak telefonda 3 gün (`kayitTaslak`). Ret/ad düzeltmede eski tam form açılır.

@@ -255,6 +255,69 @@
       </section>
       <section class="vlx-kart"><h2>Son görevler</h2>${(m.gecmis || []).map(g => `<div class="vl-satir"><div class="vlx-s-g"><b>${e(g.baslik)}</b><span class="kucuk">${g.durum === "tamam" ? "✓ tamamlandı " + tarihSaat(g.tamam_at) : "✗ kaçırıldı · son " + tarihSaat(g.son)}</span></div></div>`).join("") || bos("Henüz kapanan görev yok.")}</section>`;
   }
+  /* ------------------------------------------------------------------ 01.01.2027 · Masandaki işler (Destek #4501, TUGAYB)
+     Randevu, halk buluşması talebi, CİMER, halktan haber, görev, davet ve mesajlar ayrı ekranlardaydı; vali hepsini burada görür,
+     satıra dokununca doğrudan o işe gider. Yeni sunucu işlevi yok: vali_masa, vali_yetki_durum, gorusme_merkez, resmi_kabul_davetlerim. */
+  window.vlMasaGit = k => { if (!KX()) return; KX().gec("vl", k); const b = document.querySelector('[data-kx="vl"]'); if (b) b.scrollIntoView({ block: "start", behavior: "smooth" }); };
+  window.vlMasaAc = (ne, id) => {
+    if (ne === "cimer") { if (typeof cimerEkrani !== "function") return; try { CIMER.sekme = "gelen"; } catch (_) {} return ekranAc(cimerEkrani); }
+    if (ne === "sohbet") return ekranAc(() => window.sohbetEkrani("il"));
+    if (ne === "ozel") return sekmeAc("sohbet");
+    if (ne === "davet") return ekranAc(bildirimEkrani);
+    if (ne === "oda") return window.randevuOda(Number(id));
+    if (ne === "gorusme") return window.randevuDetay(Number(id));
+    return window.randevuAc();
+  };
+  function masaIsleri(m, yt, gr, dv) {
+    const t = simdi(), l = [], ek = (ik, b, k, js, son, canli) => l.push({ ik, b, k, js, son: son ? new Date(son).getTime() : Infinity, canli });
+    const kim = g => { const x = g.benim_taraf === "acan" ? g.muhatap : g.acan, u = g.benim_taraf === "acan" ? g.muhatap_unvan : g.acan_unvan; return x ? (x.ad || x.kad) + (u && u !== "Vatandaş" ? " · " + u : "") : ""; };
+    const rv = typeof window.randevuAc === "function" && gr && gr.acik !== false;
+    if (rv) {
+      const erken = ((gr.ayar || {}).erken_giris_dk || 5) * 6e4;
+      (gr.yaklasan || []).forEach(g => { const bas = new Date(g.bas).getTime(), gir = bas - t < erken;
+        ek("🗓", g.konu, `${g.tur === "ziyaret" ? "Halk buluşman" : "Görüşme · " + kim(g)} · ${gir ? (bas <= t ? "şu an sürüyor" : "birazdan başlıyor") : tarihSaat(g.bas)}`, `vlMasaAc('${gir ? "oda" : "gorusme"}',${Number(g.id)})`, g.bas, gir); });
+      (gr.gelen || []).forEach(g => ek("🤝", g.konu, `Görüşme talebi · ${kim(g)} · ${tarihSaat(g.bas)} için`, "vlMasaAc('randevu')", g.son_tarih));
+      (gr.giden || []).filter(g => g.durum === "karsi").forEach(g => ek("🤝", g.konu, `Yeni saat önerildi · ${kim(g)}`, "vlMasaAc('randevu')", g.son_tarih));
+      (gr.gecmis || []).filter(g => Number(g.yanitsiz_talep) > 0).forEach(g => ek("💬", `${n(g.yanitsiz_talep)} halk talebi yanıt bekliyor`, `Buluşman: ${g.konu}`, `vlMasaAc('gorusme',${Number(g.id)})`, new Date(g.bit).getTime() + 48 * 36e5));
+    }
+    if (yt && yt.halk) ek("📣", yt.halk.baslik, "Halktan haber · karar ver", "vlMasaGit('yetki')", yt.halk.son);
+    if (yt && yt.proje && !(new Date(yt.proje.sonraki).getTime() > t)) ek("🏗", yt.proje.ad, "İl yatırımı · hakediş ödenebilir", "vlMasaGit('yetki')", yt.proje.durum === "durdu" ? null : yt.proje.son);
+    const cm = Number(m.cimer_bekleyen) || 0, cg = (m.acik || []).filter(g => g.kod === "cimer").map(g => g.son).sort()[0];
+    if (cm) ek("✉", `${n(cm)} CİMER başvurusu yanıt bekliyor`, "Vatandaşın talep ve şikâyetleri", "vlMasaAc('cimer')", cg);
+    (m.acik || []).forEach(g => { if (g.kod === "cimer" && cm) return;
+      ek(GIKON[g.kod] || "•", g.baslik, "Valilik görevi", g.elle ? `vlGorevAc(${Number(g.id)})` : g.kod === "kurul" ? "vlKurulForm()" : g.kod === "cimer" ? "vlMasaAc('cimer')" : g.kod === "himaye" && g.kaynak === "etkinlik" && g.kaynak_id ? `vlHimaye(${Number(g.kaynak_id)})` : "vlMasaGit('gorev')", g.son); });
+    const dg = ((dv || {}).gelen || []).length; if (dg) ek("🏛", `${n(dg)} davet ve teklif yanıt bekliyor`, "Kabul et ya da reddet", "vlMasaAc('davet')");
+    const oz = Number(((D.okunmamis || {}).ozel)) || 0; if (oz) ek("✉", `${n(oz)} okunmamış özel mesaj`, "Sohbet", "vlMasaAc('ozel')");
+    return l.sort((a, b) => (b.canli ? 1 : 0) - (a.canli ? 1 : 0) || (a.son === b.son ? 0 : a.son - b.son));
+  }
+  function masaYapilan(m, yt, gr) {
+    const l = [];
+    (m.gecmis || []).forEach(g => l.push([g.durum === "tamam", g.baslik, "Görev", g.tamam_at || g.son]));
+    ((yt || {}).halk_son || []).forEach(h => l.push([!!h.karar, h.baslik, h.karar || "Yanıtsız kaldı", h.zaman]));
+    ((gr || {}).gecmis || []).filter(g => g.durum === "bitti").forEach(g => l.push([g.sonuc === "gerceklesti", g.konu, g.tur === "ziyaret" ? "Halk buluşması" : "Görüşme", g.bit]));
+    return l.filter(x => x[3]).sort((a, b) => new Date(b[3]) - new Date(a[3])).slice(0, 10);
+  }
+  function masamHtml(d, m, yt, gr, dv) {
+    if (!d.gorevim || !m) return "";
+    gorevStil();
+    if (!document.getElementById("vlMasamStil")) { const s = document.createElement("style"); s.id = "vlMasamStil";
+      s.textContent = `.vlm-l{margin:10px 0 0}.vlm-l button{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:9px 11px;margin:0 0 8px;border:0;border-radius:13px;text-align:left;font:inherit;color:var(--txt);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}
+        .vlm-l button.acil{box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.6)}.vlm-l button.canli{box-shadow:inset 0 0 0 2px #e8283c}
+        .vlm-l i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:17px;background:rgba(76,123,217,.2)}
+        .vlm-l span{flex:1;min-width:0;overflow-wrap:anywhere}.vlm-l b{display:block;font-size:15px;line-height:1.3}.vlm-l small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--txt2)}
+        .vlm-l em{display:block;margin-top:2px;font-style:normal;font-size:13px;color:#FFD98C}.vlm-l u{flex:none;text-decoration:none;font-size:20px;color:var(--mut)}
+        .vlm-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}.vlm-k button{min-height:46px;padding:8px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:700;color:var(--txt);background:rgba(255,255,255,.07)}
+        .vlm-y summary{min-height:46px;display:flex;align-items:center;font-size:14.5px;font-weight:700;cursor:pointer;margin-top:6px}`; document.head.appendChild(s); }
+    const l = masaIsleri(m, yt, gr, dv), y = masaYapilan(m, yt, gr), t = simdi();
+    const satir = x => `<button type="button" class="${x.canli ? "canli" : x.son - t < 6 * 36e5 ? "acil" : ""}" onclick="${x.js}"><i aria-hidden="true">${x.ik}</i><span><b>${e(x.b || "")}</b><small>${e(x.k)}</small>${!x.canli && x.son < Infinity ? `<em>kalan ${kalanYazi(x.son)}</em>` : ""}</span><u aria-hidden="true">›</u></button>`;
+    const kis = [[typeof window.randevuAc === "function", "Randevularım", "vlMasaAc('randevu')"], [typeof cimerEkrani === "function", "CİMER", "vlMasaAc('cimer')"], [typeof window.sohbetEkrani === "function", "İl sohbeti", "vlMasaAc('sohbet')"], [!!(yt && yt.vali), "İl yatırımları", "vlMasaGit('yetki')"]].filter(x => x[0]);
+    return `<section class="vlx-kart vlx-makam" id="vlMasam"><h2>Masandaki işler <span class="kucuk">${l.length}</span></h2>
+      <p class="alt">Randevular, halkın talepleri, CİMER, görevler ve mesajlar tek listede. Dokununca o işe gidersin.</p>
+      <div class="vlm-l">${l.slice(0, 6).map(satir).join("") || bos("Masan temiz, bekleyen işin yok.")}</div>
+      ${l.length > 6 ? `<details class="vlm-y"><summary>${n(l.length - 6)} iş daha</summary><div class="vlm-l">${l.slice(6).map(satir).join("")}</div></details>` : ""}
+      <div class="vlm-k">${kis.map(x => `<button type="button" onclick="${x[2]}">${x[1]}</button>`).join("")}</div>
+      ${y.length ? `<details class="vlm-y"><summary>Yapılan ve kaçırılan işler</summary>${y.map(x => `<div class="vl-satir"><div class="vlx-s-g"><b>${x[0] ? "✓" : "✗"} ${e(x[1] || "")}</b><span class="kucuk">${e(x[2])} · ${tarihSaat(x[3])}</span></div></div>`).join("")}</details>` : ""}</section>`;
+  }
   function davetHtml(list) {
     if (!(list || []).length) return "";
     gorevStil();
@@ -558,9 +621,10 @@
     let d; try { d = await rpc("vali_durum"); } catch (err) { return iskelet("Valilik", `<div class="bos">${e(hataCevir(err.message))}</div><button class="btn ikinci" onclick="yenidenCiz()">Tekrar dene</button>`, { geri: true }); }
     window._vlDurum = d;
     window._vlKararname = d.cb ? await rpc("vali_kararname_durum").catch(() => null) : null;
-    const [masa, karneler, davetler] = await Promise.all([
+    const [masa, karneler, davetler, grm, dvt] = await Promise.all([
       d.gorevim ? rpc("vali_masa").catch(() => null) : Promise.resolve(null),
-      rpc("vali_karneler").catch(() => null), rpc("vali_kurul_davetlerim").catch(() => [])]);
+      rpc("vali_karneler").catch(() => null), rpc("vali_kurul_davetlerim").catch(() => []),
+      d.gorevim ? rpc("gorusme_merkez").catch(() => null) : null, d.gorevim ? rpc("resmi_kabul_davetlerim").catch(() => null) : null]);
     window._vlMasa = masa;
     const butce = await rpc("valilik_butce").catch(() => null);
     window._vlButce = butce;
@@ -586,6 +650,7 @@
     const kisiSatir = (ad, alt, sag) => `<div class="vl-satir"><span class="vlx-harf" style="--h:${KX() ? KX().ton(ad) : 220}" aria-hidden="true">${e(KX() ? KX().harfler(ad, 1) : "?")}</span><div class="vlx-s-g">${alt}</div>${sag || ""}</div>`;
     iskelet("Valilik", `<div id="vlKok" class="vlx">
       ${teklifHtml(d.teklifim)}
+      ${masamHtml(d, masa, yt, grm, dvt)}
       <section class="vlx-kapak"><h2>Türkiye valilikleri</h2><p>Valiyi Cumhurbaşkanı ya da İçişleri Bakanı atar; il genel idaresinin ve kamu düzeninin başıdır.</p>
         ${haritaHtml(d)}
         <div class="vlx-lejant"><span><i style="background:#4C7BD9"></i>Vali görevde</span><span><i style="background:#24305A;box-shadow:inset 0 0 0 1px #3a4778"></i>Vali yok</span>${d.gorevim ? '<span><i style="background:#F2B33D"></i>Senin ilin</span>' : ""}${Number(((D.durum || {}).profil || {}).il_id) && !(d.gorevim && Number(d.gorevim.il_id) === Number(D.durum.profil.il_id)) ? '<span><i style="background:#33437A;box-shadow:inset 0 0 0 1px #4a5c9a"></i>İkamet ilin</span>' : ""}</div>

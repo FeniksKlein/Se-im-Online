@@ -55,7 +55,7 @@ const SINIF = [
   ['Cumhurbaşkanı Ece sana Adalet Bakanlığı görevi teklif etti. Bildirimler bölümünden kabul edebilir veya reddedebilirsin.', 'acil', null],
   ['YP, partini Millet İttifakı ittifakına davet etti. Parti sayfasından yanıtlayabilirsin.', 'acil', 'parti'],
   ['Örnek Teknoloji zarar ediyor: kasada 2.200 ₺ kaldı. Fiyat/kaliteyi gözden geçir; yoksa iflas edebilir.', 'acil', null],
-  ['CİMER: “Kadıköy” başvurun Cumhurbaşkanlığı tarafından yanıtlandı (olumlu).', 'ozel', null],
+  ['CİMER: “Kadıköy” başvurun Cumhurbaşkanlığı tarafından yanıtlandı (olumlu).', 'ozel', 'cimer'],
   ['Parti sözcülüğü göreviniz sona erdi. Yeni davalarda parti adına temsil yetkiniz bulunmuyor.', 'ozel', 'adliye'],
   ['Cumhurbaşkanı Yardımcısı Ece: NATO Zirvesi Öncesi Kulis (#2). Yanıtını Devlet > Hükümet bölümünden ver.', 'acil', 'devlet'],
   ['İstanbul Belediyesi kur_fabrika ruhsat başvurunu onayladı.', 'ozel', null],
@@ -236,7 +236,8 @@ const kutu = [
     assert.deepStrictEqual(bant.dugmeler, ['Yönetime git', 'Bildirimleri aç']);
     if (klasor) await page.screenshot({ path: path.join(klasor, `bm_bant_${W}.png`) });
     // Aynı bildirimler için ikinci kez bant çıkmaz
-    await page.click('#bmBant .bm-b-kapat');
+    // 01.01.2027: × yalnız görüneni kapatır, sıradaki gelir
+    await page.click('#bmBant .bm-b-kapat'); await page.waitForSelector('#bmBant'); await page.click('#bmBant .bm-b-kapat');
     await page.evaluate(() => { window.__rozet = { bildirim: 4, ozel: 0, sohbet: 0 }; rozetGuncelle(window.__rozet); });
     await page.waitForTimeout(300);
     assert.ok(!(await page.$('#bmBant')), 'Aynı bildirim için bant tekrar çıkmamalı');

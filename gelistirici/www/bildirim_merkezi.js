@@ -40,7 +40,7 @@
   const DUYURU_ONCE = /^(cumhurbaskanligi karari|haftanin ozeti|haftalik anket|sponsorlu|yuksek mahkeme)/;
   const KACTI = /karar vermedin|kacirdin|suresi doldu|suresi gecti/;
   // Başkasının mitingi / basın toplantısı: isteğe bağlı davet, süreli iş sayılmaz.
-  const GENEL_DAVET = /meydaninda|mitinge katilip|mitingi basladi|basin toplantisi|canli izle/;
+  const GENEL_DAVET = /meydaninda|mitinge katilip|mitingi basladi|basin toplantisi|canli izle|protokol ekranindan katilabilirsin/;
   // Hissedar oylamaları süreli ama sık; "Sana özel"de kalır, Dikkat kartını doldurmaz.
   const HISSEDAR = /genel kuruluna onerge geldi/;
   const ACIL = /saat icinde|gun icinde|karar ver|savunma|jurisine|istinafa basv|davada hakkinizda|davalidir|odenemedi|gecikmede|gecikme|yasal takip|haciz|icra takib|icra satis|girmezsen|gorevden alinacak|davet etti|davet ediyor|teklif etti|yanitla(?!nd)|yanitini .{0,40}ver|ruhsat merkezi|onayini bekliyor|onay bekliyor|yanitini bekliyor|iflas edebilir|zarar ediyor|mitingin basladi|teslim etmeniz|kriz masasi.{0,3}na cagirdi|kriz masasi basladi|kriz masasi \d+ dakika icinde/;
@@ -68,6 +68,10 @@
   function rotaBul(t) {
     // 24.12.2026: destek yanıtı bildirimi, cevabın içindeki kelimeye göre Banka/Meclis/Adliye'ye götürüyordu (en başta kalmalı)
     if (/^(destek yaniti \(talep #|talebine yanit geldi|destek talebin #|talebin #\d|oyun yonetiminden (mesaj|uyari) \()/.test(t)) return "destek";
+    // 01.01.2027 (Destek #4501): CİMER başvurusu "… Valiliği" kelimesi yüzünden Valilik'e, halktan haber de Yetkiler yerine Görevler'e açılıyordu
+    if (/^cimer:/.test(t)) return /kurumuna yeni/.test(t) ? "cimergelen" : "cimer";
+    if (/valilik [›>] yetkiler/.test(t)) return "valiyetki";
+    if (/devlet [›>] protokol/.test(t)) return "protokol";
     if (/^magaza(ya|da|:)/.test(t)) return "magaza";   // 31.12.2026: mağazaya yeni gelen hizmetler
     // 23.12.2026: İl Başkanları Toplantısı (konu metni rotayı saptırmasın diye en başta)
     if (/^il baskanlari toplantisi/.test(t)) return "iltoplanti";
@@ -191,6 +195,10 @@
     tv:      { ad: "TV Kanalları’na git", ac: () => ekranAc(tvKanallariEkrani), var: () => typeof tvKanallariEkrani === "function" },
     oda:     { ad: "Ticaret Odası’na git", ac: () => ekranAc(() => ticaretOdasiEkrani()), var: () => typeof ticaretOdasiEkrani === "function" },
     valilik: { ad: "Valiliğe git", ac: () => ekranAc(valilikEkrani), var: () => typeof valilikEkrani === "function" },
+    valiyetki: { ad: "Karar ver", ac: () => { window._vlIlkSekme = "yetki"; ekranAc(valilikEkrani); }, var: () => typeof valilikEkrani === "function" },
+    cimergelen: { ad: "Başvuruyu aç", ac: () => { try { CIMER.sekme = "gelen"; } catch (_) {} ekranAc(cimerEkrani); }, var: () => typeof cimerEkrani === "function" },
+    cimer:   { ad: "CİMER’i aç", ac: () => { try { CIMER.sekme = "benim"; } catch (_) {} ekranAc(cimerEkrani); }, var: () => typeof cimerEkrani === "function" },
+    protokol: { ad: "Protokole git", ac: () => ekranAc(protokolEkrani), var: () => typeof protokolEkrani === "function" },
     gozalti: { ad: "Gözaltı ve Avukat", ac: () => ekranAc(gozaltiMerkeziEkrani), var: () => typeof gozaltiMerkeziEkrani === "function" },
     sirket:  { ad: "Şirketlerime git", ac: () => { sekmeAc("ekonomi"); setTimeout(() => { try { soMenuSec("ekonomi", "sirketlerim"); } catch (_) {} }, 60); }, var: () => typeof soMenuSec === "function" && typeof EKRAN === "object" && EKRAN && typeof EKRAN.ekonomi === "function" },
     ilan:    { ad: "İlan Meydanı’na git", ac: () => ekranAc(ilanMeydaniEkrani), var: () => typeof ilanMeydaniEkrani === "function" },
@@ -244,7 +252,7 @@
 .bm-d-oge{padding:11px 0 12px;border-top:1px solid rgba(255,255,255,.065)}
 .bm-d-metin{cursor:pointer}
 .bm-d-bas{display:block;font-size:14.5px;font-weight:750;color:var(--txt);line-height:1.35}
-.bm-d-govde{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:14px;line-height:1.45;color:var(--txt2);overflow-wrap:anywhere}
+.bm-d-govde{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:14px;line-height:1.45;color:var(--txt2);overflow-wrap:anywhere}
 .bm-d-oge.acik .bm-d-govde{display:block;-webkit-line-clamp:unset;user-select:text;-webkit-user-select:text}
 .bm-d-metin.tek .bm-d-govde{margin-top:0;color:var(--txt);font-size:14.5px}
 .bm-d-alt{display:flex;align-items:center;gap:6px;margin-top:10px}
@@ -273,6 +281,8 @@
 .bm-cip.secili{background:var(--panel2);color:var(--txt);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 14px -8px rgba(0,0,0,.7)}
 .bm-cip .bm-nokta{position:absolute;top:6px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--al)}
 /* Liste */
+.bm-tumoku{display:block;margin:4px 0 0 auto;min-height:44px;padding:0 6px;background:none;border:0;color:var(--ink2);font-size:14px;font-weight:750}
+.bm-tumoku[hidden]{display:none}
 .bm-gun{margin:16px 6px 8px;font-size:12px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .bm-liste > .bm-gun:first-child{margin-top:10px}
 .bm-grup{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -531,6 +541,27 @@
     return `<div class="bm-bos"><div class="bm-bos-ik">${SIM.tamam.replace(/width="19" height="19"/, 'width="26" height="26"')}</div><b>${kac(baslik)}</b>${kac(alt)}</div>`;
   }
 
+  /* 01.01.2027 (Destek #4501): ekran açılınca sunucu hepsini okundu sayıyor, birine dokunup dönünce ötekilerin "yeni" işareti
+     kayboluyordu. Dokunulmayan bildirim bu telefonda 3 gün "yeni" kalır; "Tümünü okundu say" hepsini kapatır. */
+  const okAd = () => { try { return "bm_okunmadi_v1:" + D.durum.profil.kad; } catch (_) { return "bm_okunmadi_v1"; } };
+  const okKim = (x) => x.tur + ":" + x.id;
+  function okunmadiKur(liste, dugumler) {
+    const sinir = (typeof simdi === "function" ? simdi() : Date.now()) - 3 * 864e5;
+    const k = yerel.oku(okAd(), {}), y = {};
+    liste.forEach((x, i) => {
+      const a = okKim(x);
+      if (!x.yeni && !k[a]) return;
+      if (!x.yeni && new Date(x.zaman).getTime() < sinir) return;
+      y[a] = 1; x.yeni = true; dugumler[i].classList.add("yeni");
+    });
+    yerel.yaz(okAd(), y);
+  }
+  function okunduYap(l) {
+    const k = yerel.oku(okAd(), {});
+    l.forEach(o => { delete k[okKim(o.x)]; o.x.yeni = false; o.n.classList.remove("yeni"); });
+    yerel.yaz(okAd(), k);
+  }
+
   function duzenle(liste) {
     const ic = document.getElementById("icerik");
     if (!ic) return;
@@ -543,6 +574,7 @@
     }
     const dugumler = [...ic.querySelectorAll(":scope > .yayin, :scope > .kisisel")];
     if (dugumler.length !== liste.length) return; // beklenmeyen düzen: orijinal ekran olduğu gibi kalır
+    okunmadiKur(liste, dugumler);
     const ogeler = liste.map((x, i) => {
       const n = dugumler[i];
       if (x.tur === "yayin") { const o = { x, n, kat: "yayin", ust: "yayin" }; yayinSatir(o); return o; }
@@ -604,13 +636,18 @@
       const basBtn = isler.querySelector("button.bm-isler-bas");
       if (basBtn) basBtn.onclick = () => { islerAcik = !islerAcik; islerCiz(); };
       islerCiz();
-      isler.querySelectorAll(".bm-d-metin").forEach(m => m.onclick = () => m.parentElement.classList.toggle("acik"));
+      isler.querySelectorAll(".bm-d-metin").forEach(m => m.onclick = () => {
+        // 01.01.2027: gidilecek ekran varsa metne dokunmak da oraya götürür; yoksa yazıyı açar.
+        const o = dikkat.find(q => String(q.x.id) === m.parentElement.dataset.id);
+        if (o && rotaVar(o.rota)) { okunduYap([o]); return rotaGit(o.rota); }
+        m.parentElement.classList.toggle("acik");
+      });
     }
 
     const kap = document.createElement("div");
     kap.className = "bm-kap";
     kap.innerHTML = `<div class="bm-cipler"><div class="bm-seg" role="tablist" aria-label="Bildirim türü"></div></div>
-      <div class="bm-liste"></div><button type="button" class="bm-daha" hidden></button><div class="bm-sakli" hidden></div>`;
+      <button type="button" class="bm-tumoku" hidden>Tümünü okundu say</button><div class="bm-liste"></div><button type="button" class="bm-daha" hidden></button><div class="bm-sakli" hidden></div>`;
     ic.insertBefore(kap, dugumler[0]);
     const liEl = kap.querySelector(".bm-liste"), cipEl = kap.querySelector(".bm-seg"), dahaEl = kap.querySelector(".bm-daha");
     // Görünmeyen satırlar sayfadan kopmaz: başka modüller (Siyaset Arenası, Ekonomi rehberi) bağlantı düğmelerini hepsine ekleyebilir.
@@ -652,6 +689,15 @@
       const s = cipEl.querySelector(".secili");
       if (s && (s.offsetLeft < cipEl.scrollLeft || s.offsetLeft + s.offsetWidth > cipEl.scrollLeft + cipEl.clientWidth)) cipEl.scrollLeft = Math.max(0, s.offsetLeft - 12);
     }
+    const tumEl = kap.querySelector(".bm-tumoku");
+    const sayiTazele = () => {
+      const n = liste.filter(x => x.yeni).length, r = document.querySelector(".ust .bm-ust-yeni");
+      tumEl.hidden = !n; if (r) { if (n) r.textContent = n + " yeni"; else r.remove(); }
+    };
+    // Yalnız dokunulan okundu olur (yakalama aşamasında: satırın kendi işi ekranı değiştirmeden önce).
+    ogeler.forEach(o => o.n.addEventListener("click", () => { if (o.x.yeni) { okunduYap([o]); sayiTazele(); } }, true));
+    tumEl.onclick = () => { okunduYap(ogeler.filter(o => o.x.yeni)); sayiTazele(); ciz(false); };
+    sayiTazele();
     dahaEl.onclick = () => { gosterilen += SAYFA; ciz(false); };
     // Hiç ilgili öğe yoksa kayıtlı filtre boş liste göstermesin
     if (filtre !== "tumu" && !ogeler.some(o => o.ust === filtre)) filtre = "tumu";
@@ -683,10 +729,14 @@
 
   /* ---------------- Yeni süreli bildirim bandı ---------------- */
   let sonSayi = -1, kontrolSuruyor = false, bantKapali = false;
-  function bantKapat() { const b = document.getElementById("bmBant"); if (b) b.remove(); }
-  function bantGoster(ogeler) {
-    if (!ogeler.length || ekranBizimMi()) return;
-    bantKapat();
+  let bantKuyruk = [], bantSaat = null;
+  function bantKapat() { const b = document.getElementById("bmBant"); if (b) b.remove(); bantKuyruk = []; clearTimeout(bantSaat); }
+  // 01.01.2027 (Destek #4501): birine basınca "+2 tane daha" denenler de kayboluyordu; artık sıradaki gelir.
+  function bantSonraki(bekle) { const l = bantKuyruk.slice(1); bantKapat(); if (l.length) bantSaat = setTimeout(() => bantGoster(l), bekle); return l; }
+  function bantGoster(yeniler) {
+    if (!yeniler.length || ekranBizimMi()) return;
+    const ogeler = yeniler.concat(bantKuyruk.filter(q => !yeniler.some(y => String(y.id) === String(q.id))));
+    bantKapat(); bantKuyruk = ogeler;
     const o = ogeler[0], ek = ogeler.length - 1;
     const b = document.createElement("div");
     b.id = "bmBant"; b.setAttribute("role", "alert");
@@ -695,9 +745,9 @@
       ${o.rota && ROTA[o.rota] && ROTA[o.rota].var() ? `<button type="button" class="bm-dugme" data-git="${o.rota}">${kac(ROTA[o.rota].ad)}</button>` : ""}
       <button type="button" class="bm-dugme" data-ac="1">Bildirimleri aç</button></div>
       <button type="button" class="bm-b-kapat" aria-label="Kapat">×</button>`;
-    b.querySelector(".bm-b-kapat").onclick = bantKapat;
+    b.querySelector(".bm-b-kapat").onclick = () => bantSonraki(250);
     b.querySelector("[data-ac]").onclick = () => { bantKapat(); try { if (typeof modalKapat === "function") modalKapat(); ekranAc(window.bildirimEkrani); } catch (_) {} };
-    const g = b.querySelector("[data-git]"); if (g) g.onclick = () => rotaGit(g.dataset.git);
+    const g = b.querySelector("[data-git]"); if (g) { const git = () => { const l = bantSonraki(0); clearTimeout(bantSaat); rotaGit(g.dataset.git); if (l.length) bantSaat = setTimeout(() => bantGoster(l), 2500); }; g.onclick = git; const p = b.querySelector("p"); p.style.cursor = "pointer"; p.onclick = git; }
     document.body.appendChild(b);
   }
   async function yeniKontrol(sayi) {
