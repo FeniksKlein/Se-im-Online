@@ -4,8 +4,8 @@ create table if not exists oyun_yonetim.fonksiyon_yedek(ad text, tanim text, at 
 create or replace function oyun_yonetim.yama(p_fn text, p_eski text, p_yeni text) returns void language plpgsql set search_path to '' as $f$
 declare d text := pg_get_functiondef(p_fn::regprocedure); n int;
 begin if position(p_yeni in d) > 0 then return; end if; n := (length(d) - length(replace(d, p_eski, ''))) / length(p_eski); if n <> 1 then raise exception '% içinde aranan yer % kez bulundu: %', p_fn, n, left(p_eski, 70); end if; execute replace(d, p_eski, p_yeni); end $f$;
-create table if not exists oyun.paketler(urun_id text primary key, ad text, hak text, aciklama text);
-insert into oyun.paketler values('secimonline.vanity_plate','Özel Plaka','plaka',''),('secimonline.vanity_plate_elite','Özel Plaka · Seçkin','plaka_seckin','') on conflict do nothing;
+create table if not exists oyun.paketler(urun_id text primary key, ad text, hak text, aciklama text, miktar numeric default 0, sira int, tur text, gun int default 0, fiyat text, etiket text, aktif boolean default true);
+insert into oyun.paketler(urun_id,ad,hak,aciklama) values('secimonline.vanity_plate','Özel Plaka','plaka',''),('secimonline.vanity_plate_elite','Özel Plaka · Seçkin','plaka_seckin','') on conflict do nothing;
 create table if not exists oyun.oyuncu_hak(user_id uuid, hak text, kaynak text, aktif boolean not null default true, zaman timestamptz, primary key(user_id,hak));
 create table if not exists oyun.magaza_jeton(user_id uuid, kod text, adet int not null default 0, primary key(user_id,kod));
 create table if not exists oyun.m2_plaka(user_id uuid primary key references oyun.profiller(id) on delete cascade, il smallint not null, harf text not null, rakam text not null, metin text not null, secildi boolean not null default false, zaman timestamptz not null);
@@ -23,12 +23,15 @@ create or replace function oyun.m2_plaka_ver(u uuid, t timestamptz) returns void
 create or replace function oyun.m2_uygula(u uuid, pk oyun.paketler, isaret integer, t timestamptz) returns numeric language plpgsql set search_path to 'oyun','public','pg_temp' as $$
 begin
   if isaret > 0 then
-    if pk.hak in ('plaka', 'plaka_seckin') then
+    if pk.urun_id = 'yok' then return 0;
+    elsif pk.hak in ('plaka', 'plaka_seckin') then
       perform oyun.m2_plaka_ver(u, t);
     end if;
     return 0;
   end if;
-  if pk.hak in ('plaka', 'plaka_seckin') then
+  if pk.urun_id = 'secimonline.politics_card_365d' then
+    update oyun.magaza_hesap set yillik_bitis = yillik_bitis - interval '365 days' where user_id = u and yillik_bitis is not null;
+  elsif pk.hak in ('plaka', 'plaka_seckin') then
     if not oyun.hak_var(u, 'plaka') and not oyun.hak_var(u, 'plaka_seckin') then
       delete from oyun.m2_plaka where user_id = u;
     end if;
@@ -45,7 +48,12 @@ create or replace function oyun.magaza_rozetler_asil() returns jsonb language sq
         ) x group by user_id) r join oyun.profiller pr on pr.id=r.user_id
 $$;
 create or replace function oyun.m2_magaza_ek(u uuid) returns jsonb language plpgsql stable set search_path to 'oyun','public','pg_temp' as $$ declare pl oyun.m2_plaka;
-begin select * into pl from oyun.m2_plaka where user_id=u; return jsonb_build_object('metin', pl.metin, 'secildi', pl.secildi, 'makam', oyun.m2_makamda(u)); end $$;
+begin select * into pl from oyun.m2_plaka where user_id=u; return jsonb_build_object('metin', pl.metin, 'secildi', pl.secildi, 'makam', oyun.m2_makamda(u), 'seckin_hak', oyun.hak_var(u, 'plaka_seckin'), 'x', 1); end $$;
+create or replace function public.odeme_isle(p_olay jsonb) returns jsonb language plpgsql security definer set search_path to 'oyun','public','pg_temp' as $$ declare f text := p_olay->>'f'; h text := p_olay->>'h'; t timestamptz := now();
+begin
+            insert into oyun.oyuncu_hak(user_id, hak, kaynak, aktif, zaman) select h::uuid, x.hak, 'transfer', true, t from oyun.oyuncu_hak x where x.user_id = f::uuid and x.aktif and x.kaynak <> 'yonetici' on conflict (user_id, hak) do update set aktif = true, kaynak = 'transfer', zaman = t;
+            update oyun.oyuncu_hak set aktif = false, zaman = t where user_id = f::uuid and aktif and kaynak <> 'yonetici';
+  return '{}'; end $$;
 create table if not exists oyun.muzayede_kategori(kod text primary key, ad text not null);insert into oyun.muzayede_kategori values('otomobil','Klasik otomobiller') on conflict do nothing;
 create table if not exists oyun.muzayede_katalog(kod text primary key, ad text not null, kategori text not null references oyun.muzayede_kategori(kod), seri text not null, nadirlik text not null, taban numeric not null, adet int not null check(adet between 1 and 10), motif text not null, renk text not null, donem text, aciklama text not null);
 create table if not exists oyun.muzayede_eserler(id bigserial primary key, katalog text not null references oyun.muzayede_katalog(kod), no int not null, kondisyon numeric not null default 1, sahip uuid references oyun.profiller(id) on delete set null, durum text not null default 'havuz', alis_bedeli numeric, alis_zaman timestamptz, olusturma timestamptz not null default now());

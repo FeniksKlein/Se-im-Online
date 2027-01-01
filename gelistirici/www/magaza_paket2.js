@@ -442,6 +442,10 @@
         pl ? plakaHtml(pl.metin, pl.makam, true, pl.seckin) + (pl.makam ? ' <span class="m2-cip altin">Makam görünümü</span>' : '') + (pl.secildi ? '' : '<div class="kucuk" style="margin-top:6px">İlk plakanı seçmek ücretsiz.</div>') : '', '',
         m.plaka_hak ? kullanDugme('plaka', window.ARB && ARB.acik() ? 'Garajım ve plakalarım' : pl && pl.secildi ? 'Plakanı değiştir' + (jeton('plaka_degis') ? ' (' + jeton('plaka_degis') + ' hak)' : '') : 'Plakanı seç') : '');
     }
+    // 01.01.2027: ek plaka (tüketilebilir ürün); yalnız o türden plakası olana, ilk plaka kalıcı üründen alınır
+    if (window.ARB && ARB.acik()) [['secimonline.extra_plate', m.ozel_hak, '#8fbeff'], ['secimonline.extra_plate_elite', m.seckin_hak, '#F2C94C']].forEach(function (x) {
+      var p = paket(d, x[0]); if (p && x[1]) b += satir(I.plaka, x[2], esc(p.ad), esc(p.aciklama), m.plaka && n(m.plaka.adet) > 1 ? n(m.plaka.adet) + ' plakan var.' : '', fiyat(p));
+    });
     ['bronze', 'silver', 'gold'].forEach(function (k, i) {
       var p = paket(d, 'secimonline.supporter_wall_' + k);
       if (p) b += satir(i === 2 ? I.taç : I.madalya, i === 2 ? '#F2C94C' : i === 1 ? '#D3D6E0' : '#D9A066', esc(p.ad), esc(p.aciklama), m.destek === i + 1 ? 'Bu ay bu kademedesin. Teşekkürler!' : '', fiyat(p));
@@ -475,7 +479,7 @@
   window.M2_SATIN_SONRA = function (p) {
     if (!p) return;
     var esle = { 'secimonline.kursu_showcase_24h': 'vitrin', 'secimonline.headline_24h': 'manset', 'secimonline.gift_card_30d': 'hediye',
-      'secimonline.party_card_pack': 'partiKart', 'secimonline.vanity_plate': 'plaka', 'secimonline.vanity_plate_elite': 'plaka', 'secimonline.plate_change': 'plaka' };
+      'secimonline.party_card_pack': 'partiKart', 'secimonline.vanity_plate': 'plaka', 'secimonline.vanity_plate_elite': 'plaka', 'secimonline.plate_change': 'plaka', 'secimonline.extra_plate': 'plaka', 'secimonline.extra_plate_elite': 'plaka' };
     if (esle[p.urun_id]) setTimeout(function () { kullan(esle[p.urun_id]); }, 400);
     if (p.urun_id === 'secimonline.victory_night' || p.urun_id === 'secimonline.mandate') setTimeout(kutlamaKontrol, 600);
   };

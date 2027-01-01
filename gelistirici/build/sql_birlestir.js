@@ -848,7 +848,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 01.01.2027: Masandaki işler (masa_isleri; yalnız okur)
   'zz_20270101_masa_isleri.sql',
   // 01.01.2027: Arabalar ve plakalar (plk_*, carsi_arac_*, carsi_plaka_*). carsi, magaza_paket2, müzayede ve öneri paketinden (yama) SONRA; m2_uygula, m2_magaza_ek ve magaza_rozetler_asil'i yamalar.
-  'zz_20270101_araba_plaka.sql'];
+  'zz_20270101_araba_plaka.sql',
+  // 01.01.2027: Ek plaka mağaza ürünleri (araba_plaka'dan SONRA; m2_uygula, odeme_isle, m2_magaza_ek ve carsi_garajim'i yamalar)
+  'zz_20270101_plaka_ek_urun.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
