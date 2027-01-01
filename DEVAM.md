@@ -5,6 +5,11 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — 2027.01.01-10 · GALERİDEN KİRALAMA KALDIRILDI (Ercan: "Kiralamayı galeriler değil kiralama şirketleri yapacak, kiralama varsa yayında kaldır sadece 0 araç satışı olsun")
+- Modül `araba_kira` = kapalı; sunucu kiralamayı reddeder, ekranlarda kiralama yazısı ve düğmesi yok. Kapatınca kiralık araba yoktu. Galeri yalnız sıfır araba satar.
+- **İleride (ayrı iş, tasarımı konuşulmadı):** kiralama şirketi türü. Kira altyapısı hazır duruyor: `plk_galeri_al(p_gun)`, `crs_arac.kira_bitis`, `plk_bayi_tick`.
+- **Yayın:** canlı migration `araba_kira_kapali_20270101` = `migrations/20270101_araba_kira_kapali.sql`. **Sınama:** araba_sunucu, araba_arayuz, carsi_arayuz TAMAM.
+
 ## 01.01.2027 — 2027.01.01-9 · OTO GALERİLER GERÇEK OYUNCUYA SATAR, ARABALAR YENİDEN AÇIK (Ercan: "npc ler araba almasın artık gerçek insanlar alsın ve kar marjı da npc alımlarındakine yakın olsun" · "bayilerin alışı sabit fiyat olsun, satış fiyatlarını kendileri belirlesinler" · "Gizleme dur bu sistemi kur")
 - **Galeri:** dört model stok ürünü: `oto_halk` 102 bin, `oto_aile` 238 bin, `oto` (Kaçkar, eski "ikinci el araç" kodu) 595 bin, `oto_luks` 1,36 mn sabit alış (tavsiyenin %85'i; il/endeks oynatmaz). Satış fiyatı tavsiyenin %90-115'i. Araç başı net ~%12 (NPC döneminde de ortalama %12 idi). Stok bitince satamaz.
 - **Otomatik sipariş:** `oyun.plk_bayi` (x kalınca y al; para yettiği kadar; hiç yetmezse günde bir bildirim). Satıştan sonra hemen ve `oto_bayi` adımıyla 10 dakikada bir.

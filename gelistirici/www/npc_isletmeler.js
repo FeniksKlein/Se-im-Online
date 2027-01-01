@@ -20,7 +20,7 @@ async function npcIsletmeEkrani(sirketId){
   const d=await API.rpc("npc_isletme_panel",{p_sirket:id});
   // 01.01.2027: oto galeri gerçek oyuncuya satar; stok, fiyat, kira ve otomatik sipariş araba.js'te
   if(d.sektor==="oto_galeri"){const a=window.ARB&&ARB.acik()&&d.yonetici&&d.aktif;
-   iskelet("İşletme yönetimi",kart(d.ad,'<p class="alt">Arabaları sabit fiyattan alır, kendi fiyatınla gerçek oyunculara satar ya da kiralarsın. Stoğun biterse satamazsın; istersen otomatik sipariş açarsın.</p>'+satir("Şehir",d.il)+satir("Şirket kasası",tl(d.kasa))+(d.urunler||[]).map(u=>satir(String(u.ad).replace(" (adet)",""),Number(u.stok).toLocaleString("tr-TR")+" stokta · "+tl(u.fiyat))).join("")+(a?buton("Stok, fiyat ve siparişleri yönet","ARB.ac({bayi:"+id+"})"):"")),{geri:true});return;}
+   iskelet("İşletme yönetimi",kart(d.ad,'<p class="alt">Sıfır arabaları sabit fiyattan alır, kendi fiyatınla gerçek oyunculara satarsın. Stoğun biterse satamazsın; istersen otomatik sipariş açarsın.</p>'+satir("Şehir",d.il)+satir("Şirket kasası",tl(d.kasa))+(d.urunler||[]).map(u=>satir(String(u.ad).replace(" (adet)",""),Number(u.stok).toLocaleString("tr-TR")+" stokta · "+tl(u.fiyat))).join("")+(a?buton("Stok, fiyat ve siparişleri yönet","ARB.ac({bayi:"+id+"})"):"")),{geri:true});return;}
   let html=kart(d.ad,
    '<p class="alt">Sanal müşteriler her gün bu şehirde alışveriş yapar. Stok ve şirket kasası olmadığında satış yapılamaz. Satış fiyatını, ürün alımını ve giderlerini yönetebilirsin.</p>'+
    satir("Şehir",d.il)+satir("Gelişmişlik puanı",d.gelisim)+
