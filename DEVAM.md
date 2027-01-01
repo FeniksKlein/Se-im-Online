@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — 2027.01.01-8 · ARABALAR GİZLENDİ (Ercan: "Biz bu sistemi oturtana kadar gerçek araba sistemini şimdilik bi kaldır (alan yoksa)" · "Gizle yani")
+- **Durum:** uzaktan modül `araba` = kapalı. Kapatınca satılmış araba yoktu. Çarşı'da Araç bölümü, Garajım, "Garajı", makama geliş ve yardım maddesi görünmez (yönetici dahil); sunucu satışı reddeder, Boğaz 62 katalogdan çıkarıldı. Galerilerin yapay müşteriye satışı değişmedi.
+- **Plakalar duruyor:** sohbette ve profilde görünür, seçim eski pencereden. Ek plaka ürünleri `aktif=false` kalır.
+- **Yeniden açmak:** `update oyun.uzaktan_modul_ayar set acik = true where kod = 'araba';` + araba_plaka dosyasındaki iki ürün açıklaması ve üç Boğaz 62 katalog satırı.
+- **Tasarım (Ercan onaylamadı, konuşuluyor):** galeri oyundan sabit fiyata alır (tavsiyenin %85'i), satış fiyatını %95-115 bandında kendi koyar, kiralama galeride (günlük %0,8-1,2), ev sahibine "Kapına gelen arabalar". NPC kalkarsa galeriler zarar eder: 5 galeri haftada ~2,8 mn ₺'yi NPC'den kazanıyor. Telefon duyurusu GÖNDERİLMEDİ.
+- **Yayın:** canlı migration `araba_kapali_20270101` = `migrations/20270101_araba_kapali.sql`. **Sınama:** araba_sunucu, araba_arayuz (açık ve kapalı hâl), carsi_arayuz, karakter_arayuz TAMAM.
+
 ## 01.01.2027 — 2027.01.01-7 · EK PLAKA GERÇEK PARAYLA (Ercan: "Gerçek parayla alınsın")
 - **Neden yeni ürün:** `vanity_plate` / `vanity_plate_elite` kalıcı ürün, mağaza aynı hesaba ikinci kez satmaz. Yeni **tüketilebilir** ürünler: `secimonline.extra_plate` Ek Özel Plaka ₺49,99, `secimonline.extra_plate_elite` Ek Seçkin Plaka ₺149,99.
 - **Bekleyen:** ikisi de `aktif=false`. Ercan App Store Connect, Play Console ve RevenueCat'te açacak; onaylanınca `update oyun.paketler set aktif = true where urun_id in ('secimonline.extra_plate', 'secimonline.extra_plate_elite');`

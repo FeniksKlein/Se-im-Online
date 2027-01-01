@@ -147,7 +147,7 @@
   ], "Hesabım › Makamım ve profilim", "karakter", "envanter dolap gardırop eşya çiçek çelenk gelen makam profil nasıl görünüyorum", ["ben"], "makamodasi");
   }
   if (window.CRS ? CRS.acik() : true) {   // 30.12.2026: Çarşı (carsi.js)
-  S("araba", "para", "Araba ve plaka nasıl alınır, plaka nasıl takılır?", [
+  if (window.ARB && ARB.acik()) S("araba", "para", "Araba ve plaka nasıl alınır, plaka nasıl takılır?", [
     "Ekonomi › Çarşı › Araç bölümünden modelini, rengini ve galerini seç; bedel cüzdanından ödenir, araba garajına girer. Garajda en çok 3 araba durur.",
     "Plaka Mağaza'dan alınır. Araban varsa kendiliğinden takılır, yoksa araba alınca takılır. Sohbette de adının yanında yazar.",
     "Garajım'da plakayı arabadan çıkarabilir, başka arabana takabilirsin. Bir arabada tek plaka olur. Plakan yoksa araban plakasız görünür.",
@@ -160,7 +160,7 @@
     "Mal işletmenin kasasından ödenir ve stoğuna girer. Market market ürününü, lokanta yemek ürünlerini, kahve işletmesi kahve ürünlerini alır.",
     "“Dükkânım”da ürünlerini fotoğraflarıyla görür, stoğunu ve satış fiyatını değiştirirsin. Geri verilen mal yarı fiyatına alınır.",
     "Kendi mağazandan alışveriş yapamazsın."
-  ], "Ekonomi › Çarşı", "carsi", "çarşı mağaza ürün mal al stok toptan tedarik fiyat karşılaştır sepet market lokanta kahve araba araç galeri garaj altın kuyumcu", ["ekonomi"], "sirketlerim");
+  ], "Ekonomi › Çarşı", "carsi", "çarşı mağaza ürün mal al stok toptan tedarik fiyat karşılaştır sepet market lokanta kahve altın kuyumcu", ["ekonomi"], "sirketlerim");
   }
   if (window.CCK ? CCK.acik() : true) {   // 30.12.2026: Çiçekçi (cicekci.js bu dosyadan sonra yüklenebilir; düğme basınca denetlenir)
   S("cicek", "sosyal", "Birine nasıl çiçek ya da çelenk gönderirim?", [
