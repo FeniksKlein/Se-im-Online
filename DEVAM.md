@@ -5,6 +5,10 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 · Sunucu (uygulama sürümü değişmedi) · KAPANAN ŞİRKETE KARTLA ÖDEME YOK (Ercan: "Tamam")
+- `kart_pos_yanit`: satıcı şirket kapalıysa ödeme reddedilir, müşteri isteği reddedebilir. Nakit yolu (`ib_pos_nakit_ode`) zaten engelliyordu.
+- Yanıtlanamayacak 6 istek (3, 8, 9, 12, 22, 23: silinmiş hesap ya da kapanmış şirket) `iptal` yapıldı, para hareketi yok. Kalan 11 müşteriye bildirim gitti.
+
 ## 01.01.2027 · 2027.01.01-15 · KARTLA ÖDEME (POS) ÇALIŞIYOR, YÖNETİM HEDİYELERİ SEKMESİ KALKTI (Ercan: "Düzelt", "Kaldır")
 - `public.kart_pos_yanit`: kullanılmayan `durum` değişkeni sütun adıyla çakışıyordu (42702); onay da ret de hata veriyordu. Değişken kalktı, ödeme kuralı aynı (%2 komisyon POS bankasına). Canlıda geri alınan denemede onay, ret ve ikinci kez ödeyememe görüldü. Kaynak: `sql/131_banka_pos_yuzde_2.sql`.
 - Ekonomi › Şeffaflık: "Yönetim hediyeleri" sekmesi yalnız yöneticide görünür; oyuncu yalnız parti kasa defterlerini görür. Test: `guvenlik_arayuz.js`.
