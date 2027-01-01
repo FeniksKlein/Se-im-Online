@@ -62,7 +62,8 @@
       '.m2-plaka{display:inline-flex;align-items:stretch;border-radius:4px;overflow:hidden;border:1px solid #1B2140;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:11px;line-height:1.35;vertical-align:-2px;white-space:nowrap}',
       '.m2-plaka i{font-style:normal;background:#2B4FB8;color:#fff;font-size:7.5px;padding:0 2px;display:flex;align-items:flex-end;font-family:inherit}',
       '.m2-plaka b{background:#F4F6FB;color:#1B2140;padding:0 5px;letter-spacing:.6px;font-weight:800}',
-      '.m2-plaka.mk{border-color:#F2C94C}.m2-plaka.mk b{background:#11162C;color:#F2C94C}',
+      '.m2-plaka.sk{border-color:#E3A840;box-shadow:0 0 8px rgba(255,184,74,.45)}.m2-plaka.sk i{background:#D9A441;color:#14100A}.m2-plaka.sk b{background:#08080A;color:#FFD98A}',
+      '.m2-plaka.mk{border-color:#7E0D12}.m2-plaka.mk.sk{border-color:#E3A840}.m2-plaka.mk i{display:none}.m2-plaka.mk b{background:#B5141C;color:#fff}',
       '.m2-plaka.buyuk{font-size:17px;border-radius:6px;border-width:2px}.m2-plaka.buyuk i{font-size:10px;padding:0 4px}.m2-plaka.buyuk b{padding:2px 12px;letter-spacing:1.5px}',
       'h3 .m2-plaka{font-size:13px}',
       '.m2-cbp{display:inline-block;width:76px;height:16px;vertical-align:-3px;line-height:0;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.45)}.m2-cbp svg{width:100%;height:100%;display:block}',
@@ -181,9 +182,10 @@
   }
 
   /* ---------- plaka ve rozetler ---------- */
-  function plakaHtml(metin, makam, buyuk) {
+  // 01.01.2027: makam plakası kırmızı, altın görünüm yalnız Seçkin Plaka'nın (Ercan)
+  function plakaHtml(metin, makam, buyuk, seckin) {
     if (!metin) return '';
-    return '<span class="m2-plaka' + (makam ? ' mk' : '') + (buyuk ? ' buyuk' : '') + '" title="' + (makam ? 'Makam plakası' : 'Özel plaka') + '"><i>TR</i><b>' + esc(metin) + '</b></span>';
+    return '<span class="m2-plaka' + (makam ? ' mk' : '') + (seckin ? ' sk' : '') + (buyuk ? ' buyuk' : '') + '" title="' + (makam ? 'Makam plakası' : seckin ? 'Seçkin plaka' : 'Özel plaka') + '"><i>TR</i><b>' + esc(metin) + '</b></span>';
   }
   // 10.12.2026 (Ercan): Cumhurbaşkanlığı makam plakası — yalnız görevdeki CB (sunucu rozeti `cbp`).
   // Gerçekteki gibi numarasız: koyu kırmızı zemin, altın Cumhurbaşkanlığı forsu (16 ışınlı güneş, çevresinde 16 yıldız).
@@ -209,6 +211,7 @@
     var k = 'cbp' + (++CBP_NO); // her çizime ayrı gradyan kimliği: gizli bir kopya diğerlerinin rengini bozmasın
     return '<span class="m2-cbp' + (buyuk ? ' buyuk' : '') + '" role="img" aria-label="Cumhurbaşkanlığı makam plakası" title="Cumhurbaşkanlığı makam plakası · yalnız görevdeki Cumhurbaşkanı">' + CBP_SVG.replace(/cbpZ/g, k + 'Z').replace(/cbpA/g, k + 'A') + '</span>';
   }
+  window.M2_CB_PLAKA = function () { return cbPlakaHtml(true); };
   function kademeAd(k) { return k === 3 ? 'altin' : k === 2 ? 'gumus' : 'bronz'; }
   function kademeYazi(k) { return k === 3 ? 'Altın' : k === 2 ? 'Gümüş' : 'Bronz'; }
   function gmAd(s) { return s === 3 ? 'Büyük Genel Merkez' : s === 2 ? 'Genel Merkez' : s === 1 ? 'İl Binası' : 'Arsa'; }
@@ -218,7 +221,7 @@
     var h = '', pl = l.find(function (x) { return x.indexOf('p:') === 0; });
     // Görevdeki Cumhurbaşkanı: özel plakanın yerine makam plakası (görev bitince özel plaka geri gelir)
     if (l.indexOf('cbp') >= 0) h += cbPlakaHtml(false);
-    else if (pl) h += plakaHtml(pl.slice(2), l.indexOf('pm') >= 0);
+    else if (pl) h += plakaHtml(pl.slice(2), l.indexOf('pm') >= 0, false, l.indexOf('ps') >= 0);
     var dw = l.find(function (x) { return x.indexOf('dw:') === 0; });
     if (dw) { var k = n(dw.slice(3)); h += '<span class="m2-rz m2-' + kademeAd(k) + '" title="Ayın destekçisi · ' + kademeYazi(k) + '">' + (k === 3 ? I.taç : I.madalya) + '</span>'; }
     var gm = l.find(function (x) { return x.indexOf('gm:') === 0; });
@@ -436,8 +439,8 @@
     if (m.plaka_hak || paket(d, 'secimonline.vanity_plate') || paket(d, 'secimonline.vanity_plate_elite')) {
       var pl = m.plaka;
       b += satir(I.plaka, '#8fbeff', 'Özel Plakan', pl ? '' : 'Özel Plaka ya da Seçkin Plaka aldığında burada görünür.',
-        pl ? plakaHtml(pl.metin, pl.makam, true) + (pl.makam ? ' <span class="m2-cip altin">Makam görünümü</span>' : '') + (pl.secildi ? '' : '<div class="kucuk" style="margin-top:6px">İlk plakanı seçmek ücretsiz.</div>') : '', '',
-        m.plaka_hak ? kullanDugme('plaka', pl && pl.secildi ? 'Plakanı değiştir' + (jeton('plaka_degis') ? ' (' + jeton('plaka_degis') + ' hak)' : '') : 'Plakanı seç') : '');
+        pl ? plakaHtml(pl.metin, pl.makam, true, pl.seckin) + (pl.makam ? ' <span class="m2-cip altin">Makam görünümü</span>' : '') + (pl.secildi ? '' : '<div class="kucuk" style="margin-top:6px">İlk plakanı seçmek ücretsiz.</div>') : '', '',
+        m.plaka_hak ? kullanDugme('plaka', window.ARB && ARB.acik() ? 'Garajım ve plakalarım' : pl && pl.secildi ? 'Plakanı değiştir' + (jeton('plaka_degis') ? ' (' + jeton('plaka_degis') + ' hak)' : '') : 'Plakanı seç') : '');
     }
     ['bronze', 'silver', 'gold'].forEach(function (k, i) {
       var p = paket(d, 'secimonline.supporter_wall_' + k);
@@ -481,7 +484,7 @@
     if (ne === 'manset') return mansetModal();
     if (ne === 'hediye') return kartVerModal(false);
     if (ne === 'partiKart') return kartVerModal(true);
-    if (ne === 'plaka') return plakaModal();
+    if (ne === 'plaka') { if (window.ARB && ARB.acik()) return ARB.ac(); return plakaModal(); }
     if (ne === 'mazbata') return mazbataOlusturModal();
     if (ne === 'mazbatalarim') return mazbataListeModal(null);
     if (ne === 'kongre') return kongreModal();
@@ -570,7 +573,7 @@
     var md = modal('<h3>Özel plakan</h3><p class="alt">Standart plakada 2–3 harf ve 3–4 haneli numara olur (örneğin 01 TC 006, 35 AY 1923). İl kodu fark etmez.' +
       (m.seckin_hak ? ' Seçkin Plakan olduğu için tek harfli ya da 1–2 haneli numaralı plaka da seçebilirsin (örneğin 06 K 07).' : ' Tek harfli ya da 1–2 haneli numaralı plakalar (örneğin 06 K 07) Seçkin Plaka ister.') +
       ' Ç, Ğ, İ, Ö, Ş, Ü, Q, W ve X kullanılmaz. ' + (pl.secildi ? 'Değiştirmek bir Plaka Değiştirme hakkı harcar (' + jeton('plaka_degis') + ' hakkın var).' : 'İlk seçimin ücretsiz.') + '</p>' +
-      '<div class="m2-onizle" id="m2PlOn">' + plakaHtml(pl.metin || '', pl.makam, true) + '</div>' +
+      '<div class="m2-onizle" id="m2PlOn">' + plakaHtml(pl.metin || '', pl.makam, true, pl.seckin) + '</div>' +
       '<div class="m2-plaka-form"><div class="m2-alan"><label for="m2PlIl">İl</label><select id="m2PlIl">' + Array.from({ length: 81 }, function (_, i) { var k = i + 1; return '<option value="' + k + '"' + (k === il ? ' selected' : '') + '>' + String(k).padStart(2, '0') + '</option>'; }).join('') + '</select></div>' +
       '<div class="m2-alan"><label for="m2PlH">Harf</label><input id="m2PlH" maxlength="3" autocomplete="off" autocapitalize="characters" value="' + esc(pl.harf || '') + '"></div>' +
       '<div class="m2-alan"><label for="m2PlR">Numara</label><input id="m2PlR" maxlength="4" inputmode="numeric" autocomplete="off" value="' + esc(pl.rakam || '') + '"></div></div>' +
@@ -578,7 +581,7 @@
     function on() {
       var h = md.querySelector('#m2PlH').value.toUpperCase().replace(/[^A-Z]/g, ''), r = md.querySelector('#m2PlR').value.replace(/\D/g, '');
       md.querySelector('#m2PlH').value = h; md.querySelector('#m2PlR').value = r;
-      md.querySelector('#m2PlOn').innerHTML = plakaHtml(String(md.querySelector('#m2PlIl').value).padStart(2, '0') + ' ' + (h || '…') + ' ' + (r || '…'), pl.makam, true);
+      md.querySelector('#m2PlOn').innerHTML = plakaHtml(String(md.querySelector('#m2PlIl').value).padStart(2, '0') + ' ' + (h || '…') + ' ' + (r || '…'), pl.makam, true, pl.seckin);
     }
     ['#m2PlIl', '#m2PlH', '#m2PlR'].forEach(function (s) { md.querySelector(s).oninput = on; md.querySelector(s).onchange = on; });
     var b = md.querySelector('#m2PlKaydet');
@@ -976,7 +979,7 @@
     var pl = m && m.plaka, kg = m && m.kongre && m.kongre.slogan, cb = rozetListe(p.kad).indexOf('cbp') >= 0;
     if (!l.length && !pl && !kg && !cb) return;
     var plH = cb ? '<div class="m2-cbp-kutu"><div><b>Makam plakam</b><span class="kucuk">Cumhurbaşkanlığı makam aracı. Görev süresince sohbette ve profilinde adının yanında görünür; görev bitince yeni Cumhurbaşkanına geçer' + (pl ? ', özel plakan geri gelir' : '') + '.</span></div>' + cbPlakaHtml(true) + '</div>'
-      : pl ? '<div style="display:flex;align-items:center;gap:10px;justify-content:space-between"><b>Plakam</b>' + plakaHtml(pl.metin, pl.makam, true) + '</div>' : '';
+      : pl ? '<div style="display:flex;align-items:center;gap:10px;justify-content:space-between"><b>Plakam</b>' + plakaHtml(pl.metin, pl.makam, true, pl.seckin) + '</div>' : '';
     pl = pl || cb;
     var h = '<div class="kart" id="m2Profil">' + (kg ? kongreAfis(kg) + '<div class="kucuk" style="margin:4px 0 10px">Kurultay bitene kadar sohbette adının yanında ve profilinde görünür; oy pusulasında ayrıcalık yoktur.</div>' : '') + plH +
       (l.length ? '<div style="margin-top:' + (pl ? '10px' : '0') + '"><b>Mazbatalarım</b>' + mazbataHtml(l[0]) + '<button type="button" class="btn ikinci" id="m2MazTum" style="min-height:44px">' + (l.length > 1 ? 'Bütün mazbatalarım (' + l.length + ')' : 'Paylaş') + '</button></div>' : '') + '</div>';

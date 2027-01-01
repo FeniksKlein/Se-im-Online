@@ -38,7 +38,10 @@
     return '#' + [r, g, b].map(function (x) { return Math.round(x + (k - x) * o).toString(16).padStart(2, '0'); }).join('');
   }
   var svgSay = 0;
+  // 01.01.2027: Boğaz 62'ler gerçek çekimle görünür (docs/araba/)
+  function b62(e) { var a = String(e && e.ad || ''); return a.indexOf('Boğaz 62') ? '' : /Krem/.test(a) ? '1' : /Çam/.test(a) ? '2' : '0'; }
   function eserSvg(e, cls) {
+    if (b62(e)) return '<img src="https://feniksklein.github.io/Se-im-Online/araba/klasik_' + b62(e) + '.webp?v=1" alt="' + esc(e.ad) + '" loading="lazy" style="display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px">';
     var r = e && e.renk || '#c9a227', m = e && e.motif || 'tablo_deniz', id = 'mzg' + (++svgSay), A = ac(r, 0.35), K = ac(r, -0.45), K2 = ac(r, -0.7);
     var cer = '<rect x="6" y="6" width="108" height="108" rx="4" fill="url(#' + id + 'c)"/><rect x="13" y="13" width="94" height="94" fill="' + K2 + '"/>';
     var tanim = '<defs><linearGradient id="' + id + 'c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset=".5" stop-color="#b8862b"/><stop offset="1" stop-color="#f1d27a"/></linearGradient>' +

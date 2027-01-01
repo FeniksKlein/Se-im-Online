@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — 2027.01.01-6 · ARABALAR, PLAKALAR VE MAKAMA GELİŞ (Ercan: "Yayına al · plaka satın alınca direkt tanımlansın birbirine · her arabaya 1 plaka · sınırsız plaka alabilsin, istediği araçtan çıkartıp takabilsin")
+- **Ne:** Çarşı › araba: 4 model (Kırlangıç 120 bin, Poyraz 280 bin, Kaçkar 700 bin, Payitaht 1,6 milyon ₺ oyun parası), 3'er renk, Garajım, plakalarım, başkasının garajı, makam ziyaretinde geliş sahnesi, "Kapıma gelenler". Ekran `www/araba.js` (`window.ARB`), eski galeri/garaj ekranı `carsi.js`'ten çıktı. Görseller `docs/araba/` (Pages'ten iner), çizim kaynağı `gelistirici/araba/` (Blender bpy, kendi modellerimiz).
+- **Plaka kuralı:** yalnız satın alınır, elle yazılmaz. Asıl kayıt `oyun.plk_plaka`; `m2_plaka` sohbette görünen plakanın aynasıdır. Alınınca kendiliğinden takılır (`plk_oto`), oyuncu çıkarır/takar (`carsi_plaka_tak`). Arabada en çok 1 plaka. Makamdayken kırmızı; altın yalnız Seçkin Plaka.
+- **Ekonomi:** KDV Hazine'ye, %4 seçilen galeriye (kendi galerinden alınmaz), haftada bedelin %1'i vergi ve bakım (`plk_gider_tick`, adım `arac_gider`), geri satış %90 eksi %3 noter, yalnız sisteme. Oy, kıdem, güç vermez. Ayarlar `oyun.plk_ayar`, `oyun.plk_model`.
+- **Ek plaka (açık karar):** mağaza ürünleri kalıcı tür, aynı hesaba ikinci kez satılamaz. Oyun parasıyla ek plaka hazır ama KAPALI: `update oyun.plk_ayar set ek_ozel = …, ek_seckin = …` açar. Ercan'ın fiyat kararı bekleniyor.
+- **Boğaz 62:** müzayede kataloğunda 3 renk x 3 adet, taban 3,3 milyon; ilk açık artırma elle açılmadı.
+- **Yapılmadı:** araç kiralama.
+- **Yayın:** canlı migration `araba_plaka_20270101` = `migrations/20270101_araba_plaka.sql`. Canlıda 36 plakanın hiçbiri değişmedi; iki ürünü de alan 3 kişiye ikinci plakaları verildi. Kapatmak: `update oyun.uzaktan_modul_ayar set acik = false where kod = 'carsi'` (Çarşı'nın tamamını kapatır).
+- **Sınama:** `test/araba_kur.sh` sonra `araba_sunucu.js`, `araba_arayuz.js` (390/320); carsi_sunucu, carsi_arayuz, muzayede, karakter, masa_isleri TAMAM. `magaza_paket2_arayuz.js` değişiklikten önce de 197. satırda zaman aşımıyla başarısızdı.
+
 ## 01.01.2027 — 2027.01.01-5 · MASANDAKİ İŞLER: BELEDİYE BAŞKANI, BAKAN, MİLLETVEKİLİ — Ercan ön izlemeyi gördü: "Yayınla"
 - **Ne:** valideki listenin aynısı üç makama. Sunucu `masa_isleri` (yalnız okur, STABLE), ekran `www/masa_isleri.js` (`window.MSI`, `masamAc()`).
 - **Yerler:** tam liste Makamım (`yonetimEkrani`) ve Görev Masası'nda; tek satırlık şerit Meclis, Bakanlık masası, Şehir Yönetimi'nde; Devlet › Makamların kartı; makam odası › Makamındaki işler.
