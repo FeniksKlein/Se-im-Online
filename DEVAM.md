@@ -5,6 +5,13 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — ŞUBE TAHMİNİ: MERKEZLE AYNI İL (Destek #4444, LongCray · Ercan: "Bunu araştır düzelt cevapla talebi tamamen kapat")
+- **Hata:** `oyun.sube_bolge_analiz` açılış öncesi sayımda yalnız merkezi görüyordu (1); şube açılınca 2 oluyor, merkezle müşteri bölüşümü devreye giriyordu. NoT-SLoW Food Zonguldak: önizleme tam verimde haftalık 12.746 ₺, açılınca 637 ₺.
+- **Düzeltme:** `zz_20270101_sube_onizleme_merkez.sql` = `migrations/20270101_sube_onizleme_merkez.sql`; canlı migration `sube_onizleme_merkez_20270101`. O ilde şube yoksa açılacak şube de sayılır. Açık 1.158 şubenin kazancı değişmedi (canlıda geri alınan işlemle karşılaştırıldı). Maliyet de doğru ciroya göre çıkar. **`sube_bolge_analiz` yeniden yazılırsa `SUBE_ONIZLEME_MERKEZ_20270101` işareti korunmalı.**
+- **Ekran:** tahminin altında "merkezin zaten bu ilde" uyarısı (`merkezle_bolusur`). SURUM yükseltilmedi: web'de hemen, telefonlarda bir sonraki canlı paketle.
+- **Oyuncu:** şube açılışı geri alındı, bedeli şirkete iade edildi, şube kredisi faizsiz kapatıldı.
+- **Karar bekleyen:** aynı durumda 51 şirket daha var (merkezinin iline şube açmış); toplu iade yapılmadı, Ercan'a soruldu.
+
 ## 01.01.2027 — 2027.01.01-1 · OYUN SALONU ŞİKÂYETİNDE ÖNÜ ARKASI (Ercan: "Önü arkası ne mesajın sorunun falan oyunlarda anlaşılmıyor" → görüntüyü gördü, "Al")
 - **Neden:** süzgeç durdurduğu yazının turunu ve hanesini kaydetmiyordu; kartta yalnız yazı ve oda numarası vardı.
 - **Şimdi kartta:** "Oyuncudan istenen" (harf ve hane, madde, iki kelime, gizli kelime, liderin sözü…), süzgecin nedeni, oyuncunun o turda yazdıkları, ötekilerin yazdıkları, Manşet'te yandaki çizim, sohbette 8 önceki ve 8 sonraki yazı. Aynı yazı tekrarlandıysa "(2 kez)". Süzgeç sekmesinde de yeri yazar.

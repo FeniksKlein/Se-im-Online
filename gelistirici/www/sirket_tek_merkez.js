@@ -340,6 +340,7 @@ window.sirketMerkezSubeTeklif=async function(id){
    (d.haftalik_net==null?'':kv(d.tam_verim_net!=null?'Açılışta haftalık net':'Beklenen haftalık net',money(d.haftalik_net)))+
    (d.tam_verim_net==null?'':kv('14 gün sonra tam verimde',money(d.tam_verim_net))+
      '<p class="sm-note">Yeni şube %'+Number(d.acilis_verim||60)+' verimle açılır, her gün artarak 14 günde tam verime ulaşır. Şirketin toplam kazancı ayrıca merkezin pazarındaki rekabete ve bakanlık kasasına göre gün içinde biraz oynayabilir.</p>')+
+   (d.merkezle_bolusur?'<p class="sm-note" style="color:#ffb86b"><b>Dikkat:</b> Şirketinin merkezi zaten bu ilde. Şube merkezle aynı müşterileri paylaşır, kazancı düşük kalır. Karar vermeden önce başka illerin tahminine de bak.</p>':'')+
    (Number(d.eksik)>0?
      '<p class="alt">Eksik kasa: '+money(d.eksik)+'</p>'+action('Önce şirkete para aktar','sirketTekSirketEkrani('+id+',\'para\')','altin'):
      action('Bu ilde şubeyi aç','sirketMerkezSubeAc('+id+','+il+')','altin')));

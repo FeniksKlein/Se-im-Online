@@ -214,7 +214,8 @@ window.sirketSehirSubesiAc=async function(id){
         '<div class="kv"><span>Mevcut kasa</span><b>'+cash(d.mevcut_kasa)+'</b></div>'+
         (d.yeterli?'<p class="alt">Yatırım ve rezerv için kasa yeterli.</p>':
           '<p class="alt">Kasada '+cash(d.eksik)+' eksik. Şirkete sermaye aktarılmalı.</p>')+
-        (d.haftalik_net==null?'':'<div class="kv"><span>Tahmini haftalık net</span><b>'+cash(d.haftalik_net)+'</b></div>');
+        (d.haftalik_net==null?'':'<div class="kv"><span>Tahmini haftalık net</span><b>'+cash(d.haftalik_net)+'</b></div>')+
+        (d.merkezle_bolusur?'<p class="alt" style="color:#ffb86b"><b>Dikkat:</b> Şirketinin merkezi zaten bu ilde. Şube merkezle aynı müşterileri paylaşır, kazancı düşük kalır. Karar vermeden önce başka illerin tahminine de bak.</p>':'');
       return d;
     }catch(err){
       if(request===seq)offer.innerHTML='<p class="alt">'+safe(String(err.message||err))+'</p>';

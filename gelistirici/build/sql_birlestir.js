@@ -839,7 +839,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 31.12.2026: Yılın Moderatörü oylaması (yms_*). Yılın Enleri'nden (ye_cihazlar, ye_aktife_bildir) SONRA. Dakikalık iş: zamanlayici_adim 'yilin_moderatoru'.
   'zz_20261231_yilin_moderatoru.sql',
   // 31.12.2026: Oyun Salonu şikâyetlerinde önü arkası. alti_oyun, okey ve masa_yazisma'dan SONRA: yo_hata ve mod_salon_liste'nin son hâli, yo_gonder'i yamalar.
-  'zz_20261231_salon_sikayet_baglam.sql'];
+  'zz_20261231_salon_sikayet_baglam.sql',
+  'zz_20270101_sube_onizleme_merkez.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',
