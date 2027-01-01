@@ -25,7 +25,7 @@ window.AYAR = {
   APP_STORE:   "https://apps.apple.com/",
   GOOGLE_PLAY: "https://play.google.com/store/apps"
 };
-window.UYGULAMA_SURUM = "2027.01.01-13";   // derleme sırasında SURUM dosyasından yazılır
+window.UYGULAMA_SURUM = "2027.01.01-14";   // derleme sırasında SURUM dosyasından yazılır
 </script>
 <script>/* 31.12.2026 (Ercan: "Düzelt yayına al") · HATA KAYDI, BÜTÜN EKRANLAR
    Bir ekran çökerse, düğme çalışmazsa, sunucu işlevi bozulursa ya da ekran 4 saniyeden uzun donarsa teknik nedeni
@@ -422,7 +422,7 @@ function kazikazanCiz(d,son){
 async function kazikazanOyna(){
   if(!await onayla("Kazı Kazan","100 ₺ tutarında sanal kart açılacak. Boş çıkabilir. Onaylıyor musun?","Kartı aç"))return;
   try{var sonuc=await API.rpc("kazikazan_oyna");kazikazanCiz(await API.rpc("kazikazan_durum"),sonuc);}
-  catch(err){bildir(hataCevir(err.message),true);}
+  catch(err){toast(hataCevir(err.message),true);}
 }
 function piyasaMiniGrafik(arr){
   if(!Array.isArray(arr)||arr.length<2)return '<p class="kucuk">Grafik için fiyat geçmişi oluşuyor.</p>';
@@ -491,10 +491,10 @@ function piyasaEmir(kod,yon){
      '<p class="kucuk">Yaklaşık azami işlem: '+tlYaz(max)+'</p><button class="btn altin" id="pOk">İşlemi onayla</button><button class="btn ikinci" onclick="modalKapat()">Vazgeç</button>');
   $("#pOk",m).onclick=async function(){
     var tutar=Math.round(Number($("#pTutar",m).value)),b=$("#pOk",m);
-    if(!Number.isFinite(tutar)||tutar<100||tutar>max){bildir("Tutar 100 ₺ ile kullanılabilir bakiye arasında olmalı.",true);return;}
+    if(!Number.isFinite(tutar)||tutar<100||tutar>max){toast("Tutar 100 ₺ ile kullanılabilir bakiye arasında olmalı.",true);return;}
     b.disabled=true;
-    try{var r=await API.rpc("piyasa_emir",{p_kod:kod,p_yon:yon,p_tutar:tutar});modalKapat();bildir((yon==='al'?'Alış':'Satış')+' gerçekleşti. Komisyon: '+tlYaz(r.komisyon));piyasaEkrani();}
-    catch(err){b.disabled=false;bildir(hataCevir(err.message),true);}
+    try{var r=await API.rpc("piyasa_emir",{p_kod:kod,p_yon:yon,p_tutar:tutar});modalKapat();toast((yon==='al'?'Alış':'Satış')+' gerçekleşti. Komisyon: '+tlYaz(r.komisyon));piyasaEkrani();}
+    catch(err){b.disabled=false;toast(hataCevir(err.message),true);}
   };
 }
 </script>
@@ -2103,6 +2103,7 @@ function onaylanacakHtml(onaylanacak){ return onaylanacak.length ? `<div class="
 async function gundemEkrani(){
   if (!D.durum) yukleniyor("Gündem");
   let DUR; try { DUR = await durumYenile(); } catch (err) { iskelet("Gündem", `<div class="bos">${e(hataCevir(err.message))}</div>`); return; }
+  if (!DUR || !DUR.profil) return; // oturum kapandı
   const pp = DUR.profil, mvMi = pp.makamlar.some(x => x.tur === "mv"), cbMi = pp.makamlar.some(x => x.tur === "cb");
   // Bütün veriler paralel yüklenir; biri hata verirse ekranın geri kalanı yine çizilir
   const iste = (fn, args, varsay) => API.rpc(fn, args).catch(() => varsay);
@@ -2335,6 +2336,7 @@ function pusulaHtml(s){
     <button class="btn" id="muhurle" disabled>Mühürle ve zarfa koy</button><p class="kucuk" style="margin-top:8px;text-align:center">Tercih ettiğin yere dokun. Oyun gizlidir ve geri alınamaz.</p></div>`;
 }
 function pusulaBagla(s){
+  if (!$("#muhurle")) return; // aday yok ya da ekran değişti
   let secili = null;
   document.querySelectorAll(".pusula-secenek").forEach(el => el.onclick = () => {
     document.querySelectorAll(".pusula-secenek").forEach(x => x.classList.remove("secili"));
@@ -4986,6 +4988,7 @@ function hayatCiz(h){
       <div class="kv"><span class="k">Başka ile taşınma</span><span class="v">${tlYaz(h.fiyat.tasinma)}${h.ulke.tasinma_destek ? ` <span class="kucuk">(devlet %${fmt(h.ulke.tasinma_destek)} karşılıyor)</span>` : ""}</span></div></div>
     ${(h.mulkler || []).length ? `<div class="kart"><h2>Mülklerim</h2>${h.mulkler.map(m2 => `<div class="kv"><span class="k">${e(m2.il)} · arsa <span class="kucuk">(${tlYaz(m2.bedel)})</span></span><span class="v iyi">+${tlYaz(m2.gunluk)}/gün</span></div>`).join("")}<div class="kucuk">Kira geliri her gün ilk toplamada cüzdanına yatar.</div></div>` : ""}
     <div class="kart"><h2>Hesap hareketleri</h2>${h.hareketler.map(x => `<div class="hareket"><div style="min-width:0"><div>${TUR_IK[x.tur] || "•"} ${e(x.aciklama)}</div><div class="kucuk">${tarihSaat(x.zaman)}${x.vergi ? ` · vergi ${tlYaz(x.vergi)}` : ""}</div></div><span class="t ${x.tutar >= 0 ? "iyi" : "kotu"}">${x.tutar >= 0 ? "+" : ""}${tlYaz(x.tutar)}</span></div>`).join("") || `<div class="bos">Henüz hareket yok. İlk maaşını topla!</div>`}</div>`);
+  if (!$("#hTopla")) return; // oyuncu bu arada başka ekrana geçti
   $("#hTopla").onclick = async () => {
     try { const r = await API.rpc("topla"); hayatCiz(r); const s2 = r.sonuc;
       toast(`+${tlYaz(s2.maas)} maaş${s2.destek ? ` + ${tlYaz(s2.destek)} destek` : ""}${s2.ilk && s2.seri > 1 ? ` · ${s2.seri}. gün` : ""}${s2.statu_atladi ? " · Statün yükseldi!" : ""}`);
@@ -22020,7 +22023,9 @@ function waitInfo(k){   // yazarın bekleyen dosyası: ne zamandır inceleniyor,
  return {can:now>=limit,text:"Gönderim: "+DT(k.gonderim)+" · "+since+" inceleniyor."+(now>=limit?" 24 saatlik inceleme süresi doldu; kitabını başka yayınevine taşıyabilirsin.":" Yanıt gelmezse "+DT(limit)+" sonrasında başka yayınevine taşıyabilirsin.")};
 }
 let bookFilter="";   // 03.12.2026 (Destek #759): yayınevi yöneticisi yüzlerce kitap arasında kaydırmasın
-window.ucBookFilter=f=>{bookFilter=f;if(tab==="kitap"&&cache)paint();else open("kitap");};
+let bookSay=40;
+window.ucKitapDevam=()=>{const i=document.getElementById("icerik"),a=i?i.scrollTop:0,y=window.scrollY;bookSay+=40;paint();const j=document.getElementById("icerik");if(j)j.scrollTop=a;window.scrollTo(0,y);};
+window.ucBookFilter=f=>{bookFilter=f;bookSay=40;if(tab==="kitap"&&cache)paint();else open("kitap");};
 function bookFilterBar(manages){
  const all=cache?.kitaplar||[],mine=all.filter(k=>k.yazar_benim);
  const press=all.filter(k=>manages.some(id=>Number(id)===Number(k.yayinevi))&&(k.durum==="yayinda"||k.durum==="teklif"));
@@ -22045,7 +22050,8 @@ function renderBooks(){
    bookFilter==="stok"?isPress(k)&&k.durum==="yayinda"&&Number(k.stok)<=0:true);
  if(bookFilter==="yayinevim")shown=shown.slice().sort((a,b)=>(a.durum==="teklif"?-1:0)-(b.durum==="teklif"?-1:0)||(Number(a.stok)||0)-(Number(b.stok)||0));
  if(!shown.length&&(cache?.kitaplar||[]).length)out+=card("Bu listede kitap yok",bookFilter==="stok"?"Stoğu biten kitabın yok.":bookFilter==="benim"?"Henüz kitap yazmadın.":"Yayınevinde bekleyen ya da yayımlanmış kitap yok.");
- for(const k of shown){
+ // 01.01.2027: 1.800 kitap birden çizilince telefon donuyordu; 40'ar 40'ar gösterilir
+ for(const k of shown.slice(0,bookSay)){
    const own=manages.some(id=>Number(id)===Number(k.yayinevi));
    const wait=k.yazar_benim&&k.durum==="teklif"?waitInfo(k):null;
    const detail="Yazar: "+E(k.yazar)+" · Yayınevi: "+E(k.yayinevi_ad)+(k.yayinevi_sahip?" (sahibi "+E(k.yayinevi_sahip)+")":"")+"<p>"+E(k.ozet)+"</p>"+
@@ -22080,6 +22086,7 @@ function renderBooks(){
    if(own&&k.durum==="yayinda")acts+=btn("Yeni baskı","ucBookModal('yenibaski',"+k.id+")");
    out+=card(k.baslik,detail,acts);
  }
+ if(shown.length>bookSay)out+=btn("Daha fazla göster ("+(shown.length-bookSay)+" kitap daha)","ucKitapDevam()",true);
  if(!(cache?.kitaplar||[]).length)out+=card("Henüz kitap yok","İlk eserini yayınevine gönderebilirsin.");
  return out;
 }
@@ -26212,11 +26219,27 @@ function kapak(k,boy){
 }
 
 /* ---------- Veri yardımcıları ---------- */
-function kitaplar(){
- return (Array.isArray(veri&&veri.kitaplar)?veri.kitaplar:[]).filter(function(k){return k&&k.durum==="yayinda"&&id(k.id);});
+/* 01.01.2027: 1.800 kitapta ekran telefonu 4-15 sn donduruyordu. Liste ve haritalar veri değişmedikçe bir kez kurulur; katalog parça parça çizilir. */
+var KON={v:null,l:[],m:{}},HON={r:null,m:{}};
+function kitapKur(){
+ if(KON.v===veri)return KON;
+ var l=(Array.isArray(veri&&veri.kitaplar)?veri.kitaplar:[]).filter(function(k){return k&&k.durum==="yayinda"&&id(k.id);}),m={};
+ l.forEach(function(k){if(!m[id(k.id)])m[id(k.id)]=k;});
+ KON={v:veri,l:l,m:m,yeni:null,ara:null};return KON;
 }
-function kitapBul(x){var n=id(x);return kitaplar().find(function(k){return id(k.id)===n;});}
-function haftaMap(){var m={};((rek&&rek.haftalik)||[]).forEach(function(x){m[id(x.kitap_id)]=x;});return m;}
+function kitaplar(){return kitapKur().l.slice();}
+function kitapBul(x){return kitapKur().m[id(x)];}
+function haftaMap(){if(HON.r!==rek){var m={};((rek&&rek.haftalik)||[]).forEach(function(x){m[id(x.kitap_id)]=x;});HON={r:rek,m:m};}return HON.m;}
+var KAT_ADIM=40,katSon=KAT_ADIM,katZ=0;
+function aramaYazi(k){return [k.baslik,k.yazar,k.tur,k.yayinevi_ad].join(" ").toLocaleLowerCase("tr-TR");}
+function katListe(){
+ var o=kitapKur(),a=arama.trim().toLocaleLowerCase("tr-TR");
+ if(!o.yeni)o.yeni=o.l.slice().sort(function(x,y){return id(y.id)-id(x.id);});
+ if(!a)return o.yeni;
+ if(!o.ara)o.ara=o.yeni.map(aramaYazi);
+ return o.yeni.filter(function(k,i){return o.ara[i].indexOf(a)>=0;});
+}
+function katDevam(l){return l.length>katSon?'<button type="button" class="btn ikinci" id="soKitapDevam" style="margin-top:10px" onclick="soKitapDevam()">Daha fazla göster ('+e(sayi(l.length-katSon))+' kitap daha)</button>':'';}
 function gecenMap(){var m={};((rek&&rek.gecen)||[]).forEach(function(x){m[id(x.kitap_id)]=x;});return m;}
 function imzaliMi(kid){return ((rek&&rek.imzali)||[]).some(function(x){return id(x)===id(kid);});}
 function imzalar(){return Array.isArray(rek&&rek.imza)?rek.imza:[];}
@@ -26273,7 +26296,7 @@ function sayilarHtml(){
 }
 function satirHtml(k){
  var hm=haftaMap()[id(k.id)];
- return '<div class="kt-satir" role="button" tabindex="0" data-kt-ara="'+e([k.baslik,k.yazar,k.tur,k.yayinevi_ad].join(" ").toLocaleLowerCase("tr-TR"))+'" onclick="soKitapDetay('+id(k.id)+')" onkeydown="if(event.key===\'Enter\')soKitapDetay('+id(k.id)+')">'+
+ return '<div class="kt-satir" role="button" tabindex="0" onclick="soKitapDetay('+id(k.id)+')" onkeydown="if(event.key===\'Enter\')soKitapDetay('+id(k.id)+')">'+
   kapak(k,"s")+'<div class="kt-satir-bilgi"><h3>'+e(k.baslik)+'</h3><p>'+e(k.yazar||"Bilinmiyor")+' · '+e(k.yayinevi_ad||"—")+'</p>'+
   '<div class="kt-mini"><span><b>'+e(sayi(k.satilan))+'</b> satış</span>'+(hm?'<span><b>'+e(sayi(hm.adet))+'</b> bu hafta</span>':'')+'<span>'+e(k.tur||"Kitap")+'</span></div></div>'+
   '<div class="kt-satir-eylem">'+eylemHtml(k)+'</div></div>';
@@ -26282,12 +26305,12 @@ function yazBtn(){
  return (typeof window.ucYeniAc==="function"?'<button type="button" class="btn ikinci" onclick="ucYeniAc(\'kitap\')">Kitap yaz ya da yayınevini yönet</button>':'')+(window.ONP&&ONP.itirazlar?'<button type="button" class="btn ikinci" onclick="ONP.itirazlar()">Hak itirazları</button>':'');
 }
 function vitrinHtml(){
- var hepsi=kitaplar().slice().sort(function(a,b){return id(b.id)-id(a.id);});
+ var hepsi=kitapKur().l,kat=katListe();
  return dosyaAfisHtml()+afisHtml()+rafHtml()+sayilarHtml()+
   '<div class="kt-bolum"><div class="kt-bolum-bas"><h2>Katalog</h2><span>'+e(sayi(hepsi.length))+' kitap</span></div>'+
   '<div class="kt-ara">'+SVG.ara+'<input type="search" id="soKitapAra" aria-label="Kitap, yazar veya yayınevi ara" placeholder="Kitap, yazar ya da yayınevi ara" value="'+e(arama)+'" oninput="soKitapFiltre(this.value)"></div>'+
-  '<div class="kt-liste kt-iki" id="soKitapKatalog">'+(hepsi.length?hepsi.map(satirHtml).join(""):'<div class="kt-bos">Katalogda henüz kitap yok.</div>')+'</div>'+
-  '<p class="kt-not" id="soKitapAraBos" hidden style="margin-top:10px">Aramana uyan kitap yok.</p></div>'+
+  '<div class="kt-liste kt-iki" id="soKitapKatalog">'+(hepsi.length?kat.slice(0,katSon).map(satirHtml).join(""):'<div class="kt-bos">Katalogda henüz kitap yok.</div>')+'</div><div id="soKitapDevamYer">'+katDevam(kat)+'</div>'+
+  '<p class="kt-not" id="soKitapAraBos"'+(kat.length||!hepsi.length?' hidden':'')+' style="margin-top:10px">Aramana uyan kitap yok.</p></div>'+
   '<div style="margin-top:16px">'+yazBtn()+'</div>';
 }
 function geriSayimHtml(){
@@ -26532,7 +26555,7 @@ function yvDurum(k){var s=Number(k.stok)||0;return s<=0?"bitti":s<=YV_AZ?"az":"v
 function yvSatir(k){
  var hm=haftaMap()[id(k.id)],d=yvDurum(k),s=Number(k.stok)||0;
  return '<div class="kt-satir" role="button" tabindex="0" data-kt-yv="'+e([k.baslik,k.yazar,k.tur].join(" ").toLocaleLowerCase("tr-TR"))+'" onclick="soKitapDetay('+id(k.id)+')" onkeydown="if(event.key===\'Enter\')soKitapDetay('+id(k.id)+')">'+
-  kapak(k,"s")+'<div class="kt-satir-bilgi"><h3>'+e(k.baslik)+'</h3><p>'+e(k.yazar||"Bilinmiyor")+(yvYayinevleri().length>1?' · '+e(k.yayinevi_ad||""):'')+'</p>'+
+  kapak(k,"s")+'<div class="kt-satir-bilgi"><h3>'+e(k.baslik)+'</h3><p>'+e(k.yazar||"Bilinmiyor")+(benimYayinevleri().length>1?' · '+e(k.yayinevi_ad||""):'')+'</p>'+
   '<div class="kt-mini"><span class="kt-yvs-stok '+d+'">'+(d==="bitti"?"Stok bitti":"Stok "+e(sayi(s)))+'</span><span><b>'+e(sayi(k.satilan))+'</b> satış</span>'+
   (hm?'<span><b>'+e(sayi(hm.adet))+'</b> bu hafta</span>':'')+'<span>'+e(para(k.fiyat))+'</span></div></div>'+
   '<div class="kt-satir-eylem"><button type="button" class="kt-yvs-baski'+(d==="var"?" ikinci":"")+'" onclick="event.stopPropagation();soYvBaski('+id(k.id)+')">Yeni baskı</button></div></div>';
@@ -26707,7 +26730,6 @@ function gorunum(){
 }
 function ciz(){
  iskelet("Kitaplar ve yayınevleri",gorunum(),{geri:true});
- if(arama)window.soKitapFiltre(arama);
  if(yvAra&&sekme==="yayinevim")window.soKitapYvFiltreUygula();
  if(sekme==="kutuphane"){if(kutAra)window.soKutFiltre(kutAra);if(!kut)kutYukle();}
  sayacBaslat();
@@ -26726,18 +26748,23 @@ function sayacBaslat(){
 window.soKitapSekme=function(k){
  sekme=["vitrin","kutuphane","dosya","yayinevim","liste","yayinevi","imza"].indexOf(k)>=0?k:"vitrin";sekmeSecildi=true;
  try{sessionStorage.setItem("kt_sekme",sekme);}catch(_){}
+ katSon=KAT_ADIM;
  var g=document.getElementById("ktGovde");
  if(!g||!veri){ciz();return;}
  ciz();
  var ic=document.getElementById("icerik");if(ic)ic.scrollTop=0;
 };
 window.soKitapFiltre=function(q){
- arama=String(q||"");
- var a=arama.trim().toLocaleLowerCase("tr-TR"),n=0;
- document.querySelectorAll("#soKitapKatalog [data-kt-ara]").forEach(function(el){
-  var g=!a||el.getAttribute("data-kt-ara").indexOf(a)>=0;el.hidden=!g;el.style.display=g?"":"none";if(g)n++;
- });
- var b=document.getElementById("soKitapAraBos");if(b)b.hidden=n>0||!a;
+ arama=String(q||"");katSon=KAT_ADIM;clearTimeout(katZ);
+ katZ=setTimeout(function(){
+  var y=document.getElementById("soKitapKatalog"),d=document.getElementById("soKitapDevamYer"),b=document.getElementById("soKitapAraBos");if(!y||!kitapKur().l.length)return;
+  var l=katListe();y.innerHTML=l.slice(0,katSon).map(satirHtml).join("");if(d)d.innerHTML=katDevam(l);if(b)b.hidden=l.length>0;
+ },120);
+};
+window.soKitapDevam=function(){
+ var y=document.getElementById("soKitapKatalog"),d=document.getElementById("soKitapDevamYer");if(!y)return;
+ var l=katListe(),b=katSon;katSon+=KAT_ADIM;
+ y.insertAdjacentHTML("beforeend",l.slice(b,katSon).map(satirHtml).join(""));if(d)d.innerHTML=katDevam(l);
 };
 window.soKitapVitriniAc=async function(){
  var n=++istek;
@@ -35831,6 +35858,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     } catch (err) {
       akis.innerHTML = '<div class="shm-bos"><p>' + esc(hataYaz(err)) + '</p></div>'; var yb = $1('#yazbar'); if (yb) yb.remove(); return;
     }
+    if (!$1('.shk-dm') || !akis.isConnected || !$1('#dmMenu')) return; // oyuncu bu arada başka ekrana geçti
     $1('#dmMenu').onclick = function () { dmMenu(kad); };
     $1('#shkKart').onclick = function () { oyuncuKart(kad); };
     $1('#shkKim').onclick = function () { oyuncuKart(kad); };
@@ -38505,7 +38533,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var gomulu = !document.querySelector('#icerik .ms-ekran'), v = (gomulu ? S.gomulu : S.v) || {};
     var donem = gomulu || v.guncel ? null : v.donem;
     var p = id === 'bagimsiz' ? null : ((v.partiler || []).filter(function (x) { return x.id === id; })[0] || { id: id });
-    ekranAc(function () { return listeEkrani({ donem: donem, parti: id === 'bagimsiz' ? null : id, bagimsiz: id === 'bagimsiz', partiAd: id === 'bagimsiz' ? 'Bağımsız milletvekilleri' : p.ad, renk: p.renk }); });
+    ekranAc(function () { return listeEkrani({ donem: donem, parti: id === 'bagimsiz' ? null : id, bagimsiz: id === 'bagimsiz', partiAd: id === 'bagimsiz' ? 'Bağımsız milletvekilleri' : p.ad, renk: p ? p.renk : null }); });
   };
   window.msListe = function (donem) { ekranAc(function () { return listeEkrani({ donem: donem }); }); };
 
@@ -52784,7 +52812,7 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
   function iaAl(zorla) {
     if (!zorla && R.ia && Date.now() - R.iaZaman < 60000) return Promise.resolve(R.ia);
     if (R.okunuyor) return R.okunuyor;
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(null);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(null);
     R.okunuyor = API.rpc("ilk_adimlar").then(function (v) { iaGuncelle(v); return v; }).catch(function () { return null; }).then(function (v) { R.okunuyor = null; return v; });
     return R.okunuyor;
   }
@@ -52859,7 +52887,7 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
     else if (anahtar.indexOf("ipucu:") === 0) { R.yerel.ipucu = R.yerel.ipucu || {}; R.yerel.ipucu[anahtar.slice(6)] = 1; }
     else if (anahtar === "ipucu_sifirla") R.yerel = {};
     yerelYaz();
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(null);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(null);
     return API.rpc("rehber_isaretle", { p_anahtar: anahtar }).then(function (r) { if (R.ia && r) R.ia.rehber = r; return r; }).catch(function () { return null; });
   }
 
@@ -62680,7 +62708,7 @@ sar();setTimeout(sar,3400);
   function oku(ad, alan) {
     if (V[alan] && Date.now() - (V.z[alan] || 0) < 120000) return Promise.resolve(V[alan]);
     if (V.bekle[alan]) return V.bekle[alan];
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(V[alan]);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(V[alan]);
     V.bekle[alan] = API.rpc(ad).then(function (v) { if (v) { V[alan] = v; V.z[alan] = Date.now(); } return V[alan]; }).catch(function () { return V[alan]; }).then(function (v) { V.bekle[alan] = null; return v; });
     return V.bekle[alan];
   }
@@ -63299,7 +63327,7 @@ sar();setTimeout(sar,3400);
     if (!zorla && G.d && Date.now() - G.zaman < 60000) return Promise.resolve(G.d);
     // Zorla okumada süren eski istek beklenir, sonra YENİ istek atılır (eski yanıt ödül/ziyaret sonrası durumu ezmesin)
     if (G.okunuyor) return zorla ? G.okunuyor.then(function () { return durumAl(true); }) : G.okunuyor;
-    if (typeof API === 'undefined' || !API.rpc) return Promise.resolve(null);
+    if (typeof API === 'undefined' || !API || !API.rpc) return Promise.resolve(null);
     G.okunuyor = API.rpc('ogretici_durum').then(function (v) { G.d = v && typeof v === 'object' ? v : { aktif: false }; G.zaman = Date.now(); return G.d; })
       .catch(function () { G.d = G.d || { aktif: false }; G.zaman = Date.now(); return G.d; })
       .then(function (v) { G.okunuyor = null; return v; });
@@ -63322,7 +63350,7 @@ sar();setTimeout(sar,3400);
     var x = gorevBul(kod); if (!x || x.g.tur !== 'ziyaret') return;
     G.yapilan[kod] = 1; x.g.tamam = true;
     if (x.b.gorevler.every(function (g) { return g.tamam || !g.zorunlu; }) && !x.b.odul_alindi) x.b.hazir = true;
-    if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: kod }).catch(function () { delete G.yapilan[kod]; x.g.tamam = false; });
+    if (typeof API !== 'undefined' && API && API.rpc) API.rpc('ogretici_isaretle', { p_kod: kod }).catch(function () { delete G.yapilan[kod]; x.g.tamam = false; });
     setTimeout(function () { bildir('✓ Görev tamam: ' + x.g.ad + (x.b.hazir ? ' · Bölüm ödülün hazır!' : '')); }, 400);
   }
   var SEKME_ZIYARET = { meclis: 'meclis', devlet: 'devlet', harita: 'harita', adliye: 'adliye', dernek: 'dernek', hayat: 'hayat', ekonomi: 'ekonomi' };
@@ -63499,8 +63527,8 @@ sar();setTimeout(sar,3400);
     bolum: function (no) { G.secili = no; kartYenile(); },
     odulAl: odulAl,
     hesabimaGit: function () { hesabimaGit(); },
-    kartGizle: function () { if (G.d) G.d.gizli = true; kartYenile(); if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'gizle' }).catch(function () {}); bildir('Kart gizlendi. ? › Nasıl yapılır? ya da Gündem\'den yeniden açabilirsin.'); },
-    kartGoster: function () { if (G.d) G.d.gizli = false; kartYenile(); if (typeof API !== 'undefined' && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'goster' }).catch(function () {}); },
+    kartGizle: function () { if (G.d) G.d.gizli = true; kartYenile(); if (typeof API !== 'undefined' && API && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'gizle' }).catch(function () {}); bildir('Kart gizlendi. ? › Nasıl yapılır? ya da Gündem\'den yeniden açabilirsin.'); },
+    kartGoster: function () { if (G.d) G.d.gizli = false; kartYenile(); if (typeof API !== 'undefined' && API && API.rpc) API.rpc('ogretici_isaretle', { p_kod: 'goster' }).catch(function () {}); },
     durum: function () { return G.d; },
     yenile: function () { return durumAl(true).then(kartYenile); },
     _test: { bul: bul, ziyaret: ziyaret, TUR: TUR, GOSTER: GOSTER }
@@ -70232,7 +70260,7 @@ window.elektronikYerliAl=function(i){
   function durumAl(zorla) {
     if (S.istek) return S.istek;
     if (!zorla && S.d && Date.now() - S.at < 45000) return Promise.resolve(S.d);
-    if (typeof API === "undefined" || !API.rpc) return Promise.resolve(null);
+    if (typeof API === "undefined" || !API || !API.rpc) return Promise.resolve(null);
     var b = Date.now();
     S.istek = API.rpc("genel_anket_durum").then(function (v) {
       var son = Date.now(); if (v && v.simdi) S.fark = ms(v.simdi) - (b + son) / 2;
@@ -73119,7 +73147,7 @@ window.elektronikYerliAl=function(i){
     if (!hazir) { if (acilisDeneme < 60) setTimeout(acilis, 2500); return; }
     ozetAl(true);
   })();
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) ozetAl(false); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && typeof API !== 'undefined' && API && API.rpc) ozetAl(false); });
 
   /* ---------------------------------------------------------------- kartlar */
   function kisiSatir(k, unvan, boy) {
