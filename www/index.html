@@ -25,7 +25,7 @@ window.AYAR = {
   APP_STORE:   "https://apps.apple.com/",
   GOOGLE_PLAY: "https://play.google.com/store/apps"
 };
-window.UYGULAMA_SURUM = "2027.01.01-2";   // derleme sırasında SURUM dosyasından yazılır
+window.UYGULAMA_SURUM = "2027.01.01-3";   // derleme sırasında SURUM dosyasından yazılır
 </script>
 <script>/* 31.12.2026 (Ercan: "Düzelt yayına al") · HATA KAYDI, BÜTÜN EKRANLAR
    Bir ekran çökerse, düğme çalışmazsa, sunucu işlevi bozulursa ya da ekran 4 saniyeden uzun donarsa teknik nedeni
@@ -1903,6 +1903,8 @@ async function profilOlusturEkrani(){
   if (typeof sozlesmeKapisi === "function" && !(await sozlesmeKapisi())) return;
   let harita = [];
   try { harita = await API.rpc("harita"); } catch (_) {}
+  // 01.01.2027: kayıtların %14'ü bu formda kalıyordu. Yeni başvuruda ad soyad + il yeter; kullanıcı adı addan önerilir.
+  const kisaForm = !!(D.durum && D.durum.kayit_durumu);
   const hm = Object.fromEntries(harita.map(x => [x.id, x]));
   const mvOf = i => (hm[i.id] && +hm[i.id].mv) || i.mv;   // bu dönemin sandalye sayısı (Meclis oyuncu sayısına göre ölçeklenir)
   const oranBul = i => hm[i.id] && Number.isFinite(+hm[i.id].oyuncu) ? +hm[i.id].oyuncu / mvOf(i) : Infinity;
@@ -1910,21 +1912,32 @@ async function profilOlusturEkrani(){
   const iller = [...VERI.iller].sort((a, b) => oranBul(a) - oranBul(b) || a.ad.localeCompare(b.ad, "tr"));
   $("#app").innerHTML = `<div class="karsila" style="justify-content:flex-start">
     <h1 style="font-size:26px">Siyasete ilk adım</h1>
-    <p class="giris">Oyundaki adını ve siyaset yapacağın ili seç. İlini sonradan değiştirebilirsin (kanunla değişmediyse 30 günde bir, seçim dönemleri dışında).</p>
-    <div class="alan"><label>Kullanıcı adı (3-20 karakter, değiştirilemez)</label><input id="kad" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    ${D.durum && D.durum.kayit_durumu ? `<div class="alan"><label>Ad soyad (profilinde görünür; gerçekçi bir ad ve soyad yaz)</label><input id="adsoyad" maxlength="50" autocomplete="name" placeholder="Örn. Ayşe Demir"></div>
-    <div class="kart" style="border-left:3px solid var(--kirmizi,#c62828)"><b>Kayıt kuralı</b><div class="kucuk">Başvurun otomatik kontrolden geçer: uygun başvurular hemen açılır, diğerleri moderatör onayını bekler. Moderatörler ad soyadını sonradan da inceler; kurala uymayan ad değiştirilir. <b>Gerçek siyasetçilerin (ya da kamuoyunca bilinen gerçek kişilerin, örgüt liderlerinin) ad ve soyadını seçenlerin başvurusu reddedilir.</b> Reddedilirsen aynı e-posta ve şifreyle, farklı bir ad soyad yazarak yeniden başvurabilirsin.</div><div class="kucuk" id="kayitRed" style="margin-top:6px"></div></div>` : ""}
-    <div class="alan"><label>İlin</label><select id="il"><option value="">İl seç…</option>${iller.map(i => {
-      const h = hm[i.id];
-      return `<option value="${i.id}">${e(i.ad)} — ${mvOf(i)} MV · ${h ? e(h.oyuncu) : "?"} oyuncu · ${firsat(i)}</option>`;
-    }).join("")}</select></div>
-    <p class="kucuk">Fırsat illeri önce gösterilir. MV başına 1'den az oyuncu: yüksek fırsat; 1–4 arası: dengeli; 4 ve üzeri: yüksek rekabet. Bu oran seçilme garantisi değildir.</p>
+    <p class="giris">${kisaForm ? "İki bilgi yeter: oyundaki adın ve ilin." : "Oyundaki adını ve siyaset yapacağın ili seç."} İlini sonradan değiştirebilirsin.</p>
+    ${kisaForm ? "" : `<div class="alan"><label>Kullanıcı adı (3-20 karakter, değiştirilemez)</label><input id="kad" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`}
+    ${D.durum && D.durum.kayit_durumu ? `<div class="alan"><label>Oyundaki ad soyadın</label><input id="adsoyad" maxlength="50" autocomplete="name" placeholder="Örn. Ayşe Demir"></div>
+    <p class="kucuk" style="margin-top:-4px">Kendi adın olması gerekmez; gerçekçi olsun. <b>Gerçek siyasetçi ya da ünlü adı reddedilir.</b></p>
+    <div class="kucuk" id="kayitRed"></div>
+    <div id="kadOzet" class="kucuk" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span>Kullanıcı adın: <b id="kadYazi"></b></span><button type="button" id="kadAc" style="background:none;border:0;color:var(--ink2,#A895FF);font:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 6px">Değiştir</button></div>
+    <div class="alan" id="kadAlan"${kisaForm ? ' style="display:none"' : ""}><label>Kullanıcı adı (3-20 karakter, sonradan değişmez)</label><input id="kad" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div>` : ""}
+    <div class="alan"><label>İlin</label><select id="il"><option value="">İl seç…</option>${harita.length ? `<optgroup label="Seçilme şansı yüksek iller">${iller.filter(i => oranBul(i) < 4).slice(0, 5).map(i => `<option value="${i.id}">${e(i.ad)} · ${firsat(i)}</option>`).join("")}</optgroup>` : ""}<optgroup label="Bütün iller (A-Z)">${[...VERI.iller].sort((a, b) => a.ad.localeCompare(b.ad, "tr")).map(i => `<option value="${i.id}">${e(i.ad)}</option>`).join("")}</optgroup></select></div>
     <div class="kart" id="ilbilgi" style="margin-top:12px;display:none" aria-live="polite"></div>
     <div class="hata-metin" id="hata"></div>
     <button class="btn" id="tamam">Oyuna başla</button>
     <button class="btn ikinci" onclick="cikisYap()">Çıkış</button></div>`;
+  const KF = { elle: !kisaForm, ac(){ this.elle = true; if ($("#kadOzet")) $("#kadOzet").style.display = "none"; if ($("#kadAlan")) $("#kadAlan").style.display = ""; } };
+  if (kisaForm) {
+    const oner = () => { if (KF.elle || !$("#adsoyad")) return; const o = kadOner($("#adsoyad").value); $("#kad").value = o; $("#kadYazi").textContent = o; $("#kadOzet").style.display = o ? "flex" : "none"; };
+    $("#adsoyad").oninput = () => { oner(); kayitTaslak({ ad: $("#adsoyad").value }); };
+    $("#kadAc").onclick = () => { KF.ac(); $("#kad").focus(); };
+    // Hatırlatma için cihaz kaydı: izin zaten varsa sessizce; yoksa oyuncu adını yazınca sorulur (oyuna girince nasılsa sorulan izin)
+    PUSH.onKayitSessiz();
+    $("#adsoyad").onchange = () => { if ($("#adsoyad").value.trim().length > 3 && !KF.izin) { KF.izin = 1; PUSH.onKayit(); } };
+    const ts = kayitTaslak(); if (ts.ad) { $("#adsoyad").value = ts.ad; oner(); }
+    if (ts.il) setTimeout(() => { if ($("#il") && !$("#il").value) { $("#il").value = String(ts.il); $("#il").onchange && $("#il").onchange(); } }, 0);
+  }
   if (D.durum && D.durum.kayit_durumu) API.rpc("kayit_durumum").then(k => {
     if (!k || !k.gerekli) return;
+    if (k.kad || k.durum === "reddedildi" || k.ad_bekliyor) KF.ac();   // daha önce başvurmuş: eski tam form
     // 21.12.2026: moderatör ad soyadı ve kullanıcı adını ayrı ayrı reddedebilir; yalnız reddedilen yeniden istenir.
     D._adDuzelt = k.ad_bekliyor ? { ad: k.ad_gerek !== false, kad: !!k.kad_bekliyor } : null;
     if (k.kad && $("#kad") && !k.kad_bekliyor) $("#kad").value = k.kad;
@@ -1948,6 +1961,7 @@ async function profilOlusturEkrani(){
   }).catch(() => {});
   $("#il").onchange = () => {
     const id = +$("#il").value, kutu = $("#ilbilgi");
+    if (kisaForm) kayitTaslak({ il: id || null });
     if (!id) { kutu.style.display = "none"; return; }
     const i = VERI.iller.find(x => x.id === id), h = hm[id];
     const oran = oranBul(i);
@@ -1963,11 +1977,36 @@ async function profilOlusturEkrani(){
     if (D._adDuzelt && D._adDuzelt.kad && !kad) return h.textContent = "Yeni bir kullanıcı adı yaz.";
     if (onayli && !(D._adDuzelt && !D._adDuzelt.ad) && adsoyad.split(" ").length < 2) return h.textContent = "Adını ve soyadını birlikte yaz.";
     $("#tamam").disabled = true;
-    try { await oturumKaydet(); await API.rpc(onayli ? "kayit_basvuru_gonder" : "profil_olustur", onayli ? { p_kad: kad, p_il: il, p_ad_soyad: adsoyad } : { p_kad: kad, p_il: il }); await basla(); }
-    catch (err) { h.textContent = hataCevir(err.message); const b = $("#tamam"); if (b) b.disabled = false; }
+    try {
+      await oturumKaydet();
+      for (let n = 0, ad = kad; ; n++) {
+        try { await API.rpc(onayli ? "kayit_basvuru_gonder" : "profil_olustur", onayli ? { p_kad: ad, p_il: il, p_ad_soyad: adsoyad } : { p_kad: ad, p_il: il }); break; }
+        catch (err) {   // önerilen ad alınmışsa oyuncuya sormadan sonuna sayı eklenir
+          if (KF.elle || n >= 3 || !/kullanıcı adı alınmış/i.test(err.message || "")) throw err;
+          ad = kad.slice(0, 16) + String(Math.floor((n ? 100 : 10) + Math.random() * (n ? 900 : 90)));
+          $("#kad").value = ad; $("#kadYazi").textContent = ad;
+        }
+      }
+      kayitTaslak(null); await basla();
+    } catch (err) { if (/kullanıcı adı/i.test(err.message || "")) KF.ac(); h.textContent = hataCevir(err.message); const b = $("#tamam"); if (b) b.disabled = false; }
   };
 }
-async function cikisYap(){ await PUSH.cikis(); await API.cikis(); D.durum = null; karsilama(); }
+// Ad soyaddan kullanıcı adı önerisi: "Ayşe Demir" → ayse_demir
+function kadOner(ad){
+  const k = String(ad || "").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, c => ({ "ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u" }[c])).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20).replace(/_+$/, "");
+  return k.length >= 3 ? k : "";
+}
+// Yarım kalan kayıt formu telefonda durur (3 gün); geri dönen oyuncu baştan yazmaz. null: sil
+function kayitTaslak(v){
+  try {
+    if (v === null) return localStorage.removeItem("kayitTaslak"), {};
+    let t = JSON.parse(localStorage.getItem("kayitTaslak") || "{}") || {};
+    if (!t.z || Date.now() - t.z > 2592e5) t = {};
+    if (v) { t = Object.assign(t, v, { z: Date.now() }); localStorage.setItem("kayitTaslak", JSON.stringify(t)); }
+    return t;
+  } catch (_) { return {}; }
+}
+async function cikisYap(){ kayitTaslak(null); await PUSH.cikis(); await API.cikis(); D.durum = null; karsilama(); }
 
 /* =====================================================================
    5) GÜNDEM (ana ekran)
@@ -4411,6 +4450,11 @@ const PUSH = {
       const { token } = await FM.getToken();
       if (token) { await API.rpc("cihaz_kaydet", { p_token: token, p_platform: window.Capacitor.getPlatform() }); this.depo("push_token", token); }
     } catch (err) { console.warn("push", err); }
+  },
+  // 01.01.2027: kayıt formu açılınca, izin daha önce verilmişse soru çıkarmadan cihazı kaydeder (yarım kayıt hatırlatması için)
+  async onKayitSessiz(){
+    const FM = this.eklenti(); if (!FM || !FM.checkPermissions) return;
+    try { const i = await FM.checkPermissions(); if (i && i.receive === "granted") await this.onKayit(); } catch (_) {}
   },
   istenenKonular(){
     const p = D.durum.profil, a = p.bildirim_ayar || {}, k = ["duyuru"];
@@ -52607,7 +52651,72 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
     R.okunuyor = API.rpc("ilk_adimlar").then(function (v) { iaGuncelle(v); return v; }).catch(function () { return null; }).then(function (v) { R.okunuyor = null; return v; });
     return R.okunuyor;
   }
-  function iaGuncelle(v) { if (v && typeof v === "object") { R.ia = v; R.iaZaman = Date.now(); } }
+  function iaGuncelle(v) { if (v && typeof v === "object") { R.ia = yolSirala(v); R.iaZaman = Date.now(); } }
+
+  /* 01.01.2027 · TEK YOL: ilk saatte gidenlerin %91'i tanıtım turunu bitirmiş, %16'sı sohbete yazmıştı.
+     Uzun tanıtım yerine üç iş: sohbette merhaba, partileri incele, ilk iş. Bitene kadar kendiliğinden tur/ipucu açılmaz.
+     Hiçbir bölüm kilitlenmez; adımların tamamı sunucudaki ilk_adimlar'dan okunur, yeni istek türü yoktur. */
+  var YOL = ["sohbet", "parti", "ek_is"];
+  var YOL_AD = { sohbet: "Sohbette merhaba de", parti: "Partileri incele", ek_is: "İlk işini başlat" };
+  var YOL_NE = { sohbet: "Yüzlerce oyuncu orada. \"Selam, yeni geldim\" yazman yeter.", parti: "Kim ne savunuyor, bir bak. Katılmak zorunda değilsin.", ek_is: "Bir iş seç, başlat. 10 dakikada biter, ücreti kendiliğinden yatar." };
+  function yolSirala(v) {
+    if (!Array.isArray(v.adimlar)) return v;
+    var s = function (a) { var i = YOL.indexOf(a.kod); return i < 0 ? 9 : i; };
+    return Object.assign({}, v, { adimlar: v.adimlar.map(function (a, i) { return [a, i]; }).sort(function (x, y) { return s(x[0]) - s(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; }) });
+  }
+  function yolHesap(v) {   // yalnız ilk 48 saat, yalnız rehberin kendiliğinden açıldığı hesap
+    var k = v && v.katilim ? new Date(v.katilim).getTime() : 0;
+    return !!(v && v.yeni && v.otomatik && k && Date.now() - k < 1728e5);
+  }
+  function yolBiten(v) { return YOL.filter(function (k) { return ((v && v.adimlar) || []).some(function (a) { return a.kod === k && a.tamam; }); }); }
+  function yolAdimi(v) {
+    v = v || R.ia; if (!yolHesap(v) || (v.rehber || {}).kart_gizle) return null;
+    var b = yolBiten(v); for (var i = 0; i < YOL.length; i++) if (b.indexOf(YOL[i]) < 0) return (v.adimlar || []).filter(function (a) { return a.kod === YOL[i]; })[0] || null;
+    return null;
+  }
+  function yolListe(bitti) {
+    return '<div class="rh-yol">' + YOL.map(function (k, i) {
+      var t = bitti.indexOf(k) >= 0;
+      return '<div class="' + (t ? "t" : "") + '"><i>' + (t ? "✓" : i + 1) + "</i><span><b>" + esc(YOL_AD[k]) + "</b>" + (t ? "" : "<small>" + esc(YOL_NE[k]) + "</small>") + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function yolKarsila() {
+    var b = yolBiten(R.ia), dx = Dx(), p = (dx && dx.durum && dx.durum.profil) || {}, ad = String(p.ad_soyad || p.kad || "").split(" ")[0], a = yolAdimi();
+    R.karsilamaAcik = true;
+    var bitir = function (git) { R.karsilamaAcik = false; katmanKapat(); if (!karsilamaGoruldu()) isaretle("karsilama"); if (git && a) GIT[a.kod](); };
+    var k = katman('<div class="rh-ust"><span class="rh-etiket">Birkaç dakikalık başlangıç</span><button class="rh-atla" data-rh="atla">Atla</button></div><h3>Hoş geldin' + (ad ? " " + esc(ad) : "") + "</h3><p>Burada bot yok; her makamda gerçek bir oyuncu var. Üç küçük adımla aralarına katıl.</p>" +
+      yolListe(b) + '<button class="btn" data-rh="ileri">' + esc(a ? YOL_AD[a.kod] : "Başla") + "</button>", true, function () { bitir(false); });
+    k.querySelector('[data-rh="atla"]').onclick = function () { bitir(false); };
+    k.querySelector('[data-rh="ileri"]').onclick = function () { bitir(true); };
+  }
+  // Adım bitince, oyuncu o ekrandan ÇIKINCA bir kez sıradaki adımı gösterir (sohbetin ya da partinin ortasında pencere açılmaz)
+  function yolIlerle() {
+    var v = R.ia, b = yolBiten(v), eski = R.yolSayi; R.yolSayi = b.length;
+    if (eski == null || b.length <= eski || !yolHesap(v) || (v.rehber || {}).kart_gizle) return false;
+    var a = yolAdimi(v), d = (v && v.donus) || {}, yarin = +d.gun === 1 ? +d.gun2 : 0;
+    var kalan = (v.adimlar || []).filter(function (x) { return x.cekirdek !== false && !x.tamam; }).length;
+    var k = katman('<div class="rh-ust"><span class="rh-etiket">' + b.length + " / 3 tamam</span>" + '<button class="rh-atla" data-rh="atla">' + (a ? "Sonra" : "Kapat") + "</button></div><h3>" + (a ? "Güzel! Sıradaki adım" : "Başlangıcı tamamladın") + "</h3>" +
+      (a ? yolListe(b) + '<button class="btn" data-rh="ileri">' + esc(YOL_AD[a.kod]) + "</button>"
+        : "<p>" + (kalan && +v.odul > 0 && !v.odul_alindi ? "Başlangıç ödülün " + esc(tl(v.odul)) + " için " + kalan + " kısa adım kaldı. " : "") + (yarin > 0 ? "Yarın girince " + esc(tl(yarin)) + " ve 1 kıdem daha cüzdanına yatar." : "") + '</p><button class="btn" data-rh="ileri">' + (kalan ? "Kalan adımları gör" : "Devam et") + "</button>"), false);
+    k.querySelector('[data-rh="atla"]').onclick = katmanKapat;
+    k.querySelector('[data-rh="ileri"]').onclick = function () { katmanKapat(); if (a) GIT[a.kod](); else if (kalan) ilkAdimlaraGit(); };
+    return true;
+  }
+  var yolZ = 0, yolYer = null, yolT = null, yolKirli = false;
+  function yolIzle() {
+    var dx = Dx(); if (!dx || !yolHesap(R.ia)) return;
+    if (R.yolSayi == null) R.yolSayi = yolBiten(R.ia).length;
+    var yer = dx.sekme + ":" + ((dx.yigin && dx.yigin.length) || 0);
+    if (yer !== yolYer) { yolYer = yer; yolKirli = true; }
+    if (!yolKirli || R.yolSayi >= 3) return;
+    var gec = 4000 - (Date.now() - yolZ); if (gec > 0) { clearTimeout(yolT); yolT = setTimeout(yolIzle, gec + 50); return; }
+    yolKirli = false; yolZ = Date.now();
+    iaAl(true).then(function () {
+      var d2 = Dx(), derin = d2 && d2.yigin && d2.yigin.length;
+      if (derin || (d2 && (d2.sekme === "sohbet" || d2.sekme === "parti" || d2.sekme === "k_parti")) || document.getElementById("modal") || document.getElementById("rhKatman")) { yolKirli = true; clearTimeout(yolT); if (!derin) yolT = setTimeout(yolIzle, 8000); return; }
+      yolIlerle();
+    });
+  }
   function isaretle(anahtar) {
     if (anahtar === "karsilama") R.yerel.karsilama = 1;
     else if (anahtar.indexOf("ipucu:") === 0) { R.yerel.ipucu = R.yerel.ipucu || {}; R.yerel.ipucu[anahtar.slice(6)] = 1; }
@@ -52673,6 +52782,10 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
       ".rh-donus{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(52,201,138,.12);border:1px solid rgba(52,201,138,.35);font-size:14.5px;line-height:1.4}",
       ".rh-donus b{color:#7ff0bd}",
       ".rh-yeni-rozet{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.3px;line-height:1.5;vertical-align:1px;background:rgba(52,201,138,.16);color:#7ff0bd;border:1px solid rgba(52,201,138,.4)}",
+      ".rh-yol{display:flex;flex-direction:column;gap:14px;margin:4px 0 18px}.rh-yol>div{display:flex;gap:12px;align-items:flex-start}",
+      ".rh-yol i{flex:none;width:32px;height:32px;border-radius:99px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;background:var(--ink,#7B61FF);color:#fff}",
+      ".rh-yol .t i{background:#34c98a;color:#0E1530}.rh-yol b{display:block;font-size:17px;line-height:1.3;color:var(--txt,#EEF1F8);padding-top:4px}.rh-yol .t b{opacity:.6}",
+      ".rh-yol small{display:block;font-size:14.5px;line-height:1.4;color:var(--txt2,#C9D1E6);margin-top:2px}",
       "@media (prefers-reduced-motion:reduce){.rh-katman,.rh-pano,.rh-soru.yeni{animation:none}}"
     ].join("\n");
     document.head.appendChild(s);
@@ -52741,7 +52854,7 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
 
   /* ------------------------------------------------------------------ 2) İlk Adımlar kartı */
   function ilkAdimlarHtml(ia) {
-    iaGuncelle(ia);
+    iaGuncelle(ia); if (ia && typeof ia === "object") ia = R.ia;
     css();
     if (!ia || !ia.yeni || !Array.isArray(ia.adimlar) || !ia.adimlar.length) return "";
     var r = ia.rehber || {};
@@ -52750,7 +52863,7 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
       return '<div class="kart rh-gizli-not" id="rhIlk">İlk adımlar kartını gizledin. <button class="bag" style="background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:40px" onclick="REHBER.kartGoster()">Yeniden göster</button></div>';
     }
     var adimlar = ia.adimlar, n = adimlar.filter(function (a) { return a.tamam; }).length;
-    var siradaki = -1;
+    var siradaki = -1, ya = yolAdimi(ia); if (ya) siradaki = adimlar.indexOf(ya);
     adimlar.forEach(function (a, i) { if (siradaki < 0 && !a.tamam && (a.cekirdek !== false)) siradaki = i; });
     if (siradaki < 0) adimlar.forEach(function (a, i) { if (siradaki < 0 && !a.tamam) siradaki = i; });
     var odul = +ia.odul || 0;
@@ -52903,7 +53016,8 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
       if (!ia || !ia.yeni || !ia.otomatik) return;
       if (document.getElementById("rhKatman") || document.getElementById("modal") || R.karsilamaAcik) return;
       var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
-      if (!karsilamaGoruldu()) { if (!R.gosterilen.karsilama) { R.gosterilen.karsilama = 1; karsilamaAc(false); } return; }
+      if (!karsilamaGoruldu()) { if (!R.gosterilen.karsilama) { R.gosterilen.karsilama = 1; if (yolAdimi(ia)) yolKarsila(); else karsilamaAc(false); } return; }
+      if (yolAdimi(ia)) return;   // üç adım bitene kadar başka tanıtım açılmaz
       // Gündem'i karşılama zaten anlatıyor; orada ipucu kendiliğinden açılmaz (? düğmesi yine çalışır)
       var k = anaEkranAnahtari();
       // 04.12.2026: ışıklı karşılaması olan ekranlarda (Devlet, Ekonomi, Sohbet) yazılı ipucu yerine tur açılır
@@ -52914,7 +53028,7 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
 
   /* ------------------------------------------------------------------ Kurulum */
   function cizimSonrasi() {
-    try { soruEkle(); kartiYerlestir(); } catch (_) {}
+    try { soruEkle(); kartiYerlestir(); yolIzle(); } catch (_) {}
     var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
     if (!R.ia && !R.okunuyor) iaAl().then(function () { soruGuncelle(); otomatikKontrol(); });
     else otomatikKontrol();
@@ -52936,6 +53050,7 @@ Yönetim, kurala aykırı bir adı değiştirebilir veya değiştirilmesini iste
     ipucu: function (k) { ipucuAc(k || anaEkranAnahtari() || "gundem", false); },
     sifirla: function () { R.gosterilen = {}; return isaretle("ipucu_sifirla"); },
     durum: function () { return R.ia; },
+    sirala: yolSirala, yolAdimi: yolAdimi, yolHesap: function () { return yolHesap(R.ia); },
     isaretle: function (a) { return isaretle(a); }, goruldu: function (k) { return ipucuGoruldu(k); }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
@@ -62978,7 +63093,9 @@ sar();setTimeout(sar,3400);
   }
   function mesgul() { return !!(ISIK || document.getElementById('rhKatman') || document.getElementById('modal')); }
   // rehber.js çağırır: bu ana sekme için ışıklı karşılama var mı, açıldı mı?
+  function yolda() { try { return !!(window.REHBER && REHBER.yolAdimi && REHBER.yolAdimi()); } catch (_) { return false; } }   // 01.01.2027: tek yol bitene kadar tur açılmaz
   function otoEkran(k) {
+    if (yolda()) return true;
     var ad = EKRAN_TUR[k]; if (!ad || ad === 'ana') return false;
     if (turGoruldu(ad)) { return true; }   // tur görüldüyse yazılı ipucu da açılmasın
     if (!yeniHesap() || mesgul()) return false;
@@ -62988,6 +63105,7 @@ sar();setTimeout(sar,3400);
   var otoAnaDenendi = false;
   function otoAna() {
     if (otoAnaDenendi || turGoruldu('ana') || !yeniHesap() || mesgul()) return;
+    if (window.REHBER && REHBER.yolHesap && REHBER.yolHesap()) return;   // yeni hesapta uzun tur yalnız istenince ("Ekranı tanıt")
     var R = window.REHBER, ia = R && R.durum ? R.durum() : null;
     if (!ia || !(ia.rehber && ia.rehber.karsilama)) return;   // önce 4 kartlık karşılama
     var dx = Dx(); if (!dx || dx.sekme !== 'gundem' || (dx.yigin && dx.yigin.length)) return;
@@ -62998,7 +63116,7 @@ sar();setTimeout(sar,3400);
   var menuDenendi = false;
   function otoMenu() {
     if (menuDenendi || !menuAcik()) return;
-    if (turGoruldu('menu') || !yeniHesap() || ISIK) return;
+    if (turGoruldu('menu') || !yeniHesap() || ISIK || yolda()) return;
     menuDenendi = true;
     setTimeout(function () { if (menuAcik() && !ISIK) tur('menu'); }, 450);
   }
@@ -63946,6 +64064,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
     ['youtube', 'YouTube'], ['x', 'X (Twitter)'], ['discord', 'Discord'], ['reklam', 'Bir reklamda gördüm'], ['eski_oyun', 'Seçim Simülasyonu oyunundan'], ['diger', 'Başka bir yerden']];
   function kaynakSor() {
     if (T.soruldu || T.yok) return;
+    try { if (window.REHBER && REHBER.yolAdimi && REHBER.yolAdimi()) return; } catch (_) {}   // ilk üç adım bölünmesin
     var d = window.MGZ && MGZ.durum;
     if (!d || d.kaynak_sor !== true) return;
     if (document.getElementById('modal') || document.querySelector('.tur-arka,.ogretici,.rehber-kart')) return; // başka pencere ya da öğretici açıkken bölme
@@ -67506,12 +67625,12 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
     var ia = B.ia || (window.REHBER && REHBER.durum ? REHBER.durum() : null);
     if (ia && ia.yeni && !(ia.bitti && !ia.odul_hazir) && Date.now() - B.iaZ > 20000) {
       B.iaZ = Date.now();
-      api.rpc('ilk_adimlar').then(function (v) { if (v && typeof v === 'object') { B.ia = v; serit(); levhalar(); navTaze(); } }, function () {});
+      api.rpc('ilk_adimlar').then(function (v) { if (v && typeof v === 'object') { B.ia = window.REHBER && REHBER.sirala ? REHBER.sirala(v) : v; serit(); levhalar(); navTaze(); } }, function () {});
     }
   }
   function navTaze() { var nav = document.querySelector('#app>nav.md-nav'); if (!nav || nav._mdT) return; nav._mdT = 1; try { navKur(nav); } finally { nav._mdT = 0; } }
   function ia() { var v = B.ia || (window.REHBER && REHBER.durum ? REHBER.durum() : null); return v && v.yeni && Array.isArray(v.adimlar) && v.adimlar.length && !(v.bitti && !v.odul_hazir) && !((v.rehber || {}).kart_gizle && !v.odul_hazir) ? v : null; }
-  function siradaki(v) { var i, l = v.adimlar; for (i = 0; i < l.length; i++) if (!l[i].tamam && l[i].cekirdek !== false) return l[i]; for (i = 0; i < l.length; i++) if (!l[i].tamam) return l[i]; return null; }
+  function siradaki(v) { var y = window.REHBER && REHBER.yolAdimi ? REHBER.yolAdimi(v) : null; if (y) return y; var i, l = v.adimlar; for (i = 0; i < l.length; i++) if (!l[i].tamam && l[i].cekirdek !== false) return l[i]; for (i = 0; i < l.length; i++) if (!l[i].tamam) return l[i]; return null; }
   var ADIM_YER = { maas: 'ben', kimlik: 'ben', sohbet: 'sohbet', parti: 'parti', ek_is: 'ben', anket: 'secim', oy: 'secim' };
   function hedefBolum() { var v = ia(); if (!v || v.odul_hazir || (Dx() || {})._secimRozet === 'canli') return null; var a = siradaki(v); return a && ADIM_YER[a.kod] || null; }
   function kalan(x) { var dk = Math.max(0, Math.round((new Date(x).getTime() - Date.now()) / 60000)); return dk < 60 ? dk + ' dakika' : dk < 2880 ? Math.floor(dk / 60) + ' saat' : Math.floor(dk / 1440) + ' gün'; }
@@ -76483,7 +76602,7 @@ window.makamDosyaSec=async function(id,secim){
     durumAl(false).then(function (d) {
       if (!d || !d.var || !d.goster) { S.otoBitti = true; return; }
       var p = D.durum.profil, karsilandi = !window.REHBER || !!(p.rehber && p.rehber.karsilama);
-      if (!karsilandi || el("modal") || el("rhKatman") || document.hidden) { if (S.deneme < 90) setTimeout(otoDene, 4000); return; }
+      if (!karsilandi || (window.REHBER && REHBER.yolAdimi && REHBER.yolAdimi()) || el("modal") || el("rhKatman") || document.hidden) { if (S.deneme < 90) setTimeout(otoDene, 4000); return; }
       S.otoBitti = true;
       pencere(-2);
       // "Bir kez" kuralı: pencere açıldığı anda işaretlenir; oyuncu kapatsa da bir daha kendiliğinden gelmez.
