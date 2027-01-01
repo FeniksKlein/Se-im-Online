@@ -5,13 +5,17 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 · 2027.01.01-15 · KARTLA ÖDEME (POS) ÇALIŞIYOR, YÖNETİM HEDİYELERİ SEKMESİ KALKTI (Ercan: "Düzelt", "Kaldır")
+- `public.kart_pos_yanit`: kullanılmayan `durum` değişkeni sütun adıyla çakışıyordu (42702); onay da ret de hata veriyordu. Değişken kalktı, ödeme kuralı aynı (%2 komisyon POS bankasına). Canlıda geri alınan denemede onay, ret ve ikinci kez ödeyememe görüldü. Kaynak: `sql/131_banka_pos_yuzde_2.sql`.
+- Ekonomi › Şeffaflık: "Yönetim hediyeleri" sekmesi yalnız yöneticide görünür; oyuncu yalnız parti kasa defterlerini görür. Test: `guvenlik_arayuz.js`.
+
 ## 01.01.2027 · 2027.01.01-14 · HATA LİSTESİNDEN DÜZELTMELER (Ercan, 31.12.2026: "Evet")
 - **Kaynak:** `oyun.istemci_hata`, ilk 21 saat (187 kayıt). Sorgu 31.12.2026-23 notunda.
 - **Donma:** Kitaplar ve Yeni Ekonomi › Kitap ekranı 1.874 kitabı birden çiziyordu (yavaş telefonda 4 sn). Artık 40'ar 40'ar, "Daha fazla göster"; arama bütün katalogda. YENİ LİSTE EKRANLARINDA BÜTÜN SATIRLARI BİRDEN ÇİZME.
 - **Yatırım Borsası:** `piyasa.js` tanımsız `bildir()` çağırıyordu: emir gerçekleşiyor, sonuç ve hata yazısı çıkmıyordu. `toast()` oldu.
 - **Küçük çökmeler:** API hazır değilken öne dönüş (`genel_anket`, `rehber`, `ogretici`, `yardim_merkezi`, `randevu`); özel mesaj, Hayat ve oy pusulası açılırken ekrandan çıkma; oturum kapanırken Gündem; "Bağımsız milletvekilleri" listesi. `API` başta `null`'dır: `typeof API` yetmez, `API && API.rpc` bak.
 - **Sunucu:** `sql/zz_20270101_hata_duzeltmeleri.sql` (bitmiş imza günlerinin son 12'si, 744 KB → 37 KB; Ticaret Odası kayıt çakışması).
-- **Ercan'a soruldu, YAPILMADI:** `kart_pos_yanit` bozuk (`durum` adı hem değişken hem sütun, 42702): kartla ödeme isteği ne onaylanıyor ne reddediliyor, 18 istek bekliyor. Şeffaflık › Yönetim hediyeleri sekmesi "herkese açık" diyor ama `yonetim_hediyeleri` yalnız yöneticiye açık.
+- **Ercan'a soruldu:** kartla ödeme ve Yönetim hediyeleri sekmesi, -15'te yapıldı.
 - **Test:** `hata_duzeltme_arayuz.js` (donma süresini de ölçer), `hata_kaydi_arayuz.js`, `devir_teslim_arayuz.js`, `kitap_dosya_arayuz.js` TAMAM.
 
 ## 01.01.2027 · 2027.01.01-13 · PARTİ ARABALARI

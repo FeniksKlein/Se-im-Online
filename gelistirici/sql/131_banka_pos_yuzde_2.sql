@@ -224,7 +224,7 @@ CREATE OR REPLACE FUNCTION public.kart_pos_yanit(p_pos bigint, p_kart bigint DEF
  SET search_path TO ''
 AS $function$
 declare t oyun.kart_pos_talepleri; pos oyun.sirket_pos; res jsonb;
- fee numeric(18,2); net numeric(18,2); durum text;
+ fee numeric(18,2); net numeric(18,2); /*pos_durum_20270101*/
 begin
  if auth.uid() is null then raise exception 'Oturum acilmasi gerekli';end if;
  select * into t from oyun.kart_pos_talepleri where id=p_pos

@@ -62,9 +62,13 @@ const shot = process.argv[2];
       await page.evaluate(() => { GV.sekme = 'parti'; GV.parti = null; ekranAc(seffaflikEkrani); }); await page.waitForSelector('.pz-grid');
       let t = await sec('#icerik').textContent(); assert.match(t, /Kasa defteri/); assert.match(t, /30 günde çıkan/);
       await tasmaYok('defter'); await foto('seffaflik_defter');
+      // 01.01.2027: Yönetim hediyeleri yalnız yöneticide
+      await page.evaluate(() => { window._yon = D.durum.profil.yonetici; D.durum.profil.yonetici = false; GV.sekme = 'hediye'; return seffaflikEkrani(); }); await page.waitForSelector('.pz-grid');
+      t = await sec('#icerik').textContent(); assert.doesNotMatch(t, /hediye/i); assert.equal(await page.locator('#icerik .segment').count(), 0); await foto('seffaflik_oyuncu');
+      await page.evaluate(() => { D.durum.profil.yonetici = true; return seffaflikEkrani(); }); await page.waitForSelector('#icerik .segment');
       await tik('.segment button:nth-child(2)'); await page.waitForTimeout(150);
       t = await sec('#icerik').textContent(); assert.match(t, /Yönetimin dağıttığı para/); assert.match(t, /el koyma/i);
-      await foto('seffaflik_hediye');
+      await foto('seffaflik_hediye'); await page.evaluate(() => { D.durum.profil.yonetici = window._yon; });
 
       await page.evaluate(() => { GV.masakDurum = 'yeni'; ekranAc(masakEkrani); }); await page.waitForSelector('.segment');
       t = await sec('#icerik').textContent(); assert.match(t, /Şüpheli işlem incelemesi/);
