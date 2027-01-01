@@ -288,6 +288,7 @@ window.sirketTekSirketEkrani=async function(id,tab){
       action('Mutfakta ürün hazırlama','sirketPortfoyMutfak('+id+')','altin'):
       action('Gelişmiş toptan alış ve satış','sirketPortfoyTedarik('+id+')','altin')):'')+
      (company?.tur==='sigorta'?action('Sigorta poliçeleri ve hasarlar','ekranAc(sigortaIsletmeEkrani)','altin'):'')+
+     (s.sektor==='arac_kiralama'&&window.ARB&&ARB.acik()?action('Filoyu yönet: araba al, kira belirle, sat','ARB.ac({filo:'+id+'})','altin'):'')+
      (['akaryakit','yapi_market','elektronik_magaza','tekstil_magaza','mobilya_magaza','oto_galeri'].includes(s.sektor)?
       action(s.sektor==='oto_galeri'?'Arabalar: stok, fiyat ve sipariş':'Stok al, NPC müşteriye sat','ekranAc(()=>npcIsletmeEkrani('+id+'))','altin'):'')+
      (s.sektor==='elektronik_magaza'&&typeof window.elektronikYerliEkrani==='function'?

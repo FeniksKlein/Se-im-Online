@@ -68,7 +68,7 @@
       ["⚖️","Yüksek Mahkeme","Yargıçlar ve yargı yönetimi","soMenuSec('adliye','mahkeme')","mahkeme hakim"]
     ],
     ekonomi:[
-      ["🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket, gazete, TV ve dergi ilanları","soMenuGit('ilanMeydaniEkrani')","ilan sahibinden satılık ev daire konut dükkan işyeri arsa tapu emlak gazete tv televizyon kanalı dergi şirket hisse teklif pazarlık vitrin"],
+      ["🪧","İlan Meydanı","Satılık ev, araba, dükkân, arsa, şirket, gazete, TV ve dergi ilanları","soMenuGit('ilanMeydaniEkrani')","ilan sahibinden satılık ev daire konut dükkan işyeri arsa tapu emlak gazete tv televizyon kanalı dergi şirket hisse teklif pazarlık vitrin"],
       ["📝","İlan ver","Evini, dükkânını, şirketini ya da hisseni sat","ilanVerEkrani()","ilan ver sat satış satmak öne çıkar"],
       ["🔨","Müzayede Evi","Koleksiyon eserlerine pey ver, açık artırmayla al ve sat","soMenuGit('muzayedeEkrani')","müzayede açık artırma pey koleksiyon tablo sikke pul antika saat mücevher halı klasik otomobil eser"],
       ["🏛️","Ticaret Odası","İl odası ve Odalar Birliği: aidat, başkanlık seçimi, icraatlar","soMenuGit('ticaretOdasiEkrani')","ticaret odası oda odalar birliği aidat oda başkanı seçim şirket oyu fuar destek fonu"],
@@ -527,7 +527,7 @@
       eTile("➕","Şirket kur","Yeni şirket kuruluşu","soMenuGit('sirketKurulumFormuAc')",true),
       // 10.12.2026 (Ercan): Ticaret Odası ve Para gönder buradan kaldırıldı — üstteki Ticaret Odası kartında ve Mobil Şube'de var
       (typeof window.isciSendikaEkrani==="function"?eTile("✊","İşçi sendikaları","Zam, grev, miting, uzlaşma","soMenuGit('isciSendikaEkrani')"):""),
-      eTile("🪧","İlan Meydanı","Satılık ev, dükkân, arsa, şirket, gazete, TV ve dergi","soMenuGit('ilanMeydaniEkrani')"),
+      eTile("🪧","İlan Meydanı","Satılık ev, araba, dükkân, arsa, şirket, gazete, TV ve dergi","soMenuGit('ilanMeydaniEkrani')"),
       eTile("🔨","Müzayede Evi","Koleksiyon eserlerine pey ver","soMenuGit('muzayedeEkrani')"),
       (window.DVS&&DVS.acik()?eTile("🏛️","Devlet Satışı","Sahipsiz kalan şirketler açık artırmada","soMenuGit('devletSatisEkrani')"):""),
       eTile("🤝","Ortaklık işlemleri","Davetler, ortaklık, hisse devri","soMenuGit('ortaklikEkrani')"),
@@ -541,7 +541,7 @@
     // 10.12.2026 (Ercan): Mobil Şube üstteki kartta (ekonomiHero) tek; "Hemen işlem yap" en üste; Ekonomik Denge, Fiyat Tarifesi,
     // Piyasa panosu ve Ticaret Odası kartları küçültülüp onun altındaki "Göstergeler ve haklar" ızgarasına toplanır (ekoOzetYerlestir).
     var ozet='<section class="so-eko-ozet"><div class="so-econ-section-head"><h3>Göstergeler ve haklar</h3><small>Dokun, ayrıntısı açılsın</small></div><div class="so-eko-ozet-grid" id="soEkoOzetGrid"></div></section>';
-    return '<div class="so-econ-overview">'+(window.CRS?CRS.kart():'')+islemler+ozet+yonet+durum+gosterge+'</div>';
+    return '<div class="so-econ-overview">'+(window.CRS?CRS.kart():'')+(window.ARB&&ARB.kart?ARB.kart():'')+islemler+ozet+yonet+durum+gosterge+'</div>';
   }
   function bankalarGenel(){
     return mobilSubeOneCikar(true)

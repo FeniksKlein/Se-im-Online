@@ -15,7 +15,7 @@ const sectors=[
 ['teknoloji','Teknoloji'],['insaat','İnşaat / Müteahhitlik'],['medya','Medya ve Yayıncılık'],
 ['akaryakit','Akaryakıt İstasyonu'],['market','Market Zinciri'],['turizm','Turizm / Otelcilik'],
 ['lojistik','Kargo / Lojistik'],['enerji','Enerji Santrali'],['ulasim','Ulaşım Firması'],
-['oto_galeri','Otomobil Galerisi'],['oto_servis','Oto Servis'],['elektronik_magaza','Elektronik Mağazası'],
+['oto_galeri','Otomobil Galerisi'],['arac_kiralama','Araç Kiralama Şirketi'],['oto_servis','Oto Servis'],['elektronik_magaza','Elektronik Mağazası'],
 ['tekstil_magaza','Giyim Mağazası'],['mobilya_magaza','Mobilya Mağazası'],
 ['yapi_market','Yapı Market'],['e_ticaret','E-Ticaret Şirketi'],
 ['geri_donusum','Geri Dönüşüm'],['danismanlik','Danışmanlık Ofisi'],

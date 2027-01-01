@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 · 2027.01.01-11 · OTOMOTİV MENÜSÜ
+- Arabalar Çarşı'dan çıktı: Ekonomi › Otomotiv (`ARB.ac({oto:1})`, www/araba.js). Üç bölüm: sıfır araç bayileri, 2. el pazarı, araç kiralama; altında Garajım ve kendi bayin/filon. `ARB.ac({filo:id})`, `{el2:1}`, `{kira:1}`, `{bayi:id}`.
+- Sunucu: sql/zz_20270101_otomotiv.sql (canlıda). Kurallar dosyanın başında. 2. el ilanları İlan Meydanı'nın kendisi (varlik `arac`, kategori `otomobil`); ilan formu, teklif, düzenleme ilan_meydani.js'te.
+- Yeni şirket türü `arac_kiralama` (en az 500.000 ₺). Yapay geliri yok; npc_kar_dagitim_tick 20.00'de dağıtır, yıpranma payı kasada kalır.
+- Değer: ilk satış −%8, günde −%0,3, ziyaret başına −%0,05. 2. el bandı %80–105, günlük kira %0,8–2,5. Oranlar oyun.plk_ayar'da.
+- Ziyaret arabası seçilir (oyun.plk_secim, carsi_binek_sec). Makam aracı ve arabada kırmızı plaka: cb, cb_yardimcisi, bakan, mv, bel (oyun.oto_makamli). Model `makam` = Başkent, bayilerde 2.400.000 ₺, yalnız siyah.
+- Sınama: test/araba_kur.sh · otomotiv_sunucu.js · otomotiv_arayuz.js.
+
 ## 01.01.2027 — 2027.01.01-10 · GALERİDEN KİRALAMA KALDIRILDI (Ercan: "Kiralamayı galeriler değil kiralama şirketleri yapacak, kiralama varsa yayında kaldır sadece 0 araç satışı olsun")
 - Modül `araba_kira` = kapalı; sunucu kiralamayı reddeder, ekranlarda kiralama yazısı ve düğmesi yok. Kapatınca kiralık araba yoktu. Galeri yalnız sıfır araba satar.
 - **İleride (ayrı iş, tasarımı konuşulmadı):** kiralama şirketi türü. Kira altyapısı hazır duruyor: `plk_galeri_al(p_gun)`, `crs_arac.kira_bitis`, `plk_bayi_tick`.

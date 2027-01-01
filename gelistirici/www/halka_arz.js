@@ -3,7 +3,7 @@
 const HA_SEKTOR={tarim:"Tarım",sanayi:"Sanayi",teknoloji:"Teknoloji",ticaret:"Ticaret",insaat:"İnşaat",medya:"Medya",banka:"Banka",
  market:"Market",enerji:"Enerji",ozel_hastane:"Özel hastane",ozel_okul:"Özel okul",ulasim:"Ulaşım",turizm:"Turizm",lojistik:"Lojistik",
  oto_servis:"Oto servis",danismanlik:"Danışmanlık",e_ticaret:"E-ticaret",geri_donusum:"Geri dönüşüm",ajans:"Ajans",
- akaryakit:"Akaryakıt",yapi_market:"Yapı market",elektronik_magaza:"Elektronik",tekstil_magaza:"Giyim",mobilya_magaza:"Mobilya",oto_galeri:"Oto galeri"};
+ akaryakit:"Akaryakıt",yapi_market:"Yapı market",elektronik_magaza:"Elektronik",tekstil_magaza:"Giyim",mobilya_magaza:"Mobilya",oto_galeri:"Oto galeri",arac_kiralama:"Araç kiralama"};
 const HA_KURAL_VARSAYILAN={spk_saat:3,kilit_gun:7,soguma_tamam_gun:3,soguma_iptal_saat:24,min_faaliyet_gun:3,ilk_arz_min_pay:10,en_cok_pay:49,
  en_az_talep:1000,en_az_buyukluk:10000,spk_ucret:0.2,borsa_ucret:0.1,araci_komisyon:1.5,masraf_toplam:1.8};
 let _ha=null,_haListe=[],_haIstek=0,_haZaman=null;

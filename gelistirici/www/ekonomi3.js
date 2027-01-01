@@ -207,7 +207,7 @@
     const t = k.tahmin, bol = k.bolge || {}, gunler = k.gunler || [];
     const yon = !!k.yonetici_mi && k.aktif;
     // 23.12.2026 (#3329): bu mağazalar stok alıp halka satar; fiyat/kalite/reklam/marka ayarı satışlarını etkilemez
-    const npcMag = ["oto_galeri", "akaryakit", "elektronik_magaza", "mobilya_magaza", "tekstil_magaza", "yapi_market"].includes(k.sektor);
+    const npcMag = ["oto_galeri", "arac_kiralama", "akaryakit", "elektronik_magaza", "mobilya_magaza", "tekstil_magaza", "yapi_market"].includes(k.sektor);
     const dolu = t ? Math.min(100, n(t.talep) / Math.max(1, n(t.kapasite)) * 100) : 0;
     const acikKurul = (k.kurullar || []).filter(x => x.durum === "acik");
     const kapali = (k.kurullar || []).filter(x => x.durum !== "acik");

@@ -62,6 +62,7 @@
     ara: ["Oyuncu ara", function () { var f = fn("oyuncuAramaAc"); if (f) f(); else sekme("sohbet"); }],
     karakter: ["Makamım ve profilimi aç", function () { if (window.KRKE) KRKE.ac("hub"); else sekme("ben"); }],
     giyin: ["Giyin Kuşan'ı aç", function () { if (window.KRKE) KRKE.ac("magaza"); else sekme("ben"); }],
+    otomotiv: ["Otomotiv'i aç", function () { if (window.ARB && ARB.acik()) ARB.ac({ oto: 1 }); else sekme("ekonomi"); }],
     carsi: ["Çarşı'yı aç", function () { if (window.CRS && CRS.acik()) CRS.ac(); else sekme("ekonomi"); }],
     cicekci: ["Çiçekçi'yi aç", function () { if (window.CCK && CCK.acik()) CCK.ac(); else sekme("k_toplum"); }],
     makamodalari: ["Makam odalarını gez", function () { if (window.MKO && MKO.acik()) MKO.ac("bakan"); else sekme("k_devlet"); }],
@@ -147,14 +148,26 @@
   ], "Hesabım › Makamım ve profilim", "karakter", "envanter dolap gardırop eşya çiçek çelenk gelen makam profil nasıl görünüyorum", ["ben"], "makamodasi");
   }
   if (window.CRS ? CRS.acik() : true) {   // 30.12.2026: Çarşı (carsi.js)
-  if (window.ARB && ARB.acik()) S("araba", "para", "Araba ve plaka nasıl alınır, plaka nasıl takılır?", [
-    "Ekonomi › Çarşı › Araç bölümünden modelini, rengini ve galerini seç. Galerilerin fiyatı farklıdır, en ucuzu üstte durur. Garajda en çok 3 araba durur.",
+  if (window.ARB && ARB.acik()) { S("araba", "para", "Araba nasıl alınır, satılır ve kiralanır?", [
+    "Ekonomi › Otomotiv menüsünde üç bölüm var: sıfır araç bayileri, 2. el pazarı ve araç kiralama. Garajında en çok 3 araba durur.",
+    "Sıfır arabayı bayiden alırsın. Bayilerin fiyatı farklıdır, en ucuzu üstte durur. Her hafta araba bedelinin %1'i vergi ve bakım olarak kesilir.",
+    "Kiralık arabayı 1 ile 7 gün arası kiralarsın, para peşin alınır. Süre boyunca makamlara onunla gidersin. Vergi ve bakımını şirket öder, süre bitince araba şirkete döner.",
+    "Arabanı satmak için Garajım'da Sat'a bas. 2. el pazarında başlığını ve fiyatını yazıp ilan verebilir ya da hemen elden çıkarabilirsin. İlan İlan Meydanı'nda da görünür.",
+    "Arabanın değeri alınınca %8, sonra her gün binde 3, her makam ziyaretinde on binde 5 düşer. 2. el fiyatı bu değerin %80'i ile %105'i arasında olur. Satıştan %3 noter kesilir.",
+    "Makam ziyaretine hangi arabanla gideceğini Garajım'dan seçersin. Makam aracı Cumhurbaşkanı, yardımcıları, bakanlar, milletvekilleri ve belediye başkanlarına verilir; onlar da isterse kendi arabasıyla gider. Makam aracının modeli Başkent, bayilerden herkese satılır.",
+    "Plaka satılmaz, satıcıda kalır. Alıcının boşta plakası varsa yeni arabasına kendiliğinden takılır."
+  ], "Ekonomi › Otomotiv", "otomotiv", "araba araç otomobil otomotiv sıfır ikinci el 2. el kirala kiralık garaj sat vergi bakım borç değer ziyaret", ["ekonomi"], "sirketlerim");
+  S("arabaisi", "para", "Oto galeri ve araç kiralama şirketi nasıl çalışır?", [
+    "Oto galeri sıfır arabayı sabit fiyattan alır, satış fiyatını kendisi belirler. Yapay müşteri araba almaz, yalnız oyunculara satarsın. Otomatik sipariş, stok azalınca senin yerine alır.",
+    "Araç kiralama şirketini Otomotiv'den kurarsın. Şirket kasasıyla bayiden ya da 2. elden araba alırsın; filonda en çok 50 araba olur.",
+    "Günlük kirayı sen yazarsın: arabanın o günkü değerinin binde 8'i ile %2,5'i arasında. Değer düştükçe tavan da düşer.",
+    "Kira peşin kasana girer. İçindeki yıpranma payı yeni araba almak için kasada ayrılır, kalan kâr her akşam 20.00'de ortaklara dağıtılır.",
+    "Eskiyen arabayı 2. el pazarında satabilirsin. Kendi şirketinden araba alamaz ve kiralayamazsın."
+  ], "Ekonomi › Otomotiv", "otomotiv", "oto galeri bayi araç kiralama şirketi rent a car filo kira yıpranma kâr sipariş stok", ["ekonomi"], "sirketlerim");
+  S("plaka", "para", "Plaka nasıl alınır, nasıl takılır?", [
     "Plaka Mağaza'dan alınır. Araban varsa kendiliğinden takılır, yoksa araba alınca takılır. Sohbette de adının yanında yazar.",
-    "Garajım'da plakayı arabadan çıkarabilir, başka arabana takabilirsin. Bir arabada tek plaka olur. Plakan yoksa araban plakasız görünür.",
-    "Her hafta araba bedelinin %1'i vergi ve bakım olarak kesilir. Ödenemezse borç birikir; borç kapanana kadar o araba makama gelmez.",
-    "Arabanı istediğinde geri satarsın: ödediğin ile tavsiye fiyatının küçüğünün %85'i, %3 noter harcı düşülerek ödenir. Araba oy ya da kıdem kazandırmaz.",
-    "Oto galerin varsa Çarşı › Dükkânım'dan arabaları sabit fiyata alır, satış fiyatını kendin belirlersin. Yapay müşteri araba almaz. Otomatik sipariş, stok azalınca senin yerine alır."
-  ], "Ekonomi › Çarşı › Araç", "carsi", "araba araç otomobil plaka garaj tak çıkar seçkin özel plaka makam aracı galeri sat vergi bakım borç", ["ekonomi"], "sirketlerim");
+    "Garajım'da plakayı arabadan çıkarabilir, başka arabana takabilirsin. Bir arabada tek plaka olur. Plakan yoksa araban plakasız görünür."
+  ], "Ekonomi › Otomotiv › Garajım", "otomotiv", "plaka özel seçkin tak çıkar değiştir makam aracı sohbet", ["ekonomi"], "sirketlerim"); }
   S("carsi", "para", "Çarşı'dan nasıl mal alırım?", [
     "Ekonomi › Çarşı'ya gir. Bir ürüne dokununca onu satan mağazalar ucuzdan pahalıya sıralanır; “Al”a bas, adedi seç.",
     "Mağazalar bölümünden bir mağazaya girip ürünleri artıyla sepete koyabilir, hepsini tek seferde alabilirsin.",

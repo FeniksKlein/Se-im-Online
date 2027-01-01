@@ -33,6 +33,7 @@ const GROUPS=[
  ["pazar:tekstil_magaza","👕 Giyim mağazası","kur_pazar","service"],
  ["pazar:mobilya_magaza","🛋️ Mobilya mağazası","kur_pazar","service"],
  ["pazar:oto_galeri","🚗 Oto galeri","kur_pazar","service"],
+ ["pazar:arac_kiralama","🔑 Araç kiralama şirketi","kur_pazar","service"],
  ["pazar:geri_donusum","♻️ Geri dönüşüm tesisi","kur_pazar","service"]
 ];
 async function sirketTumTurKur(onayli){
@@ -101,7 +102,7 @@ async function sirketTumTurKur(onayli){
     el("stkEnergyBox").style.display=sektor==="pazar:enerji"?"":"none";
     if(sektor==="tarim")el("stkProd").value="gida";
     if(sektor==="teknoloji")el("stkProd").value="teknoloji";
-    const how=sektor==="oto_galeri"||sektor==="pazar:oto_galeri"?"Sıfır arabaları sabit fiyattan al, satış fiyatını sen belirle, gerçek oyunculara sat. Stok bitince satış durur, bakım gideri sürer.":["akaryakit","yapi_market","elektronik_magaza","tekstil_magaza","mobilya_magaza","oto_galeri"].includes(sektor)?"Önce şirket kasasından toptan stok al; fiyat belirle, NPC müşterilere yalnızca gerçek stoktan sat. Stok bitince satış durur, bakım gideri sürer.":category==="factory"?"Üretim emri ver → süreyi izle → ürün stoğuna geçsin → oyuncu mağazalarına toptan sat.":
+    const how=sektor==="pazar:arac_kiralama"?"Şirket kasasıyla bayiden ya da 2. elden araba al, oyunculara 1–7 günlüğüne kiraya ver. Kira peşin gelir. Kasaya en az bir araba parası koy: en ucuz sıfır araba 120.000 ₺ dolayında. Yönetim: Ekonomi › Otomotiv.":sektor==="oto_galeri"||sektor==="pazar:oto_galeri"?"Sıfır arabaları sabit fiyattan al, satış fiyatını sen belirle, gerçek oyunculara sat. Stok bitince satış durur, bakım gideri sürer.":["akaryakit","yapi_market","elektronik_magaza","tekstil_magaza","mobilya_magaza","oto_galeri"].includes(sektor)?"Önce şirket kasasından toptan stok al; fiyat belirle, NPC müşterilere yalnızca gerçek stoktan sat. Stok bitince satış durur, bakım gideri sürer.":category==="factory"?"Üretim emri ver → süreyi izle → ürün stoğuna geçsin → oyuncu mağazalarına toptan sat.":
       category==="retail"?"Stok satın al veya mutfakta üret → müşteri talebine göre saatlik satış yap → ciro, vergi, gider ve kârı izle.":
       category==="build"?"Arsa al, belediye izniyle inşaat yap, tamamlanan konutları ve dükkânları sat.":
       category==="insurance"?"Poliçe primi, hasar rezervi, tazminat ve şirket kârı.":
@@ -311,6 +312,9 @@ if(typeof originalDetail==="function"){
      if(["akaryakit","yapi_market","elektronik_magaza","tekstil_magaza","mobilya_magaza","oto_galeri"].includes(sector)){
        description='<p class="alt">Bu işletmede piyasa fiyatıyla stok alırsın, ürün başına fiyat belirler, gün içinde NPC müşterilere gerçek stoktan satış yaparsın. Sermayeden otomatik ikinci gelir yaratılmaz. Şirketin giderleri, satışları ve vergileri kayıt altındadır.</p>';
        html='<button class="btn altin" onclick="npcIsletmeEkrani('+sid+')">📦 Stok · NPC müşterileri · Fiyatlandırma</button>';
+     }else if(sector==="arac_kiralama"){
+       description='<p class="alt">Araba alıp oyunculara 1–7 günlüğüne kiraya verirsin. Kira peşin gelir, yapay müşteri yoktur.</p>';
+       html='<button class="btn altin" onclick="ARB.ac({filo:'+sid+'})">Filoyu yönet</button>';
      }else if(["ozel_okul","ozel_hastane","ulasim","enerji","market","turizm","lojistik","oto_servis","danismanlik","e_ticaret","geri_donusum"].includes(sector)){
        const labels={ozel_okul:"Öğrenci kayıtları ve eğitim hizmetleri",ozel_hastane:"Hasta hizmetleri ve sağlık satışı",
          ulasim:"Yolcu ve sefer gelirleri",enerji:"Enerji üretimi ve satış",market:"Market zinciri satışları",

@@ -81,6 +81,7 @@
     konut: { ad: "Konut", alt: "Satılık daire", gorsel: "daire" },
     isyeri: { ad: "İşyeri", alt: "Satılık dükkân", gorsel: "dukkan" },
     arsa: { ad: "Arsa", alt: "Satılık arsa", gorsel: "arsa" },
+    otomobil: { ad: "Otomobil", alt: "Sahibinden 2. el arabalar", gorsel: "arac" },
     sirket: { ad: "Satılık şirket", alt: "Devren satılık işletmeler", gorsel: "sirket" },
     hisse: { ad: "Şirket hissesi", alt: "Ortaklık payları", gorsel: "hisse" },
     gazete: { ad: "Satılık gazete", alt: "Abonesi ve yazarlarıyla gazeteler", gorsel: "gazete" },
@@ -89,7 +90,10 @@
     muteahhit: { ad: "Müteahhitten sıfır", alt: "Yeni projelerden konut ve dükkân", gorsel: "daire" }
   };
   // 23.12.2026: medya kurumları (gazete, TV, dergi) aynı formu kullanır; fark yalnız metinlerdedir.
+  // 01.01.2027: otomobil de aynı formu kullanır (Otomotiv › 2. el pazarı).
   var MEDYA = {
+    arac: { ad: "Otomobil", liste: "araclar", kod: "ilan_arac", bul: "araba", kasa: false, harc: "%3 noter harcı", ek: function (x) { return (Number(x.gun) ? x.gun + " günlük" : "bugün alınmış") + " · " + Number(x.ziyaret) + " makam ziyareti" + (x.sirket ? " · " + x.sirket : ""); }, son: /^$/, sonek: "",
+      gecer: "Plaka satıcıda kalır; alıcının boşta plakası varsa yeni arabasına kendiliğinden takılır.", sinir: "Arabanın değeri her gün ve her makam ziyaretinde biraz düşer; ilan fiyatı tavanı aşarsa kendiliğinden iner. Garajda en çok 3 araba durur.", ipucu: "Arabanın durumu, neden sattığın…" },
     gazete: { ad: "Gazete", liste: "gazeteler", kod: "ilan_gazete", bul: "gazete", kasa: true, ek: function (x) { return Number(x.abone || 0) + " abone"; }, son: /gazete/i, sonek: " gazetesi",
       gecer: "Kasa, aboneler, yayımlanmış yazılar, tiraj geçmişi ve köşe yazarları gazeteyle birlikte alıcıya geçer.", sinir: "Bir oyuncunun en çok bir gazetesi olabilir. İlan yayındayken sahibi kasadan para çekemez; yazar ücretleri kasadan ödenmeye devam eder.", ipucu: "Gazetenin çizgisi, okurları, neden sattığın…" },
     tv: { ad: "TV kanalı", liste: "tvler", kod: "ilan_tv", bul: "kanal", kasa: true, ek: function (x) { return Number(x.takipci || 0) + " takipçi"; }, son: /tv|kanal|televizyon/i, sonek: " TV kanalı",
@@ -104,6 +108,7 @@
   /* ---------------- ilan görselleri (çizim; fotoğraf yerine) ---------------- */
   var PAL = [["#2E5A8C", "#142B4A"], ["#5B3F8C", "#241843"], ["#1F6B63", "#0D3330"], ["#8C4A2E", "#40200E"], ["#3B4F7A", "#18213C"], ["#6E2F55", "#331327"]];
   function gorsel(tip, tohum, pay) {
+    if (tip === "arac") return window.ARB && ARB.foto ? ARB.foto(pay && pay.model ? pay : { model: "suv", renk: 0 }, "display:block;width:100%;height:100%;object-fit:cover") : gorsel("sirket", tohum);
     var i = Math.abs(Number(tohum) || 0) % PAL.length, p = PAL[i], gid = "imgr" + i;
     var s = '<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
       '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs>' +
@@ -304,7 +309,7 @@
   }
   function satir(x) {
     return '<button type="button" class="im-satir' + (x.renkli ? " renkli" : "") + '" onclick="imAc(' + Number(x.id) + ')">' +
-      '<span class="im-sf">' + gorsel(x.gorsel, x.id, x.pay) + '</span>' +
+      '<span class="im-sf">' + gorsel(x.gorsel, x.id, x.arac || x.pay) + '</span>' +
       '<span class="im-si"><span class="im-sb">' + esc(x.baslik) + '</span>' +
       '<small>' + esc(x.ozellik || "") + '</small>' +
       '<small>' + esc(x.il || "Türkiye") + " · " + esc(tarihKisa(x.siralama || x.tarih)) + '</small>' +
@@ -312,7 +317,7 @@
   }
   function vitrinKart(x) {
     return '<button type="button" class="im-vk" onclick="imAc(' + Number(x.id) + ')">' +
-      '<span class="im-vf">' + gorsel(x.gorsel, x.id, x.pay) + '<span class="im-et">' + rozetler(x, "vitrin") + '</span></span>' +
+      '<span class="im-vf">' + gorsel(x.gorsel, x.id, x.arac || x.pay) + '<span class="im-et">' + rozetler(x, "vitrin") + '</span></span>' +
       '<span class="im-vb"><b>' + tl(x.fiyat) + '</b><span>' + esc(x.baslik) + '</span><small>' + esc(x.il || "Türkiye") + '</small></span></button>';
   }
   function mutKart(m) {
@@ -345,7 +350,7 @@
       '<button type="button" onclick="ilanHesabimEkrani(\'giden\')">Tekliflerim' + (b.karsi ? '<i>' + Number(b.karsi) + '</i>' : (b.giden ? ' (' + Number(b.giden) + ')' : '')) + '</button>' +
       '<button type="button" onclick="ilanHesabimEkrani(\'favori\')">Favoriler' + ((b.favori || []).length ? ' (' + b.favori.length + ')' : '') + '</button></div>';
     h += '<h3 class="im-bas">Kategoriler <small>' + Number(k.toplam || 0) + ' ilan yayında</small></h3><div class="im-katlar">';
-    ["konut", "isyeri", "arsa", "sirket", "hisse", "gazete", "tv", "dergi", "muteahhit"].forEach(function (kk) {
+    ["konut", "isyeri", "arsa", "otomobil", "sirket", "hisse", "gazete", "tv", "dergi", "muteahhit"].filter(function (kk) { return kk !== "otomobil" || (window.ARB && ARB.acik()); }).forEach(function (kk) {
       h += '<button type="button" class="im-kat" onclick="imKategori(\'' + kk + '\')"><span class="im-kf">' + gorsel(KAT[kk].gorsel, kk.length, 30) + '</span>' +
         '<span><b>' + KAT[kk].ad + '</b><small>' + Number(k[kk] || 0) + ' ilan</small></span></button>';
     });
@@ -439,7 +444,7 @@
     var sek = (f._v && f._v.sektorler) || [];
     var h = '<h3>Filtrele</h3>' +
       '<div class="alan"><label for="imfKat">Kategori</label><select id="imfKat">' +
-      [["tumu", "Tüm ilanlar"], ["emlak", "Tüm emlak"], ["konut", "Konut"], ["isyeri", "İşyeri"], ["arsa", "Arsa"], ["sirketler", "Tüm şirket ilanları"], ["sirket", "Satılık şirket"], ["hisse", "Şirket hissesi"], ["muteahhit", "Müteahhitten sıfır"]]
+      [["tumu", "Tüm ilanlar"], ["emlak", "Tüm emlak"], ["konut", "Konut"], ["isyeri", "İşyeri"], ["arsa", "Arsa"], ["otomobil", "Otomobil"], ["sirketler", "Tüm şirket ilanları"], ["sirket", "Satılık şirket"], ["hisse", "Şirket hissesi"], ["muteahhit", "Müteahhitten sıfır"]]
         .map(function (k) { return '<option value="' + k[0] + '"' + (f.kategori === k[0] ? " selected" : "") + '>' + k[1] + '</option>'; }).join("") + '</select></div>' +
       '<div class="alan"><label for="imfIl">İl</label><select id="imfIl"><option value="">Tüm Türkiye</option>' +
       iller().map(function (x) { return '<option value="' + Number(x.id) + '"' + (String(f.il) === String(x.id) ? " selected" : "") + '>' + esc(x.ad) + '</option>'; }).join("") + '</select></div>' +
@@ -490,7 +495,7 @@
     DT.v = v;
     var yayinda = v.durum === "yayinda";
     var h = '<div class="im">';
-    h += '<div class="im-df">' + gorsel(v.gorsel, v.id, v.pay) + '<span class="im-et">' + rozetler(v) + '</span>' +
+    h += '<div class="im-df">' + gorsel(v.gorsel, v.id, v.arac || v.pay) + '<span class="im-et">' + rozetler(v) + '</span>' +
       '<button type="button" class="im-fav' + (v.favori ? " on" : "") + '" aria-pressed="' + !!v.favori + '" aria-label="' + (v.favori ? "Favorilerden çıkar" : "Favorilere ekle") + '" onclick="imFavori(' + Number(v.id) + ',' + (!v.favori) + ')">' + (v.favori ? "♥" : "♡") + '</button>' +
       '<span class="im-no">İlan no ' + Number(v.no) + '</span></div>';
     h += '<div class="im-fiyat">' + tl(v.fiyat) + (v.dustu && v.onceki_fiyat ? '<s>' + tl(v.onceki_fiyat) + '</s>' : '') + '</div>';
@@ -791,7 +796,7 @@
       h += '<section class="im-kutu"><h4>' + M.ad + ' · ilan ücreti ' + tl(ucret(M.kod)) + '</h4>';
       gz.forEach(function (g) {
         var engel = g.ilanda ? "Zaten ilanda" : g.engel || "";
-        h += '<div class="im-varlik"><span class="im-vk2">' + gorsel(tur, g.id, null) + '</span><span class="im-vo"><b>' + esc(g.ad) + '</b>' +
+        h += '<div class="im-varlik"><span class="im-vk2">' + gorsel(tur, g.id, tur === "arac" ? g : null) + '</span><span class="im-vo"><b>' + esc(g.ad) + '</b>' +
           '<small>' + M.ek(g) + (M.kasa ? ' · kasa ' + tl(g.kasa) : '') + '</small>' + (engel ? '<small style="color:var(--warn)">' + esc(engel) + '</small>' : '') + '</span>' +
           '<span class="im-vd">' + (engel ? '' : '<button class="btn" onclick="imVarlikSec(\'' + tur + '\',' + Number(g.id) + ')">Sat</button>') + '</span></div>';
       });
@@ -837,13 +842,13 @@
     var s = IV.secim, x = s.x, F = IV.form, b = bantHesap();
     var h = '<div class="im"><div class="im-form">';
     var ust = s.varlik === "sirket" ? x.ad + " · şirketin tamamı" : s.varlik === "hisse" ? x.ad + " · hisse satışı" : MEDYA[s.varlik] ? x.ad + " · " + MEDYA[s.varlik].ek(x) : (x.tip === "daire" ? "Daire" : x.tip === "dukkan" ? "Dükkân" : "Arsa") + " · " + x.il + " · " + x.alan_m2 + " m²";
-    h += '<div class="im-varlik" style="border-top:0;padding-top:0"><span class="im-vk2">' + gorsel(s.varlik === "tapu" || s.varlik === "bolum" ? x.tip : s.varlik, x.id, F.pay) + '</span><span class="im-vo"><b>' + esc(ust) + '</b><small><button type="button" class="im-link" onclick="geriGit()">Başka varlık seç</button></small></span></div>';
+    h += '<div class="im-varlik" style="border-top:0;padding-top:0"><span class="im-vk2">' + gorsel(s.varlik === "tapu" || s.varlik === "bolum" ? x.tip : s.varlik, x.id, s.varlik === "arac" ? x : F.pay) + '</span><span class="im-vo"><b>' + esc(ust) + '</b><small><button type="button" class="im-link" onclick="geriGit()">Başka varlık seç</button></small></span></div>';
     if (s.varlik === "hisse") {
       h += '<div class="alan"><label for="ivPay">Satılacak pay (%) · en fazla ' + payYaz(x.kullanilabilir) + '</label><input id="ivPay" inputmode="decimal" value="' + String(F.pay).replace(".", ",") + '" oninput="imIvPay(this.value)"></div>' + (window.ON2 ? ON2.oranHtml('ivPay', x.kullanilabilir) : '');
     }
     h += '<div class="alan"><label for="ivFiyat">Fiyat (₺)</label><input id="ivFiyat" inputmode="numeric" value="' + sayi(F.fiyat) + '" oninput="imIvAlan(\'fiyat\',this.value)"></div>';
     h += '<p class="im-ipucu" id="ivBant">' + bantMetni(b) + '</p>';
-    if (b.rayic) h += '<div class="im-cips" style="margin:-4px 0 12px"><button type="button" onclick="imIvFiyat(' + b.rayic + ')">' + (MEDYA[s.varlik] ? "Tahmini değer" : "Rayiç") + '</button><button type="button" onclick="imIvFiyat(' + Math.round(b.rayic * 0.9) + ')">%10 altı</button><button type="button" onclick="imIvFiyat(' + Math.round(b.rayic * 1.2) + ')">%20 üstü</button></div>';
+    if (b.rayic) h += '<div class="im-cips" style="margin:-4px 0 12px"><button type="button" onclick="imIvFiyat(' + b.rayic + ')">' + (MEDYA[s.varlik] ? "Tahmini değer" : "Rayiç") + '</button><button type="button" onclick="imIvFiyat(' + Math.round(b.rayic * 0.9) + ')">%10 altı</button><button type="button" onclick="imIvFiyat(' + (s.varlik === "arac" ? b.ust : Math.round(b.rayic * 1.2)) + ')">' + (s.varlik === "arac" ? "En yüksek" : "%20 üstü") + '</button></div>';
     h += '<div class="alan"><label for="ivBaslik">İlan başlığı</label><input id="ivBaslik" maxlength="70" value="' + esc(F.baslik) + '" oninput="imIvAlan(\'baslik\',this.value)"></div>';
     h += '<div class="alan"><label for="ivAciklama">Açıklama (isteğe bağlı)</label><textarea id="ivAciklama" maxlength="3000" placeholder="' + (MEDYA[s.varlik] ? MEDYA[s.varlik].ipucu : s.varlik === "sirket" || s.varlik === "hisse" ? "Şirketin işleri, müşterileri, neden sattığın…" : "Konumu, kira durumu, neden sattığın…") + '" oninput="imIvAlan(\'aciklama\',this.value)">' + esc(F.aciklama) + '</textarea></div>';
     h += '<label class="im-anahtar"><input type="checkbox"' + (F.pazarlik ? " checked" : "") + ' onchange="imIvAlan(\'pazarlik\',this.checked)"><span>Teklif kabul ediyorum<small>Alıcılar pazarlık yapabilir; teklif tutarı Güvenli Ödeme ile bloke edilir.</small></span></label>';
@@ -859,7 +864,7 @@
     });
     h += '<div class="im-toplam" id="ivToplam"></div><div class="im-hata" id="ivHata"></div>';
     h += '<button class="btn" id="ivBtn" onclick="imIlanYayinla(this)">Öde ve yayınla</button>';
-    h += '<p class="im-ipucu" style="margin-top:10px">' + (s.varlik === "tapu" || s.varlik === "bolum" ? "Satış olunca bedelden %2 tapu harcı düşülür; alıcı da %2 öder." : MEDYA[s.varlik] ? "Satış olunca bedelden %2 devir harcı düşülür." : "Satış olunca bedelden damga vergisi düşülür.") + ' İlan ücreti iade edilmez.</p>';
+    h += '<p class="im-ipucu" style="margin-top:10px">' + (s.varlik === "tapu" || s.varlik === "bolum" ? "Satış olunca bedelden %2 tapu harcı düşülür; alıcı da %2 öder." : MEDYA[s.varlik] ? "Satış olunca bedelden " + (MEDYA[s.varlik].harc || "%2 devir harcı") + " düşülür." : "Satış olunca bedelden damga vergisi düşülür.") + ' İlan ücreti iade edilmez.</p>';
     h += '</div></div>';
     IV.kodIlan = MEDYA[s.varlik] ? MEDYA[s.varlik].kod : s.varlik === "sirket" ? "ilan_sirket" : s.varlik === "hisse" ? "ilan_hisse" : "ilan_emlak";
     ekran("İlan ver", h);
@@ -951,7 +956,7 @@
         var dur = x.durum === "yayinda" ? "Yayında · " + kalan(x.bitis) : x.durum === "satildi" ? "Satıldı · " + tl(x.satis_bedeli) : x.durum === "kaldirildi" ? "Kaldırıldı" : x.durum === "suresi_doldu" ? "Süresi doldu" : "Yayından kalktı";
         var ek = Object.assign({}, x, { ozellik: dur + " · " + Number(x.goruntulenme || 0) + " görüntülenme" + (x.favori_sayisi ? " · " + x.favori_sayisi + " favori" : "") + (x.teklif ? " · " + x.teklif + " teklif" : ""), benim: false });
         return satir(ek);
-      }).join("") + '</div>' : bos('Henüz ilan vermedin. Evini, dükkânını, şirketini ya da hisseni birkaç dokunuşla satışa çıkar.', '<button class="btn ikinci" onclick="ilanVerEkrani()">İlan ver</button>');
+      }).join("") + '</div>' : bos('Henüz ilan vermedin. Evini, arabanı, dükkânını, şirketini ya da hisseni birkaç dokunuşla satışa çıkar.', '<button class="btn ikinci" onclick="ilanVerEkrani()">İlan ver</button>');
     } else if (s === "gelen") {
       var g = v.gelen || [];
       h += g.length ? '<section class="im-kutu"><h4>İlanlarına gelen teklifler</h4>' + g.map(function (t) {
