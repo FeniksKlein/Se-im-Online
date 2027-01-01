@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 · 2027.01.01-16 · ARABA VE PLAKA FOTOĞRAFLARI (Ercan 22.12: "Yayına al bunu da oyun içinde duyuru geç")
+- Makama varınca "Kapıda fotoğraf çekil"; araba alınca bayide (tabelada bayinin adı, 7 gün), sonra garajda; plaka alınca plakayla; 2. el satışta alıcı ve satıcı yan yana (biri ister, öteki kabul eder; istemezse tek başına). Hepsi Ekonomi › Otomotiv › Garajım'da. Fotoğraf albüme düşer, istenirse Kürsü'de paylaşılır, hazır yazı değiştirilebilir.
+- Sunucu: `sql/zz_20270101_araba_foto.sql` (kurallar başında, canlıda). `ani_foto.tur='araba'`, `ani_oto`, RPC'ler `ani_arabalarim`, `ani_araba_cek`, `ani_satis_iste`, `ani_satis_yanit`. Günde en çok 3 paylaşım, 30 çekim. Düğmeler `bulusma_foto` modülüne bağlı.
+- Çizim: `www/hatira.js` arabaCiz. Kareler `docs/araba/kapi_<model>_<renk>.webp` (gelistirici/araba/kapida.py) ve `bayi_*` (bayi.py). Yeni model eklenince iki betik de çalıştırılır, çıkan plaka köşeleri KAPI ve BAYI'ye yazılır.
+- Test: `araba_foto_arayuz.js`, `araba_arayuz.js`, `otomotiv_arayuz.js`, `hatira_arayuz.js` TAMAM; sunucu canlıda geri alınan denemeyle sınandı.
+
 ## 01.01.2027 · Sunucu (uygulama sürümü değişmedi) · KAPANAN ŞİRKETE KARTLA ÖDEME YOK (Ercan: "Tamam")
 - `kart_pos_yanit`: satıcı şirket kapalıysa ödeme reddedilir, müşteri isteği reddedebilir. Nakit yolu (`ib_pos_nakit_ode`) zaten engelliyordu.
 - Yanıtlanamayacak 6 istek (3, 8, 9, 12, 22, 23: silinmiş hesap ya da kapanmış şirket) `iptal` yapıldı, para hareketi yok. Kalan 11 müşteriye bildirim gitti.

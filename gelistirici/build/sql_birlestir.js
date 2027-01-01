@@ -857,6 +857,8 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   'zz_20270101_oto_bayi.sql',
   // 01.01.2027: Galeriden kiralama kapalı (kiralama şirketleri yapacak); oto_bayi'den SONRA
   'zz_20270101_araba_kira_kapali.sql', 'zz_20270101_otomotiv.sql', 'zz_20270101_parti_araba.sql',
+  // 01.01.2027: Araba ve plaka fotoğrafları (ani_araba_*); parti_araba, bulusma_foto ve secim_ofisi'nden SONRA
+  'zz_20270101_araba_foto.sql',
   // 01.01.2027: Hata listesinden iki düzeltme (kitap_rekabet_asil son 12 imza günü, oda_uye_esitle çakışması); yama_tek ile, ikisinden de SONRA
   'zz_20270101_hata_duzeltmeleri.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
