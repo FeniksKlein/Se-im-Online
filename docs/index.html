@@ -25,7 +25,7 @@ window.AYAR = {
   APP_STORE:   "https://apps.apple.com/",
   GOOGLE_PLAY: "https://play.google.com/store/apps"
 };
-window.UYGULAMA_SURUM = "2027.01.01-4";   // derleme sırasında SURUM dosyasından yazılır
+window.UYGULAMA_SURUM = "2027.01.01-5";   // derleme sırasında SURUM dosyasından yazılır
 </script>
 <script>/* 31.12.2026 (Ercan: "Düzelt yayına al") · HATA KAYDI, BÜTÜN EKRANLAR
    Bir ekran çökerse, düğme çalışmazsa, sunucu işlevi bozulursa ya da ekran 4 saniyeden uzun donarsa teknik nedeni
@@ -1510,6 +1510,7 @@ const YUK = window.YUK = (function(){
   ["oyuncu_ad_soyad","krk_durum","krk_katalog","krk_kutu","krk_album","krk_makam","krk_giy","krk_oda","krk_kombin"].forEach(f => OKU.add(f)); // 27.12.2026: karakter — okuyanlar ve yalnız oyuncunun kendi kıyafet/oda düzenini yazanlar (önbellekteki hiçbir ekranı değiştirmez)
   ["ani_anit","ani_heyet_oneri","ani_anit_basla","ani_oda","ani_gel","ani_iptal","ani_defter","ani_defter_yaz","ani_defter_bekleyen","ani_defter_karar","ani_merdiven","ani_grup_cagir","ani_tek","ani_liste","ani_album","ani_cik","ani_ekler"].forEach(f => OKU.add(f)); // 30.12.2026: hatıra fotoğrafı — kendi ekranını kendi tazeler, önbellekteki hiçbir ekranı değiştirmez
   ["kht_salon","kht_ac","kht_katil","kht_hemen","kht_masa","kht_oyna","kht_kalk","kht_soz","kht_davet_et","kht_davet_red","kht_siralama","kht_deneme","kht_oda_ac","kht_tepki","kht_seyirci_yaz","kht_cevrimici","kht_davetim","kht_davet_kapat","dvr_ac_ekran","dvr_fark","dvr_boya","dvr_kim","dvr_sira","dvr_muze","po_oda_ac","po_katil","po_hemen","po_kalk","po_bot","po_basla","po_tekrar","po_oda","po_gazete","po_gonder","po_oyla","po_begen","po_davet_et","po_davet_red","po_tepki","po_seyirci_yaz","po_gizle","ok_oda_ac","ok_tek","ok_oyna","tmh_durum","tmh_bas","tmb_durum","tmb_cekilis","tmb_kart_al","stc_berabere","stc_davet_et","stc_davet_red","stc_hemen","stc_kalk","stc_katil","stc_masa","stc_oda_ac","stc_oyna","stc_rakipler","stc_seyirci_yaz","stc_siralama","stc_soz","stc_tepki","ikm_berabere","ikm_davet_et","ikm_davet_red","ikm_hemen","ikm_kalk","ikm_katil","ikm_masa","ikm_oda_ac","ikm_oyna","ikm_rakipler","ikm_seyirci_yaz","ikm_siralama","ikm_soz","ikm_tepki","yo_gonder","yo_siralama","hlk_durum","hlk_cevapla","salon_sikayet_et","mod_salon_sayi","mod_salon_liste","mod_salon_dene"].forEach(f => OKU.add(f)); // 28.12.2026: Kıraathane — yalnız kendi tablolarına dokunur, önbellekteki hiçbir veriyi değiştirmez
+  OKU.add("masa_isleri"); // 01.01.2027: Masandaki işler — yalnız okuyan çağrı (STABLE)
   OKU.add("yonetime_yaz_bilgi"); // 28.12.2026: Sohbet › Destek sekmesi — yalnız okuyan çağrı
   ["profil_gorevlerim"].forEach(f => OKU.add(f)); // 26.12.2026: Görevlerim ve üyeliklerim — yalnız okuyan çağrı (STABLE)
   ["sirket_masasi","sirket_kapat_onizle"].forEach(f => OKU.add(f)); // 22.12.2026: Şirket Masası — yalnız okuyan çağrılar
@@ -3111,7 +3112,8 @@ async function meclisEkrani(){
   try {
     await durumYenile();
     if (D._meclisSecimOdak) D.meclisSekme = "baskanlik";
-    iskelet("Meclis", await meclisHtml());
+    iskelet("Meclis", '<div class="msSerit"></div>' + await meclisHtml());
+    try { window.MSI && MSI.yaz(); } catch (_) {}
     if (D._meclisSecimOdak) {
       const hedef = document.getElementById("meclisSecim" + D._meclisSecimOdak);
       D._meclisSecimOdak = null;
@@ -12132,7 +12134,7 @@ async function belediyeSehirYonetimEkrani(){
  const bn=x.binalar||[],pg=x.programlar||[],hareket=x.hareketler||[];
  const gel=Number(x.temel_gelir)+Number(x.bina_gelir),gider=Number(x.temel_gider)+Number(x.bina_gider);
  const borc=dt?Number(dt.kredi.toplam_borc)||0:0;
- const ana=`<div class="kart"><h2>${e(x.il_ad)} Belediye Başkanlığı</h2><p class="alt">Bütçe, hizmet karnesi, krizler, binalar ve borçlanma.</p>
+ const ana=`<div class="msSerit"></div><div class="kart"><h2>${e(x.il_ad)} Belediye Başkanlığı</h2><p class="alt">Bütçe, hizmet karnesi, krizler, binalar ve borçlanma.</p>
  ${dt&&dt.kriz?`<div onclick="belediyeSehirMod('kriz')" style="cursor:pointer;margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--albg);color:var(--al2);font-weight:700;font-size:14px">Kriz masası: ${e(dt.kriz.baslik)} · karar için ${kalanSure(dt.kriz.son)}</div>`:""}
  <div class="segment" style="display:flex;flex-wrap:wrap;gap:5px">${sekmeler.map(([k,ad])=>`<button class="${mode===k?"aktif":""}" onclick="belediyeSehirMod('${k}')">${ad}</button>`).join("")}</div></div>`;
  let icerik="";
@@ -12211,6 +12213,7 @@ async function belediyeSehirYonetimEkrani(){
   icerik=`<div class="kart"><h2>Son belediye mali hareketleri</h2><p class="alt">Yatırımlar, bakım giderleri, bina kazançları, bağışlar, krediler ve kriz kararları.</p>${hareket.map(v=>`<div class="kv"><span class="k">${e(v.aciklama)}<small class="kucuk" style="display:block">${tarihSaat(v.zaman)}</small></span><span class="v ${Number(v.tutar)>=0?"iyi":"kotu"}">${BM(v.tutar)}</span></div>`).join("")||'<p class="alt">Henüz kayıt yok.</p>'}</div>`;
  }
  iskelet("Şehir Yönetimi",ana+icerik,{geri:D.yigin.length>0});
+ try{window.MSI&&MSI.yaz();}catch(_){}
 }
 function belediyeSehirMod(k){D._belediyeSehirMod=k;belediyeSehirYonetimEkrani();}
 async function belediyeSehirBina(kod,tur){
@@ -12331,7 +12334,7 @@ async function yonetimEkrani(){
   else if (p.gb_vekaleten) etiketler.push("Genel Başkan (vekâleten)");
   if (p.gby) etiketler.push("Genel Başkan Yardımcısı");
   let h = `<div class="kart"><h2>Makamların</h2><p class="alt">Görev yaptığın her makamın işlemleri aşağıda.</p>
-    <div class="ynt-makamlar">${etiketler.map(x => `<span>${e(x)}</span>`).join("")}</div></div>`;
+    <div class="ynt-makamlar">${etiketler.map(x => `<span>${e(x)}</span>`).join("")}</div></div><div class="msTam"></div>`;
 
   // CİMER: makama gelen başvurular
   if (cimerMakamVar()) {
@@ -12370,7 +12373,7 @@ async function yonetimEkrani(){
   if (bakan) {
     h += `<div class="kart ynt-bolum"><h2>Bakanlık yönetim masası</h2><p class="alt">Bu kararlar yalnızca görevli olduğun bakanlıklara aittir. İcraat bedeli bakanlık kasasından karşılanır.</p>
       ${ihaleVar ? `<button class="btn ikinci" onclick="PZ.ihaleSekme='masa';ekranAc(ihaleEkrani)">Kamu ihalesi aç / yönet</button>` : ""}
-      ${typeof bakanSoruEkrani === "function" ? `<button class="btn ikinci" onclick="ekranAc(bakanSoruEkrani)">Soru önergeleri</button>` : ""}
+      ${typeof bakanSoruEkrani === "function" ? `<button class="btn ikinci" onclick="window.bmSorular?bmSorular():ekranAc(bakanSoruEkrani)">Soru önergeleri</button>` : ""}
       ${typeof bakanlikEtkinlikleriEkrani === "function" ? `<button class="btn ikinci" onclick="ekranAc(bakanlikEtkinlikleriEkrani)">Bakanlık etkinlikleri</button>` : ""}</div>`;
     h += D._bakanPanelleri.length && typeof bakanPanelHtml === "function"
       ? D._bakanPanelleri.map(pn => bakanPanelHtml(pn, false)).join("")
@@ -12410,6 +12413,7 @@ async function yonetimEkrani(){
   }
 
   iskelet("Yönetim", h);
+  try { window.MSI && MSI.yaz(); } catch (_) {} // 01.01.2027: Masandaki işler
   if (bakan && typeof politikaBagla === "function") politikaBagla();
 }
 
@@ -32454,8 +32458,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   function ciz() {
     var v = BM.v; if (!v) return;
-    var h = '<div class="bkm bmv" id="bmMasa" style="' + renkStil(v.kod) + '">' + kunyeHtml(v) + sekmeler(v) + '<div id="bmGovde">' + govdeHtml(v) + '</div></div>';
+    var h = '<div class="bkm bmv" id="bmMasa" style="' + renkStil(v.kod) + '">' + kunyeHtml(v) + (v.yetki === "bakan" ? '<div class="msSerit"></div>' : "") + sekmeler(v) + '<div id="bmGovde">' + govdeHtml(v) + '</div></div>';
     iskelet(kisaAd(v.ad), h, { geri: true });
+    try { window.MSI && MSI.yaz(); } catch (_) {}
     sonrasi(v);
   }
   function sonrasi(v) {
@@ -32801,7 +32806,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     islemYap("bakanlik_gorev_odul_al", { p_kod: BM.kod, p_gorev: kod }, function (r) { return "+" + sayi(r && r.kazanilan, 1) + " kıdem kazandın."; });
   };
   window.bmCimer = function () { if (typeof CIMER === "object" && CIMER) CIMER.sekme = "gelen"; if (typeof cimerEkrani === "function") ekranAc(cimerEkrani); };
-  window.bmSorular = function () { if (typeof bakanSoruEkrani === "function") ekranAc(bakanSoruEkrani); else bildir("Soru önergeleri ekranı yüklenemedi.", true); };
+  window.bmSorular = function () { if (window.tbmmMerkez) return tbmmMerkez.git("bana"); /* 01.01.2027: eski ekran yalnız son 100 soruyu gösteriyordu, bakan eskileri göremiyordu */ if (typeof bakanSoruEkrani === "function") ekranAc(bakanSoruEkrani); else bildir("Soru önergeleri ekranı yüklenemedi.", true); };
   window.bmIhale = function () { if (typeof PZ === "object" && PZ) PZ.ihaleSekme = "masa"; ekranAc(ihaleEkrani); };
 
   window.bmEtkinlikModal = function (turKod) {
@@ -60235,6 +60240,7 @@ adliyeDosya=async function(id){
   }
   function git(ad) {
     var E = { kom: komisyonlarEkrani, soru: sorularEkrani, gg: ggEkrani, ar: arastirmaEkrani, dil: dilekceEkrani, hb: hbEkrani, karne: karneEkrani };
+    if (ad === 'bana') { soruF = 'bana'; return ekranAc(sorularEkrani); } // 01.01.2027: bakanın kendisine gelen sorular
     if (ad === 'arsiv') { if (window.tbmmTutanakArsiviAc) window.tbmmTutanakArsiviAc(); return; }
     if (ad === 'gensoru') {
       if (ozetC.v && ozetC.v.gensoru_acik) { try { if (D) D.devletSekme = 'hukumet'; } catch (_) {} sekmeAc('devlet'); return; }
@@ -60618,7 +60624,7 @@ adliyeDosya=async function(id){
   window.tbmmGenelGorusmeAc = function () { ekranAc(ggEkrani); };
   window.tbmmHalkBulusmalariAc = function () { ekranAc(hbEkrani); };
   window.tbmmVekilKarnesiAc = function (kad) { ekranAc(function () { return karneEkrani(kad); }); };
-  window.tbmmMerkez = { git: git, ozet: ozetAl };
+  window.tbmmMerkez = { git: git, ozet: ozetAl, kanun: function (id) { ekranAc(function () { return komKanunEkrani(id); }); }, arastirma: function (id) { ekranAc(function () { return arastirmaDetay(id); }); } };
 
   /* ---------------------------------------------------------- Meclis sekmesine bağla */
   function bagla() {
@@ -66951,6 +66957,8 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
         ]],
         ['Makamların', [
           { ad: 'Resmî makam odam', alt: 'Görevinin odası: seni ziyaret edenler burayı görür', ik: 'bina', git: function () { window.MKO.benimAc(); }, gor: function () { return !!window.MKO && window.MKO.acik() && window.MKO.benimVar(); }, one: true },
+          // 01.01.2027: belediye başkanı, bakan ve milletvekilinin bekleyen işleri tek listede (masa_isleri.js)
+          { ad: 'Masandaki işler', alt: 'Oylamalar, başvurular, krizler ve görüşmeler tek listede', ik: 'gorev', git: cagir('masamAc'), gor: function () { return !!window.MSI && window.MSI.var(); }, one: true },
           // 22.12.2026: Görev Masası — bütün makamların görevleri ve kısayolları tek ekranda
           { ad: 'Görev Masam', alt: 'Makamının görevleri, programları ve kısayolları tek ekranda', ik: 'gorev', git: cagir('gorevMasasiAc'), gor: function () { return var_('gorevMasasiAc') && !!window.SO_GOREV_ANKET && window.SO_GOREV_ANKET.rolVar(); }, one: true },
           { ad: 'Makamım', alt: 'Bakanlık, belediye, valilik ya da parti makamındaki işlerin', ik: 'kalkan', git: function () { var s2 = g('sekmeAc'); if (s2) s2('yonetim'); }, gor: function () { try { return !!(g('yonetimVarMi') && yonetimVarMi()) && typeof EKRAN === 'object' && EKRAN && !!EKRAN.yonetim; } catch (_) { return false; } }, one: true },
@@ -75194,7 +75202,7 @@ window.elektronikYerliAl=function(i){
     } else {
       h = '<div class="ga-hero"><small class="ga-ust">Görev Masası</small><h2>' + esc(roller.length === 1 ? m.unvan : roller.length + ' makamın var') + '</h2>' +
         '<p>Makamının sana verdiği işler tek ekranda. Her görevin bir bekleme süresi var; “Düzenlenebilir” yazanları şimdi yapabilirsin. Yaptığın her iş resmî kayda geçer.</p>' +
-        '<div class="ga-kpi"><div><b>' + hazir + '</b><small>hazır görev</small></div><div><b>' + acik.length + '</b><small>açık program</small></div><div><b>' + bek + '</b><small>oy bekleyen anket</small></div></div></div><div class="mdYer"></div>';
+        '<div class="ga-kpi"><div><b>' + hazir + '</b><small>hazır görev</small></div><div><b>' + acik.length + '</b><small>açık program</small></div><div><b>' + bek + '</b><small>oy bekleyen anket</small></div></div></div><div class="msTam"></div><div class="mdYer"></div>';
       if (roller.length > 1) h += '<div class="ga-tab">' + roller.map(function (r, i) { return '<button type="button" class="' + (i === S.rol ? 'aktif' : '') + '" data-ga-rol="' + i + '">' + esc(r.unvan || '') + '</button>'; }).join('') + '</div>';
       var bilgi = ROL[m.makam] || { ad: 'Makam', tanim: '', kisa: [['Randevu ve Ziyaret', 'randevu']] };
       var kisa = (m.makam === 'vali' ? [['Valilik › Makamım', 'valilik'], ['Randevu ve Ziyaret', 'randevu']] : bilgi.kisa).filter(function (k) { return GIT[k[1]] && GIT[k[1]].v(); });
@@ -75218,6 +75226,7 @@ window.elektronikYerliAl=function(i){
     kap.innerHTML = h;
     try { if (window.SO_DK && SO_DK.tazele) SO_DK.tazele(kap); } catch (_) {}
     try { if (window.makamDosyaYukle) window.makamDosyaYukle(); } catch (_) {}
+    try { window.MSI && MSI.yaz(); } catch (_) {}
   }
   function masaYukle(hazir) {
     var kap = document.getElementById('gaMasa'); if (!kap) return Promise.resolve();
@@ -83788,8 +83797,8 @@ window.carsiAc=o=>CRS.ac(typeof o==='object'?o:undefined);
   function sat(a, b, k) { return '<button type="button" class="kly-sat" data-mko="is" data-k="' + a + '"><span><b>' + b + '</b><small>' + k + '</small></span><i>›</i></button>'; }
   /* makam sahibine: işini gördüğü ekranlar */
   var IS = {
-    bakan: [['bakanlik', 'Bakanlık masam', 'İcraat, etkinlik, bütçe ve karne', 'bakanlikMasamAc']], vali: [['vali', 'Valilik makamı', 'İl emirleri ve makam programı', 'valilikEkrani']], bel: [['bel', 'Belediyem', 'Şehir yönetimi, bütçe, binalar ve ihaleler', 'soMakamGit']],
-    il_bsk: [['ilb', 'İl Başkanlığı Masası', 'Kurul, karar, miting, il kongresi', 'ilBaskanligiGiris']], mv: [['meclis', 'Meclis', 'Oylamalar, kanunlar, gruplar', 'sekmeAc'], ['kanun', 'Kanun teklifi ver', 'Teklifini hazırla', 'kanunTeklifEkrani']], tbmm: [['salon', 'Genel Kurul Salonu', 'Oturum, söz ve oylama', 'tbmmSalonAc'], ['meclis', 'Meclis', 'Başkanlık, gruplar, yasama', 'sekmeAc']],
+    bakan: [['masa', 'Masandaki işler', 'Bekleyen her şey tek listede', 'masamAc'], ['bakanlik', 'Bakanlık masam', 'İcraat, etkinlik, bütçe ve karne', 'bakanlikMasamAc']], vali: [['vali', 'Valilik makamı', 'İl emirleri ve makam programı', 'valilikEkrani']], bel: [['masa', 'Masandaki işler', 'Bekleyen her şey tek listede', 'masamAc'], ['bel', 'Belediyem', 'Şehir yönetimi, bütçe, binalar ve ihaleler', 'soMakamGit']],
+    il_bsk: [['ilb', 'İl Başkanlığı Masası', 'Kurul, karar, miting, il kongresi', 'ilBaskanligiGiris']], mv: [['masa', 'Masandaki işler', 'Bekleyen her şey tek listede', 'masamAc'], ['meclis', 'Meclis', 'Oylamalar, kanunlar, gruplar', 'sekmeAc'], ['kanun', 'Kanun teklifi ver', 'Teklifini hazırla', 'kanunTeklifEkrani']], tbmm: [['salon', 'Genel Kurul Salonu', 'Oturum, söz ve oylama', 'tbmmSalonAc'], ['meclis', 'Meclis', 'Başkanlık, gruplar, yasama', 'sekmeAc']],
     ym: [['adliye', 'Yüksek Mahkeme', 'Davalar ve kararlar', 'sekmeAc']], tcmb: [['tcmb', 'Merkez Bankası', 'Faiz kararı ve göstergeler', 'merkezBankasiEkrani']], baro: [['baro', 'Türkiye Barosu', 'Avukatlar, adli yardım, disiplin', 'baroAc']], elci: [['elci', 'Dünya masası', 'Görev ülken ve ilişkiler', 'dunyaMasasiEkrani']],
     oda: [['oda', 'Ticaret odası', 'Üyeler, aidat ve icraat', 'ticaretOdasiEkrani']], isen: [['isen', 'Sendikam', 'Üyeler, toplu sözleşme, eylem', 'isciSendikaDetay']], sendika: [['sendika', 'Sendikam', 'Üyeler ve sendika işleri', 'sendikaEkrani']], dernek: [['dernek', 'Dernekler', 'Derneğinin işleri', 'sekmeAc']]
   };
@@ -83798,7 +83807,7 @@ window.carsiAc=o=>CRS.ac(typeof o==='object'?o:undefined);
     switch (k) {
       case 'bakanlik': return bakanlikMasamAc(); case 'vali': window._vlIlkSekme = 'makam'; return ekranAc(valilikEkrani); case 'bel': return soMakamGit('bel'); case 'ilb': return ilBaskanligiGiris(); case 'meclis': return sekmeAc('meclis'); case 'kanun': return ekranAc(kanunTeklifEkrani);
       case 'salon': return tbmmSalonAc(); case 'adliye': return sekmeAc('adliye'); case 'tcmb': return ekranAc(merkezBankasiEkrani); case 'baro': return baroAc(); case 'elci': return ekranAc(dunyaMasasiEkrani); case 'oda': return ekranAc(function () { return ticaretOdasiEkrani(id); });
-      case 'isen': return ekranAc(function () { return isciSendikaDetay(id); }); case 'sendika': return ekranAc(function () { return sendikaEkrani(id); }); case 'dernek': return sekmeAc('dernek'); case 'gorev': return gorevMasasiAc(); case 'randevu': return randevuAc();
+      case 'isen': return ekranAc(function () { return isciSendikaDetay(id); }); case 'sendika': return ekranAc(function () { return sendikaEkrani(id); }); case 'dernek': return sekmeAc('dernek'); case 'masa': return masamAc(); case 'gorev': return gorevMasasiAc(); case 'randevu': return randevuAc();
     }
   }
   function sahneHtml(o) {
@@ -84474,6 +84483,97 @@ const OFS=window.OFS={acik,ozet,kart,fotoCiz,yerlesim,sahne,acikMi:()=>!!K,ac(){
   }, 1000);
   window.YMD = { ac: window.yilinModeratoruAc, tazele: function () { return yenile(true); } };
 })();
+</script><script>/* 01.01.2027 · MASANDAKİ İŞLER (window.MSI) — belediye başkanı, bakan, milletvekili. Valinin listesi valilik.js'te (masamHtml).
+   Sunucu: sql/zz_20270101_masa_isleri.sql (masa_isleri; yalnız okur). `masa_isleri` kapalıysa ya da işlev yoksa hiçbir şey görünmez.
+   Yer tutucular: .msTam (tam liste: Yönetim, Görev Masası) · .msSerit (tek satır: Meclis, Bakanlık masası, Şehir Yönetimi). Tek istek, 45 sn ortak önbellek. */
+(function () {
+  'use strict';
+  if (window.MSI) return;
+  var S = { v: null, t: 0, ist: null, yok: false };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var an = function () { try { return simdi(); } catch (_) { return Date.now(); } };
+  var F = function (a) { return typeof window[a] === 'function'; };
+  var say = function (x) { return (Number(x) || 0).toLocaleString('tr-TR'); };
+  function makamVar() { try { return (D.durum.profil.makamlar || []).some(function (m) { return !m.yardimci && /^(bel|bakan|mv)$/.test(m.tur); }); } catch (_) { return false; } }
+  function kalan(ms) { var d = Math.ceil(ms / 6e4), s = Math.floor(d / 60), g = Math.floor(s / 24); return g ? g + ' gün ' + (s % 24) + ' sa' : s ? s + ' sa ' + (d % 60) + ' dk' : d + ' dk'; }
+  function kimler(fn) { try { return fn(); } catch (_) { return false; } }
+  /* tür: [simge, bu cihazda açılabilir mi, aç] */
+  var T = {
+    gorusme: ['🗓', function () { return F('randevuDetay'); }, function (x) { return x.canli && F('randevuOda') ? randevuOda(x.id) : randevuDetay(x.id); }],
+    talep: ['🤝', function () { return F('randevuDetay'); }, function (x) { return randevuDetay(x.id); }],
+    ziyaret: ['💬', function () { return F('randevuDetay'); }, function (x) { return randevuDetay(x.id); }],
+    kriz: ['🚨', function () { return F('krizMasasiAc'); }, function () { return krizMasasiAc(); }],
+    kurul: ['🏛', function () { return F('valilikEkrani'); }, function () { return ekranAc(valilikEkrani); }],
+    davet: ['✉', function () { return F('bildirimEkrani'); }, function () { return ekranAc(bildirimEkrani); }],
+    cimer: ['📨', function () { return typeof cimerEkrani === 'function'; }, function () { CIMER.sekme = 'gelen'; return ekranAc(cimerEkrani); }],
+    belkriz: ['🚨', function () { return typeof belediyeSehirYonetimEkrani === 'function'; }, function () { D._belediyeSehirMod = 'kriz'; return ekranAc(belediyeSehirYonetimEkrani); }],
+    soru: ['❓', function () { return !!window.tbmmMerkez; }, function () { return tbmmMerkez.git('bana'); }],
+    yardim: ['🏙', function () { return F('belediyeYardimAc'); }, function () { return belediyeYardimAc(); }],
+    valiodenek: ['🏛', function () { return F('valilikEkrani'); }, function () { window._vlIlkSekme = 'odenek'; return ekranAc(valilikEkrani); }],
+    kanun: ['🗳', function () { return typeof kanunEkrani === 'function'; }, function (x) { return ekranAc(function () { return kanunEkrani(x.id); }); }],
+    komisyon: ['📋', function () { return !!(window.tbmmMerkez && tbmmMerkez.kanun); }, function (x) { return tbmmMerkez.kanun(x.id); }],
+    arastirma: ['🔎', function () { return !!(window.tbmmMerkez && tbmmMerkez.arastirma); }, function (x) { return tbmmMerkez.arastirma(x.id); }],
+    fezleke: ['⚖', function () { return F('mvFezlekeAc'); }, function (x) { return mvFezlekeAc(x.id); }],
+    ozel: ['✉', function () { return typeof sekmeAc === 'function'; }, function () { return sekmeAc('sohbet'); }]
+  };
+  function isler() {
+    var l = ((S.v && S.v.isler) || []).filter(function (x) { return T[x.t] && kimler(T[x.t][1]); }).map(function (x) { return Object.assign({}, x, { s: x.son ? new Date(x.son).getTime() : Infinity }); });
+    var oz = 0; try { oz = Number(D.okunmamis.ozel) || 0; } catch (_) {}
+    if (oz) l.push({ t: 'ozel', b: say(oz) + ' okunmamış özel mesaj', k: 'Sohbet', s: Infinity });
+    return l.sort(function (a, b) { return (b.canli ? 1 : 0) - (a.canli ? 1 : 0) || (a.s === b.s ? 0 : a.s - b.s); });
+  }
+  function al(zorla) {
+    if (S.yok || !makamVar()) return Promise.resolve(null);
+    if (!zorla && S.v && Date.now() - S.t < 45000) return Promise.resolve(S.v);
+    if (S.ist) return S.ist;
+    S.ist = API.rpc('masa_isleri').then(function (v) { S.ist = null; S.v = v && v.acik ? v : null; S.t = Date.now(); return S.v; },
+      function (h) { S.ist = null; if (/could not find|schema cache|404|does not exist|PGRST202/i.test(String(h && h.message))) S.yok = true; return S.v; });
+    return S.ist;
+  }
+  function stil() {
+    if (document.getElementById('msiStil')) return; var s = document.createElement('style'); s.id = 'msiStil';
+    s.textContent = '.msi{margin:0 0 12px;padding:14px;border-radius:16px;background:linear-gradient(165deg,rgba(242,179,61,.14),transparent 55%),var(--panel);box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.5)}' +
+      '.msi h2{display:flex;align-items:baseline;gap:8px;margin:0;font-family:var(--disp);font-size:22px;line-height:1.2}.msi h2 i{font-style:normal;font-size:14px;color:var(--mut)}.msi>p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--txt2)}' +
+      '.msi-l{margin:10px 0 0}.msi-l button,.msi-s{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;min-height:58px;padding:9px 11px;margin:0 0 8px;border:0;border-radius:13px;text-align:left;font:inherit;color:var(--txt);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2);cursor:pointer}' +
+      '.msi-l button.acil{box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.6)}.msi-l button.canli,.msi-l button.gec{box-shadow:inset 0 0 0 1.5px rgba(232,60,75,.75)}' +
+      '.msi-l u,.msi-s u{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;text-decoration:none;font-size:17px;background:rgba(76,123,217,.2)}' +
+      '.msi-l span,.msi-s span{flex:1;min-width:0;overflow-wrap:anywhere}.msi-l b,.msi-s b{display:block;font-size:15px;line-height:1.3}.msi-l small,.msi-s small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--txt2)}' +
+      '.msi-l em{display:block;margin-top:2px;font-style:normal;font-size:13px;color:#FFD98C}.msi-l .gec em,.msi-l .canli em{color:#ff9ea3}.msi-l q,.msi-s q{flex:none;quotes:none;font-size:20px;color:var(--mut)}' +
+      '.msi details>summary{display:flex;align-items:center;min-height:46px;font-size:14.5px;font-weight:700;cursor:pointer}.msi-y{padding:9px 0;border-top:1px solid var(--line2);font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}.msi-y small{display:block;font-size:13px;color:var(--mut)}' +
+      '.msi-bos{padding:14px 2px;color:var(--mut);font-size:14.5px}.msi-s{margin:0 0 12px;box-shadow:inset 0 0 0 1.5px rgba(242,179,61,.5);background:linear-gradient(165deg,rgba(242,179,61,.14),transparent 60%),var(--panel)}';
+    document.head.appendChild(s);
+  }
+  function sonYazi(x, t) { if (x.canli) return x.t === 'gorusme' ? (x.s <= t ? 'şu an sürüyor' : 'birazdan başlıyor') : 'başladı'; if (x.gecen) return say(x.gecen) + ' tanesinin süresi geçti'; if (x.s === Infinity) return ''; return x.s <= t ? 'süresi geçti' : (x.t === 'gorusme' ? 'başlamasına ' : 'kalan ') + kalan(x.s - t); }
+  function satir(x, t) {
+    var y = sonYazi(x, t), c = x.canli ? 'canli' : x.gecen || x.s <= t ? 'gec' : x.s - t < 216e5 ? 'acil' : '';
+    return '<button type="button" class="' + c + '" data-msi="' + esc(x.t) + '" data-id="' + (Number(x.id) || 0) + '"><u aria-hidden="true">' + T[x.t][0] + '</u><span><b>' + esc(x.b) + '</b><small>' + esc(x.k) + '</small>' + (y ? '<em>' + y + '</em>' : '') + '</span><q aria-hidden="true">›</q></button>';
+  }
+  function tamHtml() {
+    if (!S.v || !(S.v.makamlar || []).length) return '';
+    var t = an(), l = isler(), y = S.v.yapilan || [];
+    return '<section class="msi"><h2>Masandaki işler <i>' + say(l.length) + '</i></h2><p>' + S.v.makamlar.map(function (m) { return esc(m.ad); }).join(' · ') + '. Dokununca o işe gidersin.</p>' +
+      '<div class="msi-l">' + (l.slice(0, 5).map(function (x) { return satir(x, t); }).join('') || '<div class="msi-bos">Masan temiz, bekleyen işin yok.</div>') + '</div>' +
+      (l.length > 5 ? '<details><summary>' + say(l.length - 5) + ' iş daha</summary><div class="msi-l">' + l.slice(5).map(function (x) { return satir(x, t); }).join('') + '</div></details>' : '') +
+      (y.length ? '<details><summary>Yapılan ve kaçırılan işler</summary>' + y.map(function (x) { var z = ''; try { z = tarihSaat(x.z); } catch (_) {} return '<div class="msi-y"><b>' + (x.iyi ? '✓ ' : '✗ ') + esc(x.b) + '</b><small>' + esc(x.k) + ' · ' + esc(z) + '</small></div>'; }).join('') + '</details>' : '') + '</section>';
+  }
+  function seritHtml() {
+    if (!S.v || !(S.v.makamlar || []).length) return ''; var l = isler(); if (!l.length) return '';
+    var t = an(), y = sonYazi(l[0], t);
+    return '<button type="button" class="msi-s" data-msi="masa"><u aria-hidden="true">' + T[l[0].t][0] + '</u><span><b>Masanda ' + say(l.length) + ' iş bekliyor</b><small>' + esc(l[0].b) + (y ? ' · ' + y : '') + '</small></span><q aria-hidden="true">›</q></button>';
+  }
+  function koy() { stil(); document.querySelectorAll('.msTam,.msSerit').forEach(function (k) { var h = k.classList.contains('msTam') ? tamHtml() : seritHtml(); if (k._h !== h) { k._h = h; k.innerHTML = h; } }); }
+  /* ekranlar çizildikten sonra çağırır: önce eldeki liste, sonra tazesi */
+  function yaz(zorla) { if (!document.querySelector('.msTam,.msSerit')) return Promise.resolve(); if (S.v) koy(); return al(zorla).then(koy, function () {}); }
+  function ekran() { iskelet('Masandaki işler', '<div class="msTam"><div class="yukleniyor">Yükleniyor…</div></div>', { geri: true }); return yaz(true).then(function () { var k = document.querySelector('.msTam'); if (k && !k.innerHTML) k.innerHTML = '<div class="bos">Liste şu an açılamadı. Biraz sonra yeniden dene.</div>'; }); }
+  function ac() { try { modalKapat(); } catch (_) {} return ekranAc(ekran); }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-msi]'); if (!b) return; ev.preventDefault(); var k = b.getAttribute('data-msi'), id = Number(b.getAttribute('data-id')) || 0;
+    if (k === 'masa') return ac(); var x = isler().filter(function (q) { return q.t === k && (Number(q.id) || 0) === id; })[0]; if (!x) return;
+    S.t = 0; /* iş görülünce dönüşte liste tazelensin */ try { T[k][2](x); } catch (h) { try { toast('Bu ekran açılamadı. Menüden dene.', true); } catch (_) {} }
+  });
+  window.MSI = { yaz: yaz, ac: ac, var: makamVar, _S: S };
+  window.masamAc = ac;
+})();
 </script><script>/* =====================================================================
    12.12.2026 (Ercan): MAĞAZASIZ EKRAN GÜNCELLEMESİ (canlı paket)
    Telefon uygulaması (1.0.25 ve sonrası) açılışta ve öne her gelişte (en çok 10 dakikada bir) canlı paketin
@@ -84559,6 +84659,5 @@ const OFS=window.OFS={acik,ozet,kart,fotoCiz,yerlesim,sahne,acikMi:()=>!!K,ac(){
     if (C.Plugins.App && C.Plugins.App.addListener) C.Plugins.App.addListener('resume', function () { setTimeout(kontrol, 3000); });
   } catch (_) {}
 })();
-</script><script defer src="halk-org-davet.js?v=20261113-3"></script>
-</body>
+</script><script defer src="halk-org-davet.js?v=20261113-3"></script></body>
 </html>
