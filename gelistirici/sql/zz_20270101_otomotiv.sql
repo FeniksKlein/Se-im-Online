@@ -73,8 +73,8 @@ $b$);
 
 -- ------------------------------------------------------------------ garaj, makam ziyareti
 -- Ercan 21.03/21.05: "makam ziyaretine makam aracı değil diğer araçlarla da gidilebilsin" · "makam aracı sadece cumhurbaşkanı, bakanlar ve cumhurbaşkanı yardımcılarında olsun" · "makam arabası da diğer oyunculara satılabilsin"
--- Makam aracı ve arabadaki kırmızı plaka yalnız Cumhurbaşkanı, yardımcıları, bakan, milletvekili ve belediye başkanına verilir (21.11: "milletvekili ve belediye başkanlarında makam arabası olsun"). Sohbetteki makam plakası (m2_makamda) değişmedi.
-create or replace function oyun.oto_makamli(u uuid) returns boolean language sql stable set search_path = '' as $f$ select exists (select 1 from oyun.makamlar m where m.user_id = u and m.tur in ('cb', 'cb_yardimcisi', 'bakan', 'mv', 'bel') and (m.bit is null or m.bit > oyun.simdi())) $f$;
+-- Makam aracı ve arabadaki kırmızı plaka yalnız Cumhurbaşkanı, yardımcıları ve bakanlara verilir (SON KARAR 21.25: milletvekili ve belediye başkanından "ikisinden de kaldır"). Sohbetteki makam plakası (m2_makamda) değişmedi.
+create or replace function oyun.oto_makamli(u uuid) returns boolean language sql stable set search_path = '' as $f$ select exists (select 1 from oyun.makamlar m where m.user_id = u and m.tur in ('cb', 'cb_yardimcisi', 'bakan') and (m.bit is null or m.bit > oyun.simdi())) $f$;
 -- Ziyarete gidilen araba: oyuncunun seçtiği; seçmediyse Cumhurbaşkanında makam aracı, öbürlerinde kendi arabası
 create table if not exists oyun.plk_secim (user_id uuid primary key references oyun.profiller(id) on delete cascade, ref text not null, zaman timestamptz not null default now());
 alter table oyun.plk_secim enable row level security; revoke all on oyun.plk_secim from public, anon, authenticated;
@@ -89,7 +89,7 @@ create or replace function oyun.plk_binek(u uuid) returns jsonb language sql sta
 create or replace function public.carsi_binek_sec(p_ref text) returns jsonb language plpgsql volatile security definer set search_path = '' as $f$
 declare p oyun.profiller := oyun.crs_oyuncu();
 begin
-  if p_ref = 'makam' then if not oyun.oto_makamli(p.id) then raise exception 'Makam aracı yalnız Cumhurbaşkanı, yardımcıları, bakanlar, milletvekilleri ve belediye başkanlarına verilir.'; end if;
+  if p_ref = 'makam' then if not oyun.oto_makamli(p.id) then raise exception 'Makam aracı yalnız Cumhurbaşkanı, yardımcıları ve bakanlara verilir.'; end if;
   elsif p_ref is null or not exists (select 1 from oyun.plk_araclar(p.id) g where g.ref = p_ref) then raise exception 'Bu araba garajında değil.';
   elsif exists (select 1 from oyun.plk_araclar(p.id) g where g.ref = p_ref and g.borc > 0) then raise exception 'Önce bu arabanın borcunu öde.'; end if;
   insert into oyun.plk_secim(user_id, ref, zaman) values (p.id, p_ref, oyun.simdi()) on conflict (user_id) do update set ref = excluded.ref, zaman = excluded.zaman;

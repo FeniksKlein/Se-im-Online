@@ -154,7 +154,7 @@
     "Kiralık arabayı 1 ile 7 gün arası kiralarsın, para peşin alınır. Süre boyunca makamlara onunla gidersin. Vergi ve bakımını şirket öder, süre bitince araba şirkete döner.",
     "Arabanı satmak için Garajım'da Sat'a bas. 2. el pazarında başlığını ve fiyatını yazıp ilan verebilir ya da hemen elden çıkarabilirsin. İlan İlan Meydanı'nda da görünür.",
     "Arabanın değeri alınınca %8, sonra her gün binde 3, her makam ziyaretinde on binde 5 düşer. 2. el fiyatı bu değerin %80'i ile %105'i arasında olur. Satıştan %3 noter kesilir.",
-    "Makam ziyaretine hangi arabanla gideceğini Garajım'dan seçersin. Makam aracı Cumhurbaşkanı, yardımcıları, bakanlar, milletvekilleri ve belediye başkanlarına verilir; onlar da isterse kendi arabasıyla gider. Makam aracının modeli Başkent, bayilerden herkese satılır.",
+    "Makam ziyaretine hangi arabanla gideceğini Garajım'dan seçersin. Makam aracı yalnız Cumhurbaşkanı, yardımcıları ve bakanlara verilir; onlar da isterse kendi arabasıyla gider. Makam aracının modeli Başkent, bayilerden herkese satılır.",
     "Plaka satılmaz, satıcıda kalır. Alıcının boşta plakası varsa yeni arabasına kendiliğinden takılır."
   ], "Ekonomi › Otomotiv", "otomotiv", "araba araç otomobil otomotiv sıfır ikinci el 2. el kirala kiralık garaj sat vergi bakım borç değer ziyaret", ["ekonomi"], "sirketlerim");
   S("arabaisi", "para", "Oto galeri ve araç kiralama şirketi nasıl çalışır?", [
