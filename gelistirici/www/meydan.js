@@ -159,12 +159,12 @@
     var ia = B.ia || (window.REHBER && REHBER.durum ? REHBER.durum() : null);
     if (ia && ia.yeni && !(ia.bitti && !ia.odul_hazir) && Date.now() - B.iaZ > 20000) {
       B.iaZ = Date.now();
-      api.rpc('ilk_adimlar').then(function (v) { if (v && typeof v === 'object') { B.ia = v; serit(); levhalar(); navTaze(); } }, function () {});
+      api.rpc('ilk_adimlar').then(function (v) { if (v && typeof v === 'object') { B.ia = window.REHBER && REHBER.sirala ? REHBER.sirala(v) : v; serit(); levhalar(); navTaze(); } }, function () {});
     }
   }
   function navTaze() { var nav = document.querySelector('#app>nav.md-nav'); if (!nav || nav._mdT) return; nav._mdT = 1; try { navKur(nav); } finally { nav._mdT = 0; } }
   function ia() { var v = B.ia || (window.REHBER && REHBER.durum ? REHBER.durum() : null); return v && v.yeni && Array.isArray(v.adimlar) && v.adimlar.length && !(v.bitti && !v.odul_hazir) && !((v.rehber || {}).kart_gizle && !v.odul_hazir) ? v : null; }
-  function siradaki(v) { var i, l = v.adimlar; for (i = 0; i < l.length; i++) if (!l[i].tamam && l[i].cekirdek !== false) return l[i]; for (i = 0; i < l.length; i++) if (!l[i].tamam) return l[i]; return null; }
+  function siradaki(v) { var y = window.REHBER && REHBER.yolAdimi ? REHBER.yolAdimi(v) : null; if (y) return y; var i, l = v.adimlar; for (i = 0; i < l.length; i++) if (!l[i].tamam && l[i].cekirdek !== false) return l[i]; for (i = 0; i < l.length; i++) if (!l[i].tamam) return l[i]; return null; }
   var ADIM_YER = { maas: 'ben', kimlik: 'ben', sohbet: 'sohbet', parti: 'parti', ek_is: 'ben', anket: 'secim', oy: 'secim' };
   function hedefBolum() { var v = ia(); if (!v || v.odul_hazir || (Dx() || {})._secimRozet === 'canli') return null; var a = siradaki(v); return a && ADIM_YER[a.kod] || null; }
   function kalan(x) { var dk = Math.max(0, Math.round((new Date(x).getTime() - Date.now()) / 60000)); return dk < 60 ? dk + ' dakika' : dk < 2880 ? Math.floor(dk / 60) + ' saat' : Math.floor(dk / 1440) + ' gün'; }

@@ -56,6 +56,7 @@
     ['youtube', 'YouTube'], ['x', 'X (Twitter)'], ['discord', 'Discord'], ['reklam', 'Bir reklamda gördüm'], ['eski_oyun', 'Seçim Simülasyonu oyunundan'], ['diger', 'Başka bir yerden']];
   function kaynakSor() {
     if (T.soruldu || T.yok) return;
+    try { if (window.REHBER && REHBER.yolAdimi && REHBER.yolAdimi()) return; } catch (_) {}   // ilk üç adım bölünmesin
     var d = window.MGZ && MGZ.durum;
     if (!d || d.kaynak_sor !== true) return;
     if (document.getElementById('modal') || document.querySelector('.tur-arka,.ogretici,.rehber-kart')) return; // başka pencere ya da öğretici açıkken bölme

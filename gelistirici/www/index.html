@@ -1036,6 +1036,8 @@ async function profilOlusturEkrani(){
   if (typeof sozlesmeKapisi === "function" && !(await sozlesmeKapisi())) return;
   let harita = [];
   try { harita = await API.rpc("harita"); } catch (_) {}
+  // 01.01.2027: kayıtların %14'ü bu formda kalıyordu. Yeni başvuruda ad soyad + il yeter; kullanıcı adı addan önerilir.
+  const kisaForm = !!(D.durum && D.durum.kayit_durumu);
   const hm = Object.fromEntries(harita.map(x => [x.id, x]));
   const mvOf = i => (hm[i.id] && +hm[i.id].mv) || i.mv;   // bu dönemin sandalye sayısı (Meclis oyuncu sayısına göre ölçeklenir)
   const oranBul = i => hm[i.id] && Number.isFinite(+hm[i.id].oyuncu) ? +hm[i.id].oyuncu / mvOf(i) : Infinity;
@@ -1043,21 +1045,32 @@ async function profilOlusturEkrani(){
   const iller = [...VERI.iller].sort((a, b) => oranBul(a) - oranBul(b) || a.ad.localeCompare(b.ad, "tr"));
   $("#app").innerHTML = `<div class="karsila" style="justify-content:flex-start">
     <h1 style="font-size:26px">Siyasete ilk adım</h1>
-    <p class="giris">Oyundaki adını ve siyaset yapacağın ili seç. İlini sonradan değiştirebilirsin (kanunla değişmediyse 30 günde bir, seçim dönemleri dışında).</p>
-    <div class="alan"><label>Kullanıcı adı (3-20 karakter, değiştirilemez)</label><input id="kad" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    ${D.durum && D.durum.kayit_durumu ? `<div class="alan"><label>Ad soyad (profilinde görünür; gerçekçi bir ad ve soyad yaz)</label><input id="adsoyad" maxlength="50" autocomplete="name" placeholder="Örn. Ayşe Demir"></div>
-    <div class="kart" style="border-left:3px solid var(--kirmizi,#c62828)"><b>Kayıt kuralı</b><div class="kucuk">Başvurun otomatik kontrolden geçer: uygun başvurular hemen açılır, diğerleri moderatör onayını bekler. Moderatörler ad soyadını sonradan da inceler; kurala uymayan ad değiştirilir. <b>Gerçek siyasetçilerin (ya da kamuoyunca bilinen gerçek kişilerin, örgüt liderlerinin) ad ve soyadını seçenlerin başvurusu reddedilir.</b> Reddedilirsen aynı e-posta ve şifreyle, farklı bir ad soyad yazarak yeniden başvurabilirsin.</div><div class="kucuk" id="kayitRed" style="margin-top:6px"></div></div>` : ""}
-    <div class="alan"><label>İlin</label><select id="il"><option value="">İl seç…</option>${iller.map(i => {
-      const h = hm[i.id];
-      return `<option value="${i.id}">${e(i.ad)} — ${mvOf(i)} MV · ${h ? e(h.oyuncu) : "?"} oyuncu · ${firsat(i)}</option>`;
-    }).join("")}</select></div>
-    <p class="kucuk">Fırsat illeri önce gösterilir. MV başına 1'den az oyuncu: yüksek fırsat; 1–4 arası: dengeli; 4 ve üzeri: yüksek rekabet. Bu oran seçilme garantisi değildir.</p>
+    <p class="giris">${kisaForm ? "İki bilgi yeter: oyundaki adın ve ilin." : "Oyundaki adını ve siyaset yapacağın ili seç."} İlini sonradan değiştirebilirsin.</p>
+    ${kisaForm ? "" : `<div class="alan"><label>Kullanıcı adı (3-20 karakter, değiştirilemez)</label><input id="kad" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`}
+    ${D.durum && D.durum.kayit_durumu ? `<div class="alan"><label>Oyundaki ad soyadın</label><input id="adsoyad" maxlength="50" autocomplete="name" placeholder="Örn. Ayşe Demir"></div>
+    <p class="kucuk" style="margin-top:-4px">Kendi adın olması gerekmez; gerçekçi olsun. <b>Gerçek siyasetçi ya da ünlü adı reddedilir.</b></p>
+    <div class="kucuk" id="kayitRed"></div>
+    <div id="kadOzet" class="kucuk" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span>Kullanıcı adın: <b id="kadYazi"></b></span><button type="button" id="kadAc" style="background:none;border:0;color:var(--ink2,#A895FF);font:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 6px">Değiştir</button></div>
+    <div class="alan" id="kadAlan"${kisaForm ? ' style="display:none"' : ""}><label>Kullanıcı adı (3-20 karakter, sonradan değişmez)</label><input id="kad" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div>` : ""}
+    <div class="alan"><label>İlin</label><select id="il"><option value="">İl seç…</option>${harita.length ? `<optgroup label="Seçilme şansı yüksek iller">${iller.filter(i => oranBul(i) < 4).slice(0, 5).map(i => `<option value="${i.id}">${e(i.ad)} · ${firsat(i)}</option>`).join("")}</optgroup>` : ""}<optgroup label="Bütün iller (A-Z)">${[...VERI.iller].sort((a, b) => a.ad.localeCompare(b.ad, "tr")).map(i => `<option value="${i.id}">${e(i.ad)}</option>`).join("")}</optgroup></select></div>
     <div class="kart" id="ilbilgi" style="margin-top:12px;display:none" aria-live="polite"></div>
     <div class="hata-metin" id="hata"></div>
     <button class="btn" id="tamam">Oyuna başla</button>
     <button class="btn ikinci" onclick="cikisYap()">Çıkış</button></div>`;
+  const KF = { elle: !kisaForm, ac(){ this.elle = true; if ($("#kadOzet")) $("#kadOzet").style.display = "none"; if ($("#kadAlan")) $("#kadAlan").style.display = ""; } };
+  if (kisaForm) {
+    const oner = () => { if (KF.elle || !$("#adsoyad")) return; const o = kadOner($("#adsoyad").value); $("#kad").value = o; $("#kadYazi").textContent = o; $("#kadOzet").style.display = o ? "flex" : "none"; };
+    $("#adsoyad").oninput = () => { oner(); kayitTaslak({ ad: $("#adsoyad").value }); };
+    $("#kadAc").onclick = () => { KF.ac(); $("#kad").focus(); };
+    // Hatırlatma için cihaz kaydı: izin zaten varsa sessizce; yoksa oyuncu adını yazınca sorulur (oyuna girince nasılsa sorulan izin)
+    PUSH.onKayitSessiz();
+    $("#adsoyad").onchange = () => { if ($("#adsoyad").value.trim().length > 3 && !KF.izin) { KF.izin = 1; PUSH.onKayit(); } };
+    const ts = kayitTaslak(); if (ts.ad) { $("#adsoyad").value = ts.ad; oner(); }
+    if (ts.il) setTimeout(() => { if ($("#il") && !$("#il").value) { $("#il").value = String(ts.il); $("#il").onchange && $("#il").onchange(); } }, 0);
+  }
   if (D.durum && D.durum.kayit_durumu) API.rpc("kayit_durumum").then(k => {
     if (!k || !k.gerekli) return;
+    if (k.kad || k.durum === "reddedildi" || k.ad_bekliyor) KF.ac();   // daha önce başvurmuş: eski tam form
     // 21.12.2026: moderatör ad soyadı ve kullanıcı adını ayrı ayrı reddedebilir; yalnız reddedilen yeniden istenir.
     D._adDuzelt = k.ad_bekliyor ? { ad: k.ad_gerek !== false, kad: !!k.kad_bekliyor } : null;
     if (k.kad && $("#kad") && !k.kad_bekliyor) $("#kad").value = k.kad;
@@ -1081,6 +1094,7 @@ async function profilOlusturEkrani(){
   }).catch(() => {});
   $("#il").onchange = () => {
     const id = +$("#il").value, kutu = $("#ilbilgi");
+    if (kisaForm) kayitTaslak({ il: id || null });
     if (!id) { kutu.style.display = "none"; return; }
     const i = VERI.iller.find(x => x.id === id), h = hm[id];
     const oran = oranBul(i);
@@ -1096,11 +1110,36 @@ async function profilOlusturEkrani(){
     if (D._adDuzelt && D._adDuzelt.kad && !kad) return h.textContent = "Yeni bir kullanıcı adı yaz.";
     if (onayli && !(D._adDuzelt && !D._adDuzelt.ad) && adsoyad.split(" ").length < 2) return h.textContent = "Adını ve soyadını birlikte yaz.";
     $("#tamam").disabled = true;
-    try { await oturumKaydet(); await API.rpc(onayli ? "kayit_basvuru_gonder" : "profil_olustur", onayli ? { p_kad: kad, p_il: il, p_ad_soyad: adsoyad } : { p_kad: kad, p_il: il }); await basla(); }
-    catch (err) { h.textContent = hataCevir(err.message); const b = $("#tamam"); if (b) b.disabled = false; }
+    try {
+      await oturumKaydet();
+      for (let n = 0, ad = kad; ; n++) {
+        try { await API.rpc(onayli ? "kayit_basvuru_gonder" : "profil_olustur", onayli ? { p_kad: ad, p_il: il, p_ad_soyad: adsoyad } : { p_kad: ad, p_il: il }); break; }
+        catch (err) {   // önerilen ad alınmışsa oyuncuya sormadan sonuna sayı eklenir
+          if (KF.elle || n >= 3 || !/kullanıcı adı alınmış/i.test(err.message || "")) throw err;
+          ad = kad.slice(0, 16) + String(Math.floor((n ? 100 : 10) + Math.random() * (n ? 900 : 90)));
+          $("#kad").value = ad; $("#kadYazi").textContent = ad;
+        }
+      }
+      kayitTaslak(null); await basla();
+    } catch (err) { if (/kullanıcı adı/i.test(err.message || "")) KF.ac(); h.textContent = hataCevir(err.message); const b = $("#tamam"); if (b) b.disabled = false; }
   };
 }
-async function cikisYap(){ await PUSH.cikis(); await API.cikis(); D.durum = null; karsilama(); }
+// Ad soyaddan kullanıcı adı önerisi: "Ayşe Demir" → ayse_demir
+function kadOner(ad){
+  const k = String(ad || "").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, c => ({ "ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u" }[c])).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20).replace(/_+$/, "");
+  return k.length >= 3 ? k : "";
+}
+// Yarım kalan kayıt formu telefonda durur (3 gün); geri dönen oyuncu baştan yazmaz. null: sil
+function kayitTaslak(v){
+  try {
+    if (v === null) return localStorage.removeItem("kayitTaslak"), {};
+    let t = JSON.parse(localStorage.getItem("kayitTaslak") || "{}") || {};
+    if (!t.z || Date.now() - t.z > 2592e5) t = {};
+    if (v) { t = Object.assign(t, v, { z: Date.now() }); localStorage.setItem("kayitTaslak", JSON.stringify(t)); }
+    return t;
+  } catch (_) { return {}; }
+}
+async function cikisYap(){ kayitTaslak(null); await PUSH.cikis(); await API.cikis(); D.durum = null; karsilama(); }
 
 /* =====================================================================
    5) GÜNDEM (ana ekran)
@@ -3544,6 +3583,11 @@ const PUSH = {
       const { token } = await FM.getToken();
       if (token) { await API.rpc("cihaz_kaydet", { p_token: token, p_platform: window.Capacitor.getPlatform() }); this.depo("push_token", token); }
     } catch (err) { console.warn("push", err); }
+  },
+  // 01.01.2027: kayıt formu açılınca, izin daha önce verilmişse soru çıkarmadan cihazı kaydeder (yarım kayıt hatırlatması için)
+  async onKayitSessiz(){
+    const FM = this.eklenti(); if (!FM || !FM.checkPermissions) return;
+    try { const i = await FM.checkPermissions(); if (i && i.receive === "granted") await this.onKayit(); } catch (_) {}
   },
   istenenKonular(){
     const p = D.durum.profil, a = p.bildirim_ayar || {}, k = ["duyuru"];

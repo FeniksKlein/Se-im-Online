@@ -333,7 +333,9 @@
   }
   function mesgul() { return !!(ISIK || document.getElementById('rhKatman') || document.getElementById('modal')); }
   // rehber.js çağırır: bu ana sekme için ışıklı karşılama var mı, açıldı mı?
+  function yolda() { try { return !!(window.REHBER && REHBER.yolAdimi && REHBER.yolAdimi()); } catch (_) { return false; } }   // 01.01.2027: tek yol bitene kadar tur açılmaz
   function otoEkran(k) {
+    if (yolda()) return true;
     var ad = EKRAN_TUR[k]; if (!ad || ad === 'ana') return false;
     if (turGoruldu(ad)) { return true; }   // tur görüldüyse yazılı ipucu da açılmasın
     if (!yeniHesap() || mesgul()) return false;
@@ -343,6 +345,7 @@
   var otoAnaDenendi = false;
   function otoAna() {
     if (otoAnaDenendi || turGoruldu('ana') || !yeniHesap() || mesgul()) return;
+    if (window.REHBER && REHBER.yolHesap && REHBER.yolHesap()) return;   // yeni hesapta uzun tur yalnız istenince ("Ekranı tanıt")
     var R = window.REHBER, ia = R && R.durum ? R.durum() : null;
     if (!ia || !(ia.rehber && ia.rehber.karsilama)) return;   // önce 4 kartlık karşılama
     var dx = Dx(); if (!dx || dx.sekme !== 'gundem' || (dx.yigin && dx.yigin.length)) return;
@@ -353,7 +356,7 @@
   var menuDenendi = false;
   function otoMenu() {
     if (menuDenendi || !menuAcik()) return;
-    if (turGoruldu('menu') || !yeniHesap() || ISIK) return;
+    if (turGoruldu('menu') || !yeniHesap() || ISIK || yolda()) return;
     menuDenendi = true;
     setTimeout(function () { if (menuAcik() && !ISIK) tur('menu'); }, 450);
   }

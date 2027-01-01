@@ -5,6 +5,14 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — YAYINDA DEĞİL, ONAY BEKLİYOR · KISA KAYIT FORMU, YARIM KAYIT HATIRLATMASI, İLK SAATTE TEK YOL (dal: kayit-ilk-saat)
+- **Neden:** 21 Aralık'tan beri hesapların %14'ü formu bitirmedi, hiçbirinin cihazı kayıtlı değildi. 21-24 Aralık'ta ilk saatte giden 310 kişinin 282'si ışıklı turu görmüş, yalnız 49'u genel sohbete yazmıştı (kalanlarda 343/476).
+- **Form (`profilOlusturEkrani`):** ad soyad + il. Kullanıcı adı addan önerilir (`kadOner`), "Değiştir" ile açılır; öneri alınmışsa sonuna sayı eklenip en çok 3 kez denenir. İl listesi A-Z, üstte 5 fırsat ili. Taslak telefonda 3 gün (`kayitTaslak`). Ret/ad düzeltmede eski tam form açılır.
+- **Hatırlatma:** `zz_20270101_kayit_hatirlatma.sql`: `cihaz_kaydet` formu göndermemiş hesabı da kabul eder; `oyun.kayit_yarim_hatirlat_tick` ertesi gün 12-20 arası bir kez (`akilli_bildirim` 'yo_yarim'). Kapatmak: `update oyun.yeni_oyuncu_ayar set yarim_hatirlat = false`. Bildirim izni, oyuncu adını yazınca istenir. Eski 253 kişiye ulaşmaz (cihazları yok).
+- **Tek yol (`rehber.js` YOL):** ilk 48 saat: sohbet › partiler › ilk iş. Genel sohbet kullanıldı; il sohbetlerinin ortancası günde 4 mesaj. Bitene kadar tur, ipucu, "nereden duydun" ve Siyasi Pusula kendiliğinden açılmaz. Pencere, oyuncu adımın ekranından çıkınca gelir.
+- **Yayın sırası:** önce SQL, sonra SURUM + derle + docs/www index.html + main.
+- **Sınama:** `test/kayit_ilk_yol_arayuz.js` (390/320), `test/kayit_hatirlatma_sunucu.sql`, `kayit_onay_arayuz.js` TAMAM. Değişiklikten önce de kalanlar: `ogretici_arayuz.js`, `yardim_merkezi_arayuz.js`.
+
 ## 01.01.2027 — 2027.01.01-2 · TOPLU OTOMATİK ÜRETİM/STOK VE SOHBETTE KALDIĞIN YER (Destek #4471, cemozdogan · Ercan: "Sohbetlere bu özellik gelsin · Toplu stok atama da gelsin · Bunları yap talebe cevap ver talebi kapat")
 - **Hata 1 (sıra gelmiyordu):** `oyun.eko_otomasyon_tick` her turda `sirket_id` sırasıyla ilk 250 kayda bakıyor, üretmeyecek olanları (stoğu dolu, emri süren) da sayıyordu; 435 uygun kayıttan sonrakilere, 33 fabrikaya sıra gelmiyordu. Artık yalnız üretecek olanlar sıraya girer, en çok bekleyen önce (`OTO_SIRA_20270101`, limit 400). Aynı düzeltme kendi fabrikasından tedarikte de var.
 - **Hata 2 (bütçe):** ürünün günlük bütçesi bütün fabrikanın harcamasıyla ölçülüyordu; ucuz ürün hiç üretilemiyordu. Artık ürün kendi harcamasıyla ölçülür (`OTO_BUTCE_20270101`). Fabrika toplamı: `oyun.eko_otomatik_uretim_ayar.gunluk_tavan`; yoksa ürünlerdeki en yüksek bütçe (günlük toplam eskisini aşmaz). **Tick yeniden yazılırsa iki işaret de korunmalı.**

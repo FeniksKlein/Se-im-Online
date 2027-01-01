@@ -78,7 +78,72 @@
     R.okunuyor = API.rpc("ilk_adimlar").then(function (v) { iaGuncelle(v); return v; }).catch(function () { return null; }).then(function (v) { R.okunuyor = null; return v; });
     return R.okunuyor;
   }
-  function iaGuncelle(v) { if (v && typeof v === "object") { R.ia = v; R.iaZaman = Date.now(); } }
+  function iaGuncelle(v) { if (v && typeof v === "object") { R.ia = yolSirala(v); R.iaZaman = Date.now(); } }
+
+  /* 01.01.2027 · TEK YOL: ilk saatte gidenlerin %91'i tanıtım turunu bitirmiş, %16'sı sohbete yazmıştı.
+     Uzun tanıtım yerine üç iş: sohbette merhaba, partileri incele, ilk iş. Bitene kadar kendiliğinden tur/ipucu açılmaz.
+     Hiçbir bölüm kilitlenmez; adımların tamamı sunucudaki ilk_adimlar'dan okunur, yeni istek türü yoktur. */
+  var YOL = ["sohbet", "parti", "ek_is"];
+  var YOL_AD = { sohbet: "Sohbette merhaba de", parti: "Partileri incele", ek_is: "İlk işini başlat" };
+  var YOL_NE = { sohbet: "Yüzlerce oyuncu orada. \"Selam, yeni geldim\" yazman yeter.", parti: "Kim ne savunuyor, bir bak. Katılmak zorunda değilsin.", ek_is: "Bir iş seç, başlat. 10 dakikada biter, ücreti kendiliğinden yatar." };
+  function yolSirala(v) {
+    if (!Array.isArray(v.adimlar)) return v;
+    var s = function (a) { var i = YOL.indexOf(a.kod); return i < 0 ? 9 : i; };
+    return Object.assign({}, v, { adimlar: v.adimlar.map(function (a, i) { return [a, i]; }).sort(function (x, y) { return s(x[0]) - s(y[0]) || x[1] - y[1]; }).map(function (x) { return x[0]; }) });
+  }
+  function yolHesap(v) {   // yalnız ilk 48 saat, yalnız rehberin kendiliğinden açıldığı hesap
+    var k = v && v.katilim ? new Date(v.katilim).getTime() : 0;
+    return !!(v && v.yeni && v.otomatik && k && Date.now() - k < 1728e5);
+  }
+  function yolBiten(v) { return YOL.filter(function (k) { return ((v && v.adimlar) || []).some(function (a) { return a.kod === k && a.tamam; }); }); }
+  function yolAdimi(v) {
+    v = v || R.ia; if (!yolHesap(v) || (v.rehber || {}).kart_gizle) return null;
+    var b = yolBiten(v); for (var i = 0; i < YOL.length; i++) if (b.indexOf(YOL[i]) < 0) return (v.adimlar || []).filter(function (a) { return a.kod === YOL[i]; })[0] || null;
+    return null;
+  }
+  function yolListe(bitti) {
+    return '<div class="rh-yol">' + YOL.map(function (k, i) {
+      var t = bitti.indexOf(k) >= 0;
+      return '<div class="' + (t ? "t" : "") + '"><i>' + (t ? "✓" : i + 1) + "</i><span><b>" + esc(YOL_AD[k]) + "</b>" + (t ? "" : "<small>" + esc(YOL_NE[k]) + "</small>") + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function yolKarsila() {
+    var b = yolBiten(R.ia), dx = Dx(), p = (dx && dx.durum && dx.durum.profil) || {}, ad = String(p.ad_soyad || p.kad || "").split(" ")[0], a = yolAdimi();
+    R.karsilamaAcik = true;
+    var bitir = function (git) { R.karsilamaAcik = false; katmanKapat(); if (!karsilamaGoruldu()) isaretle("karsilama"); if (git && a) GIT[a.kod](); };
+    var k = katman('<div class="rh-ust"><span class="rh-etiket">Birkaç dakikalık başlangıç</span><button class="rh-atla" data-rh="atla">Atla</button></div><h3>Hoş geldin' + (ad ? " " + esc(ad) : "") + "</h3><p>Burada bot yok; her makamda gerçek bir oyuncu var. Üç küçük adımla aralarına katıl.</p>" +
+      yolListe(b) + '<button class="btn" data-rh="ileri">' + esc(a ? YOL_AD[a.kod] : "Başla") + "</button>", true, function () { bitir(false); });
+    k.querySelector('[data-rh="atla"]').onclick = function () { bitir(false); };
+    k.querySelector('[data-rh="ileri"]').onclick = function () { bitir(true); };
+  }
+  // Adım bitince, oyuncu o ekrandan ÇIKINCA bir kez sıradaki adımı gösterir (sohbetin ya da partinin ortasında pencere açılmaz)
+  function yolIlerle() {
+    var v = R.ia, b = yolBiten(v), eski = R.yolSayi; R.yolSayi = b.length;
+    if (eski == null || b.length <= eski || !yolHesap(v) || (v.rehber || {}).kart_gizle) return false;
+    var a = yolAdimi(v), d = (v && v.donus) || {}, yarin = +d.gun === 1 ? +d.gun2 : 0;
+    var kalan = (v.adimlar || []).filter(function (x) { return x.cekirdek !== false && !x.tamam; }).length;
+    var k = katman('<div class="rh-ust"><span class="rh-etiket">' + b.length + " / 3 tamam</span>" + '<button class="rh-atla" data-rh="atla">' + (a ? "Sonra" : "Kapat") + "</button></div><h3>" + (a ? "Güzel! Sıradaki adım" : "Başlangıcı tamamladın") + "</h3>" +
+      (a ? yolListe(b) + '<button class="btn" data-rh="ileri">' + esc(YOL_AD[a.kod]) + "</button>"
+        : "<p>" + (kalan && +v.odul > 0 && !v.odul_alindi ? "Başlangıç ödülün " + esc(tl(v.odul)) + " için " + kalan + " kısa adım kaldı. " : "") + (yarin > 0 ? "Yarın girince " + esc(tl(yarin)) + " ve 1 kıdem daha cüzdanına yatar." : "") + '</p><button class="btn" data-rh="ileri">' + (kalan ? "Kalan adımları gör" : "Devam et") + "</button>"), false);
+    k.querySelector('[data-rh="atla"]').onclick = katmanKapat;
+    k.querySelector('[data-rh="ileri"]').onclick = function () { katmanKapat(); if (a) GIT[a.kod](); else if (kalan) ilkAdimlaraGit(); };
+    return true;
+  }
+  var yolZ = 0, yolYer = null, yolT = null, yolKirli = false;
+  function yolIzle() {
+    var dx = Dx(); if (!dx || !yolHesap(R.ia)) return;
+    if (R.yolSayi == null) R.yolSayi = yolBiten(R.ia).length;
+    var yer = dx.sekme + ":" + ((dx.yigin && dx.yigin.length) || 0);
+    if (yer !== yolYer) { yolYer = yer; yolKirli = true; }
+    if (!yolKirli || R.yolSayi >= 3) return;
+    var gec = 4000 - (Date.now() - yolZ); if (gec > 0) { clearTimeout(yolT); yolT = setTimeout(yolIzle, gec + 50); return; }
+    yolKirli = false; yolZ = Date.now();
+    iaAl(true).then(function () {
+      var d2 = Dx(), derin = d2 && d2.yigin && d2.yigin.length;
+      if (derin || (d2 && (d2.sekme === "sohbet" || d2.sekme === "parti" || d2.sekme === "k_parti")) || document.getElementById("modal") || document.getElementById("rhKatman")) { yolKirli = true; clearTimeout(yolT); if (!derin) yolT = setTimeout(yolIzle, 8000); return; }
+      yolIlerle();
+    });
+  }
   function isaretle(anahtar) {
     if (anahtar === "karsilama") R.yerel.karsilama = 1;
     else if (anahtar.indexOf("ipucu:") === 0) { R.yerel.ipucu = R.yerel.ipucu || {}; R.yerel.ipucu[anahtar.slice(6)] = 1; }
@@ -144,6 +209,10 @@
       ".rh-donus{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(52,201,138,.12);border:1px solid rgba(52,201,138,.35);font-size:14.5px;line-height:1.4}",
       ".rh-donus b{color:#7ff0bd}",
       ".rh-yeni-rozet{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.3px;line-height:1.5;vertical-align:1px;background:rgba(52,201,138,.16);color:#7ff0bd;border:1px solid rgba(52,201,138,.4)}",
+      ".rh-yol{display:flex;flex-direction:column;gap:14px;margin:4px 0 18px}.rh-yol>div{display:flex;gap:12px;align-items:flex-start}",
+      ".rh-yol i{flex:none;width:32px;height:32px;border-radius:99px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;background:var(--ink,#7B61FF);color:#fff}",
+      ".rh-yol .t i{background:#34c98a;color:#0E1530}.rh-yol b{display:block;font-size:17px;line-height:1.3;color:var(--txt,#EEF1F8);padding-top:4px}.rh-yol .t b{opacity:.6}",
+      ".rh-yol small{display:block;font-size:14.5px;line-height:1.4;color:var(--txt2,#C9D1E6);margin-top:2px}",
       "@media (prefers-reduced-motion:reduce){.rh-katman,.rh-pano,.rh-soru.yeni{animation:none}}"
     ].join("\n");
     document.head.appendChild(s);
@@ -212,7 +281,7 @@
 
   /* ------------------------------------------------------------------ 2) İlk Adımlar kartı */
   function ilkAdimlarHtml(ia) {
-    iaGuncelle(ia);
+    iaGuncelle(ia); if (ia && typeof ia === "object") ia = R.ia;
     css();
     if (!ia || !ia.yeni || !Array.isArray(ia.adimlar) || !ia.adimlar.length) return "";
     var r = ia.rehber || {};
@@ -221,7 +290,7 @@
       return '<div class="kart rh-gizli-not" id="rhIlk">İlk adımlar kartını gizledin. <button class="bag" style="background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:40px" onclick="REHBER.kartGoster()">Yeniden göster</button></div>';
     }
     var adimlar = ia.adimlar, n = adimlar.filter(function (a) { return a.tamam; }).length;
-    var siradaki = -1;
+    var siradaki = -1, ya = yolAdimi(ia); if (ya) siradaki = adimlar.indexOf(ya);
     adimlar.forEach(function (a, i) { if (siradaki < 0 && !a.tamam && (a.cekirdek !== false)) siradaki = i; });
     if (siradaki < 0) adimlar.forEach(function (a, i) { if (siradaki < 0 && !a.tamam) siradaki = i; });
     var odul = +ia.odul || 0;
@@ -374,7 +443,8 @@
       if (!ia || !ia.yeni || !ia.otomatik) return;
       if (document.getElementById("rhKatman") || document.getElementById("modal") || R.karsilamaAcik) return;
       var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
-      if (!karsilamaGoruldu()) { if (!R.gosterilen.karsilama) { R.gosterilen.karsilama = 1; karsilamaAc(false); } return; }
+      if (!karsilamaGoruldu()) { if (!R.gosterilen.karsilama) { R.gosterilen.karsilama = 1; if (yolAdimi(ia)) yolKarsila(); else karsilamaAc(false); } return; }
+      if (yolAdimi(ia)) return;   // üç adım bitene kadar başka tanıtım açılmaz
       // Gündem'i karşılama zaten anlatıyor; orada ipucu kendiliğinden açılmaz (? düğmesi yine çalışır)
       var k = anaEkranAnahtari();
       // 04.12.2026: ışıklı karşılaması olan ekranlarda (Devlet, Ekonomi, Sohbet) yazılı ipucu yerine tur açılır
@@ -385,7 +455,7 @@
 
   /* ------------------------------------------------------------------ Kurulum */
   function cizimSonrasi() {
-    try { soruEkle(); kartiYerlestir(); } catch (_) {}
+    try { soruEkle(); kartiYerlestir(); yolIzle(); } catch (_) {}
     var dx = Dx(); if (!dx || !dx.durum || !dx.durum.profil) return;
     if (!R.ia && !R.okunuyor) iaAl().then(function () { soruGuncelle(); otomatikKontrol(); });
     else otomatikKontrol();
@@ -407,6 +477,7 @@
     ipucu: function (k) { ipucuAc(k || anaEkranAnahtari() || "gundem", false); },
     sifirla: function () { R.gosterilen = {}; return isaretle("ipucu_sifirla"); },
     durum: function () { return R.ia; },
+    sirala: yolSirala, yolAdimi: yolAdimi, yolHesap: function () { return yolHesap(R.ia); },
     isaretle: function (a) { return isaretle(a); }, goruldu: function (k) { return ipucuGoruldu(k); }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();

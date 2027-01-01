@@ -224,7 +224,7 @@
     durumAl(false).then(function (d) {
       if (!d || !d.var || !d.goster) { S.otoBitti = true; return; }
       var p = D.durum.profil, karsilandi = !window.REHBER || !!(p.rehber && p.rehber.karsilama);
-      if (!karsilandi || el("modal") || el("rhKatman") || document.hidden) { if (S.deneme < 90) setTimeout(otoDene, 4000); return; }
+      if (!karsilandi || (window.REHBER && REHBER.yolAdimi && REHBER.yolAdimi()) || el("modal") || el("rhKatman") || document.hidden) { if (S.deneme < 90) setTimeout(otoDene, 4000); return; }
       S.otoBitti = true;
       pencere(-2);
       // "Bir kez" kuralı: pencere açıldığı anda işaretlenir; oyuncu kapatsa da bir daha kendiliğinden gelmez.
