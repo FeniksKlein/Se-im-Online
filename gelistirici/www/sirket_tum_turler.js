@@ -32,7 +32,7 @@ const GROUPS=[
  ["pazar:elektronik_magaza","📱 Elektronik mağazası","kur_pazar","service"],
  ["pazar:tekstil_magaza","👕 Giyim mağazası","kur_pazar","service"],
  ["pazar:mobilya_magaza","🛋️ Mobilya mağazası","kur_pazar","service"],
- ["pazar:oto_galeri","🚗 İkinci el oto galeri","kur_pazar","service"],
+ ["pazar:oto_galeri","🚗 Oto galeri","kur_pazar","service"],
  ["pazar:geri_donusum","♻️ Geri dönüşüm tesisi","kur_pazar","service"]
 ];
 async function sirketTumTurKur(onayli){
@@ -101,7 +101,7 @@ async function sirketTumTurKur(onayli){
     el("stkEnergyBox").style.display=sektor==="pazar:enerji"?"":"none";
     if(sektor==="tarim")el("stkProd").value="gida";
     if(sektor==="teknoloji")el("stkProd").value="teknoloji";
-    const how=["akaryakit","yapi_market","elektronik_magaza","tekstil_magaza","mobilya_magaza","oto_galeri"].includes(sektor)?"Önce şirket kasasından toptan stok al; fiyat belirle, NPC müşterilere yalnızca gerçek stoktan sat. Stok bitince satış durur, bakım gideri sürer.":category==="factory"?"Üretim emri ver → süreyi izle → ürün stoğuna geçsin → oyuncu mağazalarına toptan sat.":
+    const how=sektor==="oto_galeri"||sektor==="pazar:oto_galeri"?"Arabaları sabit fiyattan al, satış fiyatını ve kirayı sen belirle, gerçek oyunculara sat. Stok bitince satış durur, bakım gideri sürer.":["akaryakit","yapi_market","elektronik_magaza","tekstil_magaza","mobilya_magaza","oto_galeri"].includes(sektor)?"Önce şirket kasasından toptan stok al; fiyat belirle, NPC müşterilere yalnızca gerçek stoktan sat. Stok bitince satış durur, bakım gideri sürer.":category==="factory"?"Üretim emri ver → süreyi izle → ürün stoğuna geçsin → oyuncu mağazalarına toptan sat.":
       category==="retail"?"Stok satın al veya mutfakta üret → müşteri talebine göre saatlik satış yap → ciro, vergi, gider ve kârı izle.":
       category==="build"?"Arsa al, belediye izniyle inşaat yap, tamamlanan konutları ve dükkânları sat.":
       category==="insurance"?"Poliçe primi, hasar rezervi, tazminat ve şirket kârı.":

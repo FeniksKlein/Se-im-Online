@@ -148,11 +148,13 @@
   }
   if (window.CRS ? CRS.acik() : true) {   // 30.12.2026: Çarşı (carsi.js)
   if (window.ARB && ARB.acik()) S("araba", "para", "Araba ve plaka nasıl alınır, plaka nasıl takılır?", [
-    "Ekonomi › Çarşı › Araç bölümünden modelini, rengini ve galerini seç; bedel cüzdanından ödenir, araba garajına girer. Garajda en çok 3 araba durur.",
+    "Ekonomi › Çarşı › Araç bölümünden modelini, rengini ve galerini seç. Galerilerin fiyatı farklıdır, en ucuzu üstte durur. Garajda en çok 3 araba durur.",
+    "Almak istemezsen 1, 3 ya da 7 günlüğüne kirala. Plakan kiralık arabaya da takılır, vergi ve bakımı galeri öder.",
     "Plaka Mağaza'dan alınır. Araban varsa kendiliğinden takılır, yoksa araba alınca takılır. Sohbette de adının yanında yazar.",
     "Garajım'da plakayı arabadan çıkarabilir, başka arabana takabilirsin. Bir arabada tek plaka olur. Plakan yoksa araban plakasız görünür.",
     "Her hafta araba bedelinin %1'i vergi ve bakım olarak kesilir. Ödenemezse borç birikir; borç kapanana kadar o araba makama gelmez.",
-    "Arabanı istediğinde bedelinin %90'ına, %3 noter harcı düşülerek geri satarsın. Araba oy ya da kıdem kazandırmaz."
+    "Arabanı istediğinde geri satarsın: ödediğin ile tavsiye fiyatının küçüğünün %85'i, %3 noter harcı düşülerek ödenir. Araba oy ya da kıdem kazandırmaz.",
+    "Oto galerin varsa Çarşı › Dükkânım'dan arabaları sabit fiyata alır, satış fiyatını ve kirayı kendin belirlersin. Yapay müşteri araba almaz. Otomatik sipariş, stok azalınca senin yerine alır."
   ], "Ekonomi › Çarşı › Araç", "carsi", "araba araç otomobil plaka garaj tak çıkar seçkin özel plaka makam aracı galeri sat vergi bakım borç", ["ekonomi"], "sirketlerim");
   S("carsi", "para", "Çarşı'dan nasıl mal alırım?", [
     "Ekonomi › Çarşı'ya gir. Bir ürüne dokununca onu satan mağazalar ucuzdan pahalıya sıralanır; “Al”a bas, adedi seç.",

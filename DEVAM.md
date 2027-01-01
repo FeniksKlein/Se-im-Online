@@ -5,6 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 01.01.2027 — 2027.01.01-9 · OTO GALERİLER GERÇEK OYUNCUYA SATAR, ARABALAR YENİDEN AÇIK (Ercan: "npc ler araba almasın artık gerçek insanlar alsın ve kar marjı da npc alımlarındakine yakın olsun" · "bayilerin alışı sabit fiyat olsun, satış fiyatlarını kendileri belirlesinler" · "Gizleme dur bu sistemi kur")
+- **Galeri:** dört model stok ürünü: `oto_halk` 102 bin, `oto_aile` 238 bin, `oto` (Kaçkar, eski "ikinci el araç" kodu) 595 bin, `oto_luks` 1,36 mn sabit alış (tavsiyenin %85'i; il/endeks oynatmaz). Satış fiyatı tavsiyenin %90-115'i. Araç başı net ~%12 (NPC döneminde de ortalama %12 idi). Stok bitince satamaz.
+- **Otomatik sipariş:** `oyun.plk_bayi` (x kalınca y al; para yettiği kadar; hiç yetmezse günde bir bildirim). Satıştan sonra hemen ve `oto_bayi` adımıyla 10 dakikada bir.
+- **Kira:** 1/3/7 gün, günlük tavsiyenin %0,8-1,2'si, galeri kapatabilir; vergi ve bakım galeriden. Süre bitince araba stoğa döner.
+- **NPC:** `uzaktan_modul_ayar` `oto_npc` = kapalı; açılırsa yapay müşteri yeniden alır. Şube gelirleri, günlük kâr dağıtımı ve 15 dakikalık bakım gideri değişmedi. **İZLE:** 5 galeri haftada ~2,8 mn ₺'yi NPC'den kazanıyordu; Ercan uyarıldı, kararı verdi.
+- **Geri alış %85** (ödenen ile tavsiyenin küçüğünden) eksi %3 noter: %90 kalsaydı galeri-arkadaş al-sat döngüsü kâr ederdi. `satis_ust` ya da `sat_oran` değişirse yeniden hesapla (`araba_sunucu.js` sonundaki döngü sınaması).
+- **Ekran (`araba.js`):** galeri seçimi (ucuzdan pahalıya), kiralama, `ARB.ac({bayi:id})` galeri yönetimi (Çarşı › Dükkânım, Garajım › Galerim, işletme ekranı), Garajım'da "Plaka satın al", makam odanda "Kapına gelen arabalar" (`carsi_gelenler`).
+- **Yayın:** canlı migration `oto_bayi_20270101` = `migrations/20270101_oto_bayi.sql`; canlıda geri alınan işlemle alım, kira, otomatik sipariş, NPC adımı denendi. Sonra modül `araba` açıldı, Boğaz 62 katalog satırları ve ürün açıklamaları geri kondu (`araba_ac_20270101`).
+- **Sınama:** araba_sunucu, araba_arayuz (390/320), carsi_sunucu, carsi_arayuz, karakter, muzayede TAMAM.
+
 ## 01.01.2027 — 2027.01.01-8 · ARABALAR GİZLENDİ (Ercan: "Biz bu sistemi oturtana kadar gerçek araba sistemini şimdilik bi kaldır (alan yoksa)" · "Gizle yani")
 - **Durum:** uzaktan modül `araba` = kapalı. Kapatınca satılmış araba yoktu. Çarşı'da Araç bölümü, Garajım, "Garajı", makama geliş ve yardım maddesi görünmez (yönetici dahil); sunucu satışı reddeder, Boğaz 62 katalogdan çıkarıldı. Galerilerin yapay müşteriye satışı değişmedi.
 - **Plakalar duruyor:** sohbette ve profilde görünür, seçim eski pencereden. Ek plaka ürünleri `aktif=false` kalır.

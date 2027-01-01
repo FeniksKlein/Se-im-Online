@@ -33,6 +33,7 @@ create index if not exists plk_gelis_gun on oyun.plk_gelis(gun);
 
 create or replace function oyun.plk_seckin_mi(h text, r text) returns boolean language sql immutable set search_path = '' as $f$ select length(h) = 1 or length(r) <= 2 $f$;
 -- Oyuncunun bütün arabaları: galeriden alınanlar + müzayededen alınan Boğaz 62'ler. ref = 'a<id>' ya da 'e<id>'
+drop function if exists oyun.plk_araclar(uuid); -- oto_bayi dönüş tipini genişletir; yeniden kurulumda çakışmasın
 create or replace function oyun.plk_araclar(u uuid) returns table(ref text, arac_id bigint, eser_id bigint, model text, renk smallint, tip smallint, fiyat numeric, zaman timestamptz, borc numeric, satilir boolean, no text) language sql stable set search_path = '' as $f$
   select 'a' || x.id, x.id, null::bigint, coalesce(x.model, 'suv'), x.renk, x.tip, x.fiyat, x.zaman, x.borc, x.model is not null, null from oyun.crs_arac x where x.user_id = u
   union all
