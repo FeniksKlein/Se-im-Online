@@ -860,7 +860,9 @@ const dosyalar = ['01_sema.sql', 'iller.sql', '02_motor.sql', '03_api.sql', '05_
   // 01.01.2027: Araba ve plaka fotoğrafları (ani_araba_*); parti_araba, bulusma_foto ve secim_ofisi'nden SONRA
   'zz_20270101_araba_foto.sql',
   // 01.01.2027: Hata listesinden iki düzeltme (kitap_rekabet_asil son 12 imza günü, oda_uye_esitle çakışması); yama_tek ile, ikisinden de SONRA
-  'zz_20270101_hata_duzeltmeleri.sql'];
+  'zz_20270101_hata_duzeltmeleri.sql',
+  // 02.01.2027: Müzayede sergi geliri sınırı 50.000 ₺ (140 ve celal_duzeltmeler'den SONRA)
+  'zz_20270102_muzayede_sergi_tavan.sql'];
 const sql = ['-- SEÇİM SİMÜLASYONU ONLINE — üretilmiş kaynak; elle düzenlemeyin.',
   '-- Oyunu sıfırlamaz. Tek işlem, otomatik yedek ve oyuncu verisi bütünlük kontrolü.',
   '-- Canlı sunucuda uygulanmış sürümler için tekrar çalıştırmayın; bu dosya kurulum/eşitleme kaynağıdır.',

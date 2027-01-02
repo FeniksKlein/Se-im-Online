@@ -47,6 +47,7 @@ const shot = process.argv[2];
           }
           if (ad === 'sirket_sube_kapat') return a.p_onay ? { tamam: true, il: 'Eskişehir', net: 34200, kasa: 130500, kredi_kalan: 0 } : { onizleme: true, id: a.p_sube, il: 'Eskişehir', depozito_iade: 18000, donanim_satis: 22500, personel_tazminati: 6300, net: 34200, kasa: 96300, kredi_kalan: 4000, haftalik_katki: -900 };
           if (ad === 'meslek_dukkan_kapat') { window.DUKKAN_YOK = true; return { toplam: 816700 }; }
+          if (ad === 'sirket_kar_birikim_ayarla') { SIRKETLER.find(x => x.id === a.p_sirket).kar_kasada = a.p_kasada; return { kar_kasada: a.p_kasada }; }
           if (ad === 'sirket_kar_payi') return { tamam: true, dagitilan: a.p_tutar };
           if (ad === 'yatirim_kasam') return { nakit: 125000, yatirim_degeri: 764100, varliklar: [
             { ad: 'Gram altın', aciklama: 'Çarşı', miktar: 85, fiyat: 6420, deger: 545700, maliyet: 533400, kar: 12300, kaynak: 'carsi', sinif: 'altin', kod: 'ALTIN', islem_acik: true },
@@ -130,6 +131,14 @@ const shot = process.argv[2];
       await page.click('.smz-oneri .smz-b'); await page.waitForSelector('#smzKarT'); await tasma('kar'); await foto('5c_kar');
       await page.fill('#smzKarT', '50000'); await page.click('#smzKarB');
       await page.waitForFunction(() => calls.some(c => c.ad === 'sirket_kar_payi')); c = await son('sirket_kar_payi'); assert.equal(c.args.p_sirket, 1); assert.equal(c.args.p_tutar, 50000);
+      // kâr payı tercihi (02.01.2027): şirket ekranında görünür, değişince satır yenilenir
+      assert.match(t, /Kâr payım nereye gelsin\?/); assert.match(t, /Şu an şirket kasasında birikiyor/);
+      await page.click('#smzSirket >> text=Kâr payım nereye gelsin?'); await page.waitForSelector('#modal [data-kasada]');
+      assert.equal(await page.locator('#modal [data-kasada="1"]').getAttribute('aria-pressed'), 'true');
+      await tasma('kar_tercih'); await foto('5d_kar_tercih');
+      await page.click('#modal [data-kasada="0"]');
+      await page.waitForFunction(() => document.getElementById('smzSirket').innerText.includes('Şu an şahsi cüzdanına geliyor'));
+      c = await son('sirket_kar_birikim_ayarla'); assert.deepEqual(c.args, { p_sirket: 1, p_kasada: false });
       // eski sekmeye geçiş
       await page.click('.smz-hiz button >> nth=0'); await page.waitForSelector('#eskiPanel');
       assert.deepEqual(await page.evaluate(() => SON_BOLUM), [1, 'para']);

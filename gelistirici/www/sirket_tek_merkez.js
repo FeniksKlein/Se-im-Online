@@ -143,7 +143,8 @@ window.sirketTekSirketEkrani=async function(id,tab){
         '<b>✅ Kârın her gece cüzdanına geçiyor</b><p class="alt">Bu şirketin günlük net kârından payın her gece otomatik olarak şahsi cüzdanına yatırılır; bu yüzden şirket kasası büyümez. Hesap hareketlerinde "günlük net kâr payı" olarak görünür.</p>'+
         (f.kar_bilgi.son?kv('Son ödeme',money(f.kar_bilgi.son.tutar)+' · '+shortDate(f.kar_bilgi.son.zaman)):'<p class="alt">Son 30 günde bu şirketten kâr payı ödemesi olmadı (şirket kâr etmediyse ödeme çıkmaz).</p>')+
         kv('Son 7 günde cüzdanına geçen',money(f.kar_bilgi.son7))+
-        '<p class="sm-note">Aşağıdaki "Kâr payı dağıt" yalnızca kasada sermayeyi aşan para varsa ek dağıtım içindir; 0 görünmesi kâr etmediğin anlamına gelmez.</p>'):'')+ /* KAR_BILGI_20261215 */
+        '<p class="sm-note">Aşağıdaki "Kâr payı dağıt" yalnızca kasada sermayeyi aşan para varsa ek dağıtım içindir; 0 görünmesi kâr etmediğin anlamına gelmez.</p>')+
+        (window.smzKarTercih&&Number(s.benim_pay)>0?action('Kâr payım nereye gelsin? Değiştir','smzKarTercih('+id+','+(f.kar_bilgi.kar_kasada===true)+',function(){return sirketTekSirketEkrani('+id+',\'finans\')})','altin'):''):'')+ /* KAR_BILGI_20261215 */
       kv('Güncel kasa',money(f.kasa))+kv('Sermaye',money(f.sermaye))+
       kv('Dağıtılabilir kâr',money(f.dagitilabilir_kar))+
       kv('Tahmini haftalık gelir',money(f.tahmini_gelir_min)+' – '+money(f.tahmini_gelir_max))+

@@ -5,6 +5,12 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 02.01.2027 · 2027.01.02-1 · CELAL KARA'NIN ÖNERİLERİ (Ercan: "Mantıklı olanları düzenle")
+- **Kâr payı tercihi bulunur oldu:** "Kâr payım nereye gelsin?" artık Şirket Masası › şirket › Tüm bölümler'in ilk satırında ve Finans raporunda (`smzKarTercih`, sirket_masasi.js). Halka arz ekranındaki kart da duruyor. Kural aynı (`sirket_kar_birikim_ayarla`).
+- **Müzayede sergi geliri sınırı 5.000 → 50.000 ₺/gün:** `sql/zz_20270102_muzayede_sergi_tavan.sql` (canlıda, `muzayede_sergi_tavan_20270102`). O gün sınıra takılan tek oyuncu Celal'di (6.371 ₺). Müzayede evine satış %50 aynı kaldı: salon %60'tan açtığı için oran yükselirse al-sat açığı doğar.
+- **Hafta sonu borsa: DEĞİŞMEDİ, Ercan'a soruldu.** Yatırım Borsası (altın, döviz, hisse grupları) hafta sonu da her saat değişiyor. Oyuncu şirketlerinin payı ise hangi gün olursa olsun yalnız 24 saatte en az 3 işlem / 4 kişi / %2 pay olunca oynuyor (`tg_borsa_fiyat_kesfi`); 30 şirketin çoğunun fiyatı hiç değişmemiş. Öneri: her gün şirketin gerçek değerine (`sirket_deger`/100) doğru küçük adım.
+- **Test:** `sirket_masasi_arayuz.js`, `muzayede_arayuz.js` TAMAM.
+
 ## 01.01.2027 · 2027.01.01-16 · ARABA VE PLAKA FOTOĞRAFLARI (Ercan 22.12: "Yayına al bunu da oyun içinde duyuru geç")
 - Makama varınca "Kapıda fotoğraf çekil"; araba alınca bayide (tabelada bayinin adı, 7 gün), sonra garajda; plaka alınca plakayla; 2. el satışta alıcı ve satıcı yan yana (biri ister, öteki kabul eder; istemezse tek başına). Hepsi Ekonomi › Otomotiv › Garajım'da. Fotoğraf albüme düşer, istenirse Kürsü'de paylaşılır, hazır yazı değiştirilebilir.
 - Sunucu: `sql/zz_20270101_araba_foto.sql` (kurallar başında, canlıda). `ani_foto.tur='araba'`, `ani_oto`, RPC'ler `ani_arabalarim`, `ani_araba_cek`, `ani_satis_iste`, `ani_satis_yanit`. Günde en çok 3 paylaşım, 30 çekim. Düğmeler `bulusma_foto` modülüne bağlı.

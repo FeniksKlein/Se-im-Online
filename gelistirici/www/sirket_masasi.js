@@ -351,6 +351,7 @@
       hiz('Çalışanlar', n(s.calisan) + ' kişi', 'smzGit(\'istihdamEkrani\')') +
       hiz('Rapor', 'gelir ve gider', 'smzBolum(' + id + ',\'finans\')') + '</div>';
     h += '<div class="smz-bas"><h3>Tüm bölümler</h3></div><div class="smz-liste">' +
+      (n(s.pay) > 0 ? satirLink('Kâr payım nereye gelsin?', s.kar_kasada ? 'Şu an şirket kasasında birikiyor' : 'Şu an şahsi cüzdanına geliyor', 'smzKarTercih(' + id + ')') : '') +
       satirLink('Genel ayrıntılar', 'Merkez, yetki, ad değişikliği ve diğer ayarlar', 'smzBolum(' + id + ',\'genel\')') +
       (s.sektor === 'ulasim' && window.ONP ? satirLink('Miting otobüsü ihaleleri', 'Partilerin seferlerine teklif ver, kazan', 'ONP.otobus(' + id + ')') : '') +
       (yetkili && window.kurumLogoModal ? satirLink('Şirket logosu', 'Logonu yükle, moderatör onaylayınca görünür', 'kurumLogoModal(\'sirket\',' + id + ')') : '') +
@@ -439,6 +440,36 @@
         modalKapat(); tst(tl(r && r.dagitilan != null ? r.dagitilan : t) + ' kâr payı dağıtıldı.'); return tazele();
       }).catch(function (err) { b.disabled = false; tst(hataYaz(err), true); });
     };
+  };
+
+  /* ---------------------------------------------------------------- KÂR PAYIM NEREYE GELSİN? */
+  // 02.01.2027 (Celal Kara): tercih yalnız Halka arz ekranının altındaydı, bulunamıyordu. Kural aynı (sirket_kar_birikim_ayarla).
+  // kasada verilmezse Şirket Masası'ndaki değer kullanılır; finans raporu kendi bildiği değeri verir.
+  window.smzKarTercih = function (id, kasada, sonra) {
+    stil();
+    var s = sirket(id), simdi = kasada == null ? !!(s && s.kar_kasada) : !!kasada;
+    var sec = function (k, ad, alt) {
+      return '<button type="button" class="smz-b' + (simdi === k ? '' : ' iki') + '" data-kasada="' + (k ? 1 : 0) + '" aria-pressed="' + (simdi === k) + '">' + (simdi === k ? '✓ ' : '') + ad + '</button><p>' + alt + '</p>';
+    };
+    var m = modal('<div class="smz-m"><h3>Kâr payım nereye gelsin?</h3>' + (s ? '<p>' + esc(s.ad) + '</p>' : '') +
+      sec(false, 'Şahsi cüzdanıma gelsin', 'Şirket kâr ettikçe payın kendiliğinden cüzdanına geçer.') +
+      sec(true, 'Şirket kasasında kalsın', 'Payın kasada birikir; mal almak ve büyümek için kullanılır.') +
+      '<p class="smz-not">Yalnız senin payını etkiler, diğer ortaklar kendi seçimini yapar. Bundan sonraki kâr için geçerlidir; kasada birikmiş para yerinde kalır.</p>' +
+      '<button type="button" class="smz-b iki" onclick="modalKapat()">Kapat</button></div>');
+    var md = modalGovde(m), dg = md.querySelectorAll('[data-kasada]');
+    Array.prototype.forEach.call(dg, function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-kasada') === '1';
+        if (k === simdi) return modalKapat();
+        Array.prototype.forEach.call(dg, function (x) { x.disabled = true; });
+        rpc('sirket_kar_birikim_ayarla', { p_sirket: n(id), p_kasada: k }).then(function () {
+          modalKapat(); tst(k ? 'Bundan sonraki kâr payın şirket kasasında kalacak.' : 'Bundan sonraki kâr payın cüzdanına gelecek.');
+          S.veriT = 0;
+          return typeof sonra === 'function' ? sonra() : tazele();
+        }).catch(function (err) { Array.prototype.forEach.call(dg, function (x) { x.disabled = false; }); tst(hataYaz(err), true); });
+      };
+    });
+    return m;
   };
 
   /* ---------------------------------------------------------------- ŞİRKETİ KAPAT (3 adım) */
