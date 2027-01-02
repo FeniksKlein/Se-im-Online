@@ -82,7 +82,7 @@ async function borsaEkrani(){
     iskelet("Borsa", `
       <div class="kart"><div class="pz-bas"><span class="pz-logo">${BR_IKON.borsa}</span><div><h2>Halka açık şirketler</h2>
         <p class="alt">Halka arz edilmiş şirketlerin payları burada oyuncular arasında el değiştirir. Pay sahibi haftalık kârdan payı kadar alır.</p></div></div>
-        <p class="pz-not">Fiyat "%1 pay" içindir. Şirketin fiyatı yeterli hacim, bağımsız yatırımcılar ve gerçek şirket verileriyle, 24 saatte en fazla %5 değişir. Şüpheli hacim fiyatı etkilemez. Alıcıdan %${fmt(v.komisyon, 1)} komisyon alınır ve hazineye gider. Şirketini borsaya açmak için "Şirketlerim"den halka arz yap.</p></div>
+        <p class="pz-not">Fiyat "%1 pay" içindir. Fiyat hafta sonu dahil her gün 10.00'da, şirketin son 7 günlük gerçek değerine doğru en çok %2 yaklaşır: kazanan ve ucuz kalmış şirket yükselir, pahalı kalmış şirket düşer. Yeterli bağımsız alım satım olursa ayrıca günde en çok %5 oynayabilir. Şüpheli hacim fiyatı etkilemez. Alıcıdan %${fmt(v.komisyon, 1)} komisyon alınır ve hazineye gider. Şirketini borsaya açmak için "Şirketlerim"den halka arz yap.</p></div>
       ${portfoy.length ? `<div class="kart"><h2>Portföyüm</h2>${portfoy.map(s => `<div class="kv"><span>${e(s.ad)} · %${fmt(s.benim_pay, 2)}</span><b>${brTL(s.benim_pay * s.son)}</b></div>`).join("")}
         <p class="pz-not">Portföyün değeri onaylı piyasa fiyatıyla hesaplanır. Küçük pay işlemleri şirket değerini değiştirmez.</p></div>` : ""}
       ${liste.map(s => `<button class="kart vit-banka" onclick="ekranAc(()=>borsaSirketEkrani(${s.id}))">

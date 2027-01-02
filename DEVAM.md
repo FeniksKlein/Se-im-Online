@@ -5,10 +5,16 @@ Proje: "Seçim Simülasyonu Online" — çok oyunculu siyaset rol yapma oyunu (t
 
 
 
+## 02.01.2027 · 2027.01.02-2 · HİSSE FİYATLARI HER GÜN OYNAR (Ercan: "Olur")
+- `oyun.borsa_gunluk_degerleme()` her gün 10.00'da (cron `borsa-gunluk-degerleme`, 07:00 UTC, hafta sonu dahil): oyuncu şirketinin fiyatı, son 7 günlük ortalama gerçek değere (`sirket_deger_gecmis.deger`/100) doğru farkın onda biri, en çok %2 yaklaşır. Günde bir kez. Hacme bağlı %5'lik fiyat keşfi aynen sürer.
+- Yeni fiyatın ±%10 bandı dışında kalan satış emri iptal edilir, satıcıya bildirim gider.
+- İlk adım 02.01.2027'de elle çalıştırıldı (30 şirket). Kaynak: `sql/zz_20270102_borsa_gunluk_degerleme.sql`. Durdurmak: `select cron.unschedule('borsa-gunluk-degerleme')`.
+- Ekran: Borsa açıklaması (`ekonomi_borsa.js`). Test: canlıda geri alınan deneme TAMAM. `ekonomi_borsa_arayuz.js` 94. satırda (`.vit-dugme .br-ek`) önceki sürümde de kırık; bu değişiklikle ilgisi yok.
+
 ## 02.01.2027 · 2027.01.02-1 · CELAL KARA'NIN ÖNERİLERİ (Ercan: "Mantıklı olanları düzenle")
 - **Kâr payı tercihi bulunur oldu:** "Kâr payım nereye gelsin?" artık Şirket Masası › şirket › Tüm bölümler'in ilk satırında ve Finans raporunda (`smzKarTercih`, sirket_masasi.js). Halka arz ekranındaki kart da duruyor. Kural aynı (`sirket_kar_birikim_ayarla`).
 - **Müzayede sergi geliri sınırı 5.000 → 50.000 ₺/gün:** `sql/zz_20270102_muzayede_sergi_tavan.sql` (canlıda, `muzayede_sergi_tavan_20270102`). O gün sınıra takılan tek oyuncu Celal'di (6.371 ₺). Müzayede evine satış %50 aynı kaldı: salon %60'tan açtığı için oran yükselirse al-sat açığı doğar.
-- **Hafta sonu borsa: DEĞİŞMEDİ, Ercan'a soruldu.** Yatırım Borsası (altın, döviz, hisse grupları) hafta sonu da her saat değişiyor. Oyuncu şirketlerinin payı ise hangi gün olursa olsun yalnız 24 saatte en az 3 işlem / 4 kişi / %2 pay olunca oynuyor (`tg_borsa_fiyat_kesfi`); 30 şirketin çoğunun fiyatı hiç değişmemiş. Öneri: her gün şirketin gerçek değerine (`sirket_deger`/100) doğru küçük adım.
+- **Hafta sonu borsa: -2'de yapıldı.** Yatırım Borsası (altın, döviz, hisse grupları) hafta sonu da her saat değişiyor. Oyuncu şirketlerinin payı ise hangi gün olursa olsun yalnız 24 saatte en az 3 işlem / 4 kişi / %2 pay olunca oynuyor (`tg_borsa_fiyat_kesfi`); 30 şirketin çoğunun fiyatı hiç değişmemiş. Öneri: her gün şirketin gerçek değerine (`sirket_deger`/100) doğru küçük adım.
 - **Test:** `sirket_masasi_arayuz.js`, `muzayede_arayuz.js` TAMAM.
 
 ## 01.01.2027 · 2027.01.01-16 · ARABA VE PLAKA FOTOĞRAFLARI (Ercan 22.12: "Yayına al bunu da oyun içinde duyuru geç")
