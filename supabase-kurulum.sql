@@ -116,7 +116,7 @@ begin
   if var then y := oyun.yedek_al('Güncelleme öncesi ' || p_surum); end if;
   insert into oyun.surumler(surum, aciklama, yedek, parmak_once) values (p_surum, p_aciklama, y, oyun.parmak_izi());
 end $$;
-select oyun.guncelleme_basla('2027.01.01-16', 'supabase-kurulum.sql');
+select oyun.guncelleme_basla('2027.01.02-1', 'supabase-kurulum.sql');
 -- =====================================================================
 --  SEÇİM SİMÜLASYONU ONLINE — 1) ŞEMA
 --  Tablolar "oyun" şemasında durur; bu şema internete AÇILMAZ.
@@ -159395,6 +159395,11 @@ select oyun.yama_tek('oyun.oda_uye_esitle()'::regprocedure, 'oda_cakisma_2027010
   array[$b$not exists (select 1 from oyun.oda_uye u where u.sirket_id = s.id)
     on conflict (sirket_id) do nothing; /*oda_cakisma_20270101*/$b$],
   array[1]);
+-- 02.01.2027 · Müzayede: özel müzenin günlük sergi geliri sınırı 5.000 ₺ -> 50.000 ₺ (öneri: Celal Kara ve Halil; karar: Ercan "Mantıklı olanları düzenle")
+-- Neden: gelir zaten eserin değerine bağlı (günde %0,15-0,25). 5.000 ₺ sınırı yaklaşık 2 milyon ₺'den sonra alınan eseri gelirsiz bırakıyordu.
+-- Neden tamamen kalkmadı: eser değeri kategori endeksiyle (en çok 4 kat) büyür; 50.000 ₺ (yaklaşık 20 milyon ₺'lik koleksiyon) Hazine'yi uç durumda korur.
+-- Ekran sınırı sunucudan okur; uygulama güncellemesi gerekmez. Tekrar çalıştırılabilir.
+update oyun.muzayede_ayar set sergi_tavan = 50000 where id = 1 and sergi_tavan < 50000;
 -- =====================================================================
 --  KALICILIK (son): bütünlük kontrolü, silme koruması, sürüm bilgisi, sahibin sıfırlama/geri yükleme araçları
 -- =====================================================================
